@@ -16,6 +16,7 @@
 #include "hobj/hobj_Extern.h"
 #include "isfactory/isfactory_Api.h"
 #include "netgame/dGameFunctions.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "nw/gfx/gfx_Api.h"
 #include "stage/stage_Api.h"
@@ -29,10 +30,6 @@ namespace {
 const u32 HEAP_SIZE = 25600;
 const u32 MODEL_HEAP_SIZE = 102400;
 const u32 RESOURCE_HEAP_SIZE = 102400;
-
-// the packets of a new wallpaper / flooring (names are ours)
-const u8 PACKET_ROOM_WALLPAPER = 120;
-const u8 PACKET_ROOM_FLOORING = 121;
 
 // the grounds with the sunshine for the date tests A / B (A: at the bone pos_wallW, B: at pos_wallE turned around)
 // 0x0084743A
@@ -390,7 +387,7 @@ bool BsCharRoomViewMgr::SetWallpaper(const SvFgName* item, bool playSound)
     covering.item = *item;
     covering.param = 0;
     if (netgame::IsMultiPlayer()) {
-        SendCoveringPacket(PACKET_ROOM_WALLPAPER, &covering);
+        SendCoveringPacket(netgame::PACKET_ROOM_WALLPAPER, &covering);
     }
     if (covering.item.GetKind() != item::KIND_DUMMY_WALL && !Func76BBF0(&covering.item)) {
         return false;
@@ -412,7 +409,7 @@ bool BsCharRoomViewMgr::SetWallpaper(const SvFgName* item, u8 param, bool playSo
     covering.item = *item;
     covering.param = param;
     if (netgame::IsMultiPlayer()) {
-        SendCoveringPacket(PACKET_ROOM_WALLPAPER, &covering);
+        SendCoveringPacket(netgame::PACKET_ROOM_WALLPAPER, &covering);
     }
     if (covering.item.GetKind() != item::KIND_DUMMY_WALL && !Func76BBF0(&covering.item)) {
         return false;
@@ -437,7 +434,7 @@ bool BsCharRoomViewMgr::SetFlooring(const SvFgName* item, bool playSound)
     covering.item = *item;
     covering.param = 0;
     if (netgame::IsMultiPlayer()) {
-        SendCoveringPacket(PACKET_ROOM_FLOORING, &covering);
+        SendCoveringPacket(netgame::PACKET_ROOM_FLOORING, &covering);
     }
     if (covering.item.GetKind() != item::KIND_CARPET && !Func76BBF0(&covering.item)) {
         return false;
@@ -459,7 +456,7 @@ bool BsCharRoomViewMgr::SetFlooring(const SvFgName* item, u8 param, bool playSou
     covering.item = *item;
     covering.param = param;
     if (netgame::IsMultiPlayer()) {
-        SendCoveringPacket(PACKET_ROOM_FLOORING, &covering);
+        SendCoveringPacket(netgame::PACKET_ROOM_FLOORING, &covering);
     }
     if (covering.item.GetKind() != item::KIND_CARPET && !Func76BBF0(&covering.item)) {
         return false;

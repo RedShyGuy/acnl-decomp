@@ -399,6 +399,18 @@ extern const ProcName PROC_BS_MENU_MAIN = static_cast<ProcName>(535);
 extern const ProcName PROC_BS_MENU_TAB = static_cast<ProcName>(536);
 // 0x00888344
 extern const ProcName PROC_BS_MENU_MAP = static_cast<ProcName>(537);
+// 0x00888346
+extern const ProcName PROC_BS_MENU_MAP_VILLAGE = static_cast<ProcName>(538);
+// 0x00888348
+extern const ProcName PROC_BS_MENU_MAP_SELECT = static_cast<ProcName>(539);
+// 0x0088834A
+extern const ProcName PROC_BS_MENU_MAP_ISLAND = static_cast<ProcName>(540);
+// 0x0088834C
+extern const ProcName PROC_BS_MENU_MAP_LOBBY = static_cast<ProcName>(541);
+// 0x0088834E
+extern const ProcName PROC_BS_MENU_MAP_SHOPPING_STREET = static_cast<ProcName>(542);
+// 0x00888350
+extern const ProcName PROC_BS_MENU_MAP_MODEL_HOME = static_cast<ProcName>(543);
 // 0x00888352
 extern const ProcName PROC_BS_MENU_ITEM = static_cast<ProcName>(544);
 // 0x00888354

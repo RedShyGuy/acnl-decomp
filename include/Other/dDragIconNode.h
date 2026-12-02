@@ -55,6 +55,9 @@ public:
     // the pan of the sounds of the icon
     virtual f32 GetPan() { return GetIconPane()->m_GlbMtx.m[0][3] * 0.00625f; } // 0x00713004 slot 0x70
 
+    // (copy for the menus; name is ours) the icon pane is visible
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconVisible() { return GetIconPane()->IsVisible(); } // 0x00724DB0
+
     // the drag animation from its first frame, unbound again; the icon is no longer touched
     void ResetDragAnimation(); // 0x001FFABC
     // (inline) the drag animation from its first frame, unbound again

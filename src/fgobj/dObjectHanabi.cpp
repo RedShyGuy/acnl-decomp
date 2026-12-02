@@ -3,15 +3,15 @@
 #include "Sound/dSoundMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Extern.h"
+#include "Particle/dParticleId.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
 
 namespace fgobj {
 namespace {
-// the frames of the wait and of the burning, the effect
+// the frames of the wait and of the burning
 const s16 WAIT_FRAMES = 20;
 const s16 BURN_FRAMES = 300;
-const u32 BURN_EFFECT_ID = 530;
 } // namespace
 
 // 0x00595010 slot 0x14 (name is ours)
@@ -47,7 +47,7 @@ s32 fgobj::ObjectHanabi::Execute()
         m_State = STATE_BURN;
         m_Position = m_Target;
         UpdateMatrix(false, 0.0f);
-        Func207998(&m_Effect, BURN_EFFECT_ID, &m_Position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, false, 0);
+        Func207998(&m_Effect, PARTICLE_CGU_ITM_SETFIREWORKS00, &m_Position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, false, 0);
         SoundMgr::SPlaySharedSound(SE_ACT_PUT_FIRE, &m_Position, this, false);
         return EXECUTE_CONTINUE;
     }

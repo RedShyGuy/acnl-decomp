@@ -11,7 +11,7 @@ bool IsBrowserAvailable(); // 0x0051B6F4
 void UpdateBrowser(); // 0x0051B588
 // no request is waiting
 bool IsBrowserIdle(); // 0x0051B6F8
-void RequestBrowser(); // 0x0051B70C
+bool RequestBrowser(); // 0x0051B70C
 
 extern bool s_IsBrowserRequested;
 extern const sead::SafeStringBase<char> s_BrowserUrl;

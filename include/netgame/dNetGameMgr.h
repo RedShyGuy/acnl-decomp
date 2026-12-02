@@ -12,6 +12,7 @@
 #include "netgame/dLockMgr.h"
 #include "netgame/dMachineBitTable.h"
 #include "netgame/dNetGamePayload.h"
+#include "netgame/dPacketId.h"
 #include "netgame/dSaveBlock.h"
 #include "Sv/dSvPersonalId.h"
 #include "nn/os/os_CriticalSection.h"
@@ -602,7 +603,7 @@ DECOMP_ALWAYS_INLINE void NetGameMgr::EntryData::SendFlag(PlayerNo no)
         PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
         queue.BeginPacket();
         queue.AddPacketData(flag, s_PlayerFlagSize);
-        queue.EndPacket(23, PLAYER_NO_HOST);
+        queue.EndPacket(PACKET_ENTRY_FLAG, PLAYER_NO_HOST);
     }
     Reset();
 }

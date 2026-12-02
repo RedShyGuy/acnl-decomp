@@ -6,6 +6,7 @@
 #include "netgame/dGameGlobals.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 #include "stage/stage_Api.h"
 
 namespace netgame {
@@ -22,19 +23,6 @@ extern StaticData* g_pStaticData;
 u32 s_SaveHeaderSize = NetGameMgr::EntryData::s_BufferSize + PacketQueue::s_StateBufferSize + 58;
 
 namespace {
-const u8 PACKET_ENTRY_ACK = 5;
-const u8 PACKET_TOWN_DATA = 6;
-const u8 PACKET_CLOCK = 9;
-const u8 PACKET_ENTRY_DONE = 10;
-const u8 PACKET_PLAYER_DATA = 11;
-const u8 PACKET_SAVE_DATA = 12;
-const u8 PACKET_ENTRY_START = 13;
-const u8 PACKET_RANDOM_MATCH_DATA = 14;
-const u8 PACKET_STAGES = 15;
-const u8 PACKET_ENTRY_READY = 16;
-const u8 PACKET_ENTRY_FINISHED_GUEST = 31;
-const u8 PACKET_ENTRY_FINISHED_HOST = 30;
-
 const u32 PLAYER_DATA_SIZE = 0xA480;
 const u32 NPC_INFO_SIZE = 50;
 const u32 ISLAND_MAP_SIZE = 0x102A;
@@ -75,13 +63,13 @@ void netgame::JoinMgr::Process()
     PlayerNo myNo = mgr->m_MyPlayerNo;
     bool isBusy = false;
     if (unk_0xD) {
-        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, PACKET_ENTRY_ACK, 0, 1, 0)) {
+        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_ACK, 0, 1, 0)) {
             unk_0xD = false;
         } else {
             isBusy = true;
         }
     } else if (unk_0x12) {
-        if (mgr->SendPacketBatch(PLAYER_NO_INVALID, NULL, NULL, 0, PACKET_ENTRY_READY, 0, 1, 0)) {
+        if (mgr->SendPacketBatch(PLAYER_NO_INVALID, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_READY, 0, 1, 0)) {
             unk_0x12 = false;
         } else {
             isBusy = true;
@@ -117,7 +105,7 @@ void netgame::JoinMgr::Process()
                 if (no == PLAYER_NO_HOST) {
                     unk_0x15 = true;
                 } else if (no != source && mgr->m_Bits[0].IsSet(no) && no < PLAYER_NO_MAX) {
-                    mgr->SendPacketBatch(no, NULL, NULL, 0, PACKET_ENTRY_START, 0, 1, 0);
+                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_START, 0, 1, 0);
                 }
             }
             if (source < PLAYER_NO_MAX) {
@@ -126,7 +114,7 @@ void netgame::JoinMgr::Process()
                 s64 time = net::Net::s_Instance.GetSessionTime();
                 const void* parts[] = {&clock, &time};
                 const size_t partSizes[] = {sizeof(clock), sizeof(time)};
-                if (mgr->SendPacketBatch(source, parts, partSizes, 2, PACKET_CLOCK, 0, 1, 0)) {
+                if (mgr->SendPacketBatch(source, parts, partSizes, 2, SYSTEM_PACKET_CLOCK, 0, 1, 0)) {
                     m_State = STATE_WAIT_CLOCK;
                 }
             }
@@ -170,7 +158,7 @@ void netgame::JoinMgr::Process()
                         partSizes[count] = sizeof(u16);
                         count++;
                     }
-                    if (mgr->SendPacketBatch(source, parts, partSizes, count, PACKET_STAGES, 0, 1, 0)) {
+                    if (mgr->SendPacketBatch(source, parts, partSizes, count, SYSTEM_PACKET_STAGES, 0, 1, 0)) {
                         m_State = STATE_DONE;
                     }
                 } else {
@@ -201,7 +189,7 @@ void netgame::JoinMgr::Process()
                     }
                     parts[count] = &mgr->m_NpcInfo;
                     partSizes[count] = NPC_INFO_SIZE;
-                    if (mgr->SendPacketBatch(source, parts, partSizes, count + 1, PACKET_PLAYER_DATA, 0, 1, 0)) {
+                    if (mgr->SendPacketBatch(source, parts, partSizes, count + 1, SYSTEM_PACKET_PLAYER_DATA, 0, 1, 0)) {
                         if (player != NULL) {
                             player->FinishSend();
                         }
@@ -230,7 +218,7 @@ void netgame::JoinMgr::Process()
     }
     PlayerNo source = mgr->m_LockMgr.m_SourcePlayer;
     if (myNo == source) {
-        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, PACKET_ENTRY_DONE, 0, 1, 0)) {
+        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_DONE, 0, 1, 0)) {
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (mgr->m_Bits[0].IsSet(no)) {
@@ -312,7 +300,7 @@ bool netgame::JoinMgr::SendTownData()
         partSizes[count] = sizeof(current);
         count++;
     }
-    if (!mgr->SendPacketBatch(PLAYER_NO_INVALID, parts, partSizes, count, PACKET_TOWN_DATA, 0, 1, 0)) {
+    if (!mgr->SendPacketBatch(PLAYER_NO_INVALID, parts, partSizes, count, SYSTEM_PACKET_TOWN_DATA, 0, 1, 0)) {
         return false;
     }
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
@@ -395,7 +383,7 @@ bool netgame::JoinMgr::SendSaveData(PlayerNo target)
             sent += remaining;
             count++;
         }
-        if (mgr->SendPacketBatch(target, parts, partSizes, count, PACKET_SAVE_DATA, 0, 1, 0)) {
+        if (mgr->SendPacketBatch(target, parts, partSizes, count, SYSTEM_PACKET_SAVE_DATA, 0, 1, 0)) {
             m_SendOffset += sent;
             if (isGardenPrepared) {
                 FinishSendGarden(garden);
@@ -461,7 +449,8 @@ bool netgame::JoinMgr::SendRandomMatchData(PlayerNo target)
     u32 islandParam = mgr->m_IslandMgr.m_Timestamp;
     parts[count + 1] = &islandParam;
     partSizes[count + 1] = sizeof(islandParam);
-    if (mgr->SendPacketBatch(target, parts, partSizes, count + 2, PACKET_RANDOM_MATCH_DATA, 0, 1, 0) && player != NULL) {
+    if (mgr->SendPacketBatch(target, parts, partSizes, count + 2, SYSTEM_PACKET_RANDOM_MATCH_DATA, 0, 1, 0) &&
+        player != NULL) {
         player->FinishSend();
     }
     return true;

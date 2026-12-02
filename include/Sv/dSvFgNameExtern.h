@@ -19,8 +19,6 @@ s32 Func3055C8(const SvFgName* name); // 0x003055C8
 void Func6F4004(SvFgNameSet* set, u32 kind); // 0x006F4004
 // the item of an index in a set of item names
 SvFgName Func1AD37C(s32 index, SvFgNameSet* set); // 0x001AD37C
-// a test of an item (see SvPlayer)
-bool Func769644(const SvFgName* item); // 0x00769644
 // the item at 0x5E4 of an object of the game (two callers in the code around 0x692B00, which call its slot 0x90 first)
 SvFgName Func6BB164(const void* object); // 0x006BB164
 // sets a value of the flags of an item from the player data (the value of GetDefaultSaveNo or 0)

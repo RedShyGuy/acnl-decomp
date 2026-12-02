@@ -271,11 +271,11 @@ void SelectBase::Update()
 }
 
 // 0x001B054C
-void SelectBase::LoadSortTable()
+bool SelectBase::LoadSortTable()
 {
     // 0x009543B4 (guard 0x009543B0)
     static const char* s_pSortFile = s_SortFiles[GetRegion()];
-    s_SortLoader.Read(sead::SafeStringBase<char>(s_pSortFile), HeapInit::s_pStageHeap, 128);
+    return s_SortLoader.Read(sead::SafeStringBase<char>(s_pSortFile), HeapInit::s_pStageHeap, 128);
 }
 
 // 0x001B05CC

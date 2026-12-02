@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvFgName.h"
@@ -21,7 +22,7 @@ struct TramplePacket {
         netgame::EnqueuePacket(PACKET_TYPE, netgame::PLAYER_NO_TARGET_ALL, this, sizeof(*this));
     }
 
-    static const u8 PACKET_TYPE = 0x47;
+    static const u8 PACKET_TYPE = netgame::PACKET_TRAMPLE;
 
     /* 0x0 */ SvFgName replace;
     /* 0x4 */ stage::Name stage;

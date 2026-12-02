@@ -5,14 +5,14 @@
 void audio::bgm::StageOpusAward::Setup(stage::Name stage)
 {
     StageOpusShopBase::Setup(stage);
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00586A6C
 void audio::bgm::StageOpusAward::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00586A90

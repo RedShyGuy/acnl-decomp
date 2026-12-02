@@ -1,5 +1,6 @@
 #include "Bs/dBsSvMgr.h"
 
+#include "script/dSys2DUiLabel.h"
 #include "Sv/dSvHolder.h"
 
 #include <cstddef>
@@ -49,6 +50,9 @@ const char* BsSvMgr::s_NetworkFile = "SYS_Network";
 SvStepInner BsSvMgr::s_ApplyRequest(SvStepInner::FLAG_KEEP_ERROR);
 
 // 0x0060B9DC slot 0x00
+// 0x0060B984 (deleting dtor)
+// 0x00775A68 (deleting thunk 20)
+// 0x00775AC0 (thunk 20)
 // 0x00774A2C (thunk 144)
 // 0x007749D8 (deleting thunk 144)
 BsSvMgr::~BsSvMgr()
@@ -159,16 +163,16 @@ void BsSvMgr::StartDeleteChoice()
     talk->StartChoice();
     switch (m_DeleteConfirmStep) {
     case 0:
-        data.SetLabel("SYS_2D_UI", 80, 0, 0, 0, 0);
+        data.SetLabel("SYS_2D_UI", SYS_2D_UI_YES, 0, 0, 0, 0);
         talk->SetChoiceItem(0, &data);
-        data.SetLabel("SYS_2D_UI", 81, 0, 0, 0, 0);
+        data.SetLabel("SYS_2D_UI", SYS_2D_UI_NO, 0, 0, 0, 0);
         talk->SetChoiceItem(1, &data);
         talk->SetChoiceNum(2, 1);
         break;
     case 1:
-        data.SetLabel("SYS_2D_UI", 81, 0, 0, 0, 0);
+        data.SetLabel("SYS_2D_UI", SYS_2D_UI_NO, 0, 0, 0, 0);
         talk->SetChoiceItem(0, &data);
-        data.SetLabel("SYS_2D_UI", 80, 0, 0, 0, 0);
+        data.SetLabel("SYS_2D_UI", SYS_2D_UI_YES, 0, 0, 0, 0);
         talk->SetChoiceItem(1, &data);
         talk->SetChoiceNum(2, -1);
         break;

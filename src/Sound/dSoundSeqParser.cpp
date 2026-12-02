@@ -1,3 +1,4 @@
+#include "nw/snd/internal/driver/snd_MmlParser.h"
 #include "Sound/dSoundSeqParser.h"
 #include "Sound/dSoundSeqParser_SingletonDisposer_.h"
 #include "Sound/dSoundMgr.h"
@@ -8,24 +9,8 @@
 #include "sead/seadNew.h"
 
 namespace {
-// the MML commands that matter here
-const u32 MML_WAIT = 0x80;
-const u32 MML_PRG = 0x81;
-const u32 MML_OPEN_TRACK = 0x88;
-const u32 MML_JUMP = 0x89;
-const u32 MML_CALL = 0x8A;
-const u32 MML_IF = 0xA2;
-const u32 MML_TIME = 0xA3;
-const u32 MML_TIME_RANDOM = 0xA4;
-const u32 MML_TIME_VARIABLE = 0xA5;
-const u32 MML_RANDOM = 0xA0;
-const u32 MML_VARIABLE = 0xA1;
-const u32 MML_TEMPO = 0xE1;
-const u32 MML_EX_COMMAND = 0xF0;
-const u32 MML_RET = 0xFD;
-const u32 MML_ALLOC_TRACK = 0xFE;
-const u32 MML_FIN = 0xFF;
-const u32 MML_EX_SET_VARIABLE = 0x80;
+// the MML commands of the sequences
+typedef nw::snd::internal::driver::MmlParser MmlParser;
 
 const s32 HEADER_COMMAND_NUM = 50;
 const s32 COMMAND_NUM = 1000000;
@@ -95,10 +80,10 @@ void SoundSeqParser::Parse(Entry* entries, u32 track, u32 mode, s32 entryNum)
         bool isFound = false;
         for (s32 i = 0; i < HEADER_COMMAND_NUM; i++) {
             u32 command = *data++;
-            if (command == MML_FIN) {
+            if (command == MmlParser::MML_FIN) {
                 return;
             }
-            if (command != MML_OPEN_TRACK) {
+            if (command != MmlParser::MML_OPEN_TRACK) {
                 continue;
             }
             u32 number = *data++;
@@ -158,13 +143,14 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
     const u8* returnAddress = NULL;
     for (s32 i = 0; i < COMMAND_NUM; i++) {
         u32 command = *data++;
-        if (command == MML_IF) {
+        if (command == MmlParser::MML_IF) {
             command = *data++;
         }
-        if (command == MML_TIME || command == MML_TIME_RANDOM || command == MML_TIME_VARIABLE) {
+        if (command == MmlParser::MML_TIME || command == MmlParser::MML_TIME_RANDOM ||
+            command == MmlParser::MML_TIME_VARIABLE) {
             command = *data++;
         }
-        if (command == MML_RANDOM || command == MML_VARIABLE) {
+        if (command == MmlParser::MML_RANDOM || command == MmlParser::MML_VARIABLE) {
             command = *data++;
         }
         if ((command & 0x80) == 0) {
@@ -192,19 +178,19 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
         }
         switch ((command & 0xF0) >> 4) {
         case 0x8:
-            if (command == MML_OPEN_TRACK) {
+            if (command == MmlParser::MML_OPEN_TRACK) {
                 data += 4;
-            } else if (command == MML_WAIT) {
+            } else if (command == MmlParser::MML_WAIT) {
                 tick += ReadVarLength(data);
                 if (noteCount != 0) {
                     noteCount = 0;
                     index++;
                 }
-            } else if (command == MML_PRG) {
+            } else if (command == MmlParser::MML_PRG) {
                 ReadVarLength(data);
-            } else if (command == MML_JUMP) {
+            } else if (command == MmlParser::MML_JUMP) {
                 data += 3;
-            } else if (command == MML_CALL) {
+            } else if (command == MmlParser::MML_CALL) {
                 u32 offset = ReadU24(data);
                 if (returnAddress == NULL) {
                     returnAddress = data;
@@ -220,7 +206,7 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
         case 0xE: {
             u32 value = *data++ << 8;
             value = (value & 0xFFFF) | *data++;
-            if (mode == MODE_TEMPO && command == MML_TEMPO) {
+            if (mode == MODE_TEMPO && command == MmlParser::MML_TEMPO) {
                 entries[index].tempo = value;
                 entries[index].tick = tick;
                 noteCount++;
@@ -228,14 +214,14 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
             break;
         }
         case 0xF:
-            if (command == MML_EX_COMMAND) {
+            if (command == MmlParser::MML_EX_COMMAND) {
                 u32 extended = *data++;
                 u32 group = extended & 0xF0;
                 if (group == 0x80 || group == 0x90) {
                     u32 variable = *data++;
                     u32 value = *data++ << 8;
                     value = (value & 0xFFFF) | *data++;
-                    if (mode == MODE_VARIABLE && extended == MML_EX_SET_VARIABLE && m_Variable == variable) {
+                    if (mode == MODE_VARIABLE && extended == MmlParser::MML_EX_SETVAR && m_Variable == variable) {
                         entries[index].tempo = value;
                         entries[index].tick = tick;
                         noteCount++;
@@ -243,14 +229,14 @@ void SoundSeqParser::ParseData(Entry* entries, const u8* data, u32 mode, s32 ent
                 } else if (group == 0xE0) {
                     data += 2;
                 }
-            } else if (command == MML_RET) {
+            } else if (command == MmlParser::MML_RET) {
                 if (returnAddress != NULL) {
                     data = returnAddress;
                     returnAddress = NULL;
                 }
-            } else if (command == MML_ALLOC_TRACK) {
+            } else if (command == MmlParser::MML_ALLOC_TRACK) {
                 data += 2;
-            } else if (command == MML_FIN) {
+            } else if (command == MmlParser::MML_FIN) {
                 if (noteCount != 0) {
                     index++;
                 }

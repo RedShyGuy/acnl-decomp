@@ -160,8 +160,8 @@ void ChoiceStandard::EnterSetup()
 {
     if (m_CancelMode == CANCEL_INDEX) {
         ChoiceItem* item = GetItem(m_CancelIndex);
-        if (item != NULL && item->m_Kind == 0) {
-            item->m_Kind = 1;
+        if (item != NULL && item->m_Kind == ChoiceItem::KIND_DECIDE) {
+            item->m_Kind = ChoiceItem::KIND_CANCEL;
         }
     }
     SetupTexts();
@@ -296,13 +296,13 @@ void ChoiceStandard::Reset()
         item->m_Value = -1;
         item->m_Sound = 47;
         static_cast<IWord&>(item->m_Word).Clear();
-        item->m_Kind = 0;
+        item->m_Kind = ChoiceItem::KIND_DECIDE;
         item->m_Data = 0;
     }
     m_CancelItem.m_Value = -1;
     m_CancelItem.m_Sound = 47;
     static_cast<IWord&>(m_CancelItem.m_Word).Clear();
-    m_CancelItem.m_Kind = 0;
+    m_CancelItem.m_Kind = ChoiceItem::KIND_DECIDE;
     m_CancelItem.m_Data = 0;
     m_CancelIndex = -1;
     m_CancelMode = CANCEL_NONE;

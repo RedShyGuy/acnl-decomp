@@ -2,8 +2,17 @@
 
 #include "decomp.h"
 
-// the region of the system (nn::cfg, cached by the game) as an index: 0 Japan, 1 Americas, 2 Europe,
-// 3 Korea (names are ours; game code that is not decompiled yet)
+// the region of the system (nn::cfg, cached by the game) as an index (GetRegionIndex, GetRegionIndexOf; names are ours)
+enum RegionIndex : u32
+{
+    REGION_INDEX_JAPAN = 0,
+    REGION_INDEX_AMERICAS = 1,
+    REGION_INDEX_EUROPE = 2,
+    REGION_INDEX_KOREA = 3,
+    REGION_INDEX_OTHER = 4, // GetRegionIndexOf: a region of the game without an index
+};
+
+// the RegionIndex of the system (game code that is not decompiled yet; name is ours)
 u32 GetRegionIndex(); // 0x003012B8 (name is ours)
 
 // the region of the game (event::Region, 0..9: Japan, America English/Spanish/French, Europe English/Spanish/French/

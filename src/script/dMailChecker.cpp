@@ -1,3 +1,4 @@
+#include "event/dEventBase.h"
 #include "script/dMailChecker.h"
 #include "Other/dRegion.h"
 #include "script/dScriptExtern.h"
@@ -59,7 +60,7 @@ void WordCounter::Count()
 // (inline)
 inline MailChecker::Splitter::Splitter(const WordCPtr& text) : m_Text(text), m_IsJapanese(0), m_pCursor(NULL), m_Words()
 {
-    m_IsJapanese = GetRegion() == 0 ? 1 : 0;
+    m_IsJapanese = GetRegion() == event::REGION_JAPAN ? 1 : 0;
     for (u32 i = 0; i < WORD_NUM; i++) {
         m_Words[i] = NULL;
     }

@@ -35,8 +35,14 @@ struct SvBulletinBoardMessage {
     void Func118750(const nn::fnd::DateTimeParameters* date); // 0x00118750 (Thumb)
     void Func118774(); // 0x00118774 (Thumb)
     void Func1187BC(); // 0x001187BC (Thumb)
+    // (name is ours) the message is posted by a player (the save number)
+    void Func118788(u32 saveNo); // 0x00118788 (Thumb)
     // the text as a word of the save data
     script::WordPtrSv GetMessage(); // 0x001187AA (Thumb)
+    // (names are ours) a test with the save number of a player (false: the bulletin board marks the message as new) / a
+    // test of the message (true: the lines are centered)
+    bool Func11B554(u32 saveNo) const; // 0x0011B554 (Thumb)
+    bool Func11B582() const; // 0x0011B582 (Thumb)
 
     /* 0x0000 */ char16 playerName[9]; // Only set when player writes the message
     /* 0x0012 */ char16 townName[9]; // Only set when player from other town writes the message
@@ -108,8 +114,15 @@ ASSERT_SIZE(SvTownDataUnkEE28, 0x4);
 
 struct SvTownDataUnkEF14 {
     SvTownDataUnkEF14(); // 0x001E0738
-    // (game code, not decompiled yet; name is ours) the display of index (the first one for 8 or more)
-    SvMyDesign* GetDesign(u32 index); // 0x00304CE0
+    // the display of index (the first one for 8 or more; name is ours)
+    // 0x0071006C (copy)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 index) // 0x00304CE0
+    {
+        if (index < 8) {
+            return &ableDisplayPattern[index];
+        }
+        return ableDisplayPattern;
+    }
 
     /* 0x0000 */ SvMyDesign ableDisplayPattern[8];
 };
@@ -128,11 +141,17 @@ struct SvTownDataUnk1AE50 {
 ASSERT_SIZE(SvTownDataUnk1AE50, 0x1E);
 
 struct SvTownDataUnk1AE94 {
+    static const s32 MESSAGE_NUM = 15;
+
     SvTownDataUnk1AE94(); // 0x00108430 (Thumb)
     // (game code of the bulletin board, not decompiled yet; name is ours) a message is posted
     void Func302120(const SvBulletinBoardMessage* message); // 0x00302120 (Thumb)
+    // (game code, not decompiled yet; name is ours) the message of an index
+    SvBulletinBoardMessage* GetMessage(s32 index); // 0x0010841C (Thumb)
+    // (game code, not decompiled yet; name is ours) the message of an index is removed (BsMenuBulletinBoard)
+    void Func107630(s32 index); // 0x00107630 (Thumb)
 
-    /* 0x0000 */ SvBulletinBoardMessage bBoardMessages[0xF];
+    /* 0x0000 */ SvBulletinBoardMessage bBoardMessages[MESSAGE_NUM];
 };
 ASSERT_SIZE(SvTownDataUnk1AE94, 0x1914);
 
@@ -251,12 +270,71 @@ struct SvTownDataUnk1CA92 {
 };
 ASSERT_SIZE(SvTownDataUnk1CA92, 0x102A);
 
-struct SvTownDataUnk1E368 {
-    SvTownDataUnk1E368(); // 0x001B6BD4
+// The history of the town (shown by the credits BsMenuWhatTreeIsThisTree under "The History of <town>"; the texts of
+// the kinds are SYS_Tree 9..25): the newest entries last, at most HISTORY_NUM. The functions that add and remove
+// entries (0x001B6680..0x001B6BD0) are not decompiled yet. All names are ours.
+struct SvTownHistory {
+    // what happened (the text of the credits, SYS_Tree)
+    enum Kind : s8
+    {
+        KIND_NONE = -1,
+        KIND_PLAYER_MOVED_IN = 0,     // index: the save number of the player
+        KIND_VILLAGER_MOVED_IN = 1,   // index: the villager (SvNpcData::npcs)
+        KIND_POLICE_STATION = 2,
+        KIND_ROOST = 3,
+        KIND_RESET_CENTER = 4,
+        KIND_FORTUNE_TELLER = 5,
+        KIND_DREAM_SUITE = 6,
+        KIND_CLUB_LOL = 7,
+        KIND_MUSEUM_2F = 8,
+        KIND_TT_MART = 9,             // 9..12: the renewals of the shop of the Nooklings (SvShopZakka)
+        KIND_SUPER_TT = 10,
+        KIND_TIY = 11,
+        KIND_TT_EMPORIUM = 12,
+        KIND_GARDEN_SHOP = 13,
+        KIND_KICKS = 14,
+        KIND_SHAMPOODLE = 15,
+        // 16..21: other completed public works projects ("The <project> was completed")
+        KIND_CAMPSITE = 16,
+        KIND_ILLUMINATED_TREE = 17,
+        KIND_WINDMILL = 18,
+        KIND_LIGHTHOUSE = 19,
+        KIND_TOWER = 20,
+        KIND_FLOWER_CLOCK = 21,
+        KIND_NUM = 22,
+    };
 
-    /* 0x0000 */ u8 unk_0x0[0xD4];
+    struct Entry {
+        // (inline, a copy for the array: 0x001B6BA4) only the date is cleared
+        Entry() {}
+
+        /* 0x0000 */ SvDate date;
+        /* 0x0004 */ s8 kind;   // Kind
+        /* 0x0005 */ s8 index;  // the player or the villager of the kind
+    };
+
+    // the history kind of a structure (a public works project or a shop) and back (table 0x0089098C)
+    struct StructureKind {
+        u8 structure; // StructureId
+        s8 kind;      // Kind
+    };
+    static const u32 STRUCTURE_KIND_NUM = 18;
+
+    static const u32 HISTORY_NUM = 35;
+
+    SvTownHistory(); // 0x001B6BD4
+    // (copies in the area 0x0070Cxxx) the entry of the index (NULL behind the last) / the structure of a kind
+    // (StructureId; STRUCTURE_EMPTY_SPACE: none)
+    const Entry* GetEntry(s32 index) const; // 0x0070CDF8
+    u8 GetStructureOfKind(s8 kind) const; // 0x0070CDA8
+
+    static const StructureKind s_StructureKinds[STRUCTURE_KIND_NUM]; // 0x0089098C
+
+    /* 0x0000 */ Entry entries[HISTORY_NUM];
+    /* 0x00D2 */ u8 count;
+    /* 0x00D3 */ u8 pad_0xD3;
 };
-ASSERT_SIZE(SvTownDataUnk1E368, 0xD4);
+ASSERT_SIZE(SvTownHistory, 0xD4);
 
 struct SvTownDataUnk1E448 {
     SvTownDataUnk1E448(); // 0x0024AB04
@@ -495,7 +573,7 @@ struct SvTownData {
     /* 0x1DAC9 */ u8 pad_0x1DAC9;
     /* 0x1DACA */ SvPersonalId unk_0x1DACA;
     /* 0x1DAF8 */ SvMyDesign townFlag; // the design of the town flag (cleared with SvMyDesign's clear 0x00305B40)
-    /* 0x1E368 */ SvTownDataUnk1E368 unk_0x1E368;
+    /* 0x1E368 */ SvTownHistory history;
     /* 0x1E43C */ SvTime unk_0x1E43C; // (read after a load: set as the current date when valid)
     /* 0x1E444 */ SvDate unk_0x1E444;
     /* 0x1E448 */ SvTownDataUnk1E448 unk_0x1E448;

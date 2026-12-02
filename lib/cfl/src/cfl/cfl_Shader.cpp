@@ -3,6 +3,7 @@
 #include "cfl/cfl_Model.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/math/math_ARMv6.h"
 
 #include <cstring>
@@ -14,11 +15,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_FRAGOP_ALPHA_TEST = 0x104;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // the texture units (values of the OpenGL ES API)
 const GLenum TEXTURE0 = 0x84C0;
@@ -203,27 +199,6 @@ DECOMP_NOINLINE void CFLi_PutAlphaTest(const CFLProgramContext*, bool enable)
 }
 
 namespace {
-// the registers of the render target (names are ours, after 3dbrew)
-const u32 REG_VIEWPORT_WIDTH = 0x041;
-const u32 REG_VIEWPORT_INVW = 0x042;
-const u32 REG_VIEWPORT_HEIGHT = 0x043;
-const u32 REG_VIEWPORT_INVH = 0x044;
-const u32 REG_SCISSORTEST_MODE = 0x065;
-const u32 REG_SCISSORTEST_POS = 0x066;
-const u32 REG_SCISSORTEST_DIM = 0x067;
-const u32 REG_VIEWPORT_XY = 0x068;
-const u32 REG_RENDERBUF_DIM = 0x06E;
-const u32 REG_COLORBUFFER_FORMAT = 0x117;
-const u32 REG_COLORBUFFER_LOC = 0x11D;
-const u32 REG_FRAMEBUFFER_DIM = 0x11E;
-const u32 REG_TEXENV0_SOURCE = 0x0C0;
-const u32 REG_TEXENV0_COLOR = 0x0C3;
-const u32 REG_TEXENV1_SOURCE = 0x0C8;
-const u32 REG_TEXENV2_SOURCE = 0x0D0;
-const u32 REG_TEXENV3_SOURCE = 0x0D8;
-const u32 REG_TEXENV4_SOURCE = 0x0F0;
-const u32 REG_TEXENV5_SOURCE = 0x0F8;
-
 // the internal formats of the OpenGL ES API (names after the API)
 const GLenum RGBA4 = 0x8056;
 const GLenum RGB5_A1 = 0x8057;
@@ -301,36 +276,6 @@ DECOMP_NOINLINE void CFLi_PutTexEnv(const CFLProgramContext* context, int mode, 
 }
 
 namespace {
-// the registers of the fragment operations and the vertex input (names are ours, after 3dbrew)
-const u32 REG_FACECULLING_CONFIG = 0x040;
-const u32 REG_EARLYDEPTH_TEST1 = 0x062;
-const u32 REG_TEXUNIT_CONFIG = 0x080;
-const u32 REG_COLOR_OPERATION = 0x100;
-const u32 REG_BLEND_FUNC = 0x101;
-const u32 REG_STENCIL_TEST = 0x105;
-const u32 REG_DEPTH_COLOR_MASK = 0x107;
-const u32 REG_FRAMEBUFFER_INVALIDATE = 0x110;
-const u32 REG_FRAMEBUFFER_FLUSH = 0x111;
-const u32 REG_COLORBUFFER_READING = 0x112;
-const u32 REG_COLORBUFFER_WRITING = 0x113;
-const u32 REG_DEPTHBUFFER_READING = 0x114;
-const u32 REG_DEPTHBUFFER_WRITING = 0x115;
-const u32 REG_118 = 0x118;
-const u32 REG_126 = 0x126;
-const u32 REG_229 = 0x229;
-const u32 REG_RESTART_PRIMITIVE = 0x231;
-const u32 REG_FIXEDATTRIB_INDEX = 0x232;
-const u32 REG_FIXEDATTRIB_DATA = 0x233;
-const u32 REG_VSH_NUM_ATTR = 0x242;
-const u32 REG_245 = 0x245;
-const u32 REG_253 = 0x253;
-const u32 REG_25E = 0x25E;
-const u32 REG_25F = 0x25F;
-const u32 REG_VSH_INPUTBUFFER_CONFIG = 0x2B9;
-const u32 REG_VSH_ENTRYPOINT = 0x2BA;
-const u32 REG_VSH_ATTRIBUTES_PERMUTATION_LOW = 0x2BB;
-const u32 REG_VSH_ATTRIBUTES_PERMUTATION_HIGH = 0x2BC;
-
 const GLenum RGB565 = 0x8D62;
 
 // the memory areas of nngx
@@ -360,7 +305,7 @@ DECOMP_NOINLINE void CFLi_PutFragmentOperation(bool colorWrite, int, bool depth,
         0x3000000,  Header(REG_126, 0x8),
         0,          Header(REG_STENCIL_TEST),
         0,          Header(REG_EARLYDEPTH_TEST1, 0x1),
-        0,          Header(REG_118),
+        0,          Header(REG_EARLYDEPTH_TEST2),
         1,          Header(REG_FRAMEBUFFER_FLUSH),
         1,          Header(REG_FRAMEBUFFER_INVALIDATE),
         0,          Header(REG_COLORBUFFER_READING),
@@ -404,13 +349,13 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
         0, Header(REG_VSH_NUM_ATTR),
         0, Header(REG_VSH_ATTRIBUTES_PERMUTATION_LOW),
         0, Header(REG_VSH_ATTRIBUTES_PERMUTATION_HIGH),
-        0, Header(REG_229, 0x2),
-        0, Header(REG_253, 0x2),
-        0, Header(REG_25E, 0x2),
-        1, Header(REG_25F),
+        0, Header(REG_GEOSTAGE_CONFIG, 0x2),
+        0, Header(REG_GEOSTAGE_CONFIG2, 0x2),
+        0, Header(REG_PRIMITIVE_CONFIG, 0x2),
+        1, Header(REG_RESTART_PRIMITIVE),
         0xF, Header(REG_FIXEDATTRIB_INDEX),
-        1, Header(REG_253, 0x1),
-        0, Header(REG_245, 0x1),
+        1, Header(REG_GEOSTAGE_CONFIG2, 0x1),
+        0, Header(REG_START_DRAW_FUNC0, 0x1),
     };
     header[2] = (count - 1) & 15;
     header[12] = 0x100;
@@ -448,12 +393,12 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
     CFLi_FreeMemory(data);
 
     u32 footer[14] = {
-        1, Header(REG_245, 0x1),
-        1, Header(REG_RESTART_PRIMITIVE),
-        0, Header(REG_253, 0x1),
+        1, Header(REG_START_DRAW_FUNC0, 0x1),
+        1, Header(REG_VTX_FUNC),
+        0, Header(REG_GEOSTAGE_CONFIG2, 0x1),
         1, Header(REG_FRAMEBUFFER_FLUSH),
-        0, Header(REG_25E, 0x8),
-        0, Header(REG_25E, 0x8),
+        0, Header(REG_PRIMITIVE_CONFIG, 0x8),
+        0, Header(REG_PRIMITIVE_CONFIG, 0x8),
         0x7FFF0000, Header(REG_VSH_ENTRYPOINT, 0xC),
     };
     std::memcpy(command, footer, sizeof(footer));
@@ -545,14 +490,6 @@ DECOMP_NOINLINE void CFLi_BindRenderTexture(CFLiTexHandle** texture, int width, 
 }
 
 namespace {
-// the registers of the texture units (names are ours, after 3dbrew)
-const u32 REG_TEXUNIT0_BORDER_COLOR = 0x081;
-const u32 REG_TEXUNIT0_TYPE = 0x08E;
-const u32 REG_TEXUNIT1_BORDER_COLOR = 0x091;
-const u32 REG_TEXUNIT1_TYPE = 0x096;
-const u32 REG_TEXUNIT2_BORDER_COLOR = 0x099;
-const u32 REG_TEXUNIT2_TYPE = 0x09E;
-
 // the filters of the OpenGL ES API
 const GLenum LINEAR = 0x2601;
 const GLenum NEAREST_MIPMAP_LINEAR = 0x2702;
@@ -697,12 +634,6 @@ DECOMP_NOINLINE void CFLi_DrawFacePart(const CFLiFacePart* part)
 }
 
 namespace {
-// the registers of the vertex arrays and the drawing (names are ours, after 3dbrew)
-const u32 REG_ATTRIBBUFFERS_LOC = 0x200;
-const u32 REG_INDEXBUFFER_CONFIG = 0x227;
-const u32 REG_NUMVERTICES = 0x228;
-const u32 REG_DRAWELEMENTS = 0x22F;
-
 // the types of the OpenGL ES API
 const GLenum SHORT = 0x1402;
 const GLenum UNSIGNED_SHORT = 0x1403;
@@ -808,10 +739,10 @@ DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) 
             mode = 3;
         }
         u32 draw[24] = {
-            0, Header(REG_229, 0x2), 0, Header(REG_253, 0x2), 0, Header(REG_25E, 0x2), 1, Header(REG_25F),
-            0, Header(REG_INDEXBUFFER_CONFIG), 0, Header(REG_NUMVERTICES), 0, Header(REG_245, 0x1),
-            1, Header(REG_DRAWELEMENTS), 1, Header(REG_245, 0x1), 1, Header(REG_RESTART_PRIMITIVE),
-            0, Header(REG_25E, 0x8), 0, Header(REG_25E, 0x8),
+            0, Header(REG_GEOSTAGE_CONFIG, 0x2), 0, Header(REG_GEOSTAGE_CONFIG2, 0x2), 0, Header(REG_PRIMITIVE_CONFIG, 0x2), 1, Header(REG_RESTART_PRIMITIVE),
+            0, Header(REG_INDEXBUFFER_CONFIG), 0, Header(REG_NUMVERTICES), 0, Header(REG_START_DRAW_FUNC0, 0x1),
+            1, Header(REG_DRAWELEMENTS), 1, Header(REG_START_DRAW_FUNC0, 0x1), 1, Header(REG_VTX_FUNC),
+            0, Header(REG_PRIMITIVE_CONFIG, 0x8), 0, Header(REG_PRIMITIVE_CONFIG, 0x8),
         };
         draw[0] = primitive->mode == 4 ? 0x100 : 0;
         draw[4] = mode << 8;
@@ -852,9 +783,6 @@ DECOMP_NOINLINE u32* CFLi_BindModelTexture(CFLCharModel* model, CFLiTexHandle* t
 }
 
 namespace {
-const u32 REG_DEPTHMAP_SCALE = 0x04D;
-const u32 REG_DEPTHMAP_OFFSET = 0x04E;
-const u32 REG_DEPTHMAP_ENABLE = 0x06D;
 
 // the target of glGetTexParameteriv (value of the API) and the parameter for the address of the data of the bound
 // texture (name is ours)
@@ -1591,7 +1519,7 @@ u32 s_XluBegin[14] = {
     0, Header(REG_DEPTHBUFFER_WRITING),
 };
 // 0x00976250
-u32 s_ModelEnd[6] = {0, Header(REG_229, 0x2), 0, Header(REG_253, 0x2), 0, Header(REG_25E, 0x2)};
+u32 s_ModelEnd[6] = {0, Header(REG_GEOSTAGE_CONFIG, 0x2), 0, Header(REG_GEOSTAGE_CONFIG2, 0x2), 0, Header(REG_PRIMITIVE_CONFIG, 0x2)};
 
 // the colors of the glasses (RGBA8; name is ours)
 // 0x008A3FBC
@@ -1831,8 +1759,6 @@ const CFLiGlTexFormat s_GlTexFormats[12] = {
 };
 
 namespace {
-const u32 REG_TEXENV1_COLOR = 0x0CB;
-const u32 REG_TEXENV2_COLOR = 0x0D3;
 
 // the formats of glCopyTexImage2D and the native RGB format of the table (values of the API; names are ours)
 const GLenum RGB = 0x1907;

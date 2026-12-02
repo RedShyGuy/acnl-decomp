@@ -15,6 +15,7 @@
 namespace script {
 class Phrase;
 class WordPtrSv;
+class IWord;
 } // namespace script
 namespace sead {
 template <typename T0>
@@ -28,6 +29,11 @@ void Func6148BC(SvNpcRef* dst, const SvNpcRef* src); // 0x006148BC
 bool Func302050(const SvNpcRef* npc); // 0x00302050
 void Func1B29AC(char16* header); // 0x001B29AC
 bool Func769190(const SvFgName* item); // 0x00769190
+struct SvMail;
+// (game code, not decompiled yet; names are ours) the letter of an index of a mailbox of ten letters (the first one
+// for a wrong index) / the letter of the index becomes a copy of mail
+SvMail* GetMailboxLetter(SvMail* letters, u32 index); // 0x002C05F8
+void SetMailboxLetter(SvMail* letters, u32 index, const SvMail* mail); // 0x002C0550
 
 #pragma pack(push, 1)
 struct SvMailPerson {
@@ -106,6 +112,28 @@ struct SvMail {
     // (game code, not decompiled yet; names are ours) no kind in the bits 0..2 of letterFlag / the attached item and
     // the bits 3..4 of letterFlag
     bool Func759120() const; // 0x00759120
+    // (game code, not decompiled yet; names after the addresses) the kind of the receiver (receiver.kind) is 2 or 4 / 6 /
+    // 1 or 3, the status (bits 0..2 of letterFlag) is 3, the status, the bits 3..4 of letterFlag (the appearance of the
+    // attached item), the name of the sender as a word
+    bool Func7590A8() const; // 0x007590A8
+    bool Func7590C0() const; // 0x007590C0
+    bool Func759208() const; // 0x00759208
+    bool Func7590D4() const; // 0x007590D4
+    // (meaning unknown) a test of the letter with the garden data
+    bool Func759144() const; // 0x00759144
+    // the bit 5 of letterFlag (the mail paper of the text area is 42 instead of 41)
+    bool Func75910C() const; // 0x0075910C
+    // the status of the letter (GetStatus: the bits 0..2 of letterFlag; names are ours, the others unknown yet)
+    enum Status
+    {
+        STATUS_UNKNOWN_0 = 0,
+        STATUS_UNREAD = 1,
+        STATUS_UNKNOWN_2 = 2,
+        STATUS_UNKNOWN_3 = 3,
+    };
+    u32 GetStatus() const; // 0x00759DF0
+    u32 Func759134() const; // 0x00759134
+    void GetSenderName(script::IWord* word) const; // 0x00759220
     void Func769154(const SvFgName& item, u32 value); // 0x00769154
     bool LoadNpc(const char* toFile, s32 toLabel, const char* bodyFile, s32 bodyLabel, const char* fromFile,
                  s32 fromLabel, const void* npc, const SvPersonalId* player, const SvFgName* paper,

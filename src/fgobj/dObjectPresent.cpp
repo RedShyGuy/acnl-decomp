@@ -5,6 +5,7 @@
 #include "field/dFdInfo.h"
 #include "fgobj/fgobj_Extern.h"
 #include "fgobj/fgobj_Globals.h"
+#include "Particle/dParticleId.h"
 #include "stage/stage_Extern.h"
 
 namespace fgobj {
@@ -16,8 +17,6 @@ const f32 PRESENT_GRAVITY = 0.5f;
 const s16 BOUNCE_FRAMES = 8;
 const s16 BOUNCE_FRAMES_HIGH = 24;
 const f32 BOUNCE_HIGH = 10.0f;
-// the splash on the water
-const u32 SPLASH_EFFECT_ID = 582;
 } // namespace
 
 // 0x005952C4 (name is ours)
@@ -45,7 +44,7 @@ void fgobj::ObjectPresent::StartSplashEffect()
     } else {
         handle = NULL;
     }
-    if (Func207998(handle, SPLASH_EFFECT_ID, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0)) {
+    if (Func207998(handle, PARTICLE_CGU_WATER_S, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0)) {
         handle->SetPtclCallback(Func2080B0, -1);
     }
 }

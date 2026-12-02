@@ -31,7 +31,7 @@ void ChoiceStandardWin::UpdateTexts()
                 pane->m_Size = nw::lyt::Size(width, pane->m_Size.height);
             }
             render->CommitText();
-            text->sound = item->m_Kind < 11 ? s_KindSounds[item->m_Kind] : SE_SYS_DECIDE;
+            text->sound = item->m_Kind < ChoiceItem::KIND_NUM ? s_KindSounds[item->m_Kind] : SE_SYS_DECIDE;
         } else {
             if (text0 != NULL) {
                 text0->SetString(&sead::SafeStringBase<wchar_t>::s_NullChar, 0);
@@ -146,9 +146,9 @@ void ChoiceStandardWin::OnDecide()
 }
 
 // 0x007131D4 slot 0x10 (name is ours; armlink removed the tail call: falls into SelectWindow::IsClosed)
-void ChoiceStandardWin::Update()
+bool ChoiceStandardWin::IsWindowClosed()
 {
-    m_Window.IsClosed();
+    return m_Window.IsClosed();
 }
 
 // 0x0075C178 slot 0x38 (name is ours)

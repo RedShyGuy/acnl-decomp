@@ -13,6 +13,7 @@
 #include "Sv/dSvStepInner.h"
 #include "netgame/netgame_Api.h"
 #include "nn/util/util_Crc32.h"
+#include "script/dSysSaveLabel.h"
 #include "sead/seadExpHeap.h"
 #include "time/time_Api.h"
 
@@ -248,7 +249,7 @@ void SaveProcess::Run()
         } else {
             // a missing file is made new
             if (m_pRequest->m_Result != 8) {
-                m_pRequest->m_Detail = 8;
+                m_pRequest->m_Detail = SYS_SAVE_READ_FAILED;
                 goto finish;
             }
             g_SvExhibitionHolder.SetLoaded(true);
@@ -272,7 +273,7 @@ void SaveProcess::Run()
         }
     }
     if (!Load(m_pRequest->m_Flags)) {
-        m_pRequest->m_Detail = 8;
+        m_pRequest->m_Detail = SYS_SAVE_READ_FAILED;
         goto finish;
     }
     if (m_pRequest->m_BeforeLoad != NULL && (m_pRequest->m_Flags & SvStepInner::FLAG_DELETE_PLAYER_FILES)) {
@@ -310,7 +311,7 @@ void SaveProcess::Run()
     if (m_pRequest->m_Flags & SvStepInner::FLAG_DELETE_PLAYER_FILES) {
         const s32 result = SvSaveIo::DeletePlayerFiles();
         if (result != SvSaveIo::RESULT_OK) {
-            m_pRequest->m_Detail = 6;
+            m_pRequest->m_Detail = SYS_SAVE_SAVE_FAILED;
             m_pRequest->m_Result = 12;
             SetErrorCode(result);
             goto finish;
@@ -323,7 +324,7 @@ void SaveProcess::Run()
         if (!SvSave(this, 7 << 11)) {
             m_pRequest->m_Result = 12;
             g_SvExhibitionHolder.Free();
-            m_pRequest->m_Detail = 6;
+            m_pRequest->m_Detail = SYS_SAVE_SAVE_FAILED;
             goto finish;
         }
     }
@@ -342,7 +343,7 @@ void SaveProcess::Run()
         const s32 result = SvSaveIo::Commit(!(m_pRequest->m_Flags & SvStepInner::FLAG_KEEP_SECURE_VALUE));
         if (result != SvSaveIo::RESULT_OK) {
             m_pRequest->m_Result = 12;
-            m_pRequest->m_Detail = 6;
+            m_pRequest->m_Detail = SYS_SAVE_SAVE_FAILED;
             SetErrorCode(result);
             goto finish;
         }
@@ -364,7 +365,7 @@ fail:
 
 failSave:
     m_pRequest->m_Result = 12;
-    m_pRequest->m_Detail = 6;
+    m_pRequest->m_Detail = SYS_SAVE_SAVE_FAILED;
 finish:
     Finish(true);
 }

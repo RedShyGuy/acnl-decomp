@@ -87,7 +87,7 @@ public:
     }
 
     // the sort table of the region (Item/Param/Sort<region>.bin)
-    static void LoadSortTable(); // 0x001B054C
+    static bool LoadSortTable(); // 0x001B054C
     static void UnloadSortTable(); // 0x001AFA14
 
     // (not in the unnamed namespace: the binary never writes them, GCC would fold them there)

@@ -1,5 +1,6 @@
 #include "Catalog/dSearchList.h"
 
+#include "Bs/dBsMenuCatalog.h"
 #include "Other/dHeapInit.h"
 #include "Other/dProcMgr.h"
 #include "oml/framework/dProcessManager.h"
@@ -35,16 +36,16 @@ void SearchList::Finalize()
 bool SearchList::SetupItems()
 {
     if (m_pCatalog != NULL) {
-        void* results = *reinterpret_cast<void**>(reinterpret_cast<u8*>(m_pCatalog) + CATALOG_RESULTS_OFFSET);
-        if (results != NULL) {
-            const s32 num = Func14FD98(results);
+        CatalogSearch* search = m_pCatalog->m_pSearch;
+        if (search != NULL) {
+            const s32 num = search->GetPageNum();
             m_pPages = new (HeapInit::s_pUnknown953CC4, 4) SearchResultPage*[num];
-            SearchResultPage* page = Func14FDA0(results);
+            SearchResultPage* page = search->GetFirstPage();
             for (s32 i = 0; i < num; i++) {
                 m_pPages[i] = page;
                 page = page->pNext;
             }
-            m_ItemNum = Func14FDA8(results);
+            m_ItemNum = search->GetResultNum();
         }
     }
     return true;

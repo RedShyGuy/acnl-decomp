@@ -27,9 +27,6 @@ bool Func312888(const SvNpc* npc); // 0x00312888
 bool Func11A1E0(const SvNpc* npc); // 0x0011A1E0 (Thumb)
 bool Func118E3C(SvNpc* npcs, const SvNpc* npc); // 0x00118E3C (Thumb)
 void Func10F514(SvNpc* npcs); // 0x0010F514 (Thumb)
-// the save number of a player of the town (Func71AC00 finds it, Func30A1FC converts it)
-u32 Func71AC00(void* players, const SvPersonalId* player); // 0x0071AC00
-u32 Func30A1FC(void* players, u32 index); // 0x0030A1FC
 // a message of the bulletin board is written from a label with a callback for the words (true: written)
 bool Func3020CC(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
                 const void* a, const void* b, sead::IDelegate1<script::Phrase*>* callback); // 0x003020CC (Thumb)

@@ -3,14 +3,12 @@
 #include "netgame/dNetGameMgr.h"
 
 #include "Bs/dBsTelop.h"
+#include "netgame/dPacketId.h"
 #include "Other/dFriendList.h"
 
 namespace netgame {
 
-
 namespace {
-const u8 PACKET_PROFILE = 127;
-
 enum PlayerFlag : u8
 {
     PLAYER_FLAG_SENT = 1 << 0,

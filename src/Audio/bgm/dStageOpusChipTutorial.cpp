@@ -5,14 +5,14 @@
 void audio::bgm::StageOpusChipTutorial::Setup(stage::Name stage)
 {
     StageOpusShopBase::Setup(stage);
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x005891A4
 void audio::bgm::StageOpusChipTutorial::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x005891C8

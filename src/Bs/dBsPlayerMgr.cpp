@@ -175,10 +175,10 @@ void BsPlayerMgr::GiveTourItems()
                 continue;
             }
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-            if (Func769644(Func71B3B8(outfit))) {
+            if (IsRentalItem(Func71B3B8(outfit))) {
                 Func27B1EC(outfit);
             }
-            if (Func769644(Func71B394(outfit))) {
+            if (IsRentalItem(Func71B394(outfit))) {
                 outfit->heldItem = SvFgName::s_Empty;
             }
             const u32 kind = Func76BB44(&item);

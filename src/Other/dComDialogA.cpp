@@ -149,7 +149,7 @@ void ComDialogA::SetupLayout()
     SetFlagVisible(m_DialogLayout.FindPane("N_anime_00"), false);
     nw::lyt::TextBox* text;
     nw::lyt::TextBox* ruby = NULL;
-    if (GetRegionIndex() != 0) {
+    if (GetRegionIndex() != REGION_INDEX_JAPAN) {
         text = m_DialogLayout.FindTextBox("T_msg_00_W");
     } else {
         text = m_DialogLayout.FindTextBox("T_msg_00");
@@ -186,29 +186,29 @@ void ComDialogA::SetupLayout()
     Compose();
     m_IsBlackShown = false;
     m_IsIconShown = g_CommonDialogArg.isIconShown;
-    switch (g_CommonDialogArg.icon) {
-    case 0:
+    switch (g_CommonDialogArg.openSound) {
+    case CommonDialogArg::OPEN_SOUND_DIALOGUE:
         m_OpenSe = SE_SYS_DIALOGUE_OPEN;
         break;
-    case 1:
+    case CommonDialogArg::OPEN_SOUND_ERROR:
         m_OpenSe = SE_SYS_DIALOGUE_ERROR_OPEN;
         break;
-    case 2:
+    case CommonDialogArg::OPEN_SOUND_FRIEND_SHOUT_ON:
         m_OpenSe = SE_SYS_FRIEND_SHOUT_ON_OK;
         break;
-    case 3:
+    case CommonDialogArg::OPEN_SOUND_FRIEND_SHOUT_OFF:
         m_OpenSe = SE_SYS_FRIEND_SHOUT_OFF_OK;
         break;
-    case 4:
+    case CommonDialogArg::OPEN_SOUND_PARTY_ADD_BEST:
         m_OpenSe = SE_SYS_PARTY_ADD_BEST_OK;
         break;
-    case 5:
+    case CommonDialogArg::OPEN_SOUND_FAVORITE_ON:
         m_OpenSe = SE_SYS_EXH_FAVORITE_ON_OK;
         break;
-    case 6:
+    case CommonDialogArg::OPEN_SOUND_FAVORITE_OFF:
         m_OpenSe = SE_SYS_EXH_FAVORITE_OFF_OK;
         break;
-    case 7:
+    case CommonDialogArg::OPEN_SOUND_QR_SCAN_FINISH:
         m_OpenSe = SE_SYS_QR_SCAN_FINISH;
         break;
     }
@@ -336,6 +336,18 @@ u8 ComDialogA::GetDecidedIndex() const
     return 0;
 }
 
+// 0x0070B518
+u8 ComDialogA::GetSelectingOkIndex() const
+{
+    if (m_pOneButton != NULL) {
+        return m_pOneButton->GetSelectingOkIndex();
+    }
+    if (m_pTwoButtons != NULL) {
+        return m_pTwoButtons->GetSelectingOkIndex();
+    }
+    return 0;
+}
+
 // 0x0070B60C
 bool ComDialogA::IsSelectOkDone() const
 {
@@ -361,22 +373,22 @@ void ComDialogA::Compose()
     }
     script::DialogCompo::Callback callback;
     switch (g_CommonDialogArg.wordKind) {
-    case -6:
+    case CommonDialogArg::WORD_KIND_WORD:
         callback = &ComDialogA::InsertWord;
         break;
-    case -5:
+    case CommonDialogArg::WORD_KIND_ITEM:
         callback = &ComDialogA::InsertItem;
         break;
-    case -4:
+    case CommonDialogArg::WORD_KIND_NUMBER:
         callback = &ComDialogA::InsertNumber;
         break;
-    case -3:
+    case CommonDialogArg::WORD_KIND_PERSON_NUMBER:
         callback = &ComDialogA::InsertPersonNumber;
         break;
-    case -2:
+    case CommonDialogArg::WORD_KIND_PERSON:
         callback = &ComDialogA::InsertPerson;
         break;
-    case -1:
+    case CommonDialogArg::WORD_KIND_NONE:
         callback = NULL;
         break;
     default:
@@ -455,22 +467,22 @@ void ComDialogA::SetupText()
     script::WordFix<512> text;
     script::UiMgr::s_pInstance->Begin(NULL);
     switch (g_CommonDialogArg.wordKind) {
-    case -5:
+    case CommonDialogArg::WORD_KIND_ITEM:
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(g_CommonDialogArg.pItem->GetName(NULL), 0);
         break;
-    case -4: {
+    case CommonDialogArg::WORD_KIND_NUMBER: {
         script::WordNumDigit number;
         number.Func312CD4(g_CommonDialogArg.number, NUMBER_DIGITS, NUMBER_DIGITS, 4);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
         break;
     }
-    case -3: {
+    case CommonDialogArg::WORD_KIND_PERSON_NUMBER: {
         script::WordNumDigit number;
         number.Func312CD4(g_CommonDialogArg.number, NUMBER_DIGITS, NUMBER_DIGITS, 4);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(number, 0);
     }
         // fall through
-    case -2: {
+    case CommonDialogArg::WORD_KIND_PERSON: {
         script::WordFix<9> name;
         Func56DE5C(&name, 4);
         MakePlayerName(&name, g_CommonDialogArg.pPerson->playerData.playerName,
@@ -481,7 +493,7 @@ void ComDialogA::SetupText()
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
         break;
     }
-    case -1:
+    case CommonDialogArg::WORD_KIND_NONE:
         break;
     default: {
         SvPlayer* player = SvGetCurrentPlayer();

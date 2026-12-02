@@ -7,6 +7,7 @@
 #include "Other/dDragIconNode.h"
 #include "Other/dTouchState.h"
 #include "Item/dItemSelectWindow.h"
+#include "Item/dItemSelectNameWindow.h"
 #include "Sound/dSoundMgr.h"
 #include "script/dChoiceStandardItem.h"
 #include "nw/lyt/lyt_Api.h"
@@ -710,4 +711,124 @@ void DragIconControl::Finalize()
         }
     }
     DisableHandCursor();
+}
+
+// 0x0071B980 (name is ours; inline in the original)
+bool DragIconControl::CanShowName() const
+{
+    if (g_TouchState.isTouch) {
+        return false;
+    }
+    if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_A)) {
+        return false;
+    }
+    if (m_IsDragging) {
+        return false;
+    }
+    if (IsSelectOkDone()) {
+        return false;
+    }
+    return m_pFunc != &ButtonActionControl::State_Selecting;
+}
+
+// 0x0029B8B8 (name is ours)
+bool DragIconControl::UpdateNameWindow(ItemSelectNameWindow* window, s32* current, s32* pending, NameIndexFunc func)
+{
+    const s32 index = (this->*func)(*current, *pending);
+    if (*current == index) {
+        return false;
+    }
+    if (!window->IsWaiting()) {
+        *pending = index;
+        return false;
+    }
+    if (window->m_IsShown) {
+        *current = -1;
+        *pending = index;
+        if (index != -1) {
+            window->Hide();
+        } else {
+            window->Close();
+        }
+        return false;
+    }
+    *current = index;
+    *pending = -1;
+    m_pTouchedIcon = NULL;
+    return index != -1;
+}
+
+// 0x0071BAE8 (name is ours)
+s32 DragIconControl::GetNameIndexSimple(s32 current, s32 pending)
+{
+    if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled) {
+        // the hand cursor: the active button under it
+        if (g_TouchState.isTouch) {
+            return -1;
+        }
+        if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_A)) {
+            return -1;
+        }
+        if (m_IsDragging || IsSelectOkDone() || m_pFunc == &ButtonActionControl::State_Selecting) {
+            return -1;
+        }
+        for (ButtonActionNode* node = static_cast<ButtonActionNode*>(m_pFirst); node != NULL;
+             node = static_cast<ButtonActionNode*>(node->m_pNext)) {
+            if (node->IsCursorHover() && (node->IsActivated() || node->m_IsPressed)) {
+                return node->m_Index;
+            }
+        }
+        return -1;
+    }
+    if (g_TouchState.isTouch) {
+        return -1;
+    }
+    if (IsSelectOkDone() || m_pFunc == &ButtonActionControl::State_Selecting) {
+        return -1;
+    }
+    return pending != -1 ? pending : current;
+}
+
+// 0x0071BC40 (name is ours)
+s32 DragIconControl::GetNameIndex(s32 current, s32 pending)
+{
+    if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled) {
+        // the hand cursor: the active button under it
+        if (g_TouchState.isTouch) {
+            return -1;
+        }
+        if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_A)) {
+            return -1;
+        }
+        if (m_IsDragging || IsSelectOkDone() || m_pFunc == &ButtonActionControl::State_Selecting) {
+            return -1;
+        }
+        for (ButtonActionNode* node = static_cast<ButtonActionNode*>(m_pFirst); node != NULL;
+             node = static_cast<ButtonActionNode*>(node->m_pNext)) {
+            if (node->IsCursorHover() && (node->IsActivated() || node->m_IsPressed)) {
+                return node->m_Index;
+            }
+        }
+        return -1;
+    }
+    // the touch: the icon that was touched
+    if (g_TouchState.isTouch) {
+        return -1;
+    }
+    if (g_TouchState.prevIsTouch) {
+        if (m_IsDragging == 1) {
+            return -1;
+        }
+        if (m_pTouchedIcon != NULL && m_pTouchedIcon->IsActivated()) {
+            return m_pTouchedIcon->m_Index;
+        }
+        return -1;
+    }
+    if (pending != -1) {
+        return pending;
+    }
+    if (m_pCurrent != NULL && m_IsDragging != 1 && GetSelectedIndex() != current) {
+        return GetSelectedIndex();
+    }
+    return current;
 }

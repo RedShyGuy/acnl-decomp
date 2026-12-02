@@ -13,7 +13,7 @@ void audio::bgm::StageOpusDream::Setup(stage::Name)
     } else {
         m_IsReady = 1;
         Start();
-        GetTrackMixer()->AddMix(36);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_36);
     }
     s_ClockState.isShop = 1;
 }

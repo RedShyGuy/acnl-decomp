@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 
 namespace fgobj {
@@ -15,7 +16,7 @@ struct BytePairPacket {
     void Send() const; // 0x005958FC
     void Process() const; // 0x005958D4
 
-    static const u8 PACKET_TYPE = 0x48;
+    static const u8 PACKET_TYPE = netgame::PACKET_BYTE_PAIR;
 
     /* 0x0 */ u8 a;
     /* 0x1 */ u8 b;

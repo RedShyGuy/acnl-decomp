@@ -1,5 +1,7 @@
 #include "Other/dMsgWindow.h"
 
+#include "ssys/ma/lyt/dLayoutMgr.h"
+
 // 0x006E751C
 MsgWindow::MsgWindow()
     : m_pTextBox(NULL), m_pTextBox2(NULL), m_pRubyTextBox(NULL), m_pRubyTextBox2(NULL), m_pNameTextBox(NULL),
@@ -45,4 +47,19 @@ void MsgWindow::SetWaitIconVisible(bool)
 // 0x00770A18 (name is ours)
 bool MsgWindow::Func770A18() const
 {
+}
+
+// 0x006C97AC (name is ours)
+void MsgWindow::Draw()
+{
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, false);
+    m_WaitIcon.Draw();
+}
+
+// 0x006C9A80 (name is ours)
+void MsgWindow::Calc()
+{
+    Call();
+    m_Layout.Animate();
+    m_WaitIcon.Calc();
 }

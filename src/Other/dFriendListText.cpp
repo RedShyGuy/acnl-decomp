@@ -1,17 +1,18 @@
 #include "Other/dFriendListText.h"
 
-// ctor candidate(s) 0x0026B8E4 (unverified)
-FriendListText::FriendListText()
+namespace {
+// the most characters of the name and of the town
+const u32 TEXT_LENGTH = 14;
+} // namespace
+
+// 0x0026B8E4 (name after the RTTI)
+FriendListText::FriendListText() : m_Name(TEXT_LENGTH), m_Town(TEXT_LENGTH)
 {
 }
 
-// 0x0026B938 slot 0x00 | virtual slot, introduced by FriendListText
-void FriendListText::vf_0x00()
+// 0x0026B938 slot 0x00
+// 0x0026B910 (deleting dtor)
+FriendListText::~FriendListText()
 {
+    // (only the members are destroyed)
 }
-
-// 0x0026B910 slot 0x04 | virtual slot, introduced by FriendListText
-void FriendListText::vf_0x04()
-{
-}
-

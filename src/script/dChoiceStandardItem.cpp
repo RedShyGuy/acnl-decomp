@@ -31,7 +31,7 @@ void ChoiceStandardItem::UpdateTexts()
                 pane->m_Size = nw::lyt::Size(width, pane->m_Size.height);
             }
             render->CommitText();
-            text->sound = item->m_Kind < 11 ? s_KindSounds[item->m_Kind] : SE_SYS_DECIDE;
+            text->sound = item->m_Kind < ChoiceItem::KIND_NUM ? s_KindSounds[item->m_Kind] : SE_SYS_DECIDE;
         } else if (textBox != NULL) {
             textBox->SetString(&sead::SafeStringBase<wchar_t>::s_NullChar, 0);
         }
@@ -39,17 +39,17 @@ void ChoiceStandardItem::UpdateTexts()
 }
 
 // 0x005E90F8 (name is ours)
-bool ChoiceStandardItem::SetupTextBoxes(u32 arg)
+bool ChoiceStandardItem::SetupTextBoxes(ssys::ma::lyt::ArcResAccReader* reader)
 {
     if (!m_IsSetup) {
         bool isSetup = true;
-        if (arg == 0) {
-            isSetup = m_Window.IsSetup();
+        if (reader == NULL) {
+            isSetup = m_Window.ReadArchive();
             if (!isSetup) {
                 return static_cast<s8>(m_IsSetup);
             }
         }
-        if ((m_Window.Setup(arg) & isSetup) != 0) {
+        if ((m_Window.Setup(reader) & isSetup) != 0) {
             m_IsSetup = 1;
             for (s32 i = 0; i < ITEM_NUM; i++) {
                 m_pRenders[i]->SetTextBoxes(m_Window.m_Texts[i].pText, NULL);
@@ -123,9 +123,9 @@ ChoiceStandardItem::~ChoiceStandardItem()
 }
 
 // 0x0071DD68 slot 0x10 (name is ours; armlink removed the tail call: falls into ItemSelectWindow::IsClosed)
-void ChoiceStandardItem::Update()
+bool ChoiceStandardItem::IsWindowClosed()
 {
-    m_Window.IsClosed();
+    return m_Window.IsClosed();
 }
 
 // 0x0075C200 slot 0x18 (name is ours)
@@ -146,10 +146,10 @@ s32 ChoiceStandardItem::GetCancelValue() const
     return -1;
 }
 
-// 0x002BB0AC slot 0x34 (name is ours)
+// 0x002BB0AC slot 0x34 (name is ours; armlink removed the tail call: falls into ItemSelectWindow::RequestClose)
 void ChoiceStandardItem::OnDecide()
 {
-    m_Window.Change(&ItemSelectWindow::State_Close);
+    m_Window.RequestClose();
 }
 
 // 0x0075C1EC slot 0x38 (name is ours)
@@ -163,9 +163,16 @@ void script::ChoiceStandardItem::Draw()
     m_Window.Draw();
 }
 
-// 0x002BABBC
-void script::ChoiceStandardItem::Func2BABBC()
+// 0x002BABBC (name is ours)
+bool script::ChoiceStandardItem::Finalize()
 {
+    m_IsSetup = 0;
+    for (s32 i = 0; i < ITEM_NUM; i++) {
+        m_pRenders[i]->Clear();
+    }
+    m_pTitle->Clear();
+    // (the original falls into ItemSelectWindow::Finalize)
+    return m_Window.Finalize();
 }
 
 } // namespace script

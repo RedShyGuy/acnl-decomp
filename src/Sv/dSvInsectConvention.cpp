@@ -673,8 +673,8 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
             for (u32 i = 0; i < 3; i++) {
                 if (placePlayers[i].IsValid()) {
                     SvPlayerData* players = &GetGardenPlus()->data.players;
-                    const u32 index = Func71AC00(players, &placePlayers[i]);
-                    SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(Func30A1FC(players, index)));
+                    SvPlayer* found = players->Find(&placePlayers[i]);
+                    SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(players->GetIndex(found)));
                     if (!(flags & 2) && player != NULL) {
                         reinterpret_cast<u8&>(player->unk_0x8A3C.natLetter) |= 1 << i;
                     }

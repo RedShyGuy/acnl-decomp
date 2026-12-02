@@ -10,11 +10,10 @@
 #include "nw/gfx/res/gfx_ResSkeleton.h"
 #include "sead/seadHeap.h"
 #include "sead/seadSafeStringBase.h"
+#include "ssys/ma/lyt/dLayout.h"
 
 namespace g3d {
 namespace {
-// the draw mode of the top screen (ssys::ma::lyt::Layout)
-const u32 DRAW_MODE_TOP_LEFT = 0x400;
 // the heap of the node of a group
 const u32 NODE_HEAP_SIZE = 800;
 
@@ -77,7 +76,7 @@ void g3d::SortMeshGroup::DrawOpaqueFunc(nw::gfx::MeshRenderer* renderer, void* u
 void g3d::SortMeshGroup::DrawOpaque(nw::gfx::MeshRenderer* renderer)
 {
     nn::math::MTX34 viewMatrix;
-    viewMatrix = graphic::ScreenCamera::s_Instance.GetViewMatrix(DRAW_MODE_TOP_LEFT);
+    viewMatrix = graphic::ScreenCamera::s_Instance.GetViewMatrix(ssys::ma::lyt::Layout::DRAW_MODE_TOP_LEFT);
     for (nw::gfx::Model** it = m_Models.m_pBegin; it != m_Models.m_pEnd; ++it) {
         nw::gfx::SkeletalModel* skeletalModel = nw::gfx::DynamicCast<nw::gfx::SkeletalModel>(*it);
         if (skeletalModel != NULL) {

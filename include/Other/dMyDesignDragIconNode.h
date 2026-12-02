@@ -3,14 +3,10 @@
 #include "decomp.h"
 #include "Other/dDragIconNode.h"
 #include "Other/dLayout.h"
+#include "nw/gfx/res/gfx_ResTexture.h"
 
 struct SvMyDesign;
 namespace nw {
-namespace gfx {
-namespace res {
-struct ResImageTextureData;
-} // namespace res
-} // namespace gfx
 namespace lyt {
 class Picture;
 } // namespace lyt
@@ -44,7 +40,7 @@ public:
     void SetWearableMarkVisible(bool visible); // 0x00320C88
     // the picture shows the texture of the design
     void UpdatePicture(); // 0x00320CA8
-    void UpdatePicture(const nw::gfx::res::ResImageTextureData* const* unused); // 0x00320CB0
+    void UpdatePicture(const nw::gfx::res::ResImageTexture* unused); // 0x00320CB0
     // the root pane of the layout
     void SetVisible(bool visible); // 0x00320DC4
     // the icon shows its design (or is hidden without one)
@@ -53,12 +49,12 @@ public:
     void ApplyAnim(bool isFirst); // 0x00320E94
 
     ::Layout m_IconLayout;                                  // 0x130
-    const nw::gfx::res::ResImageTextureData* m_pTexture;    // 0x27C the texture the design is drawn into
+    nw::gfx::res::ResImageTexture m_Texture;                // 0x27C the texture the design is drawn into
     nw::lyt::Pane* m_pWearableMark;                         // 0x280 P_pro_00
     nw::lyt::Picture* m_pPicture;                           // 0x284 P_texture_00
     ssys::ma::lyt::Animation* m_pAnim;                      // 0x288
     SvMyDesign* m_pDesign;                                  // 0x28C
 };
-ASSERT_OFFSET(MyDesignDragIconNode, m_pTexture, 0x27C);
+ASSERT_OFFSET(MyDesignDragIconNode, m_Texture, 0x27C);
 ASSERT_OFFSET(MyDesignDragIconNode, m_pDesign, 0x28C);
 ASSERT_SIZE(MyDesignDragIconNode, 0x290);

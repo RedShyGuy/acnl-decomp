@@ -1195,7 +1195,7 @@ bool BsStrcMgr::Func6DCC34()
     if (items != NULL && GetGardenPlus()->data.townData.unk_0xEE2C.campgroundCampingCar[1] == SvFgName::NAME_LYCHEE) {
         return false;
     }
-    const u8* player = static_cast<const u8*>(g_UnknownAAFF18.unk234);
+    const u8* player = reinterpret_cast<const u8*>(g_UnkAAFF18.pPlayer);
     if (player == NULL) {
         return false;
     }

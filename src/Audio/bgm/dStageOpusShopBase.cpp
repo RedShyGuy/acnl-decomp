@@ -16,7 +16,7 @@ void audio::bgm::StageOpusShopBase::Setup(stage::Name)
     m_LastSecond = GetSecond();
     s_ClockState.isShop = 1;
     if (!s_TownState.isShopMixOff && m_HasMix36 == 1 && (m_HasMix36Online || !netgame::IsMultiplePlayer())) {
-        GetTrackMixer()->AddMix(36);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_36);
     }
 }
 

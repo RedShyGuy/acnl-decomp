@@ -1,3 +1,4 @@
+#include "event/dEventBase.h"
 #include "script/dInsertEngine.h"
 #include "script/dInsert.h"
 #include "Other/dRegion.h"
@@ -409,7 +410,7 @@ void InsertEngine::TagAmPm(const Tag* tag)
 void InsertEngine::TagPartOfDay(const Tag* tag)
 {
     // (Japan: the tag 5/23, else 5/22)
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         m_pInsert->UpdateAmPm();
     } else {
         m_pInsert->UpdatePartOfDayText();
@@ -429,7 +430,7 @@ void InsertEngine::Tag5_24(const Tag* tag)
 void InsertEngine::Tag5_25(const Tag* tag)
 {
     u32 index;
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         index = *reinterpret_cast<const u8*>(tag->args);
         if (index < 10) {
             m_pInsert->UpdateTag5_24(index);

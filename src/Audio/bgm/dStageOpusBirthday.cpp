@@ -4,13 +4,13 @@
 // 0x0058796C
 void audio::bgm::StageOpusBirthday::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(28);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_28);
 }
 
 // 0x00587980
 void audio::bgm::StageOpusBirthday::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(28);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_28);
 }
 
 // 0x00587998

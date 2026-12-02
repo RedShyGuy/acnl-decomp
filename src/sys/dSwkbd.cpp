@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "event/dEventBase.h"
 #include "Other/dRegion.h"
 #include "sead/seadHeap.h"
 #include "sead/seadNew.h"
@@ -33,7 +34,7 @@ bool g_IsFinished = false;
 // 0x0095F0EA
 bool g_IsBufferOwned = true;
 // 0x0095F0EB
-u8 g_Unknown95F0EB = 19;
+u8 g_KeyboardKind = KEYBOARD_KIND_NONE;
 // 0x0095F100
 LMS_MessageBinary* g_pMessage = NULL;
 // 0x0095F104
@@ -89,7 +90,7 @@ void InitSetting()
     setting._unknown0x00 = -1;
 
     s32 mode = setting.mode;
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         if (mode != 0 && mode != 2 && mode != 3 && mode != 4) {
             mode = 0;
         }
@@ -101,19 +102,19 @@ void InitSetting()
     setting.mode = mode;
 
     s32 kanaMode = setting.kanaMode;
-    if (GetRegion() != 0 || static_cast<u32>(kanaMode) >= 3) {
+    if (GetRegion() != event::REGION_JAPAN || static_cast<u32>(kanaMode) >= 3) {
         kanaMode = 0;
     }
     setting.kanaMode = kanaMode;
 
     s32 kanaKeySet = setting.kanaKeySet;
-    if (GetRegion() != 0 || static_cast<u32>(kanaKeySet) >= 2) {
+    if (GetRegion() != event::REGION_JAPAN || static_cast<u32>(kanaKeySet) >= 2) {
         kanaKeySet = 0;
     }
     setting.kanaKeySet = kanaKeySet;
 
     s32 cellPhoneKeySet = setting.cellPhoneKeySet;
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         if (cellPhoneKeySet != 2 && cellPhoneKeySet != 3 && cellPhoneKeySet != 6) {
             cellPhoneKeySet = 2;
         }
@@ -147,7 +148,7 @@ void ResetSetting(KeyboardSetting* setting)
     setting->kanaKeySet = 0;
     setting->_unknown0x14 = 0;
     setting->_unknown0x18 = 0;
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         setting->cellPhoneKeySet = 2;
         setting->mode = 0;
         setting->defaultMode = 0;
@@ -172,7 +173,7 @@ void RestoreSetting()
     setting.kanaKeySet = 0;
     setting._unknown0x14 = 0;
     setting._unknown0x18 = 0;
-    setting.cellPhoneKeySet = GetRegion() != 0 ? 2 : 0;
+    setting.cellPhoneKeySet = GetRegion() != event::REGION_JAPAN ? 2 : 0;
     if (setting.kanaMode == 2) {
         setting.kanaMode = 1;
     }
@@ -235,7 +236,7 @@ bool Create()
 {
     KeyboardParam& param = g_KeyboardParam;
     param._unknown0x000 = 0;
-    param.result = -1;
+    param.result = KEYBOARD_RESULT_NONE;
     param.flags |= KeyboardParam::FLAG_AT_SIGN;
     param._unknown0x144 = -1;
     param._unknown0x148 = 0;
@@ -283,7 +284,7 @@ bool Create()
         }
     }
     if (param.flags != 0) {
-        if ((param.flags & KeyboardParam::FLAG_SHORT) != 0) {
+        if ((param.flags & KeyboardParam::FLAG_CHECK_TEXT) != 0) {
             param.isNewlineAllowed = false;
             if (param.maxLength > 64) {
                 param.maxLength = 64;
@@ -296,7 +297,7 @@ bool Create()
 
     if (static_cast<u32>(param._unknown0x000) >= 6 || static_cast<u32>(param._unknown0x004) >= 3 || static_cast<u32>(param.acceptMode) >= 5 ||
         static_cast<u32>(param.isMasked) >= 3) {
-        param.result = -2;
+        param.result = KEYBOARD_RESULT_INVALID;
         g_IsFinished = true;
         return false;
     }
@@ -310,7 +311,7 @@ bool Create()
                 break;
             }
             if (j == 16) {
-                param.result = -2;
+                param.result = KEYBOARD_RESULT_INVALID;
                 g_IsFinished = true;
                 return false;
             }
@@ -327,7 +328,7 @@ bool Create()
     if ((param.flags & KeyboardParam::FLAG_BACKSLASH) != 0) {
         g_ForbiddenChars[g_ForbiddenCharNum++] = '\\';
     }
-    if (g_Unknown95F0EB == 17 || g_Unknown95F0EB == 18) {
+    if (g_KeyboardKind == KEYBOARD_KIND_DREAM_ADDRESS || g_KeyboardKind == KEYBOARD_KIND_DREAM_ADDRESS_2) {
         g_ForbiddenChars[g_ForbiddenCharNum++] = '-';
         g_ForbiddenChars[g_ForbiddenCharNum++] = ':';
         g_ForbiddenChars[g_ForbiddenCharNum++] = '\'';

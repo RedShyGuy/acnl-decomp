@@ -42,7 +42,7 @@ void audio::bgm::StageOpusPrologue4::Leave(stage::Name)
 {
     Stop();
     if (s_TownState.isLow) {
-        GetTrackMixer()->RemoveMix(45);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_45);
     }
     m_IsTown = 0;
     StageOpusVillageDowntown::UpdateAmbience();
@@ -65,7 +65,7 @@ void audio::bgm::StageOpusPrologue4::ReadyKeep()
         return;
     }
     if (!m_IsHouseChosen) {
-        GetTrackMixer()->RemoveMix(21);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
     }
 }
 
@@ -81,13 +81,13 @@ void audio::bgm::StageOpusPrologue4::EnterKeep()
     if (m_IsHouseChosen) {
         return;
     }
-    if (GetTrackMixer()->IsMixActive(21)) {
+    if (GetTrackMixer()->IsMixActive(TrackMixer::MIX_UNKNOWN_21)) {
         return;
     }
     if (player == NULL || player->playerFlags.houseLocationChosen) {
         return;
     }
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
     m_KeepsMix21 = 1;
 }
 

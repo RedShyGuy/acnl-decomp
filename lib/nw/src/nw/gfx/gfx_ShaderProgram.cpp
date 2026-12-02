@@ -1,5 +1,6 @@
 #include "nw/gfx/gfx_ShaderProgram.h"
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gx/detail/gx_Shader.h"
 #include "nn/nstd/nstd_String.h"
@@ -15,11 +16,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_VSH_COM_MODE = 0x244;
-const u32 REG_GSH_BOOLUNIFORM = 0x280;
-const u32 REG_VSH_BOOLUNIFORM = 0x2B0;
 
 // the upper half of a BOOLUNIFORM value
 const u32 BOOL_UNIFORM_HIGH = 0x7FFF0000;

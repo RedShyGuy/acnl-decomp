@@ -16,6 +16,13 @@ class Pane;
 class Control2Button : public ::ControlButtonBase
 {
 public:
+    // the buttons (GetDecidedIndex; the menus name them after their texts: Quit / OK, Close / Erase ...)
+    enum Button : u8
+    {
+        BUTTON_LEFT = 0,
+        BUTTON_RIGHT = 1,
+    };
+
     // (inline in the owners)
     Control2Button() : ControlButtonBase(m_Buttons, 2) {}
     // 0x00775FCC (thunk)

@@ -1,5 +1,6 @@
 #include "ssys/ma/lyt/dLayout.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Api.h"
@@ -15,12 +16,10 @@ namespace ssys {
 namespace ma {
 namespace lyt {
 namespace {
-const u32 REG_SCISSORTEST_MODE = 0x065;
 // the parameter of NN_GX_CMDLIST_BINDING (nngxGetCmdlistParameteri)
 const u32 CMDLIST_BINDING = 0x207;
 // the parallax of the 3D camera is relative to the width of the upper screen
 const f32 PARALLAX_WIDTH = 400.0f;
-
 
 // (inline) a coordinate of the scissor rectangle inside [0, size) (name is ours)
 inline u16 ClampScissor(f32 value, u16 size)

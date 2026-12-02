@@ -120,6 +120,12 @@ public:
         m_Flag &= ~FLAG_MTX_CONDITION_MASK;
     }
     // (inline, name is ours)
+    void SetScale(const nn::math::VEC2& value)
+    {
+        m_Scale = value;
+        m_Flag &= ~FLAG_MTX_CONDITION_MASK;
+    }
+    // (inline, name is ours)
     void SetRotate(const nn::math::VEC3& value)
     {
         m_Rotate = value;

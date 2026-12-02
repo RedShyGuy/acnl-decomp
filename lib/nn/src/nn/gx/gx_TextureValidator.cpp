@@ -1,3 +1,4 @@
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/gx/detail/gx_Inline.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
@@ -28,17 +29,6 @@ const GLenum WRAP_MIRRORED_REPEAT = 0x8370;
 const GLenum SAMPLER_TYPE_PROJECTION = 0x6E00;
 
 // the registers
-const u32 REG_FIRST = 0x80;
-const u32 REG_CONFIG = 0x80;
-const u32 REG_UNIT0_BORDER = 0x81;
-const u32 REG_UNIT0_DIMENSION = 0x82;
-const u32 REG_UNIT0_PARAMETER = 0x83;
-const u32 REG_UNIT0_LOD = 0x84;
-const u32 REG_UNIT0_ADDRESS = 0x85; // (0x85-0x8A: the faces of a cube map)
-const u32 REG_UNIT0_SHADOW = 0x8B;
-const u32 REG_UNIT0_TYPE = 0x8E;
-const u32 REG_UNIT1_BORDER = 0x91;
-const u32 REG_UNIT2_BORDER = 0x99;
 // the registers of units 1 and 2 after their border color
 const u32 UNIT_DIMENSION = 1;
 const u32 UNIT_PARAMETER = 2;
@@ -84,7 +74,7 @@ const u32 DIMENSION_WIDTH_MASK = 0x7FF << 16;
 
 inline u32& Register(GlState* pState, u32 reg)
 {
-    return pState->m_TextureRegisters[reg - REG_FIRST];
+    return pState->m_TextureRegisters[reg - REG_TEXUNIT_CONFIG];
 }
 
 inline u32 MakeBorderColor(const TextureParameters* pParameters)
@@ -246,7 +236,7 @@ DECOMP_ALWAYS_INLINE GLenum ValidateUnit(GlState* pState, u32* pRegisters, u32 f
     SetEtc1(&pRegisters[UNIT_PARAMETER], pSurface);
     SetDimension(&pRegisters[UNIT_DIMENSION], pSurface);
     SetAddress(&pRegisters[UNIT_ADDRESS], pSurface->m_Address);
-    Register(pState, REG_CONFIG) |= enableBit;
+    Register(pState, REG_TEXUNIT_CONFIG) |= enableBit;
     pRegisters[UNIT_TYPE] = (pRegisters[UNIT_TYPE] & ~0xF) | (pSurface->m_HwFormat & 0xF);
     __cb_writeRegs(firstRegister, UNIT_REGISTER_COUNT, pRegisters);
     return 0;
@@ -262,13 +252,13 @@ GLenum ValidateTexture2D(Texture2D* pTexture, s32 unit)
         // the unit is off
         switch (unit) {
         case 0:
-            Register(pState, REG_CONFIG) &= ~1;
+            Register(pState, REG_TEXUNIT_CONFIG) &= ~1;
             break;
         case 1:
-            Register(pState, REG_CONFIG) &= ~2;
+            Register(pState, REG_TEXUNIT_CONFIG) &= ~2;
             break;
         case 2:
-            Register(pState, REG_CONFIG) &= ~4;
+            Register(pState, REG_TEXUNIT_CONFIG) &= ~4;
             break;
         default:
             return ERROR_INVALID_VALUE;
@@ -280,13 +270,13 @@ GLenum ValidateTexture2D(Texture2D* pTexture, s32 unit)
     u32 borderColor = MakeBorderColor(pParameters);
     switch (unit) {
     case 0: {
-        u32* pParameter = &Register(pState, REG_UNIT0_PARAMETER);
-        u32* pLod = &Register(pState, REG_UNIT0_LOD);
-        Register(pState, REG_UNIT0_BORDER) = borderColor;
+        u32* pParameter = &Register(pState, REG_TEXUNIT0_PARAM);
+        u32* pLod = &Register(pState, REG_TEXUNIT0_LOD);
+        Register(pState, REG_TEXUNIT0_BORDER_COLOR) = borderColor;
         *pParameter &= ~PARAMETER_UNKNOWN_20;
-        SetDimension(&Register(pState, REG_UNIT0_DIMENSION), pSurface);
+        SetDimension(&Register(pState, REG_TEXUNIT0_DIM), pSurface);
         SetLodBias(pLod, pParameters->m_LodBias);
-        Register(pState, REG_UNIT0_TYPE) = (Register(pState, REG_UNIT0_TYPE) & ~0xF) | (pSurface->m_HwFormat & 0xF);
+        Register(pState, REG_TEXUNIT0_TYPE) = (Register(pState, REG_TEXUNIT0_TYPE) & ~0xF) | (pSurface->m_HwFormat & 0xF);
         GLenum format = pSurface->m_Format;
         if (format == FORMAT_SHADOW) {
             *pLod &= ~(LOD_MIN_LEVEL_MASK | LOD_MAX_LEVEL_MASK);
@@ -299,7 +289,7 @@ GLenum ValidateTexture2D(Texture2D* pTexture, s32 unit)
             *pParameter &= ~(PARAMETER_ETC1_MASK | PARAMETER_TYPE_MASK | PARAMETER_MAG_LINEAR | PARAMETER_MIN_LINEAR | PARAMETER_WRAP_S_MASK |
                              PARAMETER_WRAP_T_MASK);
             *pLod &= ~(LOD_MIN_LEVEL_MASK | LOD_MAX_LEVEL_MASK | LOD_BIAS_MASK);
-            Register(pState, REG_UNIT0_BORDER) = 0;
+            Register(pState, REG_TEXUNIT0_BORDER_COLOR) = 0;
         } else if (IsColorFormat(format)) {
             if (pState->m_SamplerTypes[0] == SAMPLER_TYPE_PROJECTION) {
                 *pParameter = (*pParameter & ~PARAMETER_TYPE_MASK) | (TYPE_PROJECTION << PARAMETER_TYPE_SHIFT);
@@ -311,16 +301,16 @@ GLenum ValidateTexture2D(Texture2D* pTexture, s32 unit)
         } else {
             return ERROR_INVALID_OPERATION;
         }
-        SetAddress(&Register(pState, REG_UNIT0_ADDRESS), pSurface->m_Address);
-        Register(pState, REG_CONFIG) |= 1;
-        __cb_writeRegs(REG_UNIT0_BORDER, UNIT0_REGISTER_COUNT, &Register(pState, REG_UNIT0_BORDER));
-        PutCommand(Register(pState, REG_UNIT0_TYPE), 0xF0000 | REG_UNIT0_TYPE);
+        SetAddress(&Register(pState, REG_TEXUNIT0_ADDR1), pSurface->m_Address);
+        Register(pState, REG_TEXUNIT_CONFIG) |= 1;
+        __cb_writeRegs(REG_TEXUNIT0_BORDER_COLOR, UNIT0_REGISTER_COUNT, &Register(pState, REG_TEXUNIT0_BORDER_COLOR));
+        PutCommand(Register(pState, REG_TEXUNIT0_TYPE), 0xF0000 | REG_TEXUNIT0_TYPE);
         break;
     }
     case 1:
-        return ValidateUnit(pState, &Register(pState, REG_UNIT1_BORDER), REG_UNIT1_BORDER, 2, pTexture, borderColor);
+        return ValidateUnit(pState, &Register(pState, REG_TEXUNIT1_BORDER_COLOR), REG_TEXUNIT1_BORDER_COLOR, 2, pTexture, borderColor);
     case 2:
-        return ValidateUnit(pState, &Register(pState, REG_UNIT2_BORDER), REG_UNIT2_BORDER, 4, pTexture, borderColor);
+        return ValidateUnit(pState, &Register(pState, REG_TEXUNIT2_BORDER_COLOR), REG_TEXUNIT2_BORDER_COLOR, 4, pTexture, borderColor);
     default:
         break;
     }
@@ -349,17 +339,17 @@ GLenum ValidateTextureCube(TextureCube* pTexture, s32 unit)
     }
     GLenum error = face != static_cast<s32>(CUBE_FACE_COUNT) ? ERROR_INVALID_OPERATION : 0;
     if (!pState->m_IsTextureCubeEnabled[unit] || error != 0) {
-        Register(pState, REG_CONFIG) &= ~1;
+        Register(pState, REG_TEXUNIT_CONFIG) &= ~1;
         return error;
     }
     const TextureParameters* pParameters = &pTexture->m_Parameters;
-    u32* pParameter = &Register(pState, REG_UNIT0_PARAMETER);
-    u32* pLod = &Register(pState, REG_UNIT0_LOD);
+    u32* pParameter = &Register(pState, REG_TEXUNIT0_PARAM);
+    u32* pLod = &Register(pState, REG_TEXUNIT0_LOD);
     *pParameter &= ~(PARAMETER_UNKNOWN_20 | PARAMETER_MIPMAP_LINEAR);
-    Register(pState, REG_UNIT0_BORDER) = MakeBorderColor(pParameters);
-    SetDimension(&Register(pState, REG_UNIT0_DIMENSION), pFirst);
-    Register(pState, REG_UNIT0_SHADOW) &= 0xFF000000;
-    Register(pState, REG_UNIT0_TYPE) = (Register(pState, REG_UNIT0_TYPE) & ~0xF) | (pFirst->m_HwFormat & 0xF);
+    Register(pState, REG_TEXUNIT0_BORDER_COLOR) = MakeBorderColor(pParameters);
+    SetDimension(&Register(pState, REG_TEXUNIT0_DIM), pFirst);
+    Register(pState, REG_TEXUNIT0_SHADOW) &= 0xFF000000;
+    Register(pState, REG_TEXUNIT0_TYPE) = (Register(pState, REG_TEXUNIT0_TYPE) & ~0xF) | (pFirst->m_HwFormat & 0xF);
     GLenum format = pFirst->m_Format;
     if (format == FORMAT_SHADOW) {
         *pParameter = (*pParameter & ~(PARAMETER_TYPE_MASK | PARAMETER_WRAP_S_MASK | PARAMETER_WRAP_T_MASK | PARAMETER_ETC1_MASK)) |
@@ -373,14 +363,14 @@ GLenum ValidateTextureCube(TextureCube* pTexture, s32 unit)
     } else {
         return ERROR_INVALID_OPERATION;
     }
-    SetAddress(&Register(pState, REG_UNIT0_ADDRESS), pFirst->m_Address);
+    SetAddress(&Register(pState, REG_TEXUNIT0_ADDR1), pFirst->m_Address);
     for (u32 i = 1; i < CUBE_FACE_COUNT; i++) {
-        u32* pAddress = &Register(pState, REG_UNIT0_ADDRESS + i);
+        u32* pAddress = &Register(pState, REG_TEXUNIT0_ADDR1 + i);
         *pAddress = (*pAddress & 0xFFC00000) | ((nngxlowGetPhysicalAddr(pTexture->m_Faces[i].m_Address) >> 3) & 0x3FFFFF);
     }
-    Register(pState, REG_CONFIG) |= 1;
-    __cb_writeRegs(REG_UNIT0_BORDER, UNIT0_REGISTER_COUNT, &Register(pState, REG_UNIT0_BORDER));
-    PutCommand(Register(pState, REG_UNIT0_TYPE), 0xF0000 | REG_UNIT0_TYPE);
+    Register(pState, REG_TEXUNIT_CONFIG) |= 1;
+    __cb_writeRegs(REG_TEXUNIT0_BORDER_COLOR, UNIT0_REGISTER_COUNT, &Register(pState, REG_TEXUNIT0_BORDER_COLOR));
+    PutCommand(Register(pState, REG_TEXUNIT0_TYPE), 0xF0000 | REG_TEXUNIT0_TYPE);
     return 0;
 }
 } // namespace
@@ -391,7 +381,7 @@ void __txv_initializeTextureValidator(u32* pDirtyMask)
 {
     *pDirtyMask = DIRTY_TEXTURE;
     GlState* pState = s_pGlState;
-    Register(pState, REG_CONFIG) = (Register(pState, REG_CONFIG) & ~0x2000) | 0x11000;
+    Register(pState, REG_TEXUNIT_CONFIG) = (Register(pState, REG_TEXUNIT_CONFIG) & ~0x2000) | 0x11000;
     __txv_initializeTextureValidatorHWRegister();
 }
 
@@ -402,15 +392,15 @@ void __txv_initializeTextureValidatorHWRegister()
     for (s32 i = 0; i <= 30; i++) {
         switch (i) {
         case 0:
-            PutCommand(0x11000, 0xD0000 | REG_CONFIG);
+            PutCommand(0x11000, 0xD0000 | REG_TEXUNIT_CONFIG);
             break;
         case 12:
-            PutCommand(0xFF0000, 0xF0000 | (REG_FIRST + 12));
+            PutCommand(0xFF0000, 0xF0000 | (REG_TEXUNIT_CONFIG + 12));
             break;
         case 15:
             break;
         default:
-            PutCommand(0, (REG_FIRST + i) | 0xF0000);
+            PutCommand(0, (REG_TEXUNIT_CONFIG + i) | 0xF0000);
             break;
         }
     }
@@ -449,11 +439,11 @@ void __txv_validateTextureValidator(const u32* pDirtyFlags)
         isChanged = true;
     }
     if (isChanged) {
-        u32 config = Register(pState, REG_CONFIG);
+        u32 config = Register(pState, REG_TEXUNIT_CONFIG);
         if ((config & 7) != 0) {
             // the cache of the texture units is cleared after a change
-            PutCommand(config, 0x10000 | REG_CONFIG);
-            PutCommand(0x10000, 0x50000 | REG_CONFIG);
+            PutCommand(config, 0x10000 | REG_TEXUNIT_CONFIG);
+            PutCommand(0x10000, 0x50000 | REG_TEXUNIT_CONFIG);
         }
     }
 }

@@ -75,12 +75,36 @@ ASSERT_OFFSET(BsCommonDialog, m_Dialog, 0x4C);
 // the request of the common dialog (BsMenuMgr::Func6D32D0 resets it; names are ours)
 struct CommonDialogArg
 {
+    // the sound when the window opens (ComDialogA::Load; names after the sounds)
+    enum OpenSound : u8
+    {
+        OPEN_SOUND_DIALOGUE = 0,          // SE_SYS_DIALOGUE_OPEN
+        OPEN_SOUND_ERROR = 1,             // SE_SYS_DIALOGUE_ERROR_OPEN
+        OPEN_SOUND_FRIEND_SHOUT_ON = 2,   // SE_SYS_FRIEND_SHOUT_ON_OK
+        OPEN_SOUND_FRIEND_SHOUT_OFF = 3,  // SE_SYS_FRIEND_SHOUT_OFF_OK
+        OPEN_SOUND_PARTY_ADD_BEST = 4,    // SE_SYS_PARTY_ADD_BEST_OK
+        OPEN_SOUND_FAVORITE_ON = 5,       // SE_SYS_EXH_FAVORITE_ON_OK
+        OPEN_SOUND_FAVORITE_OFF = 6,      // SE_SYS_EXH_FAVORITE_OFF_OK
+        OPEN_SOUND_QR_SCAN_FINISH = 7,    // SE_SYS_QR_SCAN_FINISH
+    };
+
+    // wordKind: the word inserted into the message (ComDialogA::Insert*); 0 and above: the slot of a design
+    enum WordKind
+    {
+        WORD_KIND_WORD = -6,          // pWord
+        WORD_KIND_ITEM = -5,          // pItem
+        WORD_KIND_NUMBER = -4,        // number
+        WORD_KIND_PERSON_NUMBER = -3, // number and pPerson
+        WORD_KIND_PERSON = -2,        // pPerson (the player and the town)
+        WORD_KIND_NONE = -1,
+    };
+
     u8 kind;                    // 0x00 ComDialogA::Kind
-    u8 icon;                    // 0x01 the sound of the window (0..7)
+    u8 openSound;               // 0x01 OpenSound
     s32 labels[4];              // 0x04 the message and the labels of the buttons (left, -, right / only; indices in pFile)
     SeID okSe;                  // 0x14 (-1: SE_SYS_DECIDE)
     SeID cancelSe;              // 0x18 (-1: SE_SYS_CANCEL)
-    s32 wordKind;               // 0x1C the word inserted into the message (ComDialogA::Insert*; -1: none, 0..: a design)
+    s32 wordKind;               // 0x1C WordKind (0..: a design)
     s32 number;                 // 0x20
     const char* pFile;          // 0x24 the message file
     const SvPersonalId* pPerson; // 0x28

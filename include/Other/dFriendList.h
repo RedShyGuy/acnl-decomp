@@ -21,6 +21,9 @@ public:
 
     u8 unk_0x0[0x660];
     s32 m_Result; // 0x660
+    u32 unk_0x664;
+    // the friends in the friend list of the system (BsMenuBestFriendRegister: full at 100)
+    u32 m_FriendNum; // 0x668
 
     static FriendList* s_pInstance;
 };

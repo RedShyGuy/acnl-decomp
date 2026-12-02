@@ -21,6 +21,7 @@
 #include "Sv/dSvProcExtern.h"
 #include "Sv/dSvTown.h"
 #include "demo/demo_Api.h"
+#include "event/event_Api.h"
 #include "event/event_Extern.h"
 #include "fgobj/fgobj_Extern.h"
 #include "field/field_Extern.h"
@@ -32,6 +33,7 @@
 #include "script/dStrMgr.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
+#include "Sv/dSvInitiative.h"
 #include "time/time_Api.h"
 
 // 0x00952684
@@ -45,10 +47,6 @@ const GLenum CMDLIST_BUFFER_SIZE = 0x204;
 const GLenum CMDLIST_MAX_REQUEST_COUNT = 0x205;
 const GLenum CMDLIST_NAME = 0x207;
 const GLenum CMDLIST_REQUEST_ADDRESS = 0x20B;
-
-// the event of the fishing tourney part of SvTownDataUnk1C7A8 (Func309C6C) and the initiative its participants get
-const u8 EVENT_FISHING = 8;
-const s32 INITIATIVE_FISHING = 84;
 
 // the entries of the tables of the villagers (g_UnknownA84AEC, g_UnknownA8449C)
 const u16 VILLAGER_NUM = 399;
@@ -473,8 +471,9 @@ bool ScStage::EndInitialize()
     }
 
     // the initiative of the players of the fishing tourney
+    // on the day of the fireworks show the players in unk_0x1C7A8 get the initiative
     if (!stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent()) &&
-        Func309C6C(EVENT_FISHING, time::GetCurrentDate()) && Func5C3750()) {
+        Func309C6C(event::EVENT_ID_FIREWORKS_SHOW, time::GetCurrentDate()) && Func5C3750()) {
         for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
             if (!Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, i)) {
                 continue;
@@ -482,7 +481,7 @@ bool ScStage::EndInitialize()
             const u32 slot = Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, i);
             SvPlayer* player = GetGardenData()->players.Get(slot & 0xFF);
             if (player != NULL && player->playerInfo.IsValid()) {
-                Func24BA04(&player->initiative, INITIATIVE_FISHING, 1);
+                Func24BA04(&player->initiative, SvInitiative::PyrotechnicPro, 1);
             }
         }
     }

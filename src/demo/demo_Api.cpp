@@ -4,6 +4,7 @@
 #include "Other/dDemoActor.h"
 #include "demo/dOrderList.h"
 #include "demo/demo_Extern.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 
@@ -16,8 +17,6 @@ State s_State;
 u8 s_NetResult;
 
 namespace {
-// the packet of the requests between the players
-const u8 PACKET_DEMO = 57;
 // the kinds of the packet (the first byte)
 enum PacketKind : u8
 {
@@ -87,7 +86,7 @@ inline u32 ReadId(const u8* data)
 inline void SendAnswer(u32 player, u8 kind)
 {
     u8 data = kind;
-    netgame::EnqueuePacket(PACKET_DEMO, static_cast<netgame::PlayerNo>(player), &data, 1);
+    netgame::EnqueuePacket(netgame::PACKET_DEMO, static_cast<netgame::PlayerNo>(player), &data, 1);
 }
 
 // a new order in the list
@@ -624,7 +623,7 @@ u8 RequestLock(u32 actorId)
         u8 data[5];
         data[0] = PACKET_LOCK;
         std::memcpy(&data[1], &actorId, sizeof(actorId));
-        netgame::EnqueuePacket(PACKET_DEMO, static_cast<netgame::PlayerNo>(0), data, sizeof(data));
+        netgame::EnqueuePacket(netgame::PACKET_DEMO, static_cast<netgame::PlayerNo>(0), data, sizeof(data));
     }
     return 0;
 }
@@ -688,7 +687,7 @@ void SendRequest(u32 actorId, u8 kind, u8 type)
         data[0] = type;
         std::memcpy(&data[1], &actorId, sizeof(actorId));
         data[5] = kind;
-        netgame::EnqueuePacket(PACKET_DEMO, static_cast<netgame::PlayerNo>(5), data, sizeof(data));
+        netgame::EnqueuePacket(netgame::PACKET_DEMO, static_cast<netgame::PlayerNo>(5), data, sizeof(data));
     }
 }
 
@@ -865,7 +864,7 @@ void PacketBuffer::Process()
         if (netgame::IsStageControl()) {
             ProcessPacketImpl(i, packet);
         } else {
-            netgame::EnqueuePacket(PACKET_DEMO, static_cast<netgame::PlayerNo>(5), packet, sizeof(packet));
+            netgame::EnqueuePacket(netgame::PACKET_DEMO, static_cast<netgame::PlayerNo>(5), packet, sizeof(packet));
         }
     }
 }

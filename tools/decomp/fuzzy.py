@@ -1238,6 +1238,28 @@ def _product_consts(a, b):
     return +a, +b
 
 
+def _scaled_consts(a, b):
+    """An element size: ARMCC multiplies an index by the size in words (mul #219) and shifts the
+    product into the address (lsl #2), GCC multiplies by the size in bytes (#876). A constant left
+    over on one side that is 2, 4 or 8 times one left over on the other side counts as that one
+    (only sizes that are no power of two and at least 16, so that masks and counts do not pair)."""
+    a, b = Counter(a), Counter(b)
+    for x, y in ((a, b), (b, a)):
+        for f in list(x - y):
+            if f[0] != 'k' or not isinstance(f[1], int):
+                continue
+            u = f[1]
+            if u < 16 or u & (u - 1) == 0 or x[f] <= y[f]:
+                continue
+            for shift in (2, 1, 3):
+                g = ('k', u << shift)
+                if y[g] > x[g]:
+                    y[g] -= 1
+                    y[f] += 1
+                    break
+    return +a, +b
+
+
 def _orr_consts(a, b, ors_a, ors_b):
     """How a compiler makes a constant it ORs in (IPC descriptors like (size << 14) | 0x402):
     ARMCC loads 0xC with mov and ORs the register, GCC ORs the immediate; ARMCC loads 0x400 and
@@ -1264,6 +1286,7 @@ def _consts(a, b, ors_a=None, ors_b=None):
         a, b = _orr_consts(a, b, ors_a, ors_b)
     a, b = _range_checks(*_result_checks(*_cmp_literal(*_fn_literals(*_data_literals(*_division_consts(*_halfword_consts(a, b)))))))
     a, b = _product_consts(a, b)
+    a, b = _scaled_consts(a, b)
     pairs = _near_cmp(a, b)
     # compares with 0 only count when they stand in for another compare
     a.pop(('cmp0',), None)

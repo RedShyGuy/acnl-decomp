@@ -76,6 +76,8 @@ public:
         return GetState() != &ComDialogA::State_Idle && GetState() != &ComDialogA::State_Wait;
     }
     u8 GetDecidedIndex() const; // 0x0070B5D4
+    // the button whose ok animation runs (name is ours)
+    u8 GetSelectingOkIndex() const; // 0x0070B518
     bool IsSelectOkDone() const; // 0x0070B60C
 
     // the states (the names in the comments are the debug names of the binary)

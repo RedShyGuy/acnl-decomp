@@ -17,11 +17,7 @@
 #include "ssys/ma/dAllocator.h"
 #include "ssys/ma/lyt/lyt_Api.h"
 #include "sys/dSwkbd.h"
-
-namespace lyt {
-// 0x00950BD0
-u8* g_pUnknown950BD0 = NULL;
-} // namespace lyt
+#include "Bs/dBsMenuLetterMgr.h"
 
 // 0x0095F1E0
 const char* lyt::TextAreaMail::s_TextBoxNames[TEXT_BOX_NUM] = {
@@ -278,8 +274,8 @@ inline void SetPaperTexture(nw::lyt::Picture* picture, nw::gfx::res::ResImageTex
 // 0x00502B84
 void lyt::TextAreaMail::SetupPaper()
 {
-    m_pMail = reinterpret_cast<SvMail*>(g_pUnknown950BD0 + 0x118);
-    m_PaperKind = Func75910C(m_pMail) ? 42 : 41;
+    m_pMail = &BsMenuLetterMgr::s_pInstance->m_Mail;
+    m_PaperKind = m_pMail->Func75910C() ? 42 : 41;
     const u8 paperId = m_pMail->paperId;
     ssys::ma::Allocator* allocator = ssys::ma::lyt::GetDeviceAllocator();
     sead::Heap* heap = ssys::ma::lyt::GetDeviceAllocator()->m_pHeap;

@@ -92,6 +92,13 @@ public:
     void SetSize(ScrollBarSize size); // 0x00299F68
     // no input is processed (and the cursor of the buttons is off)
     DECOMP_NOINLINE void SetFrozen(bool isFrozen); // 0x00299F40
+    // (copies in the area 0x00724xxx, names are ours) an arrow is held / the held arrow (with the cursor keys: 1 right,
+    // 0 left, -1 none; else the selected arrow button)
+    bool IsArrowHeld() const; // 0x00724988
+    // the sound of an arrow (also used by the bulletin board)
+    void PlayUpSound(bool isRepeat); // 0x00299450
+    void PlayDownSound(bool isRepeat); // 0x00299650
+    s32 GetHeldArrow() const; // 0x00724A74
 
 protected:
     // the global position of a pane (inline; the copy is called from CommonScrollBarWidth)
@@ -121,12 +128,10 @@ protected:
     DECOMP_NOINLINE void InitializeButtons(); // 0x00299028
     DECOMP_NOINLINE void MoveHandCursorToThumb(); // 0x0029916C
     DECOMP_NOINLINE void UpdateMode(); // 0x00299260
-    void PlayUpSound(bool isRepeat); // 0x00299450
     bool IsOnThumb(const nn::math::VEC2& pos); // 0x00299494
     // the scroll from the position of the dragged thumb
     DECOMP_NOINLINE void UpdateScrollFromThumb(); // 0x002994E8
     void UpdateMaxScroll(); // 0x0029962C
-    void PlayDownSound(bool isRepeat); // 0x00299650
     DECOMP_NOINLINE void FindPanes(); // 0x00299694
     DECOMP_NOINLINE void LeaveMode(); // 0x002997B0
     // the thumb is let go: the scroll snaps to the nearest step

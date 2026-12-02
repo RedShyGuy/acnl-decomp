@@ -7,6 +7,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
 #include "script/dScriptExtern.h"
+#include "script/dStrMgr.h"
 #include "ssys/ma/lyt/dAnimation.h"
 #include "stage/stage_Api.h"
 
@@ -91,4 +92,35 @@ void ReactionDragIconNode::Setup(s32 index, ssys::ma::lyt::Animation* reactionAn
     m_Se = SE_SYS_REACT_BTN_ACTIVE;
     m_SoundEnabled = true;
     m_SoundMode = true;
+}
+
+// 0x00724CDC
+void ReactionDragIconNode::GetName(script::IWord* word)
+{
+    SvPlayer* player;
+    if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA) {
+        player = Func71AD8C(&GetGardenPlus()->data.players);
+        if (player == NULL) {
+            for (u32 i = 0; i < 4; i++) {
+                player = GetGardenPlus()->data.players.Get(static_cast<u8>(i));
+                if (player != NULL) {
+                    break;
+                }
+            }
+            if (player == NULL) {
+                return;
+            }
+        }
+    } else {
+        player = g_pSvCurrentPlayer;
+        if (player == NULL) {
+            return;
+        }
+    }
+    const SvEmoticons* emotes = &player->emotes;
+    const s32 index = emotes->GetNameIndex(emotes->emoticons[m_Index]);
+    if (index == -1) {
+        return;
+    }
+    script::StrMgr::s_pInstance->GetString(word, "STR_Emoticon", index);
 }

@@ -9,6 +9,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvCensus.h"
 #include "Sv/dSvFgName.h"
+#include "Sv/dSvInitiative.h"
 #include "Sv/dSvPlayer.h"
 
 namespace fgobj {
@@ -27,8 +28,6 @@ inline s32 GetWaterUnitNum(s32 area)
 
 // the height difference from which a unit is not watered
 const f32 WATER_HEIGHT_LIMIT = 8.0f;
-// the initiative of a newly watered flower (meaning of the value unknown)
-const s32 INITIATIVE_WATER = 6;
 } // namespace
 
 // 0x00595884 (name is ours)
@@ -94,7 +93,7 @@ void WaterFlowers(s32 x, s32 z, stage::Name stage, s32 area, u16 skipMask, bool 
         field->PlaceItem(watered, unitX, unitZ, 0);
         if (isMine && watered.IsFlowerOrWilted() && !wasWatered && watered.IsWatered()) {
             GetCensus()->AddFlowersWatered(1);
-            Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_WATER, 1);
+            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::Rainmaker, 1);
         }
     }
 }

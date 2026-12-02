@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Api.h"
@@ -22,44 +23,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_TEXUNIT_CONFIG = 0x080;
-const u32 REG_TEXUNIT0_DIM = 0x082;
-const u32 REG_TEXUNIT0_PARAM = 0x083;
-const u32 REG_TEXUNIT0_ADDR1 = 0x085;
-const u32 REG_TEXUNIT0_TYPE = 0x08E;
-const u32 REG_TEXUNIT1_DIM = 0x092;
-const u32 REG_TEXUNIT1_PARAM = 0x093;
-const u32 REG_TEXUNIT1_ADDR = 0x095;
-const u32 REG_TEXUNIT1_TYPE = 0x096;
-const u32 REG_TEXUNIT2_DIM = 0x09A;
-const u32 REG_TEXUNIT2_PARAM = 0x09B;
-const u32 REG_TEXUNIT2_ADDR = 0x09D;
-const u32 REG_TEXUNIT2_TYPE = 0x09E;
-const u32 REG_SH_OUTATTR_CLOCK = 0x06F;
-const u32 REG_TEXENV0_SOURCE = 0x0C0;
-const u32 REG_TEXENV1_SOURCE = 0x0C8;
-const u32 REG_TEXENV1_COLOR = 0x0CB;
-const u32 REG_TEXENV2_SOURCE = 0x0D0;
-const u32 REG_TEXENV2_COLOR = 0x0D3;
-const u32 REG_TEXENV3_SOURCE = 0x0D8;
-const u32 REG_TEXENV3_COLOR = 0x0DB;
-const u32 REG_TEXENV_UPDATE_BUFFER = 0x0E0;
-const u32 REG_TEXENV4_SOURCE = 0x0F0;
-const u32 REG_TEXENV4_COLOR = 0x0F3;
-const u32 REG_TEXENV5_SOURCE = 0x0F8;
-const u32 REG_TEXENV5_COLOR = 0x0FB;
-const u32 REG_TEXENV_BUFFER_COLOR = 0x0FD;
-const u32 REG_COLOR_OPERATION = 0x100;
-const u32 REG_BLEND_FUNC = 0x101;
-const u32 REG_LOGIC_OP = 0x102;
-const u32 REG_FRAGOP_ALPHA_TEST = 0x104;
-const u32 REG_FRAMEBUFFER_FLUSH = 0x111;
-const u32 REG_INDEXBUFFER_CONFIG = 0x227;
-const u32 REG_NUMVERTICES = 0x228;
-const u32 REG_VSH_INTUNIFORM_I0 = 0x2B1;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // the header of the five registers of a texture combiner stage
 constexpr u32 TexEnvHeader(u32 sourceReg)

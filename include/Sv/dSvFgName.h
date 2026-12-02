@@ -243,6 +243,9 @@ public:
     // Func7694C0 and item bits / and item bits and Func76CB50 is 8
     bool Func76D664() const; // 0x0076D664
     bool Func3132A8() const; // 0x003132A8
+    // (game code, not decompiled yet; names are ours) for items with Func76CB50 8: a value below 40 is a design of a
+    // player (isPlayer 1, player value / 10, slot value % 10), 40..47 another design (isPlayer 0, slot value - 40)
+    bool Func76D2A4(u8* isPlayer, u32* player, u32* slot) const; // 0x0076D2A4
     // the name is NAME_PATTERN
     bool IsPattern() const; // 0x00769C44
     // the stumps and further field objects (with checkRock also FG_KIND_ROCK; not when Func76F6E8 of the object 0x0095D6F0 is 8)
@@ -276,8 +279,13 @@ public:
     bool GetFruit(SvFgName* out) const; // 0x002FE670
     DECOMP_NOINLINE bool HasPerfectFruitAt(u32 index) const; // 0x0076BB98
     void SetBuried(); // 0x002FF668
-    // the item has parameters with an icon (ParamItemEntry::iconID below the 507 icons)
-    bool HasIcon() const; // 0x007692A8
+    // the icon of the item (ParamItemEntry::iconID below the 507 icons; 0: none)
+    u16 GetIconId() const; // 0x007692A8
+    // (game code, not decompiled; names after the addresses) a kind test / the numbers on the icons of the mountain
+    // fruit and of the papers (the bits 0..13 of the flags)
+    bool Func76CD48() const; // 0x0076CD48
+    u32 Func76C9CC() const; // 0x0076C9CC
+    u32 Func76C290() const; // 0x0076C290
     static bool IsFlowerFgKind(u8 fgKind); // 0x002FCEBC
     s32 Func76CAE0() const; // 0x0076CAE0
     // a value of the item bits 4..7 / 8..11 (fgobj: for patterns the design is Func76CAE0() + Func76C1FC() * 10)
@@ -316,3 +324,15 @@ bool IsMiiMask(const SvFgName* item); // 0x0076D45C
 // a kind of the item from its parameters (0 for none; PlayerHeadBank: the headwear kinds 41 the model variant b, 43 no
 // head model, 44/45 the bald model with ears, 46/47 the bald model)
 s32 Func311840(const SvFgName* item); // 0x00311840
+// (game code, names after the addresses) the part of the clothes the item belongs to: 1 hat, 2 accessory, 3 tops,
+// 4 bottom, 5 socks, 6 shoes, 7 a tool (ItemDragWindow::Equip), 0 none
+u32 Func76BB44(const SvFgName* item); // 0x0076BB44
+// tests of the item that the item window makes before it is put on or used (meaning unknown)
+bool Func303238(const SvFgName* item); // 0x00303238
+bool Func30BB68(const SvFgName* item); // 0x0030BB68
+bool Func30F704(const SvFgName* item); // 0x0030F704
+bool Func76B29C(const SvFgName* item); // 0x0076B29C
+bool Func76B4D8(const SvFgName* item); // 0x0076B4D8
+bool Func76B814(const SvFgName* item); // 0x0076B814
+bool Func76BD8C(const SvFgName* item); // 0x0076BD8C
+bool Func76BEB0(const SvFgName* item); // 0x0076BEB0

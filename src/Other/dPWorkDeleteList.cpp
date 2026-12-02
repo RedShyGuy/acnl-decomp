@@ -27,29 +27,29 @@ PWorkDeleteList::~PWorkDeleteList()
 DECOMP_ALWAYS_INLINE void PWorkDeleteList::MarkStructure(s32 item)
 {
     const SvStrc strc = *Func75A28C(&GetGardenPlus()->data.strcData, m_StrcIndices[item]);
-    m_Map.Func221C88(strc.xCoord, strc.yCoord, 8, true);
+    m_Map.AddBuildingIcon(strc.xCoord, strc.yCoord, 8, true);
 }
 
-// 0x0022344C slot 0x0C (falls into BsMenuMapBase::Func223478)
+// 0x0022344C slot 0x0C (falls into BsMenuMapBase::Finalize)
 void PWorkDeleteList::Finalize()
 {
     PWorkList::Finalize();
     m_MapLayout.UnbindAllAnimation();
-    m_Map.Func223478();
+    m_Map.Finalize();
 }
 
-// 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Func222E90)
+// 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Update)
 void PWorkDeleteList::Update()
 {
     SelectBase::Update();
-    m_Map.Func222E90();
+    m_Map.Update();
 }
 
-// 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Func222B3C)
+// 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Draw)
 void PWorkDeleteList::Draw()
 {
     CatalogBase::Draw();
-    m_Map.Func222B3C();
+    m_Map.Draw();
 }
 
 // 0x0071CA40 slot 0x2C
@@ -72,12 +72,12 @@ bool PWorkDeleteList::SetupItems()
     case 0: {
         // (the original reads the name from a table at 0x00849B3C)
         BsMenuMapBase::Description description = {&m_MapArcReader, &m_MapLayout, "map_00"};
-        m_Map.Func222C88(&description, true);
-        m_Map.Func2206CC("P_mp_00");
+        m_Map.Setup(&description, true);
+        m_Map.SetupScale("P_mp_00");
         break;
     }
     case 1:
-        if (!m_Map.Func220C7C()) {
+        if (!m_Map.Load()) {
             return false;
         }
         break;
@@ -88,10 +88,10 @@ bool PWorkDeleteList::SetupItems()
             for (s32 x = 0; x < MAP_SIZE; x++) {
                 const u16 acre = *Func75EBB4(townMap, x + 1, y);
                 g_FormatBuffer.format("%s_%02d", "P_mp", s_MapPaneIndices[y][x]);
-                m_Map.Func22323C(g_FormatBuffer.getCString(), acre, 0);
+                m_Map.SetAcreTexture(g_FormatBuffer.getCString(), acre, 0);
             }
         }
-        m_Map.Func221250(0, true);
+        m_Map.PlaceFieldObjects(0, true);
         break;
     }
     case 3: {
@@ -156,28 +156,28 @@ void PWorkDeleteList::OnSelect(s32 selected, s32 prev)
 // 0x0029E918 slot 0x4C
 void PWorkDeleteList::OnEnterIn()
 {
-    SetFlagVisible(m_Map.m_pPane, true);
-    m_Map.Func223580(0.0f, false);
+    SetFlagVisible(m_Map.m_pMapPane, true);
+    m_Map.SetInOutFrame(BsMenuMapBase::ANIM_IN, 0.0f);
     m_Map.m_pLayout->Animate();
-    m_Map.Func220410();
+    m_Map.UpdateIconPositions();
 }
 
 // 0x0029E864 slot 0x50
 void PWorkDeleteList::UpdateIn()
 {
-    if (m_InAnim.IsDone() && m_Map.m_InAnim.IsDone()) {
+    if (m_InAnim.IsDone() && m_Map.m_InOutAnims[BsMenuMapBase::ANIM_IN].IsDone()) {
         m_Layout.UnbindAnimation(&m_InAnim);
-        m_Map.Func2203C0(false);
+        m_Map.UnbindInOutAnim(BsMenuMapBase::ANIM_IN);
         m_IsAnimating = false;
         m_IsScrollBarStopped = false;
-        m_Map.m_Unknown0xB3A6 = true;
+        m_Map.m_IsUpdateEnabled = true;
         Change(&CatalogBase::State_Wait);
         return;
     }
     m_InAnim.IncreaseFrame();
-    m_Map.m_InAnim.IncreaseFrame();
+    m_Map.m_InOutAnims[BsMenuMapBase::ANIM_IN].IncreaseFrame();
     m_Map.m_pLayout->Animate();
-    m_Map.Func220410();
+    m_Map.UpdateIconPositions();
     m_Layout.Animate();
 }
 
@@ -185,27 +185,27 @@ void PWorkDeleteList::UpdateIn()
 void PWorkDeleteList::OnEnterOut()
 {
     Func2274A4(g_pUnknown9516B0);
-    m_Map.Func223580(0.0f, true);
+    m_Map.SetInOutFrame(BsMenuMapBase::ANIM_OUT, 0.0f);
     m_Map.m_pLayout->Animate();
-    m_Map.Func220410();
-    m_Map.m_Unknown0xB3A6 = false;
+    m_Map.UpdateIconPositions();
+    m_Map.m_IsUpdateEnabled = false;
 }
 
 // 0x0029E96C slot 0x58
 void PWorkDeleteList::UpdateOut()
 {
-    if (m_OutAnim.IsDone() && m_Map.m_OutAnim.IsDone()) {
+    if (m_OutAnim.IsDone() && m_Map.m_InOutAnims[BsMenuMapBase::ANIM_OUT].IsDone()) {
         m_Layout.UnbindAnimation(&m_OutAnim);
-        m_Map.Func2203C0(true);
-        SetFlagVisible(m_Map.m_pPane, false);
+        m_Map.UnbindInOutAnim(BsMenuMapBase::ANIM_OUT);
+        SetFlagVisible(m_Map.m_pMapPane, false);
         m_IsAnimating = false;
         Change(&CatalogBase::State_None);
         return;
     }
     m_OutAnim.IncreaseFrame();
-    m_Map.m_OutAnim.IncreaseFrame();
+    m_Map.m_InOutAnims[BsMenuMapBase::ANIM_OUT].IncreaseFrame();
     m_Map.m_pLayout->Animate();
-    m_Map.Func220410();
+    m_Map.UpdateIconPositions();
     m_Layout.Animate();
 }
 

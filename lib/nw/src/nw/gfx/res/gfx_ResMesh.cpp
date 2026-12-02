@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nw/gfx/internal/internal_Api.h"
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/gfx/res/gfx_ResMaterial.h"
@@ -19,10 +20,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0)
 {
     return reg | (mask << 16) | (extraCount << 20);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // the float uniform of the scales: c7 (and c8), 32-bit floats
 const u32 SCALE_UNIFORM_INDEX = 0x80000000 | 7;

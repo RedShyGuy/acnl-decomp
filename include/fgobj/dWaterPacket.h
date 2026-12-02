@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 
@@ -45,7 +46,7 @@ struct WaterPacket {
     // the flowers are watered as by the other player (WaterFlowers)
     void Process() const; // 0x00595884
 
-    static const u8 PACKET_TYPE = 0x49;
+    static const u8 PACKET_TYPE = netgame::PACKET_WATER;
 
     /* 0x0 */ stage::Name stage;
     /* 0x1 */ u8 x;

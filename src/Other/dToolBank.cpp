@@ -25,30 +25,17 @@
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/gfx/res/gfx_ResMaterial.h"
 #include "nw/gfx/res/gfx_ResModel.h"
+#include "Particle/dParticleId.h"
 #include "sead/seadHeap.h"
 #include "sead/seadMathCalcCommon.h"
 #include "script/dScriptExtern.h"
+#include "Sound/dSoundLabel.h"
 #include "sound/sound_Extern.h"
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
 
 namespace {
-// the sounds of the tools
-const u32 SE_FLOAT_SPLASH = 0x0100061E;
-const u32 SE_FLOAT_LAND = 0x010005CD;
-const u32 SE_FLOAT_BITE = 0x0100061F;
-const u32 SE_FLOAT_PULL_OUT = 0x010005CE;
-
-// the effects of the float
-const u32 EFFECT_FLOAT_HOOKED = 230;
-const u32 EFFECT_FLOAT_BITE = 231;
-const u32 EFFECT_FLOAT_LAND = 232;
-const u32 EFFECT_FLOAT_BITE_END = 233;
-const u32 EFFECT_FLOAT_PULL_OUT = 234;
-const u32 EFFECT_FLOAT_SPLASH = 235;
-const u32 EFFECT_FLOAT_DRIFT = 236;
-
 // the value of GetAttribute95E83FAt for no flow
 const u8 FLOW_NONE = 8;
 
@@ -230,11 +217,11 @@ void ToolBank::PlayFloatSplash()
     }
     const u32 slot = GetCurrentSlot();
     if (m_SoundStates[slot].m_HasPosition) {
-        m_Sounds[slot].StartSound(SE_FLOAT_SPLASH);
+        m_Sounds[slot].StartSound(SE_OBJ_ROD_FLOAT_PICKED);
     }
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207B90(EFFECT_FLOAT_SPLASH, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207B90(PARTICLE_CG_FSH_FLOATPICK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
 }
 
 // 0x006BF4A0 slot 0x10 (name after libgarden)
@@ -1142,7 +1129,7 @@ void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matr
     if (m_HookedEffect.GetEmitterSet() != NULL) {
         m_HookedEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     } else {
-        Func207998(&m_HookedEffect, EFFECT_FLOAT_HOOKED, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        Func207998(&m_HookedEffect, PARTICLE_CG_FSH_FLOATCATCH, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         m_HookedEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
         m_HookedEffect.SetPtclCallback(Func6889B4, -1);
     }
@@ -1285,7 +1272,7 @@ void ToolBank::UpdateFloatBite(const Actor* actor, const nn::math::MTX34* matrix
     } else {
         nn::math::VEC3 position = m_FloatPosition;
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-        Func207B90(EFFECT_FLOAT_BITE_END, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        Func207B90(PARTICLE_CG_FSH_FLOATMISS, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         ChangeFloatState(FLOAT_STATE_FLOAT, actor, matrix);
     }
 }
@@ -1342,7 +1329,7 @@ void ToolBank::UpdateFloatFall(const Actor* actor, const nn::math::MTX34* matrix
     }
     const u32 slot = GetCurrentSlot();
     if (m_SoundStates[slot].m_HasPosition) {
-        m_Sounds[slot].StartSound(SE_FLOAT_LAND);
+        m_Sounds[slot].StartSound(SE_OBJ_ROD_FLOAT_IN);
     }
     ChangeFloatState(FLOAT_STATE_FLOAT, actor, matrix);
     if (m_PlayerNo < 4) {
@@ -1434,7 +1421,7 @@ void ToolBank::ExitFloatFall(u32 nextState)
     }
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_LandEffect, EFFECT_FLOAT_LAND, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207998(&m_LandEffect, PARTICLE_CG_FSH_FLOATIN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     m_LandEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_LandEffect.SetPtclCallback(Func6889B4, -1);
 }
@@ -1533,7 +1520,8 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
                 if (m_DriftEffect.GetEmitterSet() != NULL) {
                     m_DriftEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
                 } else {
-                    Func207998(&m_DriftEffect, EFFECT_FLOAT_DRIFT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+                    Func207998(&m_DriftEffect, PARTICLE_CG_FSH_FLOATWAIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE,
+                               true, 0);
                 }
                 m_DriftEffect.Func2E6550(&direction);
             }
@@ -1589,12 +1577,12 @@ void ToolBank::EnterFloatBite(const Actor* actor, const nn::math::MTX34* matrix)
     m_FloatTargetRotation.x.value = 1024;
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_BiteEffect, EFFECT_FLOAT_BITE, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207998(&m_BiteEffect, PARTICLE_CG_FSH_FLOATHIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     m_BiteEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_BiteEffect.SetPtclCallback(Func6889B4, -1);
     const u32 slot = GetCurrentSlot();
     if (m_SoundStates[slot].m_HasPosition) {
-        m_Sounds[slot].StartSound(SE_FLOAT_BITE);
+        m_Sounds[slot].StartSound(SE_OBJ_ROD_FLOAT_SINK);
     }
 }
 
@@ -1702,12 +1690,12 @@ void ToolBank::EnterFloatPullOut(const Actor* actor, const nn::math::MTX34* matr
     m_PullOutFrames = frames;
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_PullOutEffect, EFFECT_FLOAT_PULL_OUT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207998(&m_PullOutEffect, PARTICLE_CG_FSH_FLOATOUT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     m_PullOutEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_PullOutEffect.SetPtclCallback(Func6889B4, -1);
     const u32 slot = GetCurrentSlot();
     if (m_SoundStates[slot].m_HasPosition) {
-        m_Sounds[slot].StartSound(SE_FLOAT_PULL_OUT);
+        m_Sounds[slot].StartSound(SE_OBJ_ROD_FLOAT_OUT);
     }
 }
 

@@ -1,63 +1,62 @@
-#include "Other/dDragIconNode.h"
 #include "Other/dPartsDragIconNode.h"
 
-// ctor candidate(s) 0x002D0688 (unverified)
-PartsDragIconNode::PartsDragIconNode()
-{
-}
+#include "Sound/dSoundLabel.h"
+#include "Sound/dSoundMgr.h"
 
-// 0x001FFF90 slot 0x00 | slot vf_0x00 of ssys::st::ListNode
+// 0x001FFF90 (a nop that falls into DragIconNode::~DragIconNode)
+// 0x002D06A0 (deleting dtor)
 PartsDragIconNode::~PartsDragIconNode()
 {
+    // (only the base is destroyed)
 }
 
-// 0x0072032C slot 0x40 | virtual slot, introduced by DragIconNode
-nw::lyt::Pane* PartsDragIconNode::GetIconPane()
-{
-}
-
-// 0x002D0680 slot 0x44 | virtual slot, introduced by DragIconNode
-void PartsDragIconNode::SetAttached(bool attach)
-{
-}
-
-// 0x002D0684 slot 0x54 | virtual slot, introduced by DragIconNode
-void PartsDragIconNode::Release()
-{
-}
-
-// 0x002D067C slot 0x58 | virtual slot, introduced by DragIconNode
-void PartsDragIconNode::DrawDragged()
-{
-}
-
-// 0x002D05EC slot 0x5C | virtual slot, introduced by DragIconNode
-void PartsDragIconNode::SetParentPane(nw::lyt::Pane* pane)
-{
-}
-
-// 0x002D05E4 slot 0x60 | virtual slot, introduced by DragIconNode
+// 0x002D05E4
 nw::lyt::Pane* PartsDragIconNode::GetParentPane()
 {
+    return m_pPane;
 }
 
-// 0x002D05F4 slot 0x64 | virtual slot, introduced by DragIconNode
+// 0x002D05EC
+void PartsDragIconNode::SetParentPane(nw::lyt::Pane* pane)
+{
+    m_pParentPane = pane;
+}
+
+// 0x002D05F4
 void PartsDragIconNode::OnDropTargetEnter()
 {
+    SetDropMarker(true);
+    SoundMgr::SPlaySystemSound(SE_SYS_ITEM_SLOT_ACTIVE, GetPan());
+    Select(true, false);
 }
 
-// 0x002D0648 slot 0x68 | virtual slot, introduced by DragIconNode
+// 0x002D0648
 void PartsDragIconNode::OnDropTargetLeave()
 {
+    SetDropMarker(false);
+    Select(false, false);
 }
 
-// 0x00720334 slot 0x6C | virtual slot, introduced by DragIconNode
-bool PartsDragIconNode::IsNotDraggable()
+// 0x002D067C
+void PartsDragIconNode::DrawDragged()
 {
+    // empty (in the original too)
 }
 
-// 0x0072033C slot 0x70 | virtual slot, introduced by DragIconNode
-f32 PartsDragIconNode::GetPan()
+// 0x002D0680
+void PartsDragIconNode::SetAttached(bool)
 {
+    // empty (in the original too)
 }
 
+// 0x002D0684
+void PartsDragIconNode::Release()
+{
+    // empty (in the original too)
+}
+
+// 0x002D0688
+PartsDragIconNode::PartsDragIconNode()
+{
+    // (only the base is constructed)
+}

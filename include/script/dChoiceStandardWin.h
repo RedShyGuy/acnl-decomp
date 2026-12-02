@@ -20,7 +20,7 @@ public:
     ChoiceStandardWin(); // 0x005E8454 (name after the RTTI)
     virtual ~ChoiceStandardWin(); // 0x005E8574 slot 0x00
     // 0x005E8564 slot 0x04 (deleting dtor)
-    virtual void Update(); // 0x007131D4 slot 0x10
+    bool IsWindowClosed() override; // 0x007131D4 slot 0x10
     virtual s32 GetCursor() const; // 0x0075C18C slot 0x18
     virtual bool IsCancelPressed() const; // 0x0075C1E0 slot 0x20
     virtual s32 GetCancelValue() const; // 0x00724208 slot 0x24

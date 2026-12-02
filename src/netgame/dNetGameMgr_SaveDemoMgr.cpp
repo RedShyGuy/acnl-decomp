@@ -2,6 +2,7 @@
 #include "netgame/dNetGameMgr.h"
 
 #include "Bs/dBsSvMgr.h"
+#include "netgame/dPacketId.h"
 #include "stage/dTransitionMgr.h"
 
 namespace netgame {
@@ -17,10 +18,6 @@ DECOMP_ALWAYS_INLINE void OnEvent(PlayerNo /* player */, const MachineBitTable* 
 }
 
 namespace {
-const u8 PACKET_ENTRY_FLAG = 23;
-const u8 PACKET_SAVE_BLOCK = 24;
-const u8 PACKET_SAVE_READY = 22;
-
 // 0x0087CDA0 (name is ours)
 extern const u32 s_SaveBlockSize2 = sizeof(SaveBlock);
 
@@ -58,7 +55,7 @@ void netgame::NetGameMgr::SaveDemoMgr::Process()
             const void* block = mgr->GetSaveBlock(no);
             if (block != NULL) {
                 const void* parts[] = {block};
-                if (mgr->SendPacketBatch(no, parts, partSizes, 1, PACKET_SAVE_BLOCK, 0, 0, 0)) {
+                if (mgr->SendPacketBatch(no, parts, partSizes, 1, SYSTEM_PACKET_SAVE_BLOCK, 0, 0, 0)) {
                     m_Targets.Remove(no);
                 }
             }
@@ -112,7 +109,7 @@ void netgame::NetGameMgr::SaveDemoMgr::Process()
         }
         break;
     case STATE_SEND_READY:
-        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, PACKET_SAVE_READY, 0, 0, 0)) {
+        if (mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0)) {
             m_State = STATE_WAIT_SENT;
         } else if (!netgame::IsInSession(PLAYER_NO_HOST, true)) {
             m_State = STATE_WAIT_DISCONNECT;
@@ -136,7 +133,7 @@ void netgame::NetGameMgr::SaveDemoMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (no != PLAYER_NO_HOST && ExistsPlayer(no)) {
-                    mgr->SendPacketBatch(no, NULL, NULL, 0, PACKET_ENTRY_FLAG, 0, 0, 0);
+                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_FLAG, 0, 0, 0);
                 }
             }
             m_Confirm.Update(PLAYER_NO_HOST, true);

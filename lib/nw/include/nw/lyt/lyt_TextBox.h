@@ -101,6 +101,8 @@ public:
         }
     }
     // (inline, name is ours)
+    const Size& GetFontSize() const { return m_FontSize; }
+    // (inline, name is ours)
     void SetFontSize(const Size& fontSize)
     {
         const bool isChanged = !(m_FontSize.width == fontSize.width && m_FontSize.height == fontSize.height);

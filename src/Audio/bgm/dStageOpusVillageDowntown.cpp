@@ -19,10 +19,11 @@ void audio::bgm::StageOpusVillageDowntown::Setup(stage::Name stage)
     s_TownState.isOceanLeft = GetGardenPlus()->data.townData.unk_0x5C.oceanSide == 0;
     m_pEvent = s_EventOpusList.Select();
     if (m_pEvent != NULL && stage == stage::NAME_DOWNTOWN) {
-        GetTrackMixer()->AddMix(49);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_DOWNTOWN_EVENT);
     }
     stage::Name previous = stage::GetPrevious();
-    if (stage::IsKind(8, previous) && !stage::IsKind(16, previous) && stage == stage::NAME_DOWNTOWN && m_pEvent == NULL) {
+    if (stage::IsKind(stage::KIND_INDOOR, previous) && !stage::IsKind(stage::KIND_SCREEN, previous) &&
+        stage == stage::NAME_DOWNTOWN && m_pEvent == NULL) {
         SoundMgr::SetNextBgmParam(1);
     }
     // the music of Main Street changes with the upgrades of the Nookling store (and with the buildings of the street)
@@ -86,9 +87,9 @@ void audio::bgm::StageOpusVillageDowntown::Leave(stage::Name)
         m_pEvent = NULL;
     }
     if (s_TownState.isLow) {
-        GetTrackMixer()->RemoveMix(45);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_45);
     }
-    GetTrackMixer()->RemoveMix(49);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_DOWNTOWN_EVENT);
     UpdateAmbience();
 }
 
@@ -155,9 +156,9 @@ void audio::bgm::StageOpusVillageDowntown::UpdateLowMix()
     }
     s_TownState.isLow = isLow;
     if (isLow) {
-        GetTrackMixer()->AddMix(45);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_45);
     } else {
-        GetTrackMixer()->RemoveMix(45);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_45);
     }
 }
 
@@ -167,8 +168,8 @@ void audio::bgm::StageOpusVillageDowntown::UpdateAmbience()
     if (s_TownState.envSoundId != 0) {
         SoundMgr::SStopSound(s_TownState.envSoundId, 0);
         s_TownState.envSoundId = 0;
-        GetTrackMixer()->RemoveMix(46);
-        GetTrackMixer()->RemoveMix(47);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_46);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_47);
         return;
     }
     if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
@@ -188,32 +189,32 @@ void audio::bgm::StageOpusVillageDowntown::UpdateSideMixes()
     if (pos == NULL) {
         return;
     }
-    if (GetTrackMixer()->IsMixActive(46)) {
+    if (GetTrackMixer()->IsMixActive(TrackMixer::MIX_UNKNOWN_46)) {
         if (s_TownState.isOceanLeft) {
             if (pos->x < 1696.0f) {
-                GetTrackMixer()->RemoveMix(46);
+                GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_46);
             }
         } else if (pos->x > 448.0f) {
-            GetTrackMixer()->RemoveMix(46);
+            GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_46);
         }
-    } else if (GetTrackMixer()->IsMixActive(47)) {
+    } else if (GetTrackMixer()->IsMixActive(TrackMixer::MIX_UNKNOWN_47)) {
         if (s_TownState.isOceanLeft) {
             if (pos->x > 416.0f) {
-                GetTrackMixer()->RemoveMix(47);
+                GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_47);
             }
         } else if (pos->x < 1624.0f) {
-            GetTrackMixer()->RemoveMix(47);
+            GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_47);
         }
     } else if (s_TownState.isOceanLeft) {
         if (pos->x > 1728.0f) {
-            GetTrackMixer()->AddMix(46);
+            GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_46);
         } else if (pos->x < 352.0f) {
-            GetTrackMixer()->AddMix(47);
+            GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_47);
         }
     } else if (pos->x < 416.0f) {
-        GetTrackMixer()->AddMix(46);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_46);
     } else if (pos->x > 1688.0f) {
-        GetTrackMixer()->AddMix(47);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_47);
     }
 }
 
@@ -225,9 +226,9 @@ void audio::bgm::StageOpusVillageDowntown::SetupKeep(stage::Name stage)
     }
     if (m_pEvent != NULL) {
         if (stage == stage::NAME_DOWNTOWN) {
-            GetTrackMixer()->AddMix(49);
+            GetTrackMixer()->AddMix(TrackMixer::MIX_DOWNTOWN_EVENT);
         } else {
-            GetTrackMixer()->RemoveMix(49);
+            GetTrackMixer()->RemoveMix(TrackMixer::MIX_DOWNTOWN_EVENT);
         }
     }
     UpdateAmbience();
@@ -248,7 +249,7 @@ void audio::bgm::StageOpusVillageDowntown::OnStart()
     if (m_pEvent != NULL && m_pEvent->HasBgm()) {
         m_Kind = KIND_STAGE_EVENT;
     } else {
-        m_Kind = stage::IsKind(0x200, stage::GetCurrent()) ? KIND_STAGE_SPECIAL : KIND_STAGE;
+        m_Kind = stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent()) ? KIND_STAGE_SPECIAL : KIND_STAGE;
     }
     if (m_pEvent != NULL && m_pEvent->StartRequest(m_Kind, m_BgmId)) {
         return;
@@ -290,7 +291,7 @@ void audio::bgm::StageOpusVillageDowntown::Update()
             m_pEvent->Update();
         } else {
             m_pEvent->End(true);
-            GetTrackMixer()->RemoveMix(49);
+            GetTrackMixer()->RemoveMix(TrackMixer::MIX_DOWNTOWN_EVENT);
             if (m_State == STATE_PLAYING) {
                 Stop();
             }
@@ -301,7 +302,7 @@ void audio::bgm::StageOpusVillageDowntown::Update()
             }
             event->Begin();
             if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
-                GetTrackMixer()->AddMix(49);
+                GetTrackMixer()->AddMix(TrackMixer::MIX_DOWNTOWN_EVENT);
             }
         }
     } else {
@@ -312,7 +313,7 @@ void audio::bgm::StageOpusVillageDowntown::Update()
         m_pEvent = event;
         event->Begin();
         if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
-            GetTrackMixer()->AddMix(49);
+            GetTrackMixer()->AddMix(TrackMixer::MIX_DOWNTOWN_EVENT);
         }
     }
     force |= m_pEvent->IsChanged();
@@ -346,7 +347,7 @@ u32 audio::bgm::StageOpusVillageDowntown::GetBgmId(bool isNextHour)
     if (m_pEvent != NULL && m_pEvent->HasBgm()) {
         return m_pEvent->GetBgmId();
     }
-    if (stage::IsKind(0x200, stage::GetCurrent())) {
+    if (stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent())) {
         // Main Street: quiet at night
         s32 quiet;
         u8 weather;

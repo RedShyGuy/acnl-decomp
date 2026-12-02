@@ -44,7 +44,7 @@ struct KeyboardParam
     s32 _unknown0x12C;            // 0x12C
     s32 _unknown0x130;            // 0x130
     u16 _unknown0x134;            // 0x134
-    s32 result;                   // 0x138 (-2: the parameters were invalid)
+    s32 result;                   // 0x138 KeyboardResult
     s32 _unknown0x13C;            // 0x13C
     s32 _unknown0x140;            // 0x140
     s32 _unknown0x144;            // 0x144
@@ -58,7 +58,21 @@ struct KeyboardParam
     static const u32 FLAG_AT_SIGN = 1 << 1;      // '@' and '＠' (Create always sets it)
     static const u32 FLAG_PERCENT = 1 << 2;      // '%'
     static const u32 FLAG_BACKSLASH = 1 << 3;    // '\'
-    static const u32 FLAG_SHORT = 1 << 4;        // at most 64 characters, no line feed
+    // the NG word check of the text (BsSkb; Create: at most 64 characters, no line feed)
+    static const u32 FLAG_CHECK_TEXT = 1 << 4;
+    static const u32 FLAG_CHECK_NUMBERS = 1 << 5; // the numbers in the text are counted (BsSkb)
+};
+// the values of KeyboardParam::result (sys::SetFinished; names are ours)
+enum KeyboardResult
+{
+    KEYBOARD_RESULT_INVALID = -2,   // the parameters were invalid
+    KEYBOARD_RESULT_NONE = -1,
+    KEYBOARD_RESULT_DONE = 0,       // the button of a keyboard with one button
+    KEYBOARD_RESULT_CANCEL = 1,     // the left button of a keyboard with two buttons
+    KEYBOARD_RESULT_OK = 2,         // the right button of a keyboard with two buttons
+    KEYBOARD_RESULT_UNKNOWN_3 = 3,  // a keyboard with three buttons: another button than 1 and 5 (it finishes)
+    KEYBOARD_RESULT_UNKNOWN_4 = 4,  // a keyboard with three buttons: the button 5
+    KEYBOARD_RESULT_UNKNOWN_5 = 5,  // a keyboard with three buttons: the button 1
 };
 ASSERT_OFFSET(KeyboardParam, rows, 0x26);
 ASSERT_OFFSET(KeyboardParam, isNewlineAllowed, 0x113);
@@ -105,7 +119,32 @@ struct MessageStyleBlock
 extern bool g_Unknown95F0E8;                      // (read and passed through, purpose unknown)
 extern bool g_IsFinished;                         // the keyboard has ended (or could not be made)
 extern bool g_IsBufferOwned;                      // g_pTextBuffer is deleted by Destroy
-extern u8 g_Unknown95F0EB;                        // 17 and 18: more characters are forbidden (purpose unknown)
+// the kinds of the keyboard (g_KeyboardKind; names after the menus that set them and the titles of
+// TextAreaOneLineComTitle; 17 and 18: more characters are forbidden)
+enum KeyboardKind : u8
+{
+    KEYBOARD_KIND_CHAT = 0,
+    KEYBOARD_KIND_COMMENT = 1,           // the comment of the TPC
+    KEYBOARD_KIND_BIRTHDAY = 2,
+    KEYBOARD_KIND_FRIEND_CHAT = 3,       // the chat of the best friends
+    KEYBOARD_KIND_YOUR_NAME = 4,
+    KEYBOARD_KIND_TOWN_NAME = 5,
+    KEYBOARD_KIND_NICKNAME = 6,
+    KEYBOARD_KIND_CATCHPHRASE = 7,
+    KEYBOARD_KIND_GREETING = 8,
+    KEYBOARD_KIND_EXHIBIT_NAME = 9,
+    KEYBOARD_KIND_SONG_REQUEST = 10,
+    KEYBOARD_KIND_PLAYER_NAME = 11,
+    KEYBOARD_KIND_TOWN_NAME_2 = 12,
+    KEYBOARD_KIND_DESIGN_NAME = 13,
+    KEYBOARD_KIND_SEARCH = 14,           // the search of the catalog
+    KEYBOARD_KIND_BOARD = 15,            // the bulletin board
+    KEYBOARD_KIND_LETTER = 16,
+    KEYBOARD_KIND_DREAM_ADDRESS = 17,
+    KEYBOARD_KIND_DREAM_ADDRESS_2 = 18,
+    KEYBOARD_KIND_NONE = 19,             // after the keyboard of the chat
+};
+extern u8 g_KeyboardKind;                         // KeyboardKind
 extern LMS_MessageBinary* g_pMessage;             // swkbd.msbt
 extern const MessageStyleBlock* g_pMessageStyles; // RI.mstl
 extern wchar_t* g_pInitialText;

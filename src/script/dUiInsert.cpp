@@ -1,3 +1,4 @@
+#include "event/dEventBase.h"
 #include "script/dInsert.h"
 #include "script/dUiInsert.h"
 #include "script/dIUiRecept.h"
@@ -6,6 +7,7 @@
 #include "script/dTalkInsert.h"
 #include "script/dStrMgr.h"
 #include "Other/dRegion.h"
+#include "script/dStrCommonLabel.h"
 #include "time/time_Api.h"
 
 namespace script {
@@ -52,7 +54,8 @@ void UiInsert::UpdateDateMinute()
     }
     NumberFormat format;
     u32 region = GetRegionIndex();
-    format.Format(word, minute, 2, region == 1 || region == 2 ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
+    format.Format(word, minute, 2, region == REGION_INDEX_AMERICAS ||
+                  region == REGION_INDEX_EUROPE ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
                   NumberFormat::SEPARATOR_BY_REGION);
     word->m_Value = minute;
     word->m_Kind = 3;
@@ -69,7 +72,8 @@ void UiInsert::UpdateDateSecond()
     }
     NumberFormat format;
     u32 region = GetRegionIndex();
-    format.Format(word, second, 2, region == 1 || region == 2 ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
+    format.Format(word, second, 2, region == REGION_INDEX_AMERICAS ||
+                  region == REGION_INDEX_EUROPE ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
                   NumberFormat::SEPARATOR_BY_REGION);
     word->m_Value = second;
     word->m_Kind = 4;
@@ -87,15 +91,15 @@ void UiInsert::UpdateDateHour()
     NumberFormat format;
     s32 shown = hour;
     s32 region = GetRegion();
-    if (region == 0) {
+    if (region == event::REGION_JAPAN) {
         if (shown >= 12) {
             shown -= 12;
         }
-    } else if (region == 9) {
+    } else if (region == event::REGION_KOREA) {
         if (shown > 12) {
             shown -= 12;
         }
-    } else if (region == 1 || region == 4) {
+    } else if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
         if (shown >= 12) {
             shown -= 12;
         }
@@ -141,8 +145,10 @@ void UiInsert::UpdateAmPm()
     WordFix<12>* word = &m_AmPm;
     u32 hour = static_cast<u8>(m_pOwner->m_pDate->hour);
     s32 region = GetRegion();
-    if (region == 0 || region == 1 || region == 2 || region == 3 || region == 4 || region == 9) {
-        StrMgr::s_pInstance->GetString(word, "STR_Common", hour < 12 ? 20 : 21);
+    if (region == event::REGION_JAPAN || region == event::REGION_AMERICA_ENGLISH ||
+        region == event::REGION_AMERICA_SPANISH || region == event::REGION_AMERICA_FRENCH ||
+        region == event::REGION_EUROPE_ENGLISH || region == event::REGION_KOREA) {
+        StrMgr::s_pInstance->GetString(word, "STR_Common", hour < 12 ? STR_COMMON_AM : STR_COMMON_PM);
     } else {
         static_cast<IWord&>(*word).Clear();
     }

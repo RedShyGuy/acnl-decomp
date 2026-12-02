@@ -10,13 +10,13 @@
 // addresses while the purpose is unknown).
 struct SvFgName;
 struct SvShopZakka;
-struct SvTownDataUnk1E368;
+struct SvTownHistory;
 
 // the days between a time and a date (the last two arguments are always 1)
 s32 Func303850(const SvTime* time, const nn::fnd::DateTimeParameters* date, s32 a, s32 b); // 0x00303850
 bool Func75A6C8(const SvTime* time, s32 a); // 0x0075A6C8
 // an entry of the town for a day (the ids 9..12 are the renewals of the Nooklings to the levels 1..4)
-void Func1B6680(SvTownDataUnk1E368* data, u32 id, const SvDate* date); // 0x001B6680
+void Func1B6680(SvTownHistory* data, u32 id, const SvDate* date); // 0x001B6680
 // the level of the shop at town+0x132C0 (the shop of the Nooklings sets 0, 3 and 4)
 void Func30607C(s32* shop, u32 level); // 0x0030607C (Thumb)
 // the item hangs on a wall (it becomes the sold-out sign for walls) / a check before the item is replaced on the field

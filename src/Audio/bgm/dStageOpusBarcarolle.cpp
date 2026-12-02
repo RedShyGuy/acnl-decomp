@@ -5,14 +5,14 @@
 // 0x00583E4C
 void audio::bgm::StageOpusBarcarolle::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
     SoundMgr::SMuteSystemAndSpeech(true);
 }
 
 // 0x00588B78
 void audio::bgm::StageOpusBarcarolle::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
     SoundMgr::SMuteSystemAndSpeech(false);
 }
 

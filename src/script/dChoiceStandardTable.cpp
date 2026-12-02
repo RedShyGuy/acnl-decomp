@@ -23,7 +23,7 @@ const ChoiceStandard::StateFunc ChoiceStandard::s_UpdateFuncs[STATE_NUM] = {
     NULL,
 };
 // 0x008927D4
-const u32 ChoiceStandard::s_KindSounds[11] = {
+const u32 ChoiceStandard::s_KindSounds[ChoiceItem::KIND_NUM] = {
     SE_SYS_DECIDE, SE_SYS_CANCEL, SE_SYS_ENTER_TITLE, SE_SYS_WIN_ATM_MENU_DECIDE, SE_SYS_WIN_ATM_MENU_CANCEL, SE_SYS_DECIDE_L,
     SE_SYS_RETURN_TITLE, SE_SYS_WIN_SELECT_ITEM_DECIDE, SE_SYS_ERASE, SE_SYS_COPY, SE_SYS_PUBLIC_SET_PLACE,
 };

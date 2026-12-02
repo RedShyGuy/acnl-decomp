@@ -5,12 +5,14 @@
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvTown.h"
 #include "anonymous/dInsertSearchCand.h"
+#include "event/dEventBase.h"
 #include "Other/dRegion.h"
 #include "script/dInflectEngine.h"
 #include "script/dInsertEngine.h"
 #include "script/dNumberFormat.h"
 #include "Item/item_Api.h"
 #include "script/dScriptExtern.h"
+#include "script/dStrCommonLabel.h"
 #include "script/dStrMgr.h"
 #include "script/dWordFix.h"
 #include "time/time_Api.h"
@@ -265,15 +267,15 @@ void Insert::SetTag4_16(u32 hour, u32 index)
     NumberFormat format;
     s32 shown = value;
     s32 region = GetRegion();
-    if (region == 0) {
+    if (region == event::REGION_JAPAN) {
         if (shown >= 12) {
             shown -= 12;
         }
-    } else if (region == 9) {
+    } else if (region == event::REGION_KOREA) {
         if (shown > 12) {
             shown -= 12;
         }
-    } else if (region == 1 || region == 4) {
+    } else if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
         if (shown >= 12) {
             shown -= 12;
         }
@@ -296,7 +298,8 @@ void Insert::SetTag4_17(u32 minute, u32 index)
     u32 value = minute < 60 ? minute : 0;
     NumberFormat format;
     u32 region = GetRegionIndex();
-    format.Format(word, value, 2, region == 1 || region == 2 ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
+    format.Format(word, value, 2, region == REGION_INDEX_AMERICAS ||
+                  region == REGION_INDEX_EUROPE ? NumberFormat::PAD_ZERO_LEFT : NumberFormat::PAD_NONE,
                   NumberFormat::SEPARATOR_BY_REGION);
     word->m_Value = value;
     word->m_Kind = 3;
@@ -312,7 +315,7 @@ void Insert::SetTag4_19(u32 value, u32 index)
     NumberFormat format;
     u32 clamped = value < 0x4000 ? value : 0x3FFF;
     s32 region = GetRegion();
-    if (region == 1 || region == 4) {
+    if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
         format.FormatDecimal(word, Func5D2A54(clamped) + 0.005f, 2);
     } else {
         format.FormatDecimal(word, Func5D2B2C(clamped) + 0.05f, 1);
@@ -469,7 +472,7 @@ void Insert::UpdateTag4_19(u32 index)
             NumberFormat format;
             u32 clamped = static_cast<u32>(value) < 0x4000 ? value : 0x3FFF;
             s32 region = GetRegion();
-            if (region == 1 || region == 4) {
+            if (region == event::REGION_AMERICA_ENGLISH || region == event::REGION_EUROPE_ENGLISH) {
                 format.FormatDecimal(word, Func5D2A54(clamped) + 0.005f, 2);
             } else {
                 format.FormatDecimal(word, Func5D2B2C(clamped) + 0.05f, 1);
@@ -739,7 +742,6 @@ void Insert::UpdateMusic(u32 index, bool)
 void Insert::UpdateTag5_21(u32 index, bool)
 {
     static const u32 NAME_NUM = 91;
-    static const u16 FIRST_NAME = 0x212B;
 
     WordKey<29, int>* word = &m_Tag5_21[index];
     if (IsEmpty(*word)) {
@@ -752,7 +754,7 @@ void Insert::UpdateTag5_21(u32 index, bool)
             }
         }
         s32 key = cand.Pick();
-        SvFgName name(static_cast<SvFgName::ID>(key + FIRST_NAME));
+        SvFgName name(static_cast<SvFgName::ID>(key + SvFgName::NAME_KK_CHORALE));
         word->Copy(name.GetName(NULL));
         word->m_Key = key;
     }
@@ -764,8 +766,10 @@ void Insert::UpdateTag5_24(u32 index)
 {
     u32 hour = m_Tag4_16[index].m_Value & 0xFF;
     s32 region = GetRegion();
-    if (region == 0 || region == 1 || region == 2 || region == 3 || region == 4 || region == 9) {
-        StrMgr::s_pInstance->GetString(&m_Tag5_24, "STR_Common", hour < 12 ? 20 : 21);
+    if (region == event::REGION_JAPAN || region == event::REGION_AMERICA_ENGLISH ||
+        region == event::REGION_AMERICA_SPANISH || region == event::REGION_AMERICA_FRENCH ||
+        region == event::REGION_EUROPE_ENGLISH || region == event::REGION_KOREA) {
+        StrMgr::s_pInstance->GetString(&m_Tag5_24, "STR_Common", hour < 12 ? STR_COMMON_AM : STR_COMMON_PM);
     } else {
         m_Tag5_24.Clear();
     }

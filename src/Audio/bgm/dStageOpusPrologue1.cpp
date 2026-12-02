@@ -8,7 +8,7 @@
 // 0x005882D4
 void audio::bgm::StageOpusPrologue1::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x005882E8
@@ -27,7 +27,7 @@ void audio::bgm::StageOpusPrologue1::Ready()
 void audio::bgm::StageOpusPrologue1::Leave(stage::Name)
 {
     GetRequestMgr()->Remove(KIND_BGM_PREPARED, STRM_BGM_PROLOGUE_01);
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588394

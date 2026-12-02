@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gx/detail/gx_Shader.h"
 #include "nn/gx/gx_Api.h"
@@ -19,30 +20,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_FRAMEBUFFER_INVALIDATE = 0x110;
-const u32 REG_FRAMEBUFFER_FLUSH = 0x111;
-const u32 REG_ATTRIBBUFFERS_LOC = 0x200;
-const u32 REG_ATTRIBBUFFERS_FORMAT_HIGH = 0x202;
-const u32 REG_ATTRIBBUFFER0_OFFSET = 0x203;
-const u32 REG_ATTRIBBUFFER0_CONFIG2 = 0x205;
-const u32 REG_INDEXBUFFER_CONFIG = 0x227;
-const u32 REG_NUMVERTICES = 0x228;
-const u32 REG_GEOSTAGE_CONFIG = 0x229;
-const u32 REG_DRAWELEMENTS = 0x22F;
-const u32 REG_VTX_FUNC = 0x231;
-const u32 REG_FIXEDATTRIB_INDEX = 0x232;
-const u32 REG_VSH_NUM_ATTR = 0x242;
-const u32 REG_START_DRAW_FUNC0 = 0x245;
-const u32 REG_VSH_OUTMAP_TOTAL2 = 0x251;
-const u32 REG_GEOSTAGE_CONFIG2 = 0x253;
-const u32 REG_PRIMITIVE_CONFIG = 0x25E;
-const u32 REG_RESTART_PRIMITIVE = 0x25F;
-const u32 REG_GSH_ATTRIBUTES_PERMUTATION_LOW = 0x28B;
-const u32 REG_GSH_ATTRIBUTES_PERMUTATION_HIGH = 0x28C;
-const u32 REG_VSH_INPUTBUFFER_CONFIG = 0x2B9;
-const u32 REG_VSH_ATTRIBUTES_PERMUTATION_LOW = 0x2BB;
 
 // the GL enums used here (names after the OpenGL ES API; the geometry primitive of the gx extension
 // is ours)

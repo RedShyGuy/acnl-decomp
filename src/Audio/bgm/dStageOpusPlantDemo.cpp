@@ -17,7 +17,7 @@ void audio::bgm::StageOpusPlantDemo::OnStart()
 // 0x00588284
 void audio::bgm::StageOpusPlantDemo::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588298
@@ -30,7 +30,7 @@ void audio::bgm::StageOpusPlantDemo::Ready()
 void audio::bgm::StageOpusPlantDemo::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x005882C8

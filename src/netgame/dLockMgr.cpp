@@ -9,24 +9,12 @@
 #include "netgame/dGateMgr.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 #include "stage/dTransitionMgr.h"
 
 namespace netgame {
 
-
 namespace {
-// the packets of the lock
-const u8 PACKET_LOCK_RESULT_RANDOM_MATCH = 8;
-const u8 PACKET_LOCK_REQUEST_RANDOM_MATCH = 7;
-const u8 PACKET_LOCK_REQUEST = 18;
-const u8 PACKET_LOCK_ANSWER = 19;
-const u8 PACKET_LOCK_CMD = 20;
-const u8 PACKET_LOCK_CANCELED = 21;
-const u8 PACKET_LOCK_CANCEL = 26;
-const u8 PACKET_LOCK_RESULT = 27;
-const u8 PACKET_LOCK_EXEC = 28;
-const u8 PACKET_LOCK_DONE = 29;
-
 const s32 WAIT_PLAYER_READY_FRAMES = 300;
 
 // the bits of the result of a request of a station that is not admitted yet
@@ -92,7 +80,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ProcessLockRequest(PlayerNo myNo)
     u8 isRandomMatch = mgr->m_IsConnectRandomMatch ? 1 : 0;
     const void* parts[] = {&isRandomMatch};
     const size_t partSizes[] = {sizeof(isRandomMatch)};
-    if (mgr->SendPacketBatch(PLAYER_NO_HOST, parts, partSizes, 1, PACKET_LOCK_REQUEST_RANDOM_MATCH, 0, 1, 0)) {
+    if (mgr->SendPacketBatch(PLAYER_NO_HOST, parts, partSizes, 1, SYSTEM_PACKET_LOCK_REQUEST_RANDOM_MATCH, 0, 1, 0)) {
         m_State = STATE_LOCK_PENDING;
     }
 }
@@ -614,7 +602,7 @@ bool netgame::LockMgr::HandleRequestResult(PlayerNo player, bool success)
             result = m_RequestFailGateClosed ? RESULT_GATE_CLOSED : 0;
             result |= m_RequestFailNotBestFriends ? RESULT_NOT_BEST_FRIENDS : 0;
         }
-        return mgr->SendPacketBatch(player, parts, partSizes, 1, PACKET_LOCK_RESULT_RANDOM_MATCH, 0, 1, 0);
+        return mgr->SendPacketBatch(player, parts, partSizes, 1, SYSTEM_PACKET_LOCK_RESULT_RANDOM_MATCH, 0, 1, 0);
     }
     return true;
 }

@@ -2,23 +2,10 @@
 #include "netgame/dStageMgr.h"
 
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 
 namespace netgame {
 namespace {
-const u8 PACKET_PLAYER_STAGE = 1;
-const u8 PACKET_TRANSITION = 3;
-const u8 PACKET_TRANSITIONS_DONE = 4;
-const u8 PACKET_TRANSITION_START = 5;
-const u8 PACKET_NEEDS_CONTROLLER = 6;
-const u8 PACKET_LEAVE_WITHOUT_CONTROL = 8;
-const u8 PACKET_ASK_CONTROLLER = 10;
-const u8 PACKET_ASK_HOST = 11;
-const u8 PACKET_TRANSITION_REQUEST = 13;
-const u8 PACKET_PAYLOAD_D = 14;
-const u8 PACKET_PAYLOAD_E = 15;
-const u8 PACKET_PAYLOAD_A = 16;
-const u8 PACKET_PAYLOAD_C = 17;
-
 const u8 SLOT_NONE = 4;
 
 DECOMP_ALWAYS_INLINE void SendStageUpdate(const StageMgr::PlayerStageUpdatePacket& packet, PlayerNo target)

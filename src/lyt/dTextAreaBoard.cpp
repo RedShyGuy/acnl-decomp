@@ -8,11 +8,8 @@
 #include "nn/math/math_Api.h"
 #include "nw/lyt/lyt_TextBox.h"
 #include "sys/dSwkbd.h"
+#include "Bs/dBsMenuBbsEditer.h"
 
-namespace lyt {
-// 0x009506D4
-u8* g_pUnknown9506D4 = NULL;
-} // namespace lyt
 
 // 0x0095F200
 const char* lyt::TextAreaBoard::s_TextBoxNames[TEXT_BOX_NUM] = {
@@ -39,7 +36,7 @@ void lyt::TextAreaBoard::SetupTextBoxes()
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
         m_Lines[i].SetTextBoxes(m_pTextBoxes[i], NULL);
     }
-    m_pMessage = g_pUnknown9506D4 + 0x434;
+    m_pMessage = reinterpret_cast<u8*>(&BsMenuBbsEditer::s_pInstance->m_Message);
     FormatLines(true);
     for (s32 i = LINE_NUM; i < TEXT_BOX_NUM; i++) {
         m_pTextBoxes[i]->m_Flag = (m_pTextBoxes[i]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;

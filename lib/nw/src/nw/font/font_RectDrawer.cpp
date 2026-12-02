@@ -1,6 +1,7 @@
 #include <cstring>
 
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
 #include "nn/math/math_ARMv6.h"
@@ -19,28 +20,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_TEXUNIT_CONFIG = 0x080;
-const u32 REG_TEXUNIT0_DIM = 0x082;
-const u32 REG_TEXUNIT0_PARAM = 0x083;
-const u32 REG_TEXUNIT0_ADDR1 = 0x085;
-const u32 REG_TEXUNIT0_TYPE = 0x08E;
-const u32 REG_INDEXBUFFER_CONFIG = 0x227;
-const u32 REG_NUMVERTICES = 0x228;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
-const u32 REG_VSH_CODETRANSFER_INDEX = 0x2CB;
-const u32 REG_VSH_CODETRANSFER_DATA = 0x2CC;
-const u32 REG_VSH_OPDESCS_INDEX = 0x2D5;
-const u32 REG_VSH_OPDESCS_DATA = 0x2D6;
-const u32 REG_VSH_ENTRYPOINT = 0x2BA;
-const u32 REG_VSH_OUTMAP_MASK = 0x2BD;
-const u32 REG_SH_OUTMAP_TOTAL = 0x04F;
-const u32 REG_SH_OUTMAP_O0 = 0x050;
-const u32 REG_SH_OUTATTR_MODE = 0x064;
-const u32 REG_SH_OUTATTR_CLOCK = 0x06F;
-const u32 REG_ATTRIBBUFFERS_LOC = 0x200;
 
 // the float uniform index: 32 bit floats from the register
 constexpr u32 UniformIndex32(u32 reg)

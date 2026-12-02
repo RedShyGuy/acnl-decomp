@@ -1,7 +1,9 @@
 #include "Bs/dBsCommonDialog.h"
 #include "script/dIFlowRecept.h"
 #include "Other/dComDialogA.h"
+#include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuTab.h"
 #include "Other/dDemoActor.h"
 #include "Other/dProcMgr.h"
 #include "Other/dVisitorLocalInfo.h"
@@ -967,13 +969,13 @@ s32 IFlowRecept::EventMenu(libms::Flow* flow, const libms::FlowNodeEvent& node)
     case 4:
     case 5:
     case 6: {
-        void* process = BsMenuMgr::s_pInstance->m_pBsMenuMap;
+        BsMenuMap* map = BsMenuMgr::s_pInstance->m_pBsMenuMap;
         if (m_EventState == 0) {
-            if (process != NULL) {
-                BsMenuMgr::Func6D2744();
+            if (map != NULL) {
+                map->StartIn();
                 m_OpenCount++;
             } else {
-                BsMenuMgr::s_Flags |= 0x200;
+                BsMenuTab::s_Flags |= BsMenuTab::FLAG_KEEP_MAP;
                 BsMenuMgr::s_Unknown950D25 = 1;
                 m_OpenCount = 1;
             }
@@ -981,7 +983,7 @@ s32 IFlowRecept::EventMenu(libms::Flow* flow, const libms::FlowNodeEvent& node)
             return RESULT_WAIT;
         }
         if (m_EventState == 1) {
-            if (process == NULL || BsMenuMgr::Func6D2718()) {
+            if (map == NULL || map->IsInDone()) {
                 return RESULT_DONE;
             }
             return RESULT_WAIT;
@@ -1041,7 +1043,7 @@ s32 IFlowRecept::EventMenu(libms::Flow* flow, const libms::FlowNodeEvent& node)
         }
         if (m_EventState == 1) {
             if (BsMenuMgr::IsIdle()) {
-                BsMenuMgr::s_Unknown950D42 = 0;
+                BsMenuMgr::s_DisabledPocketSlots = 0;
                 return RESULT_DONE;
             }
             return RESULT_WAIT;
@@ -1541,7 +1543,7 @@ s32 IFlowRecept::EventOpenMenu(libms::Flow* flow, const libms::FlowNodeEvent& no
                 arg = BsMenuMgr::GetPocketSlotMask(s_Menus[param].filter);
             }
             if (m_MenuArg != 0) {
-                BsMenuMgr::s_Unknown950D94 = m_MenuArg;
+                BsMenuMgr::s_pMultiSelectCheck = reinterpret_cast<s32 (*)(s32)>(m_MenuArg);
             }
         }
         u8 menu = param < MENU_NUM ? s_Menus[param].menu : 9;
@@ -1552,7 +1554,7 @@ s32 IFlowRecept::EventOpenMenu(libms::Flow* flow, const libms::FlowNodeEvent& no
         }
         m_EventState = 1;
     } else if (m_EventState == 1 && BsMenuMgr::IsIdle()) {
-        BsMenuMgr::s_Unknown950D42 = 0;
+        BsMenuMgr::s_DisabledPocketSlots = 0;
         result = RESULT_DONE;
     }
     return result;
@@ -1567,7 +1569,7 @@ s32 IFlowRecept::Event6(libms::Flow* flow, const libms::FlowNodeEvent& node)
         if (arg == 0) {
             return RESULT_NONE;
         }
-        BsMenuMgr::Func6D322C(arg, 0, 69);
+        BsMenuMgr::OpenLetter(reinterpret_cast<SvMail*>(arg), 0, 69);
         m_EventState = 1;
         TalkSystem* talk = m_pTalkRecept->m_pOwner;
         if (talk != NULL) {

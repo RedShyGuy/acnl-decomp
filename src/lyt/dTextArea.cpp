@@ -470,7 +470,7 @@ DECOMP_ALWAYS_INLINE void lyt::TextArea::BuildDrawText(s32 cursor, s32 variant)
                     color = g_LineFeedColor;
                 } else {
                     // (the results are unused in the original)
-                    if (GetRegionIndex() != 1) {
+                    if (GetRegionIndex() != REGION_INDEX_AMERICAS) {
                         GetRegionIndex();
                     }
                     color = m_TextColor;
@@ -713,7 +713,8 @@ void lyt::TextAreaMail::Calc(bool isAnimate)
             const u8 indent = m_pMail->receiverNameIndent;
             // (the name of the receiver starts with a capital letter in some regions)
             const u32 region = GetRegionIndex();
-            if (region == 1 || (region == 2 && (Func5D51A8() == 4 || indent == 0))) {
+            if (region == REGION_INDEX_AMERICAS || (region == REGION_INDEX_EUROPE && (Func5D51A8() == 4 ||
+                                                                                      indent == 0))) {
                 script::ToUpperFirst(&m_Name);
             }
             // the header starts where the name ends

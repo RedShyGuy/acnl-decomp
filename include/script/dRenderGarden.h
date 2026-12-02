@@ -45,10 +45,32 @@ public:
 };
 ASSERT_SIZE(RenderGarden, 0xC4);
 
+// A RenderGarden of a name (8 characters; name is ours): ARMCC's out-of-line copies build the arrays of the menus.
+class RenderGardenName : public RenderGarden
+{
+public:
+    RenderGardenName(); // 0x006B26C4
+    ~RenderGardenName(); // 0x006B26CC
+};
+ASSERT_SIZE(RenderGardenName, 0xC4);
+
+// A RenderGarden of an item name (21 characters; name is ours): ARMCC's out-of-line copies build the arrays of the menus.
+class RenderGardenItem : public RenderGarden
+{
+public:
+    // (a nop entry that falls into RenderGarden::RenderGarden)
+    RenderGardenItem(); // 0x005E3BF0
+    ~RenderGardenItem(); // 0x00283DBC
+};
+ASSERT_SIZE(RenderGardenItem, 0xC4);
+
 // A RenderGarden whose text is scaled down to fit into the width of the text box (name is ours).
 class RenderGardenFit : public RenderGarden
 {
 public:
+    // a text of 41 characters (name is ours)
+    RenderGardenFit(); // 0x0068F584
+    ~RenderGardenFit(); // 0x0068F5A4
     // the message, scaled to the width of the text box, into the text box (name is ours)
     void SetTextFit(const IWord* word); // 0x005E3984 (name is ours)
 

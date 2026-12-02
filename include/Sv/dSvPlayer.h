@@ -28,6 +28,26 @@ struct SvEmoticons {
         }
         return false;
     }
+    // (copies for the game; names are ours) the slot holds a reaction
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsSet(u32 slot) const // 0x0071742C
+    {
+        return emoticons[slot] != 0;
+    }
+    // the index of the name of a reaction id (STR_Emoticon: id - 1) when it is one of the 40 reactions, else -1
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndex(u8 id) const // 0x00717354
+    {
+        for (s32 i = 0; i < 0x28; i++) {
+            if (s_ReactionIds[i] == id) {
+                return id - 1;
+            }
+        }
+        return -1;
+    }
+    // two slots trade their reactions (the reaction menu; name is ours)
+    void Swap(u32 a, u32 b); // 0x0024E35C
+
+    // the ids of the 40 reactions (name is ours)
+    static const u8 s_ReactionIds[0x28];
 
     /* 0x0000 */ u8 emoticons[0x28];
 };
@@ -36,6 +56,13 @@ ASSERT_SIZE(SvEmoticons, 0x28);
 struct SvMannequin {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvMannequin(); // 0x001DFA80
+    // (game code) the item of the part if it fits there (else SvFgName::s_Empty; names are ours)
+    const SvFgName* GetTops() const; // 0x0030313C
+    const SvFgName* GetBottom() const; // 0x00303160
+    const SvFgName* GetAccessory() const; // 0x003031F4
+    const SvFgName* GetHat() const; // 0x00303218
+    const SvFgName* GetShoes() const; // 0x0070FB60
+    const SvFgName* GetSocks() const; // 0x0070FB84
 
     /* 0x0000 */ SvFgName hat; // Item ID < 0xXXXX
     /* 0x0004 */ SvFgName accessory; // Item ID < 0xXXXX
@@ -141,6 +168,9 @@ ASSERT_SIZE(SvSnowmanBingoCard, 0x4);
 struct SvPlayerSpecialMail {
     // (game code, not decompiled yet)
     SvPlayerSpecialMail(); // 0x0024DEB8
+    // (game code, not decompiled yet; name is ours) the number of the field index of the bingo card (BsMenuBingoCard;
+    // 0: punched, or index >= 25)
+    u32 Func24CA98(u32 index); // 0x0024CA98
 
     /* 0x0000 */ u32 unk_0x0; // Set to 0 in Player ctor
     /* 0x0004 */ SvFgName gulliverGift;
@@ -274,6 +304,8 @@ ASSERT_SIZE(SvPlayerUnk8D6C, 0x18);
 struct SvPlayerUnk8D84 {
     // (game code, not decompiled yet)
     SvPlayerUnk8D84(); // 0x005BEC6C
+    // (game code) mini1 (index 0) or mini2 (index 1) (name is ours)
+    SvNpcRef* GetMini(u32 index); // 0x00758A74
 
     /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
     /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
@@ -282,7 +314,7 @@ struct SvPlayerUnk8D84 {
     /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
     /* 0x000C */ SvNpcRef mini1;
     /* 0x003C */ SvNpcRef mini2;
-    /* 0x006C */ u32 unk_0x6C; // ???; Set to 0x00007ffe in player ctor
+    /* 0x006C */ SvFgName unk_0x6C; // ???; Set to 0x00007ffe (empty) in player ctor; an item (ItemDragIconNode compares it)
     /* 0x0070 */ u32 unk_0x70; // ???; Set to 0x00007ffe in player ctor
     /* 0x0074 */ u8 unk_0x74; // ???; Set to 0 in player ctor
     /* 0x0075 */ u8 unk_0x75; // ???; Set to 0 in player ctor
@@ -308,6 +340,11 @@ struct SvPlayerUnk8DFA {
 ASSERT_SIZE(SvPlayerUnk8DFA, 0xE);
 
 // Similar to UnknownStruct3
+// (game code, not decompiled; name after the address) the number of valid persons in the six 24-byte entries at +0x24 (the
+// signatures shown on the icon of a signature sheet)
+struct SvPlayerUnk8E08;
+u32 Func7580CC(const SvPlayerUnk8E08* data); // 0x007580CC
+
 struct SvPlayerUnk8E08 {
     // (game code, not decompiled yet)
     SvPlayerUnk8E08(); // 0x005BDAEC
@@ -392,6 +429,8 @@ ASSERT_SIZE(SvPlayerFeatures, 0x6);
 struct SvPlayerOutfit {
     // (game code) all items empty, unk_0x20 = 1 (PlayerModel builds its copy with it)
     SvPlayerOutfit(); // 0x0027B9E4
+    // (game code) the tops are set (underTopWear is cleared; a wet suit is handled apart; name is ours)
+    void SetTopWear(const SvFgName& item); // 0x0027B1F4
 
     /* 0x0000 */ SvFgName hat; // Item ID < 0xXXXX
     /* 0x0004 */ SvFgName accessory; // Item ID < 0xXXXX
@@ -432,6 +471,8 @@ struct SvPlayerUnk8908 {
     // (game code, not decompiled yet) the constructor / the same as a function
     SvPlayerUnk8908(); // 0x001B2C28
     void Clear(); // 0x001B2C08
+    // (game code, not decompiled yet; name is ours) the last letter that was written (its texts by the kind of the receiver)
+    void Func2F859C(const SvMail* mail); // 0x002F859C
 
     /* 0x0000 */ char16 letterHeader[0x20];
     /* 0x0040 */ u16 pad_0x8948;
@@ -1000,7 +1041,7 @@ struct SvPlayer : SvPlayerUnk0 {
     void CollectInitiativeCoupons(); // 0x006BDB48
     void Func6BDBCC(u32 index); // 0x006BDBCC
     // when the player leaves the island (tested by the user): the pockets are sold, money at full value, the other
-    // items at 1/80 of their price (fruit 1/400, see Func76A018; the held item unless Func769644 holds for it), the sum
+    // items at 1/80 of their price (fruit 1/400, see Func76A018; the held item unless IsRentalItem holds for it), the sum
     // goes to bankAmount (the ABD account), then the pockets are emptied; returns the sum
     s32 SellPocketsToBank(); // 0x006BDA24
     // each usual item of unk_0xA468 is sent in a letter "Mail_SP_Autocamp" into the letter pool of the shared data, then
@@ -1033,6 +1074,17 @@ struct SvPlayer : SvPlayerUnk0 {
     // taken over (Func20CBD8 and the parts with the arguments; letters with bit 7 of letterType are cleared, the
     // others go through Func6BC774)
     void PayDebt(u32 value); // 0x006BE8E8
+    // the savings of the bank go up (at most 999,999,999) / down (the ATM; names are ours)
+    void AddSavings(u32 value); // 0x00305B84
+    void SubSavings(u32 value); // 0x00614804
+    // the loan still to pay: 0 when the house upgrade is finished (copy in the common area; name is ours)
+    DECOMP_EMIT_COPY u32 GetDebt() const // 0x0076F0E8
+    {
+        if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
+            return 0;
+        }
+        return debtAmount.Get();
+    }
     void AddMedals(u32 value); // 0x006BE928
     // (open) only SvApplyGameStart: the bee sting is gone, the flags 0x20.3/0x18.3/0x26.7 are reset under conditions
     void Func6BE93C(); // 0x006BE93C
@@ -1138,6 +1190,11 @@ struct SvPlayerData {
     // the checksums of the players / all of them are right (names are ours)
     DECOMP_NOINLINE void UpdateChecksums(); // 0x0071AE00
     DECOMP_NOINLINE bool AreChecksumsValid(bool isLogged); // 0x0071AE60
+    // (game code, not decompiled yet; names are ours) the player with a personal id (NULL: none), the number of players
+    // with a valid personal id, the index of a player (4: none)
+    SvPlayer* Find(const SvPersonalId* id); // 0x0071AC00
+    u32 CountValid(); // 0x0071AC58
+    u32 GetIndex(const SvPlayer* player); // 0x0030A1FC
 
     /* 0x0000 */ SvPlayer players[4];
 };
@@ -1147,13 +1204,18 @@ ASSERT_SIZE(SvPlayerData, 0x29200);
 u32 Func76E7CC(SvPlayer* player); // 0x0076E7CC
 // the place of the reaction in slot among the 40 reactions (table 0x008902A4), -1: none (a copy in the area 0x717xxx)
 s32 Func7173E4(const SvEmoticons* emotes, u32 slot); // 0x007173E4
+// (open) a player of the save data (starts like Func71AD8C: a valid player with bit 4 of +0x5700; the reaction menu on
+// the amiibo Camera stage takes it, else the first player)
+SvPlayer* Func27AC0C(SvPlayerData* players); // 0x0027AC0C
 void Func58381C(SvPlayer* player); // 0x0058381C
 void Func5836A8(SvPlayer* player); // 0x005836A8
 u32 Func24AC8C(SvPlayerInitiative* initiative); // 0x0024AC8C
 // (open) the value of an item when the pockets are sold on leaving the island: KIND_MONEY at full value, the others
 // price * priceMultiplier / 80 (fruit and KIND_MT_FRUIT a fifth of it, times the count), at least 1 when there is a price
 s32 Func76A018(const SvFgName* item); // 0x0076A018
-bool Func769644(const SvFgName* item); // 0x00769644
+// (name is ours) the item is a rental tool (SvFgName::NAME_RENTAL_*: axe, net, rod, shovel, can, slingshot, toy hammer,
+// wet suit; the wrapped bit 0x8000 is ignored)
+bool IsRentalItem(const SvFgName* item); // 0x00769644
 u8 Func70162C(const SvFgName& item); // 0x0070162C
 u8 Func61643C(const SvFgName& item); // 0x0061643C
 void Func617740(s32* index, item::Kind* kind, s32 id); // 0x00617740
@@ -1184,13 +1246,42 @@ void Func24AE04(SvPlayerInitiative* initiative); // 0x0024AE04
 // (the flags of Func6BE93C and the parts of Func6BE9F4)
 bool Func5C304C(SvPlayer* player); // 0x005C304C
 bool Func5C6AF4(SvPlayer* player); // 0x005C6AF4
+// (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
+// before the name of the player is set or after the permit); false: none were added
+bool AddPermitPoints(SvPlayer* player, u32 points, bool isBonus); // 0x00312558
 void Func20CBD8(SvPlayer* player, u32 a, u32 b, u8 c); // 0x0020CBD8
 void Func3238AC(SvPlayerInventory* inventory, u32 b); // 0x003238AC
 void Func6CD8D0(SvFgName* dressers, u32 b); // 0x006CD8D0
+// (game code, not decompiled yet; names are ours) the bag of presents of the player (santaBagInv): whether a slot is
+// empty, its item and the item of BsMenuMgr::s_SantaBagIndex (the empty item for an invalid one)
+// (game code, not decompiled yet; names are ours) the badges of the player (a table of 24 entries per badge): the
+// message number of a badge at a level (0: none, 1 bronze .. 3 gold), the number of its icon texture (bdg_NN) at a level
+// and the number of its hole pane (P_hole_NN) in the badge layout of the passport
+u32 Func716CB8(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CB8
+u32 Func716CDC(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CDC
+u32 Func716B94(const SvPlayerBadges* badges, u32 index); // 0x00716B94
+bool Func70CA88(const SvFgName* bag, u32 index); // 0x0070CA88
+const SvFgName* Func70CB28(const SvFgName* bag, u32 index); // 0x0070CB28
+const SvFgName* Func70CAD0(const SvFgName* bag); // 0x0070CAD0
+// (game code, not decompiled yet; names are ours) the dressers (three holders of six pages of ten items) and the secret
+// storage (four holders of nine pages): the first empty slot of a page (-1: none) and an item is put into a slot (the
+// item that was there is returned)
+s32 Func76FE90(const SvFgName* dressers, u32 holder, u32 page); // 0x0076FE90
+SvFgName Func6CD864(SvFgName* dressers, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CD864
+s32 Func76FFE4(void* storage, u32 holder, u32 page); // 0x0076FFE4
+SvFgName Func6CDAC0(void* storage, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
 void Func2D5004(SvFgName* islandBox, u32 b); // 0x002D5004
+// (game code, not decompiled yet; names are ours) the island box of a player (islandBox, pages of ten items): an item
+// (the empty item for an invalid one), the first empty slot of a page (-1: none) and an item is put into a slot (false:
+// the item cannot be stored)
+const SvFgName* Func720E88(const SvFgName* islandBox, u32 index); // 0x00720E88
+s32 Func720DB4(const SvFgName* islandBox, u32 page); // 0x00720DB4
+bool Func2D4FA4(SvFgName* islandBox, u32 index, const SvFgName& item); // 0x002D4FA4
 struct SvSharedData;
 void Func6CDB2C(void* data, u32 b); // 0x006CDB2C
 void Func332E88(SvPlayerUnk9604* data, u32 a, SvPersonalId* player, u32 b); // 0x00332E88
+// (game code, not decompiled yet; meaning unknown) an order of the Happy Home Showcase is added (false: the daily limit)
+bool Func332DD4(SvPlayerUnk9604* data, const SvPersonalId* player, const SvFgName* item); // 0x00332DD4
 void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b); // 0x006BC774
 void Func24DD34(SvPlayerSpecialMail* mail); // 0x0024DD34
 void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4

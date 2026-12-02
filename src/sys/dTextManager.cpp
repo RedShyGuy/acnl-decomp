@@ -153,7 +153,7 @@ bool sys::TextManager::InputChar(u16 c, u32 romajiMode, bool isDeadKey)
     m_Unknown0x18 = -1;
     EndCellPhone(true);
     if (c == ' ' || c == CHAR_IDEOGRAPHIC_SPACE) {
-        if (GetRegionIndex() == 1 || GetRegionIndex() == 2) {
+        if (GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE) {
             EndCellPhone(true);
             result = Commit(false) & result;
             ClearSelection();

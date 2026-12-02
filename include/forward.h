@@ -1159,7 +1159,7 @@ template <s32 W, s32 H> class SearchCandXZ;
 template <u32 HEAP_SIZE, typename TVramConfig, typename TKeyword, bool FLAG> class ExchangeBank; // Exchange/dExchangeBank.h
 template <u32 FILE_SIZE, typename TVramConfig, typename TKeyword, typename TLoader, u32 MODEL_NUM, bool FLAG> class ExchangeModelBank; // Exchange/dExchangeModelBank.h
 template <u32 FILE_SIZE, typename TVramConfig, typename TKeyword, typename TLoader, u32 MODEL_NUM, bool FLAG> class ExchangeResBank; // Exchange/dExchangeResBank.h
-template <auto T0> class InOutWindowInButton;
+template <u32 N> class InOutWindowInButton; // Other/dInOutWindowInButton.h
 template <int N> class InstCatalog; // Other/dInstCatalog.h
 template <int N> class InstSelect; // Other/dInstSelect.h
 template <int N> class SearchCand;

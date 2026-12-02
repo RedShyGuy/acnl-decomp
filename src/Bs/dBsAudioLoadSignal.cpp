@@ -17,7 +17,7 @@ oml::framework::Result BsAudioLoadSignal::Initialize()
     AudioObjFurnitureBase::s_IsLoadSignalOn = true;
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         m_HasMix29 = 1;
-        audio::bgm::GetTrackMixer()->AddMix(29);
+        audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_UNKNOWN_29);
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -31,7 +31,7 @@ oml::framework::Result BsAudioLoadSignal::Finalize()
     SoundMgr::SUnloadCurrentStageGroups();
     AudioObjFurnitureBase::s_IsLoadSignalOn = false;
     if (m_HasMix29) {
-        audio::bgm::GetTrackMixer()->RemoveMix(29);
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_UNKNOWN_29);
     }
     return oml::framework::RESULT_SUCCESS;
 }

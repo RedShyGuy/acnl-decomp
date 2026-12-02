@@ -18,6 +18,7 @@
 #include "nn/gr/CTR/gr_RenderState.h"
 #include "nn/gr/CTR/gr_Shader.h"
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nn/math/math_Vector4.h"
 #include "nw/gfx/gfx_AmbientLight.h"
@@ -90,19 +91,6 @@ const f32 DISTANCE_ATTENUATION_END_MIN = 0.1f;
 const GLenum TEXTURE0 = 0x84C0;
 const GLenum RGBA4 = 0x8056;
 // the PICA registers (3dbrew "GPU/Internal Registers")
-const u32 REG_FACECULLING_CONFIG = 0x040;
-const u32 REG_TEXENV0_SOURCE = 0x0C0;
-const u32 REG_TEXENV1_SOURCE = 0x0C8;
-const u32 REG_TEXENV2_SOURCE = 0x0D0;
-const u32 REG_TEXENV3_SOURCE = 0x0D8;
-const u32 REG_TEXENV3_COLOR = 0x0DB;
-const u32 REG_TEXENV_UPDATE_BUFFER = 0x0E0;
-const u32 REG_TEXENV4_SOURCE = 0x0F0;
-const u32 REG_TEXENV5_SOURCE = 0x0F8;
-const u32 REG_DEPTH_COLOR_MASK = 0x107;
-const u32 REG_LIGHTING_LUT_INDEX = 0x1C5;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 // bit 31 of the uniform index: 32-bit floats
 const u32 FLOATUNIFORM_FLOAT32 = 0x80000000;
 } // namespace

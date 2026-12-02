@@ -207,7 +207,7 @@ public:
     sead::FixedSafeString<32> m_Label;   // 0x38 its entry label
     u32 m_EventState;                    // 0x64 the step of an event that takes several frames (0 at a new node)
     InventoryFilter m_MenuFilter; // 0x68 replaces the filter of the menu of the event 17 (NULL: none)
-    u32 m_MenuArg;                       // 0x6C (event 17)
+    u32 m_MenuArg;                       // 0x6C (event 17) the check of a choice of several items (BsMenuMgr::s_pMultiSelectCheck)
     s32 m_OpenCount;                     // 0x70 the times the event 16 opened its menu
 };
 ASSERT_SIZE(IFlowRecept, 0x74);

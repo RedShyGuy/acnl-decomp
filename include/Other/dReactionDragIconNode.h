@@ -4,6 +4,10 @@
 #include "Other/dDragIconNode.h"
 #include "Other/dLayout.h"
 
+namespace script {
+class IWord;
+} // namespace script
+
 namespace ssys {
 namespace ma {
 namespace lyt {
@@ -30,6 +34,9 @@ public:
     void UpdateIcon(); // 0x00321340
     // the layout, the button (index) and the reaction animation
     void Setup(s32 index, ssys::ma::lyt::Animation* reactionAnim, ssys::ma::lyt::ArcResAccReader* reader); // 0x0032146C
+    // (copy for the reaction menu) the name of the reaction in slot m_Index (STR_Emoticon) of the current player (on the
+    // amiibo Camera stage of the player of Func71AD8C or the first one)
+    void GetName(script::IWord* word); // 0x00724CDC
 
     // (names are ours)
     ::Layout m_IconLayout;                       // 0x130

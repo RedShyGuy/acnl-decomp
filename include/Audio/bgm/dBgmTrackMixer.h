@@ -15,7 +15,37 @@ public:
         TRACK_NUM = 5,
         MIX_NUM = 50,
         MIX_NONE = 50, // the last row of s_Mixes: all tracks full
+    };
+    // the mixes (indices of s_Mixes) the code uses, named after their users (names are ours; UNKNOWN: the purpose is
+    // not known yet, the comment lists the users)
+    enum MixId : u8
+    {
         MIX_MUTE = 2,
+        MIX_UNKNOWN_8 = 8,    // the stage music of demos and ceremonies (Award, Barcarolle, CafeStaff, ComeHomeDemo,
+                              // EntryDemo, PlantDemo, Prologue1, Result, RetireDemo; StageOpusMgr)
+        MIX_UNKNOWN_9 = 9,    // StageOpusMgr::AddMix9 (with the fade of the event)
+        MIX_SUB = 16,         // the sub music (StartSub)
+        MIX_SUB_FADED = 17,   // after the sub music (FadeSubToMix17)
+        MIX_UNKNOWN_21 = 21,  // AddMix21, the field music, Ceremony, ChipTutorial, Prologue2/4, Station, Tour
+        MIX_OBJ_SONG = 22,    // the song of an object (FieldMusic::RequestObjSong)
+        MIX_UNKNOWN_24 = 24,  // FieldMusic::AddMix24
+        MIX_UNKNOWN_25 = 25,  // FieldMusic::AddMix25
+        MIX_UNKNOWN_27 = 27,  // FieldMusic::AddMix27
+        MIX_UNKNOWN_28 = 28,  // the birthday party (StageOpusBirthday), FieldMusic::RemoveMix28
+        MIX_UNKNOWN_29 = 29,  // while the furniture music loads in a dream (BsAudioLoadSignal)
+        MIX_UNKNOWN_30 = 30,  // the design editor, the QR menus, the catalog, the explanations of the book
+        MIX_AUDIO_PLAYER = 31, // the menus of the audio player
+        MIX_MELODY = 32,      // a melody is played in a menu (town tune input, the melody of a letter)
+        MIX_MENU = 33,        // the other menus
+        MIX_UNKNOWN_34 = 34,  // (StageOpusTour::Update only tests it)
+        MIX_TITLE = 35,       // StageOpusTitle
+        MIX_UNKNOWN_36 = 36,  // saving (BsSvMgr), StageOpusDream, StageOpusShopBase
+        MIX_UNKNOWN_37 = 37,  // StageOpusTour (indoor stages)
+        MIX_UNKNOWN_45 = 45,  // TownState::isLow (Village/Downtown, Prologue2/4)
+        MIX_UNKNOWN_46 = 46,  // the sides of the town at the ocean (UpdateSideMixes)
+        MIX_UNKNOWN_47 = 47,
+        MIX_UNKNOWN_48 = 48,  // the room 1 of the museum (StageOpusMuseum)
+        MIX_DOWNTOWN_EVENT = 49, // an event in Downtown (StageOpusVillageDowntown)
     };
 
     // a mix: the volume of each track (negative: the mix does not set the track), the frames of the fade in and out

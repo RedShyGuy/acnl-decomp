@@ -10,6 +10,7 @@
 #include "fgobj/fgobj_Globals.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_Api.h"
+#include "Particle/dParticleId.h"
 #include "stage/stage_Extern.h"
 
 namespace fgobj {
@@ -29,20 +30,11 @@ const f32 SMALL_BUSH_SCALE = 0.5f;
 const f32 SMALL_AZALEA_SCALE = 0.7f;
 const f32 SMALL_BUSH_INTERVAL = 3.0f;
 const f32 EFFECT_RATE = 3.0f;
-const u32 LEAF_EFFECT_ID = 211;
 const f32 LEAF_EFFECT_SCALE = 0.5f;
 // the animations of the bushes by size
 const char* const BUSH_ANIM_NAME_1 = "fg_bush_1";
 const char* const BUSH_ANIM_NAME_2 = "fg_bush_2";
-// the flower effects (particle IDs) and the season parts (Func1E6444(5)) in which the bushes bloom
-const u32 FLOWER_EFFECT_HOLLY = 137;
-const u32 FLOWER_EFFECT_PINK_AZALEA = 42;
-const u32 FLOWER_EFFECT_WHITE_AZALEA = 43;
-const u32 FLOWER_EFFECT_BLUE_HYDRANGEA = 138;
-const u32 FLOWER_EFFECT_PINK_HYDRANGEA = 139;
-const u32 FLOWER_EFFECT_RED_HIBISCUS = 135;
-const u32 FLOWER_EFFECT_YELLOW_HIBISCUS = 136;
-const u32 FLOWER_EFFECT_SWEET_OLIVE = 134;
+// the season parts (Func1E6444(5)) in which the bushes bloom
 const s32 HOLLY_SEASON_END = 14;
 const u32 AZALEA_SEASON_START = 3;
 const u32 AZALEA_SEASON_LENGTH = 2;
@@ -124,7 +116,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     m_Effect.SetEmitInterval(interval);
     m_Effect.SetEmitRate(EFFECT_RATE);
     if (Func63061C()) {
-        Func207998(&m_LeafEffect, LEAF_EFFECT_ID, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        Func207998(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         // 0x0098B470 (guard 0x0094FE90)
         static const nn::math::VEC3 s_LeafEffectScale(LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE);
         m_LeafEffect.SetEmitterVolumeScale(&s_LeafEffectScale);
@@ -136,42 +128,42 @@ void fgobj::ObjectStumpAnim::StartEffects()
         if (season != 0 && static_cast<s32>(season) < HOLLY_SEASON_END) {
             return;
         }
-        flower = FLOWER_EFFECT_HOLLY;
+        flower = PARTICLE_CG_FG_HOLLY;
     } else if (m_Item.IsName(SvFgName::NAME_PINK_AZALEA_BUSH)) {
         if (season - AZALEA_SEASON_START > AZALEA_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_PINK_AZALEA;
+        flower = PARTICLE_CG_FG_AZALEA_PINK;
     } else if (m_Item.IsName(SvFgName::NAME_WHITE_AZALEA_BUSH)) {
         if (season - AZALEA_SEASON_START > AZALEA_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_WHITE_AZALEA;
+        flower = PARTICLE_CG_FG_AZALEA_WHITE;
     } else if (m_Item.IsName(SvFgName::NAME_BLUE_HYDRANGEA_BUSH)) {
         if (season - HYDRANGEA_SEASON_START > HYDRANGEA_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_BLUE_HYDRANGEA;
+        flower = PARTICLE_CG_FG_HYDRANGEA_BLUE;
     } else if (m_Item.IsName(SvFgName::NAME_PINK_HYDRANGEA_BUSH)) {
         if (season - HYDRANGEA_SEASON_START > HYDRANGEA_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_PINK_HYDRANGEA;
+        flower = PARTICLE_CG_FG_HYDRANGEA_PINK;
     } else if (m_Item.IsName(SvFgName::NAME_RED_HIBISCUS_BUSH)) {
         if (season - HIBISCUS_SEASON_START > HIBISCUS_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_RED_HIBISCUS;
+        flower = PARTICLE_CG_FG_HIBISCUS_RED;
     } else if (m_Item.IsName(SvFgName::NAME_YELLOW_HIBISCUS_BUSH)) {
         if (season - HIBISCUS_SEASON_START > HIBISCUS_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_YELLOW_HIBISCUS;
+        flower = PARTICLE_CG_FG_HIBISCUS_YELLOW;
     } else if (m_Item.IsName(SvFgName::NAME_SWEET_OLIVE_BUSH)) {
         if (season - SWEET_OLIVE_SEASON_START > SWEET_OLIVE_SEASON_LENGTH) {
             return;
         }
-        flower = FLOWER_EFFECT_SWEET_OLIVE;
+        flower = PARTICLE_CG_FG_FRAGRANTOLIVE;
     } else {
         return;
     }

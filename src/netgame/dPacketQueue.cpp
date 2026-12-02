@@ -1,6 +1,7 @@
 #include "netgame/dPacketQueue.h"
 
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 #include "sead/seadHeap.h"
 #include "stage/stage_Api.h"
 #include <cstring>
@@ -376,11 +377,6 @@ void netgame::PacketQueue::Process()
 
 namespace {
 const u32 SEND_LIMIT = 0xD000;
-const u8 PACKET_PLAYERS_FULL = 1;
-const u8 PACKET_PLAYERS = 2;
-const u8 PACKET_PLAYER_ADDED = 3;
-const u8 PACKET_PLAYER_REMOVED = 4;
-const u8 PACKET_FRAME = 27;
 
 const u32 STATIONS_SIZE = 4 * sizeof(nn::pia::StationId);
 
@@ -417,7 +413,7 @@ void netgame::PacketQueue::ProcessEnd()
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
         if (mgr->m_Bits[6].IsSet(no)) {
-            if (mgr->SendPacketBatch(no, NULL, NULL, 0, PACKET_PLAYER_REMOVED, 0, 0, 0)) {
+            if (mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_PLAYER_REMOVED, 0, 0, 0)) {
                 mgr->m_Bits[6].Remove(no);
             }
         } else if (mgr->m_ExistingPlayers.IsSet(no)) {
@@ -425,7 +421,7 @@ void netgame::PacketQueue::ProcessEnd()
             mgr->m_AvatarMgr.GetStations(stations);
             const void* parts[] = {stations};
             const size_t partSizes[] = {STATIONS_SIZE};
-            if (mgr->SendPacketBatch(no, parts, partSizes, 1, PACKET_PLAYERS, 0, 0, 0)) {
+            if (mgr->SendPacketBatch(no, parts, partSizes, 1, SYSTEM_PACKET_PLAYERS, 0, 0, 0)) {
                 mgr->m_ExistingPlayers.Remove(no);
             }
         } else if (mgr->m_Entry.IsSet(no)) {
@@ -433,9 +429,9 @@ void netgame::PacketQueue::ProcessEnd()
             mgr->m_AvatarMgr.GetStations(stations);
             const void* parts[] = {stations};
             const size_t partSizes[] = {STATIONS_SIZE};
-            mgr->SendPacketBatch(no, parts, partSizes, 1, PACKET_PLAYERS_FULL, 0, 0, 1);
+            mgr->SendPacketBatch(no, parts, partSizes, 1, SYSTEM_PACKET_PLAYERS_FULL, 0, 0, 1);
         } else if (mgr->m_Bits[4].IsSet(no)) {
-            mgr->SendPacketBatch(no, NULL, NULL, 0, PACKET_PLAYER_ADDED, 0, 0, 1);
+            mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_PLAYER_ADDED, 0, 0, 1);
         }
     }
     section.unlock();
@@ -608,11 +604,11 @@ void netgame::PacketQueue::ProcessEnd()
         u32 size = stateSize + extraSizes[i];
         if (size != 0) {
             finalSizes[i] = size + sizeof(PacketHeader);
-            handled[i] = mgr->WritePacketHead(&start, no, false, PACKET_FRAME);
+            handled[i] = mgr->WritePacketHead(&start, no, false, SYSTEM_PACKET_FRAME);
             MakeParam(reinterpret_cast<u32*>(start), stateSize, extraSizes[i]);
         } else {
             finalSizes[i] = sizeof(NetGameMgr::PacketHead);
-            handled[i] = mgr->WritePacketHead(&start, no, true, PACKET_FRAME);
+            handled[i] = mgr->WritePacketHead(&start, no, true, SYSTEM_PACKET_FRAME);
         }
     }
     bool isBusy = false;
@@ -628,7 +624,7 @@ void netgame::PacketQueue::ProcessEnd()
                 continue;
             }
             if (handled[i] || m_Counter2[i] >= 300) {
-                if (mgr->SendPacketBatch(static_cast<PlayerNo>(i), NULL, NULL, 0, PACKET_FRAME, 1, 1, 0)) {
+                if (mgr->SendPacketBatch(static_cast<PlayerNo>(i), NULL, NULL, 0, SYSTEM_PACKET_FRAME, 1, 1, 0)) {
                     m_Counter2[i] = 0;
                 }
             } else {

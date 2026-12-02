@@ -31,16 +31,16 @@ void MyDesignDragIconNode::SetWearableMarkVisible(bool visible)
 // 0x00320CA8
 void MyDesignDragIconNode::UpdatePicture()
 {
-    UpdatePicture(&m_pTexture);
+    UpdatePicture(&m_Texture);
 }
 
 // 0x00320CB0
-void MyDesignDragIconNode::UpdatePicture(const nw::gfx::res::ResImageTextureData* const* /* unused */)
+void MyDesignDragIconNode::UpdatePicture(const nw::gfx::res::ResImageTexture* /* unused */)
 {
     nw::lyt::Material* material = m_pPicture->GetMaterial(0);
     nw::lyt::TexMap texMap = material->GetTexMapAry()[0];
     material->m_Colors[0] = nw::ut::Color8(0, 0, 0, 255);
-    const nw::gfx::res::ResImageTextureData* texture = m_pTexture;
+    const nw::gfx::res::ResImageTextureData* texture = m_Texture.ptr();
     texMap.m_Size = nw::lyt::TexSize(texture->width, texture->height);
     texMap.Update();
     texMap.m_RealSize = nw::lyt::TexSize(texture->width, texture->height);
@@ -64,12 +64,12 @@ void MyDesignDragIconNode::SetVisible(bool visible)
 // 0x00320DE0
 void MyDesignDragIconNode::Refresh()
 {
-    if (m_pDesign != NULL && m_pTexture != NULL) {
+    if (m_pDesign != NULL && m_Texture.ptr() != NULL) {
         SetFlagVisible(m_IconLayout.GetRootPane(), true);
         m_IconLayout.Animate();
         m_IsActive = true;
-        m_pDesign->DrawToTextureByPairs(m_pTexture, true);
-        UpdatePicture(&m_pTexture);
+        m_pDesign->DrawToTextureByPairs(m_Texture.ptr(), true);
+        UpdatePicture(&m_Texture);
         const bool isWearable = m_pDesign->IsWearable();
         if (m_pWearableMark != NULL) {
             SetFlagVisible(m_pWearableMark, isWearable);
@@ -135,7 +135,7 @@ void MyDesignDragIconNode::SetSounds(bool isOn)
 
 // 0x0032106C
 MyDesignDragIconNode::MyDesignDragIconNode()
-    : m_pTexture(NULL), m_pWearableMark(NULL), m_pPicture(NULL), m_pAnim(NULL), m_pDesign(NULL)
+    : m_Texture(NULL), m_pWearableMark(NULL), m_pPicture(NULL), m_pAnim(NULL), m_pDesign(NULL)
 {
     m_pLayout = &m_IconLayout;
 }

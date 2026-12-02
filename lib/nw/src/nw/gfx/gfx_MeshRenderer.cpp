@@ -2,6 +2,7 @@
 
 #include <new>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/nstd/nstd_String.h"
 #include "nw/gfx/gfx_Model.h"
@@ -19,10 +20,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // a float uniform index in 32-bit mode
 const u32 FLOAT_UNIFORM_F32 = 0x80000000;

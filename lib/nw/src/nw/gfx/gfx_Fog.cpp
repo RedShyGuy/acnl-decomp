@@ -2,6 +2,7 @@
 #include <cstring>
 #include <new>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nw/gfx/gfx_AnimBinding.h"
 #include "nw/gfx/gfx_AnimGroup.h"
 #include "nw/gfx/gfx_Camera.h"
@@ -18,10 +19,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0)
 {
     return reg | (mask << 16) | (extraCount << 20);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_FOG_LUT_INDEX = 0x0E6;
-const u32 REG_FOG_LUT_DATA0 = 0x0E8;
 
 // the entries of the fog table, the commands that load it
 const int FOG_TABLE_SIZE = 128;

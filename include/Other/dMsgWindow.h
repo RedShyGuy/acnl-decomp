@@ -37,6 +37,8 @@ public:
     void Release(); // 0x006E7014
     // the layouts of the window are drawn (registered with the layout manager)
     void Draw(); // 0x006C97AC
+    // the state of the frame, the layout and the wait icon
+    void Calc(); // 0x006C9A80
     // the wait icon is shown or hidden
     void SetWaitIconVisible(bool isVisible); // 0x006E6AA8
     // whether the window is in its state 0x0087BA9C (purpose unknown)

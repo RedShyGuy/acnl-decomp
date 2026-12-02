@@ -2,6 +2,7 @@
 
 #include <new>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/nstd/nstd_String.h"
 #include "nw/gfx/gfx_Camera.h"
@@ -29,18 +30,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_TEXENV_UPDATE_BUFFER = 0x0E0;
-const u32 REG_FOG_COLOR = 0x0E1;
-const u32 REG_LIGHT0_VECTOR_LOW = 0x144;
-const u32 REG_LIGHT0_ATTENUATION_BIAS = 0x14A;
-const u32 REG_LIGHT_STRIDE = 0x10;
-const u32 REG_LIGHTING_CONFIG1 = 0x1C4;
-const u32 REG_GSH_FLOATUNIFORM_INDEX = 0x290;
-const u32 REG_GSH_FLOATUNIFORM_DATA = 0x291;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // a float uniform index in 32-bit mode
 const u32 FLOAT_UNIFORM_F32 = 0x80000000;
@@ -384,7 +373,7 @@ void nw::gfx::RenderContext::ActivateFragmentLight(int lightIdx, const FragmentL
     TransformToViewCoordinate(&viewPosition, pViewMatrix, &position);
     u32 command[ShaderProgram::BOOL_UNIFORM_COMMAND_WORDS] = {0, 0, 0, 0, 0, 0};
     command[0] = ToFloat16(viewPosition.x) | (ToFloat16(viewPosition.y) << 16);
-    command[1] = Header(REG_LIGHT0_VECTOR_LOW + REG_LIGHT_STRIDE * lightIdx, 0xF, 3, true);
+    command[1] = Header(REG_LIGHT0_XY + REG_LIGHT_STRIDE * lightIdx, 0xF, 3, true);
     command[2] = ToFloat16(viewPosition.z);
     command[3] = ToFixed13(-viewDirection.x) | (ToFixed13(-viewDirection.y) << 16);
     command[4] = ToFixed13(-viewDirection.z);

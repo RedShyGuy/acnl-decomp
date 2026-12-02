@@ -12,9 +12,18 @@ class BsMenuBg;
 class BsMenuMain;
 class BsMenuMap;
 class BsMenuRandomHeadsUp;
+class BsMenuChat;
+class BsMenuReaction;
 class BsMenuRoomMgr;
 class BsMenuTab;
+struct SvMail;
+struct SvPlayer;
 namespace ssys {
+namespace ma {
+namespace lyt {
+class ArcResAccReader;
+} // namespace lyt
+} // namespace ma
 namespace st {
 class List;
 class ListNode;
@@ -44,9 +53,15 @@ public:
         MENU_REACTION = 6,
         MENU_BEST_FRIEND_REGISTER = 7,
         MENU_ITEM_SELECT_FIRST = 8, // 8..45 BsMenuItemSelect
+        MENU_ITEM_SELECT_WRAP = 43, // "Wrap what?": the menu wraps the item itself
         MENU_ITEM_SELECT_LAST = 45,
         MENU_SETUP_TIME_FIRST = 46, // 46..49 BsMenuSetupTime
+        MENU_SETUP_TIME_CLOCK = 46,       // the date and the time of the game (PlayerSelect, Train)
+        MENU_SETUP_TIME_MEETING = 47,     // "Choose a time to meet!" (a time in the future, steps of 10 minutes)
+        MENU_SETUP_TIME_FUTURE_DATE = 48, // "Select the date." (a date from tomorrow on)
+        MENU_SETUP_TIME_BIRTHDAY = 49,    // "When is your birthday?" (the birthday of the player)
         MENU_NUMBER_INPUT_FIRST = 50, // 50..54 BsMenuNumberInput
+        MENU_NUMBER_INPUT_PIN = 53,   // the PIN of the parental controls
         MENU_ATM_FIRST = 55, // 55..60 BsMenuAtm
         MENU_CHEST = 61,
         MENU_COOLBOX_0 = 62,
@@ -60,12 +75,18 @@ public:
         MENU_LETTER_MGR = 70,
         MENU_BBS_MGR = 71,
         MENU_BULLETIN_BOARD = 72,
-        MENU_ITEM_CHANGE_0 = 73, // 73..76 BsMenuItemChange
-        MENU_ITEM_CHANGE_1 = 74,
-        MENU_ITEM_CHANGE_2 = 75,
-        MENU_ITEM_CHANGE_3 = 76,
+        // 73..76 BsMenuItemChange: a pending place request of the game is cancelled / the old item is put down with
+        // it / thrown
+        MENU_ITEM_CHANGE_PENDING = 73,
+        MENU_ITEM_CHANGE_THROW_SWAP = 74,
+        MENU_ITEM_CHANGE_THROW = 75,
+        MENU_ITEM_CHANGE_THROW_2 = 76,
         MENU_ITEM_MANNEQUIN = 77,
         MENU_MY_DESIGN_SELECT_FIRST = 78, // 78..92 BsMenuMyDesignSelect
+        MENU_MY_DESIGN_SELECT_SPECIAL_ONLY = 85, // only special designs
+        // the designs shown on the field or worn are disabled; the chosen design may come off
+        MENU_MY_DESIGN_SELECT_FIELD = 86,
+        MENU_MY_DESIGN_SELECT_OWN_NORMAL = 87,   // only normal designs of the player
         MENU_MY_DESIGN_KEEP = 93,
         MENU_MY_DESIGN_DREAM_PRESENT = 94,
         MENU_MAIL_SELECT = 95,
@@ -79,11 +100,11 @@ public:
         MENU_SANTA_BAG_VIEW = 103,
         MENU_BINGO_CARD_0 = 104,
         MENU_BINGO_CARD_1 = 105,
-        MENU_EXPLAIN_PLATE_0 = 106,
-        MENU_EXPLAIN_PLATE_1 = 107,
+        MENU_EXPLAIN_PLATE_FISH = 106,   // BsMenuExplainPlate with the fish panes
+        MENU_EXPLAIN_PLATE_INSECT = 107, // BsMenuExplainPlate with the insect panes
         MENU_BORROW_THING_LIST = 108,
-        MENU_SIGN_LIST_0 = 109,
-        MENU_SIGN_LIST_1 = 110,
+        MENU_SIGN_LIST_VILLAGER = 109,   // the petition of a villager
+        MENU_SIGN_LIST_LIVE_VENUE = 110, // the petition for the live venue
         MENU_ROOM_LIGHT_SWITCH = 111,
         MENU_INPUT_COMMENT = 112,
         MENU_PASSPORT_FOR_PHOTO = 113,
@@ -115,6 +136,11 @@ public:
         MENU_NUM = 140, // (libgarden: COUNT; the table has an entry 139 = PROC_NAME_NUM)
         MENU_NONE = 140,
     };
+    // s_Result: the decided button of the menu (e.g. Control2Button::Button) or this
+    enum Result : u8
+    {
+        RESULT_NONE = 2,
+    };
     // s_RequestState
     enum RequestState : u8
     {
@@ -145,17 +171,6 @@ public:
         INPUT_CPAD_DOWN = 1 << 16,
         INPUT_CPAD_LEFT = 1 << 17,
         INPUT_CPAD_RIGHT = 1 << 18,
-    };
-    // the bits of s_Flags (meanings only as far as the code shows them)
-    enum Flag : u32
-    {
-        FLAG_MAP_1 = 1 << 0,
-        FLAG_MAP_2 = 1 << 1,
-        FLAG_MAP_4 = 1 << 2,         // (also: a menu may be created on stage 164)
-        FLAG_CLOSE_DIALOG = 1 << 5,  // the common dialog goes out
-        FLAG_KEEP_MAP = 1 << 9,      // the map and room manager are not updated
-        FLAG_NO_DEMO_CHECK = 1 << 10, // IsDemoRunning is false
-        FLAG_RESET_MASK = 0x3C00,
     };
 
     BsMenuMgr(); // 0x006D52B4
@@ -279,8 +294,9 @@ public:
     static bool OpenChest1(); // 0x006D3B44
     static bool OpenSkb(bool isNext); // 0x006D3038
     static bool OpenCredit(); // 0x006D3200
-    static bool Func6D322C(u32 value, u32 arg, u8 kind); // 0x006D322C
-    static bool Func6D3F18(u32 value, u32 arg, u8 kind); // 0x006D3F18
+    // the letter menu (MENU_LETTER) / the letter manager (MENU_LETTER_MGR, as the next menu) with a letter (names are ours)
+    static bool OpenLetter(SvMail* mail, u32 arg, u8 kind); // 0x006D322C
+    static bool OpenLetterMgr(SvMail* mail, u32 arg, u8 kind); // 0x006D3F18
     static bool Func6D3274(); // 0x006D3274
     static bool OpenCatalog(u32 kind); // 0x006D33D8
     static bool OpenMailbox(); // 0x006D3468
@@ -298,7 +314,7 @@ public:
     static bool OpenItemChange0(const SvFgName* item); // 0x006D3D34
     static bool OpenItemChange1(const SvFgName* item); // 0x006D3CA8
     static bool OpenItemChange2(const SvFgName* item); // 0x006D4038
-    static bool OpenItemChange3(const SvFgName* item, const u32* words); // 0x006D3CDC
+    static bool OpenItemChange3(const SvFgName* item, const u32* position); // 0x006D3CDC
     static bool OpenNextFriendChat(); // 0x006D3D68
     static bool OpenNextFriendChatLog(); // 0x006D42E0
     static bool OpenNextBestFriendList(); // 0x006D4394
@@ -326,22 +342,20 @@ public:
     static bool OpenNextBorrowThingList(); // 0x006D454C
     static bool OpenPassportForPhoto(); // 0x006D476C
     static bool OpenNextPassportForPhoto(); // 0x006D4914
-    static bool OpenPassportForGhost(u32 arg); // 0x006D47F8
-    static bool OpenNextPassportForGhost(u32 arg); // 0x006D493C
+    static bool OpenPassportForGhost(const SvPlayer* player); // 0x006D47F8
+    static bool OpenNextPassportForGhost(const SvPlayer* player); // 0x006D493C
     static bool OpenNextPassportForFriend(); // 0x006D48C0
     static bool OpenCoolbox0(); // 0x006D4894
     static bool OpenCoolbox1(); // 0x006D4798
     static bool OpenItemMannequin(u32 a, u32 b); // 0x006D47C4
     static bool OpenWhatTreeIsThisTree(); // 0x006D48E8
 
-    // (meanings unknown; 0x006D2718/0x006D2744 lie in front of the block of BsMenuMgr)
-    static bool Func6D2718(); // 0x006D2718
-    static void Func6D2744(); // 0x006D2744
     static s32 Func6D32BC(); // 0x006D32BC
     static u16 Func6D3ECC(); // 0x006D3ECC
     static s8 Func6D3334(); // 0x006D3334
     static bool Func6D39E8(); // 0x006D39E8
-    static bool Func6D3E24(u32 a, u32 b); // 0x006D3E24
+    // the map selects the next icon of a group with the cursor (BsMenuMap::SelectByCursor; name is ours)
+    static bool SelectMapByCursor(s32 group, bool isDecided); // 0x006D3E24
     static void Func6D3FC8(); // 0x006D3FC8
     static void Func6D4CC4(); // 0x006D4CC4
     static void Func6D51E4(); // 0x006D51E4
@@ -361,7 +375,7 @@ public:
     static u8 s_RequestState;      // RequestState
     static u8 s_RequestedMenu;     // Menu
     static u8 s_RequestParam;
-    static u8 s_Unknown950D21;
+    static u8 s_IsMelodyChanged; // BsMenuMelody: confirm changed the melody
     static u8 s_Unknown950D22;
     static u8 s_Unknown950D23;
     static u8 s_Unknown950D24;
@@ -373,12 +387,12 @@ public:
     static u8 s_RoomMgrKind;       // 1 a room, 2 the model house, 3 the RV
     static u8 s_Unknown950D2B;
     static u8 s_Unknown950D2C;
-    static u8 s_Unknown950D2D;
-    static u8 s_Unknown950D2E;
+    static u8 s_IsBingoNumberPunched;  // (BsMenuBingoCard) the field of the drawn number was punched
+    static u8 s_IsBingoCloseRequested; // the bingo card of kind 104 goes out (set outside the menu)
     static u8 s_Unknown950D2F;
-    static u8 s_Unknown950D30;
-    static u8 s_Unknown950D31;
-    static u8 s_Unknown950D32;
+    static u8 s_IsCreditsEnd;      // the credits (BsMenuWhatTreeIsThisTree) are over / shall stop
+    static u8 s_IsBoardClosed;      // the bulletin board (BsMenuBulletinBoard) has closed
+    static u8 s_IsBoardWriteChosen; // "Write" was chosen on the bulletin board (BsMenuBbsMgr opens the editor)
     static u8 s_Unknown950D33;
     static u8 s_Unknown950D34;
     static u8 s_SelectedSlot;      // the pocket slot of the item menu
@@ -387,23 +401,26 @@ public:
     static u8 s_Unknown950D38;
     static u8 s_Unknown950D39;
     static u8 s_Unknown950D3A;
-    static u8 s_Result;            // the result of the last menu (2: none)
+    static u8 s_Result;            // the result of the last menu (Result)
     static u8 s_Unknown950D3C;
     static u8 s_Unknown950D3D;
     static u8 s_Unknown950D3E;
     static u8 s_Unknown950D3F;
     static u8 s_Unknown950D40;
-    static s16 s_Unknown950D42;
+    // the pocket slots the item window shows disabled (bit per slot; name is ours)
+    static u16 s_DisabledPocketSlots;
     static u16 s_PocketItemMask;   // the pocket slots marked in the item menu
     static u32 s_Unknown950D48;
     static BsMenuMgr* s_pInstance;
-    static s32 s_Unknown950D50;
-    static u32 s_Unknown950D54;
+    // the item chosen in the bag of presents (SantaBagWindow; -1: none)
+    static s32 s_SantaBagIndex;
+    // the player whose passport BsMenuPassportForGhost shows (a player of the dream town)
+    static const SvPlayer* s_pPassportPlayer;
     static u32 s_Unknown950D58;
-    static u32 s_Unknown950D5C;
+    // the item_icon reader of the item window that the bag of presents uses (NULL: its own)
+    static ssys::ma::lyt::ArcResAccReader* s_pIconReader;
     static s32 s_PocketSlot;
     static u32 s_Unknown950D64;
-    static u32 s_Flags;            // Flag
     static s32 s_MenuArg;
     static u32 s_Unknown950D70;    // the four digits of SetDigits
     static SvFgName s_Item;
@@ -411,7 +428,13 @@ public:
     static u32 s_Unknown950D7C;
     static u32 s_Unknown950D80;
     static u32 s_MenuParam;
-    static u32 s_Unknown950D94;
+    // (BsMenuItemSelect with several items) called with the number of chosen items: a SYS_2D_UI label of the message why
+    // they cannot be given (SYS_2D_UI_NUM: they can); cleared by the menu (name is ours)
+    static s32 (*s_pMultiSelectCheck)(s32 itemNum);
+    static s32 s_Unknown950DA0;
+    // the results of the number input (BsMenuNumberInput): the price of KIND_BELLS and the dream address
+    static u32 s_InputNumber;
+    static u64 s_InputAddress;
     static u32 s_Unknown950DB0;
 
     // the process classes of the menus (filled from the ProcName constants by the static initializer 0x00788868)
@@ -419,7 +442,8 @@ public:
     static u8 s_Unknown98D34C[0x98];
     static SvFgName s_PocketItems[16];
     static u32 s_Unknown98D554[3];
-    static u32 s_Unknown98D560[3];
+    // the position where the item of MENU_ITEM_CHANGE_THROW_2 is released (a VEC3, copied as words)
+    static u32 s_ReleasePosition[3];
 
     bool m_IsBgShown;                   // 0x38 the background of the menus is shown (set every frame)
     bool m_IsMapShown;                  // 0x39 the map / room of the lower screen is shown (set every frame)
@@ -439,15 +463,16 @@ public:
     BsMenuTab* m_pBsMenuTab;            // 0x1E0
     BsMenuMap* m_pBsMenuMap;            // 0x1E4 (libgarden: m_pProcess, the menu process; the code creates BsMenuMap there)
     BsMenuRoomMgr* m_pRoomMgr;          // 0x1E8
-    s32 m_Unk2[2];                      // 0x1EC
+    BsMenuChat* m_pBsMenuChat;          // 0x1EC the open chat menu (name is ours; libgarden: m_Unk2[0])
+    BsMenuReaction* m_pBsMenuReaction;  // 0x1F0 the open reaction menu (name is ours; libgarden: m_Unk2[1])
     BsHandCursor* m_pBsHandCursor;      // 0x1F4
     BsMenuRandomHeadsUp* m_pBsMenuRandomHeadsUp; // 0x1F8
     // the cursor id of the ButtonActionControl that owns the cursor (14 at the start; 12/13 = cancelled)
     u8 m_HandGrabTimer;                 // 0x1FC (names after libgarden)
     u8 m_CurrentActionNodeIndex;        // 0x1FD the node index of that control
     bool m_IsLocked;                    // 0x1FE no new menu (Lock; cleared by Reset)
-    u32 m_Unknown0x200;                 // 0x200
-    u32 m_Unknown0x204;                 // 0x204
+    SvMail* m_pMail;                    // 0x200 the letter of the letter menus (name is ours)
+    u32 m_BoardMessage;                 // 0x204 (SvBulletinBoardMessage*) the message the bulletin board shows first
     bool m_IsCancel;                    // 0x208 (name after libgarden)
 };
 // (names are ours) parameters of the software keyboard (the editor sets the first two)

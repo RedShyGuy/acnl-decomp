@@ -156,7 +156,7 @@ void SvShopZakka::Restock()
         if (today.month == 12) {
             SetupFgNameSet(&set, item::GROUP_PARTY_POPPER_AND_GLOW_WANDS);
         }
-        if (today.month == 2 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == 0) {
+        if (today.month == 2 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
             SetupFgNameSet(&set, item::GROUP_BEANS_AND_GOOD_LUCK_ROLL);
         }
         if (today.month == 10) {
@@ -179,7 +179,7 @@ void SvShopZakka::Restock()
     {
         SvFgNameSet set;
         Func304A5C(&set, 2);
-        if (GetRegionIndex() == 0) {
+        if (GetRegionIndex() == REGION_INDEX_JAPAN) {
             GetRandom(100);
         }
         RemoveShopItems(this, &set);
@@ -189,7 +189,7 @@ void SvShopZakka::Restock()
     {
         SvFgNameSet set;
         Func304A5C(&set, 1);
-        if (GetRegionIndex() == 0) {
+        if (GetRegionIndex() == REGION_INDEX_JAPAN) {
             GetRandom(100);
         }
         RemoveShopItems(this, &set);
@@ -208,7 +208,7 @@ void SvShopZakka::Restock()
         SvFgNameSet set;
         if (today.month == 12 && today.day >= 1 && today.day <= 23) {
             Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_JINGLE_SERIES, 0);
-            if (GetRegionIndex() != 1) {
+            if (GetRegionIndex() != REGION_INDEX_AMERICAS) {
                 const SvFgName itemA(static_cast<SvFgName::ID>(SvFgName::NAME_FESTIVE_FLAG));
                 RemoveFgName(&set, &itemA);
                 const SvFgName itemB(static_cast<SvFgName::ID>(SvFgName::NAME_FESTIVE_CANDLE));
@@ -221,10 +221,10 @@ void SvShopZakka::Restock()
         if (today.month == 11 && Func30141C(5, today, 0, 30, 1)) {
             Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_HARVEST_SERIES, 0);
         }
-        if (today.month == 3 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == 0) {
+        if (today.month == 3 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
             Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_HINANINGYO_AND_BLOSSOM_LANTERN, 0);
         }
-        if (today.month == 5 && today.day >= 1 && today.day <= 5 && GetRegionIndex() == 0) {
+        if (today.month == 5 && today.day >= 1 && today.day <= 5 && GetRegionIndex() == REGION_INDEX_JAPAN) {
             Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_CARP_BANNER, 0);
         }
         if (Func302FC0(&set) < GetNumItems<12>()) {

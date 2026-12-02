@@ -87,9 +87,23 @@ public:
         TYPE_IMAGE = 0x20000011,
         TYPE_SHADOW = 0x20000021,
     };
+    // the PICA texture formats (names after 3dbrew "GPU/Internal Registers", texture formats)
     enum Format
     {
+        FORMAT_RGBA8 = 0,
+        FORMAT_RGB8 = 1,
+        FORMAT_RGBA5551 = 2,
+        FORMAT_RGB565 = 3,
+        FORMAT_RGBA4 = 4,
+        FORMAT_IA8 = 5,
+        FORMAT_HILO8 = 6,
+        FORMAT_I8 = 7,
+        FORMAT_A8 = 8,
+        FORMAT_IA4 = 9,
+        FORMAT_I4 = 10,
+        FORMAT_A4 = 11,
         FORMAT_ETC1 = 12,
+        FORMAT_ETC1A4 = 13,
     };
     // the location flag: where the images are uploaded (high half: the area of the allocator)
     enum Location

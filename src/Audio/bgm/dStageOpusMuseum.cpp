@@ -7,7 +7,6 @@
 namespace audio {
 namespace bgm {
 namespace {
-
 // the room of the museum (1: the room with the mix 48)
 inline u8 GetMuseumRoom(stage::Name stage)
 {
@@ -40,7 +39,7 @@ void audio::bgm::StageOpusMuseum::Setup(stage::Name stage)
     m_Room = room;
     m_IsReady = 0;
     if (room == 1) {
-        GetTrackMixer()->AddMix(48);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_48);
     }
     s_ClockState.isShop = 1;
 }
@@ -48,7 +47,7 @@ void audio::bgm::StageOpusMuseum::Setup(stage::Name stage)
 // 0x00587240
 void audio::bgm::StageOpusMuseum::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(48);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_48);
     Stop();
 }
 
@@ -60,10 +59,10 @@ void audio::bgm::StageOpusMuseum::SetupKeep(stage::Name stage)
         return;
     }
     if (m_Room == 1) {
-        GetTrackMixer()->RemoveMix(48);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_48);
     }
     if (room == 1) {
-        GetTrackMixer()->AddMix(48);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_48);
     }
     m_Room = room;
 }

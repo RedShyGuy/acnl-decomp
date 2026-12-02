@@ -12,16 +12,11 @@
 #include "stage/stage_Extern.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvInitiative.h"
 #include "Sv/dSvPlayer.h"
 
 namespace fgobj {
 namespace {
-// the initiatives of AddPlantingInitiative by the planted item (meaning of the values unknown)
-const s32 INITIATIVE_SEED = 95;
-const s32 INITIATIVE_SAPLING = 23;
-const s32 INITIATIVE_MANURE = 99;
-const s32 INITIATIVE_TOWN_FRUIT = 94;
-const s32 INITIATIVE_PALM_FRUIT = 93;
 // the drop offset of an object that falls without a unit (GetUnitOfDirection gives none)
 const u8 DROP_OFFSET_NONE = 255;
 // the fruits of a shaken fruit tree (a palm has one less)
@@ -103,13 +98,13 @@ inline bool AddSeedInitiative(const PlaceRequest& request)
     const item::Kind kind = request.fg2.GetKind();
     if (kind == item::KIND_SEED || request.fg2.IsName(SvFgName::NAME_FLOWER_SEED_SPRITE)) {
         if (!netgame::IsMultiplePlayer() || netgame::IsHost()) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_SEED, 1);
+            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::FlowerPower, 1);
         }
         return true;
     }
     if (kind == item::KIND_SEEDLING || kind == item::KIND_SEEDLING_BUSH || request.fg2.IsName(SvFgName::NAME_BASIC_SAPLING_SPRITE) ||
         request.fg2.IsName(SvFgName::NAME_CEDAR_SAPLING_SPRITE) || request.fg2.IsName(SvFgName::NAME_PALM_SAPLING_SPRITE)) {
-        Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_SAPLING, 1);
+        Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::TreeHugger, 1);
         return true;
     }
     return false;
@@ -125,7 +120,7 @@ void AddPlantingInitiative(s32 index)
     }
     const item::Kind planted = request.fg2.GetKind();
     if (planted == item::KIND_MANURE) {
-        Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_MANURE, 1);
+        Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::FertileLand, 1);
         return;
     }
     if (planted != item::KIND_FRUIT && planted != item::KIND_GOOD_FRUIT) {
@@ -142,11 +137,11 @@ void AddPlantingInitiative(s32 index)
     }
     if (Func2FE704(&townFruit, &fruit)) {
         if (!netgame::IsMultiplePlayer() || netgame::IsHost()) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_TOWN_FRUIT, 1);
+            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::GreenThumb, 1);
         }
     } else if (request.fg2.IsName(SvFgName::NAME_COCONUT) || request.fg2.IsName(SvFgName::NAME_BANANA)) {
         if (Func300B7C(request.pos.x, request.pos.y, true) == 1) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_PALM_FRUIT, 1);
+            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::TropicalGarden, 1);
         }
     }
 }

@@ -133,6 +133,8 @@ sead::FormatFixedSafeString<6>::FormatFixedSafeString(const char* fmt, ...) : Fi
 template sead::WFixedSafeString<5>::WFixedSafeString();
 // 0x00812D38 (name is ours)
 template s32 sead::BufferedSafeStringBase<char>::append(const SafeStringBase<char>& src, s32 length);
+// 0x00813044 (name is ours)
+template s32 sead::BufferedSafeStringBase<wchar_t>::append(const SafeStringBase<wchar_t>& src, s32 length);
 // 0x00812F10 (name is ours)
 template s32 sead::BufferedSafeStringBase<char>::overwriteAt(s32 at, const SafeStringBase<char>& src, s32 length);
 // 0x0081316C (name is ours)

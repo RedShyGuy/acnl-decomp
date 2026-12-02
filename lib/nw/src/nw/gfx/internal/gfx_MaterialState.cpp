@@ -1,5 +1,6 @@
 #include "nw/gfx/internal/gfx_MaterialState.h"
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Api.h"
@@ -26,18 +27,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_TEXUNIT_CONFIG = 0x080;
-const u32 REG_LIGHT0_SPECULAR0 = 0x140;
-const u32 REG_LIGHT_STRIDE = 0x10;
-const u32 REG_LIGHTING_AMBIENT = 0x1C0;
-const u32 REG_LIGHTING_NUM_LIGHTS = 0x1C2;
-const u32 REG_LIGHTING_LUTINPUT_ABS = 0x1D0;
-const u32 REG_LIGHTING_LIGHT_PERMUTATION = 0x1D9;
-const u32 REG_GSH_FLOATUNIFORM_INDEX = 0x290;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_FLOATUNIFORM_DATA = 0x2C1;
 
 // a float uniform index in 32-bit mode
 const u32 FLOAT_UNIFORM_F32 = 0x80000000;

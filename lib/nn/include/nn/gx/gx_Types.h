@@ -22,3 +22,6 @@ typedef void GLvoid;
 typedef int GLintptr;
 typedef int GLsizeiptr;
 } // extern "C"
+
+// the values of the API used by the game (names after the OpenGL ES API)
+const GLenum GL_RGBA4 = 0x8056;

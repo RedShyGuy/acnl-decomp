@@ -29,6 +29,9 @@ struct SvPlayerId {
     /* 0x0002 */ char16 playerName[9];
     /* 0x0014 */ u8 gender;
     /* 0x0015 */ u8 pad_0x15;
+
+    // (copy for the game; name is ours) a player is set (pid != 0)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsValid() const { return pid != 0; } // 0x0071ABF0
 };
 ASSERT_SIZE(SvPlayerId, 0x16);
 

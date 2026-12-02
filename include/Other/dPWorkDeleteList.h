@@ -32,9 +32,9 @@ public:
     PWorkDeleteList() : m_SetupStep(0) {}
     virtual ~PWorkDeleteList(); // 0x0029EEFC slot 0x00
     // 0x0029EE90 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x0022344C slot 0x0C (falls into BsMenuMapBase::Func223478)
-    void Update() override; // 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Func222E90)
-    void Draw() override; // 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Func222B3C)
+    void Finalize() override; // 0x0022344C slot 0x0C (falls into BsMenuMapBase::Finalize)
+    void Update() override; // 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Update)
+    void Draw() override; // 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Draw)
     // (the index of the structure of the selected project, not its ID)
     s32 GetSelectedId() const override { return m_Selected != -1 ? m_StrcIndices[m_Selected] : -1; } // 0x0071CA24 slot 0x20
     bool vf_0x28() override { return false; } // 0x0071CA1C slot 0x28

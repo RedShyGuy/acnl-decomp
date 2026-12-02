@@ -6,6 +6,7 @@
 #include "Other/dHeapInit.h"
 #include "Other/dPaneVisible.h"
 #include "Other/dTextureImage.h"
+#include "script/dSys2DUiLabel.h"
 #include "Sound/dSoundLabel.h"
 #include "Sv/dSvMyDesign.h"
 #include "nw/gfx/res/gfx_ResTexture.h"
@@ -131,7 +132,7 @@ void ProButtonNode::SetupParts(ssys::ma::lyt::ArcResAccReader* reader)
         }
         description.width = bodySize[0];
         description.height = bodySize[1];
-        part->m_pTexture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator).ptr();
+        part->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
         part->UpdatePicture();
         part->SetSeOk(SE_SYS_DECIDE_S);
         part->SetOkSoundEnabled(true);
@@ -145,7 +146,7 @@ void ProButtonNode::SetupParts(ssys::ma::lyt::ArcResAccReader* reader)
         part->Setup(i, s_ProSleeveIconKinds[m_SleeveKind], reader);
         description.width = sleeveSize[0];
         description.height = sleeveSize[1];
-        part->m_pTexture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator).ptr();
+        part->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
         part->UpdatePicture();
         part->SetSeOk(SE_SYS_DECIDE_S);
         part->SetOkSoundEnabled(true);
@@ -225,17 +226,17 @@ bool ProButtonNode::Setup(const SetupArg& arg)
     m_DragControl.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
     // swap / copy / cancel
     m_ChoiceLabels[0].label = "SYS_2D_UI";
-    m_ChoiceLabels[0].number = 52;
+    m_ChoiceLabels[0].number = SYS_2D_UI_SWAP;
     m_ChoiceLabels[0].value = 0;
     m_ChoiceLabels[0].sound = 0;
     m_ChoiceLabels[0].kind = 7;
     m_ChoiceLabels[1].label = "SYS_2D_UI";
-    m_ChoiceLabels[1].number = 51;
+    m_ChoiceLabels[1].number = SYS_2D_UI_COPY;
     m_ChoiceLabels[1].value = 0;
     m_ChoiceLabels[1].sound = 0;
     m_ChoiceLabels[1].kind = 9;
     m_ChoiceLabels[2].label = "SYS_2D_UI";
-    m_ChoiceLabels[2].number = 11;
+    m_ChoiceLabels[2].number = SYS_2D_UI_QUIT;
     m_ChoiceLabels[2].value = 0;
     m_ChoiceLabels[2].sound = 0;
     m_ChoiceLabels[2].kind = 1;
@@ -271,8 +272,8 @@ void ProButtonNode::State_In()
     ++it;
     nw::lyt::Pane* next = it == m_pSetPane->m_ChildList.end() ? NULL : nw::lyt::Pane::FromLink(it.GetNode());
     m_pSetPane->InsertChild(next, m_pPosPane);
-    BsMyDesignEditModel::s_pInstance->Func2F507C();
-    BsMyDesignEditModel::s_pInstance->Func2F50C8(m_EditedPart);
+    BsMyDesignEditModel::s_pInstance->PlayPartAnim();
+    BsMyDesignEditModel::s_pInstance->ShowPartMask(m_EditedPart);
     Change(&ProButtonNode::State_Exec);
 }
 
@@ -287,7 +288,7 @@ void ProButtonNode::Enter_In()
     m_IsChosen = false;
     m_IsShown = true;
     for (u32 i = 0; i < m_PartNum; i++) {
-        BsMenuEdit::s_EditDesign.WriteToTexture(m_Parts[i].m_pTexture, i);
+        BsMenuEdit::s_EditDesign.WriteToTexture(m_Parts[i].m_Texture.ptr(), i);
     }
     m_PartGroup.HideMarker();
     m_pCursorPane->m_pParent->RemoveChild(m_pCursorPane);
@@ -330,7 +331,7 @@ void ProButtonNode::Enter_Out()
     m_pPosPane->SetTranslate(nn::math::VEC3(pos.x + set.x, pos.y + set.y, pos.z + set.z));
     m_pAllPane->AppendChild(m_pPosPane);
     m_DragControl.Reset();
-    BsMyDesignEditModel::s_pInstance->Func2F4E90();
+    BsMyDesignEditModel::s_pInstance->ResetPartMask();
     SetSeOk(SE_SYS_EDIT_PARTS_WIN_OPEN);
     SetOkSoundEnabled(true);
 }
@@ -368,7 +369,7 @@ void ProButtonNode::State_Exec()
             m_EditedPart = selected;
             m_pCursorPane->m_pParent->RemoveChild(m_pCursorPane);
             m_ProLayout.FindPane(s_CursorPaneNames[m_PatternType][m_EditedPart])->PrependChild(m_pCursorPane);
-            BsMyDesignEditModel::s_pInstance->Func2F50C8(m_EditedPart);
+            BsMyDesignEditModel::s_pInstance->ShowPartMask(m_EditedPart);
             m_ProLayout.BindAnimation(&m_CursorKindAnim, m_pEditingGroup, false);
             m_CursorKindAnim.SetFrame(s_ProCursorFrames[m_PatternType][m_EditedPart]);
             m_ProLayout.Animate();
@@ -425,16 +426,16 @@ void ProButtonNode::Enter_Choice()
     m_DragControl.GetCurrentPosition(&position);
     m_Choice.m_Window.m_AttachPosition = position;
     m_Choice.m_Window.SetNameVisible(false);
-    m_Choice.Begin(NULL, NULL, NULL);
+    m_Choice.CallBegin(NULL, NULL, NULL);
 }
 
 // 0x0023FCC0
 void ProButtonNode::CopyPart(s32 to, s32 from)
 {
     const u16 transparent = BsMenuEdit::s_EditDesign.GetPixelValue(0);
-    const nw::gfx::res::ResImageTextureData*& toTexture = m_Parts[to].m_pTexture;
+    const nw::gfx::res::ResImageTextureData* toTexture = m_Parts[to].m_Texture.ptr();
     TextureImage16 toImage(toTexture);
-    const nw::gfx::res::ResImageTextureData*& fromTexture = m_Parts[from].m_pTexture;
+    const nw::gfx::res::ResImageTextureData* fromTexture = m_Parts[from].m_Texture.ptr();
     TextureImage16 fromImage(fromTexture);
     for (u32 x = 0; x < 32; x++) {
         for (u32 y = 0; y < 64; y++) {
@@ -455,9 +456,9 @@ void ProButtonNode::CopyPart(s32 to, s32 from)
 void ProButtonNode::SwapParts(s32 a, s32 b)
 {
     const u16 transparent = BsMenuEdit::s_EditDesign.GetPixelValue(0);
-    const nw::gfx::res::ResImageTextureData*& textureA = m_Parts[a].m_pTexture;
+    const nw::gfx::res::ResImageTextureData* textureA = m_Parts[a].m_Texture.ptr();
     TextureImage16 imageA(textureA);
-    const nw::gfx::res::ResImageTextureData*& textureB = m_Parts[b].m_pTexture;
+    const nw::gfx::res::ResImageTextureData* textureB = m_Parts[b].m_Texture.ptr();
     TextureImage16 imageB(textureB);
     for (u32 x = 0; x < 32; x++) {
         for (u32 y = 0; y < 64; y++) {

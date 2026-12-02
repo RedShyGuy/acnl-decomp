@@ -66,10 +66,12 @@ bool IsBrowserIdle()
 }
 
 // 0x0051B70C (name is ours)
-void RequestBrowser()
+bool RequestBrowser()
 {
-    if (nn::applet::CTR::IsInternetBrowserAvailable()) {
-        s_IsBrowserRequested = true;
+    if (!nn::applet::CTR::IsInternetBrowserAvailable()) {
+        return false;
     }
+    s_IsBrowserRequested = true;
+    return true;
 }
 } // namespace net

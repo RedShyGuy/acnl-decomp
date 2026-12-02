@@ -8,10 +8,11 @@ namespace detail {
 extern const u32 s_Kinds[NAME_MAX];
 // the furniture of a stage at most (BsFtrMgr)
 extern const u32 s_FurnitureCapacities[NAME_MAX];
-// the structure of a stage on the field (0xFC: none)
+// the structure of a stage on the field (a StructureId; STRUCTURE_EMPTY_SPACE: none)
 extern const u8 s_Structures[NAME_MAX];
 extern const u8 s_LightKinds[NAME_MAX];
-// the sound groups (item IDs of type 6) and the environment sounds (type 1; -1: none) of the stages
+// the sound groups (GroupID) and the environment sounds (SeID: the walking sounds SE_ACT_WALK_L_*;
+// nw::snd::SoundArchive::INVALID_ID: none) of the stages
 extern const u32 s_SoundGroups[NAME_MAX];
 extern const u32 s_EnvironmentSounds[NAME_MAX];
 // the rooms of the four player houses

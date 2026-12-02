@@ -4,13 +4,13 @@
 // 0x00588CDC
 void audio::bgm::StageOpusRetireDemo::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588CF0
 void audio::bgm::StageOpusRetireDemo::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588D08

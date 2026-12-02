@@ -63,6 +63,13 @@ public:
         Predicate checkInput;                    // 0x20
     };
     ASSERT_SIZE(Description, 0x24);
+    // a description with the prefix of the animation names (names are ours)
+    struct PrefixedDescription
+    {
+        Description desc;                        // 0x00
+        const char* animNamePrefix;              // 0x24
+    };
+    ASSERT_SIZE(PrefixedDescription, 0x28);
 
     ButtonActionControl(); // 0x002F7FD0 | libgarden [tier A]
     virtual ~ButtonActionControl(); // 0x002F8188 slot 0x00 | libgarden
@@ -90,7 +97,12 @@ public:
     virtual void FUN_002f7300(); // 0x002F7300 slot 0x38 (name after libgarden)
 
     void Initialize(ButtonActionControl::Description const&, char const*); // 0x002F7810 | libgarden [tier A]
+    // (name is ours) the same with the prefix of the description
+    void Initialize(const PrefixedDescription& desc); // 0x002F7808
     void AddNode(ButtonActionNode*, bool); // 0x002F7F30 | libgarden [tier A]
+    // node is inserted at before (see ssys::st::List::Insert); with updateAnimations it gets the animations of the
+    // control (name is ours)
+    void InsertNode(ssys::st::ListNode* before, ButtonActionNode* node, bool updateAnimations); // 0x002F7AA4
     s32 GetPressedIndex() const; // 0x007241B0 | libgarden [tier A]
     s32 GetSelectedIndex() const; // 0x00724214 | libgarden [tier A]
     bool IsSelectOkDone() const; // 0x00724498 | libgarden [tier A]
@@ -121,6 +133,17 @@ public:
             return false;
         }
         return m_pCurrent->m_IsPressed;
+    }
+    // (name is ours) the index of the button under the hand cursor that is active or pressed (-1: none)
+    DECOMP_EMIT_COPY s32 GetCursorHoverIndex() const // 0x0071BA1C
+    {
+        for (ButtonActionNode* node = static_cast<ButtonActionNode*>(m_pFirst); node != NULL;
+             node = static_cast<ButtonActionNode*>(node->m_pNext)) {
+            if (node->IsCursorHover() && (node->IsActivated() || node->m_IsPressed)) {
+                return node->m_Index;
+            }
+        }
+        return -1;
     }
     // the next / previous active button after node (from the start / the end for NULL)
     DECOMP_EMIT_COPY ButtonActionNode* GetNextActive(ButtonActionNode* node) const // 0x007D2828

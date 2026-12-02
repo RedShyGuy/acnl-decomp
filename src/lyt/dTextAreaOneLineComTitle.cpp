@@ -1,5 +1,6 @@
 #include "lyt/dTextAreaOneLineComTitle.h"
 
+#include "event/dEventBase.h"
 #include "Other/dPaneVisible.h"
 
 #include <cmath>
@@ -11,6 +12,7 @@
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Api.h"
 #include "nw/lyt/lyt_TextBox.h"
+#include "script/dSys2DUiLabel.h"
 #include "script/dUiMgr.h"
 #include "script/dWordCPtr.h"
 #include "script/dWordFix.h"
@@ -18,9 +20,6 @@
 #include "sys/dSwkbd.h"
 
 namespace {
-// the kinds of keyboards with a title window (sys::g_Unknown95F0EB)
-const s32 KIND_ADDRESS = 17;
-const s32 KIND_ADDRESS_2 = 18;
 // the address is shown in three parts of four characters
 const s32 ADDRESS_PART_NUM = 3;
 const s32 ADDRESS_PART_LENGTH = 4;
@@ -82,48 +81,47 @@ void lyt::TextAreaOneLineComTitle::vf_0x18()
 // 0x005084E4
 void lyt::TextAreaOneLineComTitle::SetTitle()
 {
-    // the messages of SYS_2D_UI
     s32 title = -1;
     s32 subtitle = -1;
-    switch (sys::g_Unknown95F0EB) {
-    case 4:
-        title = 165;
+    switch (sys::g_KeyboardKind) {
+    case sys::KEYBOARD_KIND_YOUR_NAME:
+        title = SYS_2D_UI_TITLE_YOUR_NAME;
         break;
-    case 5:
-        title = 164;
-        subtitle = 108;
+    case sys::KEYBOARD_KIND_TOWN_NAME:
+        title = SYS_2D_UI_TITLE_TOWN_NAME;
+        subtitle = SYS_2D_UI_BLANK;
         break;
-    case 6:
-        title = 166;
+    case sys::KEYBOARD_KIND_NICKNAME:
+        title = SYS_2D_UI_TITLE_NICKNAME;
         break;
-    case 7:
-        title = 167;
+    case sys::KEYBOARD_KIND_CATCHPHRASE:
+        title = SYS_2D_UI_TITLE_CATCHPHRASE;
         break;
-    case 8:
-        title = 168;
+    case sys::KEYBOARD_KIND_GREETING:
+        title = SYS_2D_UI_TITLE_GREETING;
         break;
-    case 9:
-        title = 169;
+    case sys::KEYBOARD_KIND_EXHIBIT_NAME:
+        title = SYS_2D_UI_TITLE_EXHIBIT_NAME;
         break;
-    case 10:
-        title = 171;
+    case sys::KEYBOARD_KIND_SONG_REQUEST:
+        title = SYS_2D_UI_TITLE_SONG_REQUEST;
         break;
-    case 11:
-        title = 173;
+    case sys::KEYBOARD_KIND_PLAYER_NAME:
+        title = SYS_2D_UI_TITLE_PLAYER_NAME;
         break;
-    case 12:
-        title = 172;
-        subtitle = 108;
+    case sys::KEYBOARD_KIND_TOWN_NAME_2:
+        title = SYS_2D_UI_TITLE_TOWN_NAME_2;
+        subtitle = SYS_2D_UI_BLANK;
         break;
-    case 13:
-        title = 170;
+    case sys::KEYBOARD_KIND_DESIGN_NAME:
+        title = SYS_2D_UI_TITLE_DESIGN_NAME;
         break;
-    case 14:
-        title = 184;
+    case sys::KEYBOARD_KIND_SEARCH:
+        title = SYS_2D_UI_TITLE_SEARCH;
         break;
-    case KIND_ADDRESS:
-    case KIND_ADDRESS_2:
-        title = 159;
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS:
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS_2:
+        title = SYS_2D_UI_TITLE_DREAM_ADDRESS;
         break;
     default:
         break;
@@ -151,7 +149,7 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
     Build(arcReader, name, 0x5000);
 
     // the title: one line in the western regions, with rubies in Japan
-    if (GetRegionIndex() != 0) {
+    if (GetRegionIndex() != REGION_INDEX_JAPAN) {
         nw::lyt::TextBox* text = m_Layout.FindTextBox("T_msg_00_W");
         SetFlagVisible(text, true);
         nw::lyt::TextBox* shadow = m_Layout.FindTextBox("S_msg_00_W");
@@ -189,19 +187,19 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
     // the text box and its decoration of the kind
     nw::lyt::Pane* textPane = NULL;
     nw::lyt::Pane* decorPane = NULL;
-    switch (sys::g_Unknown95F0EB) {
-    case 4:
-    case 5:
-    case 6:
-    case 11:
-    case 12:
+    switch (sys::g_KeyboardKind) {
+    case sys::KEYBOARD_KIND_YOUR_NAME:
+    case sys::KEYBOARD_KIND_TOWN_NAME:
+    case sys::KEYBOARD_KIND_NICKNAME:
+    case sys::KEYBOARD_KIND_PLAYER_NAME:
+    case sys::KEYBOARD_KIND_TOWN_NAME_2:
         SetFlagVisible(FindPane("N_text6"), true);
         textPane = FindPane("T_text6");
         decorPane = FindPane("N_decor_01");
         m_pTextAreaGroup = m_Layout.GetLayout().GetGroupContainer()->FindGroupByName("G_textArea_6");
         break;
-    case 7:
-        if (GetRegion() != 0 && GetRegion() != 9) {
+    case sys::KEYBOARD_KIND_CATCHPHRASE:
+        if (GetRegion() != event::REGION_JAPAN && GetRegion() != event::REGION_KOREA) {
             // the longer box of the western regions
             SetFlagVisible(FindPane("N_text10"), true);
             textPane = FindPane("T_text10");
@@ -222,12 +220,12 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
             m_pTextAreaGroup = m_Layout.GetLayout().GetGroupContainer()->FindGroupByName("G_textArea_4");
         }
         break;
-    case 8:
-    case 9:
-    case 10:
-    case 13:
-    case 14:
-        if (GetRegion() != 0 && GetRegion() != 9) {
+    case sys::KEYBOARD_KIND_GREETING:
+    case sys::KEYBOARD_KIND_EXHIBIT_NAME:
+    case sys::KEYBOARD_KIND_SONG_REQUEST:
+    case sys::KEYBOARD_KIND_DESIGN_NAME:
+    case sys::KEYBOARD_KIND_SEARCH:
+        if (GetRegion() != event::REGION_JAPAN && GetRegion() != event::REGION_KOREA) {
             SetFlagVisible(FindPane("N_text13"), true);
             textPane = FindPane("T_text13");
             decorPane = FindPane("N_decor_04");
@@ -239,8 +237,8 @@ void lyt::TextAreaOneLineComTitle::Setup(ssys::ma::lyt::ArcResAccReader* arcRead
             m_pTextAreaGroup = m_Layout.GetLayout().GetGroupContainer()->FindGroupByName("G_textArea_12");
         }
         break;
-    case KIND_ADDRESS:
-    case KIND_ADDRESS_2: {
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS:
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS_2: {
         // the address in three boxes of four characters
         SetFlagVisible(FindPane("N_address"), true);
         textPane = FindPane("T_text12");

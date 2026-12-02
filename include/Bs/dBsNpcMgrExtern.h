@@ -107,8 +107,7 @@ bool Func3000F0(s32 x, s32 z, u32 value); // 0x003000F0
 u32 Func2FF638(u32 max); // 0x002FF638
 // the model of a special NPC with an item (the clothes?; meaning unknown)
 void Func20601C(sead::BufferedSafeStringBase<char>* model, SvFgName* item, u32 value); // 0x0020601C
-// an item of the island box / of a dresser / of a room of a house
-const SvFgName* Func720E88(const SvFgName* items, u32 index); // 0x00720E88
+// an item of a dresser / of a room of a house (Func720E88 of the island box: Sv/dSvPlayer.h)
 const SvFgName* Func76FEE0(const SvFgName* dressers, u32 a, u32 b, u32 c); // 0x0076FEE0
 void* Func70FA3C(void* houses, u8 saveNo); // 0x0070FA3C
 const SvFgName* Func770034(void* house, u32 room, u32 z, u32 x); // 0x00770034
@@ -287,6 +286,9 @@ void Func2069EC(NpcPositionEntry* entry); // 0x002069EC
 
 // the structure the villagers gather at (s_State.unk0F; meaning unknown) and its kind, unit and center
 void* Func30CEDC(); // 0x0030CEDC
+// an encoded value of the garden data (+0x6E2A4; the bells the project still needs: the most bells of the number input and
+// the donation of the ATM)
+s32 Func70BFB0(); // 0x0070BFB0
 u32 Func302704(void* object); // 0x00302704
 s32 Func718E6C(void* object); // 0x00718E6C
 s32 Func718E90(void* object); // 0x00718E90

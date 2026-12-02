@@ -31,11 +31,27 @@ public:
     oml::framework::Result Calc() override; // 0x00695BF4 slot 0x24
     oml::framework::Result Draw() override; // 0x00695988 slot 0x30
 
+    // the kinds of ChangeBg besides the tabs of BsMenuTab (kind = BsMenuTab::TabName: the pattern of the tab; TAB_BACK
+    // and the other tabs: the pattern of the stage)
+    enum Kind
+    {
+        KIND_KEEP = 12,          // the frame of the kind animation stays
+        KIND_ISLAND_PATTERN = 13, // the pattern of the island (TAB_ITEM shows it on the island too)
+    };
+    // the kinds of StartChange (the upper screen comes in / goes out) and its frame of the pattern of the menu
+    enum TopKind : s8
+    {
+        TOP_KIND_HIDDEN = 0,
+        TOP_KIND_SHOWN = 1,
+    };
+    static const u8 TOP_FRAMES_MENU = 6;
+
     // the background of the lower screen changes to the pattern of a menu (-1: the pattern of the stage)
     void ChangeBg(long kind); // 0x006953F0 | libgarden [tier A]
     // the background of both screens goes back to the pattern of the stage, the upper screen hides
     void Reset(); // 0x0069562C
-    // the upper screen changes to kind (0: it goes out); frames: the frame of the kind animation (6: the one of the menu)
+    // the upper screen changes to kind (TopKind); frames: the frame of the kind animation (TOP_FRAMES_MENU: the one of
+    // the menu)
     void StartChange(s8 kind, u8 frames); // 0x00695E90
     // (copy for the game) the change of the upper screen has ended
     DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChangeDone() const // 0x00766F70

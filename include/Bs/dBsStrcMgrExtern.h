@@ -47,13 +47,6 @@ s32 Func24063C(s32 x, s32 z, u32 unknown); // 0x0024063C
 u32 Func5CAD4C(u8 kind); // 0x005CAD4C
 bool Func68F5E8(); // 0x0068F5E8
 
-// an object of another file: its pointer at +0x234 (the bit 0 of its byte +0x5706 is tested; meaning unknown)
-struct UnknownAAFF18
-{
-    u8 _0[0x234];
-    void* unk234; // 0x234
-};
-extern UnknownAAFF18 g_UnknownAAFF18;
 extern nn::math::VEC3 g_Unknown998D68;
 // tests of the town (meanings unknown)
 bool Func2FD624(const u8* data, u32 value); // 0x002FD624

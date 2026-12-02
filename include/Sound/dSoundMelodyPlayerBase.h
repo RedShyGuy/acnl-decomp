@@ -7,6 +7,10 @@
 // NOTE_REST silence (name is ours)
 struct SoundMelody
 {
+    // (inline) a note; an index out of range gives the first note (the game checks every index)
+    u8& At(u32 index) { return notes[index < 16 ? index : 0]; }
+    const u8& At(u32 index) const { return notes[index < 16 ? index : 0]; }
+
     u8 notes[16];
 };
 

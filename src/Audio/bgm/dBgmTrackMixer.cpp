@@ -183,13 +183,13 @@ audio::bgm::TrackMixer* audio::bgm::GetTrackMixer()
 // 0x0058CFE8
 void audio::bgm::AddMix21()
 {
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x0058D0C4
 void audio::bgm::RemoveMix21()
 {
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x0058D480

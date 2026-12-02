@@ -35,6 +35,7 @@
 #include "netgame/dAvatarMgr.h"
 #include "netgame/netgame_Api.h"
 #include "script/dMgr.h"
+#include "script/dSysSaveLabel.h"
 #include "script/dTalkSystem.h"
 
 inline void BsSvMgr::SaveStep::UpdatePlayersForSave()
@@ -144,7 +145,7 @@ void BsSvMgr::SaveStep::Step_WaitMessageEnd()
 {
     if (GetTalk()->IsIdle()) {
         script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-        audio::bgm::GetTrackMixer()->RemoveMix(36);
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
         Next();
     }
 }
@@ -302,7 +303,7 @@ void BsSvMgr::SaveStep::Step_WaitMessageEndAndUnlock()
 {
     if (GetTalk()->IsIdle()) {
         script::Mgr::s_pInstance->m_pTalk->ReleaseRecept();
-        audio::bgm::GetTrackMixer()->RemoveMix(36);
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
         Next();
     }
 }
@@ -398,7 +399,7 @@ void BsSvMgr::SaveStep::Step_ToReturnDemo()
 // 0x00609BF8 (name is ours, "削除メッセージ")
 void BsSvMgr::SaveStep::Step_DeleteMessage()
 {
-    m_pOwner->StartMessage(34);
+    m_pOwner->StartMessage(SYS_SAVE_DELETE_ALL_CONFIRM);
     m_pOwner->m_DeleteConfirmStep = 0;
     Next();
 }
@@ -514,8 +515,8 @@ void BsSvMgr::SaveStep::Step_SaveFailedEnd()
 // 0x00609F18 (name is ours, "セーブメッセージ要求")
 void BsSvMgr::SaveStep::Step_RequestSaveMessage()
 {
-    audio::bgm::GetTrackMixer()->AddMix(36);
-    m_pOwner->StartMessage(4);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
+    m_pOwner->StartMessage(SYS_SAVE_SAVING);
     Next();
 }
 
@@ -621,8 +622,8 @@ end:
 // 0x0060A1E8 (name is ours, "フォーマット用メッセージ要求")
 void BsSvMgr::SaveStep::Step_RequestFormatMessage()
 {
-    audio::bgm::GetTrackMixer()->AddMix(36);
-    m_pOwner->StartMessage(15);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
+    m_pOwner->StartMessage(SYS_SAVE_REFORMATTING);
     Next();
 }
 
@@ -710,8 +711,8 @@ void BsSvMgr::SaveStep::Step_AfterGameStart()
 // 0x0060A408 (name is ours, "通信セーブメッセージ要求 / セーブメッセージ要求")
 void BsSvMgr::SaveStep::Step_RequestNetSaveMessage()
 {
-    audio::bgm::GetTrackMixer()->AddMix(36);
-    m_pOwner->StartMessage(4);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
+    m_pOwner->StartMessage(SYS_SAVE_SAVING);
     Next();
 }
 
@@ -920,8 +921,8 @@ void BsSvMgr::SaveStep::Step_CountVisits()
 // 0x0060AA08 (name is ours, "フォーマット用メッセージ要求")
 void BsSvMgr::SaveStep::Step_RequestFormatMessageFirst()
 {
-    audio::bgm::GetTrackMixer()->AddMix(36);
-    m_pOwner->StartMessage(9);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_UNKNOWN_36);
+    m_pOwner->StartMessage(SYS_SAVE_PREPARING_START);
     Next();
 }
 
@@ -1284,7 +1285,7 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveTour()
             SvPlayer* player = SvGetCurrentPlayer();
             if (player != NULL) {
                 SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-                if (Func769644(Func71B3B8(outfit))) {
+                if (IsRentalItem(Func71B3B8(outfit))) {
                     Func27B1EC(outfit);
                     s_Unknown9516CF = 1;
                 }
@@ -1328,7 +1329,7 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveRandomMatch()
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-            if (Func769644(Func71B3B8(outfit))) {
+            if (IsRentalItem(Func71B3B8(outfit))) {
                 Func27B1EC(outfit);
                 s_Unknown9516CF = 1;
             }

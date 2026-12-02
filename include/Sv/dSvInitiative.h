@@ -153,6 +153,16 @@ struct SvPlayerInitiative {
 };
 ASSERT_SIZE(SvPlayerInitiative, 0x23C);
 
+// (game code, not decompiled yet; names after the addresses) the initiative of a place of the list (0: none; the
+// passport shows four) / whether an initiative is completed
+u32 Func716500(const SvPlayerInitiative* initiative, u32 index); // 0x00716500
+bool Func7167E8(const SvPlayerInitiative* initiative, u32 id); // 0x007167E8
+// (game code) the coupons of an initiative after the kind of the initiative (Func29BE48()[1]: 0 -> 2, 1/2 -> 3, 3 -> 1)
+u32 Func7166D8(const SvPlayerInitiative* initiative, u32 id); // 0x007166D8
+// (game code) bit 1 of unk_0x1B4 of an initiative is set (the stamp was shown) / bit 2 is set and the census counts it
+void Func24AC74(SvPlayerInitiative* initiative, u32 id); // 0x0024AC74
+void Func24BBBC(SvPlayerInitiative* initiative, u32 id); // 0x0024BBBC
+
 // Goal of every initiative, starting with FashionForward (index 0 = None).
 static const u32 kSvInitiativeGoals[102] = {
     0, 1, 1, 20, 1, 10000, 20, 1, 1, 1, 5, 50000,

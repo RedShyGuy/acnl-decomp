@@ -1,3 +1,4 @@
+#include "event/dEventBase.h"
 #include "script/dNumberFormat.h"
 #include "Other/dRegion.h"
 #include "sead/seadWFixedSafeString.h"
@@ -19,7 +20,8 @@ extern const char16 s_Separators[3] = {',', '.', ' '};
 // 0x005F7614
 void NumberFormat::Format(IWord* pDst, s32 value, s32 width)
 {
-    Format(pDst, value, width, PAD_BY_REGION, GetRegion() == 8 ? SEPARATOR_PERIOD : SEPARATOR_BY_REGION);
+    Format(pDst, value, width, PAD_BY_REGION,
+           GetRegion() == event::REGION_EUROPE_GERMAN ? SEPARATOR_PERIOD : SEPARATOR_BY_REGION);
 }
 
 // 0x005F7664
@@ -39,7 +41,9 @@ void NumberFormat::FormatDecimal(IWord* pDst, f32 value, s32 decimals)
 
     const char16* point;
     s32 region = GetRegion();
-    if (region == 2 || region == 5 || region == 3 || region == 6 || region == 7 || region == 8) {
+    if (region == event::REGION_AMERICA_SPANISH || region == event::REGION_EUROPE_SPANISH ||
+        region == event::REGION_AMERICA_FRENCH || region == event::REGION_EUROPE_FRENCH ||
+        region == event::REGION_EUROPE_ITALIAN || region == event::REGION_EUROPE_GERMAN) {
         point = u",";
     } else {
         point = u".";
@@ -94,9 +98,11 @@ void NumberFormat::Format(IWord* pDst, s32 value, s32 width, u8 padMode, u8 sepa
     if (static_cast<u32>(width - 1) <= 9) {
         if (separator == SEPARATOR_BY_REGION) {
             s32 region = GetRegion();
-            if (region == 2 || region == 5 || region == 3 || region == 6 || region == 8) {
+            if (region == event::REGION_AMERICA_SPANISH || region == event::REGION_EUROPE_SPANISH ||
+                region == event::REGION_AMERICA_FRENCH || region == event::REGION_EUROPE_FRENCH ||
+                region == event::REGION_EUROPE_GERMAN) {
                 separator = SEPARATOR_SPACE;
-            } else if (region == 7) {
+            } else if (region == event::REGION_EUROPE_ITALIAN) {
                 separator = SEPARATOR_PERIOD;
             } else {
                 separator = SEPARATOR_COMMA;
@@ -104,12 +110,13 @@ void NumberFormat::Format(IWord* pDst, s32 value, s32 width, u8 padMode, u8 sepa
         }
         if (padMode == PAD_BY_REGION) {
             u32 region = GetRegionIndex();
-            padMode = region == 1 || region == 2 ? PAD_NONE_SEPARATED : PAD_NONE;
+            padMode = region == REGION_INDEX_AMERICAS || region == REGION_INDEX_EUROPE ? PAD_NONE_SEPARATED : PAD_NONE;
         }
         if (width < 4 || static_cast<u32>(value + 9999) < 19999) {
             // numbers of four digits get no separator in Spanish and Italian
             s32 region = GetRegion();
-            if (region == 2 || region == 5 || region == 7) {
+            if (region == event::REGION_AMERICA_SPANISH || region == event::REGION_EUROPE_SPANISH ||
+                region == event::REGION_EUROPE_ITALIAN) {
                 if (padMode == PAD_NONE_SEPARATED) {
                     padMode = PAD_NONE;
                 } else if (padMode == PAD_SPACE_RIGHT_SEPARATED) {

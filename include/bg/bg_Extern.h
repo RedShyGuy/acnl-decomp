@@ -46,6 +46,11 @@ s16 Func6F9090(const u32* direction); // 0x006F9090
 // a height offset of the room models (always -1.0)
 f32 Func6FA938(); // 0x006FA938
 void Func1E6844(u32 value, u32 stage); // 0x001E6844
+// (the room menu, BsMenuRoomLightSwitch) the light of the room of the stage is on / is switched off (Func1E6844 switches
+// it on) / the stage has a fluorescent lamp (stages 5, 11, 17, 23 and 148; SE_SYS_INTERIOR_ROOF_LAMP_FL_ON)
+bool Func1E7AC0(u32 stage); // 0x001E7AC0
+void Func1E7514(u32 value, u32 stage); // 0x001E7514
+bool Func1E8400(u32 stage); // 0x001E8400
 u8 Func1E839C(); // 0x001E839C
 // the room of a house stage (the rooms of the player houses and of the museum exhibitions; NULL for other stages)
 SvRoom* Func6FA758(u32 stage); // 0x006FA758

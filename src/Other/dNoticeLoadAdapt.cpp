@@ -50,7 +50,7 @@ void NoticeLoadAdapt::Load(SvBulletinBoardMessage* message, const char* file, s3
         message->Func118714(name);
         message->Func1186E4(town);
         const u32 region = GetRegionIndex();
-        if (region == 0 || region == 3) {
+        if (region == REGION_INDEX_JAPAN || region == REGION_INDEX_KOREA) {
             message->Func1187BC();
         }
     } else {

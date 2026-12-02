@@ -2,7 +2,9 @@
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuTab.h"
 #include "oml/framework/dProcess.h"
+#include "Other/dControl2Button.h"
 
 // 0x0094FE4C
 bool BsCommonDialog::s_IsResultUsed = true;
@@ -41,7 +43,7 @@ oml::framework::Result BsCommonDialog::Initialize()
     }
     m_Dialog.Initialize();
     if (s_IsResultUsed) {
-        BsMenuMgr::s_Result = 2;
+        BsMenuMgr::s_Result = BsMenuMgr::RESULT_NONE;
     }
     s_pInstance = this;
     Start("BsCommonDialog", s_StateInfos, 5);
@@ -62,7 +64,7 @@ oml::framework::Result BsCommonDialog::Finalize()
 // 0x00251CD0 slot 0x24
 oml::framework::Result BsCommonDialog::Calc()
 {
-    if ((BsMenuMgr::s_Flags & 0x20) != 0) {
+    if ((BsMenuTab::s_Flags & BsMenuTab::MENU_OUT) != 0) {
         Change(&BsCommonDialog::State_Out);
     }
     Call();
@@ -146,7 +148,7 @@ void BsCommonDialog::State_Out()
 // 0x00251B18
 void BsCommonDialog::Enter_Out()
 {
-    BsMenuMgr::s_Flags &= ~0x20;
+    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     m_Dialog.StartOut();
 }
 
@@ -165,7 +167,7 @@ void BsCommonDialog::State_Wait()
         if (m_Dialog.m_Kind == ComDialogA::KIND_ONE_BUTTON) {
             BsMenuMgr::s_Result = 1;
         } else if (m_Dialog.m_Kind == ComDialogA::KIND_TWO_BUTTONS) {
-            BsMenuMgr::s_Result = 0;
+            BsMenuMgr::s_Result = Control2Button::BUTTON_LEFT;
         }
         Change(&BsCommonDialog::State_Out);
     }
@@ -203,6 +205,6 @@ void BsCommonDialog::State_WaitClose()
 // 0x00251A84
 void BsCommonDialog::Enter_WaitClose()
 {
-    BsMenuMgr::s_Flags &= ~0x20;
+    BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     m_Dialog.StartOut();
 }

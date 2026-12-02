@@ -32,6 +32,8 @@ SvFgName s_MailItem;
 f32 g_Unknown95D2E8 = static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f);
 
 namespace {
+// the most bells of the savings
+const u32 SAVINGS_MAX = 999999999;
 
 // the name of the item is the word 2C0/0 of the letter (name is ours)
 // 0x006BE894
@@ -174,7 +176,7 @@ void SvPlayer::Func6BDBCC(u32 index)
 s32 SvPlayer::SellPocketsToBank()
 {
     s32 total = 0;
-    if (!Func769644(Func71B394(&playerAppearance.playerOutfit))) {
+    if (!IsRentalItem(Func71B394(&playerAppearance.playerOutfit))) {
         const s32 value = Func76A018(Func71B394(&playerAppearance.playerOutfit));
         if (value > 0) {
             bankAmount.Add(value, 999999999);
@@ -506,6 +508,18 @@ void SvPlayer::PayDebt(u32 value)
     } else {
         debt->Sub(value);
     }
+}
+
+// 0x00305B84 (name is ours)
+void SvPlayer::AddSavings(u32 value)
+{
+    bankAmount.Add(value, SAVINGS_MAX);
+}
+
+// 0x00614804 (name is ours)
+void SvPlayer::SubSavings(u32 value)
+{
+    bankAmount.Sub(value);
 }
 
 // 0x006BE928 (name is ours)

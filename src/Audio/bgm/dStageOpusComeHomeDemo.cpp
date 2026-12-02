@@ -4,13 +4,13 @@
 // 0x005891CC
 void audio::bgm::StageOpusComeHomeDemo::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x005891E0
 void audio::bgm::StageOpusComeHomeDemo::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x005891F8

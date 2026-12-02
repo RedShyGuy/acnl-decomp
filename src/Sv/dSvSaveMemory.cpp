@@ -370,7 +370,7 @@ void SvGardenData::Func5CBADC(u32 saveNo)
     IsSaveIoOnNpcData();
     Func10D640(npcData.npcs, saveNo);
     if (saveNo != 0) {
-        Func1B6BB8(&townData.unk_0x1E368, saveNo);
+        Func1B6BB8(&townData.history, saveNo);
     }
 }
 
@@ -401,7 +401,7 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     Func2EC314(&townData.playerHouses, saveNo);
     Func1147C0(saveNo);
     if (saveNo != 0) {
-        Func1B66B8(&townData.unk_0x1E368, saveNo);
+        Func1B66B8(&townData.history, saveNo);
     }
     AttachStageHeap();
     Func6A6EE0();

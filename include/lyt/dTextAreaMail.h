@@ -62,12 +62,9 @@ script::WordPtr Func5CCF84(SvMail* mail); // 0x005CCF84
 script::WordPtr Func5CCFB4(SvMail* mail); // 0x005CCFB4
 void Func5CCF74(SvMail* mail); // 0x005CCF74
 void Func5CCFA4(SvMail* mail); // 0x005CCFA4
-// (game code) the kind of the letter paper, its item name and the color frame of the paper
-bool Func75910C(const SvMail* mail); // 0x0075910C
+// (game code) its item name and the color frame of the paper
 u32 Func76BF8C(const SvFgName* paper); // 0x0076BF8C
 s32 Func5D51A8(); // 0x005D51A8
-// (a global of the game code: the letter being written lies at +0x118)
-extern u8* g_pUnknown950BD0;
 
 // The text area of the letters (ltr_base): the header (with the name of the receiver in it), the six lines of the
 // body and the signature are edited one at a time in T_edit_00, page 0 is the header, 1..6 the body, 7 the

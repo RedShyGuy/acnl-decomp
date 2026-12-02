@@ -6,6 +6,7 @@
 #include "ssys/st/dListNode.h"
 
 class DragIconNode;
+class MyDesignDragIconNode;
 class ReactionDragIconNode;
 namespace nw {
 namespace lyt {
@@ -55,9 +56,13 @@ public:
     void AddNode(DragIconNode* node, nw::lyt::Pane* pane); // 0x0022CA48
     // the same; the reaction icon also gets the extra animation
     void AddNode(ReactionDragIconNode* node, nw::lyt::Pane* pane); // 0x0022C7C0
+    // the same for a design icon: its animation is the extra animation
+    void AddNode(MyDesignDragIconNode* node, nw::lyt::Pane* pane); // 0x0013F7A8
     // the marker on the icon (its animation from the first frame)
     void ShowMarker(DragIconNode* node); // 0x0022C878
     void HideMarker(); // 0x0022C924
+    // the extra animation (a nop at the end falls into ssys::ma::lyt::Animation::Initialize; name is ours)
+    void InitializeExtra(const char* name, const ssys::ma::lyt::ResAccInterface* resAcc); // 0x0056A0C4
 
     ssys::ma::lyt::Layout* m_pLayout;          // 0x018
     nw::lyt::Pane* m_pMarker;                  // 0x01C

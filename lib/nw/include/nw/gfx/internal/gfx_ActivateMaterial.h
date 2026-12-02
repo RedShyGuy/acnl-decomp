@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nw/gfx/gfx_Light.h"
 #include "nw/gfx/gfx_Material.h"
@@ -27,20 +28,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 {
     return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
 }
-
-// the registers (names are ours, after 3dbrew)
-const u32 REG_DEPTHMAP_SCALE = 0x04D;  // with DEPTHMAP_OFFSET
-const u32 REG_DEPTHMAP_ENABLE = 0x06D;
-const u32 REG_TEXUNIT_CONFIG = 0x080;
-const u32 REG_LIGHTING_ENABLE0 = 0x08F;
-const u32 REG_TEXENV_UPDATE_BUFFER = 0x0E0;
-const u32 REG_STENCIL_TEST = 0x105;
-const u32 REG_DEPTH_COLOR_MASK = 0x107;
-const u32 REG_LIGHT0_CONFIG = 0x149;
-const u32 REG_LIGHT_STRIDE = 0x10;
-const u32 REG_LIGHTING_CONFIG0 = 0x1C3;
-const u32 REG_LIGHTING_CONFIG1 = 0x1C4;
-const u32 REG_LIGHTING_ENABLE1 = 0x1C6; // 0: the lighting is used
 
 // in TEXUNIT_CONFIG: the texture cache is cleared
 const u32 TEXUNIT_CONFIG_CLEAR_CACHE = 1 << 16;

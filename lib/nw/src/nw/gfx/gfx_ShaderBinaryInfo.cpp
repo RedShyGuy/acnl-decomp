@@ -1,5 +1,6 @@
 #include <cstring>
 
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Shader.h"
 #include "nw/gfx/gfx_ShaderBinaryInfo.h"
 #include "nw/gfx/gfx_ShaderBinaryInfo_SafeBuffer.h"
@@ -22,34 +23,6 @@ constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecu
 }
 
 // the registers (names are ours, after 3dbrew)
-const u32 REG_SH_OUTMAP_TOTAL = 0x04F;
-const u32 REG_SH_OUTMAP_O0 = 0x050;
-const u32 REG_SH_OUTATTR_MODE = 0x064;
-const u32 REG_SH_OUTATTR_CLOCK = 0x06F;
-const u32 REG_GEOSTAGE_CONFIG = 0x229;
-const u32 REG_VSH_COM_MODE = 0x244;
-const u32 REG_VSH_OUTMAP_TOTAL1 = 0x24A;
-const u32 REG_VSH_OUTMAP_TOTAL2 = 0x251;
-const u32 REG_GSH_MISC0 = 0x252;
-const u32 REG_GSH_MISC1 = 0x254;
-const u32 REG_PRIMITIVE_CONFIG = 0x25E;
-const u32 REG_GSH_INPUTBUFFER_CONFIG = 0x289;
-const u32 REG_GSH_ENTRYPOINT = 0x28A;
-const u32 REG_GSH_OUTMAP_MASK = 0x28D;
-const u32 REG_GSH_CODETRANSFER_END = 0x28F;
-const u32 REG_GSH_FLOATUNIFORM_INDEX = 0x290;
-const u32 REG_GSH_CODETRANSFER_INDEX = 0x29B;
-const u32 REG_GSH_CODETRANSFER_DATA = 0x29C;
-const u32 REG_GSH_OPDESCS_INDEX = 0x2A5;
-const u32 REG_GSH_OPDESCS_DATA = 0x2A6;
-const u32 REG_VSH_ENTRYPOINT = 0x2BA;
-const u32 REG_VSH_OUTMAP_MASK = 0x2BD;
-const u32 REG_VSH_CODETRANSFER_END = 0x2BF;
-const u32 REG_VSH_FLOATUNIFORM_INDEX = 0x2C0;
-const u32 REG_VSH_CODETRANSFER_INDEX = 0x2CB;
-const u32 REG_VSH_CODETRANSFER_DATA = 0x2CC;
-const u32 REG_VSH_OPDESCS_INDEX = 0x2D5;
-const u32 REG_VSH_OPDESCS_DATA = 0x2D6;
 // the integer uniforms are 15 registers below the float uniform index
 const u32 INTUNIFORM_DISTANCE = REG_VSH_FLOATUNIFORM_INDEX - 0x2B1;
 

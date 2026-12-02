@@ -28,11 +28,17 @@ void BuildSaveBlocks(NetGameMgr* mgr); // 0x001AE4AC
 void AssignPersonalId(SvPersonalId* id, const SvPersonalId* other); // 0x001B5048
 void MakePersonalId(SvPersonalId* id, const char16* name, u16 playerId, u32 gender, const SvTownId* town); // 0x001B5050
 void Func215508(void* object, u32 player); // 0x00215508
+// (the chat log g_pUnknown94FD84 after the chat of a player was turned on or off; name after the address)
+void Func216760(void* object); // 0x00216760
 bool Func23C4CC(); // 0x0023C4CC
+bool Func23C4DC(); // 0x0023C4DC
 bool Func23CB00(); // 0x0023CB00
 bool Func23CBC0(); // 0x0023CBC0
+bool Func23CBE0(); // 0x0023CBE0
 bool Func23CBF0(); // 0x0023CBF0
 bool Func23CC18(); // 0x0023CC18
+// (the negation of Func48A83C)
+bool Func23CC7C(); // 0x0023CC7C
 bool GetStructurePosition(nn::math::VEC3_* position, u32 structure); // 0x00240574
 void AssignPlayerId(SvPlayerId* id, const SvPlayerId* other); // 0x0027A9E8
 void ClearPlayerId(SvPlayerId* id); // 0x0027AA48
@@ -57,6 +63,7 @@ void OnPlayerAssigned(); // 0x003080CC
 void Func32D4E0(); // 0x0032D4E0
 bool Func350BA8(); // 0x00350BA8
 bool Func350D40(); // 0x00350D40
+bool Func7100A4(); // 0x007100A4
 void Func4E83C0(u32 player, u32 param); // 0x004E83C0
 void Func51DD6C(void* info, u32 no); // 0x0051DD6C
 void OnPlayerLeft(PlayerNo player); // 0x0051DE9C
@@ -81,7 +88,6 @@ void Func5C7284(u32 from, u32 to); // 0x005C7284
 void Func5C7AE0(u32 from, u32 to); // 0x005C7AE0
 bool Func5C8B84(u32 param, PlayerNo player); // 0x005C8B84
 void ShowError(u32 code, bool unknown); // 0x005CEEA0
-u32 GetDefaultRegion(); // 0x005D51AC
 void Func61E708(); // 0x0061E708
 void Func61F5F8(); // 0x0061F5F8
 void ResetMgr8(); // 0x00625514

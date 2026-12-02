@@ -32,9 +32,16 @@ public:
 
     // the item of the tour that the players get when the tour starts (BsPlayerMgr::GiveTourItems)
     const SvFgName* Func76F580() const; // 0x0076F580
+    // the 8 slots of the box of the rental tools of the tour (+0xEC; ChangeStockRental): an item (the first for an invalid
+    // slot) / set one (only rental tools and the empty item; false otherwise)
+    const SvFgName* Func76F648(u32 slot) const; // 0x0076F648
+    bool Func6C4530(u32 slot, const SvFgName* item); // 0x006C4530
 
     // the instance (292 bytes) in heap, with its SingletonDisposer_ (name after the sead singletons)
     static TourData* createInstance(sead::Heap* heap); // 0x006C4634
+    // (game code, name after the address) an item of a player in the part from m_Seed on (+0x8C + player * 20 + index * 2;
+    // the scavenger hunt has three)
+    static SvFgName Func76FC98(const u32* part, u32 player, s32 index); // 0x0076FC98
 
     // (the SingletonDisposer_ clears it; name is ours)
     static TourData* s_pInstance;

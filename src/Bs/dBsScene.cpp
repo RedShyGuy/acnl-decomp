@@ -1,5 +1,6 @@
 #include "Bs/dBsScene.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
+#include "Bs/dBsMenuMap.h"
 #include "Bs/dBsRoot.h"
 #include "Bs/dBsSceneExtern.h"
 #include "Bs/dBsSvMgr.h"
@@ -280,7 +281,7 @@ bool BsScene::CanChange(u16 name)
     if (s_ChangeRequest.pScene != NULL) {
         return true;
     }
-    if (g_pUnknown950C4C != NULL) {
+    if (BsMenuMap::s_pInstance != NULL) {
         return false;
     }
     Unknown95269C* object = g_pUnknown95269C;

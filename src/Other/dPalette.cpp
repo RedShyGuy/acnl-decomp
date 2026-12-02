@@ -5,6 +5,7 @@
 #include "Other/dHeapInit.h"
 #include "Other/dPaneVisible.h"
 #include "Other/dTouchState.h"
+#include "script/dSys2DUiLabel.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "Sv/dSvMyDesign.h"
@@ -27,9 +28,6 @@ const f32 PAN_SCALE = 0.00625f;
 // the command cache sizes of the layouts
 const u32 PALETTE_CMD_CACHE_SIZE = 4;
 const u32 PICKER_CMD_CACHE_SIZE = 0x1000;
-// the texts of the buttons of edit_btn.bclyt in SYS_2D_UI
-const u32 TEXT_DECIDE = 304;
-const u32 TEXT_CANCEL = 305;
 // the buttons of edit_palt.bclyt (the others are in edit_btn.bclyt)
 const s32 PALETTE_BUTTON_NUM = Palette::BUTTON_ARROW_R + 1;
 // the frames of the cursor before repeating
@@ -131,10 +129,10 @@ void Palette::Setup(ssys::ma::lyt::ArcResAccReader* reader)
     m_CancelText.SetTextBoxes(m_ButtonLayout.FindTextBox(g_FormatBuffer.getCString()), shadow);
     script::WordFix<32> word;
     script::UiMgr::s_pInstance->Begin(NULL);
-    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", TEXT_DECIDE, 0);
+    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_EDIT_BUTTON_OK, 0);
     m_DecideText.SetText(&word);
     m_DecideText.CommitText();
-    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", TEXT_CANCEL, 0);
+    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_EDIT_BUTTON_BACK, 0);
     m_CancelText.SetText(&word);
     m_CancelText.CommitText();
     script::UiMgr::s_pInstance->End();

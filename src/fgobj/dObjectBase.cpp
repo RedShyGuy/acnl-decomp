@@ -22,6 +22,7 @@
 #include "nw/gfx/gfx_Skeleton.h"
 #include "nw/gfx/res/gfx_ResSkeleton.h"
 #include "nw/math/math_SPHERE.h"
+#include "Particle/dParticleId.h"
 #include "sead/seadHeap.h"
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
@@ -31,9 +32,6 @@ namespace fgobj {
 namespace {
 // the stage where items lie 16 further in x (names are ours)
 const stage::Name STAGE_ITEMS_SHIFTED = stage::NAME_RECYCLE_SHOP;
-// the effects of StartEffect (meaning unknown)
-const u32 EFFECT_ID_DEFAULT = 248;
-const u32 EFFECT_ID_FLAG_80 = 249;
 // the size of the shadow of an item
 const f32 ITEM_SHADOW_SIZE = 8.0f;
 // the alpha of the flowers (faded / normal)
@@ -698,7 +696,7 @@ void fgobj::ObjectBase::StartEffect()
         index = -1;
     }
     m_EffectIndex = index;
-    const u32 effectId = (m_Flags & FLAG_UNK_80) ? EFFECT_ID_FLAG_80 : EFFECT_ID_DEFAULT;
+    const u32 effectId = (m_Flags & FLAG_UNK_80) ? PARTICLE_CG_JORO_COMP_A_S : PARTICLE_CG_JORO_COMP_A;
     if (index != -1) {
         Func207998(GetParticleHandle(index), effectId, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     }

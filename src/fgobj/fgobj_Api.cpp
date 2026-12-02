@@ -49,6 +49,7 @@
 #include "nn/math/math_Api.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dActor.h"
+#include "Particle/dParticleId.h"
 
 namespace fgobj {
 // (name is ours)
@@ -256,9 +257,7 @@ const s16 COIN_STONE_FRAMES = 270;
 const u8 COIN_STONE_MAX_HITS = 8;
 const f32 LUCKY_STONE_PERCENT = 20.0f;
 const u32 LUCKY_WEIGHT_TOTAL = 110;
-// the effect of a broken rock, the height from which the items of rocks fall, the count of a coin stone (meaning of the
-// value unknown)
-const u32 BREAK_ROCK_EFFECT_ID = 502;
+// the height from which the items of rocks fall, the count of a coin stone (meaning of the value unknown)
 const f32 DROP_START_HEIGHT = 10.0f;
 const s32 COUNT_COIN_STONE = 31;
 // the tour game whose results count ores (Start; meaning of the value unknown)
@@ -777,7 +776,7 @@ bool fgobj::PlaceAction::BreakRock()
 {
     nn::math::VEC3 position;
     GetObjectPosition(&position, replace, pos.x, pos.y, false);
-    Func207B90(BREAK_ROCK_EFFECT_ID, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207B90(PARTICLE_CGU_FOB_STONE_BREAK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     nn::math::VEC3 soundPosition;
     GetObjectPosition(&soundPosition, replace, pos.x, pos.y, false);
     {
@@ -1147,7 +1146,7 @@ bool PlaceFall(const SvFgName& item, s32 x, s32 z, u8 fallDirection, bool isRigh
         offset.x = -FALL_START_X;
         direction = ObjectFall::DIRECTION_X_MINUS_Z_PLUS;
     }
-    bool isLeaf = !item.HasIcon();
+    bool isLeaf = item.GetIconId() == 0;
     ObjectFall* object;
     if (!isLeaf) {
         object = ObjectFruit::Create(item, x, z, &offset, 0.0f, direction, false);

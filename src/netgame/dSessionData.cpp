@@ -5,6 +5,7 @@
 #include "script/dWordCPtrSv.h"
 #include "script/dWordPtrSv.h"
 #include "sead/seadWFixedSafeString.h"
+#include "Other/dRegion.h"
 #include <cstring>
 
 namespace netgame {
@@ -64,7 +65,7 @@ void ReadSessionPlayers(const void* data, SvPersonalId* players)
                           static_cast<sead::Heap*>(NULL)) != HEADER_SIZE) {
         header.townId = UNKNOWN_TOWN_ID;
         header.playerId = UNKNOWN_PLAYER_ID;
-        header.region = GetDefaultRegion();
+        header.region = GetRegion();
         header.gender = 0;
     }
     sead::WFixedSafeString<256> text;
@@ -80,7 +81,7 @@ void ReadSessionPlayers(const void* data, SvPersonalId* players)
         SvTownId town;
         SvPersonalId personalId;
         if (i != 0) {
-            MakeTownId(&town, reinterpret_cast<const char16*>(townName), GetDefaultRegion());
+            MakeTownId(&town, reinterpret_cast<const char16*>(townName), GetRegion());
             MakePersonalId(&personalId, reinterpret_cast<const char16*>(playerName), UNKNOWN_PLAYER_ID, 0, &town);
         } else {
             MakeTownId(&town, reinterpret_cast<const char16*>(townName), header.townId, header.region);

@@ -885,3 +885,37 @@ CommonScrollBar::~CommonScrollBar()
 {
     // (only the members are destroyed)
 }
+
+// 0x00724988 (name is ours)
+bool CommonScrollBar::IsArrowHeld() const
+{
+    if (m_IsFrozen == 1) {
+        return false;
+    }
+    if (m_Mode == MODE_HAND_CURSOR || BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled) {
+        if (!BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_A)) {
+            return false;
+        }
+    } else if (m_Mode == MODE_PAD) {
+        if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_DPAD_RIGHT) ||
+            BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_DPAD_LEFT)) {
+            return true;
+        }
+    }
+    return m_Control.IsCurrentPressed();
+}
+
+// 0x00724A74 (name is ours)
+s32 CommonScrollBar::GetHeldArrow() const
+{
+    if (m_Mode != MODE_PAD) {
+        return m_Control.GetSelectedIndex();
+    }
+    if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_DPAD_RIGHT)) {
+        return 1;
+    }
+    if (BsMenuMgr::s_pInstance->IsHold(BsMenuMgr::INPUT_DPAD_LEFT)) {
+        return 0;
+    }
+    return -1;
+}

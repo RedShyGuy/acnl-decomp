@@ -1,7 +1,12 @@
 #include "Bs/dBsSkb.h"
 
 #include "Bs/dBsCommonDialog.h"
+#include "Bs/dBsMenuBbsEditer.h"
+#include "Bs/dBsMenuChat.h"
+#include "Bs/dBsMenuLetterEditer.h"
+#include "Bs/dBsMenuLetterMgr.h"
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuTab.h"
 #include "Bs/dBsSvMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Button/dButtonActionControl.h"
@@ -15,6 +20,8 @@
 #include "Bs/dBsMenuMgrExtern.h"
 #include "lyt/dTextAreaEx.h"
 #include "gui/dTextAreaEx.h"
+#include "script/dSys2DUiLabel.h"
+#include "script/dSysErrorLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
 #include "font/dMgr.h"
@@ -65,23 +72,8 @@ const char* BsSkb::s_PageLabels[10] = {
 };
 
 namespace {
-// the flags of sys::KeyboardParam that ask for a check of the text (names are ours, after what BsSkb does)
-const u32 PARAM_FLAG_CHECK_TEXT = 1 << 4;     // the UGC check of the text
-const u32 PARAM_FLAG_CHECK_NUMBERS = 1 << 5;  // the numbers in the text are counted
 // the label file of the dialogs and the buttons
 const char* const MESSAGE_FILE = "SYS_2D_UI";
-// the labels of the buttons and of the errors (SYS_2D_UI)
-const s32 LABEL_CANCEL = 76;
-const s32 LABEL_OK = 79;
-const s32 LABEL_SEND = 82;
-const s32 LABEL_PREVIEW = 70;
-const s32 LABEL_REWRITE = 71;
-const s32 LABEL_ERROR = 87;
-const s32 LABEL_NG_NUMBERS = 349;
-const s32 LABEL_NG_NUMBER_IN_COMMENT = 350;
-const s32 LABEL_NG_TEXT = 399;
-const s32 LABEL_CANCEL_CONFIRM = 288;
-const s32 LABEL_BOARD_CANCEL_CONFIRM = 180;
 // the stage on which the key sets are read into the stage heap
 const stage::Name STAGE_KEY_SET_IN_STAGE_HEAP = static_cast<stage::Name>(63);
 // the frames of the page arrows of the grid
@@ -107,14 +99,14 @@ inline s32 GetKeySetOfMode(s32 mode)
 // the letter is written on the paper with the extra frame (lyt::TextAreaMail)
 inline bool IsLetterWithFrame()
 {
-    return sys::g_Unknown95F0EB == BsSkb::KIND_LETTER &&
-           lyt::Func75910C(reinterpret_cast<SvMail*>(lyt::g_pUnknown950BD0 + 0x118));
+    return sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER &&
+           BsMenuLetterMgr::s_pInstance->m_Mail.Func75910C();
 }
 
-// the object of the game behind lyt::g_pUnknown950BD0 (+0x50) and its methods (not decompiled; names are ours)
-inline u8* GetLetterMenu()
+// the letter editor of the letter manager
+inline BsMenuLetterEditer* GetLetterMenu()
 {
-    return *reinterpret_cast<u8**>(lyt::g_pUnknown950BD0 + 0x50);
+    return BsMenuLetterMgr::s_pInstance->m_pEditer;
 }
 
 // an object of the heap is destroyed and freed
@@ -126,10 +118,6 @@ inline void DeleteFromHeap(sead::Heap* heap, T*& obj)
     obj = NULL;
 }
 } // namespace
-
-// the debug object of the letter menu (game code, not decompiled; names are ours)
-void Func2DA908(u8* letterMenu); // 0x002DA908
-void Func2DA978(u8* letterMenu); // 0x002DA978
 
 // the states with their names (debug); the machine starts with the key set
 // 0x00855370
@@ -168,7 +156,7 @@ const BsSkb::StateInfo BsSkb::s_StateInfos[28] = {
 void BsSkb::OnClose()
 {
     SetInputEnabled(true);
-    if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         sys::g_pTextManager->CommitAll(true);
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
@@ -185,7 +173,8 @@ bool BsSkb::ChangeKeySet(s32 kind)
     if (m_KeySetKind != KEY_SET_QWERTY) {
         m_IsLabel16 = false;
         m_IsLabel27 = false;
-        if (sys::g_Unknown95F0EB == KIND_17 || sys::g_Unknown95F0EB == KIND_18) {
+        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+            sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
             m_IsLabel16 = true;
         }
     } else {
@@ -310,7 +299,7 @@ void BsSkb::State_Idle()
 // 0x0057CE40
 void BsSkb::State_Wait()
 {
-    m_Result = -1;
+    m_Result = sys::KEYBOARD_RESULT_NONE;
     const bool isAcceptable = sys::IsTextAcceptable();
     bool isDecided = false;
     if (m_pButton1 != NULL) {
@@ -319,7 +308,7 @@ void BsSkb::State_Wait()
             if (m_IsResultUsed) {
                 BsMenuMgr::s_Result = 1;
             }
-            m_Result = 0;
+            m_Result = sys::KEYBOARD_RESULT_DONE;
             sys::g_pTextManager->CommitAll(true);
             isDecided = true;
         } else if (m_IsTextAcceptable != isAcceptable) {
@@ -334,21 +323,21 @@ void BsSkb::State_Wait()
                 if (m_IsResultUsed) {
                     BsMenuMgr::s_Result = 0;
                 }
-                m_Result = 1;
-                sys::SetFinished(true, 1);
+                m_Result = sys::KEYBOARD_RESULT_CANCEL;
+                sys::SetFinished(true, sys::KEYBOARD_RESULT_CANCEL);
                 break;
             case 1:
                 if (m_IsResultUsed) {
                     BsMenuMgr::s_Result = 1;
                 }
-                m_Result = 2;
+                m_Result = sys::KEYBOARD_RESULT_OK;
                 sys::g_pTextManager->CommitAll(true);
                 break;
             }
             if (IsLetterWithFrame()) {
-                u8* letterMenu = GetLetterMenu();
-                *reinterpret_cast<u32*>(letterMenu + 0x6B4) |= 8;
-                reinterpret_cast<ButtonActionControl*>(letterMenu + 0x5E0)->ResetSelectAll();
+                BsMenuLetterEditer* letterMenu = GetLetterMenu();
+                letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+                letterMenu->m_Control.ResetSelectAll();
             }
             isDecided = true;
         } else if (m_IsTextAcceptable != isAcceptable) {
@@ -362,17 +351,17 @@ void BsSkb::State_Wait()
                 BsMenuMgr::s_Result = m_pButton3->m_Control.GetDecidedIndex();
             }
             if (m_pButton3->m_Control.GetDecidedIndex() == 1) {
-                m_Result = 5;
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_5;
                 sys::g_pTextManager->CommitAll(true);
                 m_pButton3->m_Control.UnselectActive();
                 m_pButton3->m_Control.Reset();
             } else if (m_pButton3->m_Control.GetDecidedIndex() == 5) {
-                m_Result = 4;
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_4;
                 m_pButton3->m_Control.UnselectActive();
                 m_pButton3->m_Control.Reset();
             } else {
-                m_Result = 3;
-                sys::SetFinished(true, 3);
+                m_Result = sys::KEYBOARD_RESULT_UNKNOWN_3;
+                sys::SetFinished(true, sys::KEYBOARD_RESULT_UNKNOWN_3);
             }
             isDecided = true;
         } else if (m_IsTextAcceptable != isAcceptable) {
@@ -384,7 +373,8 @@ void BsSkb::State_Wait()
         SetInputEnabled(true);
         Change(&BsSkb::State_ReturnWait);
     }
-    if (sys::g_Unknown95F0EB == KIND_17 || sys::g_Unknown95F0EB == KIND_18) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+        sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         m_pTextArea->vf_0x18();
     }
 }
@@ -406,22 +396,22 @@ void BsSkb::CreateTextArea()
 {
     f32 titleFrame = -1.0f;
     sead::Heap* heap = m_pHeap;
-    switch (sys::g_Unknown95F0EB) {
-    case KIND_CHAT:
+    switch (sys::g_KeyboardKind) {
+    case sys::KEYBOARD_KIND_CHAT:
         m_pTextArea = new (heap, 4) lyt::TextAreaOneLineChat(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
         m_pTextInAnim = m_pTextArea->CreateAnmObject("key16_chat_back.bclan", "G_All");
         m_pTextOutAnim = m_pTextArea->CreateAnmObject("key16_chat_sent.bclan", "G_All");
         break;
-    case KIND_BIRTHDAY:
+    case sys::KEYBOARD_KIND_BIRTHDAY:
         m_pTextArea = new (heap, 4) lyt::TextAreaOneLineBirth(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
         break;
-    case KIND_COMMENT:
+    case sys::KEYBOARD_KIND_COMMENT:
         m_pTextArea = new (heap, 4) lyt::TextAreaOneLineComment(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
         break;
-    case KIND_FRIEND:
+    case sys::KEYBOARD_KIND_FRIEND_CHAT:
         m_pTextArea = new (heap, 4) lyt::TextAreaOneLineFriend(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
         break;
@@ -443,7 +433,7 @@ void BsSkb::CreateTextArea()
         break;
     case 11:
     case 12:
-    case KIND_17:
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS:
         titleFrame = 17.0f;
         break;
     case 13:
@@ -453,10 +443,10 @@ void BsSkb::CreateTextArea()
     case 14:
         titleFrame = 30.0f;
         break;
-    case KIND_18:
+    case sys::KEYBOARD_KIND_DREAM_ADDRESS_2:
         titleFrame = 38.0f;
         break;
-    case KIND_LETTER: {
+    case sys::KEYBOARD_KIND_LETTER: {
         m_pTextArea = new (heap, 4) lyt::TextAreaMail(0, 500, NULL);
         m_pTextArea->Setup(&m_Reader, &m_CommonReader);
         m_pTextInAnim = m_pTextArea->CreateAnmObject("ltr_base_in.bclan", "G_ltr_base");
@@ -510,11 +500,11 @@ void BsSkb::CreateTextArea()
         m_pTitleIconAnim->ApplyFrame(titleFrame);
         m_HasTextAnim = true;
     }
-    if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         gui::TextAreaMail* widget = new (m_pHeap, 4) gui::TextAreaMail;
         m_pPageWidget = widget;
         widget->Initialize(static_cast<lyt::TextAreaEx*>(m_pTextArea), m_pArrow);
-    } else if (sys::g_Unknown95F0EB == KIND_BOARD) {
+    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         gui::TextAreaBoard* widget = new (m_pHeap, 4) gui::TextAreaBoard;
         m_pPageWidget = widget;
         widget->Initialize(static_cast<lyt::TextAreaEx*>(m_pTextArea), m_pArrow);
@@ -548,9 +538,9 @@ void BsSkb::State_Write()
         SetInputEnabled(true);
         static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_Unknown0x73A = true;
         if (IsLetterWithFrame()) {
-            u8* letterMenu = GetLetterMenu();
-            *reinterpret_cast<u32*>(letterMenu + 0x6B4) |= 8;
-            reinterpret_cast<ButtonActionControl*>(letterMenu + 0x5E0)->ResetSelectAll();
+            BsMenuLetterEditer* letterMenu = GetLetterMenu();
+            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            letterMenu->m_Control.ResetSelectAll();
         }
         Change(&BsSkb::State_ButtonWait);
     }
@@ -562,12 +552,12 @@ void BsSkb::State_Write()
 // 0x0057DE30
 void BsSkb::Enter_Write()
 {
-    BsMenuMgr::s_Flags |= 0x80;
+    BsMenuTab::s_Flags |= BsMenuTab::FLAG_80;
     SetInputEnabled(false);
     if (IsLetterWithFrame()) {
-        u8* letterMenu = GetLetterMenu();
-        *reinterpret_cast<u32*>(letterMenu + 0x6B4) &= ~8;
-        reinterpret_cast<ButtonActionControl*>(letterMenu + 0x5E0)->ResetSelectAll();
+        BsMenuLetterEditer* letterMenu = GetLetterMenu();
+        letterMenu->m_Control.m_Flags &= ~ButtonActionControl::DISABLED;
+        letterMenu->m_Control.ResetSelectAll();
     }
     m_IsWriting = static_cast<lyt::TextAreaEx*>(m_pTextArea)->m_IsScrolling;
 }
@@ -575,7 +565,7 @@ void BsSkb::Enter_Write()
 // 0x0057DEBC
 void BsSkb::SelectKeySetButton(s32 kind)
 {
-    if (GetRegionIndex() != 0) {
+    if (GetRegionIndex() != REGION_INDEX_JAPAN) {
         switch (kind) {
         case 0:
             m_pKeySetButtons[0]->Select(false);
@@ -633,7 +623,7 @@ void BsSkb::Enter_Preview()
 void BsSkb::Close()
 {
     SetInputEnabled(true);
-    BsMenuMgr::s_Flags &= ~0x40;
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
     m_Unknown0x11C5 = true;
     if (::state::Mode<BsSkb>::GetState() != &BsSkb::State_KeySetLoad) {
         StopSelf();
@@ -645,20 +635,20 @@ void BsSkb::State_ButtonIn()
 {
     if (m_pButton1 != NULL && !m_pButton1->m_Control.IsBusy()) {
         Change(&BsSkb::State_Wait);
-        BsMenuMgr::s_Flags |= 0xC0;
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
         SetInputEnabled(false);
     }
     if (m_pButton2 != NULL && !m_pButton2->m_Control.IsBusy()) {
-        if (sys::g_Unknown95F0EB == KIND_BOARD || sys::g_Unknown95F0EB == KIND_LETTER) {
+        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
             Change(&BsSkb::State_Write);
         } else {
             Change(&BsSkb::State_Wait);
         }
-        BsMenuMgr::s_Flags |= 0xC0;
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
         SetInputEnabled(false);
     }
     if (m_pButton3 != NULL && !m_pButton3->m_Control.IsBusy()) {
-        BsMenuMgr::s_Flags |= 0xC0;
+        BsMenuTab::s_Flags |= BsMenuTab::FLAG_40 | BsMenuTab::FLAG_80;
         SetInputEnabled(false);
         Change(&BsSkb::State_Wait);
     }
@@ -703,13 +693,13 @@ void BsSkb::State_WindowIn()
 void BsSkb::Enter_ButtonIn()
 {
     bool isDisabled;
-    if (sys::g_Unknown95F0EB == KIND_BOARD || sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         isDisabled = false;
         if (IsLetterWithFrame()) {
-            u8* letterMenu = GetLetterMenu();
-            *reinterpret_cast<u32*>(letterMenu + 0x6B4) |= 8;
-            reinterpret_cast<ButtonActionControl*>(letterMenu + 0x5E0)->ResetSelectAll();
-            Func2DA908(letterMenu);
+            BsMenuLetterEditer* letterMenu = GetLetterMenu();
+            letterMenu->m_Control.m_Flags |= ButtonActionControl::DISABLED;
+            letterMenu->m_Control.ResetSelectAll();
+            letterMenu->StartMelodyButtonIn();
         }
     } else {
         isDisabled = !sys::IsTextAcceptable();
@@ -726,13 +716,13 @@ void BsSkb::Enter_ButtonIn()
         m_pButton3->m_Control.StartIn();
         m_pButton3->m_Control.SetButtonDisabled(2, isDisabled);
     }
-    BsMenuMgr::s_Flags |= 0x10;
+    BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
 }
 
 // 0x0057E490
 void BsSkb::Enter_WindowIn()
 {
-    BsMenuMgr::s_Flags = (BsMenuMgr::s_Flags & ~0x90) | 8;
+    BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~(BsMenuTab::MENU_IN_DONE | BsMenuTab::FLAG_80)) | BsMenuTab::MENU_IN;
     m_pBgInAnim->Restart();
     if (m_HasTextAnim == true) {
         m_pTextInAnim->Restart();
@@ -792,7 +782,7 @@ void BsSkb::State_WindowOut()
     } else if (m_pBgOutAnim->m_State != ut::FrameController::STATE_STOPPING) {
         return;
     }
-    BsMenuMgr::s_Flags &= ~0x40;
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
     StopSelf();
 }
 
@@ -822,7 +812,7 @@ void BsSkb::Enter_ButtonOut()
 void BsSkb::Enter_WindowOut()
 {
     SetInputEnabled(true);
-    BsMenuMgr::s_Flags &= ~0x100;
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_100;
     m_pBgOutAnim->ApplyLimitFrame(true);
     m_pBgOutAnim->Restart();
     if (m_HasTextAnim == true) {
@@ -836,11 +826,11 @@ void BsSkb::Enter_NgError()
 {
     BsMenuMgr::Func6D32D0();
     g_CommonDialogArg.isCentered = true;
-    g_CommonDialogArg.icon = 1;
+    g_CommonDialogArg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     if (m_IsRandomMatch != true) {
         g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
         g_CommonDialogArg.pFile = MESSAGE_FILE;
-        g_CommonDialogArg.labels[3] = LABEL_ERROR;
+        g_CommonDialogArg.labels[3] = SYS_2D_UI_BUTTON_OK;
         g_CommonDialogArg.labels[0] = m_ErrorLabel;
         g_CommonDialogArg.isLast = true;
     } else {
@@ -855,7 +845,7 @@ void BsSkb::Enter_NgError()
 // 0x0057E8DC
 void BsSkb::SetupPages()
 {
-    const s32 lastPage = GetRegionIndex() != 0 ? 3 : 9;
+    const s32 lastPage = GetRegionIndex() != REGION_INDEX_JAPAN ? 3 : 9;
     m_GridPageNum = 0;
     for (s32 i = 0; i <= lastPage; i++) {
         if (sys::GetMessageText(s_PageLabels[i])[0] != 0) {
@@ -865,7 +855,7 @@ void BsSkb::SetupPages()
             }
         }
     }
-    if (GetRegionIndex() == 0) {
+    if (GetRegionIndex() == REGION_INDEX_JAPAN) {
         m_CellPhonePageNum = 0;
     } else {
         m_CellPhonePageNum = 0;
@@ -893,9 +883,9 @@ void BsSkb::State_ButtonWait()
     if (!m_pButton2->m_Control.IsSelectOkDone()) {
         return;
     }
-    if (sys::g_Unknown95F0EB == KIND_BOARD) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
         static_cast<lyt::TextAreaBoard*>(m_pTextArea)->StoreText();
-    } else if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StoreText(false);
     }
     m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
@@ -941,7 +931,7 @@ void BsSkb::State_KeySetLoad()
         return;
     }
     if (m_Unknown0x11C5 == true) {
-        if ((BsMenuMgr::s_Flags & 0x40) != 0) {
+        if ((BsMenuTab::s_Flags & BsMenuTab::FLAG_40) != 0) {
             Change(&BsSkb::State_ButtonOut);
             return;
         }
@@ -955,7 +945,7 @@ void BsSkb::State_KeySetLoad()
     SetInputEnabled(false);
     m_RequestedKeySet = KEY_SET_NONE;
     m_IsKeySetLoading = false;
-    if (sys::g_Unknown95F0EB == KIND_BOARD || sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD || sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         Change(&BsSkb::State_Write);
     } else {
         Change(&BsSkb::State_Wait);
@@ -967,7 +957,7 @@ void BsSkb::State_MelodyPlay()
 {
     const s32 noteIndex = SoundMgr::SGetMelodyNoteIndex();
     if (m_IsMelodyStarted == true && !SoundMgr::SIsMelodyBusy()) {
-        audio::bgm::GetTrackMixer()->RemoveMix(32);
+        audio::bgm::GetTrackMixer()->RemoveMix(audio::bgm::TrackMixer::MIX_MELODY);
         m_IsMelodyPlaying = false;
         m_pMelodyButton->SetEnabled(true, true, false);
         m_pButton2->m_Control.SetButtonDisabled(0, false);
@@ -985,7 +975,7 @@ void BsSkb::State_MelodyPlay()
 void BsSkb::State_PreviewEnd()
 {
     m_pTextArea->m_State = lyt::Object::STATE_CHANGED;
-    if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText();
     }
     if (m_pTextOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
@@ -1021,11 +1011,11 @@ void BsSkb::State_ReturnWait()
         m_pButton3->m_Control.ResetSelectAll();
         m_pButton3->m_Control.Reset();
     }
-    if ((sys::g_KeyboardParam.flags & PARAM_FLAG_CHECK_TEXT) != 0) {
+    if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_TEXT) != 0) {
         m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
         m_TextCheck.Begin(&m_CheckText);
         Change(&BsSkb::State_NgCheck);
-    } else if ((sys::g_KeyboardParam.flags & PARAM_FLAG_CHECK_NUMBERS) != 0) {
+    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
         m_CheckText.Set(reinterpret_cast<const char16*>(sys::g_pTextBuffer), 33);
         m_TextCheck.Begin(&m_CheckText);
         Change(&BsSkb::State_NgCheck2);
@@ -1047,18 +1037,18 @@ void BsSkb::Enter_MelodyPlay()
     SetInputEnabled(true);
     m_pButton2->m_Control.SetButtonDisabled(0, true);
     m_pButton2->m_Control.SetButtonDisabled(1, true);
-    UnpackMelody(reinterpret_cast<const u8*>(BsMenuMgr::s_pInstance->m_Unknown0x200) + 0x278, &m_Melody);
+    UnpackMelody(reinterpret_cast<const u8*>(BsMenuMgr::s_pInstance->m_pMail) + 0x278, &m_Melody);
     SoundMgr::SUpdateTownMelody();
     SoundMgr::SPlayMelody(SE_MELODY_LETTER, m_Melody.notes);
-    audio::bgm::GetTrackMixer()->AddMix(32);
+    audio::bgm::GetTrackMixer()->AddMix(audio::bgm::TrackMixer::MIX_MELODY);
     m_IsMelodyStarted = false;
 }
 
 // 0x0057F024
 void BsSkb::Enter_PreviewEnd()
 {
-    BsMenuMgr::s_Flags &= ~0x100;
-    if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_100;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         static_cast<lyt::TextAreaMail*>(m_pTextArea)->StartTextCheck();
     }
     m_pTextOutAnim->Restart();
@@ -1074,9 +1064,9 @@ void BsSkb::Enter_ReturnWait()
 void BsSkb::State_NgCheck2()
 {
     bool isNg;
-    if (sys::g_Unknown95F0EB == KIND_COMMENT) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_COMMENT) {
         isNg = m_TextCheck.HasNumber();
-        m_ErrorLabel = LABEL_NG_NUMBER_IN_COMMENT;
+        m_ErrorLabel = SYS_2D_UI_NG_NUMBERS_IN_COMMENT;
     } else {
         s32 maxNumbers;
         s32 label;
@@ -1084,7 +1074,7 @@ void BsSkb::State_NgCheck2()
             label = 0;
             maxNumbers = 3;
         } else {
-            label = LABEL_NG_NUMBERS;
+            label = SYS_2D_UI_NG_NUMBERS_IN_NAME;
             maxNumbers = 5;
         }
         m_ErrorLabel = label;
@@ -1105,9 +1095,9 @@ void BsSkb::State_NgCheck()
         return;
     }
     if (!m_TextCheck.IsOk()) {
-        m_ErrorLabel = LABEL_NG_TEXT;
+        m_ErrorLabel = SYS_2D_UI_NG_WORDS;
         Change(&BsSkb::State_NgError);
-    } else if ((sys::g_KeyboardParam.flags & PARAM_FLAG_CHECK_NUMBERS) != 0) {
+    } else if ((sys::g_KeyboardParam.flags & sys::KeyboardParam::FLAG_CHECK_NUMBERS) != 0) {
         Change(&BsSkb::State_NgCheck2);
     } else {
         sys::SetFinished(true, m_Result);
@@ -1154,7 +1144,7 @@ void BsSkb::Enter_WarningWait()
 {
     SetInputEnabled(true);
     SetFile(BsSvMgr::s_ErrorFile);
-    SetNumberText(41);
+    SetNumberText(SYS_ERROR_TEXT_FULL);
     script::TalkSystem* talk = script::Mgr::s_pInstance->m_pTalk;
     talk->SetRecept(this);
     talk->SetOpenSound(2);
@@ -1169,13 +1159,13 @@ void BsSkb::Enter_WaitCancel()
     g_CommonDialogArg.isCentered = true;
     g_CommonDialogArg.isLast = true;
     g_CommonDialogArg.isIconShown = false;
-    g_CommonDialogArg.labels[1] = LABEL_CANCEL_CONFIRM + 1;
+    g_CommonDialogArg.labels[1] = SYS_2D_UI_WRITING_QUIT_CONFIRM_WRITE;
     g_CommonDialogArg.okSe = SE_SYS_DECIDE_QUIT;
-    g_CommonDialogArg.labels[0] = LABEL_CANCEL_CONFIRM;
-    g_CommonDialogArg.labels[3] = LABEL_CANCEL_CONFIRM + 2;
-    if (sys::g_Unknown95F0EB == KIND_BOARD) {
-        g_CommonDialogArg.labels[0] = LABEL_BOARD_CANCEL_CONFIRM;
-        g_CommonDialogArg.labels[3] = LABEL_BOARD_CANCEL_CONFIRM + 2;
+    g_CommonDialogArg.labels[0] = SYS_2D_UI_WRITING_QUIT_CONFIRM;
+    g_CommonDialogArg.labels[3] = SYS_2D_UI_WRITING_QUIT_CONFIRM_STOP;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+        g_CommonDialogArg.labels[0] = SYS_2D_UI_BOARD_QUIT_CONFIRM;
+        g_CommonDialogArg.labels[3] = SYS_2D_UI_BOARD_QUIT_CONFIRM_QUIT;
     }
     BsMenuMgr::Func6D406C(true);
 }
@@ -1183,12 +1173,12 @@ void BsSkb::Enter_WaitCancel()
 // 0x0057F378
 void BsSkb::State_PreviewCheck()
 {
-    if (sys::g_Unknown95F0EB == KIND_BOARD) {
-        lyt::g_pUnknown9506D4[0x14C4] = true;
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+        BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
         Change(&BsSkb::State_Idle);
-    } else if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         if (static_cast<lyt::TextAreaMail*>(m_pTextArea)->CheckText()) {
-            lyt::g_pUnknown950BD0[0x534] = true;
+            BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_OK;
             Change(&BsSkb::State_Idle);
         }
     }
@@ -1208,7 +1198,7 @@ void BsSkb::State_Preview1()
     }
     m_pButton2->m_Control.ResetSelectAll();
     m_pButton2->m_Control.Reset();
-    m_pButton2->m_Control.SetText(LABEL_PREVIEW, LABEL_SEND, MESSAGE_FILE);
+    m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_REWRITE, SYS_2D_UI_BUTTON_DONE, MESSAGE_FILE);
     m_pButton2->m_Control.SetButtonOkSound(SE_SYS_DECIDE_L, 1);
     Change(&BsSkb::State_Preview2);
 }
@@ -1231,7 +1221,7 @@ void BsSkb::State_Preview2()
     m_pBg->m_State = lyt::Object::STATE_CHANGED;
     m_pKeySetSelect->m_State = lyt::Object::STATE_CHANGED;
     if (m_pBgOutAnim->m_State == ut::FrameController::STATE_STOPPING) {
-        BsMenuMgr::s_Flags &= ~0x40;
+        BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
         m_pPageWidget->ResetArrows();
         Change(&BsSkb::State_Preview3);
     }
@@ -1277,7 +1267,7 @@ void BsSkb::State_Rewrite1()
     case 0:
         m_pButton2->m_Control.ResetSelectAll();
         m_pButton2->m_Control.Reset();
-        m_pButton2->m_Control.SetText(LABEL_CANCEL, LABEL_REWRITE, MESSAGE_FILE);
+        m_pButton2->m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_CHECK, MESSAGE_FILE);
         m_pButton2->m_Control.SetSeOk(m_CancelSe, m_OkSe);
         Change(&BsSkb::State_Rewrite2);
         break;
@@ -1318,7 +1308,7 @@ void BsSkb::State_Rewrite3()
     if (IsLetterWithFrame()) {
         m_pPageWidget->SetArrowsActive(true);
     }
-    BsMenuMgr::s_Flags |= 0x40;
+    BsMenuTab::s_Flags |= BsMenuTab::FLAG_40;
     Change(&BsSkb::State_Write);
 }
 
@@ -1336,7 +1326,7 @@ void BsSkb::Enter_Preview1()
 {
     m_pButton2->m_Control.StartOut();
     if (IsLetterWithFrame()) {
-        Func2DA978(GetLetterMenu());
+        GetLetterMenu()->StartMelodyButtonOut();
     }
 }
 
@@ -1398,7 +1388,7 @@ void BsSkb::Enter_Rewrite3()
 {
     m_pButton2->m_Control.StartIn();
     if (IsLetterWithFrame()) {
-        Func2DA908(GetLetterMenu());
+        GetLetterMenu()->StartMelodyButtonIn();
     }
 }
 
@@ -1406,6 +1396,13 @@ void BsSkb::Enter_Rewrite3()
 void BsSkb::Enter_NgErrorWait()
 {
     // empty (in the original too)
+}
+
+// 0x0057FC78 send Wait
+// (a state of the chat menu in this file: falls into StartTextIn)
+void BsMenuChat::Trans_SendWait()
+{
+    m_pSkb->StartTextIn();
 }
 
 // 0x0057FC80
@@ -1427,10 +1424,10 @@ void BsSkb::State_WaitCancel2()
         return;
     }
     if (BsMenuMgr::s_Result == 1) {
-        if (sys::g_Unknown95F0EB == KIND_BOARD) {
-            lyt::g_pUnknown9506D4[0x14C4] = false;
-        } else if (sys::g_Unknown95F0EB == KIND_LETTER) {
-            lyt::g_pUnknown950BD0[0x534] = false;
+        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_BOARD) {
+            BsMenuBbsEditer::s_pInstance->m_TextCheck = TEXT_CHECK_NG;
+        } else if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
+            BsMenuLetterMgr::s_pInstance->m_TextCheck = TEXT_CHECK_NG;
         }
         Change(&BsSkb::State_Idle);
     } else if (BsMenuMgr::s_Result == 0) {
@@ -1490,10 +1487,10 @@ oml::framework::Result BsSkb::Initialize()
         }
         m_pHeap = ssys::ma::lyt::GetAllocator()->m_pHeap;
         if (m_IsSettingInitialized != true) {
-            const u8 kind = sys::g_Unknown95F0EB;
-            if (kind == KIND_CHAT || kind == KIND_FRIEND) {
+            const u8 kind = sys::g_KeyboardKind;
+            if (kind == sys::KEYBOARD_KIND_CHAT || kind == sys::KEYBOARD_KIND_FRIEND_CHAT) {
                 sys::RestoreSetting();
-            } else if (kind == KIND_17 || kind == KIND_18) {
+            } else if (kind == sys::KEYBOARD_KIND_DREAM_ADDRESS || kind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
                 sys::g_KeyboardParam._unknown0x000 = 3;
                 setting.mode = 0;
             } else {
@@ -1512,17 +1509,17 @@ oml::framework::Result BsSkb::Initialize()
         }
         {
             bool isRead;
-            switch (sys::g_Unknown95F0EB) {
-            case KIND_CHAT:
-            case KIND_COMMENT:
-            case KIND_BIRTHDAY:
-            case KIND_FRIEND:
+            switch (sys::g_KeyboardKind) {
+            case sys::KEYBOARD_KIND_CHAT:
+            case sys::KEYBOARD_KIND_COMMENT:
+            case sys::KEYBOARD_KIND_BIRTHDAY:
+            case sys::KEYBOARD_KIND_FRIEND_CHAT:
                 isRead = m_Reader.ReadArc("Layout/Key/key16.arc");
                 break;
-            case KIND_BOARD:
+            case sys::KEYBOARD_KIND_BOARD:
                 isRead = m_Reader.ReadArc("Layout/Board/board.arc");
                 break;
-            case KIND_LETTER:
+            case sys::KEYBOARD_KIND_LETTER:
                 isRead = m_Reader.ReadArc("Layout/Letter/ltr.arc");
                 break;
             default:
@@ -1577,13 +1574,13 @@ oml::framework::Result BsSkb::Initialize()
         m_pBgInAnim = m_pBg->CreateAnmObject("BG_in.bclan", "G_inout");
         m_pBgOutAnim = m_pBg->CreateAnmObject("BG_out.bclan", "G_inout");
         m_pBgInAnim->ApplyLimitFrame(true);
-        switch (sys::g_Unknown95F0EB) {
-        case KIND_CHAT:
-        case KIND_FRIEND:
+        switch (sys::g_KeyboardKind) {
+        case sys::KEYBOARD_KIND_CHAT:
+        case sys::KEYBOARD_KIND_FRIEND_CHAT:
             m_OkSe = SE_SYS_SEND_MESSAGE;
             break;
-        case KIND_COMMENT:
-        case KIND_BIRTHDAY:
+        case sys::KEYBOARD_KIND_COMMENT:
+        case sys::KEYBOARD_KIND_BIRTHDAY:
         case 4:
         case 5:
         case 9:
@@ -1600,7 +1597,7 @@ oml::framework::Result BsSkb::Initialize()
             m_pButton1->Setup(2);
             Control1Button& control = m_pButton1->m_Control;
             control.SetDecide(true);
-            s32 label = LABEL_OK;
+            s32 label = SYS_2D_UI_BUTTON_CONFIRM;
             if (BsMenuMgr::Func6D39E8()) {
                 label = g_Unknown98D508[0];
             }
@@ -1620,8 +1617,8 @@ oml::framework::Result BsSkb::Initialize()
             m_pButton2->Setup();
             Control2Button& control = m_pButton2->m_Control;
             control.SetDecide(false, true);
-            s32 left = LABEL_CANCEL;
-            s32 right = LABEL_OK;
+            s32 left = SYS_2D_UI_BUTTON_QUIT;
+            s32 right = SYS_2D_UI_BUTTON_CONFIRM;
             if (BsMenuMgr::Func6D39E8()) {
                 left = g_Unknown98D508[0];
                 right = g_Unknown98D508[1];
@@ -1642,9 +1639,9 @@ oml::framework::Result BsSkb::Initialize()
             m_pButton3->Setup();
             Control3Button& control = m_pButton3->m_Control;
             control.SetDecide(false, false, true);
-            s32 left = LABEL_CANCEL;
-            s32 middle = LABEL_CANCEL;
-            s32 right = LABEL_OK;
+            s32 left = SYS_2D_UI_BUTTON_QUIT;
+            s32 middle = SYS_2D_UI_BUTTON_QUIT;
+            s32 right = SYS_2D_UI_BUTTON_CONFIRM;
             if (BsMenuMgr::Func6D39E8()) {
                 left = g_Unknown98D508[0];
                 middle = g_Unknown98D508[1];
@@ -1685,7 +1682,8 @@ oml::framework::Result BsSkb::Initialize()
             m_pGridArrowAnims[i] = m_pGridArrow->CreateAnmObject("LncArw_00_Appear.bclan", s_GridArrowGroups[i]);
             m_pGridArrowAnims[i]->ApplyFrame(m_pGridArrowAnims[i]->m_StartFrame);
         }
-        if (sys::g_Unknown95F0EB == KIND_17 || sys::g_Unknown95F0EB == KIND_18) {
+        if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS ||
+            sys::g_KeyboardKind == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
             SetFlagVisible(m_pKeySetSelect->GetRootPane(), false);
         }
         m_pBg->m_State = lyt::Object::STATE_CHANGED;
@@ -1782,7 +1780,7 @@ oml::framework::Result BsSkb::Initialize()
         gui::SetCallback(&BsSkb::OnWidgetEvent, this);
         Start("BsSkb", s_StateInfos, 28);
         s_pInstance = this;
-        BsMenuMgr::s_Flags &= ~0x10;
+        BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
         SetInputEnabled(true);
         m_InitStep++;
         return oml::framework::RESULT_SUCCESS;
@@ -1822,6 +1820,14 @@ oml::framework::Result BsSkb::Calc()
     return oml::framework::RESULT_SUCCESS;
 }
 
+// 0x00580F58 send
+// (a state of the chat menu in this file: falls into SetInputEnabled)
+void BsMenuChat::Trans_Send()
+{
+    m_pSkb->StartTextOut();
+    m_pSkb->SetInputEnabled(true);
+}
+
 // 0x00580F78
 void BsSkb::SetInputEnabled(bool isEnabled)
 {
@@ -1842,7 +1848,7 @@ void BsSkb::SetInputEnabled(bool isEnabled)
 oml::framework::Result BsSkb::Finalize()
 {
     sead::ScopedCurrentHeapSetter setter(m_pHeap);
-    if (sys::g_Unknown95F0EB == KIND_LETTER) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_LETTER) {
         m_pTextArea->DetachChild(m_pMelody);
     }
     m_CommonReader.Clear();
@@ -1904,11 +1910,11 @@ oml::framework::Result BsSkb::Finalize()
     sys::UnloadMessage();
     gui::DestroyAll();
     lyt::Object::DestroyAll();
-    if (sys::g_Unknown95F0EB == KIND_CHAT || sys::g_Unknown95F0EB == KIND_FRIEND) {
+    if (sys::g_KeyboardKind == sys::KEYBOARD_KIND_CHAT || sys::g_KeyboardKind == sys::KEYBOARD_KIND_FRIEND_CHAT) {
         sys::g_SavedKeyboardSetting = sys::g_KeyboardSetting;
     }
     s_pInstance = NULL;
-    BsMenuMgr::s_Flags &= ~0x38;
+    BsMenuTab::s_Flags &= ~(BsMenuTab::MENU_IN | BsMenuTab::MENU_IN_DONE | BsMenuTab::MENU_OUT);
     BsMenuMgr::Func6D32A0();
     return oml::framework::RESULT_SUCCESS;
 }
@@ -1990,7 +1996,7 @@ void BsSkb::OnEvent(gui::Widget* sender, s32 event, s32 value)
                 continue;
             }
             const s32 oldMode = mode;
-            if (GetRegionIndex() != 0) {
+            if (GetRegionIndex() != REGION_INDEX_JAPAN) {
                 switch (i) {
                 case 0:
                     mode = 0;
@@ -2081,7 +2087,7 @@ BsSkb::BsSkb()
     }
     sys::g_LineNum = 6;
     sys::Create();
-    BsMenuMgr::s_Flags &= ~0x40;
+    BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_40;
 }
 
 // 0x00581AB8 slot 0x00

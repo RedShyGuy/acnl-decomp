@@ -4,6 +4,7 @@
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuBg.h"
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuTab.h"
 #include "Bs/dBsMyDesignEditModel.h"
 #include "Bs/dBsSkb.h"
 #include "Bs/dBsSvMgr.h"
@@ -15,6 +16,7 @@
 #include "Other/dRegion.h"
 #include "Other/dTextureImage.h"
 #include "Other/dTouchState.h"
+#include "script/dSys2DUiLabel.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "Sv/dSvApi.h"
@@ -61,17 +63,9 @@ const s16 MODEL_ROTATE_SPEED = 0x111;
 const f32 GRID_SIZE_SMALL = 156.0f;
 // the label file of the dialogs and of the common buttons
 const char* const MESSAGE_FILE = "SYS_2D_UI";
-// the labels of the common buttons (quit, save) and of the cancel dialog
-const s32 LABEL_QUIT = 76;
-const s32 LABEL_SAVE = 82;
-const s32 LABEL_CANCEL_CONFIRM = 336;
-const s32 LABEL_CANCEL_CONFIRM_YES = 337;
-const s32 LABEL_CANCEL_CONFIRM_NO = 338;
 // the length of the title in the regions with wide characters (Japan, Korea; the index of GetRegionIndex)
 const u16 TITLE_LENGTH_SHORT = 12;
 const u16 TITLE_LENGTH = 20;
-const u32 REGION_JAPAN = 0;
-const u32 REGION_KOREA = 3;
 } // namespace
 
 // the visible part of the canvas per zoom level and size kind: the frame moves at most this far from the middle
@@ -113,7 +107,10 @@ extern const u16 s_EditPatterns[2][16] = {
 };
 // the messages of the first notice (in SYS_2D_UI; -1 ends) and their second texts
 // 0x0084A6E0
-extern const s32 s_EditNoticeLabels[2][4] = {{0x14D, 0x14E, 0x14F, -1}, {0x4E, 0x4E, 0x57, -1}};
+extern const s32 s_EditNoticeLabels[2][4] = {
+    {SYS_2D_UI_EDIT_NOTICE_1, SYS_2D_UI_EDIT_NOTICE_2, SYS_2D_UI_EDIT_NOTICE_3, -1},
+    {SYS_2D_UI_BUTTON_NEXT, SYS_2D_UI_BUTTON_NEXT, SYS_2D_UI_BUTTON_OK, -1},
+};
 // the margin around the frame per pixel scale
 // 0x0084AC50
 extern const f32 s_EditFrameMargins[4] = {26.0f, 16.0f, 8.0f, 5.0f};
@@ -447,7 +444,7 @@ oml::framework::Result BsMenuEdit::Initialize()
         }
         m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH;
         m_ComButton.Setup();
-        m_ComButton.m_Control.SetText(LABEL_QUIT, LABEL_SAVE, MESSAGE_FILE);
+        m_ComButton.m_Control.SetText(SYS_2D_UI_BUTTON_QUIT, SYS_2D_UI_BUTTON_DONE, MESSAGE_FILE);
         m_ComButton.m_Control.SetDecide(false, true);
         m_ComButton.m_Control.SetSeOk(SE_SYS_CANCEL, SE_SYS_DECIDE_L);
         m_ComButton.m_Control.m_Flags2 = ButtonActionControl::ENABLE_TOUCH | ButtonActionControl::ENABLE_NODE_SHORTCUT;
@@ -539,7 +536,7 @@ oml::framework::Result BsMenuEdit::Finalize()
 
     if (s_Settings.isPro) {
         m_ProButton.m_ProLayout.UnbindAllAnimation();
-        m_ProButton.m_Choice.Func2BABBC();
+        m_ProButton.m_Choice.Finalize();
         if (m_ProButton.m_IsAttached) {
             m_ProButton.m_pBasePane->RemoveChild(m_ProButton.m_ProLayout.GetRootPane());
             m_ProButton.m_IsAttached = false;
@@ -569,7 +566,7 @@ oml::framework::Result BsMenuEdit::Finalize()
         BsMenuMgr::s_Result = 0;
     }
     if (BsMenuMgr::s_Unknown950D26 != 2) {
-        BsMenuBg::s_pInstance->ChangeBg(10);
+        BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_BACK);
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -1613,7 +1610,7 @@ void BsMenuEdit::State_EditIn()
 void BsMenuEdit::Enter_EditIn()
 {
     if (!m_IsModelReady) {
-        BsMenuBg::s_pInstance->ChangeBg(1);
+        BsMenuBg::s_pInstance->ChangeBg(BsMenuTab::TAB_DESIGN);
     }
     if (!m_ToolButton.m_IsAttached) {
         m_ToolButton.m_pBasePane->AppendChild(m_ToolButton.m_Layout.GetRootPane());
@@ -1635,7 +1632,7 @@ void BsMenuEdit::State_ButtonsIn()
     if (m_ModelView == 0) {
         m_IsModelReady = true;
         g3d::BeginRender();
-        BsMyDesignEditModel::s_pInstance->Func2F56DC(&s_EditDesign, 0);
+        BsMyDesignEditModel::s_pInstance->SetDesign(&s_EditDesign, false);
     }
     if (player == NULL || player->playerFlags.editDesignIntro) {
         Change(&BsMenuEdit::State_Watch);
@@ -1648,7 +1645,7 @@ void BsMenuEdit::State_ButtonsIn()
 void BsMenuEdit::Enter_ButtonsIn()
 {
     if (!m_IsModelReady) {
-        static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(1, 2);
+        static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(BsMenuBg::TOP_KIND_SHOWN, 2);
     }
     m_ComButton.m_Control.StartIn();
 }
@@ -1748,7 +1745,8 @@ void BsMenuEdit::Enter_ButtonsOut()
     // (quit after the cancel dialog: the model and the background end)
     if (m_ComButton.m_Control.GetPressedIndex() == COM_BUTTON_QUIT) {
         g3d::EndRender();
-        static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(0, 6);
+        static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(BsMenuBg::TOP_KIND_HIDDEN,
+                                                                           BsMenuBg::TOP_FRAMES_MENU);
         BsMyDesignEditModel::s_pInstance->Func53761C();
     }
     m_ComButton.m_Control.StartOut();
@@ -2016,7 +2014,8 @@ void BsMenuEdit::State_NameInput()
         return;
     }
     g3d::EndRender();
-    static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(0, 6);
+    static_cast<BsMenuBg*>(BsMenuMgr::Get()->m_pBsMenuBg)->StartChange(BsMenuBg::TOP_KIND_HIDDEN,
+                                                                       BsMenuBg::TOP_FRAMES_MENU);
     BsMyDesignEditModel::s_pInstance->Func53761C();
     Change(&BsMenuEdit::State_Exit);
 }
@@ -2031,14 +2030,15 @@ void BsMenuEdit::Enter_NameInput()
     param._unknown0x115[7] = 1;
     param.acceptMode = 2;
     param.flags = 48;
-    param.maxLength = (GetRegionIndex() == REGION_JAPAN || GetRegionIndex() == REGION_KOREA) ? TITLE_LENGTH_SHORT
+    param.maxLength = (GetRegionIndex() == REGION_INDEX_JAPAN ||
+                       GetRegionIndex() == REGION_INDEX_KOREA) ? TITLE_LENGTH_SHORT
                                                                                               : TITLE_LENGTH;
     param.isNewlineAllowed = false;
     param.isFullWidthMask = false;
     BsMenuMgr::Func6D32A0();
-    g_Unknown98D508[0] = 77;
-    g_Unknown98D508[1] = 79;
-    sys::g_Unknown95F0EB = 13;
+    g_Unknown98D508[0] = SYS_2D_UI_BUTTON_BACK;
+    g_Unknown98D508[1] = SYS_2D_UI_BUTTON_CONFIRM;
+    sys::g_KeyboardKind = sys::KEYBOARD_KIND_DESIGN_NAME;
     sys::g_pInitialText = reinterpret_cast<wchar_t*>(s_EditDesign.title);
     script::WordFix<21> word;
     word.Copy(script::WordCPtrSv(s_EditDesign.title, 21));
@@ -2121,9 +2121,9 @@ void BsMenuEdit::Enter_CancelConfirmIn()
     CommonDialogArg& arg = g_CommonDialogArg;
     arg.kind = 1;
     arg.pFile = MESSAGE_FILE;
-    arg.labels[3] = LABEL_CANCEL_CONFIRM_NO;
-    arg.labels[0] = LABEL_CANCEL_CONFIRM;
-    arg.labels[1] = LABEL_CANCEL_CONFIRM_YES;
+    arg.labels[3] = SYS_2D_UI_EDIT_QUIT_CONFIRM_QUIT;
+    arg.labels[0] = SYS_2D_UI_EDIT_QUIT_CONFIRM;
+    arg.labels[1] = SYS_2D_UI_EDIT_QUIT_CONFIRM_DONT_QUIT;
     arg.isCentered = true;
     arg.isLast = true;
     arg.isIconShown = false;

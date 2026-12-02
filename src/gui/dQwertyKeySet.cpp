@@ -65,9 +65,6 @@ const s32 s_QwertyRadioSubAnimSets[3] = {0, 2, 5};
 
 // the key layout with a text that is never shown (the text boxes get a space)
 const wchar_t* const SPACE_TEXT = L" ";
-// the keyboards with more forbidden characters (see sys::g_Unknown95F0EB)
-const u8 KEYBOARD_KIND_1 = 17;
-const u8 KEYBOARD_KIND_2 = 18;
 
 // (inline) the text of the label in swkbd.msbt
 const wchar_t* GetText(const char* label)
@@ -295,7 +292,7 @@ bool QwertyKeySet::Initialize(s32 label)
                         }
                     } else if (kind == KEY_6) {
                         // the roman keys only exist in Japan
-                        if (GetRegionIndex() != 0) {
+                        if (GetRegionIndex() != REGION_INDEX_JAPAN) {
                             m_IsKeyVisible[key][i] = false;
                         } else if (sys::g_KeyboardParam._unknown0x000 == 1 || sys::g_KeyboardParam._unknown0x000 == 3) {
                             m_IsKeyEnabled[key][i] = false;
@@ -308,7 +305,7 @@ bool QwertyKeySet::Initialize(s32 label)
                         m_IsKeyEnabled[key][i] = false;
                     }
                 } else if (kind == KEY_7) {
-                    if (GetRegionIndex() == 1 || GetRegionIndex() == 2) {
+                    if (GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE) {
                         m_IsKeyEnabled[key][i] = false;
                     } else {
                         m_IsKeyVisible[key][i] = false;
@@ -371,8 +368,8 @@ bool QwertyKeySet::Initialize(s32 label)
         }
     }
     // these keyboards have no space, caps and shift keys and show their kind
-    const u8 keyboard = sys::g_Unknown95F0EB;
-    if (keyboard == KEYBOARD_KIND_1 || keyboard == KEYBOARD_KIND_2) {
+    const u8 keyboard = sys::g_KeyboardKind;
+    if (keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS || keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         for (s32 key = 0; key < m_KeyNum; key++) {
             const s32 kind = detail::GetKeyKind<KEY_7 + 2, KEY_7 + 1>(s_QwertyKeys, m_KeyNum, key);
             if (kind == KEY_SWITCH || kind == KEY_5 || kind == KEY_SPACE) {

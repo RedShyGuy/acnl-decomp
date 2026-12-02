@@ -22,6 +22,11 @@ public:
     Mail() : checksum(0) { unk_0x1C204 = 0; }
     // a new file (BsPartsSaveMgr: no file could be loaded; game code, not decompiled yet)
     void SetUpNew(); // 0x006CD78C
+    // the letter of a slot of a page of a holder (game code, not decompiled yet; name is ours)
+    SvMail* GetLetter(u32 holder, u32 page, u32 slot); // 0x006CD7C8
+    // (game code / inline copy, names are ours) unk_0x1C204 cleared / set
+    void Func6CD77C(); // 0x006CD77C
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Func76FE30() const { return unk_0x1C204 != 0; } // 0x0076FE30
     DECOMP_EMIT_COPY DECOMP_NOINLINE u32 CalcChecksum() const // 0x0076FE44
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
@@ -58,9 +63,37 @@ public:
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
 
+    // the designs: 3 holders of 6 pages of 4 slots (names are ours)
+    static const u32 HOLDER_NUM = 3;
+    static const u32 PAGE_NUM = 6;
+    static const u32 SLOT_NUM = 4;
+
+    // (inline copies; names are ours) the design of a slot / whether nothing is stored in the slot
+    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 holder, u32 page, u32 slot) // 0x0076FF44
+    {
+        return &designs[(holder * PAGE_NUM + page) * SLOT_NUM + slot];
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsEmpty(u32 holder, u32 page, u32 slot) const // 0x0076FF7C
+    {
+        const u32 index = holder * PAGE_NUM + page;
+        if (index & 1) {
+            slot += 4;
+        }
+        return !(usedFlags[index >> 1] & (1 << slot));
+    }
+    // a design into a slot (game code, not decompiled yet; name is ours)
+    void SetDesign(u32 holder, u32 page, u32 slot, const SvMyDesign* design); // 0x006CD9AC
+    // (game code, not decompiled yet; names are ours) the design of a slot (NULL: empty); unk_0x25F8D cleared
+    SvMyDesign* FindDesign(u32 holder, u32 page, u32 slot); // 0x006CD930
+    void Func6CD998(); // 0x006CD998
+    // (inline copy) unk_0x25F8D is set
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Func76FF2C() const { return unk_0x25F8D != 0; } // 0x0076FF2C
+    // the slot is emptied (game code, not decompiled yet; name is ours)
+    void ClearDesign(u32 holder, u32 page, u32 slot); // 0x006CDA0C
+
     u32 checksum;           // 0x00000
     SvMyDesign designs[72]; // 0x00004
-    u8 unk_0x25F84[9];      // 0x25F84
+    u8 usedFlags[9];        // 0x25F84 a bit per slot (two pages per byte)
     u8 unk_0x25F8D;         // 0x25F8D
     u8 pad_0x25F8E[2];      // 0x25F8E
 };

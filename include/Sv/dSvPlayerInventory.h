@@ -31,6 +31,10 @@ struct SvPlayerInventory {
     s32 FindEmptySlot() const; // 0x00724E68
     // a test of the pockets for item that depends on the tour (TourData; meaning unknown)
     bool Func72503C(SvFgName item) const; // 0x0072503C
+    // (game code, not decompiled yet; names are ours) the items and appearances of two slots change places / the
+    // appearance of a slot is set
+    void Swap(u32 a, u32 b); // 0x00323820
+    void SetAppearance(u32 index, ItemAppearance appearance); // 0x00323894
 
     /* 0x0000 */ SvFgName items[0x10]; // SIZE
     /* 0x0040 */ u8 appearances[0x10]; // ItemAppearance (research name: item locks; the code reads and writes the appearance)

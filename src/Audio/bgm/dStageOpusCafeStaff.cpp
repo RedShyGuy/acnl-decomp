@@ -8,14 +8,14 @@ void audio::bgm::StageOpusCafeStaff::Ready()
 {
     RequestMgr::Times times = {0, -1, 0};
     GetRequestMgr()->Request(KIND_COMMAND, SEQ_BGM_IND_CAFEARBEIT, 5, times);
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588208
 void audio::bgm::StageOpusCafeStaff::Leave(stage::Name)
 {
     GetRequestMgr()->Remove(KIND_COMMAND, SEQ_BGM_IND_CAFEARBEIT);
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00588234

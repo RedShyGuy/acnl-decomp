@@ -6,28 +6,29 @@
 void audio::bgm::StageOpusTour::Leave(stage::Name)
 {
     GetFieldMusic()->StopIslandGame();
-    GetTrackMixer()->RemoveMix(37);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_37);
 }
 
 // 0x005867F8
 void audio::bgm::StageOpusTour::SetupKeep(stage::Name stage)
 {
-    if (stage::IsKind(8, stage)) {
-        GetTrackMixer()->AddMix(37);
+    if (stage::IsKind(stage::KIND_INDOOR, stage)) {
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_37);
     }
 }
 
 // 0x00586820
 void audio::bgm::StageOpusTour::EnterKeep()
 {
-    GetTrackMixer()->RemoveMix(37);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_37);
 }
 
 // 0x00586834
 void audio::bgm::StageOpusTour::Update()
 {
-    if (GetTrackMixer()->IsMixActive(21) && !GetTrackMixer()->IsMixActive(34)) {
-        GetTrackMixer()->RemoveMix(21);
+    if (GetTrackMixer()->IsMixActive(TrackMixer::MIX_UNKNOWN_21) &&
+        !GetTrackMixer()->IsMixActive(TrackMixer::MIX_UNKNOWN_34)) {
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
     }
 }
 

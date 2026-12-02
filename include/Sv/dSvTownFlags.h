@@ -51,7 +51,7 @@ enum SvTownFlagId : u8 {
     TOWN_FLAG_UNK_0x7_0 = 37,
     TOWN_FLAG_UNK_0x7_1 = 38,
     TOWN_FLAG_UNK_0x7_2 = 39,
-    TOWN_FLAG_UNK_0x7_3 = 40, // 10 bits
+    TOWN_FLAG_VISIT_COUNT = 40, // 10 bits
     TOWN_FLAG_UNK_0x8_5 = 41,
     TOWN_FLAG_UNK_0x8_6 = 42,
     TOWN_FLAG_UNK_0x8_7 = 43,
@@ -166,7 +166,7 @@ struct SvTownFlags {
     /* 0x0007.0 */ u8 unk_0x7_0 : 1;
     /* 0x0007.1 */ u8 unk_0x7_1 : 1;
     /* 0x0007.2 */ u8 unk_0x7_2 : 1;
-    /* 0x0007.3 */ u16 unk_0x7_3 : 10;
+    /* 0x0007.3 */ u16 visitCount : 10; // the visits of other players (at most 1000, AddCounter10<59>)
     /* 0x0008.5 */ u8 unk_0x8_5 : 1;
     /* 0x0008.6 */ u8 unk_0x8_6 : 1;
     /* 0x0008.7 */ u8 unk_0x8_7 : 1; // gets set when you talked to isabelle after she wants to build the dream suite

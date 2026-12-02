@@ -12,7 +12,7 @@ void audio::bgm::StageOpusStation::Initialize()
 void audio::bgm::StageOpusStation::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x00587900

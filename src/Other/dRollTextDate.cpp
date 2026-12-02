@@ -1,18 +1,13 @@
-#include "Other/dRollText.h"
 #include "Other/dRollTextDate.h"
 
-// ctor candidate(s) 0x00207274 (unverified)
-RollTextDate::RollTextDate()
+// 0x0020726C (name after the RTTI)
+RollTextDate::RollTextDate() : RollText(TEXT_LENGTH)
 {
 }
 
-// 0x00207318 slot 0x00 | virtual slot, introduced by RollText
-void RollTextDate::vf_0x00()
+// 0x00207318 (name after the RTTI)
+// 0x002072E0 (deleting dtor)
+RollTextDate::~RollTextDate()
 {
+    // (only the members are destroyed)
 }
-
-// 0x002072E0 slot 0x04 | virtual slot, introduced by RollText
-void RollTextDate::vf_0x04()
-{
-}
-

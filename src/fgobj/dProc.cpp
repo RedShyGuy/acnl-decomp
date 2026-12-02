@@ -43,6 +43,8 @@
 #include "Sv/dSvGardenPlus.h"
 #include "nw/gfx/res/gfx_ResTexture.h"
 #include "nn/gx/gx_Api.h"
+#include "Particle/dParticleId.h"
+#include "ssys/ma/lyt/dLayout.h"
 
 namespace fgobj {
 // 0x0059F2F8 (name is ours)
@@ -520,8 +522,6 @@ namespace {
 const s32 RESET_ALL_HASHES = 0x1FFF;
 // the radius of a tree for the visibility test
 const f32 TREE_VISIBLE_RADIUS = 8.0f;
-// the draw mode of the top screen (ssys::ma::lyt::Layout)
-const u32 DRAW_MODE_TOP_LEFT = 0x400;
 } // namespace
 
 // 0x0059BDAC (name is ours)
@@ -584,7 +584,8 @@ void fgobj::Proc::DrawObjects(nw::gfx::MeshRenderer* renderer, DrawList* list)
     s_pLastMesh = NULL;
     s_LastMaterialKey = -1;
     g3d::ResetRenderState(RESET_ALL_HASHES);
-    const nn::math::MTX34 view = graphic::ScreenCamera::s_Instance.GetViewMatrix(DRAW_MODE_TOP_LEFT);
+    const nn::math::MTX34 view =
+        graphic::ScreenCamera::s_Instance.GetViewMatrix(ssys::ma::lyt::Layout::DRAW_MODE_TOP_LEFT);
     ssys::st::ListNode* node = list->m_pFirst;
     while (node != NULL) {
         ObjectBase* object = static_cast<DrawListNode*>(node)->m_pObject;
@@ -928,11 +929,6 @@ void fgobj::FlowerGlitter::Update(ObjectList* objects)
     }
 }
 
-namespace {
-// the effect of the glitter
-const u32 GLITTER_EFFECT_ID = 250;
-} // namespace
-
 // 0x005A1824 (name is ours)
 void fgobj::FlowerGlitter::Start(ObjectList* objects, s32 timer, bool nearPlayer)
 {
@@ -968,7 +964,7 @@ void fgobj::FlowerGlitter::Start(ObjectList* objects, s32 timer, bool nearPlayer
         return;
     }
     if (m_Handle.GetEmitterSet() == NULL) {
-        Func207998(&m_Handle, GLITTER_EFFECT_ID, &VEC3_ZERO, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        Func207998(&m_Handle, PARTICLE_CG_JORO_COMP_B, &VEC3_ZERO, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         m_Handle.Func2E6848(1);
     }
     const nn::math::VEC3 position = object->m_Position;

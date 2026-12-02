@@ -24,6 +24,7 @@
 #include "Sv/dSvMail.h"
 #include "Sv/dSvShopZakkaExtern.h"
 #include "Sv/dSvFgNameExtern.h"
+#include "Sv/dSvInitiative.h"
 #include "Sv/dSvPlayer.h"
 
 namespace fgobj {
@@ -76,8 +77,6 @@ inline TreeShakeType GetBeesShake()
 
 // the angle within which the player looks in one of the eight directions
 const s16 DIRECTION_TOLERANCE = 0x105B;
-// the initiative of a broken ore rock in the village (meaning of the value unknown)
-const s32 INITIATIVE_ORE_ROCK = 89;
 // the type of the request for a rock that is hit with a tool: the coin stone of this player, a rock that breaks into an
 // ore or a stone egg (after: the item), else a hit
 inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
@@ -89,7 +88,7 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
         u32 index = fg->GetOreIndex();
         *after = SvFgName(static_cast<SvFgName::ID>(s_OreRockItems[index < 6 ? index : 0]));
         if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, INITIATIVE_ORE_ROCK, 1);
+            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::RockOn, 1);
         }
         return PLACE_TYPE_BREAK_ROCK;
     }

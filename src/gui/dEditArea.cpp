@@ -12,9 +12,6 @@
 
 namespace gui {
 namespace {
-// the keyboards whose text field takes no touch (see sys::g_Unknown95F0EB)
-const u8 KEYBOARD_NO_TOUCH_1 = 17;
-const u8 KEYBOARD_NO_TOUCH_2 = 18;
 // a scroll needs this horizontal move of the touch before its interval is over
 const f32 SCROLL_MOVE_X = 25.0f;
 } // namespace
@@ -25,8 +22,8 @@ void EditArea::UpdateIdle()
     if (m_IsHolding) {
         m_IsHolding = false;
     }
-    const u8 keyboard = sys::g_Unknown95F0EB;
-    if (keyboard == KEYBOARD_NO_TOUCH_1 || keyboard == KEYBOARD_NO_TOUCH_2) {
+    const u8 keyboard = sys::g_KeyboardKind;
+    if (keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS || keyboard == sys::KEYBOARD_KIND_DREAM_ADDRESS_2) {
         return;
     }
     if (!Controller::IsTrig(Controller::TOUCH) || !sys::IsTouchInPane(m_pBounding)) {

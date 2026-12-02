@@ -37,6 +37,35 @@ public:
             m_pAnimTransform->SetFrame(m_Frame);
         }
     }
+    // the frame the animation starts at: 0, or the end when it runs backwards (name is ours; the game calls the copy)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetStartFrame() const // 0x00750DB8
+    {
+        if ((m_Loop & LOOP_FLAG_REVERSE) == 0) {
+            return 0.0f;
+        }
+        f32 frame = m_FrameCount;
+        if ((m_Loop & LOOP_FLAG_ONCE) != 0) {
+            frame -= 1.0f;
+        }
+        return frame;
+    }
+    // whether the last step reached or passed the frame (across the wrap, too; name is ours, the game calls the copy)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFramePassed(f32 frame) const // 0x00750CF4
+    {
+        if (m_PrevFrame == m_Frame) {
+            return m_Frame == frame;
+        }
+        if (m_Loop & LOOP_FLAG_REVERSE) {
+            if (m_PrevFrame > m_Frame) {
+                return m_PrevFrame > frame && m_Frame <= frame;
+            }
+            return m_Frame <= frame || m_PrevFrame > frame;
+        }
+        if (m_PrevFrame < m_Frame) {
+            return m_PrevFrame < frame && m_Frame >= frame;
+        }
+        return m_Frame >= frame || m_PrevFrame < frame;
+    }
     nw::lyt::AnimTransform* GetAnimTransform() const { return m_pAnimTransform; }
     f32 GetFrame() const { return m_Frame; }
     f32 GetFrameCount() const { return m_FrameCount; }

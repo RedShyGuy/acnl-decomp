@@ -300,13 +300,14 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if (IsEvidence()) {
         return 30;
     }
-    if (stage::IsKind(0xA0016, stage)) {
+    if (stage::IsKind(stage::KIND_WORLD_CURVE | stage::KIND_OUTDOOR | stage::KIND_SCREEN | stage::KIND_KOTOBUKI |
+                      stage::KIND_TOUR, stage)) {
         return 40;
     }
     if (m_Flags & FLAG_CEREMONY) {
         return 47;
     }
-    if (stage::IsKind(0x80000, stage) || stage::IsKind(0x100000, stage)) {
+    if (stage::IsKind(stage::KIND_TOUR, stage) || stage::IsKind(stage::KIND_ISLAND_HUT, stage)) {
         return 3;
     }
     if (stage == stage::NAME_NONE) {
@@ -357,25 +358,26 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if ((Func300928(&GetGardenPlus()->data.npcData.npcs, value) && Func11A3A8()) || g_Unknown951157) {
         return 46;
     }
-    if (stage::IsKind(32, stage)) {
+    if (stage::IsKind(stage::KIND_VILLAGE, stage)) {
         return 1;
     }
     if (stage == stage::NAME_INSECT_AWARD_TENT_DEMO || stage == stage::NAME_FISH_AWARD_TENT_DEMO) {
         return 39;
     }
-    if (stage::IsKind(0x200016, stage) && netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
+    if (stage::IsKind(stage::KIND_WORLD_CURVE | stage::KIND_OUTDOOR | stage::KIND_SCREEN | stage::KIND_ISLAND_DEMO,
+                      stage) && netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
         return 38;
     }
-    if (stage::IsKind(0x40000, stage)) {
+    if (stage::IsKind(stage::KIND_ISLAND, stage)) {
         return 2;
     }
-    if (stage::IsKind(0x400, stage)) {
+    if (stage::IsKind(stage::KIND_EXHIBITION, stage)) {
         return 27;
     }
-    if (stage::IsKind(0x2000, stage)) {
+    if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
         return 6;
     }
-    if (stage::IsKind(0x8000, stage)) {
+    if (stage::IsKind(stage::KIND_MUSEUM, stage)) {
         return 5;
     }
     if (stage == stage::NAME_POST_OFFICE) {
@@ -438,7 +440,7 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if (stage == stage::NAME_GALLERY) {
         return 22;
     }
-    if (stage::IsKind(0x10000, stage)) {
+    if (stage::IsKind(stage::KIND_POLICE, stage)) {
         return 23;
     }
     if (stage == stage::NAME_FORTUNE || stage == stage::NAME_FORTUNE_TENT) {
@@ -453,7 +455,7 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
     if (stage == stage::NAME_DREAM) {
         return 28;
     }
-    if (stage::IsKind(0x200, stage)) {
+    if (stage::IsKind(stage::KIND_DOWNTOWN, stage)) {
         return 1;
     }
     if (stage == stage::NAME_PLAYER_SELECT) {
@@ -536,7 +538,7 @@ void audio::bgm::StageOpusMgr::RequestRetireFanfare()
 void audio::bgm::StageOpusMgr::AddMix9(u32 fade)
 {
     s_EventFade = fade;
-    GetTrackMixer()->AddMix(9);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_9);
 }
 
 // 0x00585974
@@ -601,7 +603,7 @@ void audio::bgm::StageOpusMgr::StopStation()
 // 0x00585AF0
 void audio::bgm::StageOpusMgr::RemoveMix21()
 {
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x00585B04
@@ -651,7 +653,7 @@ void audio::bgm::StageOpusMgr::RequestPrologue04()
 void audio::bgm::StageOpusMgr::AddMix8()
 {
     s_EventFade = 60;
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00585BF4

@@ -56,6 +56,14 @@ public:
         }
         return 2;
     }
+    // (copy for the game) the index of the button whose ok animation runs (2: none; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetSelectingOkIndex() const // 0x0071FB08
+    {
+        if (m_pCurrent != NULL && IsSelectingOk()) {
+            return m_pCurrent->m_Index;
+        }
+        return 2;
+    }
     // (copy for the game) the buttons come in or go out
     DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0071FB44
     {

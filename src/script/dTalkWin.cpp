@@ -172,7 +172,7 @@ void TalkWin::Update()
         }
     }
     m_Shake.Update();
-    m_Window.Call();
+    m_Window.Calc();
     if (m_State == 1) {
         if (!m_Window.Func770A18()) {
             m_State = 2;

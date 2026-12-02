@@ -101,4 +101,37 @@ RenderGarden::~RenderGarden()
 {
     Clear();
 }
+
+// 0x005E3BF0 (name is ours)
+RenderGardenItem::RenderGardenItem() : RenderGarden(21)
+{
+}
+
+// 0x00283DBC (name is ours)
+RenderGardenItem::~RenderGardenItem()
+{
+    // (only the base is destroyed)
+}
+
+// 0x006B26C4 (name is ours)
+RenderGardenName::RenderGardenName() : RenderGarden(8)
+{
+}
+
+// 0x006B26CC (name is ours)
+RenderGardenName::~RenderGardenName()
+{
+    // (only the base is destroyed)
+}
+
+// 0x0068F584 (name is ours)
+RenderGardenFit::RenderGardenFit() : RenderGarden(41), m_FontSize(0.0f, 0.0f)
+{
+}
+
+// 0x0068F5A4 (name is ours)
+RenderGardenFit::~RenderGardenFit()
+{
+    // (only the base is destroyed)
+}
 } // namespace script

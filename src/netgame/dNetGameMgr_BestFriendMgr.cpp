@@ -2,6 +2,7 @@
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
 
+#include "script/dSys2DUiLabel.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvBestFriendList.h"
 #include "Sv/dSvPlayer.h"
@@ -17,7 +18,6 @@
 #include <cstring>
 
 namespace netgame {
-
 
 namespace {
 const s32 MESSAGE_NUM = 100;
@@ -352,7 +352,7 @@ void netgame::NetGameMgr::BestFriendMgr::OnBestFriendOnline(const u32* principal
     message.principalId = *principalId;
     script::WordFix<64> word;
     if (script::StrMgr::s_pInstance != NULL) {
-        script::StrMgr::s_pInstance->GetString(&word, "SYS_2D_UI", 0x16E);
+        script::StrMgr::s_pInstance->GetString(&word, "SYS_2D_UI", SYS_2D_UI_BEST_FRIEND_ONLINE);
     }
     script::WordPtrSv(message.text, 33).Copy(word);
     CopyWord(message.townName, 9, personalId->townData.dataTownName, 9);

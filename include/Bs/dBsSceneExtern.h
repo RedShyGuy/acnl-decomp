@@ -26,8 +26,6 @@ void Func6A5A70(Unknown95269C* object); // 0x006A5A70 (before ScBoot)
 void Func6A5008(Unknown95269C* object); // 0x006A5008 (before a stage scene)
 bool Func6A4CE0(Unknown95269C* object); // 0x006A4CE0
 bool Func6A5BCC(Unknown95269C* object); // 0x006A5BCC
-// an object of the game (pointer at 0x00950C4C); no scene is made while it exists (type unknown)
-extern void* g_pUnknown950C4C;
 
 // the object that BsRoot updates every frame (type unknown; placeholder)
 struct Unknown9CA054

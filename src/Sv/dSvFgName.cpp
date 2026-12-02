@@ -1227,7 +1227,7 @@ bool SvFgName::Wrap()
     if (Func7694C0() && GetUniqueBits(this) != 0 && Func76CB50() == 8) {
         return false;
     }
-    if (Func769644(this)) {
+    if (IsRentalItem(this)) {
         return false;
     }
     id = (id & ~0x6000) | 0x4000;
@@ -1899,13 +1899,16 @@ bool SvFgName::IsGrownTree() const
 }
 
 // 0x007692A8 (name is ours)
-bool SvFgName::HasIcon() const
+u16 SvFgName::GetIconId() const
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
     if (entry == NULL) {
-        return false;
+        return 0;
     }
-    return entry->iconID < ICON_COUNT;
+    if (entry->iconID >= ICON_COUNT) {
+        return 0;
+    }
+    return entry->iconID;
 }
 
 // 0x0076A8C0 (name is ours)

@@ -121,7 +121,7 @@ struct SvMyDesign {
     // not used); the design has the special shape
     DECOMP_EMIT_COPY u8 GetColor(u32 index) const { return palette[index]; } // 0x0070C32C
     DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool GetPartRegion(PartRegion* region, u32 part) const; // 0x0070C338
-    DECOMP_EMIT_COPY bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
 
     // the special shape: the first column and row of each part, the masked pixels (bit x of row part * 32 + y) and the
     // origin of each part
@@ -225,6 +225,10 @@ bool Func6ABAE4(); // 0x006ABAE4
 // (game code, not decompiled yet; names after the addresses) the designs of a player: the design of an index (two copies),
 // the flags isGuestDesign cleared, one of them is set
 void* Func20C50C(SvMyDesign* designs, u32 index); // 0x0020C50C
+// the places a and b of the order of the designs (SvPlayer::patternOrder) are swapped
+void Func20C5B4(SvMyDesign* designs, u32 a, u32 b); // 0x0020C5B4
+// the design of an index (0..9) becomes a copy of src (false: no such design)
+bool Func20C4E0(SvMyDesign* designs, u32 index, const SvMyDesign* src); // 0x0020C4E0
 void Func20C524(SvMyDesign* designs); // 0x0020C524
 bool Func7133CC(const SvMyDesign* designs); // 0x007133CC
 // (OnDesignChanged: the design index of player sub changed)

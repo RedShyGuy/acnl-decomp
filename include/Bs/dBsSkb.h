@@ -33,7 +33,7 @@ class TextArea;
 } // namespace lyt
 
 // The software keyboard menu (class name from the RTTI, the state names from the table of the binary, all other names are
-// ours): the text area of the keyboard kind (sys::g_Unknown95F0EB: 0 chat, 1 comment, 2 birthday, 3 friend, 4..14/17/18
+// ours): the text area of the keyboard kind (sys::g_KeyboardKind: 0 chat, 1 comment, 2 birthday, 3 friend, 4..14/17/18
 // titles, 15 bulletin board, 16 letter) with the widget that edits it, one of four key sets (Layout/Swkbd/swkbd_qwerty,
 // _kana, _grid, _cell; the selection buttons char_type_00..03), the buttons of the bottom bar (ComButton1/2/3Lyt after the
 // number of buttons of sys::g_KeyboardParam), the melody player of the town tune keyboard and the UGC check of the text.
@@ -45,6 +45,14 @@ class BsSkb : public ::MenuBase, public ::script::ITalkRecept, public ::state::M
 {
 public:
     // the key sets (m_KeySetKind, m_RequestedKeySet)
+    // the result of the NG word check of a letter / of the bulletin board (m_TextCheck of BsMenuLetterMgr /
+    // BsMenuBbsEditer)
+    enum TextCheckResult : u8
+    {
+        TEXT_CHECK_NG = 0,
+        TEXT_CHECK_OK = 1,
+        TEXT_CHECK_NONE = 2, // not checked yet
+    };
     enum KeySetKind
     {
         KEY_SET_QWERTY = 0,
@@ -52,18 +60,6 @@ public:
         KEY_SET_GRID = 2,
         KEY_SET_CELL_PHONE = 3,
         KEY_SET_NONE = -1,
-    };
-    // the keyboard kinds of sys::g_Unknown95F0EB that BsSkb tells apart
-    enum Kind
-    {
-        KIND_CHAT = 0,
-        KIND_COMMENT = 1,
-        KIND_BIRTHDAY = 2,
-        KIND_FRIEND = 3,
-        KIND_BOARD = 15,
-        KIND_LETTER = 16,
-        KIND_17 = 17,
-        KIND_18 = 18,
     };
 
     BsSkb(); // 0x00581870

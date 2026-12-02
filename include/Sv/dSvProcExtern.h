@@ -107,9 +107,9 @@ struct SvStrcData;
 struct SvTownFlags;
 struct SvMuseum;
 void Func10D640(SvNpc* npcs, u32 saveNo); // 0x0010D640 (Thumb)
-struct SvTownDataUnk1E368;
-void Func1B6BB8(SvTownDataUnk1E368* data, u32 saveNo); // 0x001B6BB8
-void Func1B66B8(SvTownDataUnk1E368* data, u32 saveNo); // 0x001B66B8
+struct SvTownHistory;
+void Func1B6BB8(SvTownHistory* data, u32 saveNo); // 0x001B6BB8
+void Func1B66B8(SvTownHistory* data, u32 saveNo); // 0x001B66B8
 void Func10DF18(SvNpc* npcs, u32 saveNo); // 0x0010DF18 (Thumb)
 void Func5BBCF0(SvNpcDataUnk1744C* data, u32 saveNo); // 0x005BBCF0
 void Func10DB4C(SvNpc* npcs, u32 saveNo); // 0x0010DB4C (Thumb)

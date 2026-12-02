@@ -2,26 +2,10 @@
 
 #include "decomp.h"
 #include "List/dInstSelect.h"
+#include "Catalog/dCatalogSearch.h"
 #include "script/dWordFix.h"
 
 class BsMenuCatalog;
-
-// (game code in a CRO module, names are ours) a page of the results of a search of the catalog menu
-struct SearchResultPage
-{
-    static const s32 ITEM_NUM = 32;
-
-    script::WordFix<33> names[ITEM_NUM];  // 0x000
-    u16 ids[ITEM_NUM];                    // 0xB80
-    SearchResultPage* pNext;              // 0xBC0
-};
-ASSERT_OFFSET(SearchResultPage, ids, 0xB80);
-ASSERT_OFFSET(SearchResultPage, pNext, 0xBC0);
-// (import thunks into the module) the number of pages, the first page and the number of results of the results
-// object of the catalog menu
-s32 Func14FD98(void* results); // 0x0014FD98
-SearchResultPage* Func14FDA0(void* results); // 0x0014FDA0
-s32 Func14FDA8(void* results); // 0x0014FDA8
 
 // The list of the results of a search in the catalog menu (BsMenuCatalog): the pages of the results are listed in
 // an array, item i is entry i % 32 of page i / 32. Only the class name is from the RTTI; all other names are ours.
@@ -30,9 +14,6 @@ s32 Func14FDA8(void* results); // 0x0014FDA8
 class SearchList : public ::InstSelect<8>
 {
 public:
-    // the results object in the catalog menu
-    static const u32 CATALOG_RESULTS_OFFSET = 0x3BAC;
-
     SearchList(); // (inline, in CatalogBase::Create<SearchList>)
     virtual ~SearchList(); // 0x001AF8F0 slot 0x00
     // 0x001AF8E0 slot 0x04 (deleting dtor)

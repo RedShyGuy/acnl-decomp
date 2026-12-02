@@ -54,6 +54,7 @@
 #include "nw/gfx/gfx_WorldMatrixUpdater.h"
 #include "nn/math/math_ARMv6.h"
 #include "ssys/ma/dAllocator.h"
+#include "ssys/ma/lyt/dLayout.h"
 
 namespace g3d {
 namespace {
@@ -84,10 +85,6 @@ const GLint CMDLIST_RUN_MODE_VALUE = 0x300;
 const GLbitfield UPDATE_STATE_ALL = 0x3FFF;
 // the elements of the render queue
 const s32 RENDER_QUEUE_CAPACITY = 512;
-// the draw modes of the screens (ssys::ma::lyt::Layout)
-const u32 DRAW_MODE_TOP_LEFT = 0x400;
-const u32 DRAW_MODE_BOTTOM = 0x401;
-const u32 DRAW_MODE_TOP_RIGHT = 0x410;
 // the scenes DrawFirstScene, Draw and RenderShadow render
 const s32 SCENE_FIRST = 0;
 const s32 SCENE_DRAW = 1;
@@ -394,10 +391,11 @@ nw::gfx::Camera* SelectCamera(u32 drawMode, nw::gfx::SceneContext* sceneContext)
         return NULL;
     }
     nw::gfx::Camera* camera = *sceneContext->m_Cameras.begin();
-    if (drawMode == DRAW_MODE_BOTTOM) {
+    if (drawMode == ssys::ma::lyt::Layout::DRAW_MODE_BOTTOM) {
         return camera;
     }
-    if (drawMode == DRAW_MODE_TOP_LEFT || drawMode == DRAW_MODE_TOP_RIGHT) {
+    if (drawMode == ssys::ma::lyt::Layout::DRAW_MODE_TOP_LEFT ||
+        drawMode == ssys::ma::lyt::Layout::DRAW_MODE_TOP_RIGHT) {
         s_SavedCameraMatrices.view = camera->m_ViewMatrix;
         s_SavedCameraMatrices.inverseView = camera->m_InverseViewMatrix;
         s_SavedCameraMatrices.projection = camera->m_ProjectionMatrix;
@@ -560,7 +558,7 @@ void Render(u32 drawMode, s32 sceneIdx)
             environment.m_LightSets.begin()[i] = s_pLightSets[i];
         }
     }
-    if (drawMode == DRAW_MODE_TOP_LEFT) {
+    if (drawMode == ssys::ma::lyt::Layout::DRAW_MODE_TOP_LEFT) {
         GLint boundCmdlist;
         nngxGetCmdlistParameteri(CMDLIST_NAME, &boundCmdlist);
         const GLuint cmdlist = s_Cmdlists[s_SavedCmdlistIndex];

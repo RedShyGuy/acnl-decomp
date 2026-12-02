@@ -1,3 +1,4 @@
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nw/gfx/gfx_GraphicsDevice.h"
 #include "nw/gfx/internal/gfx_LightingRegisters.h"
 
@@ -7,14 +8,6 @@
 namespace nw {
 namespace gfx {
 namespace {
-// the PICA registers (3dbrew "GPU/Internal Registers")
-const u32 REG_FOG_LUT_INDEX = 0x0E6;
-const u32 REG_FRAMEBUFFER_INVALIDATE = 0x110;
-const u32 REG_FRAMEBUFFER_FLUSH = 0x111;
-const u32 REG_COLORBUFFER_READ = 0x112;
-const u32 REG_LIGHTING_LUT_INDEX = 0x1C5;
-const u32 REG_LIGHT0_XY = 0x144; // per light 0x10 registers
-
 // (inline) a float as a 1.5.10 float (too large: infinity without sign; names are ours)
 inline u16 ToFloat16(f32 value)
 {
@@ -65,7 +58,7 @@ u32 g_DepthMapScale = 0xBF0000;
 // the headers)
 // 0x00976078
 u32 g_BufferAccessCommand[10] = {
-    1, 0xF0000 | REG_FRAMEBUFFER_FLUSH, 1, 0xF0000 | REG_FRAMEBUFFER_INVALIDATE, 0, 0x80000000 | (3 << 20) | 0xF0000 | REG_COLORBUFFER_READ,
+    1, 0xF0000 | REG_FRAMEBUFFER_FLUSH, 1, 0xF0000 | REG_FRAMEBUFFER_INVALIDATE, 0, 0x80000000 | (3 << 20) | 0xF0000 | REG_COLORBUFFER_READING,
     0, 0, 0, 0,
 };
 // GL_DEPTH24_STENCIL8_EXT

@@ -1,6 +1,7 @@
 #include "Button/dButtonActionControl.h"
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsMenuTab.h"
 #include "Other/dFormatBuffer.h"
 #include "Other/dTouchState.h"
 #include "Sound/dSoundMgr.h"
@@ -304,7 +305,7 @@ void ButtonActionControl::State_Selecting()
 // 0x002F6AA4 (name is ours)
 void ButtonActionControl::State_Normal()
 {
-    if ((m_Flags & DISABLED) == 0 && !((BsMenuMgr::s_Flags & 0x800) != 0 && (m_Flags & FLAG_80) != 0) &&
+    if ((m_Flags & DISABLED) == 0 && !((BsMenuTab::s_Flags & BsMenuTab::DO_NOT_UPDATE_BUTTONS) != 0 && (m_Flags & FLAG_80) != 0) &&
         (m_Flags & OK_DONE) == 0) {
         if (g_TouchState.isTouch || g_TouchState.prevIsTouch) {
             Process();
@@ -556,6 +557,12 @@ void ButtonActionControl::Reset()
     }
 }
 
+// 0x002F7808 (name is ours)
+void ButtonActionControl::Initialize(const PrefixedDescription& desc)
+{
+    Initialize(desc.desc, desc.animNamePrefix);
+}
+
 // 0x002F7810 | libgarden [tier A]
 void ButtonActionControl::Initialize(ButtonActionControl::Description const& desc, char const* animNamePrefix)
 {
@@ -654,6 +661,16 @@ void ButtonActionControl::AddNode(ButtonActionNode* node, bool updateAnimations)
                                 m_SelectOk.GetAnimTransform(), m_pLayout);
     }
     PushBack(node);
+}
+
+// 0x002F7AA4 (name is ours)
+void ButtonActionControl::InsertNode(ssys::st::ListNode* before, ButtonActionNode* node, bool updateAnimations)
+{
+    if (updateAnimations) {
+        node->SetAnimTransforms(m_Touch.GetAnimTransform(), m_Select.GetAnimTransform(), m_TouchOk.GetAnimTransform(),
+                                m_SelectOk.GetAnimTransform(), m_pLayout);
+    }
+    Insert(before, node);
 }
 
 // 0x002F7FD0 | libgarden [tier A]

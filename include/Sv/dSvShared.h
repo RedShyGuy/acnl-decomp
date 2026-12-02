@@ -84,11 +84,17 @@ ASSERT_SIZE(SvSecretStorage, 0x5A0);
 struct SvMailbox {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvMailbox(); // 0x006F5D8C
+    // (game code, not decompiled yet; name is ours) the letter of an index
+    SvMail* GetLetter(u32 index); // 0x006F5D48
 
     /* 0x0000 */ SvMail letters[0xA]; // MailBox
     /* 0x1900 */ SvFutureMail futureLetter;
 };
 ASSERT_SIZE(SvMailbox, 0x1B88);
+
+struct SvSharedData;
+// (game code, not decompiled yet; name is ours) the mailbox of the current player (NULL: not a player of the town)
+SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
 
 // (types and member names ours) parts of the storage data that are built by their own constructors (game code, not
 // decompiled yet)

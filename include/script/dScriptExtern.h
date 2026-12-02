@@ -37,6 +37,10 @@ bool Func181C6C(const SvFgName* item, u32 value); // 0x00181C6C
 script::WordCPtrSv GetMailBody(const SvMail* mail); // 0x00759D90
 // a header text of the letter into the word (by the kind at +0x30; purpose of the kinds unknown)
 void Func759DFC(const SvMail* mail, script::IWord* word); // 0x00759DFC
+// (names after the addresses) the name of a country with its region (for the own country of the player) / of a country
+// into the word (Passport)
+void Func1B9F20(script::IWord* word, u8 country, u8 region); // 0x001B9F20
+void Func1B9E9C(script::IWord* word, u8 country); // 0x001B9E9C
 // the name of the town of the save data into the word
 void GetTownName(script::IWord* word); // 0x0056EB80
 
@@ -46,6 +50,10 @@ void Func56DE5C(script::WordFix<9>* word, s32 number); // 0x0056DE5C
 void MakePlayerName(script::WordFix<9>* word, const char16* name, u32 sex); // 0x0056DF70
 // (name after the address) the name of the villager of a letter person (as MakePlayerName)
 void Func56E310(script::WordFix<9>* word, const void* npc); // 0x0056E310
+// (name after the address) the name of a villager by its id into the word
+void Func56E35C(script::WordFix<9>* word, const u16* npcId); // 0x0056E35C
+// (name after the address) the name of a player of the town (save number) into the word
+void Func56DDD4(script::WordFix<9>* word, PlayerSaveNumber saveNo); // 0x0056DDD4
 // the name of the town into the word
 void MakeTownName(script::WordFix<9>* word, const SvTownId* town); // 0x0056EB34
 // a player of the save data (purpose unknown)
@@ -169,10 +177,14 @@ bool Func23CBF0(); // 0x0023CBF0
 void Func23CC08(u32 value); // 0x0023CC08
 void Func2912B8(u32 value); // 0x002912B8
 void Func293264(); // 0x00293264
+// (game code) the sound states of the menus: whether a state is saved / the saved state / a state is set
+bool Func293168(); // 0x00293168
+u8 Func2927F8(); // 0x002927F8
+bool Func293378(u32 value); // 0x00293378
 void Func2BBDE8(void* flags, u32 index, bool value); // 0x002BBDE8
 // item into the pockets (SvPlayerInventory::AddItem with appearance)
 void Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearance, u32 c); // 0x002BFDE0
-void Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b); // 0x002BFF98
+bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b); // 0x002BFF98
 void Func2C00A8(SvPlayerInventory* inventory, u32 value); // 0x002C00A8
 void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
 void* Func300928(u8* data, s32 entry); // 0x00300928 (Thumb)

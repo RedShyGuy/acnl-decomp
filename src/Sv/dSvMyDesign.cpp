@@ -3,12 +3,14 @@
 #include <cstring>
 #include "netgame/dAvatarId.h"
 #include "netgame/dGameFunctions.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dRegion.h"
 #include "Other/dTextureImage.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvPlayer.h"
 #include "script/dStrMgr.h"
+#include "script/dStrMydesignLabel.h"
 #include "script/dWordFix.h"
 #include "script/dWordPtrSv.h"
 #include "sead/seadFixedSafeString.h"
@@ -29,8 +31,6 @@ const u32 COLOR_INDEX_TRANSPARENT = 15;
 // the color index the pattern is filled with (ResetPattern)
 const u32 COLOR_INDEX_FILL = 12;
 const u8 PATTERN_FILL = 0xCC;
-// the network packet of a changed design (FindDesignId of the old and the new one; bit 15: swapped, bit 14: reset)
-const u8 PACKET_DESIGN = 109;
 
 // the color index at x, y of part
 inline u32 GetColorIndex(const SvMyDesign* design, u32 x, u32 y, u32 part)
@@ -290,7 +290,7 @@ void SvMyDesign::Assign(const SvMyDesign* src)
         const u16 srcId = FindDesignId(src);
         if (id != 0xFFFF && srcId != 0xFFFF) {
             const u16 packet[2] = {id, srcId};
-            netgame::EnqueuePacket(PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
+            netgame::EnqueuePacket(netgame::PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
         }
     }
     UpdateMainColors();
@@ -304,8 +304,6 @@ const char16* s_TemplateName = u"Name";
 // 0x00AD6458
 SvTownId s_TemplateTown;
 
-// the message of the title of a new design in "STR_Mydesign"
-const u32 MESSAGE_NEW_TITLE = 30;
 // the template kinds: 0..9 the designs of a player by index, 10.. the displays of the Able Sisters by index, the town flag,
 // the museum exhibits and the design stands (22, the town flag of ResetToTemplate, loads the template of the stands)
 const u32 TEMPLATE_DISPLAY_BASE = 10;
@@ -413,7 +411,7 @@ void SvMyDesign::InitNew()
     ResetPattern();
     {
         script::WordFix<21> word;
-        script::StrMgr::s_pInstance->GetString(&word, "STR_Mydesign", MESSAGE_NEW_TITLE);
+        script::StrMgr::s_pInstance->GetString(&word, "STR_Mydesign", STR_MYDESIGN_NEW_DESIGN);
         script::WordPtrSv buffer(title, 21);
         static_cast<script::IWord&>(buffer).Copy(word);
     }
@@ -421,7 +419,7 @@ void SvMyDesign::InitNew()
         const u16 id = FindDesignId(this);
         if (id != 0xFFFF) {
             const u16 packet[2] = {0xFFFF, static_cast<u16>(id | 0x4000)};
-            netgame::EnqueuePacket(PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
+            netgame::EnqueuePacket(netgame::PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
         }
     }
     netgame::AssignPersonalId(&creatorData, &SvGetCurrentPlayer()->playerInfo);
@@ -523,7 +521,7 @@ void SvMyDesign::InitNewForNetwork()
     ResetPattern();
     {
         script::WordFix<21> word;
-        script::StrMgr::s_pInstance->GetString(&word, "STR_Mydesign", MESSAGE_NEW_TITLE);
+        script::StrMgr::s_pInstance->GetString(&word, "STR_Mydesign", STR_MYDESIGN_NEW_DESIGN);
         script::WordPtrSv buffer(title, 21);
         static_cast<script::IWord&>(buffer).Copy(word);
     }
@@ -606,7 +604,7 @@ void SvMyDesign::Swap(SvMyDesign* other)
     OnDesignChanged(otherId, false);
     if (netgame::IsMultiplePlayer() && id != 0xFFFF && otherId != 0xFFFF) {
         const u16 packet[2] = {id, static_cast<u16>(otherId | 0x8000)};
-        netgame::EnqueuePacket(PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
+        netgame::EnqueuePacket(netgame::PACKET_DESIGN, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(packet));
     }
     SvMyDesign tmp;
     tmp.CopyFrom(this);

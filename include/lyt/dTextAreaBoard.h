@@ -31,8 +31,6 @@ public:
 // (game code, not decompiled) the number of messages of the board / the text of a message as a word
 s32 Func118B88(const SvBulletinBoardMessage* messages); // 0x00118B88 (Thumb)
 script::WordPtr Func1187AA(void* message); // 0x001187AA (Thumb)
-// (a global of the game code: the message being edited lies at +0x434)
-extern u8* g_pUnknown9506D4;
 
 // The text area of the bulletin board (board_paper_B): the edited text in T_edit_00 scrolls line by line (a "page" is
 // a line) in N_set, the other lines of the message are shown in the boxes of s_TextBoxNames (only the class name is

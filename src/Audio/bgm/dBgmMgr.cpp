@@ -141,7 +141,7 @@ void audio::bgm::StartSub()
     s_SubState.isPlaying = 0;
     RequestMgr::Times times = {-1, -1, 0};
     GetRequestMgr()->Request(KIND_SUB, 0, s_SubStartFade, times);
-    GetTrackMixer()->AddMix(16);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_SUB);
     SoundMgr::SMuteForEvent(true, s_SubStartFade);
     if (BsStrcMgr::s_InitState == 255 && BsStrcMgr::s_pInstance != NULL) {
         BsStrcMgr::s_pInstance->Func6DDE90();
@@ -171,9 +171,9 @@ void audio::bgm::FadeSubToMix17()
     s_SubState.isPlaying = 0;
     GetRequestMgr()->SetFade(KIND_SUB, 0, s_SubMixFade, 0, 0);
     RequestMgr::Times times = {0, -1, 0};
-    GetRequestMgr()->Request(17, 0, 20, times);
-    GetTrackMixer()->RemoveMix(16);
-    GetTrackMixer()->AddMix(17);
+    GetRequestMgr()->Request(KIND_SUB_FADED, 0, 20, times);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_SUB);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_SUB_FADED);
     GetTrackMixer()->Update();
 }
 
@@ -192,19 +192,19 @@ void audio::bgm::EndSub()
     if (!s_SubState.isActive) {
         return;
     }
-    u32 fade = GetTrackMixer()->IsMixActive(16) ? s_SubEndFade : s_SubEndFadeShort;
-    GetRequestMgr()->Remove(17, 0);
-    if (!GetTrackMixer()->IsMixActive(17)) {
+    u32 fade = GetTrackMixer()->IsMixActive(TrackMixer::MIX_SUB) ? s_SubEndFade : s_SubEndFadeShort;
+    GetRequestMgr()->Remove(KIND_SUB_FADED, 0);
+    if (!GetTrackMixer()->IsMixActive(TrackMixer::MIX_SUB_FADED)) {
         s_SubState.isActive = 0;
     } else {
         RequestMgr::Times times = {0, static_cast<s32>(s_SubEndTime), 0};
-        GetRequestMgr()->Request(26, 0, 1, times);
+        GetRequestMgr()->Request(KIND_UNKNOWN_26, 0, 1, times);
     }
-    GetTrackMixer()->RemoveMix(16);
-    GetTrackMixer()->RemoveMix(17);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_SUB);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_SUB_FADED);
     SoundMgr::SMuteForEvent(false, fade);
     RequestMgr::Times times = {0, static_cast<s32>(fade), 0};
-    GetRequestMgr()->Request(26, 0x100, 1, times);
+    GetRequestMgr()->Request(KIND_UNKNOWN_26, 0x100, 1, times);
     GetStageOpusMgr()->SetTownChanged();
 }
 
@@ -226,7 +226,7 @@ void audio::bgm::FadeSubLong()
     s_SubState.isPlaying = 0;
     GetRequestMgr()->SetFade(KIND_SUB, 0, s_SubLongFade, s_SubLongWait, 0);
     RequestMgr::Times times = {0, -1, 0};
-    GetRequestMgr()->Request(17, 0, 20, times);
+    GetRequestMgr()->Request(KIND_SUB_FADED, 0, 20, times);
 }
 
 // 0x0058A544
@@ -263,14 +263,14 @@ void audio::bgm::StopSub()
 {
     if (s_SubState.isActive) {
         GetRequestMgr()->Remove(KIND_SUB, 0);
-        GetRequestMgr()->Remove(17, 0);
-        GetRequestMgr()->Remove(26, 0);
-        GetTrackMixer()->RemoveMix(16);
-        GetTrackMixer()->RemoveMix(17);
+        GetRequestMgr()->Remove(KIND_SUB_FADED, 0);
+        GetRequestMgr()->Remove(KIND_UNKNOWN_26, 0);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_SUB);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_SUB_FADED);
         SoundMgr::SMuteForEvent(false, 0);
         s_SubState.isActive = 0;
     }
-    GetRequestMgr()->Remove(26, 0x100);
+    GetRequestMgr()->Remove(KIND_UNKNOWN_26, 0x100);
 }
 
 // 0x0058A67C

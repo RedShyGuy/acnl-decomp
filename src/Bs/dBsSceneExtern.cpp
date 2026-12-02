@@ -4,8 +4,6 @@
 
 // 0x0095269C
 Unknown95269C* g_pUnknown95269C;
-// 0x00950C4C
-void* g_pUnknown950C4C;
 
 // 0x009CA054
 Unknown9CA054 g_Unknown9CA054;

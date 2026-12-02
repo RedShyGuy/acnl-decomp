@@ -8,6 +8,7 @@
 #include "netgame/netgame_Api.h"
 #include "script/dMgr.h"
 #include "script/dScriptExtern.h"
+#include "script/dSysSaveLabel.h"
 #include "script/dTalkSystem.h"
 #include "Sound/sound_Extern.h"
 #include "stage/dTransitionMgr.h"
@@ -171,10 +172,10 @@ void BsSvDemo::Enter_LockFailed()
 void BsSvDemo::Enter_WaitQuestion()
 {
     if (stage::GetCurrent() == stage::NAME_RESET_MONITORING_CENTER || g_Byte0x951155 || g_Unknown951157) {
-        StartMessage(1);
+        StartMessage(SYS_SAVE_MENU_NO_CONTINUE);
         unk_0xBC = 1;
     } else {
-        StartMessage(3);
+        StartMessage(SYS_SAVE_MENU);
         unk_0xBC = 2;
     }
 }
@@ -227,7 +228,7 @@ void BsSvDemo::State_SaveContinue()
 // 0x006A2FA8 (name is ours)
 void BsSvDemo::Enter_LockContinue()
 {
-    StartMessage(22);
+    StartMessage(SYS_SAVE_CONFIRMING);
 }
 
 // 0x006A3000 (name is ours)
@@ -278,13 +279,13 @@ void BsSvDemo::Enter_LockContinueResult()
 // 0x006A3118 (name is ours)
 void BsSvDemo::Enter_Lock()
 {
-    StartMessage(22);
+    StartMessage(SYS_SAVE_CONFIRMING);
 }
 
 // 0x006A3170 (name is ours)
 void BsSvDemo::Enter_WaitNet()
 {
-    StartMessage(21);
+    StartMessage(SYS_SAVE_SESSION_MENU);
     unk_0xBC = 2;
 }
 
@@ -316,7 +317,7 @@ void BsSvDemo::State_LockResult()
 // 0x006A3284 (name is ours)
 void BsSvDemo::Enter_CannotSave2()
 {
-    StartMessage(27);
+    StartMessage(SYS_SAVE_CANNOT_SAVE_HERE);
 }
 
 // 0x006A32DC (name is ours)
@@ -350,7 +351,7 @@ void BsSvDemo::State_CannotSave3()
 // 0x006A336C (name is ours)
 void BsSvDemo::Enter_CannotSave5()
 {
-    StartMessage(20);
+    StartMessage(SYS_SAVE_CANNOT_END_SESSION_BOAT);
 }
 
 // 0x006A33C4 (name is ours)
@@ -358,9 +359,9 @@ void BsSvDemo::Enter_CannotSave3()
 {
     if (netgame::IsMultiPlayer() && netgame::GetNetgameType() != netgame::TYPE_RANDOM_MATCH && netgame::IsHost() &&
         netgame::GetPlayerCount() > 1) {
-        StartMessage(29);
+        StartMessage(SYS_SAVE_CANNOT_END_SESSION_ISLAND);
     } else {
-        StartMessage(28);
+        StartMessage(SYS_SAVE_CANNOT_SAVE_ISLAND);
     }
 }
 
@@ -381,7 +382,7 @@ void BsSvDemo::State_LockSucceeded()
 // 0x006A34E0 (name is ours)
 void BsSvDemo::Enter_CannotSave4()
 {
-    StartMessage(18);
+    StartMessage(SYS_SAVE_CANNOT_SAVE_DREAM);
 }
 
 // 0x006A3538 (name is ours)

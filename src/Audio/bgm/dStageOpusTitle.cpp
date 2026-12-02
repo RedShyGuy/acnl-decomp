@@ -8,7 +8,7 @@
 // 0x00586C80
 void audio::bgm::StageOpusTitle::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(35);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_TITLE);
     GetStageOpusMgr()->m_Flags |= StageOpusMgr::FLAG_8;
     s_ClockState.isShop = 0;
 }
@@ -23,7 +23,7 @@ void audio::bgm::StageOpusTitle::Ready()
 void audio::bgm::StageOpusTitle::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(35);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_TITLE);
 }
 
 // 0x00586CE0
@@ -37,7 +37,7 @@ void audio::bgm::StageOpusTitle::OnStart()
 void audio::bgm::StageOpusTitle::Update()
 {
     if (!m_IsCurrent && !SoundMgr::SIsBgmActive()) {
-        GetTrackMixer()->RemoveMix(35);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_TITLE);
     }
 }
 

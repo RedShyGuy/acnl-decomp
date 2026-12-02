@@ -1,6 +1,7 @@
 #include "Other/dDragIconGroup.h"
 
 #include "Other/dDragIconNode.h"
+#include "Other/dMyDesignDragIconNode.h"
 #include "Other/dPaneVisible.h"
 #include "Other/dReactionDragIconNode.h"
 #include "nw/lyt/lyt_Pane.h"
@@ -115,4 +116,28 @@ DragIconGroup::DragIconGroup()
 DragIconGroup::~DragIconGroup()
 {
     // (only the members are destroyed)
+}
+
+// 0x0056A0C4 (name is ours)
+void DragIconGroup::InitializeExtra(const char* name, const ssys::ma::lyt::ResAccInterface* resAcc)
+{
+    m_Extra.Initialize(name, resAcc);
+}
+
+// 0x0013F7A8 (name is ours)
+void DragIconGroup::AddNode(MyDesignDragIconNode* node, nw::lyt::Pane* pane)
+{
+    node->m_pAnim = &m_Extra;
+    node->m_Touch.SetAnimTransform(m_Touch.GetAnimTransform());
+    node->m_Select.SetAnimTransform(m_Select.GetAnimTransform());
+    node->m_TouchOk.SetAnimTransform(m_TouchOk.GetAnimTransform());
+    node->m_SelectOk.SetAnimTransform(m_SelectOk.GetAnimTransform());
+    node->m_DragAnim.SetAnimTransform(m_Drag.GetAnimTransform());
+    if (node->m_pLayout == NULL) {
+        node->m_pLayout = m_pLayout;
+    }
+    node->m_pIconGroup = this;
+    node->SetParentPane(pane);
+    node->SetAttached(true);
+    PushBack(node);
 }

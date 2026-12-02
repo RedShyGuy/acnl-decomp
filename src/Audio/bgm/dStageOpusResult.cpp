@@ -12,7 +12,7 @@ void audio::bgm::StageOpusResult::Initialize()
 // 0x005874FC
 void audio::bgm::StageOpusResult::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(8);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_8);
 }
 
 // 0x00587510
@@ -25,7 +25,7 @@ void audio::bgm::StageOpusResult::Ready()
 // 0x00587524
 void audio::bgm::StageOpusResult::Leave(stage::Name)
 {
-    GetTrackMixer()->RemoveMix(8);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_8);
     if (m_IsFinished) {
         SoundMgr::SStopBgmFade(1);
     }

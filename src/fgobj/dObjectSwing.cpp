@@ -12,6 +12,7 @@
 #include "fgobj/fgobj_Extern.h"
 #include "fgobj/fgobj_Globals.h"
 #include "math/dAngle16.h"
+#include "Particle/dParticleId.h"
 #include "stage/stage_Extern.h"
 
 namespace fgobj {
@@ -28,8 +29,7 @@ const f32 BUSH_EFFECT_OFFSET_Y = 5.0f;
 const f32 BUSH_EFFECT_OFFSET_Z = 10.0f;
 // IsFallBlocked: the unit is too high
 const f32 FALL_BLOCK_HEIGHT = 32.0f;
-// the leaf effect and the default scale of its volume
-const u32 LEAF_EFFECT_ID = 211;
+// the default scale of the volume of the leaf effect
 const f32 LEAF_EFFECT_SCALE = 0.6f;
 // the sizes of the sounds of the bamboo start at 1
 const s16 BAMBOO_SOUND_VALUE_OFFSET = 1;
@@ -265,7 +265,7 @@ void fgobj::ObjectSwing::StartLeafEffect(u8 kind)
     if (!GetEffectPosition(&position)) {
         return;
     }
-    Func207998(&m_LeafEffect, LEAF_EFFECT_ID, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    Func207998(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     u8 fgKind = m_Item.GetFgKind();
     u8 size = item::GetParamFgEntry(m_Item)->size;
     f32 scale;

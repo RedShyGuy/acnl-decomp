@@ -425,6 +425,11 @@ def source_addresses():
                     continue
                 if '{' in st or st.endswith(';'):
                     head = sig.split('{')[0].rstrip()
+                    # a variable whose initializer calls a function ("static T* s_p = f(4);" under the
+                    # address of the variable): no definition of f
+                    if '=' in head.split('(')[0] and 'operator' not in head.split('(')[0]:
+                        pending, sig, pending_del, pending_thunks, pending_copies = None, None, None, [], []
+                        continue
                     if path.endswith('.c'):
                         head = re.sub(r'\)(?:\s*[^;(){}]+;)+\s*$', ')', head)
                     parsed = split_signature(strip_init_list(head.rstrip(';')))   # also declarations

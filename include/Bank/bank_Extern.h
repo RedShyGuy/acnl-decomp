@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Sv/dSvFgName.h"
 
 namespace g3d {
 class ResourceLoader;
@@ -19,8 +20,7 @@ class SvFgName;
 const char* Func179978(const SvFgName* item); // 0x00179978
 // the path of the model file of a bottoms item (a function-local static string; NULL: no model)
 const char* Func17C3D0(const SvFgName* item); // 0x0017C3D0
-// a type of an item (0..7; PlayerBottomsBank loads only items of type 4, others are replaced)
-u32 Func76BB44(const SvFgName* item); // 0x0076BB44
+// Func76BB44 (the part of the clothes of an item; PlayerBottomsBank loads only 4) is in Sv/dSvFgName.h
 // another shared graphics file (PlayerLegsBank without a socks item)
 g3d::ResourceLoader* Func5C6794(); // 0x005C6794
 struct SvPlayerAppearance;

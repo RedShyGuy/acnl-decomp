@@ -8,7 +8,7 @@
 
 namespace lyt {
 // The one-line text area of the keyboards with a title window (cmn_title_win): the title (SYS_2D_UI) and a second
-// line depend on the kind of keyboard (sys::g_Unknown95F0EB), the text box and its decoration differ per kind and
+// line depend on the kind of keyboard (sys::g_KeyboardKind), the text box and its decoration differ per kind and
 // region, and the address kinds (17, 18) show the text in three boxes of four characters (only the class name is from
 // the RTTI; all other names are ours).
 // RTTI N3lyt23TextAreaOneLineComTitleE @ 0x008D0F7C

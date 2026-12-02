@@ -167,7 +167,7 @@ bool CreateSaveAllocator(u32 size, sead::Heap* parent)
 // 0x00120760 (name is ours)
 u32 GetFontHeapSize()
 {
-    return GetRegionIndex() == 0 ? 0x145000 : 0xF0000;
+    return GetRegionIndex() == REGION_INDEX_JAPAN ? 0x145000 : 0xF0000;
 }
 } // namespace HeapInit
 

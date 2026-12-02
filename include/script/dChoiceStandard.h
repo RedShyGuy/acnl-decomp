@@ -23,13 +23,14 @@ struct ChoiceItemData
     s32 value;           // 0x10 ChoiceItem::m_Value
     s32 sound;           // 0x14 ChoiceItem::m_Sound
     s32 data;            // 0x18 ChoiceItem::m_Data
-    u8 kind;             // 0x1C ChoiceItem::m_Kind
+    u8 kind;             // 0x1C ChoiceItem::m_Kind (ChoiceItem::Kind)
     u8 isCapital;        // 0x1D the first character in upper case
     u8 isPeriod;         // 0x1E a "." is appended
     u8 isExclamation;    // 0x1F a "!" is appended
 
     // (game code; names are ours) no text / the text of the string number of label
     ChoiceItemData(); // 0x005E40AC
+    ~ChoiceItemData(); // 0x005E40E8
     void SetLabel(const char* label, s32 number, s32 value, s32 sound, s32 data, u8 kind); // 0x005E3F94
 };
 ASSERT_SIZE(ChoiceItemData, 0x20);
@@ -48,8 +49,28 @@ ASSERT_SIZE(ChoiceLabelData, 0x14);
 // One choice: its text and what the game gets back when it is chosen (no RTTI; names are ours).
 struct ChoiceItem
 {
+    // m_Kind: the sound when the choice is decided (ChoiceStandard::s_KindSounds; names after the sounds)
+    enum Kind : u8
+    {
+        KIND_DECIDE = 0,             // SE_SYS_DECIDE
+        KIND_CANCEL = 1,             // SE_SYS_CANCEL (the cancel item)
+        KIND_ENTER_TITLE = 2,        // SE_SYS_ENTER_TITLE
+        KIND_ATM_MENU_DECIDE = 3,    // SE_SYS_WIN_ATM_MENU_DECIDE
+        KIND_ATM_MENU_CANCEL = 4,    // SE_SYS_WIN_ATM_MENU_CANCEL
+        KIND_DECIDE_L = 5,           // SE_SYS_DECIDE_L
+        KIND_RETURN_TITLE = 6,       // SE_SYS_RETURN_TITLE
+        KIND_SELECT_ITEM = 7,        // SE_SYS_WIN_SELECT_ITEM_DECIDE (the menus of the pockets)
+        KIND_ERASE = 8,              // SE_SYS_ERASE
+        KIND_COPY = 9,               // SE_SYS_COPY
+        KIND_PUBLIC_SET_PLACE = 10,  // SE_SYS_PUBLIC_SET_PLACE
+        KIND_NUM = 11,
+    };
+
     // (inline; out of line for the arrays)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE ChoiceItem() : m_Value(-1), m_Sound(47), m_Kind(0), m_Data(0) {} // 0x005D59AC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE ChoiceItem() // 0x005D59AC
+        : m_Value(-1), m_Sound(47), m_Kind(KIND_DECIDE), m_Data(0)
+    {
+    }
     // (inline; out of line for the arrays)
     DECOMP_EMIT_COPY ~ChoiceItem() {} // 0x005D5A28
 
@@ -59,7 +80,7 @@ struct ChoiceItem
         m_Value = -1;
         m_Sound = 47;
         m_Word.Clear();
-        m_Kind = 0;
+        m_Kind = KIND_DECIDE;
         m_Data = 0;
     }
     // the text and the values of data
@@ -72,7 +93,7 @@ struct ChoiceItem
     s32 m_Value;         // 0x00 the value the game gets (-1: none)
     s32 m_Sound;         // 0x04 (47 by default)
     WordFix<65> m_Word;  // 0x08 the text
-    u8 m_Kind;           // 0xA4 (cancel item: 1)
+    u8 m_Kind;           // 0xA4 Kind
     s32 m_Data;          // 0xA8
 
     static WordFix<65> s_ProcessBuffer;
@@ -105,7 +126,8 @@ public:
     // the choices start with the phrase, the recept and the sequence of the message
     virtual void Begin(Phrase* phrase, IRecept* recept, SeqEngine* seq); // 0x005E5328 slot 0x08
     virtual bool IsIdle() const; // 0x0075C024 slot 0x0C
-    virtual void Update() = 0; // slot 0x10
+    // whether the window of the choices is closed (name is ours)
+    virtual bool IsWindowClosed() = 0; // slot 0x10
     // the item that was chosen (the cancel item when canceled)
     virtual const ChoiceItem* GetChosenItem(); // 0x0075C06C slot 0x14
     // the index of the choice under the cursor
@@ -122,6 +144,20 @@ public:
     virtual void OnDecide(); // 0x005E5090 slot 0x34
     // whether the derived class is done with the current state
     virtual bool IsReady() const; // 0x0075C064 slot 0x38
+
+    // (inline, copies in the shared areas; the menus call these instead of the virtual functions; names are ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq) // 0x005D5548
+    {
+        Begin(phrase, recept, seq);
+    }
+    // (the items stay / no longer stay shown after the choice; names are ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void Hold() { SetHold(true); } // 0x005D5538
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void Unhold() { SetHold(false); } // 0x005D5554
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsWindowClosed() { return IsWindowClosed(); } // 0x0075AB28
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsIdle() const { return IsIdle(); } // 0x0075AB64
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsChosen() const { return IsChosen(); } // 0x0075AB70
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 CallGetCursor() const { return GetCursor(); } // 0x0075AB34
+    DECOMP_EMIT_COPY DECOMP_NOINLINE const ChoiceItem* CallGetChosenItem() { return GetChosenItem(); } // 0x0075AB40
 
     // (the state functions)
     void EnterIdle(); // 0x005E52EC
@@ -151,14 +187,14 @@ public:
             m_CancelMode = CANCEL_NONE;
         }
     }
-    DECOMP_EMIT_COPY void Stop() { m_State = STATE_IDLE; } // 0x005E5458
-    DECOMP_EMIT_COPY void SetItem(s32 index, const ChoiceItemData* data) // 0x005E5464
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void Stop() { m_State = STATE_IDLE; } // 0x005E5458
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetItem(s32 index, const ChoiceItemData* data) // 0x005E5464
     {
         if (index >= 0 && m_ItemNum > index) {
             m_pItems[index].Set(data);
         }
     }
-    DECOMP_EMIT_COPY void Start(s32 num, s32 cancel) // 0x005E5490
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void Start(s32 num, s32 cancel) // 0x005E5490
     {
         Reset();
         m_State = STATE_READY;
@@ -218,7 +254,7 @@ public:
     SeqEngine* m_pSeq;       // 0x0D4
 
     // the sound of a button per kind of choice
-    static const u32 s_KindSounds[11];
+    static const u32 s_KindSounds[ChoiceItem::KIND_NUM];
     static const StateFunc s_EnterFuncs[STATE_NUM];
     static const StateFunc s_UpdateFuncs[STATE_NUM];
 };

@@ -1,3 +1,4 @@
+#include "event/dEventBase.h"
 #include "Other/dRegion.h"
 #include "script/dCmpEngine.h"
 #include "script/dElisionEngine.h"
@@ -249,7 +250,7 @@ void SeqEngine::InsertWord298(Phrase* phrase, const Tag* tag, u32 isColor)
 // 0x005F2308
 void SeqEngine::InsertGenderText(IRecept* recept, const Tag*)
 {
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         return;
     }
     const IWord* word = m_Frame.pWords[2];
@@ -429,7 +430,7 @@ void SeqEngine::InsertWord228(Phrase* phrase, const Tag* tag, u32 isColor)
 // 0x005F2AC4
 void SeqEngine::InsertTag5_24OrWord278(Phrase* phrase, const Tag* tag)
 {
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         if (*reinterpret_cast<const u8*>(tag->args) < 10) {
             m_Frame.InsertWord(phrase->GetInsert()->GetTag5_24(), tag);
         }
@@ -624,7 +625,7 @@ void SeqEngine::InsertEpenthesis(Insert* insert, const Tag*, EpenthesisEngine* e
 // 0x005F34CC
 void SeqEngine::InsertTag5_22OrTag5_23(Phrase* phrase, const Tag* tag)
 {
-    if (GetRegion() != 0) {
+    if (GetRegion() != event::REGION_JAPAN) {
         m_Frame.InsertWord(phrase->GetInsert()->GetAmPm(), tag);
     } else {
         m_Frame.InsertWord(phrase->GetInsert()->GetPartOfDayText(), tag);

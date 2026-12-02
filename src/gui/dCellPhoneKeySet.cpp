@@ -125,7 +125,7 @@ const char* FindFirstTextBox(lyt::ObjectEx* layout, const char* groupName)
 // (inline) the region is the Americas or Europe (GetRegionIndex 1 or 2)
 bool IsRegionAmericaEurope()
 {
-    return GetRegionIndex() == 1 || GetRegionIndex() == 2;
+    return GetRegionIndex() == REGION_INDEX_AMERICAS || GetRegionIndex() == REGION_INDEX_EUROPE;
 }
 } // namespace
 
@@ -490,7 +490,7 @@ bool CellPhoneKeySet::Initialize(s32 label)
             }
             break;
         case KEY_6:
-            if (GetRegionIndex() == 0) {
+            if (GetRegionIndex() == REGION_INDEX_JAPAN) {
                 m_pConvertButton = m_pButtons[key];
             }
             break;
@@ -557,10 +557,10 @@ void CellPhoneKeySet::Update()
 void CellPhoneKeySet::SetLabel(s32 label)
 {
     // the key sets of the other regions
-    if (GetRegionIndex() != 0 && (label == LABEL_HIRAGANA || label == LABEL_KATAKANA)) {
+    if (GetRegionIndex() != REGION_INDEX_JAPAN && (label == LABEL_HIRAGANA || label == LABEL_KATAKANA)) {
         label = LABEL_ALPHABET;
     } else if (label == LABEL_CYRILLIC || label == LABEL_CYRILLIC_CAPS) {
-        label = GetRegionIndex() == 0 ? LABEL_HIRAGANA : LABEL_ALPHABET;
+        label = GetRegionIndex() == REGION_INDEX_JAPAN ? LABEL_HIRAGANA : LABEL_ALPHABET;
     }
     sys::g_KeyboardSetting.cellPhoneKeySet = label;
     KeySet::SetLabel(label);

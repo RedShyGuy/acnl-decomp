@@ -6,7 +6,7 @@
 // 0x0058799C
 void audio::bgm::StageOpusCeremony::Setup(stage::Name)
 {
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x005879B0
@@ -19,7 +19,7 @@ void audio::bgm::StageOpusCeremony::Ready()
 void audio::bgm::StageOpusCeremony::Leave(stage::Name)
 {
     Stop();
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x005879DC

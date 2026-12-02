@@ -17,7 +17,7 @@ void audio::bgm::StageOpusPrologue2::Initialize()
     SvPlayer* player = g_pSvCurrentPlayer;
     m_IsNamedArrival = m_IsArrival & player->playerFlags.playerSetNameAndTownName;
     if (m_IsNamedArrival) {
-        GetTrackMixer()->AddMix(21);
+        GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
     }
     m_StartsLater = !m_IsNamedArrival;
     m_BgmId = player->playerFlags.mainStreetUnlocked ? STRM_BGM_PROLOGUE_08 : STRM_BGM_PROLOGUE_07;
@@ -48,9 +48,9 @@ void audio::bgm::StageOpusPrologue2::Leave(stage::Name)
 {
     Stop();
     if (s_TownState.isLow) {
-        GetTrackMixer()->RemoveMix(45);
+        GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_45);
     }
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
     GetRequestMgr()->Remove(KIND_JINGLE_C, STRM_BGM_PROLOGUE_06);
     StageOpusVillageDowntown::UpdateAmbience();
 }
@@ -95,7 +95,7 @@ void audio::bgm::StageOpusPrologue2::Update()
     if (SoundMgr::SIsJingleAttached()) {
         return;
     }
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
     GetRequestMgr()->Remove(KIND_JINGLE_C, STRM_BGM_PROLOGUE_06);
     Start();
 }

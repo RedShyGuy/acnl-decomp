@@ -8,6 +8,7 @@
 #include "ssys/st/dList.h"
 
 class DragIconGroup;
+class ItemSelectNameWindow;
 namespace script {
 class ChoiceStandardItem;
 } // namespace script
@@ -73,12 +74,22 @@ public:
     DragIconNode* GetCurrentIcon() { return reinterpret_cast<DragIconNode*>(m_pCurrent); }
     // (inline, copies for the menus) the indices of the drop target and the current icon (-1: none), the global position
     // of the current icon, the drop target while nothing is chosen
-    DECOMP_EMIT_COPY s32 GetDropTargetIndex() const; // 0x0071BA88
-    DECOMP_EMIT_COPY void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
-    DECOMP_EMIT_COPY s32 GetCurrentIndex() const { return m_pCurrent != NULL ? m_pCurrent->m_Index : -1; } // 0x0071BAD4
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDropTargetIndex() const; // 0x0071BA88
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetCurrentIndex() const { return m_pCurrent != NULL ? m_pCurrent->m_Index : -1; } // 0x0071BAD4
     DECOMP_EMIT_COPY s32 GetHoverIndex() const; // 0x0071BDF8
+    // (names are ours) the index whose name the name window shows (-1: none; current: shown now, pending: the one that
+    // waits for the window); the name window follows func (true: the name of *current is to be opened)
+    typedef s32 (DragIconControl::*NameIndexFunc)(s32 current, s32 pending);
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndex(s32 current, s32 pending); // 0x0071BC40
+    // (the same without the touched icon and the selection: the letter stock)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndexSimple(s32 current, s32 pending); // 0x0071BAE8 (name is ours)
+    bool UpdateNameWindow(ItemSelectNameWindow* window, s32* current, s32* pending, NameIndexFunc func); // 0x0029B8B8
     // the item window of the choice shows at the current icon (game code calls it; names are ours)
     void UpdateItemWindow(script::ChoiceStandardItem* choice); // 0x0029B604
+    // (inline in the original, copy in the shared area; name is ours) the name of the current icon can show: no touch,
+    // A not held, no drag, nothing chosen
+    bool CanShowName() const; // 0x0071B980
 
     ssys::st::List m_Groups;              // 0x0E4 the DragIconGroups (by their list node)
     u32 m_HoldFrames;                     // 0x0F0 the frames the icon is held before the drag

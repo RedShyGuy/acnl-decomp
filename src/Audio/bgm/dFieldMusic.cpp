@@ -24,7 +24,7 @@ void audio::bgm::FieldMusic::FadeFanfareGet(u32 fade, s32 stopWait)
 // 0x0058A9CC
 void audio::bgm::FieldMusic::RequestObjSong(u32 song, u32 fade)
 {
-    GetTrackMixer()->AddMix(22);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_OBJ_SONG);
     RequestMgr::Times times = {0, -1, 0};
     GetRequestMgr()->Request(KIND_OBJ_SONG, song, fade, times);
     objSongId = song;
@@ -43,14 +43,14 @@ void audio::bgm::FieldMusic::RequestFieldBgm(bool isRacket)
     fieldBgmId = isRacket ? STRM_BGM_FLD_RACKET : STRM_BGM_FLD_RESET;
     RequestMgr::Times times = {-1, -1, 0};
     GetRequestMgr()->Request(KIND_FIELD, fieldBgmId, 5, times);
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x0058AABC
 void audio::bgm::FieldMusic::FadeObjSong(u32 fade)
 {
     GetRequestMgr()->SetFade(KIND_OBJ_SONG, objSongId, fade, 0, 0);
-    GetTrackMixer()->RemoveMix(22);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_OBJ_SONG);
 }
 
 // 0x0058AB00
@@ -110,7 +110,7 @@ void audio::bgm::FieldMusic::RequestFanfareGet()
 // 0x0058AD04
 void audio::bgm::FieldMusic::FadeKind10(s32 time, u32 fade)
 {
-    GetRequestMgr()->SetFade(10, 0, fade, 0, time);
+    GetRequestMgr()->SetFade(KIND_UNKNOWN_10, 0, fade, 0, time);
 }
 
 // 0x0058AD38
@@ -217,19 +217,19 @@ void audio::bgm::FieldMusic::RequestKind10(u32 fade)
 void audio::bgm::FieldMusic::FadeFieldBgmMix(s32 stopWait)
 {
     GetRequestMgr()->SetFade(KIND_FIELD, fieldBgmId, 5, stopWait, 0);
-    GetTrackMixer()->RemoveMix(21);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_21);
 }
 
 // 0x0058B098
 void audio::bgm::FieldMusic::RemoveMix25()
 {
-    GetTrackMixer()->RemoveMix(25);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_25);
 }
 
 // 0x0058B0AC
 void audio::bgm::FieldMusic::RemoveMix24()
 {
-    GetTrackMixer()->RemoveMix(24);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_24);
 }
 
 // 0x0058B0C0
@@ -261,7 +261,7 @@ void audio::bgm::FieldMusic::SetupIslandGame()
         gameColumn = 1;
     }
     SoundMgr::SPlayBgm(s_IslandGameBgm[gameIndex][gameColumn]);
-    GetTrackMixer()->AddMix(21);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_21);
     isFast = 0;
 }
 
@@ -343,13 +343,13 @@ void audio::bgm::FieldMusic::StartJinglePrepared()
 // 0x0058B3A0
 void audio::bgm::FieldMusic::AddMix25()
 {
-    GetTrackMixer()->AddMix(25);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_25);
 }
 
 // 0x0058B3B4
 void audio::bgm::FieldMusic::AddMix24()
 {
-    GetTrackMixer()->AddMix(24);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_24);
 }
 
 // 0x0058B3C8
@@ -368,7 +368,7 @@ void audio::bgm::FieldMusic::RequestShobon(s32 delay)
 // 0x0058B440
 void audio::bgm::FieldMusic::RemoveMix27()
 {
-    GetTrackMixer()->RemoveMix(27);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_27);
 }
 
 // 0x0058B454
@@ -392,13 +392,13 @@ void audio::bgm::FieldMusic::RemoveBingo()
 // 0x0058B520
 void audio::bgm::FieldMusic::AddMix27()
 {
-    GetTrackMixer()->AddMix(27);
+    GetTrackMixer()->AddMix(TrackMixer::MIX_UNKNOWN_27);
 }
 
 // 0x0058B534
 void audio::bgm::FieldMusic::RemoveMix28()
 {
-    GetTrackMixer()->RemoveMix(28);
+    GetTrackMixer()->RemoveMix(TrackMixer::MIX_UNKNOWN_28);
 }
 
 // 0x0058B548

@@ -2,8 +2,8 @@
 orig/0004000000086300/*
 !orig/0004000000086300/.gitkeep
 
-# build output
-build/
+# build output (only the root directory: tools/build holds the generators)
+/build/
 cmake-build-*/
 __pycache__/
 *.pyc

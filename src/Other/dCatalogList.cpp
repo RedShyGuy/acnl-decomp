@@ -10,6 +10,7 @@
 #include "nw/lyt/lyt_TextBox.h"
 #include "script/dRenderGarden.h"
 #include "script/dScriptExtern.h"
+#include "script/dStrCommonLabel.h"
 #include "script/dStrMgr.h"
 #include "ssys/ma/lyt/dLayoutMgr.h"
 
@@ -121,7 +122,7 @@ s32 CatalogList::CollectPart(s32 part, u8 kind)
     SvMuseum* museum = &GetGardenPlus()->data.townData.museum;
     // (the items that no player of the town gave)
     script::WordFix<9> noDonor;
-    script::StrMgr::s_pInstance->GetString(&noDonor, "STR_Common", 40);
+    script::StrMgr::s_pInstance->GetString(&noDonor, "STR_Common", STR_COMMON_ANONYMOUS);
     for (s32 i = range->first; i <= range->last; i++) {
         *ids = i;
         const SvFgName name(static_cast<SvFgName::ID>(i));

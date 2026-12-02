@@ -19,7 +19,7 @@ public:
     ChoiceStandardItem(); // 0x005E9404 (name after the RTTI)
     virtual ~ChoiceStandardItem(); // 0x005E954C slot 0x00
     // 0x005E953C slot 0x04 (deleting dtor)
-    virtual void Update(); // 0x0071DD68 slot 0x10
+    bool IsWindowClosed() override; // 0x0071DD68 slot 0x10
     virtual s32 GetCursor() const; // 0x0075C200 slot 0x18
     virtual bool IsCancelPressed() const; // 0x0075C210 slot 0x20
     virtual s32 GetCancelValue() const; // 0x0075C208 slot 0x24
@@ -29,15 +29,16 @@ public:
 
     // (a nop entry that falls into ItemSelectWindow::Draw; names are ours)
     void Draw(); // 0x002BA998
-    // (game code that is not decompiled yet)
-    void Func2BABBC(); // 0x002BABBC
+    // the renderers release their text boxes, then the window is finalized (name is ours)
+    bool Finalize(); // 0x002BABBC
 
     // the title of the list
     void SetTitle(const IWord& title); // 0x005E8F68
     // the texts of the choices into the renderers and the text boxes of the window
     void UpdateTexts(); // 0x005E8F80
-    // the renderers get the text boxes of the window once it is set up; true when they have them
-    bool SetupTextBoxes(u32 arg); // 0x005E90F8
+    // the renderers get the text boxes of the window once it is set up (reader NULL: the window reads its own
+    // archive); true when they have them
+    bool SetupTextBoxes(ssys::ma::lyt::ArcResAccReader* reader); // 0x005E90F8
     // the state machine and the window
     void Run(); // 0x005E9250
 

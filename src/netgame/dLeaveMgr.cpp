@@ -3,16 +3,12 @@
 
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 #include "stage/stage_Api.h"
 
 namespace netgame {
 
 namespace {
-const u8 PACKET_SAVE_BLOCK = 24;
-const u8 PACKET_ENTRY_FLAG = 23;
-const u8 PACKET_LEAVE_READY = 25;
-const u8 PACKET_LEAVE_DONE = 26;
-
 // 0x0087CD9C (name is ours)
 extern const u32 s_SaveBlockSize = sizeof(SaveBlock);
 
@@ -109,7 +105,7 @@ void netgame::LeaveMgr::Process()
     case STATE_SEND_SAVE_BLOCK: {
         const void* parts[] = {&m_SaveBlock};
         const size_t partSizes[] = {s_SaveBlockSize};
-        if (mgr->SendPacketBatch(player, parts, partSizes, 1, PACKET_SAVE_BLOCK, 0, 0, 0)) {
+        if (mgr->SendPacketBatch(player, parts, partSizes, 1, SYSTEM_PACKET_SAVE_BLOCK, 0, 0, 0)) {
             ClearSaveBlock(&m_SaveBlock);
             m_SaveBlock.m_IsValid = false;
             m_State = STATE_WAIT_GUEST_SAVE;
@@ -135,7 +131,7 @@ void netgame::LeaveMgr::Process()
     case STATE_SEND_DONE:
         if (unk_0x253F) {
             mgr->m_Bits[2].Remove(player);
-            if (mgr->SendPacketBatch(player, NULL, NULL, 0, PACKET_LEAVE_DONE, 0, 0, 0)) {
+            if (mgr->SendPacketBatch(player, NULL, NULL, 0, SYSTEM_PACKET_LEAVE_DONE, 0, 0, 0)) {
                 unk_0x253F = false;
                 m_State = STATE_WAIT_OUT;
             }

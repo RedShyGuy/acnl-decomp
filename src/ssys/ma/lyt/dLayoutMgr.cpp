@@ -3,6 +3,7 @@
 #include <cstring>
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nw/lyt/lyt_Api.h"
 #include "sead/seadNew.h"
@@ -29,17 +30,6 @@ struct DepthBufferInfo
 extern const DepthBufferInfo s_DepthBufferInfo = {0, 3};
 
 namespace {
-const u32 REG_FACECULLING_CONFIG = 0x040;
-const u32 REG_VIEWPORT_WIDTH = 0x041;
-const u32 REG_DEPTHMAP_SCALE = 0x04D;
-const u32 REG_DEPTHMAP_OFFSET = 0x04E;
-const u32 REG_EARLYDEPTH_TEST1 = 0x062;
-const u32 REG_VIEWPORT_XY = 0x068;
-const u32 REG_DEPTHMAP_ENABLE = 0x06D;
-const u32 REG_STENCIL_TEST = 0x105;
-const u32 REG_DEPTH_COLOR_MASK = 0x107;
-const u32 REG_COLORBUFFER_READING = 0x112;
-const u32 REG_EARLYDEPTH_TEST2 = 0x118;
 
 using nn::gr::CTR::detail::CommandHeader;
 

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstring>
 #include "Bs/dBsFtrMgrExtern.h"
+#include "event/dEventBase.h"
 #include "Other/dHeapInit.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/dSoundTvBase.h"
@@ -771,9 +772,9 @@ bool FtrTvMgr::Calc(u8 channel, const nn::math::VEC3* position)
                 path.format("%s", s_WeatherPrograms[m_Weather]);
             } else if (m_Program == PROGRAM_COLOR) {
                 const u32 region = GetGardenData()->townData.unk_0xEDAA >> 4;
-                if (region == 1) {
+                if (region == event::REGION_AMERICA_ENGLISH) {
                     path.format("/Ftr/TV/tv_program%d_US.bcres", m_Program);
-                } else if (region == 2) {
+                } else if (region == event::REGION_AMERICA_SPANISH) {
                     path.format("/Ftr/TV/tv_program%d_EU.bcres", m_Program);
                 } else {
                     path.format("/Ftr/TV/tv_program%d.bcres", m_Program);
