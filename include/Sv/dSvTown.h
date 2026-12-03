@@ -75,8 +75,8 @@ struct SvAcreGrass {
 };
 ASSERT_SIZE(SvAcreGrass, 0x100);
 
-struct SvTownDataUnk5C {
-    SvTownDataUnk5C(); // 0x0061423C (game code, not decompiled yet)
+struct SvTownMap {
+    SvTownMap(); // 0x0061423C (game code, not decompiled yet)
 
     /* 0x0000 */ u8 oceanSide; // [0-1]; 0: Left, 1: Right; Museum and Camping Ground and the starting position of the train driving by are all on the opposite side to this.; Ctor sets to 3
     /* 0x0001 */ u8 townGrassType; // [0-2]; 0: Triangle / Square (Winter) | 1: Circle / Star (Winter) | 2: Square / Circle (Winter); Ctor sets to 2
@@ -89,16 +89,16 @@ struct SvTownDataUnk5C {
     /* 0x6480 */ u8 mapGrass[0x3000];
     /* 0x9480 */ u8 unk_0x9480[0x1000]; // Town data actually includes it with MapGrass (0x8000 in total)
 };
-ASSERT_SIZE(SvTownDataUnk5C, 0xA480);
+ASSERT_SIZE(SvTownMap, 0xA480);
 
 // (types and member names ours) parts of the town data that are built by their own constructors (game code, not
 // decompiled yet)
-struct SvTownDataUnkEDBE {
-    SvTownDataUnkEDBE(); // 0x001B2968
+struct SvLostAndFound {
+    SvLostAndFound(); // 0x001B2968
 
     /* 0x0000 */ SvFgName lostAndFoundItems[0x10];
 };
-ASSERT_SIZE(SvTownDataUnkEDBE, 0x40);
+ASSERT_SIZE(SvLostAndFound, 0x40);
 
 struct SvTownDataUnkEE28 {
     // (inline) Init; it is also called when the town data is cleared (game code, not decompiled yet; name is ours)
@@ -112,8 +112,8 @@ struct SvTownDataUnkEE28 {
 };
 ASSERT_SIZE(SvTownDataUnkEE28, 0x4);
 
-struct SvTownDataUnkEF14 {
-    SvTownDataUnkEF14(); // 0x001E0738
+struct SvAbleDisplays {
+    SvAbleDisplays(); // 0x001E0738
     // the display of index (the first one for 8 or more; name is ours)
     // 0x0071006C (copy)
     DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 index) // 0x00304CE0
@@ -126,7 +126,7 @@ struct SvTownDataUnkEF14 {
 
     /* 0x0000 */ SvMyDesign ableDisplayPattern[8];
 };
-ASSERT_SIZE(SvTownDataUnkEF14, 0x4380);
+ASSERT_SIZE(SvAbleDisplays, 0x4380);
 
 #pragma pack(push, 1)
 struct SvTownDataUnk1AE50 {
@@ -140,10 +140,10 @@ struct SvTownDataUnk1AE50 {
 #pragma pack(pop)
 ASSERT_SIZE(SvTownDataUnk1AE50, 0x1E);
 
-struct SvTownDataUnk1AE94 {
+struct SvBulletinBoard {
     static const s32 MESSAGE_NUM = 15;
 
-    SvTownDataUnk1AE94(); // 0x00108430 (Thumb)
+    SvBulletinBoard(); // 0x00108430 (Thumb)
     // (game code of the bulletin board, not decompiled yet; name is ours) a message is posted
     void Func302120(const SvBulletinBoardMessage* message); // 0x00302120 (Thumb)
     // (game code, not decompiled yet; name is ours) the message of an index
@@ -153,7 +153,7 @@ struct SvTownDataUnk1AE94 {
 
     /* 0x0000 */ SvBulletinBoardMessage bBoardMessages[MESSAGE_NUM];
 };
-ASSERT_SIZE(SvTownDataUnk1AE94, 0x1914);
+ASSERT_SIZE(SvBulletinBoard, 0x1914);
 
 // The Fishing Tourney of the town (the counterpart of SvInsectConvention; the binary has the namespace svfscnve for its
 // classes, the class name is ours): the fish of the tourney, the three best places with a player or a villager each,
@@ -195,13 +195,13 @@ struct SvTownDataUnk1C7A8 {
     // (inline in the constructor of the save data)
     SvTownDataUnk1C7A8()
     {
-        unk_0x1C.Clear(true);
-        unk_0x1C.flags = 0;
+        fishingConvention.Clear(true);
+        fishingConvention.flags = 0;
     }
 
     /* 0x0000 */ SvTime unk_0x0;
     /* 0x0008 */ u8 unk_0x8[0x14];
-    /* 0x001C */ SvFishingConvention unk_0x1C;
+    /* 0x001C */ SvFishingConvention fishingConvention;
 };
 #pragma pack(pop)
 ASSERT_SIZE(SvTownDataUnk1C7A8, 0x166);
@@ -412,7 +412,7 @@ ASSERT_SIZE(SvShopZakka, 0x9C);
 
 // The shops of the town (one object that the daily update and the loading get; names are ours). The Nooklings are the
 // first one.
-struct SvTownDataUnkEE2C {
+struct SvTownShops {
     // (game code of the shops, not decompiled yet; names are ours) the daily update of all shops / after a load with
     // the save number / (Thumb) / (Thumb) with a value
     // all shops are cleared: the Nooklings and the clear functions of the other shops, then the last values (name is ours)
@@ -426,7 +426,7 @@ struct SvTownDataUnkEE2C {
     /* 0x00B0 */ SvFgName ablesPatternItems[8];
     /* 0x00D0 */ SvEncValue unk_0xEEFC;
     /* 0x00D8 */ u8 unk_0xEF04[0x10]; // likely padding
-    /* 0x00E8 */ SvTownDataUnkEF14 unk_0xEF14;
+    /* 0x00E8 */ SvAbleDisplays ableDisplays;
     /* 0x4468 */ SvFgName labellesItems[7]; // Accessories in right of shop
     /* 0x4484 */ u8 unk_0x132B0[8]; // likely padding
     /* 0x448C */ SvEncValue unk_0x132B8;
@@ -503,10 +503,10 @@ struct SvTownDataUnkEE2C {
     /* 0x8C20 */ SvDate unk_0x17A4C;
     /* 0x8C24 */ u8 unk_0x17A50[0x44];
 };
-ASSERT_SIZE(SvTownDataUnkEE2C, 0x8C68);
+ASSERT_SIZE(SvTownShops, 0x8C68);
 
 // (game code, not decompiled yet; names after the addresses) the clear functions of the shops that
-// SvTownDataUnkEE2C::Clear calls, with the first field of each shop
+// SvTownShops::Clear calls, with the first field of each shop
 void Func314144(SvEncValue* turnips); // 0x00314144 (unk_0x179A4, before the turnip prices)
 void Func109FF4(SvFgName* items); // 0x00109FF4 (Thumb; ablesItems)
 void Func2A809C(SvFgName* items); // 0x002A809C (labellesItems)
@@ -533,23 +533,23 @@ struct SvTownData {
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x1E4D8 of this data
     /* 0x0004 */ u8 unk_0x4[0x58];
-    /* 0x005C */ SvTownDataUnk5C unk_0x5C;
+    /* 0x005C */ SvTownMap townMap;
     /* 0xA4DC */ SvPlayerHouseList playerHouses;
     /* 0xED7C */ SvS64 currentTime;
     /* 0xED84 */ SvS64 unk_0xED84;
     /* 0xED8C */ SvS64 playtime;
     /* 0xED94 */ SvTownId townData1;
-    /* 0xEDAA */ u8 unk_0xEDAA; // low four bits: the region of the game (event::Region), from the console
+    /* 0xEDAA */ u8 region; // the region of the console the town was made on: low four bits the region of the game (event::Region), high four bits its GetRegionIndexOf
     /* 0xEDAB */ SvTownFlags townFlags;
     /* 0xEDBD */ u8 pad_0xEDBD;
-    /* 0xEDBE */ SvTownDataUnkEDBE unk_0xEDBE;
+    /* 0xEDBE */ SvLostAndFound lostAndFound;
     /* 0xEDFE */ u8 unk_0xEDFE[0x10]; // likely padding
-    /* 0xEE0E */ SvTime unk_0xEE0E; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime prefers it
+    /* 0xEE0E */ SvTime savedTime; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime returns it when valid
     /* 0xEE16 */ SvFgName townFruit;
     /* 0xEE1A */ u16 daysPlayed;
     /* 0xEE1C */ u8 unk_0xEE1C[0xC];
     /* 0xEE28 */ SvTownDataUnkEE28 unk_0xEE28;
-    /* 0xEE2C */ SvTownDataUnkEE2C unk_0xEE2C;
+    /* 0xEE2C */ SvTownShops shops;
     /* 0x17A94 */ SvMuseum museum;
     /* 0x1AE50 */ SvTownDataUnk1AE50 unk_0x1AE50;
     /* 0x1AE6E */ SvTime unk_0x1AE6E; // ctor sets 0x7FFFFFFFFFFFFFFF (none; the constructor sets it like a time, 0x005CEA18)
@@ -558,9 +558,9 @@ struct SvTownData {
     /* 0x1AE7E */ u8 unk_0x1AE7E[0x2];
     /* 0x1AE80 */ SvPwpProject nextPwpToBuild;
     /* 0x1AE90 */ SvStrc unk_0x1AE90;
-    /* 0x1AE94 */ SvTownDataUnk1AE94 unk_0x1AE94;
+    /* 0x1AE94 */ SvBulletinBoard bulletinBoard;
     /* 0x1C7A8 */ SvTownDataUnk1C7A8 unk_0x1C7A8;
-    /* 0x1C90E */ SvInsectConvention unk_0x1C90E;
+    /* 0x1C90E */ SvInsectConvention insectConvention;
     /* 0x1CA54 */ SvSnowman snowmen[4];
     /* 0x1CA84 */ SvTime unk_0x1CA84;
     /* 0x1CA8C */ u8 unk_0x1CA8C[6];

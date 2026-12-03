@@ -158,7 +158,7 @@ void CensusContentList::SetRow(s32 index, s32 row)
     script::WordFix<64> title;
     script::UiMgr::s_pInstance->Begin(NULL);
     if (player != NULL) {
-        const script::WordFix<33> name = player->unk_0xA47A.item.GetName(NULL);
+        const script::WordFix<33> name = player->townFruit.item.GetName(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&title, "STR_Kokusei_Title", GetCensusTitleIndex(value), 0);

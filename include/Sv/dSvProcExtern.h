@@ -59,8 +59,8 @@ void Func3052C4(); // 0x003052C4
 void Func305080(); // 0x00305080
 void Func2904BC(); // 0x002904BC
 void Func27D8CC(); // 0x0027D8CC
-struct SvTownDataUnk5C;
-void Func27C884(SvTownDataUnk5C* map, s32 index); // 0x0027C884
+struct SvTownMap;
+void Func27C884(SvTownMap* map, s32 index); // 0x0027C884
 void Func10E9A4(SvNpc* npcs); // 0x0010E9A4 (Thumb)
 
 // (the parts of a player that SvProc::ApplyMovePlayerPls copies from mvplayer_pls.dat)
@@ -125,7 +125,7 @@ void Func52B20C(SvTime* time); // 0x0052B20C
 struct SvTownDataUnkEE28;
 void Func1B20B4(SvTownDataUnkEE28* data); // 0x001B20B4
 
-void Func6142B0(SvTownDataUnk5C* map); // 0x006142B0
+void Func6142B0(SvTownMap* map); // 0x006142B0
 void Func27B044(SvPlayerData* players); // 0x0027B044
 void Func2EC368(SvPlayerHouseList* houses); // 0x002EC368
 void Func112550(SvNpcData* data); // 0x00112550 (Thumb)

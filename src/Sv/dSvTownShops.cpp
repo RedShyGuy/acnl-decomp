@@ -3,7 +3,7 @@
 #include "Sv/dSvCommon.h"
 
 // 0x005CE224 (name is ours)
-void SvTownDataUnkEE2C::Clear()
+void SvTownShops::Clear()
 {
     shopZakka.Clear();
     Func314144(&unk_0x179A4);

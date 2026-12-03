@@ -285,7 +285,7 @@ void BsMenuBingoCard::Trans_In()
     SvPlayer* player = SvGetCurrentPlayer();
     for (s32 i = 0; i < MASS_NUM; i++) {
         m_pPositionPanes[i] = m_BaseLayout.FindPane(panes[i]);
-        m_Masses[i]->SetNumber(player->unk_0x8A3C.Func24CA98(i));
+        m_Masses[i]->SetNumber(player->specialMail.Func24CA98(i));
         m_Masses[i]->m_Index = i;
     }
     for (s32 i = 0; i < MASS_NUM; i++) {

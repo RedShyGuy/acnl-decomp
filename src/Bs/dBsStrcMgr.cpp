@@ -666,8 +666,8 @@ void BsStrcMgr::CreateDowntownStrcs()
     // (the state of the shops decides which buildings are opened: the structures of m_Strcs)
     bool isNooklingOpen = false;
     bool isLeifOpen = false;
-    const SvShopZakka* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka;
-    const SvTownDataUnkEE2C* shops = &GetGardenPlus()->data.townData.unk_0xEE2C;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
+    const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
     const s32* leif = &shops->unk_0x132C0;
     if (shop != NULL && leif != NULL) {
         if (!shop->IsRenovationDay()) {
@@ -684,7 +684,7 @@ void BsStrcMgr::CreateDowntownStrcs()
         }
     }
     bool isShampoodleOpen = false;
-    const u8* shampoodle = &GetGardenPlus()->data.townData.unk_0xEE2C.shampoodleUnlockStatus;
+    const u8* shampoodle = &GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus;
     if (shampoodle != NULL && *shampoodle != 1) {
         isShampoodleOpen = true;
     }
@@ -937,7 +937,7 @@ const char* GetRegionSuffix()
 {
     const char* const suffixes[10] = {"_JP",     "_US_ENG", "_US_SPA", "_US_FRA", "_EU_ENG",
                                       "_EU_SPA", "_EU_FRA", "_ITA",    "_GER",    "_KR"};
-    return suffixes[GetGardenData()->townData.unk_0xEDAA & 15];
+    return suffixes[GetGardenData()->townData.region & 15];
 }
 
 // 0x006DD618
@@ -1019,7 +1019,7 @@ u32 BsStrcMgr::Func6DD894()
 const char* GetShopName()
 {
     const char* const names[7] = {"shop", "conveni", "super", "homecenter", "depart", "rebuilding_02", "rebuilding_03"};
-    const SvShopZakka* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
     if (shop->IsRenovationDay()) {
         return shop->nooklingStateUnknown <= 2 ? names[5] : names[6];
     }
@@ -1047,7 +1047,7 @@ bool BsStrcMgr::IsUnknown67BCEmpty()
 const char* GetShampoodleName()
 {
     const char* const names[3] = {"cut", "rebuilding_01", "cut"};
-    return names[GetGardenPlus()->data.townData.unk_0xEE2C.shampoodleUnlockStatus];
+    return names[GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus];
 }
 
 // 0x006DE338
@@ -1191,8 +1191,8 @@ void BsStrcMgr::SetUnknown998C70Bit(u32 index, u32 bit)
 // 0x006DCC34
 bool BsStrcMgr::Func6DCC34()
 {
-    const SvFgName* items = GetGardenPlus()->data.townData.unk_0xEE2C.campgroundShopItems;
-    if (items != NULL && GetGardenPlus()->data.townData.unk_0xEE2C.campgroundCampingCar[1] == SvFgName::NAME_LYCHEE) {
+    const SvFgName* items = GetGardenPlus()->data.townData.shops.campgroundShopItems;
+    if (items != NULL && GetGardenPlus()->data.townData.shops.campgroundCampingCar[1] == SvFgName::NAME_LYCHEE) {
         return false;
     }
     const u8* player = reinterpret_cast<const u8*>(g_UnkAAFF18.pPlayer);
@@ -1308,7 +1308,7 @@ void BsStrcMgr::RemovePlacedStrc()
 const char* GetLeifName()
 {
     const char* const names[6] = {"garden_grs", "rebuilding_00", "garden", "garden_hc", "dummy", "dummy"};
-    const SvTownDataUnkEE2C* shops = &GetGardenPlus()->data.townData.unk_0xEE2C;
+    const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
     if (!Func71D010(&shops->unk_0x132C0)) {
         return names[shops->leifUnlockStatus];
     }
@@ -1319,7 +1319,7 @@ const char* GetLeifName()
 const char* GetKicksName()
 {
     const char* const names[3] = {"shoeshop_grs", "rebuilding_00", "shoeshop"};
-    return names[GetGardenPlus()->data.townData.unk_0xEE2C.kickUnlockStatus];
+    return names[GetGardenPlus()->data.townData.shops.kickUnlockStatus];
 }
 
 // 0x006DDE84

@@ -139,7 +139,7 @@ struct SvPlayerInitiative {
     /* 0x001A */ u8 unk_0x1A; // ???; Set to 0 in player ctor
     /* 0x001B */ u8 pad_0x1B; // Padding: Not set in player ctor
     /* 0x001C */ u32 initiativeProgress[0x66]; // If current progress is the same or higher than initiative goal, then initiative is completed
-    /* 0x01B4 */ u8 unk_0x1B4[0x66]; // ???; 0x66 buffer size set to 0 in player ctor
+    /* 0x01B4 */ u8 initiativeFlags[0x66]; // ???; 0x66 buffer size set to 0 in player ctor
     /* 0x021A */ u8 pad_0x21A; // Padding: Not set in player ctor
     /* 0x021B */ u8 pad_0x21B; // Padding: Not set in player ctor
     /* 0x021C */ u32 unk_0x21C; // ???; Set to 0 in player ctor
@@ -159,7 +159,7 @@ u32 Func716500(const SvPlayerInitiative* initiative, u32 index); // 0x00716500
 bool Func7167E8(const SvPlayerInitiative* initiative, u32 id); // 0x007167E8
 // (game code) the coupons of an initiative after the kind of the initiative (Func29BE48()[1]: 0 -> 2, 1/2 -> 3, 3 -> 1)
 u32 Func7166D8(const SvPlayerInitiative* initiative, u32 id); // 0x007166D8
-// (game code) bit 1 of unk_0x1B4 of an initiative is set (the stamp was shown) / bit 2 is set and the census counts it
+// (game code) bit 1 of initiativeFlags of an initiative is set (the stamp was shown) / bit 2 is set and the census counts it
 void Func24AC74(SvPlayerInitiative* initiative, u32 id); // 0x0024AC74
 void Func24BBBC(SvPlayerInitiative* initiative, u32 id); // 0x0024BBBC
 

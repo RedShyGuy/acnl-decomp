@@ -120,7 +120,7 @@ namespace {
 // index in the high four bits
 DECOMP_ALWAYS_INLINE void UpdateTownRegion()
 {
-    u8& value = GetGardenData()->townData.unk_0xEDAA;
+    u8& value = GetGardenData()->townData.region;
     const s32 region = GetRegion();
     value = (value & ~0xF) | (region & 0xF);
     value = (value & ~0xF0) | ((GetRegionIndexOf(region) << 4) & 0xF0);
@@ -146,7 +146,7 @@ DECOMP_ALWAYS_INLINE void InitializeTownMap()
     if (g_SvProc.unk_0x4 < 0) {
         Func27D8CC();
         g_SvProc.unk_0x4 = 0;
-        Func27C884(&GetGardenData()->townData.unk_0x5C, g_SvProc.unk_0x4);
+        Func27C884(&GetGardenData()->townData.townMap, g_SvProc.unk_0x4);
     }
 }
 
@@ -226,7 +226,7 @@ void SvApplyNewTown()
     UpdateTownRegion();
     ApplyFirstDay();
     ApplyTown();
-    Func1082E4(GetGardenData()->townData.unk_0x1AE94.bBoardMessages);
+    Func1082E4(GetGardenData()->townData.bulletinBoard.bBoardMessages);
     ResetGameState();
     Func10F168(GetNpcs());
 }
@@ -242,7 +242,7 @@ void SvProc::ResetTownMapIndex()
 void SvApplyTitleDemoTown()
 {
     Func27D8CC();
-    Func27C884(&GetGardenData()->townData.unk_0x5C, 0);
+    Func27C884(&GetGardenData()->townData.townMap, 0);
     Func6A6EE0();
     Func2422F0();
     Func5C06A4();
@@ -330,7 +330,7 @@ void SvApplyKind3()
     UpdateTownRegion();
     ApplyFirstDay();
     ApplyTown();
-    Func1082E4(GetGardenData()->townData.unk_0x1AE94.bBoardMessages);
+    Func1082E4(GetGardenData()->townData.bulletinBoard.bBoardMessages);
     ResetGameState();
     Func10F168(GetNpcs());
     Func116D0C();
@@ -354,7 +354,7 @@ void SvApplyKind2()
 // 0x005CDB2C (name is ours)
 void SvProc::FinishApply()
 {
-    GetGardenData()->townData.unk_0xEE2C.Func1144A0(0);
+    GetGardenData()->townData.shops.Func1144A0(0);
     Func10E9A4(GetNpcs());
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
@@ -456,7 +456,7 @@ void SvApplyNewTownWithMovePlayer()
     UpdateTownRegion();
     ApplyTown();
     g_SvProc.ApplyMovePlayerPls();
-    Func1082E4(GetGardenData()->townData.unk_0x1AE94.bBoardMessages);
+    Func1082E4(GetGardenData()->townData.bulletinBoard.bBoardMessages);
     Func1DEE04();
     ResetGameState();
     Func10F168(GetNpcs());

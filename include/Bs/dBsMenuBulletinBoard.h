@@ -24,7 +24,7 @@ class RenderGarden;
 struct SvBulletinBoardMessage;
 
 // The bulletin board of the town (Layout/Board/board.arc; BsMenuMgr::MENU_BBS..., opened by BsMenuBbsMgr): the messages
-// of the town (SvTownDataUnk1AE94) on two papers of board_paper that slide left/right (the arrows of the horizontal
+// of the town (SvBulletinBoard) on two papers of board_paper that slide left/right (the arrows of the horizontal
 // scroll bar, the cursor keys or the thumb), the buttons "Erase" (B_TRbtn, with a confirmation) and "Write" (B_WRbtn,
 // BsMenuMgr::s_IsBoardWriteChosen) and the close button. Class name from the RTTI, the state names translated from the
 // table, all other names are ours.

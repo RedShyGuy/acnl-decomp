@@ -52,7 +52,7 @@ private:
 };
 ASSERT_SIZE(BgInfo, 0xC);
 
-// The grass of a field, 0x4000 bytes (in the town the save data SvTownDataUnk5C::mapGrass; name is ours).
+// The grass of a field, 0x4000 bytes (in the town the save data SvTownMap::mapGrass; name is ours).
 struct FieldGrass {
     // sets all of it to 0
     void Clear(); // 0x0061437C

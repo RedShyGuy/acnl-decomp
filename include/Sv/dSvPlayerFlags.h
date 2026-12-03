@@ -191,7 +191,7 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_CLUB_TORTIMER_FIRST_ASKED = 178,
     PLAYER_FLAG_CLUB_TORTIMER_RULES_EXPLAINED = 179,
     PLAYER_FLAG_UNK_0x1F_5 = 180,
-    PLAYER_FLAG_UNK_0x1F_6 = 181,
+    PLAYER_FLAG_BEST_FRIEND_LIST_EXPLAINED = 181,
     PLAYER_FLAG_UNK_0x1F_7 = 182,
     PLAYER_FLAG_UNK_0x20_0 = 183,
     PLAYER_FLAG_UNK_0x20_1 = 184,
@@ -204,10 +204,10 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x21_0 = 191,
     PLAYER_FLAG_UNK_0x21_1 = 192,
     PLAYER_FLAG_UNK_0x21_2 = 193,
-    PLAYER_FLAG_UNK_0x21_3 = 194,
-    PLAYER_FLAG_UNK_0x21_4 = 195,
+    PLAYER_FLAG_PEOPLE_HERE_EXPLAINED = 194,
+    PLAYER_FLAG_RECEIVED_BULLETIN_BOARD_PERMIT_POINTS = 195,
     PLAYER_FLAG_UNK_0x21_5 = 196, // 3 bits
-    PLAYER_FLAG_UNK_0x22_0 = 197,
+    PLAYER_FLAG_PEOPLE_HERE_ISLAND_EXPLAINED = 197,
     PLAYER_FLAG_UNK_0x22_1 = 198, // 7 bits
     PLAYER_FLAG_UNK_0x23_0 = 199,
     PLAYER_FLAG_UNK_0x23_1 = 200,
@@ -232,15 +232,15 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x25_4 = 219,
     PLAYER_FLAG_UNK_0x25_5 = 220, // 3 bits
     PLAYER_FLAG_UNK_0x26_0 = 221,
-    PLAYER_FLAG_UNK_0x26_1 = 222,
-    PLAYER_FLAG_UNK_0x26_2 = 223,
+    PLAYER_FLAG_FRIEND_CARD_EXPLAINED = 222,
+    PLAYER_FLAG_HAS_FIRST_BEST_FRIEND = 223,
     PLAYER_FLAG_UNK_0x26_3 = 224,
     PLAYER_FLAG_UNK_0x26_4 = 225,
     PLAYER_FLAG_UNK_0x26_5 = 226,
-    PLAYER_FLAG_UNK_0x26_6 = 227,
+    PLAYER_FLAG_TPC_EXPLAINED = 227,
     PLAYER_FLAG_UNK_0x26_7 = 228,
     PLAYER_FLAG_UNK_0x27_0 = 229,
-    PLAYER_FLAG_UNK_0x27_1 = 230,
+    PLAYER_FLAG_USED_IMAGE_SHARE = 230,
     PLAYER_FLAG_SECRET_STORAGE_EXPLAINED = 231,
     PLAYER_FLAG_UNK_0x27_3 = 232,
     PLAYER_FLAG_UNK_0x27_4 = 233,
@@ -292,11 +292,11 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x2F_5 = 279,
     PLAYER_FLAG_CAN_USE_CENSUS_MENU = 280,
     PLAYER_FLAG_UNK_0x2F_7 = 281,
-    PLAYER_FLAG_UNK_0x30_0 = 282,
-    PLAYER_FLAG_UNK_0x30_1 = 283,
-    PLAYER_FLAG_UNK_0x30_2 = 284,
+    PLAYER_FLAG_INITIATIVE_INTRO_EXPLAINED = 282,
+    PLAYER_FLAG_STAMP_EXPLAINED = 283,
+    PLAYER_FLAG_COUPON_KICKOFF_EXPLAINED = 284,
     PLAYER_FLAG_UNK_0x30_3 = 285,
-    PLAYER_FLAG_UNK_0x30_4 = 286,
+    PLAYER_FLAG_TPC_INITIATIVES_EXPLAINED = 286,
     PLAYER_FLAG_UNK_0x30_5 = 287,
     PLAYER_FLAG_UNK_0x30_6 = 288,
     PLAYER_FLAG_UNK_0x30_7 = 289,
@@ -306,10 +306,10 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x31_3 = 293,
     PLAYER_FLAG_UNK_0x31_4 = 294,
     PLAYER_FLAG_UNK_0x31_5 = 295,
-    PLAYER_FLAG_UNK_0x31_6 = 296,
+    PLAYER_FLAG_CHAT_BUTTON_EXPLAINED = 296,
     PLAYER_FLAG_UNK_0x31_7 = 297,
     PLAYER_FLAG_UNK_0x32_0 = 298,
-    PLAYER_FLAG_UNK_0x32_1 = 299,
+    PLAYER_FLAG_INITIATIVES_EXPLAINED = 299,
     PLAYER_FLAG_NUM = 300,
 };
 
@@ -503,7 +503,7 @@ struct SvPlayerFlags {
     /* 0x001F.3 */ u8 clubTortimerFirstAsked : 1; // Kappn asks user for the first time
     /* 0x001F.4 */ u8 clubTortimerRulesExplained : 1;
     /* 0x001F.5 */ u8 unk_0x1F_5 : 1;
-    /* 0x001F.6 */ u8 unk_0x1F_6 : 1;
+    /* 0x001F.6 */ u8 bestFriendListExplained : 1; // the intro of the best friend list was shown
     /* 0x001F.7 */ u8 unk_0x1F_7 : 1;
     /* 0x0020.0 */ u8 unk_0x20_0 : 1;
     /* 0x0020.1 */ u8 unk_0x20_1 : 1; // lyle talked to you at your house for becoming VIP
@@ -516,10 +516,10 @@ struct SvPlayerFlags {
     /* 0x0021.0 */ u8 unk_0x21_0 : 1;
     /* 0x0021.1 */ u8 unk_0x21_1 : 1;
     /* 0x0021.2 */ u8 unk_0x21_2 : 1; // maybe donated fossil?
-    /* 0x0021.3 */ u8 unk_0x21_3 : 1;
-    /* 0x0021.4 */ u8 unk_0x21_4 : 1;
+    /* 0x0021.3 */ u8 peopleHereExplained : 1; // the intro of the people here window was shown
+    /* 0x0021.4 */ u8 receivedBulletinBoardPermitPoints : 1; // the first post on the bulletin board gave permit points
     /* 0x0021.5 */ u8 unk_0x21_5 : 3;
-    /* 0x0022.0 */ u8 unk_0x22_0 : 1; // Island People Here Tutorial
+    /* 0x0022.0 */ u8 peopleHereIslandExplained : 1; // the intro of the people here window on the island was shown
     /* 0x0022.1 */ u8 unk_0x22_1 : 7;
     /* 0x0023.0 */ u8 unk_0x23_0 : 1; // Tommy/Timmy first time selling item
     /* 0x0023.1 */ u8 unk_0x23_1 : 1;
@@ -544,15 +544,15 @@ struct SvPlayerFlags {
     /* 0x0025.4 */ u8 unk_0x25_4 : 1;
     /* 0x0025.5 */ u8 unk_0x25_5 : 3;
     /* 0x0026.0 */ u8 unk_0x26_0 : 1;
-    /* 0x0026.1 */ u8 unk_0x26_1 : 1;
-    /* 0x0026.2 */ u8 unk_0x26_2 : 1;
+    /* 0x0026.1 */ u8 friendCardExplained : 1; // the friend card was explained
+    /* 0x0026.2 */ u8 hasFirstBestFriend : 1; // set with the first best friend
     /* 0x0026.3 */ u8 unk_0x26_3 : 1;
     /* 0x0026.4 */ u8 unk_0x26_4 : 1;
     /* 0x0026.5 */ u8 unk_0x26_5 : 1;
-    /* 0x0026.6 */ u8 unk_0x26_6 : 1;
+    /* 0x0026.6 */ u8 tpcExplained : 1; // the TPC (passport) was explained (three pages SYS_2D_UI_TPC_EXPLAIN_*)
     /* 0x0026.7 */ u8 unk_0x26_7 : 1;
     /* 0x0027.0 */ u8 unk_0x27_0 : 1;
-    /* 0x0027.1 */ u8 unk_0x27_1 : 1; // Nintendo 3DS Image Share used for the first time
+    /* 0x0027.1 */ u8 usedImageShare : 1; // Nintendo 3DS Image Share used for the first time
     /* 0x0027.2 */ u8 secretStorageExplained : 1; // Tom nook tells you what the secret storage is
     /* 0x0027.3 */ u8 unk_0x27_3 : 1; // Found magic lamp for the first time
     /* 0x0027.4 */ u8 unk_0x27_4 : 1; // Talked to wisp for the first time
@@ -604,11 +604,11 @@ struct SvPlayerFlags {
     /* 0x002F.5 */ u8 unk_0x2F_5 : 1;
     /* 0x002F.6 */ u8 canUseCensusMenu : 1;
     /* 0x002F.7 */ u8 unk_0x2F_7 : 1;
-    /* 0x0030.0 */ u8 unk_0x30_0 : 1; // finished cat entry (First intro one?)
-    /* 0x0030.1 */ u8 unk_0x30_1 : 1; // finished cat entry (Second Intro one)
-    /* 0x0030.2 */ u8 unk_0x30_2 : 1; // finished all intro cat entries?
+    /* 0x0030.0 */ u8 initiativeIntroExplained : 1; // the intro dialog of the initiatives was shown
+    /* 0x0030.1 */ u8 stampExplained : 1; // the dialog after the first stamp was shown
+    /* 0x0030.2 */ u8 couponKickoffExplained : 1; // the dialog after the initiative CouponKickoff was shown
     /* 0x0030.3 */ u8 unk_0x30_3 : 1;
-    /* 0x0030.4 */ u8 unk_0x30_4 : 1; // TPC explained (Intro)
+    /* 0x0030.4 */ u8 tpcInitiativesExplained : 1; // the TPC with the initiatives was explained (SYS_2D_DIALOG_TEXT_TPC, or TPC_UPDATED after tpcExplained)
     /* 0x0030.5 */ u8 unk_0x30_5 : 1;
     /* 0x0030.6 */ u8 unk_0x30_6 : 1;
     /* 0x0030.7 */ u8 unk_0x30_7 : 1;
@@ -618,10 +618,10 @@ struct SvPlayerFlags {
     /* 0x0031.3 */ u8 unk_0x31_3 : 1;
     /* 0x0031.4 */ u8 unk_0x31_4 : 1;
     /* 0x0031.5 */ u8 unk_0x31_5 : 1; // Related to finishing first day
-    /* 0x0031.6 */ u8 unk_0x31_6 : 1;
+    /* 0x0031.6 */ u8 chatButtonExplained : 1; // the button that turns chat on or off was explained (SYS_2D_DIALOG_TEXT_CHAT_BUTTON)
     /* 0x0031.7 */ u8 unk_0x31_7 : 1;
     /* 0x0032.0 */ u8 unk_0x32_0 : 1;
-    /* 0x0032.1 */ u8 unk_0x32_1 : 1; // CAT explained in TPC (Intro)
+    /* 0x0032.1 */ u8 initiativesExplained : 1; // SYS_2D_DIALOG_TEXT_INITIATIVES was shown
     /* 0x0032.2 */ u8 unk_0x32_2 : 1;
     /* 0x0032.3 */ u8 unk_0x32_3 : 1;
     /* 0x0032.4 */ u8 unk_0x32_4 : 1;

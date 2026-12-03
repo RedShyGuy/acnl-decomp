@@ -20,6 +20,6 @@ void fgobj::BytePairPacket::Send() const
 // 0x005958D4 (name is ours)
 void fgobj::BytePairPacket::Process() const
 {
-    Func52B188(&GetGardenData()->townData.unk_0xEE0E, a, b);
+    Func52B188(&GetGardenData()->townData.savedTime, a, b);
 }
 } // namespace fgobj

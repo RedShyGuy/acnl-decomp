@@ -197,11 +197,11 @@ void Func5CB2EC()
     Func242A28(1, 1);
     Func2422F0();
     SoundMgr::SUpdateTownMelody();
-    Func108350(GetGardenDataInline()->townData.unk_0x1AE94.bBoardMessages);
+    Func108350(GetGardenDataInline()->townData.bulletinBoard.bBoardMessages);
     Func226DE4();
     SvGardenData* garden = GetGardenDataInline();
     for (u32 i = 0; i < 16; i++) {
-        garden->townData.unk_0xEDBE.lostAndFoundItems[i].ClearCommon();
+        garden->townData.lostAndFound.lostAndFoundItems[i].ClearCommon();
     }
 }
 
@@ -223,12 +223,12 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     Func2422F0();
     Func139580(Func3044DC());
     time::LoadOffset();
-    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.unk_0xEE0E);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
     event::Update(&date, false, false);
     netgame::Func582F4C();
     netgame::Func30048C(1, 1);
     SvPlayer* player = g_UnkAAFF18.pPlayer;
-    Func2FC8A4(GetGardenDataInline()->townData.unk_0xEE2C.nooksHomeItems, &player->unk_0x8F0A);
+    Func2FC8A4(GetGardenDataInline()->townData.shops.nooksHomeItems, &player->unk_0x8F0A);
     SvGetCurrentPlayer()->unk_0x8F0A = SvFgName::s_Empty;
     SoundMgr::SUpdateTownMelody();
     SvTownData& town = GetGardenDataInline()->townData;
@@ -250,7 +250,7 @@ void Func5CB690()
     Func6A6EE0();
     Func2422F0();
     Func139580(Func3044DC());
-    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.unk_0xEE0E);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
     event::Update(&date, false, false);
     Func2422F0();
     SoundMgr::SUpdateTownMelody();
@@ -380,7 +380,7 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     if (!SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(saveNo))) {
         return;
     }
-    townData.unk_0xEE2C.Func20D640(saveNo);
+    townData.shops.Func20D640(saveNo);
     townData.museum.RemovePlayer(saveNo);
     IsSaveIoOnNpcData();
     SvNpc* npcs = npcData.npcs;
@@ -415,9 +415,9 @@ void SvGardenData::SetupNewTown()
     header.Initialize();
     strcData.SetupNewTown();
     Func2EC334(&townData.playerHouses);
-    Func52B20C(&townData.unk_0xEE0E);
+    Func52B20C(&townData.savedTime);
     Func1B20B4(&townData.unk_0xEE28);
-    townData.unk_0xEE2C.Func10A2C8();
+    townData.shops.Func10A2C8();
     townData.museum.ClearExhibits2();
     Func118A7C(&townData.unk_0x1CA84);
     townData.townFlag.ResetToTemplate(22);
@@ -426,30 +426,30 @@ void SvGardenData::SetupNewTown()
 // 0x005CBD3C (name is ours)
 void SvGardenData::Clear()
 {
-    Func6142B0(&townData.unk_0x5C);
+    Func6142B0(&townData.townMap);
     strcData.Clear();
     Func27B044(&players);
     Func2EC368(&townData.playerHouses);
     townData.unk_0xEE28.Init();
-    townData.unk_0xEE2C.Clear();
+    townData.shops.Clear();
     townData.museum.Init();
     Func118A8C(&townData.unk_0x1CA84);
     Func112550(&npcData);
     Func2BFA34(&minigameData);
     Func2D4B08(&unk_0x52BB0);
-    Func52B260(&townData.unk_0xEE0E);
+    Func52B260(&townData.savedTime);
     event::Func6140F8(&townData.unk_0x1AE50);
-    Func1B2740(townData.unk_0xEDBE.lostAndFoundItems);
+    Func1B2740(townData.lostAndFound.lostAndFoundItems);
     time::SvTimeClear(&townData.unk_0x1AE6E);
     InitTownTune(townData.townTune);
     Func24EFB8(&townData.nextPwpToBuild);
     Func20C0DC(&townData.unk_0x1AE90);
-    Func1082C4(townData.unk_0x1AE94.bBoardMessages);
+    Func1082C4(townData.bulletinBoard.bBoardMessages);
     Func77A53C(&townData.unk_0x1C7A8);
-    townData.unk_0x1C7A8.unk_0x1C.Clear(true);
-    townData.unk_0x1C7A8.unk_0x1C.flags = 0;
-    townData.unk_0x1C90E.Clear(true);
-    townData.unk_0x1C90E.flags = 0;
+    townData.unk_0x1C7A8.fishingConvention.Clear(true);
+    townData.unk_0x1C7A8.fishingConvention.flags = 0;
+    townData.insectConvention.Clear(true);
+    townData.insectConvention.flags = 0;
     Func2EC05C(&townData.unk_0x1CA92);
     Func20DE14(townData.snowmen);
     townData.unk_0x1CA8C[4] = 0;

@@ -47,7 +47,7 @@ const u32 NO_PLAYER = 8;
 // (inline) two towns are the same
 DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
-    return a.tid == b.tid && a.unk_0x14 == b.unk_0x14 && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
+    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 } // namespace
 

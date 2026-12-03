@@ -1261,7 +1261,7 @@ void BsMenuTab::State_MenuOutWait()
 void BsMenuTab::State_ImageUp()
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    const bool isFirstTime = player != NULL && !player->playerFlags.unk_0x27_1;
+    const bool isFirstTime = player != NULL && !player->playerFlags.usedImageShare;
     switch (m_DialogMode) {
     case 0:
         if (AnimateOut() & (BsMenuMgr::s_pInstance->m_pBsMenuMap == NULL)) {
@@ -1282,7 +1282,7 @@ void BsMenuTab::State_ImageUp()
             if (isFirstTime) {
                 // the explanation came first: now the dialog of the post itself
                 m_DialogMode = 1;
-                player->playerFlags.unk_0x27_1 = true;
+                player->playerFlags.usedImageShare = true;
                 OpenImageUpDialog();
             } else if (net::RequestBrowser()) {
                 m_DialogMode = 3;
@@ -1597,7 +1597,7 @@ void BsMenuTab::OpenImageUpDialog()
     }
     m_Unknown0x191A = 0;
     if (m_DialogMode == 1) {
-        if (!player->playerFlags.unk_0x27_1) {
+        if (!player->playerFlags.usedImageShare) {
             request.index = SYS_2D_DIALOG_TEXT_IMAGE_SHARE_INTRO;
             g_DialogTextRequest = request;
         } else if (!net::IsBrowserAvailable()) {

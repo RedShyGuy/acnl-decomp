@@ -32,7 +32,7 @@ namespace {
 // (inline) two towns / villager references are the same
 DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
-    return a.tid == b.tid && a.unk_0x14 == b.unk_0x14 && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
+    return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 
 DECOMP_ALWAYS_INLINE bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
@@ -569,11 +569,11 @@ void SvInsectConvention::Clear(bool isReset)
     for (u32 i = 0; i < 4; i++) {
         SvPlayer* player = players->Get(static_cast<u8>(i));
         if (player != NULL) {
-            player->unk_0x8A3C.unk_0x42 = 0;
+            player->specialMail.unk_0x42 = 0;
             if (isReset) {
-                reinterpret_cast<u8&>(player->unk_0x8A3C.natLetter) &= ~7;
+                reinterpret_cast<u8&>(player->specialMail.natLetter) &= ~7;
             }
-            reinterpret_cast<u8&>(player->unk_0x8A3C.natLetter) &= ~8;
+            reinterpret_cast<u8&>(player->specialMail.natLetter) &= ~8;
         }
     }
 }
@@ -676,7 +676,7 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
                     SvPlayer* found = players->Find(&placePlayers[i]);
                     SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(players->GetIndex(found)));
                     if (!(flags & 2) && player != NULL) {
-                        reinterpret_cast<u8&>(player->unk_0x8A3C.natLetter) |= 1 << i;
+                        reinterpret_cast<u8&>(player->specialMail.natLetter) |= 1 << i;
                     }
                 }
             }
@@ -693,7 +693,7 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
         }
         for (u32 i = 0; i < 3; i++) {
             const u8 bit = 1 << i;
-            if (!(reinterpret_cast<const u8&>(player->unk_0x8A3C.natLetter) & bit)) {
+            if (!(reinterpret_cast<const u8&>(player->specialMail.natLetter) & bit)) {
                 continue;
             }
             SvMail mail;
@@ -709,7 +709,7 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
             if (mail.Func306374("Mail_SP_Kameyama", i + 1, &player->playerInfo, &paper, 17, 0)) {
                 mail.Func769154(SvFgName(static_cast<SvFgName::ID>(prize)), 0);
                 if (mail.Func2FF418(1, 1, 0)) {
-                    reinterpret_cast<u8&>(player->unk_0x8A3C.natLetter) &= ~bit;
+                    reinterpret_cast<u8&>(player->specialMail.natLetter) &= ~bit;
                 }
             }
         }
@@ -729,7 +729,7 @@ DECOMP_NOINLINE void SvInsectConvention::PostResultNotice()
         return;
     }
     flags |= 0x80;
-    SvTownDataUnk1AE94* board = &GetGardenData()->townData.unk_0x1AE94;
+    SvBulletinBoard* board = &GetGardenData()->townData.bulletinBoard;
     InsectBbsNotice notice;
     for (u32 i = 0; i < 3; i++) {
         if (placePlayers[i].IsValid()) {

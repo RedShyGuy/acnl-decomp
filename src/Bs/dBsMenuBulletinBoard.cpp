@@ -38,9 +38,9 @@ const u32 TITLE_LENGTH = 53;
 const s32 BUTTON_CURSOR_TIMER = 7;
 
 // (inline) the messages of the town
-inline SvTownDataUnk1AE94* GetBoard()
+inline SvBulletinBoard* GetBoard()
 {
-    return &GetGardenData()->townData.unk_0x1AE94;
+    return &GetGardenData()->townData.bulletinBoard;
 }
 } // namespace
 
@@ -353,7 +353,7 @@ void BsMenuBulletinBoard::OnScroll(void* container)
     const f32 move = self->m_ScrollBar.m_ThumbMove;
     self->m_Current = scroll;
     self->ShowMessage(GetBoard()->GetMessage(self->m_Current), false);
-    if (scroll + 1 < SvTownDataUnk1AE94::MESSAGE_NUM) {
+    if (scroll + 1 < SvBulletinBoard::MESSAGE_NUM) {
         self->m_Current = scroll + 1;
         self->ShowMessage(GetBoard()->GetMessage(self->m_Current), true);
         self->m_Current = scroll;
@@ -687,7 +687,7 @@ oml::framework::Result BsMenuBulletinBoard::Calc()
         // the thumb is taken
         const s32 current = m_Current;
         ShowMessage(GetBoard()->GetMessage(m_Current), false);
-        if (current + 1 < SvTownDataUnk1AE94::MESSAGE_NUM) {
+        if (current + 1 < SvBulletinBoard::MESSAGE_NUM) {
             m_Current++;
             ShowMessage(GetBoard()->GetMessage(m_Current), true);
             m_Current = current;

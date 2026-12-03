@@ -18,7 +18,7 @@ extern const nn::math::VEC2 VEC2_ZERO;
 namespace {
 // the initiatives (SvInitiative::Name; 0: none)
 const u32 INITIATIVE_NUM = 102;
-// the bit of SvPlayerInitiative::unk_0x1B4 of an initiative: the stamp was shown
+// the bit of SvPlayerInitiative::initiativeFlags of an initiative: the stamp was shown
 const u8 INITIATIVE_STAMP_SHOWN = 1 << 1;
 } // namespace
 
@@ -80,7 +80,7 @@ void ContentList::SetupItems()
             continue;
         }
         bool isCompleted = Func7167E8(initiative, id);
-        if (isCompleted && !(initiative->unk_0x1B4[id] & INITIATIVE_STAMP_SHOWN)) {
+        if (isCompleted && !(initiative->initiativeFlags[id] & INITIATIVE_STAMP_SHOWN)) {
             m_IsNewStamp[row] = true;
             isCompleted = false;
         } else {

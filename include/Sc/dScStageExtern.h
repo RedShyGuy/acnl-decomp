@@ -49,7 +49,7 @@ void Func1E83DC(); // 0x001E83DC
 void Func1E8A48(); // 0x001E8A48
 void Func133CB8(script::StrMgr* strMgr); // 0x00133CB8 (the scene group of the strings is freed)
 void Func4DEDC4(); // 0x004DEDC4
-// (the items of SvTownDataUnkEE2C::unk_0x13428 when the next stage is RecycleShop)
+// (the items of SvTownShops::unk_0x13428 when the next stage is RecycleShop)
 void Func20D838(SvFgName* items); // 0x0020D838
 void Func6D401C(); // 0x006D401C
 

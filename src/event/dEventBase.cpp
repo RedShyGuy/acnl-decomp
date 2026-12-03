@@ -32,7 +32,7 @@ u16 GetRegionMask()
     }
     // (a debug path that returns Func165B08() is disabled)
     if (g_SvIsSaveMemoryValid) {
-        return 1 << (GetGardenPlus()->data.townData.unk_0xEDAA & 0xF);
+        return 1 << (GetGardenPlus()->data.townData.region & 0xF);
     }
     return 1 << ::GetRegion();
 }

@@ -5,7 +5,7 @@
 // 0x00587108
 void audio::bgm::StageOpusDepart::InitCloseHour()
 {
-    m_CloseHour = GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka.IsNightOwlOrdinance() ? 24 : 21;
+    m_CloseHour = GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance() ? 24 : 21;
 }
 
 // 0x00587138

@@ -31,7 +31,7 @@ public:
     typedef Bank<1024, 1, false, BankVramConfig<0, 0, 0, 0, false> > FtrSoundBank;
 
     static const u32 FTR_SOUND_BANK_NUM = 50;
-    // the two camping cars of the campground (left and right: SvTownDataUnkEE2C::campgroundCampingCar)
+    // the two camping cars of the campground (left and right: SvTownShops::campgroundCampingCar)
     static const u32 CAMPING_CAR_NUM = 2;
     // the placed items of a camping car info (Func71FF94)
     static const u32 CAMPING_CAR_ITEM_NUM = 24;

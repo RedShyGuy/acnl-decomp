@@ -501,20 +501,20 @@ void BsMenuBestFriendRegister::State_Dialog()
         m_IsIntroDone = false;
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL && !BsMenuMgr::Func6D520C()) {
-            player->playerFlags.unk_0x21_3 = true;
+            player->playerFlags.peopleHereExplained = true;
         }
     } else if (m_IsBlockIntroDone == true) {
         m_IsBlockIntroDone = false;
         SvPlayer* player = SvGetCurrentPlayer();
         BsMenuMgr* mgr = BsMenuMgr::Get();
         if (player != NULL && !BsMenuMgr::Func6D520C() && !mgr->m_IsCancel) {
-            player->playerFlags.unk_0x22_0 = true;
+            player->playerFlags.peopleHereIslandExplained = true;
         }
     } else if (m_IsFriendCardDone == true) {
         m_IsFriendCardDone = false;
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL && !BsMenuMgr::Func6D520C()) {
-            player->playerFlags.unk_0x26_1 = true;
+            player->playerFlags.friendCardExplained = true;
         }
     }
     const u8 result = BsMenuMgr::s_Result;
@@ -626,7 +626,7 @@ void BsMenuBestFriendRegister::State_Neutral()
             return;
         }
         const SvPlayer* player = SvGetCurrentPlayer();
-        if (player != NULL && !player->playerFlags.unk_0x31_6) {
+        if (player != NULL && !player->playerFlags.chatButtonExplained) {
             // the chat button is explained once
             SetDialogText(SYS_2D_DIALOG_TEXT_CHAT_BUTTON);
             ClearActions();
@@ -854,7 +854,7 @@ void BsMenuBestFriendRegister::State_NewDialog()
     SvPlayer* player = SvGetCurrentPlayer();
     BsMenuMgr* mgr = BsMenuMgr::Get();
     if (player != NULL && !BsMenuMgr::Func6D520C() && !mgr->m_IsCancel) {
-        player->playerFlags.unk_0x31_6 = true;
+        player->playerFlags.chatButtonExplained = true;
     }
     if (m_pYesAction != NULL) {
         (this->*m_pYesAction)();
@@ -1016,7 +1016,7 @@ void BsMenuBestFriendRegister::State_CommonButtonIn()
     }
     if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
         // the window and the blocking are explained once on the island
-        if (player->playerFlags.unk_0x22_0) {
+        if (player->playerFlags.peopleHereIslandExplained) {
             Change(&BsMenuBestFriendRegister::State_Neutral);
             return;
         }
@@ -1026,13 +1026,13 @@ void BsMenuBestFriendRegister::State_CommonButtonIn()
         Change(&BsMenuBestFriendRegister::State_DialogIn);
         return;
     }
-    if (player->playerFlags.unk_0x21_3) {
+    if (player->playerFlags.peopleHereExplained) {
         Change(&BsMenuBestFriendRegister::State_Neutral);
         return;
     }
     if (net::Net::Get()->IsLocal()) {
         const bool isCardSet = nn::friends::CTR::detail::IsPlayedGameHidden();
-        const bool isCardExplained = player->playerFlags.unk_0x26_1;
+        const bool isCardExplained = player->playerFlags.friendCardExplained;
         if (isCardSet) {
             if (isCardExplained) {
                 SetUiDialog(SYS_2D_UI_PEOPLE_HERE_FRIEND_CARD_DONE, SYS_2D_UI_BUTTON_NEXT);
@@ -1204,9 +1204,9 @@ void BsMenuBestFriendRegister::State_RegisterBestFriend()
     g_CommonDialogArg.okSe = SE_SYS_DECIDE_L;
     ClearActions();
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && !player->playerFlags.unk_0x26_2) {
+    if (player != NULL && !player->playerFlags.hasFirstBestFriend) {
         // the first best friend: how to check on them
-        player->playerFlags.unk_0x26_2 = true;
+        player->playerFlags.hasFirstBestFriend = true;
         m_pYesAction = &BsMenuBestFriendRegister::OpenCheckBestFriendsDialog;
     }
     Change(&BsMenuBestFriendRegister::State_DialogIn);

@@ -19,9 +19,9 @@ namespace {
 const size_t MESSAGE_SIZE = 428;
 
 // (inline) the messages of the bulletin board
-DECOMP_ALWAYS_INLINE SvTownDataUnk1AE94* GetBoard()
+DECOMP_ALWAYS_INLINE SvBulletinBoard* GetBoard()
 {
-    return &GetGardenData()->townData.unk_0x1AE94;
+    return &GetGardenData()->townData.bulletinBoard;
 }
 } // namespace
 

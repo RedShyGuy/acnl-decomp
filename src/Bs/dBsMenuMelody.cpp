@@ -393,8 +393,8 @@ oml::framework::Result BsMenuMelody::Initialize()
         if (m_IsLetter) {
             SvMail* mail = GetLetterMail();
             if (mail != NULL) {
-                UnpackMelody(reinterpret_cast<const u8*>(&mail->unk_0x278), &m_Melody);
-                UnpackMelody(reinterpret_cast<const u8*>(&GetLetterMail()->unk_0x278), &m_OriginalMelody);
+                UnpackMelody(reinterpret_cast<const u8*>(&mail->melody), &m_Melody);
+                UnpackMelody(reinterpret_cast<const u8*>(&GetLetterMail()->melody), &m_OriginalMelody);
             }
         } else {
             UnpackMelody(GetGardenPlus()->data.townData.townTune, &m_Melody);
@@ -515,7 +515,7 @@ oml::framework::Result BsMenuMelody::Finalize()
                 if (m_IsLetter) {
                     SvMail* mail = GetLetterMail();
                     if (mail != NULL) {
-                        PackMelody(reinterpret_cast<u8*>(&mail->unk_0x278), &m_Melody);
+                        PackMelody(reinterpret_cast<u8*>(&mail->melody), &m_Melody);
                     }
                 } else {
                     PackMelody(GetGardenData()->townData.townTune, &m_Melody);

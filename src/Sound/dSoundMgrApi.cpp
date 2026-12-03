@@ -718,7 +718,7 @@ void SoundMgr::SCreateSeaMgr()
         if (s_IsSeaCreated) {
             SoundSeaMgr::s_pInstance->m_Type = SoundSeaMgr::TYPE_VILLAGE;
         }
-        bool side = GetGardenPlus()->data.townData.unk_0x5C.oceanSide == 1;
+        bool side = GetGardenPlus()->data.townData.townMap.oceanSide == 1;
         if (s_IsSeaCreated) {
             SoundSeaMgr::s_pInstance->SetOceanSide(side);
         }
@@ -726,7 +726,7 @@ void SoundMgr::SCreateSeaMgr()
         if (s_IsSeaCreated) {
             SoundSeaMgr::s_pInstance->m_Type = SoundSeaMgr::TYPE_DOWNTOWN;
         }
-        bool side = GetGardenPlus()->data.townData.unk_0x5C.oceanSide == 1;
+        bool side = GetGardenPlus()->data.townData.townMap.oceanSide == 1;
         if (s_IsSeaCreated) {
             SoundSeaMgr::s_pInstance->SetOceanSide(side);
         }

@@ -1755,8 +1755,8 @@ void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b)
 {
     SvMailPerson* receiver = NULL;
     SvMailPerson* sender = NULL;
-    const u8 receiverKind = mail->receiver.unk_0x30;
-    const u8 senderKind = mail->sender.unk_0x30;
+    const u8 receiverKind = mail->receiver.kind;
+    const u8 senderKind = mail->sender.kind;
     if (receiverKind == 1 || receiverKind == 3 || receiverKind == 6) {
         receiver = &mail->receiver;
     }

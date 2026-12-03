@@ -61,13 +61,13 @@ const u32 REQUESTED_ITEM_PLACED = REQUESTED_ITEM_SECOND_LIST + TicketList::LIST1
 
 // the campground part of the shops of the town (inline; the original tests the address for NULL; EndInitialize reads it
 // through GetGardenData, the others through GetGardenPlus)
-inline SvTownDataUnkEE2C* GetCampground()
+inline SvTownShops* GetCampground()
 {
-    return &GetGardenPlus()->data.townData.unk_0xEE2C;
+    return &GetGardenPlus()->data.townData.shops;
 }
-inline SvTownDataUnkEE2C* GetCampgroundOfData()
+inline SvTownShops* GetCampgroundOfData()
 {
-    return &GetGardenData()->townData.unk_0xEE2C;
+    return &GetGardenData()->townData.shops;
 }
 
 // (inline) the weather values that set SvTownFlags::unk_0xF_4 (meaning of the values unknown)
@@ -191,13 +191,13 @@ bool ScStage::StartInitialize()
         if (fruit->IsUsual() && Func5C3750()) {
             SvPlayer* current = SvGetCurrentPlayer();
             if (current != NULL &&
-                (!current->unk_0xA47A.item.IsUsual() || stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
+                (!current->townFruit.item.IsUsual() || stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
                  stage::GetCurrent() == stage::NAME_STATION)) {
                 SvPlayerData* players = &GetGardenData()->players;
                 for (u32 i = 0; i < 4; i++) {
                     SvPlayer* player = players->Get(i);
                     if (player != NULL && player->playerInfo.IsValid()) {
-                        player->unk_0xA47A.item = *fruit;
+                        player->townFruit.item = *fruit;
                     }
                 }
             }
@@ -371,7 +371,7 @@ oml::framework::Result ScStage::UpdateInitialize()
         if (!(m_InitFlags & INIT_CAMPING_CAR_ITEMS)) {
             bool isLoaded = true;
             if (stage::GetOffsetZ() != 0) {
-                SvTownDataUnkEE2C* camp = GetCampground();
+                SvTownShops* camp = GetCampground();
                 if (camp != NULL) {
                     const bool isLoaded0 = LoadCampingCarInfo(camp->campgroundCampingCar[0], 0);
                     const bool isLoaded1 = LoadCampingCarInfo(camp->campgroundCampingCar[1], 1);
@@ -444,7 +444,7 @@ bool ScStage::EndInitialize()
     stage::ClearOffset();
     if (!netgame::IsMultiPlayer() && Func5C3750() &&
         !stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent())) {
-        SvTownDataUnkEE2C* camp = GetCampgroundOfData();
+        SvTownShops* camp = GetCampgroundOfData();
         if (camp != NULL && Func1B6350(camp->campgroundCampingCar[1])) {
             u32 npcId = camp->campgroundCampingCar[1];
             switch (npcId) {
@@ -580,7 +580,7 @@ bool ScStage::EndFinalize()
     time::StartPlayTimer();
 
     if (!netgame::IsMultiPlayer() && stage::GetNext() == stage::NAME_RECYCLE_SHOP) {
-        Func20D838(GetGardenData()->townData.unk_0xEE2C.unk_0x13428);
+        Func20D838(GetGardenData()->townData.shops.unk_0x13428);
     }
     Func6D401C();
     if (HeapInit::s_pMyDesignWorkHeap != NULL) {
@@ -685,7 +685,7 @@ const SvFgName* ScStage::GetCampingCarMusic()
     static SvFgName s_Music;
 
     u16 npcId = NO_NPC;
-    SvTownDataUnkEE2C* camp = GetCampground();
+    SvTownShops* camp = GetCampground();
     if (camp != NULL) {
         switch (stage::GetCurrent()) {
         case stage::NAME_CAMPING_CAR_A:
@@ -747,7 +747,7 @@ bool ScStage::LoadCampingCarData()
         sead::SafeStringBase<char>("NpcCampingCarInfo/campingCarContainerString.bin"), heap);
     isLoaded &= m_SeatInfo.Read(sead::SafeStringBase<char>("NpcCampingCarInfo/campingCarSeatInfo.bin"), heap);
     isLoaded &= m_ConpaneInfo.Read(sead::SafeStringBase<char>("NpcCampingCarInfo/campingCarConpaneInfo.bin"), heap);
-    SvTownDataUnkEE2C* camp = GetCampground();
+    SvTownShops* camp = GetCampground();
     if (camp == NULL) {
         return isLoaded;
     }

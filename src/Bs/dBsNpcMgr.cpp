@@ -722,7 +722,7 @@ inline bool HasYutaroLampOnField(Field* field)
 bool BsNpcMgr::HasYutaroLamp()
 {
     // the items of the town
-    SvTownDataUnk5C* map = &GetGardenData()->townData.unk_0x5C;
+    SvTownMap* map = &GetGardenData()->townData.townMap;
     for (s32 z = 0; z < 4; z++) {
         for (s32 x = 0; x < 5; x++) {
             SvFgBlock* block = Func2FAECC(map, x, z);
@@ -834,7 +834,7 @@ bool BsNpcMgr::Func697C40()
     if (netgame::IsMultiPlayer()) {
         return false;
     }
-    SvTownDataUnkEE2C* camp = &GetGardenPlus()->data.townData.unk_0xEE2C;
+    SvTownShops* camp = &GetGardenPlus()->data.townData.shops;
     // (the original tests the address of the items for NULL)
     const SvFgName* items = camp->campgroundShopItems;
     if (items != NULL) {
@@ -1128,7 +1128,7 @@ bool BsNpcMgr::Func699598()
 {
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        if (reinterpret_cast<const u8*>(&player->unk_0x8A3C)[0x67] & 8) {
+        if (reinterpret_cast<const u8*>(&player->specialMail)[0x67] & 8) {
             GetGardenData()->townData.unk_0x1DAC7 |= 2;
             return false;
         }
@@ -1170,7 +1170,7 @@ void BsNpcMgr::SetupVillageGuards()
         size.x = unit * 4.0f;
         size.y = unit * 10.0f;
         size.z = unit * 11.0f;
-        if (GetGardenPlus()->data.townData.unk_0x5C.oceanSide == 0) {
+        if (GetGardenPlus()->data.townData.townMap.oceanSide == 0) {
             position.x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
         } else {
             position.x -= FdInfo::UNIT_WORLD_SIZE_HALF_XF;
@@ -2871,7 +2871,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
     }
 
     // the villagers of the club (meaning of Func7179B8 / Func717DA4 unknown)
-    SvTownDataUnkEE2C* shops = &GetGardenPlus()->data.townData.unk_0xEE2C;
+    SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
     u8* club = &shops->clubLolUnlockState;
     if (club != NULL && Func7179B8(club)) {
         for (s32 i = 0; i < 10; i++) {
@@ -3983,7 +3983,7 @@ void BsNpcMgr::Func6A19A4(BitSet32* set)
     }
     u8 newState;
     if (current == stage::NAME_CLUB444_DJKK || current == stage::NAME_CLUB444_LIVE) {
-        u8* club = &GetGardenPlus()->data.townData.unk_0xEE2C.clubLolUnlockState;
+        u8* club = &GetGardenPlus()->data.townData.shops.clubLolUnlockState;
         if (club == NULL) {
             return;
         }

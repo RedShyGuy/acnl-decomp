@@ -10,7 +10,7 @@
 struct SvTownId {
     /* 0x0000 */ u16 tid; // Default is 0
     /* 0x0002 */ char16 dataTownName[9]; // Default is 0
-    /* 0x0014 */ u8 unk_0x14; // Default is 0xA
+    /* 0x0014 */ u8 region; // the region of the town (an index like GetRegionIndex); 10 = none (default)
     /* 0x0015 */ u8 unk_0x15;
 
     // a town is set (tid != 0)

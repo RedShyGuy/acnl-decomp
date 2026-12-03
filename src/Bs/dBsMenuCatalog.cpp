@@ -186,7 +186,7 @@ void BsMenuCatalog::Order()
                 SvMail mail;
                 SvFgName paper(ORDER_PAPER);
                 s_OrderedItem = item;
-                const u8 level = GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka.nooklingState;
+                const u8 level = GetGardenPlus()->data.townData.shops.shopZakka.nooklingState;
                 mail.LoadPlayer("Mail_SP_Kodanuki", level, &player->playerInfo, &paper, s_OrderSenders[level],
                                 &BsMenuCatalog::OrderLetterCallback);
                 mail.Func769154(item, 0);
@@ -219,7 +219,7 @@ void BsMenuCatalog::Order()
             }
             TicketList* list = static_cast<TicketList*>(m_pList);
             const SvFgName* item = list->m_Selected != -1 ? &list->m_Items[list->m_Selected] : &SvFgName::s_Empty;
-            SvTownDataUnkEE2C* shops = &GetGardenPlus()->data.townData.unk_0xEE2C;
+            SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
             arg.pFile = "SYS_2D_Dialog_Text";
             if (player->HasFreeCampgroundOrder()) {
                 const u16 car = stage::GetCurrent() == stage::NAME_CAMPING_CAR_A ? shops->campgroundCampingCar[0]
@@ -237,7 +237,7 @@ void BsMenuCatalog::Order()
         }
         }
     }
-    GetGardenData()->townData.unk_0xEE2C.shopZakka.AddBellsSpent(spent);
+    GetGardenData()->townData.shops.shopZakka.AddBellsSpent(spent);
 }
 
 // 0x0021A854 (name is ours)

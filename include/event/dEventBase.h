@@ -47,7 +47,7 @@ inline Time ToTime(const nn::fnd::DateTimeParameters& date)
 }
 
 // the regions of the game (event::GetRegionMask, the bits of EventBase::Info::regionMask): the index the game makes from
-// the region and the language of the console (::GetRegion 0x5D51AC); the town keeps it in SvTownData::unk_0xEDAA
+// the region and the language of the console (::GetRegion 0x5D51AC); the town keeps it in SvTownData::region
 enum Region : u8
 {
     REGION_JAPAN = 0,
@@ -189,7 +189,7 @@ public:
 };
 ASSERT_SIZE(EventBase, 0x3C);
 
-// the bit of the Region of the town (low four bits of SvTownData::unk_0xEDAA; without a save the one of the console;
+// the bit of the Region of the town (low four bits of SvTownData::region; without a save the one of the console;
 // 0 in a dream)
 DECOMP_NOINLINE u16 GetRegionMask(); // 0x0058FED4
 } // namespace event

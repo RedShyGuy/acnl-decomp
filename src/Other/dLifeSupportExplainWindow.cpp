@@ -18,7 +18,7 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// the bit of SvPlayerInitiative::unk_0x1B4 of an initiative: the stamp was shown (as in ContentList)
+// the bit of SvPlayerInitiative::initiativeFlags of an initiative: the stamp was shown (as in ContentList)
 const u8 INITIATIVE_STAMP_SHOWN = 1 << 1;
 // the format of the numbers (WordNumDigit)
 const u32 NUMBER_BASE = 10;
@@ -94,7 +94,7 @@ void LifeSupportExplainWindow::SetInitiative(s32 index)
     SetText(id);
     SetCount(id, initiative->initiativeProgress[id]);
     bool isCompleted = Func7167E8(initiative, id);
-    if (isCompleted && !(initiative->unk_0x1B4[id] & INITIATIVE_STAMP_SHOWN)) {
+    if (isCompleted && !(initiative->initiativeFlags[id] & INITIATIVE_STAMP_SHOWN)) {
         m_IsNewStamp = true;
         isCompleted = false;
     } else {
@@ -119,7 +119,7 @@ void LifeSupportExplainWindow::SetText(u32 id)
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(goal, 0);
     if (player != NULL) {
-        const script::WordFix<33> name = player->unk_0xA47A.item.GetName(NULL);
+        const script::WordFix<33> name = player->townFruit.item.GetName(NULL);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2C0(name, 0);
     }
     script::UiMgr::s_pInstance->ReadWord(&text, "STR_LifeSupport_Explain", static_cast<u8>(id - 1), 0);

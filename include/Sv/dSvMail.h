@@ -40,7 +40,7 @@ struct SvMailPerson {
     SvMailPerson()
     {
         std::memset(static_cast<void*>(&id), 0, 0x30);
-        unk_0x30 = 0;
+        kind = 0;
     }
 
     // (names are ours) the person from an id / from a villager (0x006148BC), with the kind; the kind becomes 6 / 1 and 3
@@ -57,19 +57,19 @@ struct SvMailPerson {
 
     /* 0x0000 */ SvPersonalId id;
     /* 0x002E */ u16 pad_0x2E;
-    /* 0x0030 */ u8 unk_0x30;
+    /* 0x0030 */ u8 kind;
 };
 #pragma pack(pop)
 ASSERT_SIZE(SvMailPerson, 0x31);
 
 // the 8 bytes at the end of a letter (type and name ours): an empty constructor, copied with its own assignment
-struct SvMailUnk278 {
-    SvMailUnk278() {}
-    SvMailUnk278& operator=(const SvMailUnk278& other); // 0x00311C60
+struct SvMailMelody {
+    SvMailMelody() {}
+    SvMailMelody& operator=(const SvMailMelody& other); // 0x00311C60
 
     /* 0x0000 */ u32 data[2];
 };
-ASSERT_SIZE(SvMailUnk278, 0x8);
+ASSERT_SIZE(SvMailMelody, 0x8);
 
 struct SvMail {
     // (game code of dSvMail, not decompiled yet) the members are built and the letter is cleared / the members are
@@ -163,7 +163,7 @@ struct SvMail {
     /* 0x0272 */ u8 letterType; // 0x88 time capsule
     /* 0x0273 */ u8 unk_0x273;
     /* 0x0274 */ SvFgName attachedItem;
-    /* 0x0278 */ SvMailUnk278 unk_0x278;
+    /* 0x0278 */ SvMailMelody melody;
 };
 ASSERT_SIZE(SvMail, 0x280);
 

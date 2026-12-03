@@ -38,9 +38,9 @@ const u32 MESSAGE_WORD_SIZE = 201;
 const u32 PERMIT_POINTS = 3;
 
 // (inline) the messages of the bulletin board
-DECOMP_ALWAYS_INLINE SvTownDataUnk1AE94* GetBoard()
+DECOMP_ALWAYS_INLINE SvBulletinBoard* GetBoard()
 {
-    return &GetGardenData()->townData.unk_0x1AE94;
+    return &GetGardenData()->townData.bulletinBoard;
 }
 } // namespace
 
@@ -161,8 +161,8 @@ void BsMenuBbsEditer::State_KeyboardOut()
         const PlayerSaveNumber saveNo = SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4));
         GetBoard()->GetMessage(index)->Func118788(saveNo);
         SvPlayer* player = SvGetCurrentPlayer();
-        if (player != NULL && !player->playerFlags.unk_0x21_4 && AddPermitPoints(player, PERMIT_POINTS, false)) {
-            player->playerFlags.unk_0x21_4 = true;
+        if (player != NULL && !player->playerFlags.receivedBulletinBoardPermitPoints && AddPermitPoints(player, PERMIT_POINTS, false)) {
+            player->playerFlags.receivedBulletinBoardPermitPoints = true;
         }
     }
     BsMenuBbsMgr::s_pInstance->SendPacket(true, index);

@@ -5,7 +5,7 @@
 #include "Sv/dSvFgName.h"
 
 // The items of one block (acre) of a field, 16*16 units (name and layout after libgarden sv/SvFgBlock.hpp; the function
-// names are ours). The town and island data hold them for the blocks with items (SvTownDataUnk5C, SvTownDataUnk1CA92).
+// names are ours). The town and island data hold them for the blocks with items (SvTownMap, SvTownDataUnk1CA92).
 struct SvFgBlock {
     DECOMP_EMIT_COPY SvFgBlock() {} // 0x006F08EC
     // (only the items are destroyed)

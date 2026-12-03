@@ -216,7 +216,7 @@ void LifeSupportWindow::State_ExplainIn()
         return;
     }
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && !player->playerFlags.unk_0x30_0) {
+    if (player != NULL && !player->playerFlags.initiativeIntroExplained) {
         const u32 id = Func716500(&player->initiative, 0);
         BsMenuPassport::s_pInstance->OpenIntroDialog(id == SvInitiative::FashionForward);
     }
@@ -272,15 +272,15 @@ void LifeSupportWindow::State_StampDemo()
         const u32 id = Func716500(initiative, 0);
         SvPlayerFlags* flags = &player->playerFlags;
         if (Func7167E8(initiative, SvInitiative::CouponKickoff)) {
-            if (!flags->unk_0x30_2) {
-                flags->unk_0x30_0 = true;
-                flags->unk_0x30_1 = true;
+            if (!flags->couponKickoffExplained) {
+                flags->initiativeIntroExplained = true;
+                flags->stampExplained = true;
                 passport->OpenKickoffDialog();
                 m_IsRefreshRequested = true;
             }
-        } else if (!flags->unk_0x30_1) {
+        } else if (!flags->stampExplained) {
             passport->OpenStampDialog(id == SvInitiative::FashionForward);
-            flags->unk_0x30_0 = true;
+            flags->initiativeIntroExplained = true;
             m_IsRefreshRequested = true;
         }
     }
@@ -370,7 +370,7 @@ void LifeSupportWindow::Trans_ExplainOut()
 void LifeSupportWindow::State_ExplainWait()
 {
     const SvPlayer* player = SvGetCurrentPlayer();
-    if (!player->playerFlags.unk_0x26_6 && !player->playerFlags.unk_0x32_1) {
+    if (!player->playerFlags.tpcExplained && !player->playerFlags.initiativesExplained) {
         return;
     }
     if (HasNewStamp(m_List)) {

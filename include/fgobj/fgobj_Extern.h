@@ -125,7 +125,7 @@ bool Func150238(void* module, f32* scale, s32 id); // 0x00150238
 // the object 0x00950534 and a value of it (index 12; meaning unknown)
 extern void* g_pUnk950534;
 const u32* Func2AB114(const void* object, s32 index); // 0x002AB114
-// the last three byte pairs of a BytePairPacket in the town data from SvTownData::unk_0xEE0E (pairs at +0x10, number
+// the last three byte pairs of a BytePairPacket in the town data from SvTownData::savedTime (pairs at +0x10, number
 // +0x16, index of the last +0x17; meaning unknown)
 void Func52B188(void* object, u8 a, u8 b); // 0x0052B188
 // the actor of the player (PlayerGetActor) when two of its flags at +0x66 are set, else NULL (meaning unknown)

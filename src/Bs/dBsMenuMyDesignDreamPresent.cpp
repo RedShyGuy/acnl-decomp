@@ -516,7 +516,7 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
         SvDesignStand* stand = &stands[i];
         AddDesign(stand->xCoord != NO_POSITION && stand->yCoord != NO_POSITION ? &stand->pattern : NULL);
     }
-    SvTownDataUnkEF14* displays = &GetGardenPlus()->data.townData.unk_0xEE2C.unk_0xEF14;
+    SvAbleDisplays* displays = &GetGardenPlus()->data.townData.shops.ableDisplays;
     for (u32 i = 0; i < ABLE_DISPLAY_NUM; i++) {
         AddDesign(displays->GetDesign(i));
     }

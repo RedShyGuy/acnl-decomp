@@ -19,7 +19,7 @@ namespace g3d {
 class ResourceLoader;
 } // namespace g3d
 struct FieldGrass;
-struct SvTownDataUnk5C;
+struct SvTownMap;
 
 // Functions of the game that the field code calls and that are not decompiled yet (names after the addresses until their
 // owners are known).
@@ -43,9 +43,9 @@ const SvFgName* Func721010(void* room, s32 x, s32 z, u32 layer); // 0x00721010
 bool Func6141DC(s32 x, s32 z); // 0x006141DC
 // the items / the grass of the town map
 struct SvFgBlock;
-SvFgBlock* Func2FAECC(SvTownDataUnk5C* map, s32 x, s32 z); // 0x002FAECC
-FieldGrass* Func614230(SvTownDataUnk5C* map); // 0x00614230
-// the acre of a map position (x, y) of the town map from SvTownDataUnk5C::oceanSide on (the acres follow at +4)
+SvFgBlock* Func2FAECC(SvTownMap* map, s32 x, s32 z); // 0x002FAECC
+FieldGrass* Func614230(SvTownMap* map); // 0x00614230
+// the acre of a map position (x, y) of the town map from SvTownMap::oceanSide on (the acres follow at +4)
 u16* Func75EBB4(u8* townMap, s32 x, s32 y); // 0x0075EBB4
 
 // (FieldFactory::Create) the functions that it calls for the rooms

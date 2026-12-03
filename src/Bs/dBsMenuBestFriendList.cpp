@@ -898,7 +898,7 @@ void BsMenuBestFriendList::State_In()
     m_ListLayout.UnbindAnimation(&m_ListInAnim, m_ListLayout.FindGroup("G_inout"), false);
     BsMenuTab::s_Flags |= BsMenuTab::MENU_IN_DONE;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && !player->playerFlags.unk_0x1F_6) {
+    if (player != NULL && !player->playerFlags.bestFriendListExplained) {
         // the list is explained once (the flag is set when the last page closes, see m_IsIntroDone)
         SetUiDialog(SYS_2D_UI_BEST_FRIEND_INTRO_1, SYS_2D_UI_BUTTON_NEXT);
         m_pNextAction = &BsMenuBestFriendList::OpenIntroDialog2;
@@ -1049,7 +1049,7 @@ void BsMenuBestFriendList::State_DialogOut()
         m_IsIntroDone = 0;
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL && !BsMenuMgr::Func6D520C()) {
-            player->playerFlags.unk_0x1F_6 = true;
+            player->playerFlags.bestFriendListExplained = true;
         }
     }
     const u8 result = BsMenuMgr::s_Result;

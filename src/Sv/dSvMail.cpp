@@ -23,12 +23,12 @@ namespace {
 // (inline) the header of the current player: the one of the future letters for a receiver of the kind 6
 DECOMP_ALWAYS_INLINE void SetHeaderOfPlayer(SvMail* mail, const SvPlayer* player)
 {
-    if (mail->receiver.unk_0x30 == 6) {
-        mail->receiverNameIndent = player->unk_0x8908.defaultFutureLtrReceiverNameIndent;
-        std::memcpy(mail->header, player->unk_0x8908.futureLetterHeader, sizeof(mail->header));
+    if (mail->receiver.kind == 6) {
+        mail->receiverNameIndent = player->letterTexts.defaultFutureLtrReceiverNameIndent;
+        std::memcpy(mail->header, player->letterTexts.futureLetterHeader, sizeof(mail->header));
     } else {
-        mail->receiverNameIndent = player->unk_0x8908.defaultLtrReceiverNameIndent;
-        std::memcpy(mail->header, player->unk_0x8908.letterHeader, sizeof(mail->header));
+        mail->receiverNameIndent = player->letterTexts.defaultLtrReceiverNameIndent;
+        std::memcpy(mail->header, player->letterTexts.letterHeader, sizeof(mail->header));
     }
 }
 
@@ -59,13 +59,13 @@ void SvMail::InitPlayerLetter(const SvFgName& paper)
     if (player == NULL) {
         return;
     }
-    sender.unk_0x30 = 1;
+    sender.kind = 1;
     netgame::AssignPersonalId(&sender.id, &player->playerInfo);
     letterFlag = (letterFlag & ~7) | 3;
-    if (player->unk_0x8908.defaultFutureLtrReceiverNameIndent >= 32) {
-        Func1B29AC(player->unk_0x8908.letterHeader);
+    if (player->letterTexts.defaultFutureLtrReceiverNameIndent >= 32) {
+        Func1B29AC(player->letterTexts.letterHeader);
     }
-    std::memcpy(signature, player->unk_0x8908.letterSignature, sizeof(signature));
+    std::memcpy(signature, player->letterTexts.letterSignature, sizeof(signature));
     SetHeaderOfPlayer(this, player);
 }
 
@@ -74,7 +74,7 @@ void SvMail::SetReceiverNpc(s32 npcIndex)
 {
     void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, npcIndex);
     if (npc != NULL && Func302050(static_cast<const SvNpcRef*>(npc))) {
-        receiver.unk_0x30 = 2;
+        receiver.kind = 2;
         // (the person holds a villager reference in place of the player)
         Func6148BC(reinterpret_cast<SvNpcRef*>(&receiver.id), static_cast<const SvNpcRef*>(npc));
     }
@@ -91,11 +91,11 @@ void SvMail::SetReceiverFuture()
     if (player == NULL) {
         return;
     }
-    receiver.unk_0x30 = 1;
+    receiver.kind = 1;
     netgame::AssignPersonalId(&receiver.id, &player->playerInfo);
-    receiver.unk_0x30 = 6;
-    receiverNameIndent = player->unk_0x8908.defaultFutureLtrReceiverNameIndent;
-    std::memcpy(header, player->unk_0x8908.futureLetterHeader, sizeof(header));
+    receiver.kind = 6;
+    receiverNameIndent = player->letterTexts.defaultFutureLtrReceiverNameIndent;
+    std::memcpy(header, player->letterTexts.futureLetterHeader, sizeof(header));
 }
 
 // 0x005CC8F4 (name is ours)
@@ -161,23 +161,23 @@ void SvMail::FinishWriting()
 // 0x005CCB40 (name is ours)
 void SvMailPerson::SetKindFuture()
 {
-    unk_0x30 = 6;
+    kind = 6;
 }
 
 // 0x005CCF24 (name is ours)
 void SvMailPerson::Func5CCF24()
 {
-    switch (unk_0x30) {
+    switch (kind) {
     case 1:
     case 3:
-        unk_0x30 = 3;
+        kind = 3;
         break;
     case 2:
     case 4:
-        unk_0x30 = 4;
+        kind = 4;
         break;
     default:
-        unk_0x30 = 5;
+        kind = 5;
         break;
     }
 }
@@ -185,14 +185,14 @@ void SvMailPerson::Func5CCF24()
 // 0x005CCF64 (name is ours)
 void SvMailPerson::SetNpc(const void* npc, u8 kind)
 {
-    unk_0x30 = kind;
+    this->kind = kind;
     Func6148BC(reinterpret_cast<SvNpcRef*>(&id), static_cast<const SvNpcRef*>(npc));
 }
 
 // 0x005CCF6C (name is ours)
 void SvMailPerson::Set(const SvPersonalId* other, u8 kind)
 {
-    unk_0x30 = kind;
+    this->kind = kind;
     netgame::AssignPersonalId(&id, other);
 }
 
@@ -240,7 +240,7 @@ SvMail& SvMail::operator=(const SvMail& other)
     stringIdOfSender = other.stringIdOfSender;
     letterType = other.letterType;
     attachedItem = other.attachedItem;
-    unk_0x278 = other.unk_0x278;
+    melody = other.melody;
     return *this;
 }
 

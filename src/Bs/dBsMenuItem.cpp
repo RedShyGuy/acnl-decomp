@@ -1859,7 +1859,7 @@ void BsMenuItem::Action_OpenPresent()
     SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
     const item::ParamItemEntry* param = item::GetParamItemEntry(first);
     bool isAllOwned = true;
-    const bool isAnyRegion = (GetGardenData()->townData.unk_0xEDAA >> 4) == 0;
+    const bool isAnyRegion = (GetGardenData()->townData.region >> 4) == 0;
     for (u32 i = 0; i < PARAM_ITEM_NUM; i++, param++) {
         if (param->group < ITEM_GROUP_NUM && param->group == PRESENT_GROUP &&
             (isAnyRegion || !(param->unk_0x1B[0] & 1))) {
@@ -1895,7 +1895,7 @@ void BsMenuItem::Action_UseBingoCard()
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
     if (m_ItemWindow.GetItem(m_Slot)->GetKind() == item::KIND_BINGO_CARD) {
-        Func24C24C(&player->unk_0x8A3C);
+        Func24C24C(&player->specialMail);
     }
     Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
     m_ItemWindow.UpdateIcon(m_Slot);

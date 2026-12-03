@@ -426,9 +426,9 @@ u8 Func56CF08()
 nn::fnd::DateTimeParameters GetSavedTime()
 {
     if (g_SvIsSaveMemoryValid && GetGardenPlus()->data.townData.townData1.IsValid() &&
-        SvTimeIsValid(&GetGardenPlus()->data.townData.unk_0xEE0E)) {
+        SvTimeIsValid(&GetGardenPlus()->data.townData.savedTime)) {
         SvTimeClear(&s_State.savedTime);
-        return SvTimeToParameters(&GetGardenPlus()->data.townData.unk_0xEE0E);
+        return SvTimeToParameters(&GetGardenPlus()->data.townData.savedTime);
     }
     if (!SvTimeIsValid(&s_State.savedTime)) {
         ResetSavedTime();

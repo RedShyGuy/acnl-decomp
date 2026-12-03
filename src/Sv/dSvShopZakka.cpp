@@ -129,8 +129,8 @@ void SvShopZakka::Upgrade(u8 level)
     }
     switch (level) {
     case 0:
-        if (GetGardenPlus()->data.townData.unk_0xEE2C.leifUnlockStatus != 0) {
-            Func30607C(&GetGardenData()->townData.unk_0xEE2C.unk_0x132C0, 0);
+        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 0) {
+            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 0);
         }
         unk_0x98 = 15;
         break;
@@ -143,15 +143,15 @@ void SvShopZakka::Upgrade(u8 level)
         Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_SUPER_TT, &day);
         break;
     case 3:
-        if (GetGardenPlus()->data.townData.unk_0xEE2C.leifUnlockStatus != 3) {
-            Func30607C(&GetGardenData()->townData.unk_0xEE2C.unk_0x132C0, 3);
+        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 3) {
+            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 3);
         }
         GetTownFlags()->unk_0x2_7 = 1;
         Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_TIY, &day);
         break;
     case 4:
-        if (GetGardenPlus()->data.townData.unk_0xEE2C.leifUnlockStatus != 4) {
-            Func30607C(&GetGardenData()->townData.unk_0xEE2C.unk_0x132C0, 4);
+        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 4) {
+            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 4);
         }
         GetTownFlags()->unk_0x3_0 = 1;
         Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_TT_EMPORIUM, &day);
@@ -160,7 +160,7 @@ void SvShopZakka::Upgrade(u8 level)
     NoticeRenewal notice;
     SvBulletinBoardMessage message;
     notice.Write(&message, NOTICE_FILE, nooklingStateUnknown + 8, &date, NULL, NULL);
-    GetGardenData()->townData.unk_0x1AE94.Func302120(&message);
+    GetGardenData()->townData.bulletinBoard.Func302120(&message);
 }
 
 // 0x001E57AC (name is ours)
@@ -184,7 +184,7 @@ DECOMP_NOINLINE void SvShopZakka::UpdateUpgrade(s32 days)
                 isRenewed = GetGardenPlus()->data.townData.townFlags.unk_0x1_1;
                 break;
             case 1: {
-                const SvTownDataUnkEE2C* shops = &GetGardenData()->townData.unk_0xEE2C;
+                const SvTownShops* shops = &GetGardenData()->townData.shops;
                 isRenewed = shops->leifUnlockStatus >= 2 && shops->unk_0x132C0 >= 10;
                 break;
             }
@@ -281,7 +281,7 @@ void SvShopZakka::PostNotices()
             time::Func3004A8(&date);
             const nn::fnd::DateTimeParameters noticeDate = date;
             notice.Write(&message, NOTICE_FILE, nooklingState + 5, &noticeDate, NULL, NULL);
-            GetGardenData()->townData.unk_0x1AE94.Func302120(&message);
+            GetGardenData()->townData.bulletinBoard.Func302120(&message);
         }
     }
     if (!IsRenovationDay() && time::SvTimeIsValid(&timeServiceTime) && Func75A6C8(&timeServiceTime, 1)) {
@@ -297,7 +297,7 @@ void SvShopZakka::PostNotices()
         time::Func3004A8(&date);
         const nn::fnd::DateTimeParameters noticeDate = date;
         notice.Write(&message, NOTICE_FILE, label, &noticeDate, NULL, NULL);
-        GetGardenData()->townData.unk_0x1AE94.Func302120(&message);
+        GetGardenData()->townData.bulletinBoard.Func302120(&message);
     }
 }
 

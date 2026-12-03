@@ -142,8 +142,8 @@ void SvPlayer::Func6BDA0C()
 // 0x006BDB48 (name is ours)
 void SvPlayer::CollectInitiativeCoupons()
 {
-    SvEncValue* coupons = &unk_0x8D1C.meowCoupons;
-    unk_0x8D1C.Func2BF528();
+    SvEncValue* coupons = &meowCouponData.meowCoupons;
+    meowCouponData.Func2BF528();
     coupons->Add(Func24AC8C(&initiative), 99999);
 }
 
@@ -155,7 +155,7 @@ void SvPlayer::SetDebt(u32 value)
 }
 
 // 0x006BDBB0 (name is ours)
-SvPlayerUnkA468::SvPlayerUnkA468() : unk_0x0(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY))
+SvCampgroundOrder::SvCampgroundOrder() : item(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY))
 {
     unk_0x4 = 0;
 }
@@ -206,7 +206,7 @@ void SvPlayer::SendCampgroundOrders()
         const s32 index = Func711124(letters);
         if (index > -1) {
             SvMail mail;
-            SvFgName* item = &unk_0xA468[i].unk_0x0;
+            SvFgName* item = &campgroundOrders[i].item;
             if (item->IsUsual()) {
                 s_MailItem = *item;
                 const SvFgName paper(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPGROUND_PAPER));
@@ -214,7 +214,7 @@ void SvPlayer::SendCampgroundOrders()
                     mail.Func769154(*item, 0);
                     Func1E4904(letters, index, &mail);
                     *item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
-                    unk_0xA468[i].unk_0x4 = 0;
+                    campgroundOrders[i].unk_0x4 = 0;
                 }
             }
         }
@@ -223,12 +223,12 @@ void SvPlayer::SendCampgroundOrders()
     s32 to = 0;
     s32 from = 0;
     do {
-        if (!unk_0xA468[to].unk_0x0.IsUsual()) {
-            if (to != from && unk_0xA468[from].unk_0x0.IsUsual()) {
-                unk_0xA468[to] = unk_0xA468[from];
-                unk_0xA468[from].unk_0x0 = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
+        if (!campgroundOrders[to].item.IsUsual()) {
+            if (to != from && campgroundOrders[from].item.IsUsual()) {
+                campgroundOrders[to] = campgroundOrders[from];
+                campgroundOrders[from].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
                 to++;
-                unk_0xA468[from].unk_0x4 = 0;
+                campgroundOrders[from].unk_0x4 = 0;
             }
             from++;
             if (from >= 3) {
@@ -295,9 +295,9 @@ void SvPlayer::Func6BDF08(s32 value)
 void SvPlayer::AddCampgroundOrder(const SvFgName& item, u16 value)
 {
     for (s32 i = 0; i < 3; i++) {
-        if (!unk_0xA468[i].unk_0x0.IsUsual()) {
-            unk_0xA468[i].unk_0x0 = item;
-            unk_0xA468[i].unk_0x4 = value;
+        if (!campgroundOrders[i].item.IsUsual()) {
+            campgroundOrders[i].item = item;
+            campgroundOrders[i].unk_0x4 = value;
             return;
         }
     }
@@ -307,9 +307,9 @@ void SvPlayer::AddCampgroundOrder(const SvFgName& item, u16 value)
 bool SvPlayer::HasFreeCampgroundOrder()
 {
     for (s32 i = 0; i < 3; i++) {
-        if (!unk_0xA468[i].unk_0x0.IsUsual()) {
-            unk_0xA468[i].unk_0x0 = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
-            unk_0xA468[i].unk_0x4 = 0;
+        if (!campgroundOrders[i].item.IsUsual()) {
+            campgroundOrders[i].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
+            campgroundOrders[i].unk_0x4 = 0;
             return true;
         }
     }
@@ -412,14 +412,14 @@ void SvPlayer::InitializeNew(u32 a, u32 b, u32 c, const SvTownId* town, u32 town
     inventory.Clear();
     unlockedItems.Clear();
     pocketMoney.Set(0);
-    Func24CE14(&unk_0x8A3C);
+    Func24CE14(&specialMail);
     Func24AD90(&initiative);
     for (s32 i = 0; i < 3; i++) {
-        unk_0xA468[i].unk_0x0 = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
-        unk_0xA468[i].unk_0x4 = 0;
+        campgroundOrders[i].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
+        campgroundOrders[i].unk_0x4 = 0;
     }
-    unk_0xA47A.item = SvFgName::s_Empty;
-    unk_0x8D1C.meowCoupons.Add(10, 99999);
+    townFruit.item = SvFgName::s_Empty;
+    meowCouponData.meowCoupons.Add(10, 99999);
     GetCensus()->AddMeowCouponsEarnedForSlot(townSlot, 10);
 }
 
@@ -438,7 +438,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     bankAmount.Set(0);
     debtAmount.Set(0);
     medalAmount.Set(0);
-    unk_0x8D1C.Clear();
+    meowCouponData.Clear();
     bellsFromReeseAmount.Set(0);
     playtime = 0;
     for (SvFgName* item = islandBox; item < islandBox + 0x28; item++) {
@@ -454,12 +454,12 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     for (u32 i = 0; i < 0xA; i++) {
         letters[i].Clear();
     }
-    unk_0x8908.Clear();
+    letterTexts.Clear();
     Func24E2D0(&emotes);
     for (s32 i = 0; i < 0x20; i++) {
         spotpassDlcReceivedIds.ids[i] = 0xFFFF;
     }
-    Func24CE90(&unk_0x8A3C);
+    Func24CE90(&specialMail);
     unk_0x8F0A = SvFgName::s_Empty;
     unk_0x8F0E = SvFgName::s_Empty;
     Func305A94(unk_0x8F12);
@@ -493,10 +493,10 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     unk_0xA464 = -1;
     Func24AE04(&initiative);
     for (s32 i = 0; i < 3; i++) {
-        unk_0xA468[i].unk_0x0 = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
-        unk_0xA468[i].unk_0x4 = 0;
+        campgroundOrders[i].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
+        campgroundOrders[i].unk_0x4 = 0;
     }
-    unk_0xA47A.item = SvFgName::s_Empty;
+    townFruit.item = SvFgName::s_Empty;
 }
 
 // 0x006BE8E8 (name is ours)
@@ -569,7 +569,7 @@ void SvPlayer::Func6BE9F4(u32 a, u32 b, u8 c)
             Func6BC774(&letters[i], a, &playerInfo, b);
         }
     }
-    Func24DD34(&unk_0x8A3C);
+    Func24DD34(&specialMail);
     const u8 bit = unk_0x8F77.unk_0xC_4;
     unk_0x8F77.Init();
     if (bit) {

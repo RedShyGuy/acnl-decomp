@@ -18,7 +18,7 @@ const f32 UPPER_SCREEN_SCALE_X = 0.8f;
 // the icon types that face the ocean
 const u8 TYPE_OCEAN_A = 13;
 const u8 TYPE_OCEAN_B = 14;
-// SvTownDataUnk5C::oceanSide: the ocean is on the right
+// SvTownMap::oceanSide: the ocean is on the right
 const u8 OCEAN_RIGHT = 1;
 } // namespace
 
@@ -77,7 +77,7 @@ void MapIcon::SetType(u8 type)
     nw::lyt::Pane* iconPane = m_Layout.FindPane("N_mpi_00");
     f32 scaleX = 1.0f;
     if ((type == TYPE_OCEAN_A || type == TYPE_OCEAN_B) &&
-        GetGardenPlus()->data.townData.unk_0x5C.oceanSide != OCEAN_RIGHT) {
+        GetGardenPlus()->data.townData.townMap.oceanSide != OCEAN_RIGHT) {
         scaleX = -1.0f;
     }
     iconPane->SetScale(nn::math::VEC2(scaleX, 1.0f));
@@ -125,7 +125,7 @@ void MapIcon::UpdateFlip(u8 type)
     nw::lyt::Pane* iconPane = m_Layout.FindPane("N_mpi_00");
     f32 scaleX = 1.0f;
     if ((type == TYPE_OCEAN_A || type == TYPE_OCEAN_B) &&
-        GetGardenPlus()->data.townData.unk_0x5C.oceanSide != OCEAN_RIGHT) {
+        GetGardenPlus()->data.townData.townMap.oceanSide != OCEAN_RIGHT) {
         scaleX = -1.0f;
     }
     iconPane->SetScale(nn::math::VEC2(scaleX, 1.0f));

@@ -109,7 +109,7 @@ void BuildSessionData(const SvPersonalId* players)
     SessionHeader header;
     header.townId = players[0].townData.tid;
     header.playerId = players[0].playerData.pid;
-    header.region = players[0].townData.unk_0x14;
+    header.region = players[0].townData.region;
     header.gender = players[0].playerData.gender & 1;
     if (net::EncodeBase64(reinterpret_cast<const u8*>(&header), HEADER_SIZE, s_SessionData.text, TEXT_LENGTH,
                           static_cast<sead::Heap*>(NULL)) != HEADER_TEXT_LENGTH) {

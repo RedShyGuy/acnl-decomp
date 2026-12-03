@@ -381,14 +381,14 @@ struct SvPlayerUnk8EE0 {
 #pragma pack(pop)
 ASSERT_SIZE(SvPlayerUnk8EE0, 0x2A);
 
-struct SvPlayerUnkA468 {
+struct SvCampgroundOrder {
     // (the empty item and 0)
-    DECOMP_NOINLINE SvPlayerUnkA468(); // 0x006BDBB0
+    DECOMP_NOINLINE SvCampgroundOrder(); // 0x006BDBB0
 
-    /* 0x0000 */ SvFgName unk_0x0; // Some Item; Set to 0x00007ffe in player ctor
+    /* 0x0000 */ SvFgName item; // the ordered item (empty: a free entry)
     /* 0x0004 */ u16 unk_0x4; // ???; Set to 0 in player ctor
 };
-ASSERT_SIZE(SvPlayerUnkA468, 0x6);
+ASSERT_SIZE(SvCampgroundOrder, 0x6);
 
 struct SvHhaLyleFlags {
     /* 0x0000.0 */ u8 hasHeardEvaluation : 1; // Set when asking about home evaluation
@@ -467,9 +467,9 @@ struct SvPlayerUnlockedItems {
 ASSERT_SIZE(SvPlayerUnlockedItems, 0x2E8);
 
 // the texts of the letters of the player (cleared, both indents 0xFF)
-struct SvPlayerUnk8908 {
+struct SvPlayerLetterTexts {
     // (game code, not decompiled yet) the constructor / the same as a function
-    SvPlayerUnk8908(); // 0x001B2C28
+    SvPlayerLetterTexts(); // 0x001B2C28
     void Clear(); // 0x001B2C08
     // (game code, not decompiled yet; name is ours) the last letter that was written (its texts by the kind of the receiver)
     void Func2F859C(const SvMail* mail); // 0x002F859C
@@ -483,7 +483,7 @@ struct SvPlayerUnk8908 {
     /* 0x00C6 */ u8 defaultLtrReceiverNameIndent;
     /* 0x00C7 */ u8 defaultFutureLtrReceiverNameIndent; // Cannot be >= 0x20
 };
-ASSERT_SIZE(SvPlayerUnk8908, 0xC8);
+ASSERT_SIZE(SvPlayerLetterTexts, 0xC8);
 
 struct SvPlayerUnk89FA {
     SvPlayerUnk89FA()
@@ -498,8 +498,8 @@ struct SvPlayerUnk89FA {
 ASSERT_SIZE(SvPlayerUnk89FA, 0x40);
 
 // the meow coupons and five values that 0x002BF528 adds to them
-struct SvPlayerUnk8D1C {
-    SvPlayerUnk8D1C() { Clear(); }
+struct SvPlayerMeowCoupons {
+    SvPlayerMeowCoupons() { Clear(); }
     // (game code, not decompiled yet) all six values become 0 / the five values are added to the meow coupons (at most
     // 99999)
     void Clear(); // 0x002BF5BC
@@ -509,7 +509,7 @@ struct SvPlayerUnk8D1C {
     // (research: the flows read the second word of [2] as a count)
     /* 0x0008 */ SvEncValue unk_0x8[5];
 };
-ASSERT_SIZE(SvPlayerUnk8D1C, 0x30);
+ASSERT_SIZE(SvPlayerMeowCoupons, 0x30);
 
 struct SvPlayerUnk8EBE {
     // (game code, not decompiled yet) all 11 halfwords become 0xFFFF / a function on it (0x005BF34C)
@@ -970,13 +970,13 @@ struct SvPlayerUnk9604 {
 };
 ASSERT_SIZE(SvPlayerUnk9604, 0xC80);
 
-struct SvPlayerUnkA47A {
+struct SvPlayerTownFruit {
     // (a copy of the empty item)
-    SvPlayerUnkA47A(); // 0x00304CF8
+    SvPlayerTownFruit(); // 0x00304CF8
 
     /* 0x0000 */ SvFgName item;
 };
-ASSERT_SIZE(SvPlayerUnkA47A, 0x4);
+ASSERT_SIZE(SvPlayerTownFruit, 0x4);
 
 // the first part of the player (checksum1 and the data it covers); the player constructor builds it first
 // (name is ours)
@@ -1044,11 +1044,11 @@ struct SvPlayer : SvPlayerUnk0 {
     // items at 1/80 of their price (fruit 1/400, see Func76A018; the held item unless IsRentalItem holds for it), the sum
     // goes to bankAmount (the ABD account), then the pockets are emptied; returns the sum
     s32 SellPocketsToBank(); // 0x006BDA24
-    // each usual item of unk_0xA468 is sent in a letter "Mail_SP_Autocamp" into the letter pool of the shared data, then
+    // each usual item of campgroundOrders is sent in a letter "Mail_SP_Autocamp" into the letter pool of the shared data, then
     // the remaining entries are moved to the front
     void SendCampgroundOrders(); // 0x006BDC0C
     // the size in the encyclopedia of an insect, fish or sea creature (0: none) / unk_0x8F28 goes up by a positive value
-    // / the item and the value go into the first entry of unk_0xA468 without a usual item / the first such entry is
+    // / the item and the value go into the first entry of campgroundOrders without a usual item / the first such entry is
     // cleared (false: none) / a bit of unk_0xA3E4 / of unk_0xA424 (not for 0xFFFF) / the bits of unk_0x8F3C are cleared
     // / unk_0x8D84 if Func76EE94 holds for the villager, else NULL
     u16 GetCreatureSize(const SvFgName& item) const; // 0x006BDE18
@@ -1118,13 +1118,13 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x7000 */ SvFgName unk_0x7000;
     /* 0x7004 */ SvFgName unk_0x7004;
     /* 0x7008 */ SvMail letters[0xA];
-    /* 0x8908 */ SvPlayerUnk8908 unk_0x8908;
+    /* 0x8908 */ SvPlayerLetterTexts letterTexts;
     /* 0x89D0 */ SvEmoticons emotes; // Players Emotes (40 slots)
     /* 0x89F8 */ s8 emotePage; // 0xFF = Page 1, 0x00 = Page 2
     /* 0x89F9 */ u8 pad_0x89F9;
     /* 0x89FA */ SvPlayerUnk89FA spotpassDlcReceivedIds; // Not Verified; 0xFFFF is default, then 0xXXXX is ID of DLC recieved
     /* 0x8A3A */ u16 pad_0x8A3A;
-    /* 0x8A3C */ SvPlayerSpecialMail unk_0x8A3C;
+    /* 0x8A3C */ SvPlayerSpecialMail specialMail;
     /* 0x8ABC */ u16 pad_0x8ABC;
     /* 0x8ABE */ SvHhaLyleFlags lyleFlag;
     /* 0x8ABF */ u8 hasDeductions; // Not 100% sure; something to do with items facing a wall, therefore deductions; Reads HouseUnk9 later in code
@@ -1134,7 +1134,7 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8AC3 */ u8 hhaUnk2; // READU8(CurrentHouseTheme+1) | 0x80; Only When Exterior/Theme???
     /* 0x8AC4 */ u8 hhaUnk3[0x1C]; // Come back to later
     /* 0x8AE0 */ SvPlayerInitiative initiative;
-    /* 0x8D1C */ SvPlayerUnk8D1C unk_0x8D1C;
+    /* 0x8D1C */ SvPlayerMeowCoupons meowCouponData;
     /* 0x8D4C */ SvPlayerUnk8D4C unk_0x8D4C;
     /* 0x8D5C */ SvPlayerUnk8D5C unk_0x8D5C;
     /* 0x8D6C */ SvPlayerUnk8D6C unk_0x8D6C;
@@ -1176,8 +1176,8 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0xA3E4 */ u8 unk_0xA3E4[0x40] = {}; // a bit for each index below 512 (Func6BE028)
     /* 0xA424 */ u8 unk_0xA424[0x40] = {}; // a bit for each index below 512 (Func6BE05C)
     /* 0xA464 */ s32 unk_0xA464; // a random value 0..4, another one than before (Func6BE210)
-    /* 0xA468 */ SvPlayerUnkA468 unk_0xA468[3];
-    /* 0xA47A */ SvPlayerUnkA47A unk_0xA47A; // Some Item; Set to 0x00007ffe in player ctor
+    /* 0xA468 */ SvCampgroundOrder campgroundOrders[3];
+    /* 0xA47A */ SvPlayerTownFruit townFruit; // the fruit of the own town (ScStage copies it to the players; a guest plants with it)
     /* 0xA47E */ u16 pad_0xA47E;
 };
 #pragma pack(pop)

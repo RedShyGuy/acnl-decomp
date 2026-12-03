@@ -771,7 +771,7 @@ bool FtrTvMgr::Calc(u8 channel, const nn::math::VEC3* position)
                 }
                 path.format("%s", s_WeatherPrograms[m_Weather]);
             } else if (m_Program == PROGRAM_COLOR) {
-                const u32 region = GetGardenData()->townData.unk_0xEDAA >> 4;
+                const u32 region = GetGardenData()->townData.region >> 4;
                 if (region == event::REGION_AMERICA_ENGLISH) {
                     path.format("/Ftr/TV/tv_program%d_US.bcres", m_Program);
                 } else if (region == event::REGION_AMERICA_SPANISH) {

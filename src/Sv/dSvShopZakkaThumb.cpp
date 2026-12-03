@@ -265,14 +265,14 @@ void SvShopZakka::Restock()
             label = GetRandom(2) + 3;
         }
         const char* file = "BBS_Kodanuki";
-        const SvShopZakka* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka;
+        const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
         notice.Begin();
         const script::WordFix<33> name = shop->Func71228C().GetName(NULL);
         notice.GetPhrase()->SetWord2C0(name, 0);
         notice.Load(&message, file, label, &today, NULL, NULL);
         notice.End();
         notice.IsDone();
-        GetGardenData()->townData.unk_0x1AE94.Func302120(&message);
+        GetGardenData()->townData.bulletinBoard.Func302120(&message);
     }
     for (s32 i = 19; i < 23; i++) {
         SvFgName* a = &items[i];
@@ -330,7 +330,7 @@ DECOMP_EMIT_COPY bool NoticeRenewal::Write(SvBulletinBoardMessage* message, cons
                                            const nn::fnd::DateTimeParameters* date, const script::IWord* name,
                                            const script::IWord* town)
 {
-    const SvShopZakka* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
     Begin();
     SvTime time = shop->renovationDate;
     const s8 month = time::SvTimeToParameters(&time).month;
@@ -355,7 +355,7 @@ DECOMP_EMIT_COPY bool NoticeTimeService::Write(SvBulletinBoardMessage* message, 
                                                const nn::fnd::DateTimeParameters* date, const script::IWord* name,
                                                const script::IWord* town)
 {
-    const SvShopZakka* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka;
+    const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
     Begin();
     const u32 hour = shop->GetTimeServiceHour();
     GetPhrase()->SetTag4_16(hour, 0);

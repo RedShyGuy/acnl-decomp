@@ -419,7 +419,7 @@ oml::framework::Result BsMenuLetter::Initialize()
     SvMail* mail = BsMenuMgr::s_pInstance->m_pMail;
     if (mail->Func75910C()) {
         m_PaperKind = item::KIND_MELODY_PAPER;
-        UnpackMelody(reinterpret_cast<const u8*>(&mail->unk_0x278), &m_Melody);
+        UnpackMelody(reinterpret_cast<const u8*>(&mail->melody), &m_Melody);
         SoundMgr::SUpdateTownMelody();
         m_PlayerButton.m_IsActive = true;
         m_IsPlayerBusy = true;

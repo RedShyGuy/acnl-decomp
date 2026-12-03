@@ -892,7 +892,7 @@ s32 IFlowRecept::BranchNookling(u32* index, const libms::FlowNodeBranch& node)
     u32 param;
     node.GetParam(&param);
     u32 value = 0;
-    switch (GetGardenPlus()->data.townData.unk_0xEE2C.shopZakka.nooklingState) {
+    switch (GetGardenPlus()->data.townData.shops.shopZakka.nooklingState) {
     case 1:
         value = 1;
         break;
@@ -1477,7 +1477,7 @@ s32 IFlowRecept::BranchMeowCoupons(u32* index, const libms::FlowNodeBranch& node
     node.GetParam(&param);
     u32 value = 1;
     SvPlayer* player = g_pSvCurrentPlayer;
-    if (player != NULL && player->unk_0x8D1C.meowCoupons.Get() != 0) {
+    if (player != NULL && player->meowCouponData.meowCoupons.Get() != 0) {
         value = 0;
     }
     *index = value;
@@ -2301,7 +2301,7 @@ s32 IFlowRecept::Branch50(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 1;
     SvPlayer* player = g_pSvCurrentPlayer;
-    if (player != NULL && static_cast<s32>(player->unk_0x8D1C.unk_0x8[2].data[1]) >= 7) {
+    if (player != NULL && static_cast<s32>(player->meowCouponData.unk_0x8[2].data[1]) >= 7) {
         value = 0;
     }
     *index = value;
@@ -2321,7 +2321,7 @@ s32 IFlowRecept::Branch51(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 1;
     SvPlayer* player = g_pSvCurrentPlayer;
-    if (player != NULL && static_cast<s32>(player->unk_0x8D1C.unk_0x8[2].data[1]) >= 30) {
+    if (player != NULL && static_cast<s32>(player->meowCouponData.unk_0x8[2].data[1]) >= 30) {
         value = 0;
     }
     *index = value;

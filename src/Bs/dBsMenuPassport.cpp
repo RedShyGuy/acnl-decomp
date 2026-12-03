@@ -134,7 +134,7 @@ void BsMenuPassport::State_Dialog()
         SvPlayer* player = SvGetCurrentPlayer();
         BsMenuMgr* mgr = BsMenuMgr::Get();
         if (player != NULL && !BsMenuMgr::Func6D520C() && !mgr->m_IsCancel) {
-            player->playerFlags.unk_0x26_6 = true;
+            player->playerFlags.tpcExplained = true;
         }
     }
     if (m_pNextDialog != NULL) {
@@ -215,27 +215,27 @@ void BsMenuPassport::State_In()
     const SvPlayer* current = SvGetCurrentPlayer();
     if (current == NULL || !current->playerFlags.unk_0x2B_5) {
         // the TPC is explained once (three pages)
-        if (!flags->unk_0x26_6) {
+        if (!flags->tpcExplained) {
             SetUiDialog(SYS_2D_UI_TPC_EXPLAIN_1, SYS_2D_UI_BUTTON_NEXT);
             m_pNextDialog = &BsMenuPassport::OpenTpcPage2;
             Change(&BsMenuPassport::State_DialogIn);
             return;
         }
-    } else if (flags->unk_0x2B_5 && !flags->unk_0x30_4) {
+    } else if (flags->unk_0x2B_5 && !flags->tpcInitiativesExplained) {
         // the TPC with the initiatives is explained once
         BsMenuMgr::Func6D32D0();
         DialogTextRequest request;
         request.Clear();
         request.index = SYS_2D_DIALOG_TEXT_TPC;
         const SvPlayer* explained = SvGetCurrentPlayer();
-        if (explained != NULL && explained->playerFlags.unk_0x26_6) {
+        if (explained != NULL && explained->playerFlags.tpcExplained) {
             request.index = SYS_2D_DIALOG_TEXT_TPC_UPDATED;
         }
         g_DialogTextRequest = request;
         Change(&BsMenuPassport::State_PlusDialog);
         return;
     }
-    if (g_Unknown951014 == WINDOW_LIFE_SUPPORT && !flags->unk_0x26_6 && !flags->unk_0x32_1) {
+    if (g_Unknown951014 == WINDOW_LIFE_SUPPORT && !flags->tpcExplained && !flags->initiativesExplained) {
         SetDialogText(SYS_2D_DIALOG_TEXT_INITIATIVES);
         m_IsInitiativesDialog = true;
         Change(&BsMenuPassport::State_PlusDialog);
@@ -307,15 +307,15 @@ void BsMenuPassport::State_PlusDialog()
         BsMenuMgr* mgr = BsMenuMgr::Get();
         if (!BsMenuMgr::Func6D520C() && !mgr->m_IsCancel) {
             SvPlayerFlags* flags = &player->playerFlags;
-            flags->unk_0x30_4 = true;
+            flags->tpcInitiativesExplained = true;
             if (m_IsIntroDialog) {
-                flags->unk_0x30_0 = true;
+                flags->initiativeIntroExplained = true;
             } else if (m_IsStampDialog) {
-                flags->unk_0x30_1 = true;
+                flags->stampExplained = true;
             } else if (m_IsKickoffDialog) {
-                flags->unk_0x30_2 = true;
+                flags->couponKickoffExplained = true;
             } else if (m_IsInitiativesDialog) {
-                flags->unk_0x32_1 = true;
+                flags->initiativesExplained = true;
             }
         }
     }
@@ -548,20 +548,20 @@ void BsMenuPassport::State_ChangeWindowCreate()
     }
     g_Unknown954378 = false;
     SvPlayerFlags* flags = &SvGetCurrentPlayer()->playerFlags;
-    if (!flags->unk_0x30_4) {
+    if (!flags->tpcInitiativesExplained) {
         BsMenuMgr::Func6D32D0();
         DialogTextRequest request;
         request.Clear();
         request.index = SYS_2D_DIALOG_TEXT_TPC;
         const SvPlayer* explained = SvGetCurrentPlayer();
-        if (explained != NULL && explained->playerFlags.unk_0x26_6) {
+        if (explained != NULL && explained->playerFlags.tpcExplained) {
             request.index = SYS_2D_DIALOG_TEXT_TPC_UPDATED;
         }
         g_DialogTextRequest = request;
         Change(&BsMenuPassport::State_PlusDialog);
         return;
     }
-    if (g_Unknown951014 == WINDOW_LIFE_SUPPORT && !flags->unk_0x26_6 && !flags->unk_0x32_1) {
+    if (g_Unknown951014 == WINDOW_LIFE_SUPPORT && !flags->tpcExplained && !flags->initiativesExplained) {
         SetDialogText(SYS_2D_DIALOG_TEXT_INITIATIVES);
         m_IsInitiativesDialog = true;
         Change(&BsMenuPassport::State_PlusDialog);
@@ -626,8 +626,8 @@ oml::framework::Result BsMenuPassport::Initialize()
         m_ChangeWindow.m_IsShown = false;
     } else {
         const SvPlayer* current = SvGetCurrentPlayer();
-        if (current != NULL && !current->playerFlags.unk_0x30_4) {
-            g_Unknown951014 = current->playerFlags.unk_0x26_6 ? WINDOW_LIFE_SUPPORT : WINDOW_PASSPORT;
+        if (current != NULL && !current->playerFlags.tpcInitiativesExplained) {
+            g_Unknown951014 = current->playerFlags.tpcExplained ? WINDOW_LIFE_SUPPORT : WINDOW_PASSPORT;
         }
     }
     if (!(SetupWindow() & isTabsDone)) {

@@ -257,10 +257,10 @@ bool SvGardenData::IsValid(bool isLogged)
     }
     // the town was made on a console of this region: the region index in the high four bits is the one of the console
     // and the one of the game region in the low four bits
-    if (static_cast<u32>(townData.unk_0xEDAA >> 4) != GetRegionIndex()) {
+    if (static_cast<u32>(townData.region >> 4) != GetRegionIndex()) {
         return false;
     }
-    if (GetRegionIndexOf(townData.unk_0xEDAA & 0xF) != static_cast<u32>(townData.unk_0xEDAA >> 4)) {
+    if (GetRegionIndexOf(townData.region & 0xF) != static_cast<u32>(townData.region >> 4)) {
         return false;
     }
     return townData.checksum == SvCalcChecksum(&townData.checksum + 1, 0x1E4D8);

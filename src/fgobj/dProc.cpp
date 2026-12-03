@@ -509,7 +509,7 @@ void fgobj::Proc::ReplaceRegionTexture(const char* modelName, const char* textur
     const nw::gfx::res::ResModelData* model =
         static_cast<const nw::gfx::res::ResModelData*>(nw::gfx::GetModel(reinterpret_cast<const void* const*>(&m_ItemLoader.m_GraphicsFile), modelName));
     nw::gfx::res::ResMaterial material(model->materials.GetData(0));
-    const char* name = names[GetGardenPlus()->data.townData.unk_0xEDAA & 0xF];
+    const char* name = names[GetGardenPlus()->data.townData.region & 0xF];
     void* texture = m_ItemLoader.m_GraphicsFile.ptr()->textures.GetData(name);
     if (texture == NULL) {
         return;

@@ -129,7 +129,7 @@ void AddPlantingInitiative(s32 index)
     // the fruit of the town (of the town of the player as a guest)
     SvFgName townFruit(GetGardenPlus()->data.townData.townFruit);
     if (netgame::IsMultiplePlayer() && !netgame::IsHost()) {
-        townFruit = SvGetCurrentPlayer()->unk_0xA47A.item;
+        townFruit = SvGetCurrentPlayer()->townFruit.item;
     }
     SvFgName fruit(request.fg2);
     if (planted == item::KIND_GOOD_FRUIT) {

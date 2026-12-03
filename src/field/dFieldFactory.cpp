@@ -409,7 +409,7 @@ Field* FieldFactory::Create(stage::Name name)
         // the downtown blocks for the ocean side of the town
         u16 names[8];
         stage::FieldLayout downtown = {names, 4, 2, 0};
-        Func6FB288(names, sizeof(names), GetGardenPlus()->data.townData.unk_0x5C.oceanSide);
+        Func6FB288(names, sizeof(names), GetGardenPlus()->data.townData.townMap.oceanSide);
         const FgDataLoader* fgLayout = Func6E565C(0);
         Field* field = CreateWithFg(heap, downtown.width, downtown.height, downtown.lightingType);
         ElmFieldBuilder builder(field, fgLayout, &downtown);
@@ -940,7 +940,7 @@ ElmFieldBuilder::~ElmFieldBuilder()
 void ShopGraceBuilder::SetupBlocks()
 {
     SvBgName name = BG_NAME_IDR_GRACE_NORMAL;
-    const u8* shop = &GetGardenPlus()->data.townData.unk_0xEE2C.gracieUnlockStatus;
+    const u8* shop = &GetGardenPlus()->data.townData.shops.gracieUnlockStatus;
     if (shop != NULL && Func302940(shop)) {
         name = BG_NAME_IDR_GRACE_BARGAIN;
     }
@@ -1075,7 +1075,7 @@ void VillagePrologueBuilder::SetupBlocks()
         return;
     }
     const FieldRect& blocks = m_pField->GetBlockBounds();
-    u8* map = &GetGardenPlus()->data.townData.unk_0x5C.oceanSide;
+    u8* map = &GetGardenPlus()->data.townData.townMap.oceanSide;
     for (FieldRect::iterator it = blocks.begin(); it != blocks.end(); ++it) {
         BgInfo* bg = m_pField->GetBg((*it).x, (*it).y);
         if (bg != NULL) {
@@ -1091,7 +1091,7 @@ void VillagePrologueBuilder::SetupItems()
         return;
     }
     const FieldRect& blocks = m_pField->GetBlockBounds();
-    SvTownDataUnk5C* map = &GetGardenData()->townData.unk_0x5C;
+    SvTownMap* map = &GetGardenData()->townData.townMap;
     for (FieldRect::iterator it = blocks.begin(); it != blocks.end(); ++it) {
         if (Func6141DC((*it).x, (*it).y)) {
             // (the blocks of the map lie one block inside of the field)
@@ -1107,7 +1107,7 @@ void VillagePrologueBuilder::SetupItems()
 // 0x005822A4 slot 0x28 (name is ours)
 void VillagePrologueBuilder::SetupGrass()
 {
-    m_pField->SetGrass(Func614230(&GetGardenData()->townData.unk_0x5C));
+    m_pField->SetGrass(Func614230(&GetGardenData()->townData.townMap));
 }
 
 // 0x00526690 slot 0x00

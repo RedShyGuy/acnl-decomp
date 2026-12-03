@@ -26,7 +26,7 @@ const s32 VILLAGER_HOUSE_FIRST = 4;
 // the acres of the map (the first row has only the acre at the station)
 const s32 ACRE_ROWS = 5;
 const s32 ACRE_COLUMNS = 5;
-// the ocean on the right side (SvTownDataUnk5C::oceanSide)
+// the ocean on the right side (SvTownMap::oceanSide)
 const u8 OCEAN_RIGHT = 1;
 } // namespace
 
@@ -665,12 +665,12 @@ oml::framework::Result BsMenuMapVillage::Finalize()
 void BsMenuMapVillage::SetupAcres()
 {
     m_Map.SetupScale("P_mp_00");
-    u8* townMap = &GetGardenPlus()->data.townData.unk_0x5C.oceanSide;
+    u8* townMap = &GetGardenPlus()->data.townData.townMap.oceanSide;
     for (s32 y = 0; y < ACRE_ROWS; y++) {
         // the first row: the acre with the station (on the side of the ocean)
         s32 x = 0;
         if (y == 0) {
-            x = GetGardenPlus()->data.townData.unk_0x5C.oceanSide == OCEAN_RIGHT ? 4 : 0;
+            x = GetGardenPlus()->data.townData.townMap.oceanSide == OCEAN_RIGHT ? 4 : 0;
         }
         for (; x < ACRE_COLUMNS; x++) {
             const u16 acre = *Func75EBB4(townMap, x + 1, y);
