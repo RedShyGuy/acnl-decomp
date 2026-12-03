@@ -9,5 +9,4 @@ class BsModelEffectMgrHioNode : public ::sead::hostio::Node
 {
 public:
     BsModelEffectMgrHioNode(); // ctor candidate(s) 0x00334FE0, 0x0079BD1C (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };

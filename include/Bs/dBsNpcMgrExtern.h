@@ -245,7 +245,6 @@ struct FieldRect;
 struct SvPlayerBadges;
 // (meanings unknown) a test of a date / of a state / of the badges of the player
 bool Func751014(const nn::fnd::DateTimeParameters* date, u32 value); // 0x00751014
-bool Func630428(); // 0x00630428
 bool Func716C78(const SvPlayerBadges* badges); // 0x00716C78
 // a rectangle of units of the town (meaning unknown)
 void Func6FBF80(FieldRect* rect); // 0x006FBF80

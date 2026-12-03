@@ -235,9 +235,9 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     if ((town.unk_0x1DAC6 & 0xF0) >> 4 < 10) {
         town.unk_0x1DAC6 += 0x10;
     }
-    const u8 value = town.unk_0x1CA8C[4];
+    const u8 value = town.unk_0x1CA90;
     if ((value & 8) && !(value & 0x40)) {
-        GetGardenDataInline()->townData.unk_0x1CA8C[4] |= 0x40;
+        GetGardenDataInline()->townData.unk_0x1CA90 |= 0x40;
     }
     Func1BB258();
 }
@@ -419,7 +419,7 @@ void SvGardenData::SetupNewTown()
     Func1B20B4(&townData.unk_0xEE28);
     townData.shops.Func10A2C8();
     townData.museum.ClearExhibits2();
-    Func118A7C(&townData.unk_0x1CA84);
+    townData.weather.Init();
     townData.townFlag.ResetToTemplate(22);
 }
 
@@ -433,7 +433,7 @@ void SvGardenData::Clear()
     townData.unk_0xEE28.Init();
     townData.shops.Clear();
     townData.museum.Init();
-    Func118A8C(&townData.unk_0x1CA84);
+    townData.weather.Clear();
     Func112550(&npcData);
     Func2BFA34(&minigameData);
     Func2D4B08(&unk_0x52BB0);
@@ -452,7 +452,7 @@ void SvGardenData::Clear()
     townData.insectConvention.flags = 0;
     Func2EC05C(&townData.unk_0x1CA92);
     Func20DE14(townData.snowmen);
-    townData.unk_0x1CA8C[4] = 0;
+    townData.unk_0x1CA90 = 0;
     townData.unk_0x1DABC = 0;
     time::SvTimeClear(&townData.unk_0x1DABE);
     townData.unk_0x1DAC6 = 0;

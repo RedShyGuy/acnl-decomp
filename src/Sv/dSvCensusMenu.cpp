@@ -1,6 +1,7 @@
 // The census menu (unused; see docs/census.md): the value readers and the tables of the rows. All names are ours.
 
 #include "Sv/dSvCensus.h"
+#include "weather/weather_Api.h"
 
 #include "Sound/sound_Extern.h"
 #include "event/event_Api.h"
@@ -155,7 +156,7 @@ bool IsCensusValueShown(u32 index)
     case CENSUS_VALUE_HARVEST_FESTIVAL_COURSES_DONE:
         return event::IsActive(event::EVENT_ID_HARVEST_FESTIVAL);
     case CENSUS_VALUE_SNOWMEN_BUILT_BY_YOU_IN_TOWN:
-        return Func63061C();
+        return weather::IsSnowCoverSeason();
     case CENSUS_VALUE_GIVEN_TOY_DAY_PRESENTS:
         return event::IsActive(event::EVENT_ID_TOY_DAY);
     case CENSUS_VALUE_SNOWFLAKES_CAUGHT: {
@@ -172,7 +173,7 @@ bool IsCensusValueShown(u32 index)
         return date->month == 1 && date->day == 1 && date->hour < 6;
     }
     case CENSUS_VALUE_TOTAL_BINGO_WINS:
-        if (!Func63061C() && !Func226D48()) {
+        if (!weather::IsSnowCoverSeason() && !Func226D48()) {
             return false;
         }
         return GetCensusOfGardenPlus()->GetTotalBingoWins() > 0;

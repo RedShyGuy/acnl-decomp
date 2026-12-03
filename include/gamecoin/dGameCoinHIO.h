@@ -10,6 +10,5 @@ class GameCoinHIO : public ::sead::hostio::Node
 {
 public:
     GameCoinHIO(); // ctor candidate(s) 0x00787A10 (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };
 } // namespace gamecoin

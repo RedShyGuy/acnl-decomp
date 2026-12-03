@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusLobbyIsland.h"
+#include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Sound/dSoundLabel.h"
@@ -12,8 +13,8 @@ namespace {
 // the weather of the hour is rain (3, 4) or it rains
 inline bool IsRaining()
 {
-    u8 weather = Func62FB14();
-    return weather == 3 || weather == 4 || Func22A20C() != 0;
+    u8 current = weather::GetCurrentWeather();
+    return current == weather::WEATHER_RAIN || current == weather::WEATHER_HEAVY_RAIN || Func22A20C() != 0;
 }
 
 } // namespace

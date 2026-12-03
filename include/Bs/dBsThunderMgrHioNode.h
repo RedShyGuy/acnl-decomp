@@ -9,5 +9,4 @@ class BsThunderMgrHioNode : public ::sead::hostio::Node
 {
 public:
     BsThunderMgrHioNode(); // ctor candidate(s) 0x00797210 (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };

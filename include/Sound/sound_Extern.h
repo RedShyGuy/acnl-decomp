@@ -8,16 +8,10 @@
 
 // the rain level of the weather (0 none; the rain sounds are full at 32, the heavy rain at 128)
 s32 Func22A20C(); // 0x0022A20C
-// the kind of weather of the current date (3: rain, 4: heavy rain for the sounds)
-s32 Func62FF00(); // 0x0062FF00
 // sets up the biquad filters of the game (SoundBiquadFilterWithFade, BiquadNwAdaptor)
 void Func321FD4(); // 0x00321FD4
 // a state of the date for Club LOL (0 or 1; read with 0x56CF44)
 s32 Func1668A0(); // 0x001668A0
-// m_GroundCover of EnterStage (a value of 0x1E6444 is 5..7 or 9)
-bool Func6305DC(); // 0x006305DC
-// true when the stage is not of stage kind 0x20000 and Func1E6444(0) is 9
-bool Func63061C(); // 0x0063061C
 // a curve from (x0, y0) to (x1, y1)
 f32 Func4DC39C(s32 kind, f32 x, f32 x0, f32 x1, f32 y0, f32 y1, f32 curve); // 0x004DC39C
 // the lights of the club follow the music (only in the stage of the club)
@@ -31,8 +25,6 @@ struct Unknown950320;
 extern Unknown950320* g_p950320;
 void Func694AC8(Unknown950320* obj, u8 id); // 0x00694AC8
 void Func694770(Unknown950320* obj); // 0x00694770
-// the weather of the hour (0..6; the music follows it)
-u8 Func62FB14(); // 0x0062FB14
 // the 16 notes of a tune packed into 8 bytes
 struct SoundMelody;
 void UnpackMelody(const u8* packed, SoundMelody* melody); // 0x0076D700
@@ -47,8 +39,6 @@ u8 Func30BA74(); // 0x0030BA74
 bool Func2932E4(); // 0x002932E4
 // the player can be seen (flags of the player actor and of 0xAAEAD4)
 u8 Func5C68C8(); // 0x005C68C8
-// the weather of the next hour (0..6)
-u8 Func62FEC8(); // 0x0062FEC8
 // a state object of the game at 0x951718 (meaning unknown)
 struct Unknown951718
 {

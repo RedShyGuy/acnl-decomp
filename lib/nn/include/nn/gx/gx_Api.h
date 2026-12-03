@@ -105,6 +105,8 @@ void nngxStartCmdlistSave(); // 0x007B1E10
 void nngxStopCmdlistSave(GLuint* pOffset, GLsizei* pSize, GLsizei* pRequestOffset, GLsizei* pRequestCount); // 0x007B1EF4
 void nngxAddMemoryFillCommand(unsigned int address0, unsigned int size0, unsigned int value0, unsigned int width0,
                               unsigned int address1, unsigned int size1, unsigned int value1, unsigned int width1); // 0x007B175C
+// saved commands that end with a kick of channel 1 as a subroutine of the bound list (name is ours)
+void nngxAddSubroutineCall(const GLvoid* pCommands, GLsizei size); // 0x007B17A8
 
 // display buffers (display 0x400, 0x401 or 0x410)
 void nngxActiveDisplay(GLenum display); // 0x001216A0

@@ -32,12 +32,12 @@ public:
     void Setup(const SvFgName& item, const s32* x, const s32* z); // 0x005964C8
     // the position of the effects: the bone "j_main", moved by the size of the bush
     bool GetEffectPosition(nn::math::VEC3* out) const; // 0x00596010
-    // the effect of the leaves of the bush by the season part (Func1E6444(5); -1: none)
+    // the effect of the leaves of the bush by the season part (Func1E6444(SEASON_COLUMN_BUSH); -1: none)
     s32 GetEffectId() const; // 0x00596600
-    // the effects of the leaves, the leaf effect 211 (when Func63061C is true) and the flowers
+    // the effects of the leaves, the leaf effect 211 (in the snow cover season) and the flowers
     void StartEffects(); // 0x00596128
 
-    // the effects of the leaves of the bushes by Func1E6444(5): holly, azaleas, hydrangeas, hibiscus, sweet olive
+    // the effects of the leaves of the bushes by Func1E6444(SEASON_COLUMN_BUSH): holly, azaleas, hydrangeas, hibiscus, sweet olive
     static const s32 s_LeafEffects[5][18];
 
     g3d::SkeletalAnim m_SkeletalAnim;   // 0x144

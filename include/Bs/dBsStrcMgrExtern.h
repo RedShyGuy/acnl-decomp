@@ -17,6 +17,7 @@ struct UnknownAAFF90
 {
     u8 _0[0x204];
     f32 unk204; // 0x204
+    f32 unk208; // 0x208 (BsWeatherSakura: the petals of the village fade with 1 - this)
 };
 extern UnknownAAFF90 g_UnknownAAFF90;
 
@@ -50,8 +51,6 @@ bool Func68F5E8(); // 0x0068F5E8
 extern nn::math::VEC3 g_Unknown998D68;
 // tests of the town (meanings unknown)
 bool Func2FD624(const u8* data, u32 value); // 0x002FD624
-bool Func630854(); // 0x00630854
-bool Func630428(); // 0x00630428
 // (module functions of the structures; meanings unknown)
 f32 Func1503F8(AcStrc* strc); // 0x001503F8 (ModuleOutdoor +0x0540E8)
 void Func150400(Actor* actor); // 0x00150400 (ModuleOutdoor +0x03845C)
@@ -84,8 +83,6 @@ void Func6FB77C(FieldRect* rect, bool flag); // 0x006FB77C
 // the position of a structure (a module function)
 const nn::math::VEC3* Func150428(AcStrc* strc); // 0x00150428 (ModuleOutdoor +0x07E690)
 
-// a value of the day of the stage (island or town; 50 makes it day, 51 night for the structures; meaning unknown)
-u32 Func63070C(); // 0x0063070C
 
 // the functions of AcStrc (ModuleOutdoor) and other structure classes of the modules, reached through the import thunks of
 // static.crs (meanings unknown)

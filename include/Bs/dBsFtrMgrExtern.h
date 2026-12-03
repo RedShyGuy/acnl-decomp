@@ -129,7 +129,5 @@ bool Func76D474(const SvFgName* item); // 0x0076D474
 bool Func304E74(SvFgName* item, u32 design); // 0x00304E74
 // the data of the custom design of the item (byte 105: the kind of the design; NULL: none)
 const void* Func76AD48(const SvFgName* item); // 0x0076AD48
-// the weather of the day (the index of the weather program of the TV, 0..10)
-u8 Func630B28(); // 0x00630B28
 // the stage allows talking to furniture (meaning unknown)
 bool Func4E79CC(u32 stage); // 0x004E79CC

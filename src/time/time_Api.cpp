@@ -1,4 +1,5 @@
 #include "time/time_Api.h"
+#include "weather/weather_Api.h"
 #include "Other/dRegion.h"
 #include "event/dEventBase.h"
 #include "Sv/dSvApi.h"
@@ -415,7 +416,7 @@ nn::fnd::DateTimeParameters GetGameDate()
 u8 Func56CF08()
 {
     for (s32 i = 0; i < 23; i++) {
-        if (!Func630200(i)) {
+        if (!weather::IsSnowCoverSeasonPart(i)) {
             return i - 1;
         }
     }
@@ -440,7 +441,7 @@ nn::fnd::DateTimeParameters GetSavedTime()
 u8 Func56D008()
 {
     for (s32 i = 22; i >= 0; i--) {
-        if (!Func630200(i)) {
+        if (!weather::IsSnowCoverSeasonPart(i)) {
             return i + 1;
         }
     }

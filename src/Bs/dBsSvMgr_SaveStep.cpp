@@ -231,7 +231,7 @@ void BsSvMgr::SaveStep::Step_InitializeGameStart()
     Func6066F4(0);
     Func27EC2C(&m_Request);
     GetGardenData()->townData.townFlags.unk_0xE_0 = 1;
-    Func118A7C(&GetGardenData()->townData.unk_0x1CA84);
+    GetGardenData()->townData.weather.Init();
     s_Unknown9516D4 = 1;
     if (GetGardenPlus()->data.townData.townFlags.unk_0xD_3) {
         bool value = true;

@@ -9,5 +9,4 @@ class HandCursorHioNode : public ::sead::hostio::Node
 {
 public:
     HandCursorHioNode(); // ctor candidate(s) 0x00796F5C (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };

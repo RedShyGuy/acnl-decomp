@@ -1,6 +1,7 @@
 #include <cstring>
 
 #include "Sc/dScStage.h"
+#include "weather/weather_Api.h"
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Bs/dBsSvMgr.h"
 #include "Human/human_Extern.h"
@@ -70,16 +71,16 @@ inline SvTownShops* GetCampgroundOfData()
     return &GetGardenData()->townData.shops;
 }
 
-// (inline) the weather values that set SvTownFlags::unk_0xF_4 (meaning of the values unknown)
-inline bool IsWeather3Or4()
+// (inline) rain or snow now (they set SvTownFlags::unk_0xF_4)
+inline bool IsRaining()
 {
-    const u8 weather = Func62FB14();
-    return weather == 3 || weather == 4;
+    const u8 current = weather::GetCurrentWeather();
+    return current == weather::WEATHER_RAIN || current == weather::WEATHER_HEAVY_RAIN;
 }
-inline bool IsWeather5Or6()
+inline bool IsSnowing()
 {
-    const u8 weather = Func62FB14();
-    return weather == 5 || weather == 6;
+    const u8 current = weather::GetCurrentWeather();
+    return current == weather::WEATHER_SNOW || current == weather::WEATHER_HEAVY_SNOW;
 }
 
 // (inline) the entry of the villager npcId in the table of the characters (NULL: none); its model name is the five
@@ -158,7 +159,8 @@ oml::framework::Result ScStage::Calc()
     g_StageFrameCounter++;
     time::Update();
     if (m_IsGameStage) {
-        Func1E6488(Func6311CC());
+        weather::UpdateTownWeatherIfAllowed();
+        Func1E6488();
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -206,7 +208,8 @@ bool ScStage::StartInitialize()
 
     m_IsGameStage = !stage::IsKind(stage::KIND_INCLUDE_SAVE | stage::KIND_SCREEN, stage::GetCurrent());
     if (m_IsGameStage) {
-        Func1E8AAC(Func6311CC());
+        weather::UpdateTownWeatherIfAllowed();
+        Func1E8AAC();
     }
 
     const stage::Name current = stage::GetCurrent();
@@ -466,7 +469,7 @@ bool ScStage::EndInitialize()
                 break;
             }
         }
-        const bool isWeather = IsWeather3Or4() || IsWeather5Or6();
+        const bool isWeather = IsRaining() || IsSnowing();
         GetGardenData()->townData.townFlags.unk_0xF_4 = isWeather;
     }
 
@@ -547,7 +550,7 @@ bool ScStage::EndFinalize()
     stage::GetCurrent(); // (the result is not used)
     Func6E57E4(&g_HumanAnimTable);
     Func4E188C();
-    Func62FD0C();
+    weather::ClearForcedWeather();
     Func1E83DC();
     Func1E8A48();
     if (stage::IsKind(stage::KIND_EXHIBITION, stage::GetNext()) || HeapInit::s_pExhibitionParkHeap == NULL) {

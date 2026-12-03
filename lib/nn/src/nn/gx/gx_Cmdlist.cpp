@@ -1,4 +1,5 @@
 #include "nn/gx/gx_Api.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Inline.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
 #include <cstring>
@@ -474,6 +475,44 @@ extern "C" void nngxAddMemoryFillCommand(unsigned int address0, unsigned int siz
                                          unsigned int address1, unsigned int size1, unsigned int value1, unsigned int width1)
 {
     nn::gx::detail::AddMemoryFillRequest(s_Context.m_pBoundCmdlist, address0, size0, value0, width0, address1, size1, value1, width1);
+}
+
+// saved commands as a subroutine of the bound list: the GPU jumps to them through command buffer channel 0 and comes
+// back through channel 1 (the commands must end with a kick of channel 1, see nn::gr::CTR::MakeChannelKickCommand); the
+// return address is behind the five register writes, 16 byte aligned (registers 0x238-0x23C after 3dbrew "GPU/Internal
+// Registers"; the size of the way back is filled in by the next subroutine or FinishSubroutine; name is ours)
+// 0x007B17A8 (name is ours)
+extern "C" void nngxAddSubroutineCall(const GLvoid* pCommands, GLsizei size)
+{
+    Cmdlist* pCmdlist = s_Context.m_pBoundCmdlist;
+    u32* pCurrent = s_pCommandBufferCurrent;
+    u32 used = reinterpret_cast<u8*>(pCurrent) - pCmdlist->m_pBuffer;
+    pCmdlist->m_UsedSize = used;
+    if ((used & 8) != 0) {
+        pCmdlist->m_UsedSize = used + 3 * 8;
+    } else {
+        pCmdlist->m_UsedSize = used + 4 * 8;
+        if (pCurrent < s_pCommandBufferEnd) {
+            pCurrent[0] = 0;
+            pCurrent[1] = DUMMY_COMMAND_HEADER;
+            s_pCommandBufferCurrent = pCurrent + 2;
+        }
+    }
+    u32 values[5];
+    values[0] = size >> 3;
+    values[1] = 0;
+    values[2] = nngxlowGetPhysicalAddr(reinterpret_cast<uptr>(pCommands)) >> 3;
+    values[3] = nngxlowGetPhysicalAddr(reinterpret_cast<uptr>(pCmdlist->m_pBuffer + pCmdlist->m_UsedSize)) >> 3;
+    values[4] = 1;
+    if (pCmdlist->m_SubroutineSize == 0) {
+        pCmdlist->m_SubroutineSize = pCmdlist->m_UsedSize - pCmdlist->m_FlushedSize;
+    }
+    if (pCmdlist->m_pSubroutine != nullptr) {
+        pCmdlist->m_pSubroutine[2] =
+            static_cast<u32>(reinterpret_cast<u8*>(s_pCommandBufferCurrent) - reinterpret_cast<u8*>(pCmdlist->m_pSubroutine)) >> 3;
+    }
+    pCmdlist->m_pSubroutine = s_pCommandBufferCurrent;
+    __cb_writeRegs(REG_CMDBUF_SIZE0, 5, values);
 }
 
 // the requests and the commands of the bound list are dropped (the buffers stay)

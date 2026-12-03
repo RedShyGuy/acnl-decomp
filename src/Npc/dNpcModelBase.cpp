@@ -1,4 +1,5 @@
 #include "Npc/dNpcModelBase.h"
+#include "weather/weather_Api.h"
 
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsNpcMgr.h"
@@ -232,8 +233,9 @@ void NpcModelBase::BuildModelPath(sead::BufferedSafeStringBase<char>* path, cons
             }
             if (name.isEqual(sead::SafeStringBase<char>("szo")) &&
                 !stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-                const u8 weather = Func62FB14();
-                if (weather == 3 || weather == 4 || weather == 5 || weather == 6) {
+                const u8 current = weather::GetCurrentWeather();
+                if (current == weather::WEATHER_RAIN || current == weather::WEATHER_HEAVY_RAIN ||
+                    current == weather::WEATHER_SNOW || current == weather::WEATHER_HEAVY_SNOW) {
                     name.copy(sead::SafeStringBase<char>("szr"), -1);
                 }
             }

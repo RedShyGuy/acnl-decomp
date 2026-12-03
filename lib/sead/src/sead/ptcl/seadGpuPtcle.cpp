@@ -11,7 +11,7 @@ namespace sead {
 namespace ptcl {
 namespace {
 // the format of an attribute of four floats ((4 - 1) << 2 | 3)
-const PicaDataVertexAttrType ATTR_FLOAT4 = static_cast<PicaDataVertexAttrType>(15);
+const PicaDataVertexAttrType ATTR_FLOAT4 = PICA_DATA_VERTEX_ATTR_FLOAT_4;
 
 // the seed of rand_
 // 0x00982D1C (name is ours)

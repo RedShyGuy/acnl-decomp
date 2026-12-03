@@ -1,8 +1,5 @@
 #include "sead/hostio/seadNode.h"
 #include "Other/dParameterHIO.h"
 
-// 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
-void ParameterHIO::vf_0x00()
-{
-}
-
+// (empty: the class has only its inline constructor; its one virtual slot 0x0074EE78 is inherited from
+// sead::hostio::LifeCheckable)

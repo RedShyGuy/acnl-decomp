@@ -28,9 +28,7 @@ void Func1193A0(void* object); // 0x001193A0
 u32 Func319750(const SvFgName* item); // 0x00319750
 void Func319770(s32 x, s32 z, u8 layer, u32 value, u32 stage); // 0x00319770
 
-// StartInitialize
-void* Func6311CC(); // 0x006311CC (the object of Func1E8AAC and Func1E6488)
-void Func1E8AAC(void* object); // 0x001E8AAC
+void Func1E8AAC(); // 0x001E8AAC
 void Func52E1B8(u32 mode); // 0x0052E1B8 (0 normal, 1 Downtown, 2 exhibition, 3 island demo, 4 LobbyIsland)
 void Func4DF0D0(); // 0x004DF0D0 (village, auto camps and the Reset Centre; not in multiplayer)
 void Func4E9C78(); // 0x004E9C78 (outdoor stages)
@@ -44,7 +42,6 @@ bool Func1C24D8(void* saveProcess, sead::Heap* heap); // 0x001C24D8
 
 // EndFinalize
 void Func4E188C(); // 0x004E188C
-void Func62FD0C(); // 0x0062FD0C
 void Func1E83DC(); // 0x001E83DC
 void Func1E8A48(); // 0x001E8A48
 void Func133CB8(script::StrMgr* strMgr); // 0x00133CB8 (the scene group of the strings is freed)
@@ -60,7 +57,7 @@ void Func6D4128(); // 0x006D4128
 // Calc
 void Func52E654(); // 0x0052E654
 void Func4DEC78(); // 0x004DEC78
-void Func1E6488(void* object); // 0x001E6488
+void Func1E6488(); // 0x001E6488
 
 // a buffer that Calc clears every frame
 struct UnknownAAEAF4

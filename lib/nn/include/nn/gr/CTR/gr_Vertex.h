@@ -1,7 +1,9 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gr/CTR/gr_Types.h"
+#include "nn/gr/CTR/detail/gr_Command.h"
 
 #include <string.h>
 
@@ -67,6 +69,28 @@ public:
     void EnableAttrAsConst(const BindSymbolVSInput& symbol, u8 dimension, const f32* values); // 0x0034AEA0 | nintendogs:bytes [confirmed by fefates] [tier A]
     void EnableInterleavedArray(const InterleaveInfo& info, u32 physicalAddr); // 0x0034AF38 (name is ours)
     u32* MakeDrawCommand(u32* command, const IndexStream& stream) const; // 0x00727B4C | nintendogs:bytes [confirmed by fefates, mk7dlp] [tier A]
+    // (inline; the same block in sead::ptcl and the weather effects of the game; name is ours) all attributes off: no
+    // attribute arrays (registers 0x201-0x226) and the twelve fixed attributes set to 0
+    static u32* MakeDisableAttrCommand(u32* command)
+    {
+        *command++ = 0;
+        *command++ = detail::CommandHeader(REG_ATTRIBBUFFERS_FORMAT_LOW);
+        *command++ = 0;
+        *command++ = detail::CommandHeader(REG_ATTRIBBUFFERS_FORMAT_HIGH);
+        memset(command, 0, 38 * sizeof(u32));
+        command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_OFFSET, 0xF, 35, true);
+        command += 38;
+        for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
+            command[0] = i;
+            command[1] = detail::CommandHeader(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+            command[2] = 0;
+            command[3] = 0;
+            command[4] = 0;
+            command[5] = 0;
+            command += 6;
+        }
+        return command;
+    }
     // the commands of the enabled attributes, from the cache (made the first time; inline, e.g. in
     // sead::ptcl::GpuPtcle::Draw; the name is ours)
     u32* MakeEnableAttrCommand(u32* command) const

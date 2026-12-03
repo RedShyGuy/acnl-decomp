@@ -1,4 +1,5 @@
 #include "fgobj/dObjectSwing.h"
+#include "weather/weather_Api.h"
 #include "Item/item_Api.h"
 #include "Other/dWorldCurve.h"
 #include "Sound/dSoundLabel.h"
@@ -352,7 +353,7 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
         return;
     }
     if (kind == KIND_SHAKE_S) {
-        if (Func63061C()) {
+        if (weather::IsSnowCoverSeason()) {
             StartLeafEffect(KIND_SHAKE_L);
         }
         return;
@@ -361,19 +362,19 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
     s32 index;
     u8 kindOfFg = m_Item.GetFgKind();
     if (kindOfFg == SvFgName::FG_KIND_TREE) {
-        index = Func1E6444((item::GetParamFgEntry(m_Item)->unk_0xF & 4) ? 2 : 1);
+        index = Func1E6444((item::GetParamFgEntry(m_Item)->unk_0xF & 4) ? SEASON_COLUMN_BLOSSOM : SEASON_COLUMN_TREE);
         effects = s_SwingTreeEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_CEDAR_TREE) {
-        index = Func1E6444(3);
+        index = Func1E6444(SEASON_COLUMN_CEDAR);
         effects = s_SwingCedarEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_PALM_TREE) {
-        index = Func1E6444(4);
+        index = Func1E6444(SEASON_COLUMN_PALM);
         effects = s_SwingPalmEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_BAMBOO) {
         if (item::GetParamFgEntry(m_Item)->size < 2) {
             return;
         }
-        index = Func1E6444(4);
+        index = Func1E6444(SEASON_COLUMN_PALM);
         effects = s_SwingBambooEffects;
     } else {
         return;
@@ -422,7 +423,7 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
         }
         m_Effect.SetEmitRate(rate);
     }
-    if (Func63061C()) {
+    if (weather::IsSnowCoverSeason()) {
         StartLeafEffect(kind);
     }
 }
@@ -640,7 +641,7 @@ fgobj::ObjectSwing* fgobj::ObjectSwing::Create(const SvFgName& item, s32 x, s32 
     }
     swing->Setup(item, x, z, kind);
     if (isFallAll) {
-        s32 index = Func1E6444(1);
+        s32 index = Func1E6444(SEASON_COLUMN_TREE);
         if (index < 19) {
             nn::math::VEC3 position;
             if (swing->GetEffectPosition(&position)) {
@@ -698,7 +699,7 @@ const void* GetAnimModel(const ObjectBase* object)
     const char* name = fgModel->name;
     fgModel->nameEnd = 0;
     bool isSpecial = false;
-    if (SvFgName::IsBushFgKind(fgKind) && Func63061C()) {
+    if (SvFgName::IsBushFgKind(fgKind) && weather::IsSnowCoverSeason()) {
         isSpecial = true;
         if (item.IsName(SvFgName::NAME_PINK_AZALEA_BUSH) || item.IsName(SvFgName::NAME_WHITE_AZALEA_BUSH)) {
             name = BUSH_B_MODEL_NAME;

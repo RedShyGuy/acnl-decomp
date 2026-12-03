@@ -20,7 +20,6 @@ public:
                     _20(1), _24(1)
     {
     }
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00
 
     u32 _4;  // 0x04
     u32 _8;  // 0x08
@@ -33,10 +32,6 @@ public:
     u32 _24; // 0x24
 };
 
-inline void EventHostIO::vf_0x00()
-{
-    // empty (in the original it returns 1; the code is shared with other nodes)
-}
 } // namespace
 
 // the events (the temporary EventBase of each is copied by the constructor of its class)

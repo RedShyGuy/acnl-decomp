@@ -8,9 +8,4 @@ presisyo::AcNpcSpPreSisyoHioNode::AcNpcSpPreSisyoHioNode()
 {
 }
 
-// 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
-void presisyo::AcNpcSpPreSisyoHioNode::vf_0x00()
-{
-}
-
 } // namespace presisyo

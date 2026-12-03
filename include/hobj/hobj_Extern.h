@@ -18,11 +18,9 @@ class IAllocator;
 
 // (the object that the season test is called on and the files of the door animations come from: the pointer of
 // BsStrcMgr; its byte m_Unknown6ACE keeps a closing door of the long animation open)
-// the texture folders of the seasons: "season00" and the snow season "season09" (index: Func630618)
+// the texture folders of the seasons: "season00" and the snow season "season09" (index: weather::IsSnowCoverSeason)
 extern const char* g_SeasonTextureFolders[2];
 
-// whether the stage shows the snow textures (a nop entry into Func63061C; the object is not used)
-bool Func630618(BsStrcMgr* mgr); // 0x00630618
 // the graphics file of a global resource manager (0x009990CC) under the key 0x00951824 (NULL: none)
 g3d::ResourceLoader* Func2B6AC4(); // 0x002B6AC4
 

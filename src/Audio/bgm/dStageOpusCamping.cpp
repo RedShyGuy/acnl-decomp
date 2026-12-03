@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusCamping.h"
+#include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Sound/dSoundLabel.h"
@@ -89,8 +90,8 @@ u32 audio::bgm::StageOpusCamping::GetBgmId(bool isNextHour)
         time::AddHours(&date, 1);
     }
     const u32* table = static_cast<u32>(date.hour - 6) <= 12 ? day : night;
-    u8 weather = isNextHour ? Func62FEC8() : Func62FB14();
-    return table[weather];
+    u8 current = isNextHour ? weather::GetNextHourWeather() : weather::GetCurrentWeather();
+    return table[current];
 }
 
 // 0x00587888

@@ -1,4 +1,5 @@
 #include "hobj/dPost.h"
+#include "weather/weather_Api.h"
 
 #include "Other/dHeapInit.h"
 #include "Sound/dSoundLabel.h"
@@ -76,7 +77,7 @@ bool Post::Load()
         sead::StringFormatter formatter(&path);
         formatter.append("Strc/hobj/post/hobj_post_%02d/Textures/%s.bcres");
         formatter.appendValue(kind);
-        formatter.append(g_SeasonTextureFolders[Func630618(BsStrcMgr::s_pInstance)]);
+        formatter.append(g_SeasonTextureFolders[weather::IsSnowCoverSeason(BsStrcMgr::s_pInstance)]);
         formatter.flush();
     }
     m_TextureKey = m_ResourceMgr.Load(path.getCString());

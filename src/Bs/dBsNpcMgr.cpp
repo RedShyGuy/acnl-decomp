@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "weather/weather_Api.h"
 #include "script/dStrMgr.h"
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -2058,7 +2059,7 @@ bool BsNpcMgr::Func69B99C()
     if (time::GetCurrentDate()->dayOfWeek == nn::fnd::DAY_OF_WEEK_SUNDAY && time::GetCurrentDate()->hour < 12) {
         return false;
     }
-    if (Func630428()) {
+    if (weather::GetTodayForecast() != weather::FORECAST_FINE) {
         return false;
     }
     SvPlayer* player = SvGetCurrentPlayer();
@@ -2375,10 +2376,10 @@ DECOMP_EMIT_COPY inline bool BsNpcMgr::HasCleaningVisit()
     }
     const u8 bits = host->playerFlags.unk_0x19_1 | host->playerFlags.unk_0x19_2 | host->playerFlags.unk_0x19_3;
     if (!(bits & (reinterpret_cast<const u8*>(&host->playerFlags)[1] >> 1))) {
-        GetGardenData()->townData.unk_0x1CA8C[4] &= ~0x80;
+        GetGardenData()->townData.unk_0x1CA90 &= ~0x80;
         GetGardenData()->townData.townFlags.unk_0xA_6 = false;
     }
-    return (GetGardenPlus()->data.townData.unk_0x1CA8C[4] & 0x80) != 0;
+    return (GetGardenPlus()->data.townData.unk_0x1CA90 & 0x80) != 0;
 }
 
 // 0x0069C944

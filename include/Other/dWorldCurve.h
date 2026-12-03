@@ -13,3 +13,19 @@ void MakeWorldCurveMatrix(nn::math::MTX34* out, const nn::math::VEC3* position, 
 math::Angle16 GetWorldCurvePositionFromCamera(nn::math::VEC3* curvedPosition, const nn::math::VEC3& position); // 0x0052E898
 // the position on the curve of the world on stages that have it (stage::HasWorldCurve), else the position itself
 void Func52EA98(nn::math::VEC3* out, const nn::math::VEC3* position); // 0x0052EA98
+
+// the parameters of the curve: a function-local static of GetInstance, set elsewhere (class and member names are ours,
+// after their use in BsWeatherSnow: a point at depth z lies turned by z * m_DegreesPerUnit degrees on a circle of
+// radius m_Radius + y)
+class WorldCurve
+{
+public:
+    static WorldCurve* GetInstance(); // 0x0060D09C
+    static f32 GetRadius(); // 0x0075E2FC
+    static f32 GetDegreesPerUnit(); // 0x0075E504
+
+    f32 m_Radius;          // 0x00
+    f32 m_DegreesPerUnit;  // 0x04
+    u8 m_Unknown8[0x1C];   // 0x08
+};
+ASSERT_SIZE(WorldCurve, 0x24);

@@ -74,8 +74,9 @@ DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Unfreeze() // 0x0012D488
     s_State.flags &= ~FLAG_FROZEN;
 }
 
-// the date of the game
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline const nn::fnd::DateTimeParameters* GetCurrentDate() // 0x002FB394
+// the date of the game (NOIPA: GCC would see that it returns a constant address and merge the calls; the
+// original calls it every time)
+DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA inline const nn::fnd::DateTimeParameters* GetCurrentDate() // 0x002FB394
 {
     return &s_CurrentDate;
 }

@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusPavilion.h"
+#include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Item/item_Api.h"
@@ -16,7 +17,7 @@ void audio::bgm::StageOpusPavilion::Setup(stage::Name)
     UnknownA8449CEntry* entry;
     if (entries != NULL && index < 0x18F && (entry = &entries[index]) != NULL) {
         m_IsReady = 0;
-        if (Func63061C()) {
+        if (weather::IsSnowCoverSeason()) {
             m_PavilionKind = KIND_SHOP;
             m_PavilionBgmId = STRM_BGM_IND_IGLOO;
         } else {

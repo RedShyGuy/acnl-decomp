@@ -106,7 +106,6 @@ void* Func5C7BDC(); // 0x005C7BDC
 s32 Func717120(); // 0x00717120
 u32 Func71E70C(const SvPlayerInventory* inventory); // 0x0071E70C
 u32 Func72519C(const SvPlayerInventory* inventory); // 0x0072519C
-bool Func630C3C(); // 0x00630C3C
 s32 Func76E230(SvMuseum* museum); // 0x0076E230
 s32 Func76E4C8(SvMuseum* museum); // 0x0076E4C8
 s32 Func76E44C(SvMuseum* museum); // 0x0076E44C
@@ -194,7 +193,6 @@ bool Func350D40(); // 0x00350D40
 bool Func5C3750(); // 0x005C3750
 void Func5C8CC4(); // 0x005C8CC4
 s32 Func606170(void* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
-u8 Func62FB14(); // 0x0062FB14
 bool Func710100(); // 0x00710100
 void* Func7171D4(void* object, u8 index); // 0x007171D4
 bool Func720FC0(void* entry); // 0x00720FC0

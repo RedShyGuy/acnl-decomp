@@ -11,6 +11,5 @@ class AcNpcSpRollanHioNode : public ::AcNpcSp::AcNpcSpHioNode
 {
 public:
     AcNpcSpRollanHioNode(); // ctor candidate(s) 0x00797F34 (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };
 } // namespace rolan

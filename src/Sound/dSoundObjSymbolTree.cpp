@@ -1,4 +1,5 @@
 #include "Sound/dSoundObjSymbolTree.h"
+#include "weather/weather_Api.h"
 #include "Sound/dSoundFxMgr.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -94,7 +95,7 @@ void SoundObjSymbolTree::SetSize(u32 size, u32 level)
     }
     m_Size = size;
     m_Sound = -1;
-    if (!Func63061C() && s_Sounds[size][0] >= 0 && stage::GetCurrent() != stage::NAME_VILLAGE_PROLOGUE) {
+    if (!weather::IsSnowCoverSeason() && s_Sounds[size][0] >= 0 && stage::GetCurrent() != stage::NAME_VILLAGE_PROLOGUE) {
         m_Sound = s_Sounds[size][level];
     }
     m_SoundId = GetSoundId(m_Sound);

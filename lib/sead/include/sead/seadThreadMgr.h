@@ -22,7 +22,6 @@ public:
     class SingletonDisposer_;
 
     ThreadMgr(); // 0x00139440 (name is ours)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
     virtual ~ThreadMgr(); // 0x00562B14 slot 0x04 | slot vf_0x04 of sead::ThreadMgr
     // 0x00562B04 slot 0x08 | slot vf_0x08 of sead::ThreadMgr (deleting dtor)
 

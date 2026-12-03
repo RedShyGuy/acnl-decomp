@@ -1,4 +1,5 @@
 #include "script/dTalkSeq.h"
+#include "weather/weather_Api.h"
 #include "script/dChoiceStandardWin.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Other/dRegion.h"
@@ -1377,10 +1378,10 @@ void TalkSeq::Tag10_8(const Tag* tag)
     u16 labels[8];
     GetTagArgs(tag, labels, 8);
     u32 index;
-    if (Func630C3C()) {
-        index = 7;
+    if (weather::IsCherryPetalDay()) {
+        index = weather::WEATHER_NUM; // (the cherry petals)
     } else {
-        index = Func62FB14();
+        index = weather::GetCurrentWeather();
         if (!(index == 0 || index == 1 || index == 2 || index == 3 || index == 4 || index == 5 || index == 6)) {
             index = 0;
         }

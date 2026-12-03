@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusVillageDowntown.h"
+#include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmClock.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -350,43 +351,45 @@ u32 audio::bgm::StageOpusVillageDowntown::GetBgmId(bool isNextHour)
     if (stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent())) {
         // Main Street: quiet at night
         s32 quiet;
-        u8 weather;
+        u8 current;
         if (isNextHour) {
             quiet = GetHour() < 7 || GetHour() >= 20 ? 1 : 0;
         } else {
             quiet = GetHour() < 8 || GetHour() >= 21 ? 1 : 0;
         }
         if (isNextHour) {
-            weather = Func62FEC8();
+            current = weather::GetNextHourWeather();
         } else {
-            weather = Func62FB14();
+            current = weather::GetCurrentWeather();
         }
-        switch (weather) {
-        case 0:
-        case 1:
-        case 2:
+        switch (current) {
+        case weather::WEATHER_CLEAR:
+        case weather::WEATHER_LIGHT_CLOUDS:
+        case weather::WEATHER_CLOUDY:
             return s_DowntownBgm[0][quiet];
-        case 3:
-        case 4:
+        case weather::WEATHER_RAIN:
+        case weather::WEATHER_HEAVY_RAIN:
             return s_DowntownBgm[1][quiet];
-        case 5:
-        case 6:
+        case weather::WEATHER_SNOW:
+        case weather::WEATHER_HEAVY_SNOW:
             return s_DowntownBgm[2][quiet];
         }
         return 0;
     }
     s32 hour = GetHour() + isNextHour;
-    switch (Func62FB14()) {
-    case 0:
-    case 1:
-    case 2:
+    switch (weather::GetCurrentWeather()) {
+    case weather::WEATHER_CLEAR:
+    case weather::WEATHER_LIGHT_CLOUDS:
+    case weather::WEATHER_CLOUDY:
         return s_OutdoorBgm[0][hour];
-    case 3:
-    case 4:
+    case weather::WEATHER_RAIN:
+    case weather::WEATHER_HEAVY_RAIN:
         return s_OutdoorBgm[1][hour];
-    case 5:
-    case 6:
+    case weather::WEATHER_SNOW:
+    case weather::WEATHER_HEAVY_SNOW:
         return s_OutdoorBgm[2][hour];
+    default:
+        break;
     }
     return 0;
 }

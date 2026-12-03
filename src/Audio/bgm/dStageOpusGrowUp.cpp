@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusGrowUp.h"
+#include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -9,8 +10,8 @@
 void audio::bgm::StageOpusGrowUp::Setup(stage::Name)
 {
     if (static_cast<u32>(time::GetCurrentDate()->hour - 6) < 12) {
-        u8 weather = Func62FB14();
-        if (weather != 3 && weather != 4) {
+        u8 current = weather::GetCurrentWeather();
+        if (current != weather::WEATHER_RAIN && current != weather::WEATHER_HEAVY_RAIN) {
             m_HasBirds = 1;
         }
     }

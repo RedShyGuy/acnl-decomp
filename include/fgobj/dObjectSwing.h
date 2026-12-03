@@ -66,7 +66,7 @@ public:
     bool IsFallBlocked(s32 x, s32 z, s32 dx) const; // 0x00593A5C
     // the effect of the shaking or cutting with its scale, interval and rate (kind: Kind)
     void StartEffect(u8 kind); // 0x00593C64
-    // the leaf effect 211 (when Func63061C is true)
+    // the leaf effect 211 (in the snow cover season)
     void StartLeafEffect(u8 kind); // 0x00593920
     // the emit interval of the effects by kind and size
     f32 GetEmitInterval(u8 kind) const; // 0x00594488
@@ -95,7 +95,7 @@ ASSERT_OFFSET(ObjectSwing, m_Effect, 0x13C);
 ASSERT_OFFSET(ObjectSwing, m_State, 0x16C);
 ASSERT_SIZE(ObjectSwing, 0x170);
 
-// the model of the item of object in FgObjAnim.bcres (ObjectSwing, ObjectStumpAnim; some bushes have special models when
-// Func63061C is true)
+// the model of the item of object in FgObjAnim.bcres (ObjectSwing, ObjectStumpAnim; some bushes have special models in the
+// snow cover season)
 const void* GetAnimModel(const ObjectBase* object); // 0x005A3640
 } // namespace fgobj

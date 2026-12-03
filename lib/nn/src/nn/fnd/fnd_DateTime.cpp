@@ -149,6 +149,12 @@ nn::fnd::DateTime& nn::fnd::DateTime::operator+=(const nn::fnd::TimeSpan& span)
     return *this;
 }
 
+// 0x00130EC4 (a nop entry that falls into the other overload)
+int nn::fnd::DateTime::DateToDays(const nn::fnd::DateTimeParameters& parameters)
+{
+    return DateToDays(parameters.year, parameters.month, parameters.day);
+}
+
 // 0x00130ED4 | nintendogs:callgraph [tier A]
 int nn::fnd::DateTime::DateToDays(int year, int month, int day)
 {

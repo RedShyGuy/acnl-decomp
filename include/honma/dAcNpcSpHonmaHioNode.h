@@ -11,6 +11,5 @@ class AcNpcSpHonmaHioNode : public ::AcNpcSp::AcNpcSpHioNode
 {
 public:
     AcNpcSpHonmaHioNode(); // ctor candidate(s) 0x00796D9C (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };
 } // namespace honma

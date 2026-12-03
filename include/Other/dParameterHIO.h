@@ -9,5 +9,4 @@ class ParameterHIO : public ::sead::hostio::Node
 {
 public:
     ParameterHIO() {}
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };

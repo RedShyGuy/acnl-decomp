@@ -10,5 +10,4 @@ class BsTourMgr::TourMgrHioNode : public ::sead::hostio::Node
 {
 public:
     TourMgrHioNode(); // ctor candidate(s) 0x007893A0 (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };

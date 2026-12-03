@@ -1,4 +1,5 @@
 #include "Bs/dBsCommonDialog.h"
+#include "weather/weather_Api.h"
 #include "script/dIFlowRecept.h"
 #include "Other/dComDialogA.h"
 #include "Bs/dBsMenuMap.h"
@@ -671,27 +672,29 @@ s32 IFlowRecept::Branch21(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    if (Func630C3C()) {
-        value = 7;
+    if (weather::IsCherryPetalDay()) {
+        value = weather::WEATHER_NUM; // (the cherry petals)
     } else {
-        switch (Func62FB14()) {
-        case 1:
-            value = 1;
+        switch (weather::GetCurrentWeather()) {
+        case weather::WEATHER_LIGHT_CLOUDS:
+            value = weather::WEATHER_LIGHT_CLOUDS;
             break;
-        case 2:
-            value = 2;
+        case weather::WEATHER_CLOUDY:
+            value = weather::WEATHER_CLOUDY;
             break;
-        case 3:
-            value = 3;
+        case weather::WEATHER_RAIN:
+            value = weather::WEATHER_RAIN;
             break;
-        case 4:
-            value = 4;
+        case weather::WEATHER_HEAVY_RAIN:
+            value = weather::WEATHER_HEAVY_RAIN;
             break;
-        case 5:
-            value = 5;
+        case weather::WEATHER_SNOW:
+            value = weather::WEATHER_SNOW;
             break;
-        case 6:
-            value = 6;
+        case weather::WEATHER_HEAVY_SNOW:
+            value = weather::WEATHER_HEAVY_SNOW;
+            break;
+        default:
             break;
         }
     }

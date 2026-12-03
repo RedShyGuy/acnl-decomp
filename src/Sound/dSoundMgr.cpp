@@ -1,4 +1,5 @@
 #include "Sound/dSoundMgr.h"
+#include "weather/weather_Api.h"
 #include "sead/seadAudioPlayerCtr.h"
 #include "time/time_Api.h"
 #include "Sound/sound_Extern.h"
@@ -1037,9 +1038,9 @@ void SoundMgr::EnterStage(stage::Name stage)
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) ||
         stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
         m_GroundCover = 0;
-    } else if (Func6305DC()) {
+    } else if (weather::IsLeafCoverSeason()) {
         m_GroundCover = 1;
-    } else if (Func63061C()) {
+    } else if (weather::IsSnowCoverSeason()) {
         m_GroundCover = 2;
     } else {
         m_GroundCover = 0;

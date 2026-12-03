@@ -26,7 +26,7 @@ struct SvTownMap;
 
 // item takes over source with the orientation of the usual items (bits 14..15 of the flags)
 void Func311860(SvFgName* item, SvFgName source, u32 orientation); // 0x00311860
-// !Func63061C(): the camping villager has the tent (else the igloo; meaning unknown)
+// !weather::IsSnowCoverSeason(): the camping villager has the tent (else the igloo; meaning unknown)
 bool Func6CC54C(); // 0x006CC54C
 // a state of the shop of Gracie (+0x14 >= 4 or the byte +1; the bargain room; meaning unknown)
 bool Func302940(const void* shop); // 0x00302940
@@ -114,6 +114,8 @@ void Func6FAA84(Field* field); // 0x006FAA84
 // the kind of the fishing / insect tour of the tour data from TourData::m_Seed on (isfactory::CreateBuilder)
 s32 Func76FB3C(const u32* tourSeed); // 0x0076FB3C
 s32 Func76FB7C(const u32* tourSeed); // 0x0076FB7C
+// the weather pattern of the tour (byte +26 of the entry of the tour in the table 0x009535EC + 20; weather::GetIslandPattern)
+s32 Func76FB5C(const u32* tourSeed); // 0x0076FB5C
 // two kinds of the rocks of the mining tour from TourData::m_Seed on (SvFgName::Func6BA880 values 0..5)
 u8 Func76FABC(const u32* tourSeed); // 0x0076FABC
 u8 Func76F764(const u32* tourSeed); // 0x0076F764

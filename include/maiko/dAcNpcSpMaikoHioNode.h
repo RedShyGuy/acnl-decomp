@@ -11,6 +11,5 @@ class AcNpcSpMaikoHioNode : public ::AcNpcSp::AcNpcSpHioNode
 {
 public:
     AcNpcSpMaikoHioNode(); // ctor candidate(s) 0x00796DC4 (unverified)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
 };
 } // namespace maiko

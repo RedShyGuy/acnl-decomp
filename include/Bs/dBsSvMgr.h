@@ -43,7 +43,6 @@ void Func2510F0(SvGardenPlus* data); // 0x002510F0
 // (called by the step "initialization of the game start")
 void Func6066F4(s32 value); // 0x006066F4
 void Func27EC2C(SvStepInner* request); // 0x0027EC2C
-void Func118A7C(SvTime* data); // 0x00118A7C
 void Func114CA8(bool value); // 0x00114CA8
 // (called by the step "delete all save data")
 void Func27EBF0(SvStepInner* request); // 0x0027EBF0

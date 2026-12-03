@@ -1,4 +1,5 @@
 #include "Audio/bgm/dBgmTrackMixer.h"
+#include "weather/weather_Api.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
 #include "time/time_Api.h"
@@ -196,9 +197,9 @@ void audio::bgm::RemoveMix21()
 void audio::bgm::StartWeather()
 {
     s_WeatherDate = *time::GetCurrentDate();
-    u8 weather = Func62FB14();
-    s_BgmWeather.weather = weather;
-    s_BgmWeather.state = s_WeatherStates[weather];
+    u8 current = weather::GetCurrentWeather();
+    s_BgmWeather.weather = current;
+    s_BgmWeather.state = s_WeatherStates[current];
     SoundMgr::SSetRainState(s_BgmWeather.state);
     s_BgmWeather.isActive = 1;
 }
@@ -207,11 +208,11 @@ void audio::bgm::StartWeather()
 void audio::bgm::RefreshWeather()
 {
     s_BgmWeather.isActive = 1;
-    u8 weather = Func62FB14();
-    if (s_BgmWeather.weather == weather) {
+    u8 current = weather::GetCurrentWeather();
+    if (s_BgmWeather.weather == current) {
         return;
     }
-    s_BgmWeather.weather = weather;
+    s_BgmWeather.weather = current;
     s_WeatherDate = *time::GetCurrentDate();
     s_BgmWeather.state = s_WeatherStates[s_BgmWeather.weather];
     SoundMgr::SSetRainState(s_BgmWeather.state);
@@ -234,11 +235,11 @@ void audio::bgm::UpdateWeather()
         date.year == s_WeatherDate.year) {
         return;
     }
-    u8 weather = Func62FB14();
-    if (weather != s_BgmWeather.weather) {
-        const u8* states = s_BgmWeather.weather < 3 ? s_WeatherStatesFromDry : s_WeatherStates;
-        s_BgmWeather.state = states[weather];
-        s_BgmWeather.weather = weather;
+    u8 current = weather::GetCurrentWeather();
+    if (current != s_BgmWeather.weather) {
+        const u8* states = s_BgmWeather.weather < weather::WEATHER_RAIN ? s_WeatherStatesFromDry : s_WeatherStates;
+        s_BgmWeather.state = states[current];
+        s_BgmWeather.weather = current;
         SoundMgr::SSetRainState(s_BgmWeather.state);
     }
     s_WeatherDate = date;

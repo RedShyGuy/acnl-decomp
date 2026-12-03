@@ -1,4 +1,5 @@
 #include "hobj/dMyHouse.h"
+#include "weather/weather_Api.h"
 
 #include "Other/dHeapInit.h"
 #include "Sound/sound_Extern.h"
@@ -88,7 +89,7 @@ bool MyHouse::Load()
         const s32 roof = m_Exterior.houseRoof;
         sead::StringFormatter formatter(&path);
         formatter.append("Strc/hobj/my_house/Textures/%s/roof_%02d.bcres");
-        formatter.append(g_SeasonTextureFolders[Func630618(BsStrcMgr::s_pInstance)]);
+        formatter.append(g_SeasonTextureFolders[weather::IsSnowCoverSeason(BsStrcMgr::s_pInstance)]);
         formatter.appendValue(roof);
         formatter.flush();
     }

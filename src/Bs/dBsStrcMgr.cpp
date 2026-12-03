@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "weather/weather_Api.h"
 
 #include "Ac/dAcStrc.h"
 #include "Bs/dBsNpcMgr.h"
@@ -63,9 +64,6 @@ const u32 VILLAGE_FOBJ_RES_HEAP_SIZE = 0x15B800;
 const u32 FENCE_HEAP_SIZE = 0xC800;
 const u32 OTHER_FOBJ_HEAP_SIZE = 0xC800;
 const u32 OTHER_FOBJ_RES_HEAP_SIZE = 0x4B000;
-// the values of Func63070C that make it day / night
-const u32 DAY_NIGHT_DAY = 50;
-const u32 DAY_NIGHT_NIGHT = 51;
 } // namespace
 
 // 0x006E0E74
@@ -140,9 +138,9 @@ bool BsStrcMgr::StartInitialize()
     }
     m_IsNight = static_cast<u32>(hour - 6) >= 12;
     if (!stage::IsKind(stage::KIND_ISLAND_DEMO, stage::GetCurrent())) {
-        if (Func63070C() == DAY_NIGHT_DAY) {
+        if (weather::GetTodayPattern() == weather::PATTERN_SUMMER_SOLSTICE) {
             m_IsNight = false;
-        } else if (Func63070C() == DAY_NIGHT_NIGHT) {
+        } else if (weather::GetTodayPattern() == weather::PATTERN_WINTER_SOLSTICE) {
             m_IsNight = true;
         }
     }
@@ -309,9 +307,9 @@ oml::framework::Result BsStrcMgr::Calc()
     m_Second = date->second;
     m_IsNight = static_cast<u32>(m_Hour - 6) >= 12;
     if (!stage::IsKind(stage::KIND_ISLAND_DEMO, stage::GetCurrent())) {
-        if (Func63070C() == DAY_NIGHT_DAY) {
+        if (weather::GetTodayPattern() == weather::PATTERN_SUMMER_SOLSTICE) {
             m_IsNight = false;
-        } else if (Func63070C() == DAY_NIGHT_NIGHT) {
+        } else if (weather::GetTodayPattern() == weather::PATTERN_WINTER_SOLSTICE) {
             m_IsNight = true;
         }
     }
@@ -1215,10 +1213,10 @@ bool BsStrcMgr::Func6DCC34()
     if (!Func2FD624(reinterpret_cast<const u8*>(GetGardenPlus()) + 0x80 + 0x6214F + 99, 4)) {
         return false;
     }
-    if (Func630854()) {
+    if (weather::IsMeteorShowerDay()) {
         return false;
     }
-    if (Func630428()) {
+    if (weather::GetTodayForecast() != weather::FORECAST_FINE) {
         return false;
     }
     const s32 hour = time::GetCurrentDate()->hour;

@@ -130,8 +130,28 @@ const u32* Func2AB114(const void* object, s32 index); // 0x002AB114
 void Func52B188(void* object, u8 a, u8 b); // 0x0052B188
 // the actor of the player (PlayerGetActor) when two of its flags at +0x66 are set, else NULL (meaning unknown)
 void* Func5C481C(netgame::PlayerNo player, bool flag); // 0x005C481C
-// a value of the table 0x0095314C (ten columns) in the row of the season part of the current date (time::GetSeasonPart);
-// the field objects take the index of their effects from it
+// the columns of the season table 0x0095314C (23 season parts of ten columns; names are ours, after the callers)
+enum SeasonColumn
+{
+    SEASON_COLUMN_GROUND = 0,   // what covers the ground (SeasonGround)
+    SEASON_COLUMN_TREE = 1,     // the effects of the trees and of the bushes that lose all leaves (dObjectSwing)
+    SEASON_COLUMN_BLOSSOM = 2,  // the trees with flag 4 (dObjectSwing); 1: the cherry blossoms (weather::IsCherryBlossomSeason)
+    SEASON_COLUMN_CEDAR = 3,    // the cedars (dObjectSwing)
+    SEASON_COLUMN_PALM = 4,     // the palms and the bamboo (dObjectSwing)
+    SEASON_COLUMN_BUSH = 5,     // the leaves of the bushes (dObjectStumpAnim; -1: none)
+    SEASON_COLUMN_SNOWFALL = 8, // 1: the snowfall season (weather::IsSnowfallSeason: rain becomes snow)
+};
+// the values of SEASON_COLUMN_GROUND that the code names (5..7: fallen leaves, SoundMgr::m_GroundCover 1; 9: snow, season
+// parts 0, 1, 2 and 22 = December 11 to February 24)
+enum SeasonGround
+{
+    SEASON_GROUND_LEAVES_FIRST = 5,
+    SEASON_GROUND_LEAVES_LAST = 7,
+    SEASON_GROUND_SNOW = 9,
+};
+// a value of the table 0x0095314C (ten columns) in the row of a season part (time::GetSeasonPart) / of the season part of
+// the current date; the field objects take the index of their effects from it
+s32 Func1E642C(u8 part, s32 column); // 0x001E642C
 s32 Func1E6444(s32 column); // 0x001E6444
 
 namespace fgobj {

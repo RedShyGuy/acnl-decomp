@@ -25,8 +25,8 @@ extern const u8 s_GpuPtclShaderBinary[];
 
 namespace {
 // the formats of the attributes: three and four floats ((n - 1) << 2 | 3)
-const PicaDataVertexAttrType ATTR_FLOAT3 = static_cast<PicaDataVertexAttrType>(11);
-const PicaDataVertexAttrType ATTR_FLOAT4 = static_cast<PicaDataVertexAttrType>(15);
+const PicaDataVertexAttrType ATTR_FLOAT3 = PICA_DATA_VERTEX_ATTR_FLOAT_3;
+const PicaDataVertexAttrType ATTR_FLOAT4 = PICA_DATA_VERTEX_ATTR_FLOAT_4;
 
 // the start of the frame: the vertex shader output map and attribute settings (all zero but the headers)
 // 0x008BBDDC

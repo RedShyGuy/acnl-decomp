@@ -1,4 +1,5 @@
 #include "Sound/dSoundEnvMgr.h"
+#include "weather/weather_Api.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
@@ -91,8 +92,8 @@ void SoundEnvMgr::StartRainNow()
         return;
     }
     SoundMgr* mgr = SoundMgr::s_pInstance;
-    s32 kind = Func62FF00();
-    if (kind == 3) {
+    s32 kind = weather::GetPrevHourWeather();
+    if (kind == weather::WEATHER_RAIN) {
         if (!m_RainHandle.IsAttached()) {
             mgr->StartSound(&m_RainHandle, SE_ENV_RAIN);
             m_RainHandle.SetVolume(0.0f);
@@ -100,7 +101,7 @@ void SoundEnvMgr::StartRainNow()
         m_IsRainFading = true;
         m_RainRange.from = RAIN_LEVEL;
         m_RainRange.SetTarget(0, 1.0f);
-    } else if (kind == 4) {
+    } else if (kind == weather::WEATHER_HEAVY_RAIN) {
         if (!m_HeavyRainHandle.IsAttached()) {
             mgr->StartSound(&m_HeavyRainHandle, SE_ENV_RAIN_HEAVY);
             m_HeavyRainHandle.SetVolume(0.0f);

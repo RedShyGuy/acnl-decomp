@@ -1,4 +1,5 @@
 #include "hobj/dNpcHouse.h"
+#include "weather/weather_Api.h"
 
 #include "Sound/sound_Extern.h"
 #include "g3d/dResourceLoader.h"
@@ -25,7 +26,7 @@ void NpcHouse::FormatRoofPath(sead::BufferedSafeStringBase<char>* path, s32 kind
     sead::StringFormatter formatter(path);
     formatter.append("Strc/hobj/npc_house/hobj_npchouse_%02d/Textures/%s/roof_%d_%02d.bcres");
     formatter.appendValue(kind);
-    formatter.append(g_SeasonTextureFolders[Func630618(BsStrcMgr::s_pInstance)]);
+    formatter.append(g_SeasonTextureFolders[weather::IsSnowCoverSeason(BsStrcMgr::s_pInstance)]);
     formatter.appendValue(kind);
     formatter.appendValue(roof);
     formatter.flush();

@@ -12,7 +12,6 @@ class TimeHioNode : public ::sead::hostio::Node
 public:
     TimeHioNode() : _4(0) {}
     // (the code is shared with other nodes)
-    virtual void vf_0x00(); // 0x0074EE78 slot 0x00
 
     u32 _4; // 0x4
 };

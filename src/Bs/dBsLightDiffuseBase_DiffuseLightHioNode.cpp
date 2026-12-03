@@ -6,8 +6,3 @@ BsLightDiffuseBase::DiffuseLightHioNode::DiffuseLightHioNode()
 {
 }
 
-// 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
-void BsLightDiffuseBase::DiffuseLightHioNode::vf_0x00()
-{
-}
-

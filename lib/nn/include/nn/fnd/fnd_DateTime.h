@@ -57,6 +57,8 @@ public:
     DECOMP_NOINLINE static void DaysToDate(int* pYear, int* pMonth, int* pDay, int days); // 0x0012A08C | nintendogs:bytes [tier A]
     // the day number of a date
     DECOMP_NOINLINE static int DateToDays(int year, int month, int day); // 0x00130ED4 | nintendogs:callgraph [tier A]
+    // the day number of the date of parameters (name is ours)
+    static int DateToDays(const nn::fnd::DateTimeParameters& parameters); // 0x00130EC4
     DECOMP_NOINLINE static bool IsValidDate(int year, int month, int day); // 0x00352450 | nintendogs:bytes [tier B]
     static bool IsValidParameters(int year, int month, int day, int hour, int minute, int second, int milliSecond); // 0x00352584 | nintendogs:bytes [tier B]
 

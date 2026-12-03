@@ -1,4 +1,5 @@
 #include "Bs/dBsFtrMgr_TvMgr.h"
+#include "weather/weather_Api.h"
 
 #include <cmath>
 #include <cstring>
@@ -20,7 +21,7 @@
 FtrTvMgr* FtrTvMgr::s_pInstance;
 // 0x0095D404
 f32 FtrTvMgr::s_Frame;
-// the weather programs by the weather value of Func630B28 (two letters per file; their meaning is not checked)
+// the weather programs by weather::GetTomorrowForecast (two letters per file: f fine, c cloudy, r rain, s snow)
 // 0x0095D408
 const char* FtrTvMgr::s_WeatherPrograms[WEATHER_PROGRAM_NUM] = {
     "/Ftr/TV/tv_program_ff.bcres", "/Ftr/TV/tv_program_cc.bcres", "/Ftr/TV/tv_program_rr.bcres",
@@ -765,7 +766,7 @@ bool FtrTvMgr::Calc(u8 channel, const nn::math::VEC3* position)
             // the file of the program (the weather by the weather of the day; program 1 has regional versions)
             sead::FixedSafeString<64> path;
             if (m_Program == PROGRAM_WEATHER) {
-                m_Weather = Func630B28();
+                m_Weather = weather::GetTomorrowForecast();
                 if (m_Weather >= WEATHER_PROGRAM_NUM) {
                     m_Weather = 0;
                 }

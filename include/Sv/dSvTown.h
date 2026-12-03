@@ -65,6 +65,27 @@ struct SvSnowman {
 };
 ASSERT_SIZE(SvSnowman, 0xC);
 
+// The weather of the town (names are ours; weather/weather_Api.h): the daily patterns (weather::Pattern) of today and
+// tomorrow and the hour of the cumulus clouds of today, made once a day (the Thumb part of the weather module).
+#pragma pack(push, 1)
+struct SvTownWeather {
+    // the time is cleared, then Update (a new town)
+    void Init(); // 0x00118A7C
+    // the time is cleared, no patterns (weather::PATTERN_NUM), no cumulus clouds
+    void Clear(); // 0x00118A8C
+    // the patterns of a new day: today becomes the saved tomorrow if the last update was yesterday, else a new pattern
+    // (weather::ChoosePattern); tomorrow is chosen; the cumulus clouds only with a pattern up to 4 (weather::
+    // CalcCumulusHour). Not twice a day (Func75A6C8) and not in the dream suite; true when made
+    bool Update(); // 0x00118AAC
+
+    /* 0x0000 */ SvTime lastUpdate; // the time of the last Update (time::SvTimeSetNow)
+    /* 0x0008 */ s8 cumulusHour; // -1: none
+    /* 0x0009 */ u8 todayPattern;
+    /* 0x000A */ u8 tomorrowPattern;
+};
+#pragma pack(pop)
+ASSERT_SIZE(SvTownWeather, 0xB);
+
 // The part of the town data from 0x5C on: the map (built by its own constructor; the type and the member name are
 // ours, the field names after the research).
 // one byte per slot of an acre, 16*16 (the grass of the town; name is ours)
@@ -562,8 +583,10 @@ struct SvTownData {
     /* 0x1C7A8 */ SvTownDataUnk1C7A8 unk_0x1C7A8;
     /* 0x1C90E */ SvInsectConvention insectConvention;
     /* 0x1CA54 */ SvSnowman snowmen[4];
-    /* 0x1CA84 */ SvTime unk_0x1CA84;
-    /* 0x1CA8C */ u8 unk_0x1CA8C[6];
+    /* 0x1CA84 */ SvTownWeather weather;
+    /* 0x1CA8F */ u8 unk_0x1CA8F;
+    /* 0x1CA90 */ u8 unk_0x1CA90; // flags 0x08, 0x40 (dSvSaveMemory), 0x80 (BsNpcMgr)
+    /* 0x1CA91 */ u8 unk_0x1CA91;
     /* 0x1CA92 */ SvTownDataUnk1CA92 unk_0x1CA92;
     /* 0x1DABC */ u16 unk_0x1DABC;
     /* 0x1DABE */ SvTime unk_0x1DABE; // set to the current time when the town data is cleared

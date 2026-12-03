@@ -7,9 +7,4 @@ menubg::MenuBgHostIO::MenuBgHostIO()
 {
 }
 
-// 0x0074EE78 slot 0x00 | virtual slot, introduced by (anonymous namespace)::EditHostIO
-void menubg::MenuBgHostIO::vf_0x00()
-{
-}
-
 } // namespace menubg

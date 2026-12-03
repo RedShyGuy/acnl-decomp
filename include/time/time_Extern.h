@@ -26,7 +26,8 @@ bool IsTimeFlagSet(const s64* time); // 0x00713EFC
 void ClearTimeFlag(s64* time); // 0x0020DEC0
 void SetTimeFlag(s64* time); // 0x0020DED0
 void ClearTimeFlag2(s64* time); // 0x0020DEE0
-bool Func630200(u8 part); // 0x00630200
+// the number of days from b to a (the flag: the dates before the first day count by the time of State; meaning unclear)
+s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimeParameters* b, bool flag); // 0x002FD4D8
 void Func308EF0(nn::fnd::DateTimeParameters* date); // 0x00308EF0
 // (the date goes on by days, hours, minutes, seconds; the days are counted in nanoseconds of a day)
 void Func30A5AC(nn::fnd::DateTimeParameters* date, s32 days, s32 hours, s32 minutes, s32 seconds); // 0x0030A5AC

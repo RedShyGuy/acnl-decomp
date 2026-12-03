@@ -144,5 +144,4 @@ void Func6F485C(SvTownFlags* flags); // 0x006F485C
 struct SvTownDataUnk1E448;
 void Func24AAE4(SvTownDataUnk1E448* data); // 0x0024AAE4
 struct SvMyDesign;
-void Func118A8C(SvTime* data); // 0x00118A8C (Thumb)
 void Func1DF9E8(SvSharedData* data); // 0x001DF9E8

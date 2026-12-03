@@ -1,4 +1,5 @@
 #include "fgobj/dObjectStumpAnim.h"
+#include "weather/weather_Api.h"
 #include "Item/item_Api.h"
 #include "Other/dWorldCurve.h"
 #include "Sound/sound_Extern.h"
@@ -34,7 +35,7 @@ const f32 LEAF_EFFECT_SCALE = 0.5f;
 // the animations of the bushes by size
 const char* const BUSH_ANIM_NAME_1 = "fg_bush_1";
 const char* const BUSH_ANIM_NAME_2 = "fg_bush_2";
-// the season parts (Func1E6444(5)) in which the bushes bloom
+// the season parts (Func1E6444(SEASON_COLUMN_BUSH)) in which the bushes bloom
 const s32 HOLLY_SEASON_END = 14;
 const u32 AZALEA_SEASON_START = 3;
 const u32 AZALEA_SEASON_LENGTH = 2;
@@ -115,14 +116,14 @@ void fgobj::ObjectStumpAnim::StartEffects()
     }
     m_Effect.SetEmitInterval(interval);
     m_Effect.SetEmitRate(EFFECT_RATE);
-    if (Func63061C()) {
+    if (weather::IsSnowCoverSeason()) {
         Func207998(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         // 0x0098B470 (guard 0x0094FE90)
         static const nn::math::VEC3 s_LeafEffectScale(LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE);
         m_LeafEffect.SetEmitterVolumeScale(&s_LeafEffectScale);
         m_LeafEffect.SetEmitInterval(interval);
     }
-    u32 season = Func1E6444(5);
+    u32 season = Func1E6444(SEASON_COLUMN_BUSH);
     u32 flower;
     if (m_Item.IsName(SvFgName::NAME_HOLLY_BUSH)) {
         if (season != 0 && static_cast<s32>(season) < HOLLY_SEASON_END) {
@@ -203,7 +204,7 @@ void fgobj::ObjectStumpAnim::Setup(const SvFgName& item, const s32* x, const s32
 // 0x00596600 (name is ours)
 s32 fgobj::ObjectStumpAnim::GetEffectId() const
 {
-    s32 season = Func1E6444(5);
+    s32 season = Func1E6444(SEASON_COLUMN_BUSH);
     if (m_Item.IsName(SvFgName::NAME_HOLLY_BUSH) || m_Item.IsName(SvFgName::NAME_HOLLY_BUSH_GROWING_2)) {
         return s_LeafEffects[0][season];
     }
