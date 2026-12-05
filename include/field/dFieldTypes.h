@@ -29,6 +29,12 @@ const u32 ISLAND_FG_BLOCK_Z_NUM = ISLAND_BLOCK_Z_NUM - 2;
 enum FieldName : u8
 {
     FIELD_NAME_CURRENT = 0,
+    // the rooms of the player houses PlayerHouse0_1F..PlayerHouse3_Back (stages 3..26; six rooms per player)
+    FIELD_NAME_PLAYER_HOUSE_0_1F = 2,
+    FIELD_NAME_PLAYER_HOUSE_3_BACK = 25,
+    // the museum exhibits Museum_Showroom1..4
+    FIELD_NAME_MUSEUM_SHOWROOM_1 = 26,
+    FIELD_NAME_MUSEUM_SHOWROOM_4 = 29,
     // the fields of the island huts Island_Hut0..9 (the table 0x00953728 of the stage of a field)
     FIELD_NAME_ISLAND_HUT_0 = 32,
     FIELD_NAME_ISLAND_HUT_9 = 41,

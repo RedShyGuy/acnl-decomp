@@ -6,6 +6,30 @@
 #include "stage/stage_Api.h"
 #include "Utl/dUtlBase.h"
 
+class HumanModel;
+
+// A part of AcNpc from +0x78 (a sub-object with its own functions; its class is not known yet, names are ours). SeaDemoCtrl
+// passes it to the two functions below; the size is at least 0x4E0.
+struct AcNpcUnknown78 {
+    // (game code, not decompiled yet; meaning unknown)
+    void Func6EA738(u32 a, const s16* angle, const void* b, f32 c, u32 d); // 0x006EA738
+    void Func6EB384(u32 a, u32 animId, u32 b, f32 c, f32 d, u32 e); // 0x006EB384
+
+    u32 _unk0[0x30 / 4];
+    u8 m_State;                  // 0x30 (AcNpc 0xA8; BsNpcMgr::SetupAsrWords leaves out a special character with 27)
+    u8 _unk31[3];
+    u32 _unk34[(0x4DC - 0x34) / 4];
+    u8 m_Unknown4DC;             // 0x4DC (SeaDemoCtrl waits for it)
+    u8 _unk4DD[3];
+};
+
+// A part of AcNpc from +0x5D0 (the same; size unknown).
+struct AcNpcUnknown5D0 {
+    void Func1CDC24(u32 arg); // 0x001CDC24 (game code, not decompiled yet)
+
+    u32 _unk0;
+};
+
 // RTTI 5AcNpc @ 0x008CD28C
 // vtable 0x008F8844 (vptr 0x008F884C), offset_to_top 0, 89 entries
 class AcNpc : public ::UtlBase<DemoActor>
@@ -88,20 +112,30 @@ public:
 
     // (game code of AcNpc, not decompiled yet; meaning unknown)
     s32 Func57A600(u32 arg); // 0x0057A600
+    // the handles that point at the NPC (a list from +0x70; AddHandle sets the NPC of the handle from +0x74; names are
+    // ours, the bodies follow with the code of AcNpc)
+    void AddHandle(AcNpcHandle* handle); // 0x00578514
+    void RemoveHandle(AcNpcHandle* handle); // 0x00578B00
     bool Func57A8FC(); // 0x0057A8FC
 
     // (the members that BsNpcMgr reads; the layout of AcNpc follows with its own code, names are ours)
-    u32 _unk68[(0xA8 - 0x68) / 4]; // (words: GCC would put bytes into the tail padding of the base, ARMCC does not)
-    u8 m_UnknownA8;              // 0xA8 (BsNpcMgr::SetupAsrWords leaves out a special character with 27)
-    u8 _unkA9[3];
-    u32 _unkAC[(0x938 - 0xAC) / 4];
+    HumanModel* m_pModel;        // 0x68 (the model of the NPC; SeaDemoCtrl plays its animations)
+    u32 _unk6C[(0x78 - 0x6C) / 4]; // (words: GCC would put bytes into the tail padding of the base, ARMCC does not)
+    AcNpcUnknown78 m_Unknown78;  // 0x78
+    u32 _unk558[(0x5D0 - 0x558) / 4];
+    AcNpcUnknown5D0 m_Unknown5D0; // 0x5D0
+    u32 _unk5D4[(0x938 - 0x5D4) / 4];
     u32 m_Unknown938;            // 0x938 (BsNpcMgr::SetValueOfKind)
     u32 _unk93C[(0x95C - 0x93C) / 4];
     u8 _unk95C[2];
     u8 m_Kind;                   // 0x95E BsNpcMgr finds an NPC of a kind (meaning of the values unknown)
     u8 _unk95F[0x9A8 - 0x95F];
     stage::NpcInfo m_Info;       // 0x9A8 how the NPC is identified (BsNpcMgr::FindNpc)
-    u32 _unk9B0[(0xB1C - 0x9B0) / 4];
+    u32 _unk9B0[(0xB04 - 0x9B0) / 4];
+    u8 _unkB04[2];
+    u8 m_UnknownB06;             // 0xB06 (NpcCalcMtxRequestFunction sets bit 7: the matrices are computed again)
+    u8 _unkB07;
+    u32 _unkB08[(0xB1C - 0xB08) / 4];
     u8 _unkB1C[2];
     bool m_UnknownB1E;           // 0xB1E (set for a villager of BsNpcMgr::CreateAnniversaryNpcs)
     u8 _unkB1F;
@@ -112,5 +146,7 @@ public:
     u32 _unkDA8[(0x1030 - 0xDA8) / 4];
     u32 m_Unknown1030;           // 0x1030 (BsNpcMgr::FindNpcByName)
 };
+ASSERT_OFFSET(AcNpc, m_Unknown78, 0x78);
+ASSERT_OFFSET(AcNpc, m_Unknown5D0, 0x5D0);
 ASSERT_OFFSET(AcNpc, m_Kind, 0x95E);
 ASSERT_OFFSET(AcNpc, m_Info, 0x9A8);

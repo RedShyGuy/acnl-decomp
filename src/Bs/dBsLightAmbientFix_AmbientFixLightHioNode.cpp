@@ -1,8 +1,4 @@
-#include "sead/hostio/seadNode.h"
 #include "Bs/dBsLightAmbientFix_AmbientFixLightHioNode.h"
 
-// ctor address unknown
-BsLightAmbientFix::AmbientFixLightHioNode::AmbientFixLightHioNode()
-{
-}
-
+// (empty: the class has only its inline constructor; its one virtual slot 0x0074EE78 is inherited from
+// sead::hostio::LifeCheckable)

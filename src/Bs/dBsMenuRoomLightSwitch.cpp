@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuRoomLightSwitch.h"
+#include "Camera/camera_Api.h"
 
 #include "bg/bg_Extern.h"
 #include "Bs/dBsMenuMain.h"
@@ -312,7 +313,7 @@ void BsMenuRoomLightSwitch::State_Neutral()
                 if (demo::CheckOrder(ORDER_7, false) || demo::CheckOrder(ORDER_13, false)) {
                     m_State = STATE_DEMO;
                     if (demo::CheckOrder(ORDER_13, false)) {
-                        Func68FC24();
+                        camera::StartState25();
                     }
                     return;
                 }
@@ -535,7 +536,7 @@ oml::framework::Result BsMenuRoomLightSwitch::Initialize()
 oml::framework::Result BsMenuRoomLightSwitch::Calc()
 {
     // the angle is hidden while the object of 0x00951884 wants it
-    if (Func68FBB0()) {
+    if (camera::IsManualLocked()) {
         if (m_pAngle->IsVisible()) {
             SetFlagVisible(m_pAngle, false);
         }

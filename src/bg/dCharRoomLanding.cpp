@@ -1,7 +1,7 @@
 #include <cstring>
 
 #include "bg/dCharRoom.h"
-#include "Camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "Other/dHeapInit.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -44,8 +44,8 @@ inline void FadeMaterial(CharRoomLanding::Part* part, s32 index)
         return;
     }
     nw::gfx::res::ResMaterialData* material = part->m_Model.GetModel()->GetMaterial(index)->GetBuffer().ptr();
-    const camera::Mgr* camera;
-    if (material == NULL || (camera = camera::Mgr::s_pInstance) == NULL) {
+    const BsCamera* camera;
+    if (material == NULL || (camera = BsCamera::s_pInstance) == NULL) {
         return;
     }
     const nn::math::MTX34& world = part->m_Model.GetWorldTransform().m_TransformMatrix;

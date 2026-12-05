@@ -27,7 +27,7 @@
 #include "Sv/dSvFgName.h"
 #include "sead/seadFrameHeap.h"
 #include "sead/seadExpHeap.h"
-#include "Camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "field/dField.h"
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
@@ -45,6 +45,7 @@
 #include "nn/gx/gx_Api.h"
 #include "Particle/dParticleId.h"
 #include "ssys/ma/lyt/dLayout.h"
+#include "Camera/camera_Api.h"
 
 namespace fgobj {
 // 0x0059F2F8 (name is ours)
@@ -151,14 +152,14 @@ bool fgobj::Proc::UpdateAreas()
         }
         return true;
     }
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return false;
     }
     nn::math::VEC3 center;
-    center.x = camera->m_pUnk0x1A4->m_Point.x;
-    center.y = camera->m_pUnk0x1A4->m_Point.y;
-    center.z = camera->m_pUnk0x1A4->m_Point.z;
+    center.x = camera->m_pCamera->m_Target.x;
+    center.y = camera->m_pCamera->m_Target.y;
+    center.z = camera->m_pCamera->m_Target.z;
     FdInfo::ToUnit(m_CameraUnitX, m_CameraUnitZ, center);
     f32 narrowing = AREA_NARROWING;
     const f32 sizeZ = s_AreaUnitSizeZ;
@@ -545,7 +546,7 @@ void fgobj::Proc::AddToDrawLists(ObjectBase* first)
 {
     for (ObjectBase* object = first; object != NULL; object = static_cast<ObjectBase*>(object->m_pNext)) {
         if ((object->m_Flags & (ObjectBase::FLAG_UNK_4 | ObjectBase::FLAG_GROWN_TREE)) != 0 &&
-            Func68F5A8(&object->m_UnitPosition, TREE_VISIBLE_RADIUS)) {
+            camera::IsBeyondDepthRotated(&object->m_UnitPosition, TREE_VISIBLE_RADIUS)) {
             continue;
         }
         if (!object->IsVisible()) {
@@ -834,7 +835,7 @@ void fgobj::Proc::AddToDrawListsOutdoor(ObjectBase* first)
 {
     for (ObjectBase* object = first; object != NULL; object = static_cast<ObjectBase*>(object->m_pNext)) {
         if ((object->m_Flags & (ObjectBase::FLAG_UNK_4 | ObjectBase::FLAG_GROWN_TREE)) != 0 &&
-            Func68F5A8(&object->m_UnitPosition, TREE_VISIBLE_RADIUS)) {
+            camera::IsBeyondDepthRotated(&object->m_UnitPosition, TREE_VISIBLE_RADIUS)) {
             continue;
         }
         // the objects in the inner area are always drawn

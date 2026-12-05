@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMain.h"
+#include "Camera/camera_Api.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsMenuBg.h"
@@ -162,7 +163,7 @@ void BsMenuMain::State_FurnitureArrange()
         if (g_pModuleIndoor8E30C == NULL) {
             m_IsFurnitureArrange = false;
             m_IsSubMenuStarted = false;
-            Func68FAE4();
+            camera::EndState25();
             Change(&BsMenuMain::State_FilterOut);
         }
     } else if (g_pModuleIndoor8E30C != NULL) {

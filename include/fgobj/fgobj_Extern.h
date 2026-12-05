@@ -109,9 +109,7 @@ class ObjectBase;
 } // namespace fgobj
 s32 Func150230(fgobj::ObjectBase* object); // 0x00150230
 s32 Func150228(fgobj::Proc* proc, s32 a, s32 b, s32 c); // 0x00150228
-// whether a sphere of radius at position is outside the view (meaning unknown) / the shadow goes to the lists of the shadow
-// drawing (names after the addresses)
-bool Func68F5A8(const nn::math::VEC3* position, f32 radius); // 0x0068F5A8
+// the shadow goes to the lists of the shadow drawing (name after the address)
 namespace graphic {
 struct Shadow;
 } // namespace graphic

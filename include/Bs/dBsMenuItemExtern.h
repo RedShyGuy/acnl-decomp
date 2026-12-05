@@ -21,7 +21,6 @@ SvFgName GetMailPaper(const SvMail* mail); // 0x005BC13C
 // the paper of the letter of an index of the mailbox is buried at a unit (name is ours)
 void BuryMailPaper(s32 index, s32 x, s32 z); // 0x005BBE6C
 void Func5BBEFC(SvMail* mail); // 0x005BBEFC
-void Func68FBEC(); // 0x0068FBEC
 // the item can be shown off
 bool Func5C0AC0(const SvFgName* item); // 0x005C0AC0
 // the item can be attached to a letter

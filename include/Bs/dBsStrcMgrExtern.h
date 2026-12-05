@@ -46,7 +46,6 @@ void Func150438(AcStrc* strc); // 0x00150438 (ModuleOutdoor +0x054514)
 // the object index of the field at a unit (-1: none) / a structure kind is a building of Main Street? (meanings unknown)
 s32 Func24063C(s32 x, s32 z, u32 unknown); // 0x0024063C
 u32 Func5CAD4C(u8 kind); // 0x005CAD4C
-bool Func68F5E8(); // 0x0068F5E8
 
 extern nn::math::VEC3 g_Unknown998D68;
 // tests of the town (meanings unknown)

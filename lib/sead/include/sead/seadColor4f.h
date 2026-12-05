@@ -18,7 +18,10 @@ public:
     static Color4f lerp(const Color4f& a, const Color4f& b, f32 t); // 0x0055E0A8 (name is ours)
 
     // (the names are ours)
+    static const Color4f black;
+    static const Color4f gray;
     static const Color4f white;
+    static const Color4f red;
     static const f32 cElementMax;
     static const f32 cElementMin;
 

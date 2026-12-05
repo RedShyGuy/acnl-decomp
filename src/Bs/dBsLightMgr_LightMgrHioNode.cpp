@@ -1,8 +1,4 @@
-#include "sead/hostio/seadNode.h"
 #include "Bs/dBsLightMgr_LightMgrHioNode.h"
 
-// ctor candidate(s) 0x00791AE8 (unverified)
-BsLightMgr::LightMgrHioNode::LightMgrHioNode()
-{
-}
-
+// (empty: the class has only its inline constructor; its one virtual slot 0x0074EE78 is inherited from
+// sead::hostio::LifeCheckable)

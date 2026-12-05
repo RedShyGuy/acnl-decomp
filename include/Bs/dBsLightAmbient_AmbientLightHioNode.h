@@ -1,13 +1,4 @@
 #pragma once
 
-#include "decomp.h"
+// (BsLightAmbient::AmbientLightHioNode is defined in Bs/dBsLightAmbient.h)
 #include "Bs/dBsLightAmbient.h"
-#include "sead/hostio/seadNode.h"
-
-// RTTI N14BsLightAmbient19AmbientLightHioNodeE @ 0x008CD9D0
-// vtable 0x008FB424 (vptr 0x008FB42C), offset_to_top 0, 1 entries
-class BsLightAmbient::AmbientLightHioNode : public ::sead::hostio::Node
-{
-public:
-    AmbientLightHioNode(); // ctor address unknown
-};

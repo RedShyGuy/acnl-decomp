@@ -38,7 +38,7 @@ void Func529EF8(g3d::Model* model, u8 param, const char* material, const RoomCov
 // applies the value of the flooring to the floor model
 void Func529DBC(g3d::Model* model, u8 param); // 0x00529DBC
 // the fade of a wall seen from the camera (0..1; the first argument is not used)
-f32 Func766E80(const camera::Mgr* camera, const nn::math::VEC3* position, s16 angle); // 0x00766E80
+f32 Func766E80(const BsCamera* camera, const nn::math::VEC3* position, s16 angle); // 0x00766E80
 // the rotation of a matrix as angles x/y/z
 void Func750BD8(const nn::math::MTX34* matrix, s16* angles); // 0x00750BD8
 // the angle of a direction (direction * 0x4000)

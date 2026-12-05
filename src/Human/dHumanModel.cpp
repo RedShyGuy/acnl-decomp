@@ -6,7 +6,7 @@
 #include "Other/dSeadParticleHandle.h"
 #include "Other/dWorldCurve.h"
 #include "Sound/sound_Extern.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "field/dFdInfo.h"
 #include "g3d/dCalcRatio.h"
 #include "g3d/dGroupTransformAnim.h"
@@ -284,7 +284,7 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         return Func5D505C(position->y, FdInfo::UNIT_WORLD_SIZE_HALF_ZF + STATION_PLATFORM_HEIGHT,
                           STATION_PLATFORM_HEIGHT);
     }
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return 0.0f;
     }
     f32 height = STATION_PLATFORM_HEIGHT;

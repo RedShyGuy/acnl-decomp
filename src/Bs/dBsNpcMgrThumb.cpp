@@ -1,6 +1,7 @@
 // The Thumb part of BsNpcMgr (Initialize, Finalize, the destructor and the creation of the NPCs of a stage).
 #include "Bs/dBsNpcMgr.h"
 #include "Ac/dAcNpc.h"
+#include "Bs/dBsCamera.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsNpcMgr_NpcPosGetCB.h"
 #include "event/event_Api.h"
@@ -154,7 +155,7 @@ oml::framework::Result BsNpcMgr::Initialize()
         }
         m_LoadFlags.Set(LOAD_NPCS, true);
         if (stage::GetCurrent() == stage::NAME_TITLE) {
-            Func68FCFC();
+            BsCamera::InitializeOnTitle();
         }
     }
     return isDone ? oml::framework::RESULT_SUCCESS : oml::framework::RESULT_RETRY;

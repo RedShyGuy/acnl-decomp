@@ -1,5 +1,5 @@
 #include "fgobj/dObjectBase.h"
-#include "Camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Other/dWorldCurve.h"
 #include "Sound/dSoundLabel.h"
@@ -401,7 +401,7 @@ void fgobj::ObjectBase::UpdateMatrix(bool isCurvedFromCamera, f32 yOffset)
                            m_DrawPosition.z);
     ssys::ma::RotateX(&matrix, m_CurveAngle.value);
     if (m_Flags & FLAG_FACE_CAMERA) {
-        ssys::ma::RotateY(&matrix, camera::Mgr::s_pInstance->m_pUnk0x1A4->m_RotateY);
+        ssys::ma::RotateY(&matrix, BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
     } else {
         ssys::ma::RotateY(&matrix, m_RotateY);
     }
@@ -712,7 +712,7 @@ bool fgobj::ObjectBase::IsVisible()
     if (m_Flags & FLAG_ALWAYS_VISIBLE) {
         return true;
     }
-    camera::Mgr* mgr = camera::Mgr::s_pInstance;
+    BsCamera* mgr = BsCamera::s_pInstance;
     if (m_Flags & FLAG_GROWN_TREE) {
         nw::math::SPHERE sphere;
         sphere.center.x = m_DrawPosition.x;

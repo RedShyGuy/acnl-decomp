@@ -1,4 +1,5 @@
 #include "Item/dItemDragWindow.h"
+#include "Camera/camera_Api.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsMenuMgrExtern.h"
@@ -483,7 +484,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
     }
     UpdateIcon(slot);
     if (isMenuUpdate) {
-        Func68FB60();
+        camera::StartState2B();
     }
     return true;
 }

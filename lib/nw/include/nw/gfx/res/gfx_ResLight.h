@@ -20,7 +20,7 @@ struct ResLightData : public ResTransformNodeData
         TYPE = 0x40000002,
     };
 
-    bool isLightEnabled;     // 0xB4
+    u8 isLightEnabled;       // 0xB4 (0/1; read with ldrb and normalized: not a bool)
     u8 m_Unknown0xB5[3];     // 0xB5
 };
 ASSERT_SIZE(ResLightData, 0xB8);
@@ -102,8 +102,8 @@ struct ResHemiSphereLightData : public ResLightData
     // in flags: the direction turns with the light (if it has a parent; name is ours)
     static const u32 FLAG_DIRECTION_IN_WORLD = 1 << 1;
 
-    ut::FloatColor groundColor;  // 0xB8
-    ut::FloatColor skyColor;     // 0xC8
+    ut::FloatColor groundColor;  // 0xB8 (uniform c22 = "HslGCol" of nwgfx_DefaultShader.bcsdr)
+    ut::FloatColor skyColor;     // 0xC8 (uniform c23 = "HslSCol")
     nn::math::VEC3 direction;    // 0xD8
     f32 lerpFactor;              // 0xE4
 };
@@ -153,6 +153,7 @@ public:
     // (inline)
     explicit ResAmbientLight(const void* pData = nullptr) : ResLight(pData) {}
     const ResAmbientLightData* ptr() const { return static_cast<const ResAmbientLightData*>(m_pData); }
+    ResAmbientLightData* ptr() { return const_cast<ResAmbientLightData*>(static_cast<const ResAmbientLightData*>(m_pData)); }
 };
 
 // the binary resource of a hemisphere light (the class name is from the reference symbols)
@@ -162,6 +163,7 @@ public:
     // (inline)
     explicit ResHemiSphereLight(const void* pData = nullptr) : ResLight(pData) {}
     const ResHemiSphereLightData* ptr() const { return static_cast<const ResHemiSphereLightData*>(m_pData); }
+    ResHemiSphereLightData* ptr() { return const_cast<ResHemiSphereLightData*>(static_cast<const ResHemiSphereLightData*>(m_pData)); }
 };
 
 } // namespace res

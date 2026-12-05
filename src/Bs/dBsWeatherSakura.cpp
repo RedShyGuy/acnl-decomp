@@ -2,7 +2,7 @@
 #include "Bs/dBsStrcMgrExtern.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherSakuraHioNode.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "demo/demo_Extern.h"
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
@@ -326,7 +326,7 @@ bool BsWeatherSakura::EndInitialize()
 // 0x00296624
 oml::framework::Result BsWeatherSakura::UpdateInitialize()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return oml::framework::RESULT_RETRY;
     }
     if (m_ResourceLoader.LoadAsync(sead::SafeStringBase<char>(s_ResourcePath), m_Allocator.m_pHeap, 128)) {
@@ -366,7 +366,7 @@ void BsWeatherSakura::DrawPetals(nw::gfx::MeshRenderer* /*renderer*/)
     u32* command;
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS_SAKURA, reinterpret_cast<GLint*>(&command));
     u32* start = command;
-    if (camera::Mgr::s_pInstance != NULL) {
+    if (BsCamera::s_pInstance != NULL) {
         // the color (1, 1, 1, alpha): the uniform registers take w first
         *command++ = m_Color.m_Start | 0x80000000;
         *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
@@ -471,7 +471,7 @@ void BsWeatherSakura::RestartParticles()
 // 0x00296BF8 (name is ours)
 void BsWeatherSakura::UpdatePetals()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return;
     }
     Petal* petal = m_Petals;
@@ -496,7 +496,7 @@ void BsWeatherSakura::UpdatePetals()
         box.m_Max.y += position.y;
         box.m_Max.z += position.z;
         for (u32 i = first; i < last; i++, petal++) {
-            camera::Mgr* camera = camera::Mgr::s_pInstance;
+            BsCamera* camera = BsCamera::s_pInstance;
             if (camera == NULL) {
                 continue;
             }
@@ -505,7 +505,7 @@ void BsWeatherSakura::UpdatePetals()
                 petal->m_Position.z >= box.m_Min.z && petal->m_Position.z <= box.m_Max.z) {
                 petal->Reset(false, true);
             }
-            const f32 cameraX = camera->m_pUnk0x1A4->m_Point.x;
+            const f32 cameraX = camera->m_pCamera->m_Target.x;
             if (petal->m_Position.x >= cameraX + AREA_HALF_X) {
                 petal->m_Position.x -= AREA_SIZE_X;
             } else if (petal->m_Position.x < cameraX - AREA_HALF_X) {
@@ -520,17 +520,17 @@ void BsWeatherSakura::UpdatePetals()
         return;
     }
     for (u32 i = first; i < last; i++, petal++) {
-        camera::Mgr* camera = camera::Mgr::s_pInstance;
+        BsCamera* camera = BsCamera::s_pInstance;
         if (camera == NULL) {
             continue;
         }
-        const f32 cameraX = camera->m_pUnk0x1A4->m_Point.x;
+        const f32 cameraX = camera->m_pCamera->m_Target.x;
         if (petal->m_Position.x >= cameraX + AREA_HALF_X) {
             petal->m_Position.x -= AREA_SIZE_X;
         } else if (petal->m_Position.x < cameraX - AREA_HALF_X) {
             petal->m_Position.x += AREA_SIZE_X;
         }
-        const f32 cameraZ = camera->m_pUnk0x1A4->m_Point.z;
+        const f32 cameraZ = camera->m_pCamera->m_Target.z;
         if (petal->m_Position.z >= cameraZ + AREA_LIMIT_FRONT_Z) {
             petal->m_Position.z -= AREA_SIZE_Z;
         } else if (petal->m_Position.z < cameraZ - AREA_OFFSET_Z) {
@@ -542,11 +542,11 @@ void BsWeatherSakura::UpdatePetals()
 // 0x00296EF4 (name is ours)
 void BsWeatherSakura::Petal::ResetOnAutoCamp(bool randomHeight)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     nn::math::VEC3 position;
-    position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pUnk0x1A4->m_Point.x;
+    position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
     position.z = GetRandomF(AREA_SIZE_Z) - AREA_OFFSET_Z;
-    position.z += camera->m_pUnk0x1A4->m_Point.z;
+    position.z += camera->m_pCamera->m_Target.z;
     position.y = randomHeight ? GetRandomF(START_HEIGHT) : START_HEIGHT;
     position.y += FdInfo::Func6C880C(position, FIELD_NAME_CURRENT);
     position.y += GetRandomF(START_HEIGHT_RANDOM);
@@ -570,15 +570,15 @@ void BsWeatherSakura::Petal::UpdateOnAutoCamp(bool /*isTrainStation*/)
 // 0x002972E4 (name is ours)
 void BsWeatherSakura::Petal::Reset(bool randomHeight, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     nn::math::VEC3 position;
     if (isTrainStation) {
-        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pUnk0x1A4->m_Point.x;
+        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;
     } else {
-        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pUnk0x1A4->m_Point.x;
+        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(AREA_SIZE_Z) - AREA_OFFSET_Z;
-        position.z += camera->m_pUnk0x1A4->m_Point.z;
+        position.z += camera->m_pCamera->m_Target.z;
     }
     position.y = randomHeight ? GetRandomF(START_HEIGHT) : START_HEIGHT;
     if (!isTrainStation) {

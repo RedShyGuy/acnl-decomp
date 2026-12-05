@@ -1,7 +1,7 @@
 #include "Bs/dBsWeatherPaper.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherPaperHioNode.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "event/event_Api.h"
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
@@ -305,7 +305,7 @@ bool BsWeatherPaper::EndInitialize()
 // 0x00266944
 oml::framework::Result BsWeatherPaper::UpdateInitialize()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return oml::framework::RESULT_RETRY;
     }
     if (m_ResourceLoader.LoadAsync(sead::SafeStringBase<char>(s_ResourcePath), m_Allocator.m_pHeap, 128)) {
@@ -343,7 +343,7 @@ void BsWeatherPaper::DrawPieces(nw::gfx::MeshRenderer* /*renderer*/)
     u32* command;
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS_PAPER, reinterpret_cast<GLint*>(&command));
     u32* start = command;
-    if (camera::Mgr::s_pInstance != NULL) {
+    if (BsCamera::s_pInstance != NULL) {
         Piece* piece = m_Pieces;
         for (s32 i = 0; i < m_PieceCount; i++, piece++) {
             const math::Angle16 zero = {0};
@@ -423,7 +423,7 @@ void BsWeatherPaper::RestartParticles()
 // 0x00267240 (name is ours)
 void BsWeatherPaper::UpdatePieces()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return;
     }
     Piece* piece = m_Pieces;
@@ -448,7 +448,7 @@ void BsWeatherPaper::UpdatePieces()
         box.m_Max.y += position.y;
         box.m_Max.z += position.z;
         for (u32 i = first; i < last; i++, piece++) {
-            camera::Mgr* camera = camera::Mgr::s_pInstance;
+            BsCamera* camera = BsCamera::s_pInstance;
             if (camera == NULL) {
                 continue;
             }
@@ -457,7 +457,7 @@ void BsWeatherPaper::UpdatePieces()
                 piece->m_Position.z >= box.m_Min.z && piece->m_Position.z <= box.m_Max.z) {
                 piece->Reset(false, true);
             }
-            const f32 cameraX = camera->m_pUnk0x1A4->m_Point.x;
+            const f32 cameraX = camera->m_pCamera->m_Target.x;
             if (piece->m_Position.x >= cameraX + AREA_HALF_X) {
                 piece->m_Position.x -= AREA_SIZE_X;
             } else if (piece->m_Position.x < cameraX - AREA_HALF_X) {
@@ -472,17 +472,17 @@ void BsWeatherPaper::UpdatePieces()
         return;
     }
     for (u32 i = first; i < last; i++, piece++) {
-        camera::Mgr* camera = camera::Mgr::s_pInstance;
+        BsCamera* camera = BsCamera::s_pInstance;
         if (camera == NULL) {
             continue;
         }
-        const f32 cameraX = camera->m_pUnk0x1A4->m_Point.x;
+        const f32 cameraX = camera->m_pCamera->m_Target.x;
         if (piece->m_Position.x >= cameraX + AREA_HALF_X) {
             piece->m_Position.x -= AREA_SIZE_X;
         } else if (piece->m_Position.x < cameraX - AREA_HALF_X) {
             piece->m_Position.x += AREA_SIZE_X;
         }
-        const f32 cameraZ = camera->m_pUnk0x1A4->m_Point.z;
+        const f32 cameraZ = camera->m_pCamera->m_Target.z;
         if (piece->m_Position.z >= cameraZ + AREA_LIMIT_FRONT_Z) {
             piece->m_Position.z -= AREA_SIZE_Z;
         } else if (piece->m_Position.z < cameraZ - AREA_OFFSET_Z) {
@@ -494,15 +494,15 @@ void BsWeatherPaper::UpdatePieces()
 // 0x00266D40 (name is ours)
 void BsWeatherPaper::Piece::Reset(bool randomHeight, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     nn::math::VEC3 position;
     if (isTrainStation) {
-        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pUnk0x1A4->m_Point.x;
+        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;
     } else {
-        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pUnk0x1A4->m_Point.x;
+        position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X + camera->m_pCamera->m_Target.x;
         position.z = GetRandomF(AREA_SIZE_Z) - AREA_OFFSET_Z;
-        position.z += camera->m_pUnk0x1A4->m_Point.z;
+        position.z += camera->m_pCamera->m_Target.z;
     }
     position.y = randomHeight ? GetRandomF(START_HEIGHT) : START_HEIGHT;
     if (!isTrainStation) {

@@ -129,8 +129,8 @@ public:
     void Func6DD878(); // 0x006DD878
     // the structure actor at a unit (the object index of the field at the unit; NULL: none)
     Actor* FindStrcAt(s32 x, s32 z); // 0x006DB728
-    // the position is in front of or far behind the point of the camera, else Func68F5E8 if test (unused: not read)
-    static bool IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 unused, f32 depth); // 0x006DD68C
+    // the position is in front of or far behind the point of the camera, else camera::IsBeyondDepth if test (size of the object)
+    static bool IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 size, f32 depth); // 0x006DD68C
     // the byte of an index of g_Unknown998C70: low 4 bits value, bits 4.. flags (meanings unknown)
     static void SetUnknown998C70(u32 index, u32 bit, u32 value); // 0x006DD700
     static void SetUnknown998C70Bit(u32 index, u32 bit); // 0x006DD7C8
@@ -260,7 +260,7 @@ public:
     u8 _6B5E[2];
     Bridge m_Bridges[BRIDGE_NUM];                        // 0x6B60
     Actor* m_pUnknown6B90;                               // 0x6B90 (the structure placed last by Func6E0A74)
-    Actor* m_pUnknown6B94;                               // 0x6B94 (AutoCamp: the actor of the structure kind 201)
+    Actor* m_pFirePit;                               // 0x6B94 (AutoCamp: the actor of the structure kind 201)
 };
 ASSERT_OFFSET(BsStrcMgr, m_CommonResMgr, 0x1C);
 ASSERT_OFFSET(BsStrcMgr, m_CommonKeys, 0xEB4);

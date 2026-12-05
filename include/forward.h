@@ -174,6 +174,7 @@ class AcIsMuTumblebug;
 class AcIsMuWaterBeetle;
 class AcIsMuWaterStrider;
 class AcNpc;
+class AcNpcHandle; // include/Ac/dAcNpcHandle.h
 class AcNpcApril;
 class AcNpcAutoCamp;
 class AcNpcAutoCampOut;

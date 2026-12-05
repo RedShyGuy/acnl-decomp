@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuItem.h"
+#include "Camera/camera_Api.h"
 
 #include <new>
 
@@ -475,7 +476,7 @@ void BsMenuItem::Action_Bury()
     }
     m_PlaceHandle = fgobj::RequestBury(item, m_BuryX, m_BuryZ);
     if (m_PlaceHandle != -1) {
-        Func68FBEC();
+        camera::EndState();
         Change(&BsMenuItem::State_BuryWait);
     } else {
         m_Message = SYS_ERROR_CANNOT_BURY;
@@ -630,7 +631,7 @@ void BsMenuItem::Trans_EatWait()
 // 0x0019AC04 アイテムＯＵＴ
 void BsMenuItem::Trans_ItemOut()
 {
-    Func68FBEC();
+    camera::EndState();
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     if (m_NameWindow.m_IsShown == 1) {
         m_NameWindow.Hide();
@@ -680,7 +681,7 @@ void BsMenuItem::Action_Plant()
     }
     m_PlaceHandle = fgobj::RequestPlant(m_ItemWindow.GetItem(m_Slot));
     if (m_PlaceHandle != -1) {
-        Func68FBEC();
+        camera::EndState();
         Change(&BsMenuItem::State_PlantWait);
     } else {
         m_Message = SYS_ERROR_CANNOT_PLANT;
@@ -716,7 +717,7 @@ void BsMenuItem::Action_PutDown()
         Change(&BsMenuItem::State_Warning);
         return;
     }
-    Func68FBEC();
+    camera::EndState();
     Change(&BsMenuItem::State_PutWait);
 }
 
@@ -860,14 +861,14 @@ void BsMenuItem::Action_RemoveHeadgear()
     const SvFgName* headgear = Func71B33C(&player->playerAppearance.playerOutfit);
     if (Func30F704(headgear)) {
         Func5C1EF8(&SvFgName::s_Empty, 0);
-        Func68FB60();
+        camera::StartState2B();
         Change(&BsMenuItem::State_MenuWait);
         return;
     }
     SvPlayerInventory* inventory = &player->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func68FB60();
+        camera::StartState2B();
         Func2BFF98(inventory, slot, headgear, 0, 1);
         Func5C1EF8(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
@@ -1246,7 +1247,7 @@ void BsMenuItem::Action_RemoveAccessory()
     SvPlayerInventory* inventory = &player->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func68FB60();
+        camera::StartState2B();
         Func2BFF98(inventory, slot, Func71B370(&player->playerAppearance.playerOutfit), 0, 1);
         Func5C25DC(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
@@ -1310,7 +1311,7 @@ void BsMenuItem::Action_Release()
 // 0x0019C9F8 (name is ours)
 bool BsMenuItem::BuildWalletChoices()
 {
-    Func68FBEC();
+    camera::EndState();
     m_Choice.m_Window.SetNameVisible(false);
     m_Choice.m_Window.m_CanFlip = false;
     const char file[12] = "SYS_2D_UI";
@@ -1478,7 +1479,7 @@ void BsMenuItem::State_Main()
 // 0x0019D268 open letter
 void BsMenuItem::Trans_OpenLetter()
 {
-    Func68FBEC();
+    camera::EndState();
     m_ItemWindow.RequestLetterIn();
     m_pLetterWindow->RequestOpen();
     BsMenuMgr::s_Unknown950D24 = BsMenuTab::REQUEST_ALL_TOP_TABS_OUT;
@@ -1514,7 +1515,7 @@ void BsMenuItem::Action_RemoveShoes()
     SvPlayerInventory* inventory = &player->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func68FB60();
+        camera::StartState2B();
         Func2BFF98(inventory, slot, Func71B3DC(&player->playerAppearance.playerOutfit), 0, 1);
         Func5C2BF0(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
@@ -1532,7 +1533,7 @@ void BsMenuItem::Action_RemoveSocks()
     SvPlayerInventory* inventory = &player->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func68FB60();
+        camera::StartState2B();
         Func2BFF98(inventory, slot, Func71B400(&player->playerAppearance.playerOutfit), 0, 1);
         Func5C2C58(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
@@ -1796,7 +1797,7 @@ void BsMenuItem::Action_SpreadOnFloor()
 // 0x0019E1B0 (name is ours)
 void BsMenuItem::Action_WriteLetter()
 {
-    Func68FBEC();
+    camera::EndState();
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         m_Message = SYS_ERROR_LETTER_DREAM;
         Change(&BsMenuItem::State_Warning);
@@ -1839,7 +1840,7 @@ void BsMenuItem::State_MenuWait()
 void BsMenuItem::Trans_ItemIn2()
 {
     BsMenuTab::s_Flags = (BsMenuTab::s_Flags & ~BsMenuTab::MENU_IN_DONE) | BsMenuTab::MENU_IN;
-    Func68FBEC();
+    camera::EndState();
     m_ItemWindow.StartItemWinInWithLetter();
     m_pLetterWindow->ShowOpen();
 }
@@ -1957,7 +1958,7 @@ void BsMenuItem::Action_RemoveWetSuit()
     SvPlayerInventory* inventory = &player->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func68FB60();
+        camera::StartState2B();
         Func2BFF98(inventory, slot, Func71B3B8(&player->playerAppearance.playerOutfit), 0, 1);
         Func5C2684(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
@@ -2672,7 +2673,7 @@ void BsMenuItem::PlaceFurniture(const SvFgName* item)
     SvFgName copy(furniture);
     switch (BsFtrMgr::FindPlaceOfPlayer(&arg, &copy, 1)) {
     case FIND_PLACE_OK:
-        Func68FBEC();
+        camera::EndState();
         Func4E893C(&furniture);
         BsFtrMgr::CreateFtrActor(arg);
         Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);

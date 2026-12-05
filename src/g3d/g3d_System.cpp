@@ -3,7 +3,7 @@
 #include <new>
 #include "Bs/dBsLightMgr.h"
 #include "Bs/dBsSeadParticleMgr.h"
-#include "Camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "Other/dHeapUtil.h"
 #include "Other/dUlcdFramework.h"
 #include "applet/dErrEulaMgr.h"
@@ -596,8 +596,8 @@ void Render(u32 drawMode, s32 sceneIdx)
 // 0x004F0638 (name is ours)
 void EndRender()
 {
-    if (camera::Mgr::s_pInstance != NULL) {
-        camera::Mgr::s_pInstance->m_pRenderData = NULL;
+    if (BsCamera::s_pInstance != NULL) {
+        BsCamera::s_pInstance->m_pSubCamera = NULL;
     }
     if (!s_IsRendering) {
         return;
@@ -611,8 +611,8 @@ void EndRender()
 // 0x004F0998 (name is ours)
 void BeginRender()
 {
-    if (camera::Mgr::s_pInstance != NULL) {
-        camera::Mgr::s_pInstance->m_pRenderData = &camera::Mgr::s_pInstance->m_RenderData;
+    if (BsCamera::s_pInstance != NULL) {
+        BsCamera::s_pInstance->m_pSubCamera = &BsCamera::s_pInstance->m_CatalogCamera;
     }
     s_IsRendering = true;
     s_WasRendering3D = UlcdFramework::GetInstance()->m_IsRendering3D;

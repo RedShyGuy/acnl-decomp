@@ -1,7 +1,7 @@
 #include "Bs/dBsWeatherSnow.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherSnowHioNode.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
 #include "math/dAngle16.h"
@@ -273,7 +273,7 @@ bool BsWeatherSnow::EndInitialize()
 // 0x0022AEF8
 oml::framework::Result BsWeatherSnow::UpdateInitialize()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return oml::framework::RESULT_RETRY;
     }
     if (m_ResourceLoader.LoadAsync(sead::SafeStringBase<char>(s_ResourcePath), m_Allocator.m_pHeap, 128)) {
@@ -311,9 +311,9 @@ void BsWeatherSnow::DrawFlakes(nw::gfx::MeshRenderer* /*renderer*/)
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS_SNOW, reinterpret_cast<GLint*>(&command));
     u32* start = command;
     const bool hasWorldCurve = stage::HasWorldCurve(stage::GetCurrent());
-    if (camera::Mgr::s_pInstance != NULL) {
+    if (BsCamera::s_pInstance != NULL) {
         // the rotation of the view: the flakes face the camera
-        nw::gfx::Camera* camera = nw::gfx::DynamicCast<nw::gfx::Camera>(camera::Mgr::s_pInstance->m_pCamera);
+        nw::gfx::Camera* camera = nw::gfx::DynamicCast<nw::gfx::Camera>(BsCamera::s_pInstance->m_MainG3dCamera.GetNode());
         nn::math::MTX34 world;
         world = camera->m_InverseViewMatrix; // (an assignment: the original copies the words)
         s32 drawn = 0;
@@ -381,7 +381,7 @@ bool BsWeatherSnow::EndFinalize()
 // 0x0022B304 (name is ours)
 void BsWeatherSnow::ResetFlake(Flake* flake, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return;
     }
@@ -400,9 +400,9 @@ void BsWeatherSnow::ResetFlake(Flake* flake, bool isTrainStation)
         SwingFlake(flake, flake->m_CenterX, flake->m_CenterZ);
     } else {
         flake->m_Position.x = GetRandomF(AREA_SIZE_X) - AREA_HALF_X;
-        flake->m_Position.x += camera->m_pUnk0x1A4->m_Point.x;
+        flake->m_Position.x += camera->m_pCamera->m_Target.x;
         flake->m_Position.z = GetRandomF(AREA_SIZE_Z) - AREA_OFFSET_Z;
-        flake->m_Position.z += camera->m_pUnk0x1A4->m_Point.z;
+        flake->m_Position.z += camera->m_pCamera->m_Target.z;
         flake->m_CenterX = flake->m_Position.x;
         flake->m_CenterZ = flake->m_Position.z;
         flake->m_Position.y = START_HEIGHT;
@@ -485,7 +485,7 @@ void BsWeatherSnow::RestartParticles()
 // 0x0022B7A0 (name is ours)
 void BsWeatherSnow::UpdateFlakes(s32 count, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return;
     }
@@ -547,7 +547,7 @@ void BsWeatherSnow::UpdateFlakes(s32 count, bool isTrainStation)
         if (!flake->m_IsActive) {
             continue;
         }
-        const nn::math::VEC3_& point = camera->m_pUnk0x1A4->m_Point;
+        const nn::math::VEC3_& point = camera->m_pCamera->m_Target;
         if (flake->m_Position.x >= point.x + AREA_LIMIT_X) {
             flake->m_Position.x -= AREA_SIZE_X;
             flake->m_CenterX = flake->m_Position.x;
@@ -557,11 +557,11 @@ void BsWeatherSnow::UpdateFlakes(s32 count, bool isTrainStation)
             flake->m_CenterX = flake->m_Position.x;
             flake->m_GroundY = m_GetHeight(flake->m_Position, FIELD_NAME_CURRENT) + GROUND_OFFSET;
         }
-        if (flake->m_Position.z >= camera->m_pUnk0x1A4->m_Point.z + AREA_LIMIT_FRONT_Z) {
+        if (flake->m_Position.z >= camera->m_pCamera->m_Target.z + AREA_LIMIT_FRONT_Z) {
             flake->m_Position.z -= AREA_SIZE_Z;
             flake->m_CenterZ = flake->m_Position.z;
             flake->m_GroundY = m_GetHeight(flake->m_Position, FIELD_NAME_CURRENT) + GROUND_OFFSET;
-        } else if (flake->m_Position.z < camera->m_pUnk0x1A4->m_Point.z + AREA_LIMIT_BACK_Z) {
+        } else if (flake->m_Position.z < camera->m_pCamera->m_Target.z + AREA_LIMIT_BACK_Z) {
             flake->m_Position.z += AREA_SIZE_Z;
             flake->m_CenterZ = flake->m_Position.z;
             flake->m_GroundY = m_GetHeight(flake->m_Position, FIELD_NAME_CURRENT) + GROUND_OFFSET;

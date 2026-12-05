@@ -119,6 +119,54 @@ extern const ProcName PROC_BS_FOG_MGR = static_cast<ProcName>(243);
 extern const ProcName PROC_BS_ESCAPE_FOG_MGR = static_cast<ProcName>(244);
 // 0x00888102
 extern const ProcName PROC_BS_LIGHT_MGR = static_cast<ProcName>(245);
+// 0x00888104
+extern const ProcName PROC_BS_LIGHT_AMBIENT = static_cast<ProcName>(246);
+// 0x00888106
+extern const ProcName PROC_BS_LIGHT_AMBIENT_FIX = static_cast<ProcName>(247);
+// 0x00888108
+extern const ProcName PROC_BS_LIGHT_AMBIENT_FIX_DEMO = static_cast<ProcName>(248);
+// 0x0088810A
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_IN_OBJ = static_cast<ProcName>(249);
+// 0x0088810C
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_IN_BG = static_cast<ProcName>(250);
+// 0x0088810E
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_OUT_OBJ = static_cast<ProcName>(251);
+// 0x00888110
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_OUT_BG = static_cast<ProcName>(252);
+// 0x00888112
+extern const ProcName PROC_BS_LIGHT_FIX_DEMO = static_cast<ProcName>(253);
+// 0x00888114
+extern const ProcName PROC_BS_LIGHT_FIX_PARAM = static_cast<ProcName>(254);
+// 0x00888116
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_FIX = static_cast<ProcName>(256);
+// 0x00888118
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_FIX_DEMO = static_cast<ProcName>(257);
+// 0x0088811A
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_IN = static_cast<ProcName>(258);
+// 0x0088811C
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_OUT = static_cast<ProcName>(259);
+// 0x0088811E
+extern const ProcName PROC_BS_LIGHT_POINT_FIX = static_cast<ProcName>(260);
+// 0x00888120
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_CATALOG = static_cast<ProcName>(261);
+// 0x00888122
+extern const ProcName PROC_BS_LIGHT_AMBIENT_CATALOG = static_cast<ProcName>(262);
+// 0x00888124
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_CATALOG = static_cast<ProcName>(263);
+// 0x00888126
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_CLUB = static_cast<ProcName>(264);
+// 0x00888128
+extern const ProcName PROC_BS_LIGHT_AMBIENT_CLUB = static_cast<ProcName>(265);
+// 0x0088812A
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_CLUB = static_cast<ProcName>(266);
+// 0x0088812C
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_SHOWROOM = static_cast<ProcName>(267);
+// 0x0088812E
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_SHOWROOM = static_cast<ProcName>(268);
+// 0x00888130
+extern const ProcName PROC_BS_LIGHT_DIFFUSE_DARKROOM = static_cast<ProcName>(269);
+// 0x00888132
+extern const ProcName PROC_BS_LIGHT_HEMI_SPHERE_DARKROOM = static_cast<ProcName>(270);
 // 0x00888134
 extern const ProcName PROC_BS_AMIIBO_CAMERA = static_cast<ProcName>(271);
 // 0x00888136

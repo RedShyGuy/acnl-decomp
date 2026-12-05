@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesign.h"
+#include "Camera/camera_Api.h"
 
 #include "Bs/dBsCharRoomViewMgr.h"
 #include "Bs/dBsCommonDialog.h"
@@ -264,7 +265,7 @@ void BsMenuMyDesign::State_MiiEquip()
     SvPlayerInventory* inventory = &player->inventory;
     if (!(hat->IsEmpty() | kind)) {
         // the Mii mask comes off
-        Func68FB60();
+        camera::StartState2B();
         SetFlagVisible(m_pMiiLogo, false);
         SetFlagVisible(m_pMiiPicture, true);
         Func5C1EF8(&SvFgName::s_Empty, 0);
@@ -298,7 +299,7 @@ void BsMenuMyDesign::State_MiiEquip()
     if (!isAccessoryEmpty) {
         Func2BFDE0(inventory, accessory, 0, 1);
     }
-    Func68FB60();
+    camera::StartState2B();
     Func5C1F58(MII_MASK_VALUE);
     SetFlagVisible(m_pMiiLogo, true);
     SetFlagVisible(m_pMiiPicture, false);
@@ -411,7 +412,7 @@ wear:
     } else if (part == CLOTHES_PART_HAT) {
         Func2BFDE0(inventory, Func71B33C(outfit), 0, 1);
     }
-    Func68FB60();
+    camera::StartState2B();
     Func5C8034(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -446,7 +447,7 @@ void BsMenuMyDesign::State_WindowOut()
 // 0x00257B94 window out
 void BsMenuMyDesign::Trans_WindowOut()
 {
-    Func68FBEC();
+    camera::EndState();
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_OUT;
     if (m_NameWindow.m_IsShown == 1) {
         m_NameWindow.Hide();
@@ -718,7 +719,7 @@ void BsMenuMyDesign::DecideSpread()
                 return;
             }
         }
-        Func68FBEC();
+        camera::EndState();
     }
     (this->*s_SpreadActions[item->m_Data])();
 }
@@ -765,7 +766,7 @@ void BsMenuMyDesign::Action_WearHat()
         Func2BFDE0(&player->inventory, Func71B33C(&player->playerAppearance.playerOutfit), 0, 1);
     }
     Func5C5E60(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), WEAR_VALUE);
-    Func68FB60();
+    camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -1070,7 +1071,7 @@ void BsMenuMyDesign::State_Wear2()
     const script::ChoiceItem* item = m_SubChoice.CallGetChosenItem();
     m_SubChoice.CallGetCursor();
     if (item->m_Data == WEAR_UMBRELLA || item->m_Data == WEAR_QUIT) {
-        Func68FBEC();
+        camera::EndState();
     }
     (this->*s_WearActions[item->m_Data])();
 }
@@ -1206,7 +1207,7 @@ void BsMenuMyDesign::Action_PlaceOnWall()
             Change(&BsMenuMyDesign::State_Layer1End);
         } else if (CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
             BsNpcMgr::Func117AD8();
-            Func68FBEC();
+            camera::EndState();
             m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
             nn::math::VEC3 position;
             m_Control.GetCurrentPosition(&position);
@@ -1230,7 +1231,7 @@ void BsMenuMyDesign::Action_WearClothes()
         Func2BFDE0(&player->inventory, Func71B3B8(&player->playerAppearance.playerOutfit), 0, 1);
     }
     Func5C69CC(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), WEAR_VALUE);
-    Func68FB60();
+    camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -1256,7 +1257,7 @@ void BsMenuMyDesign::State_SelectWait()
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
         if (item->m_Data == ACTION_DISPLAY_ON_GROUND || item->m_Data == ACTION_REDESIGN) {
-            Func68FBEC();
+            camera::EndState();
         }
         (this->*s_Actions[item->m_Data])();
     }
@@ -1459,7 +1460,7 @@ void BsMenuMyDesign::State_RoomDisplay2()
             return;
         }
         BsNpcMgr::Func117AD8();
-        Func68FBEC();
+        camera::EndState();
     }
     (this->*s_RoomActions[item->m_Data])();
 }
@@ -1478,7 +1479,7 @@ void BsMenuMyDesign::State_WallDisplay2()
             return;
         }
         BsNpcMgr::Func117AD8();
-        Func68FBEC();
+        camera::EndState();
     }
     (this->*s_WallActions[item->m_Data])();
 }

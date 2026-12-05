@@ -3105,7 +3105,7 @@ bool BsNpcMgr::SetupAsrWords()
             if (!sp.isAlways) {
                 continue;
             }
-        } else if (!sp.isAlways && (actor == NULL || actor->m_UnknownA8 == 27)) {
+        } else if (!sp.isAlways && (actor == NULL || actor->m_Unknown78.m_State == 27)) {
             continue;
         }
         u16 first;

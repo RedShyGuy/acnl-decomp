@@ -9,5 +9,7 @@
 class BsLightMgr::LightMgrHioNode : public ::sead::hostio::Node
 {
 public:
-    LightMgrHioNode(); // ctor candidate(s) 0x00791AE8 (unverified)
+    LightMgrHioNode() {}
+    // (the code is shared with other nodes)
 };
+ASSERT_SIZE(BsLightMgr::LightMgrHioNode, 0x4);

@@ -1,5 +1,5 @@
 #include "bg/dCharRoom.h"
-#include "Camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "Other/dHeapInit.h"
 #include "Sv/dSvBgName.h"
 #include "field/dFdInfo.h"
@@ -164,8 +164,8 @@ void CharRoomWall::Calc()
 {
     for (u32 i = 0; i < PART_NUM; i++) {
         Part& part = m_Parts[i];
-        const camera::Mgr* camera;
-        if (part.m_pFadeMaterial == NULL || (camera = camera::Mgr::s_pInstance) == NULL) {
+        const BsCamera* camera;
+        if (part.m_pFadeMaterial == NULL || (camera = BsCamera::s_pInstance) == NULL) {
             continue;
         }
         const nn::math::MTX34& world = part.m_Model.GetWorldTransform().m_TransformMatrix;
@@ -173,7 +173,7 @@ void CharRoomWall::Calc()
         const u8 alpha = static_cast<u32>(Func766E80(camera, &position, part.m_FadeAngle) * 255.0f);
         g3d::SetConstantColor(part.m_pFadeMaterial, 1, -1, -1, -1, alpha);
         part.m_IsVisible = true;
-        const nn::math::VEC3_& eye = camera->m_pUnk0x1A4->m_Eye;
+        const nn::math::VEC3_& eye = camera->m_pCamera->m_Eye;
         nn::math::VEC3 toEye(eye.x - part.m_Position.x, eye.y - part.m_Position.y, eye.z - part.m_Position.z);
         ssys::ma::NormalizeIfPossible(&toEye);
         const f32 dot = part.m_Normal.x * toEye.x + part.m_Normal.y * toEye.y + part.m_Normal.z * toEye.z;

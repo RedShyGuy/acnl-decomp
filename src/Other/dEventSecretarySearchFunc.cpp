@@ -14,12 +14,12 @@ void EventSecretarySearchFunc::Invoke(AcNpc* npc)
         if (event::Func308E74() != event::EVENT_ID_NONE) {
             return;
         }
-        if (npc->m_UnknownA8 == 27) {
+        if (npc->m_Unknown78.m_State == 27) {
             return;
         }
         m_IsFound = true;
     } else if (npc->m_Index == PROC_AC_NPC_SP_SECRETARY_EVENT) {
-        if (npc->m_UnknownA8 == 27) {
+        if (npc->m_Unknown78.m_State == 27) {
             return;
         }
         m_IsFound = true;

@@ -391,7 +391,6 @@ void Func30B458(u32 value); // 0x0030B458
 void Func111064(SvNpc* npcs); // 0x00111064 (Thumb)
 void Func51DB48(); // 0x0051DB48
 void Func29D0E0(void* object); // 0x0029D0E0
-void Func68FCFC(); // 0x0068FCFC
 void Func12DD40(BsNpcMgr* mgr); // 0x0012DD40
 void Func12DAE4(); // 0x0012DAE4
 struct SvPlayerFlags;

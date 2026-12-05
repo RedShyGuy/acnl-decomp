@@ -434,7 +434,37 @@ ScStage* GetScene(); // 0x005B49AC
 void ClearCurrent(); // 0x005B49BC
 // runs the commands of the stage definition with the command functions (pRan: whether one ran); false when one failed
 DECOMP_NOINLINE bool RunCommands(const Info* info, const CommandFunc* functions, bool* pRan); // 0x005B49DC
-// the lighting kind of the stage (the first floor of a player house: by the size of its rooms); -1 for no stage
+// the lighting kinds of the stages (GetLightKind; names after the Japanese names of the table 0x0095063C of BsLightMgr)
+enum LightKind
+{
+    LIGHT_KIND_NONE = 0,
+    LIGHT_KIND_OUTDOOR = 1,
+    LIGHT_KIND_PLAYER_HOUSE = 2,
+    LIGHT_KIND_PLAYER_BASEMENT = 3,
+    LIGHT_KIND_NPC_HOUSE = 4,
+    LIGHT_KIND_MUSEUM_ENTRANCE = 5,
+    LIGHT_KIND_MUSEUM_FISH = 6,           // indoor without windows
+    LIGHT_KIND_MUSEUM_INSECT = 7,         // indoor with windows, lit
+    LIGHT_KIND_MUSEUM_FOSSIL = 8,         // indoor without windows
+    LIGHT_KIND_MUSEUM_PICTURE = 9,        // indoor without windows
+    LIGHT_KIND_MUSEUM_SHOP = 10,          // the same as the entrance
+    LIGHT_KIND_MUSEUM_SHOWROOM = 11,
+    LIGHT_KIND_INDOOR_NO_WINDOWS = 12,
+    LIGHT_KIND_DEPARTMENT_STORE = 13,     // 1F and 2F
+    LIGHT_KIND_NO_LIGHT = 14,
+    LIGHT_KIND_INDOOR_FLUORESCENT = 15,   // with windows
+    LIGHT_KIND_INDOOR_INCANDESCENT = 16,  // with windows
+    LIGHT_KIND_AWARD_TENT = 17,           // indoor without windows
+    LIGHT_KIND_CLUB = 18,                 // Club444
+    LIGHT_KIND_INDOOR_NO_WINDOWS_DEMO = 19,
+    LIGHT_KIND_TOUR_DESK = 20,            // indoor with windows, unlit
+    LIGHT_KIND_PLAYER_HOUSE_1F = 21,
+    LIGHT_KIND_AUTO_CAMP = 22,            // outdoor
+    LIGHT_KIND_CAMPING_CAR = 23,
+    LIGHT_KIND_CHIP_TUTORIAL = 24,
+    LIGHT_KIND_NUM = 25,
+};
+// the lighting kind of the stage (a LightKind; the first floor of a player house: by the size of its rooms); -1 for no stage
 s32 GetLightKind(Name name); // 0x005B4A70
 // whether the showroom of the museum belongs to the own player
 bool IsOwnShowroom(Name name); // 0x005B4B00

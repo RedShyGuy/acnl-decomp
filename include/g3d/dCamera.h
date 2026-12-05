@@ -6,6 +6,9 @@
 #include "sead/seadPerspectiveProjection.h"
 
 namespace nw {
+namespace math {
+class Frustum;
+} // namespace math
 namespace os {
 class IAllocator;
 } // namespace os
@@ -42,9 +45,21 @@ public:
     bool Initialize(const nn::math::VEC3& target, const PerspectiveParam& param, nw::os::IAllocator* allocator); // 0x004F2558
     // the target and the upward vector: y turned about x, then y, then x again
     void SetTarget(const nn::math::VEC3& target, s16 upRotateX, s16 upRotateY, s16 upRotateX2); // 0x004F24CC
+    // the view volume of the camera (the copy in the area of the inline functions; only BsCamera calls it; name is ours)
+    DECOMP_NOINLINE inline void CalcFrustum(nw::math::Frustum* frustum) const; // 0x00747480
 
     nw::gfx::res::ResLookAtTargetViewUpdaterData* m_pViewData;     // 0x08 the resource of the view updater
     sead::CameraProjectionUpdaterNw4c* m_pProjectionUpdater;       // 0x0C
     sead::PerspectiveProjection m_Projection;                      // 0x10
 };
 } // namespace g3d
+
+#include "nw/gfx/gfx_Camera.h"
+#include "nw/math/math_Frustum.h"
+
+inline void g3d::Camera::CalcFrustum(nw::math::Frustum* frustum) const
+{
+    const nw::gfx::Camera* camera = nw::gfx::DynamicCast<nw::gfx::Camera>(m_pNode);
+    frustum->Set(m_Projection.mFovy * (180.0f / 3.14159265f), m_Projection.mAspect, m_Projection.mNear, m_Projection.mFar,
+                 camera->m_ViewMatrix);
+}

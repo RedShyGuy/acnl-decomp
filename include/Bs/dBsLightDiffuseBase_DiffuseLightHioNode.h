@@ -1,13 +1,4 @@
 #pragma once
 
-#include "decomp.h"
+// (BsLightDiffuseBase::DiffuseLightHioNode is defined in Bs/dBsLightDiffuseBase.h)
 #include "Bs/dBsLightDiffuseBase.h"
-#include "sead/hostio/seadNode.h"
-
-// RTTI N18BsLightDiffuseBase19DiffuseLightHioNodeE @ 0x008CDB20
-// vtable 0x008FBABC (vptr 0x008FBAC4), offset_to_top 0, 1 entries
-class BsLightDiffuseBase::DiffuseLightHioNode : public ::sead::hostio::Node
-{
-public:
-    DiffuseLightHioNode(); // ctor address unknown
-};

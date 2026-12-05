@@ -1,53 +1,97 @@
-#include "Bs/dBsLightBase.h"
 #include "Bs/dBsLightAmbientCatalog.h"
+#include "Bs/dBsLightExtern.h"
+#include "Bs/dBsLightMgr.h"
+#include "g3d/g3d_System.h"
+#include "nw/ut/ut_FloatColor.h"
 
-// ctor address unknown
-BsLightAmbientCatalog::BsLightAmbientCatalog()
+// 0x0095055C
+const char* BsLightAmbientCatalog::s_Name = "アンビエントライト（カタログ用）";
+// 0x00847FE8
+const BsLightAmbientParam BsLightAmbientCatalog::s_DefaultParam = {{0, 0, 0, 0}, {0.0f, 0.0f, 0.0f, 1.0f}, {0, 0, 0, 0}};
+
+// 0x003251EC (name is ours)
+void BsLightAmbientCatalog::ApplyParam()
 {
+    // empty (in the original too)
 }
 
-// 0x00325398 slot 0x00 | slot vf_0x00 of oml::framework::Process
-BsLightAmbientCatalog::~BsLightAmbientCatalog()
-{
-}
-
-// 0x0032525C slot 0x0C | slot vf_0x0C of oml::framework::Process
-oml::framework::Result BsLightAmbientCatalog::Initialize()
-{
-}
-
-// 0x00325338 slot 0x18 | slot vf_0x18 of oml::framework::Process
-oml::framework::Result BsLightAmbientCatalog::Finalize()
-{
-}
-
-// 0x003252E0 slot 0x24 | slot vf_0x24 of oml::framework::Process
-oml::framework::Result BsLightAmbientCatalog::Calc()
-{
-}
-
-// 0x003251F0 slot 0x30 | slot vf_0x30 of oml::framework::Process
+// 0x003251F0 (name is ours)
 oml::framework::Result BsLightAmbientCatalog::Draw()
 {
+    if (g3d::IsRendering() == true) {
+        oml::framework::Result result = BsLightBase::Draw();
+        if (result != oml::framework::RESULT_SUCCESS) {
+            return result;
+        }
+        if (IsEnabled() && BsLightMgr::GetInstance()->RegisterAmbientLight(&m_Light)) {
+            m_Light.AddToScene(1);
+        }
+    }
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x0072582C slot 0x40 | virtual slot, introduced by BsLightBase
-void BsLightAmbientCatalog::vf_0x40()
+// 0x0032525C (name is ours)
+oml::framework::Result BsLightAmbientCatalog::Initialize()
 {
+    m_Param = s_DefaultParam;
+    m_Param = GetCatalogAmbientParam();
+    BsLightBase::Initialize();
+    m_Light.Initialize(NULL);
+    nw::ut::FloatColor color(m_Param.color.r, m_Param.color.g, m_Param.color.b, m_Param.color.a);
+    m_Light.SetColor(color);
+    m_Light.Update();
+    m_SceneIndex = 1;
+    m_Light.m_Index = 4;
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x00325358 slot 0x44 | virtual slot, introduced by BsLightBase
-void BsLightAmbientCatalog::vf_0x44()
+// 0x003252E0 (name is ours)
+oml::framework::Result BsLightAmbientCatalog::Calc()
 {
+    if (g3d::IsRendering() != true) {
+        return oml::framework::RESULT_SUCCESS;
+    }
+    oml::framework::Result result = BsLightBase::Calc();
+    if (result != oml::framework::RESULT_SUCCESS) {
+        return result;
+    }
+    ApplyParam();
+    m_Light.Update();
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x00325328 slot 0x48 | virtual slot, introduced by BsLightBase
-void BsLightAmbientCatalog::vf_0x48()
+// 0x00325328 (name is ours)
+const char* BsLightAmbientCatalog::GetName()
 {
+    return s_Name;
 }
 
-// 0x003251EC slot 0x4C | virtual slot, introduced by BsLightAmbientCatalog
-void BsLightAmbientCatalog::vf_0x4C()
+// 0x00325338 (name is ours)
+oml::framework::Result BsLightAmbientCatalog::Finalize()
 {
+    m_Light.Finalize();
+    BsLightBase::Finalize();
+    return oml::framework::RESULT_SUCCESS;
 }
 
+// 0x00325358 (name is ours)
+void BsLightAmbientCatalog::SetEnabled(bool isEnabled)
+{
+    m_Light.m_ResLight.ptr()->isLightEnabled = isEnabled;
+}
+
+// 0x0072582C (name is ours)
+bool BsLightAmbientCatalog::IsEnabled()
+{
+    return m_Light.m_ResLight.ptr()->isLightEnabled;
+}
+
+// 0x00325398
+// 0x00325374 (deleting dtor)
+BsLightAmbientCatalog::~BsLightAmbientCatalog()
+{
+    // (only the members are destroyed)
+}
+
+// 0x007F21C8
+template oml::framework::Process* oml::framework::Process::Create<BsLightAmbientCatalog>();

@@ -6,7 +6,7 @@ bool PlayerGetPosition(long&, long&, netgame::PlayerNo, bool)
 }
 
 // 0x005C3238 | libgarden [tier A]
-void PlayerGetPositionForCamera()
+const nn::math::VEC3* PlayerGetPositionForCamera()
 {
 }
 

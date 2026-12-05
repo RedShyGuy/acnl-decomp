@@ -117,7 +117,7 @@ f32 GetEnabledPolygonOffsetUnits(const nw::gfx::res::ResMaterialData* material);
 bool Initialize(sead::Heap* heap, s32 maxNodes, s32 maxCameras); // 0x004EAB88
 // the shader and lookup table files of the engine; the lookup tables by name into s_LookupTables; always true
 bool LoadSystemResources(); // 0x004EFBD0
-// the frame begins / ends for the renderer
+// the frame begins / ends for the renderer (meanwhile BsCamera uses its second camera, CameraCatalog)
 void BeginRender(); // 0x004F0998
 void EndRender(); // 0x004F0638
 bool IsRendering(); // 0x004EEBAC

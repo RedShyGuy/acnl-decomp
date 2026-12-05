@@ -18,7 +18,7 @@ f32 Func4DC39C(s32 kind, f32 x, f32 x0, f32 x1, f32 y0, f32 y1, f32 curve); // 0
 void Func4E7AAC(s32 mode, s32 arg); // 0x004E7AAC
 // the voice of the player: true BOY (pitch 1.1), false GAL (pitch 1.05) (a byte of the player data at 0xAAFF18)
 bool Func5C116C(); // 0x005C116C
-// a world position relative to the camera (camera::Mgr view matrix +0x29C; zero without a camera)
+// a world position relative to the camera (BsCamera::m_ViewMtx; zero without a camera)
 void Func1E5E50(nn::math::VEC3* out, const nn::math::VEC3* world); // 0x001E5E50
 // a music object of the game at 0x950320 (the requests of kind 13 of the BGM scheduler start and stop it)
 struct Unknown950320;

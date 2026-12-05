@@ -1,48 +1,99 @@
-#include "Bs/dBsLightBase.h"
 #include "Bs/dBsLightSpot.h"
+#include "Bs/dBsFtrMgrExtern.h"
+#include "Other/dWorldCurve.h"
+#include "field/dFdInfo.h"
+#include "nw/ut/ut_FloatColor.h"
+#include "ssys/ma/ma_Math.h"
+#include "time/time_Api.h"
 
-// ctor address unknown
-BsLightSpot::BsLightSpot()
-{
-}
+// 0x009506CC
+const char* BsLightSpot::s_Name = "スポットライト";
 
-// 0x001C2FCC slot 0x00 | slot vf_0x00 of oml::framework::Process
-BsLightSpot::~BsLightSpot()
-{
-}
-
-// 0x001C2D90 slot 0x0C | slot vf_0x0C of oml::framework::Process
-oml::framework::Result BsLightSpot::Initialize()
-{
-}
-
-// 0x001C2F6C slot 0x18 | slot vf_0x18 of oml::framework::Process
-oml::framework::Result BsLightSpot::Finalize()
-{
-}
-
-// 0x001C2E1C slot 0x24 | slot vf_0x24 of oml::framework::Process
-oml::framework::Result BsLightSpot::Calc()
-{
-}
-
-// 0x001C2D54 slot 0x30 | slot vf_0x30 of oml::framework::Process
+// 0x001C2D54 (name is ours)
 oml::framework::Result BsLightSpot::Draw()
 {
+    BsLightBase::Draw();
+    if (IsEnabled()) {
+        m_Light.AddToScene(m_SceneIndex);
+    }
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x0070E3C4 slot 0x40 | virtual slot, introduced by BsLightBase
-void BsLightSpot::vf_0x40()
+// 0x001C2D90 (name is ours)
+oml::framework::Result BsLightSpot::Initialize()
 {
+    BsLightBase::Initialize();
+    m_Direction = nn::math::VEC3(0.0f, -1.0f, 0.0f);
+    ssys::ma::NormalizeIfPossible(&m_Direction);
+    m_Position = nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    m_Color = sead::Color4f::black;
+    m_Light.Initialize(NULL);
+    m_Light.SetPosition(m_Position);
+    m_Light.SetDiffuse(reinterpret_cast<const nw::ut::FloatColor&>(m_Color));
+    m_Light.Update();
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x001C2F8C slot 0x44 | virtual slot, introduced by BsLightBase
-void BsLightSpot::vf_0x44()
+// 0x001C2E1C (name is ours)
+oml::framework::Result BsLightSpot::Calc()
 {
+    BsLightBase::Calc();
+    // a turn a day
+    const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
+    s32 seconds = (now->hour * 60 + now->minute) * 60 + now->second;
+    s16 angle = static_cast<s16>(static_cast<s32>(static_cast<f32>(seconds) * (1.0f / 86400.0f) * 65536.0f));
+    m_Position.x = 0.0f;
+    m_Position.y = FdInfo::UNIT_WORLD_SIZE_XF;
+    m_Position.z = FdInfo::UNIT_WORLD_SIZE_XF;
+    ssys::ma::RotateY(&m_Position, angle);
+    const nn::math::VEC3* player = Func5C2308(4, true);
+    if (player != NULL) {
+        m_Position.x += player->x;
+        m_Position.y += player->y;
+        m_Position.z += player->z;
+    }
+    GetWorldCurvePositionFromCamera(&m_Position, m_Position);
+    m_Direction = nn::math::VEC3(0.0f, -1.0f, 0.0f);
+    ssys::ma::NormalizeIfPossible(&m_Direction);
+    m_Color = sead::Color4f::red;
+    m_Light.SetPosition(m_Position);
+    m_Light.SetDiffuse(reinterpret_cast<const nw::ut::FloatColor&>(m_Color));
+    m_Light.Update();
+    return oml::framework::RESULT_SUCCESS;
 }
 
-// 0x001C2F5C slot 0x48 | virtual slot, introduced by BsLightBase
-void BsLightSpot::vf_0x48()
+// 0x001C2F5C (name is ours)
+const char* BsLightSpot::GetName()
 {
+    return s_Name;
 }
 
+// 0x001C2F6C (name is ours)
+oml::framework::Result BsLightSpot::Finalize()
+{
+    m_Light.Finalize();
+    BsLightBase::Finalize();
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x001C2F8C (name is ours)
+void BsLightSpot::SetEnabled(bool isEnabled)
+{
+    m_Light.GetResLight().ptr()->isLightEnabled = isEnabled;
+}
+
+// 0x0070E3C4 (name is ours)
+bool BsLightSpot::IsEnabled()
+{
+    return m_Light.GetResLight().ptr()->isLightEnabled;
+}
+
+// 0x001C2FCC
+// 0x001C2FA8 (deleting dtor)
+BsLightSpot::~BsLightSpot()
+{
+    // (only the members are destroyed)
+}
+
+// 0x007EC738
+template oml::framework::Process* oml::framework::Process::Create<BsLightSpot>();

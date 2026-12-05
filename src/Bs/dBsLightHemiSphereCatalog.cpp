@@ -1,38 +1,65 @@
-#include "Bs/dBsLightHemiSphereBase.h"
 #include "Bs/dBsLightHemiSphereCatalog.h"
+#include "g3d/g3d_System.h"
+#include "ssys/ma/ma_Math.h"
 
-// ctor candidate(s) 0x007F28D0 (unverified)
-BsLightHemiSphereCatalog::BsLightHemiSphereCatalog()
+// 0x0095058C
+const char* BsLightHemiSphereCatalog::s_Name = "半球ライト（カタログ用）";
+// 0x00848488
+const BsLightHemiSphereParam BsLightHemiSphereCatalog::s_DefaultParam = {
+    0, 0, 0, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, 0.5f, {0.0f, 1.0f, 0.0f}, 0,
+};
+
+// 0x00336350 (name is ours)
+void BsLightHemiSphereCatalog::ApplyDirection()
 {
+    nn::math::VEC3 direction(m_Param.direction.x, m_Param.direction.y, m_Param.direction.z);
+    ssys::ma::NormalizeIfPossible(&direction);
+    m_Light.SetDirection(direction);
 }
 
-// 0x00336488 slot 0x00 | slot vf_0x00 of oml::framework::Process
-BsLightHemiSphereCatalog::~BsLightHemiSphereCatalog()
-{
-}
-
-// 0x003363AC slot 0x0C | slot vf_0x0C of oml::framework::Process
-oml::framework::Result BsLightHemiSphereCatalog::Initialize()
-{
-}
-
-// 0x0033642C slot 0x24 | slot vf_0x24 of oml::framework::Process
-oml::framework::Result BsLightHemiSphereCatalog::Calc()
-{
-}
-
-// 0x00336384 slot 0x30 | slot vf_0x30 of oml::framework::Process
+// 0x00336384 (name is ours)
 oml::framework::Result BsLightHemiSphereCatalog::Draw()
 {
+    if (g3d::IsRendering() != true) {
+        return oml::framework::RESULT_SUCCESS;
+    }
+    return BsLightHemiSphereBase::Draw();
 }
 
-// 0x00336454 slot 0x48 | virtual slot, introduced by BsLightBase
-void BsLightHemiSphereCatalog::vf_0x48()
+// 0x003363AC (name is ours)
+oml::framework::Result BsLightHemiSphereCatalog::Initialize()
 {
+    m_Param = s_DefaultParam;
+    m_Param = GetCatalogHemiSphereParam();
+    oml::framework::Result result = BsLightHemiSphereBase::Initialize();
+    if (result == oml::framework::RESULT_SUCCESS) {
+        m_SceneIndex = 1;
+        m_Light.m_Index = 4;
+    }
+    return result;
 }
 
-// 0x00336350 slot 0x4C | virtual slot, introduced by BsLightHemiSphereBase
-void BsLightHemiSphereCatalog::vf_0x4C()
+// 0x0033642C (name is ours)
+oml::framework::Result BsLightHemiSphereCatalog::Calc()
 {
+    if (g3d::IsRendering() != true) {
+        return oml::framework::RESULT_SUCCESS;
+    }
+    return BsLightHemiSphereBase::Calc();
 }
 
+// 0x00336454 (name is ours)
+const char* BsLightHemiSphereCatalog::GetName()
+{
+    return s_Name;
+}
+
+// 0x00336488
+// 0x00336464 (deleting dtor)
+BsLightHemiSphereCatalog::~BsLightHemiSphereCatalog()
+{
+    // (only the members are destroyed)
+}
+
+// 0x007F28D0
+template oml::framework::Process* oml::framework::Process::Create<BsLightHemiSphereCatalog>();

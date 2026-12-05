@@ -1,5 +1,6 @@
 #include "Bs/dBsStrcMgr.h"
 #include "weather/weather_Api.h"
+#include "Camera/camera_Api.h"
 
 #include "Ac/dAcStrc.h"
 #include "Bs/dBsNpcMgr.h"
@@ -16,7 +17,7 @@
 #include "time/time_Api.h"
 #include "stage/stage_Extern.h"
 #include "Sv/dSvApi.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "field/field_Extern.h"
 #include "field/dFdInfo.h"
 #include "field/dFieldAttribute.h"
@@ -71,7 +72,7 @@ BsStrcMgr::BsStrcMgr()
     : m_CommonResMgr(), m_FobjResMgr(), m_Hour(0), m_Minute(0), m_Second(0), m_Unknown6A98(0), m_Unknown6A9C(0),
       m_Unknown6AA0(0), m_Unknown6AA4(0), m_LastSecond(0), m_DayNightValue(0), m_IsNight(false), m_Unknown6ACD(0),
       m_Unknown6ACE(0), m_pTownPlaza(NULL), m_Unknown6B50(1), m_Unknown6B51(false), m_Unknown6B54(-1),
-      m_Unknown6B58(-1), m_Unknown6B5C(STRUCTURE_EMPTY_SPACE), m_pUnknown6B90(NULL), m_pUnknown6B94(NULL)
+      m_Unknown6B58(-1), m_Unknown6B5C(STRUCTURE_EMPTY_SPACE), m_pUnknown6B90(NULL), m_pFirePit(NULL)
 {
     for (s32 i = 0; i < 2; i++) {
         for (s32 j = 0; j < DrawList::MODEL_NUM; j++) {
@@ -563,7 +564,7 @@ void BsStrcMgr::CreateStrcs()
                                                                  entry->kind, &position, NULL));
                 if (actor != NULL) {
                     if (entry->kind == STRUCTURE_FIRE_PIT) {
-                        m_pUnknown6B94 = actor;
+                        m_pFirePit = actor;
                     }
                     m_Unknown6A6C.pushBack(actor);
                 }
@@ -1126,18 +1127,17 @@ Actor* BsStrcMgr::FindStrcAt(s32 x, s32 z)
 }
 
 // 0x006DD68C
-bool BsStrcMgr::IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 unused, f32 depth)
+bool BsStrcMgr::IsOutOfCameraDepth(const nn::math::VEC3* position, bool test, f32 size, f32 depth)
 {
-    (void)unused;
-    const camera::Mgr* camera = camera::Mgr::s_pInstance;
+    const BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return false;
     }
-    const f32 offset = position->z - camera->m_pUnk0x1A4->m_Point.z;
+    const f32 offset = position->z - camera->m_pCamera->m_Target.z;
     if (offset < -depth || offset > depth * 0.5f) {
         return true;
     }
-    return test && Func68F5E8();
+    return test && camera::IsBeyondDepth(position, size);
 }
 
 // 0x006DD700

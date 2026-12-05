@@ -26,10 +26,3 @@ bool Func5C7320(); // 0x005C7320
 extern u8 g_UnknownAB0154[0x38];
 void Func5C1118(u8* object, u32 slot); // 0x005C1118
 
-// the object of pointer 0x00951884 is told something (0x001A57E0 with 2, 0) after an item was put on
-void Func68FB60(); // 0x0068FB60
-// (the same object, called by the room menus) told something (0x001A4B90) / a byte of it (+0x1BA) / told something
-// (0x001A5788); nothing happens without the object
-void Func68FAE4(); // 0x0068FAE4
-bool Func68FBB0(); // 0x0068FBB0
-void Func68FC24(); // 0x0068FC24

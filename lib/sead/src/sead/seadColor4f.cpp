@@ -15,8 +15,15 @@ inline f32 clamp01(f32 value)
 }
 } // namespace
 
+// (the static initializer 0x007885xx of a sead file writes these in the original; GCC initializes them constantly)
+// 0x00AE6528
+const Color4f Color4f::black = {0.0f, 0.0f, 0.0f, 1.0f};
+// 0x00AE6538
+const Color4f Color4f::gray = {0.5f, 0.5f, 0.5f, 1.0f};
 // 0x00AE6548
 const Color4f Color4f::white = {1.0f, 1.0f, 1.0f, 1.0f};
+// 0x00AE6558
+const Color4f Color4f::red = {1.0f, 0.0f, 0.0f, 1.0f};
 // 0x008A4BCC
 const f32 Color4f::cElementMax = 1.0f;
 // 0x008A4BD0

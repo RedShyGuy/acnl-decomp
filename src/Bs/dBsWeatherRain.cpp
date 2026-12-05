@@ -1,7 +1,7 @@
 #include "Bs/dBsWeatherRain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherRainHioNode.h"
-#include "camera/dCameraMgr.h"
+#include "Bs/dBsCamera.h"
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
 #include "nn/gr/CTR/CTR_Api.h"
@@ -142,7 +142,7 @@ bool BsWeatherRain::StartInitialize()
 // 0x00229BB4
 oml::framework::Result BsWeatherRain::UpdateInitialize()
 {
-    if (camera::Mgr::s_pInstance == NULL) {
+    if (BsCamera::s_pInstance == NULL) {
         return oml::framework::RESULT_RETRY;
     }
     if (m_ResourceLoader.LoadAsync(sead::SafeStringBase<char>(s_ResourcePath), m_Allocator.m_pHeap, 128)) {
@@ -364,7 +364,7 @@ bool BsWeatherRain::EndFinalize()
 // 0x00229FD4 (name is ours)
 void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return;
     }
@@ -372,7 +372,7 @@ void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
     if (isTrainStation) {
         m_Counters[index] = 0;
         end.x = GetRandomF(AREA_SIZE) - AREA_HALF_X;
-        end.x += camera->m_pUnk0x1A4->m_Point.x;
+        end.x += camera->m_pCamera->m_Target.x;
         end.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;
         end.y = 0.0f;
         nw::math::AABB box = g_TrainStationBox;
@@ -390,9 +390,9 @@ void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
     } else {
         m_Counters[index] = 0;
         end.x = GetRandomF(AREA_SIZE) - AREA_HALF_X;
-        end.x += camera->m_pUnk0x1A4->m_Point.x;
+        end.x += camera->m_pCamera->m_Target.x;
         end.z = GetRandomF(AREA_SIZE) - AREA_OFFSET_Z;
-        end.z += camera->m_pUnk0x1A4->m_Point.z;
+        end.z += camera->m_pCamera->m_Target.z;
         end.y = FALL_HEIGHT;
         end.y = m_GetHeight(end, FIELD_NAME_CURRENT);
     }
@@ -469,11 +469,11 @@ oml::framework::Result BsWeatherRain::Calc()
 // 0x0022A49C (name is ours)
 void BsWeatherRain::UpdateDrops(s32 count, bool isTrainStation)
 {
-    camera::Mgr* camera = camera::Mgr::s_pInstance;
+    BsCamera* camera = BsCamera::s_pInstance;
     if (camera == NULL) {
         return;
     }
-    nn::math::VEC3 point = camera->m_pUnk0x1A4->m_Point;
+    nn::math::VEC3 point = camera->m_pCamera->m_Target;
     MakeWorldCurveMatrix(&m_ViewMtx, &point, ZERO_ANGLE);
     for (u32 i = 0; i < DROP_NUM; i++) {
         m_Counters[i] = (m_Counters[i] + 1) & 15;
