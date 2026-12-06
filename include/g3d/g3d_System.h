@@ -130,7 +130,7 @@ void DrawFirstScene(u32 drawMode); // 0x004F36F0
 void Render(u32 drawMode, s32 sceneIdx); // 0x004F0194
 // the meshes of the scene by translucency (the Func nodes in the first two passes)
 void RenderScene(nw::gfx::SceneContext* sceneContext, nw::gfx::Camera* camera); // 0x004ECBFC
-// the shadow scene with the camera of the ShadowRenderer of the game
+// the shadow scene with the camera of BsShadowMapMgr
 void RenderShadow(); // 0x004EAB28
 // the first camera of the scene with the matrices of the screen (the matrices of the camera are kept in
 // s_SavedCameraMatrices for the top screen)

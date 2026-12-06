@@ -1,5 +1,6 @@
 #include "Bs/dBsWeatherSakura.h"
 #include "Bs/dBsStrcMgrExtern.h"
+#include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherSakuraHioNode.h"
 #include "Bs/dBsCamera.h"
@@ -484,11 +485,11 @@ void BsWeatherSakura::UpdatePetals()
     u32 last = first + m_PetalCount / 4;
     petal = &m_Petals[first];
     if (m_IsTrainStation) {
-        if (g_pUnknown94EFCC == NULL) {
+        if (g_pTrain == NULL) {
             return;
         }
         nw::math::AABB box = g_TrainStationBox;
-        const nn::math::VEC3_& position = g_pUnknown94EFCC->m_Position;
+        const nn::math::VEC3_& position = g_pTrain->m_Position;
         box.m_Min.x += position.x;
         box.m_Min.y += position.y;
         box.m_Min.z += position.z;

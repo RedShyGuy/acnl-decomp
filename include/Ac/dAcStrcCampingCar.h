@@ -41,7 +41,6 @@ public:
     virtual void vf_0x90(); // 0x00758AA4 slot 0x90 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0x94(); // 0x005BF3F4 slot 0x94 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0x98(); // 0x005BF3E4 slot 0x98 | virtual slot, introduced by AcStrcCampingCar
-    virtual void vf_0xA0(); // 0x007B2C88 slot 0xA0 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xA4(); // 0x005BF400 slot 0xA4 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xA8(); // 0x005BF3FC slot 0xA8 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xAC(); // 0x005BF3F8 slot 0xAC | virtual slot, introduced by AcStrcCampingCar

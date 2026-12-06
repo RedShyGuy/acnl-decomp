@@ -3,20 +3,22 @@
 #include "decomp.h"
 #include "Bs/dBsSeadParticleDrawBase.h"
 
+// The draw process of the particles of the minigames (loads Particle/minigame.ptcl with the process) (SeadParticle::GROUP_MINIGAME).
 // RTTI 26BsSeadParticleDrawMinigame @ 0x008CD0B0
 // vtable 0x008F7E6C (vptr 0x008F7E74), offset_to_top 0, 21 entries
 class BsSeadParticleDrawMinigame : public ::BsSeadParticleDrawBase
 {
 public:
-    BsSeadParticleDrawMinigame(); // ctor candidate(s) 0x00342B1C (unverified)
-    virtual ~BsSeadParticleDrawMinigame(); // 0x00342B4C slot 0x00 | slot vf_0x00 of oml::framework::Process
-    // 0x00342B3C slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-    virtual oml::framework::Result Initialize(); // 0x00342AE0 slot 0x0C | slot vf_0x0C of oml::framework::Process
-    virtual oml::framework::Result Finalize(); // 0x00342B00 slot 0x18 | slot vf_0x18 of oml::framework::Process
-    virtual oml::framework::Result Calc(); // 0x00342AFC slot 0x24 | slot vf_0x24 of oml::framework::Process
-    virtual oml::framework::Result Draw(); // 0x00342ADC slot 0x30 | slot vf_0x30 of oml::framework::Process
-    virtual void vf_0x44(); // 0x007267F8 slot 0x44 | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x48(); // 0x007267F4 slot 0x48 | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x4C(); // 0x00726800 slot 0x4C | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x50(); // 0x007267FC slot 0x50 | virtual slot, introduced by BsSeadParticleDrawBase
+    BsSeadParticleDrawMinigame(); // 0x00342B1C
+    virtual ~BsSeadParticleDrawMinigame(); // 0x00342B4C slot 0x00
+    // 0x00342B3C slot 0x04 (deleting dtor)
+    oml::framework::Result Initialize() override; // 0x00342AE0 slot 0x0C
+    oml::framework::Result Finalize() override; // 0x00342B00 slot 0x18
+    oml::framework::Result Calc() override; // 0x00342AFC slot 0x24
+    oml::framework::Result Draw() override; // 0x00342ADC slot 0x30
+    u8 GetNumPtclLog2() override; // 0x007267F8 slot 0x44
+    u8 GetNumEmitterLog2() override; // 0x007267F4 slot 0x48
+    u8 GetNumEmitterSetLog2() override; // 0x00726800 slot 0x4C
+    s32 GetNumStripes() override; // 0x007267FC slot 0x50
 };
+ASSERT_SIZE(BsSeadParticleDrawMinigame, 0x44);

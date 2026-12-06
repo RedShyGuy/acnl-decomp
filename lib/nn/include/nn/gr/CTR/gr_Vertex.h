@@ -117,6 +117,34 @@ public:
             m_ConstAttrs[i].m_Value[3] = 0.0f;
         }
     }
+    // (inline; in the shadow renderer of the game; the name is ours) the enabled attributes off again: the arrays (offset
+    // and both config words, or only the second config word of an array without an address) and the fixed attributes
+    u32* MakeDisableEnabledAttrCommand(u32* command) const
+    {
+        for (u32 i = 0; i < ATTRIBUTE_COUNT; i++) {
+            if (m_LoadArrays[i].m_PhysicalAddr != 0) {
+                command[0] = 0;
+                command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_OFFSET + i * 3, 0xF, 2, true);
+                command[2] = 0;
+                command[3] = 0;
+                command += 4;
+            } else {
+                command[0] = 0;
+                command[1] = detail::CommandHeader(REG_ATTRIBBUFFER0_CONFIG2 + i * 3);
+                command += 2;
+            }
+            if (m_ConstAttrs[i].m_Dimension != 0) {
+                command[0] = i;
+                command[1] = detail::CommandHeader(REG_FIXEDATTRIB_INDEX, 0xF, 3, true);
+                command[2] = 0;
+                command[3] = 0;
+                command[4] = 0;
+                command[5] = 0;
+                command += 6;
+            }
+        }
+        return command;
+    }
     u32* MakeEnableAttrCommand_(u32* command) const; // 0x00727BEC | mk7dlp:callgraph [confirmed by fefates] [tier A]
     DECOMP_NOINLINE void DisableAttr_(u32 index); // 0x0034AC30 | nintendogs:bytes [confirmed by fefates] [tier A]
 

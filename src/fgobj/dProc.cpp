@@ -1,4 +1,5 @@
 #include "Other/dBase.h"
+#include "Other/dSeadParticle.h"
 #include "fgobj/dProc.h"
 #include "fgobj/dObjectBase.h"
 #include "fgobj/fgobj_Globals.h"
@@ -965,14 +966,14 @@ void fgobj::FlowerGlitter::Start(ObjectList* objects, s32 timer, bool nearPlayer
         return;
     }
     if (m_Handle.GetEmitterSet() == NULL) {
-        Func207998(&m_Handle, PARTICLE_CG_JORO_COMP_B, &VEC3_ZERO, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
-        m_Handle.Func2E6848(1);
+        SeadParticle::Start(&m_Handle, PARTICLE_CG_JORO_COMP_B, &VEC3_ZERO, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
+        m_Handle.SetStartFrameMax(true);
     }
     const nn::math::VEC3 position = object->m_Position;
     nn::math::MTX34 matrix;
     MakeWorldCurveMatrix(&matrix, &position, math::Angle16());
     m_Handle.SetMatrix(&matrix);
-    m_Handle.Func2E64A4(&VEC3_ZERO);
+    m_Handle.EmitParticle(&VEC3_ZERO);
     object->m_Unk0x11B = FLOWER_GLITTER_FRAMES;
     object->m_Flags |= ObjectBase::FLAG_GLITTERED;
 }

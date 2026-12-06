@@ -261,6 +261,7 @@ extern const ProcName PROC_FONT_BASE;
 extern const ProcName PROC_PHOTO_BS_INVOKE;
 extern const ProcName PROC_BS_CAMERA;
 extern const ProcName PROC_BS_SHADOW_VIEW_MGR;
+extern const ProcName PROC_BS_SHADOW_MAP_MGR;
 extern const ProcName PROC_BS_OBJ_CHECK_MGR;
 extern const ProcName PROC_BS_TITLE;
 extern const ProcName PROC_BS_SV_MGR;
@@ -283,6 +284,11 @@ extern const ProcName PROC_BS_INCLUDE_SAVE;
 extern const ProcName PROC_BS_UPDATE_SELECT;
 extern const ProcName PROC_BS_TAKUMI_FLOW_LOADER;
 extern const ProcName PROC_BS_SEAD_PARTICLE_MGR;
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_DEFAULT;
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_FOOTMARK;
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_FIREWORKS;
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_MINIGAME;
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_2D;
 extern const ProcName PROC_BS_MODEL_EFFECT_MGR;
 
 // the kind of a process (names after libgarden)

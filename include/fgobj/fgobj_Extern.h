@@ -194,3 +194,5 @@ struct UnitBitsAAF736
     bool isSet;                 // 0x620
 };
 extern UnitBitsAAF736 g_UnitBitsAAF736;
+// a second one right before it (owner unknown; BsSeadParticleMgr::Calc clears it every frame)
+extern UnitBitsAAF736 g_UnitBitsAAF115;

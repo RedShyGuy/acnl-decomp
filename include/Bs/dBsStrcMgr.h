@@ -188,6 +188,11 @@ public:
     static u32 Func6DD894(); // 0x006DD894
     static u8 Func6DE370(); // 0x006DE370
     static u32 Func6E0958(); // 0x006E0958
+    // (inline; the copies are with the other inline copies, the definitions in dBsShadowMapMgr.cpp) the number of
+    // structures in m_Strcs / whether the structure of an index casts a shadow on the shadow map (AcStrc slot 0xA0; the
+    // original calls it on NULL too when the index is too big)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline s32 GetStrcNum() const; // 0x007702E4
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool IsShadowCaster(u32 index) const; // 0x007703A8
     // (ModuleIndoor/ModuleOutdoor) the multiplayer
     static bool IsMultiplayer(); // 0x006DED30
 

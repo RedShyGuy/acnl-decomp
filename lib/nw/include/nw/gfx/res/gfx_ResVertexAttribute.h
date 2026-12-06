@@ -41,6 +41,7 @@ struct ResVertexStreamData : public ResVertexStreamBaseData
     u32 formatType;  // 0x24 GL_BYTE, GL_UNSIGNED_BYTE, GL_SHORT or GL_FLOAT
     u8 dimension;    // 0x28 the components
     f32 scale;       // 0x2C the factor the shader multiplies the values with
+    u32 offset;      // 0x30 (an attribute of an interleaved stream) its bytes from the start of the vertex
 };
 ASSERT_OFFSET(ResVertexStreamData, dimension, 0x28);
 ASSERT_OFFSET(ResVertexStreamData, scale, 0x2C);
@@ -58,7 +59,7 @@ struct ResVertexParamAttributeData : public ResVertexAttributeData
 {
     u32 m_Unknown0xC;     // 0x0C
     u8 dimension;         // 0x10 the components
-    u32 m_Unknown0x14;    // 0x14
+    f32 scale;            // 0x14 the factor the shader multiplies the values with
     s32 valueCount;       // 0x18
     ut::Offset values;    // 0x1C f32
 };

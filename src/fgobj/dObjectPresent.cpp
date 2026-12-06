@@ -1,4 +1,5 @@
 #include "fgobj/dObjectPresent.h"
+#include "Other/dSeadParticle.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -44,8 +45,8 @@ void fgobj::ObjectPresent::StartSplashEffect()
     } else {
         handle = NULL;
     }
-    if (Func207998(handle, PARTICLE_CGU_WATER_S, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0)) {
-        handle->SetPtclCallback(Func2080B0, -1);
+    if (SeadParticle::Start(handle, PARTICLE_CGU_WATER_S, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT)) {
+        handle->SetPtclCallback(SeadParticle::WaterLandCallback, -1);
     }
 }
 

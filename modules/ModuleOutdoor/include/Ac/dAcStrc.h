@@ -22,4 +22,6 @@ public:
     virtual void vf_0x98(); // ModuleOutdoor.cro +0x05FAF8 slot 0x98
     // fills out (the structures with a model write it first; meaning of the rest unknown)
     virtual void vf_0x9C(void* out); // ModuleOutdoor.cro +0x05FAF0 slot 0x9C
+    // (meaning ours) whether the structure casts a shadow on the shadow map (BsShadowMapMgr)
+    virtual bool vf_0xA0(); // ModuleOutdoor.cro +0x07E7AC slot 0xA0
 };

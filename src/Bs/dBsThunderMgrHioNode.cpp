@@ -1,8 +1,4 @@
-#include "sead/hostio/seadNode.h"
 #include "Bs/dBsThunderMgrHioNode.h"
 
-// ctor candidate(s) 0x00797210 (unverified)
-BsThunderMgrHioNode::BsThunderMgrHioNode()
-{
-}
-
+// (empty: the class has only its inline constructor; its one virtual slot 0x0074EE78 is inherited from
+// sead::hostio::LifeCheckable)

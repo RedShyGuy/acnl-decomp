@@ -1,8 +1,7 @@
-#include "sead/hostio/seadNode.h"
 #include "Bs/dBsModelEffectMgrHioNode.h"
 
-// ctor candidate(s) 0x00334FE0, 0x0079BD1C (unverified)
-BsModelEffectMgrHioNode::BsModelEffectMgrHioNode()
+// 0x00334FE0 (name after the RTTI)
+BsModelEffectMgrHioNode::~BsModelEffectMgrHioNode()
 {
+    // (only the members are destroyed)
 }
-

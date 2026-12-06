@@ -9,7 +9,7 @@ BalloonString::~BalloonString()
 }
 
 // 0x00213358 slot 0x08 | virtual slot, introduced by BalloonString
-void BalloonString::vf_0x08()
+void BalloonString::Draw(nw::gfx::MeshRenderer* renderer)
 {
 }
 

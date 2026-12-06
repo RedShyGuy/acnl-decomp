@@ -1,7 +1,3 @@
 #include "Bs/dBsGrRenderer_Functor.h"
 
-// ctor address unknown
-BsGrRenderer::Functor::Functor()
-{
-}
-
+// (empty: the class has only inline and pure virtual functions)

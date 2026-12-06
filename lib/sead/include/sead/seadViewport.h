@@ -23,8 +23,17 @@ public:
 
     // the whole frame buffer (its size swapped for a turned posture)
     void setByFrameBuffer(const LogicalFrameBuffer& frameBuffer); // 0x00561D4C
+    // (inline functions of the header: their copies are with the other inline copies) the position / the size on the physical area of a frame buffer
+    // (turned with the posture)
+    void getOnFrameBufferPos(Vector2<f32>* pos,
+                                                                     const LogicalFrameBuffer& frameBuffer) const; // 0x0074FFEC
+    void getOnFrameBufferSize(Vector2<f32>* size,
+                                                                      const LogicalFrameBuffer& frameBuffer) const; // 0x00750154
+    // the viewport and the scissor of the bound frame buffer set to the area
+    void apply() const; // 0x007501E0
 
     Graphics::DevicePosture mDevicePosture; // 0x14
 };
 ASSERT_SIZE(Viewport, 0x18);
 } // namespace sead
+

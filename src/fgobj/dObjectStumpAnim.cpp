@@ -1,4 +1,5 @@
 #include "fgobj/dObjectStumpAnim.h"
+#include "Other/dSeadParticle.h"
 #include "weather/weather_Api.h"
 #include "Item/item_Api.h"
 #include "Other/dWorldCurve.h"
@@ -96,7 +97,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     if (!GetEffectPosition(&position)) {
         return;
     }
-    Func207998(&m_Effect, effect, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_Effect, effect, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     f32 scale;
     if (item::GetParamFgEntry(m_Item)->size == 1) {
         if (m_Item.IsName(SvFgName::NAME_PINK_AZALEA_BUSH_GROWING_2) ||
@@ -117,7 +118,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     m_Effect.SetEmitInterval(interval);
     m_Effect.SetEmitRate(EFFECT_RATE);
     if (weather::IsSnowCoverSeason()) {
-        Func207998(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        SeadParticle::Start(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         // 0x0098B470 (guard 0x0094FE90)
         static const nn::math::VEC3 s_LeafEffectScale(LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE, LEAF_EFFECT_SCALE);
         m_LeafEffect.SetEmitterVolumeScale(&s_LeafEffectScale);
@@ -168,7 +169,7 @@ void fgobj::ObjectStumpAnim::StartEffects()
     } else {
         return;
     }
-    Func207998(&m_FlowerEffect, flower, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_FlowerEffect, flower, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_FlowerEffect.SetEmitterVolumeScale(&scales);
     m_FlowerEffect.SetEmitInterval(interval);
 }
@@ -251,13 +252,13 @@ fgobj::ObjectStumpAnim* fgobj::ObjectStumpAnim::Create(const SvFgName& item, con
 void fgobj::ObjectStumpAnim::Finalize()
 {
     if (m_Effect.GetEmitterSet() != NULL) {
-        m_Effect.Kill();
+        m_Effect.Release();
     }
     if (m_LeafEffect.GetEmitterSet() != NULL) {
-        m_LeafEffect.Kill();
+        m_LeafEffect.Release();
     }
     if (m_FlowerEffect.GetEmitterSet() != NULL) {
-        m_FlowerEffect.Kill();
+        m_FlowerEffect.Release();
     }
     ObjectBase::Finalize();
 }

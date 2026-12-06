@@ -287,6 +287,12 @@ void SoundObjBase::SetIsUseHeight(bool isUseHeight)
     }
 }
 
+// 0x0020B2A0 (name is ours)
+void SoundObjBase::SetIsNoDistanceEntry(bool isNoDistance)
+{
+    SetIsNoDistance(isNoDistance);
+}
+
 // 0x0020B2A4
 void SoundObjBase::SetIsNoDistance(bool isNoDistance)
 {

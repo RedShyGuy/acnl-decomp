@@ -1,4 +1,5 @@
 #include "fgobj/dObjectSwing.h"
+#include "Other/dSeadParticle.h"
 #include "weather/weather_Api.h"
 #include "Item/item_Api.h"
 #include "Other/dWorldCurve.h"
@@ -266,7 +267,7 @@ void fgobj::ObjectSwing::StartLeafEffect(u8 kind)
     if (!GetEffectPosition(&position)) {
         return;
     }
-    Func207998(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_LeafEffect, PARTICLE_CG_FG_TREESNOW, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     u8 fgKind = m_Item.GetFgKind();
     u8 size = item::GetParamFgEntry(m_Item)->size;
     f32 scale;
@@ -387,7 +388,7 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
     if (!GetEffectPosition(&position)) {
         return;
     }
-    Func207998(&m_Effect, effect, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_Effect, effect, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     u8 fgKind = m_Item.GetFgKind();
     u8 size = item::GetParamFgEntry(m_Item)->size;
     f32 scale;
@@ -645,7 +646,7 @@ fgobj::ObjectSwing* fgobj::ObjectSwing::Create(const SvFgName& item, s32 x, s32 
         if (index < 19) {
             nn::math::VEC3 position;
             if (swing->GetEffectPosition(&position)) {
-                Func207B90(s_SwingFallAllEffects[index], &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+                SeadParticle::Start(s_SwingFallAllEffects[index], &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
             }
             SoundMgr::SPlaySharedSoundWithValue(SE_OBJ_TREE_SWING_FALL_ALL, &swing->m_Position, swing, FALL_ALL_SOUND_VALUE, false);
         }
@@ -660,10 +661,10 @@ fgobj::ObjectSwing* fgobj::ObjectSwing::Create(const SvFgName& item, s32 x, s32 
 void fgobj::ObjectSwing::Finalize()
 {
     if (m_Effect.GetEmitterSet() != NULL) {
-        m_Effect.Kill();
+        m_Effect.Release();
     }
     if (m_LeafEffect.GetEmitterSet() != NULL) {
-        m_LeafEffect.Kill();
+        m_LeafEffect.Release();
     }
     ObjectBase::Finalize();
 }

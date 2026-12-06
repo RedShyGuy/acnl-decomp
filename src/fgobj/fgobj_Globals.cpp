@@ -102,5 +102,8 @@ bool s_Unk950530;
 // 0x00950531
 bool s_Unk950531;
 // (owner unknown, see fgobj_Extern.h)
+// 0x00AAF115
+UnitBitsAAF736 g_UnitBitsAAF115;
+// (owner unknown, see fgobj_Extern.h)
 // 0x00AAF736
 UnitBitsAAF736 g_UnitBitsAAF736;

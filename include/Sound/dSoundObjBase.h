@@ -45,6 +45,8 @@ public:
     // a removed call in front (falls into SetIsUseHeight; ToolBank calls it)
     void SetIsUseHeightEntry(bool isUseHeight); // 0x0020B27C
     void SetIsNoDistance(bool isNoDistance); // 0x0020B2A4
+    // a removed call in front (falls into SetIsNoDistance; BsShootingStarMgr calls it)
+    void SetIsNoDistanceEntry(bool isNoDistance); // 0x0020B2A0
     // (never on the title screen)
     void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x0020B2C8
     // the height volume and the type after a stage change

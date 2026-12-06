@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherRain.h"
+#include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherRainHioNode.h"
 #include "Bs/dBsCamera.h"
@@ -376,8 +377,8 @@ void BsWeatherRain::ResetDrop(s32 index, bool isTrainStation)
         end.z = GetRandomF(STATION_AREA_SIZE_Z) - STATION_AREA_OFFSET_Z;
         end.y = 0.0f;
         nw::math::AABB box = g_TrainStationBox;
-        if (g_pUnknown94EFCC != NULL) {
-            const nn::math::VEC3_& position = g_pUnknown94EFCC->m_Position;
+        if (g_pTrain != NULL) {
+            const nn::math::VEC3_& position = g_pTrain->m_Position;
             box.m_Min.x += position.x;
             box.m_Min.z += position.z;
             box.m_Max.x += position.x;

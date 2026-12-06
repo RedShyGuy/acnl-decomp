@@ -24,6 +24,7 @@ public:
     DECOMP_NOINLINE void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x00250968
     DECOMP_NOINLINE void SetPosition(const nn::math::VEC3* world); // 0x002509F4
     DECOMP_NOINLINE void BindBgm(); // 0x00250A8C
+    DECOMP_NOINLINE sead::SoundHandle* HoldSound(u32 soundId); // 0x0025096C
     DECOMP_NOINLINE sead::SoundHandle* StartSound(u32 soundId); // 0x00250A90
 
     SoundObj<1> m_Obj;  // 0x00

@@ -46,6 +46,8 @@ public:
     void setMtx(const Matrix34<f32>& mtx); // 0x0054E544 | mk7dlp:bytes [tier B]
     // calculates the emitters num times into cmd; the most words one frame needed (name is ours)
     s32 preCalc(s32 num, u32* cmd); // 0x0054E6A8
+    // the frames since the last emission of an emitter, counted from the last one (-1: none or free; name is ours)
+    s32 getEmitCnt(s32 idx) const; // 0x0074EC90
 
     // @fields EmitterSet
     PtclSystem* mSystem;                     // 0x00

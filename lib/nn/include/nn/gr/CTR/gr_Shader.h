@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/gr_BindSymbol.h"
 #include "nn/gr/CTR/gr_Types.h"
 
 namespace nn {
@@ -23,6 +24,12 @@ public:
 
     // switches the geometry shader off (name is ours)
     static u32* MakeDisableCommand(u32* command); // 0x0034A930 (name is ours)
+
+    // (inline; name is ours) the bit of a bool uniform of the vertex shader
+    void SetVsBool(const BindSymbol& symbol, bool value)
+    {
+        m_VsBoolMask = (m_VsBoolMask & ~(1 << symbol.m_Start)) | (value << symbol.m_Start);
+    }
 
 private:
     // DVLE header

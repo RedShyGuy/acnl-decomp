@@ -199,6 +199,12 @@ void ssys::ma::FlushCache::FlushAll()
     m_CriticalSection.unlock();
 }
 
+// 0x0012D2A4 (name is ours)
+void ssys::ma::FlushCache::AddEntry(uptr address, u32 size)
+{
+    Add(address, size);
+}
+
 // 0x00567F08 (name is ours)
 void ssys::ma::FlushCache::Flush(uptr address, u32 size)
 {

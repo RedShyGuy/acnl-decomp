@@ -1,4 +1,6 @@
 #include "Human/dHumanModel.h"
+#include "Other/dSeadParticle.h"
+#include "Particle/dParticleId.h"
 
 #include "Bs/dBsStrcMgr.h"
 #include "Human/dHumanFaceAnimControl.h"
@@ -338,7 +340,7 @@ void HumanModel::Func1ABD20()
         return;
     }
     Func52EA98(&position, &position);
-    Func207B90(0x112, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(PARTICLE_CG_MP_GAAN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     HumanFaceAnimControl* face = GetFaceCtrl();
     if (face != NULL && face->IsDefaultAnimA()) {
         face->PlayAnimA(HumanAnimName::MR_GAN_1, 0, false, 0.0f, 1.0f);

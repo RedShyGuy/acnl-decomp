@@ -53,7 +53,23 @@ public:
 };
 ASSERT_SIZE(ModelEffectHandle, 0xC);
 
-// the model effect files
+// the model effect files (index into the file list ModelEffect/<name>.bcres; names after the files)
+enum Resource : u8
+{
+    RESOURCE_GRD_SOIL = 0,             // cg_grd_soil
+    RESOURCE_MP_A = 1,                 // cg_mp_a
+    RESOURCE_MP_HA_L = 2,              // cg_mp_ha_l
+    RESOURCE_MP_HA_R = 3,              // cg_mp_ha_r
+    RESOURCE_MP_HATE = 4,              // cg_mp_hate
+    RESOURCE_MP_LOVE = 5,              // cg_mp_love
+    RESOURCE_MP_NOLOVE = 6,            // cg_mp_nolove
+    RESOURCE_MP_PIKON = 7,             // cg_mp_pikon
+    RESOURCE_PLY_DIVESHADOW = 8,       // cg_ply_diveshadow
+    RESOURCE_PLY_DIVEWATER = 9,        // cg_ply_divewater
+    RESOURCE_PLY_DIVEWATER_S = 10,     // cg_ply_divewater_s
+    RESOURCE_SDW_SEA = 11,             // cg_sdw_sea
+    RESOURCE_MYDESIGN_FIREWORKS = 12,  // mydesign_fireworks
+};
 const s32 RESOURCE_COUNT = 13;
 // the loader of a model effect file
 ResourceLoader* GetResourceLoader(s32 resourceIdx); // 0x004EB8DC

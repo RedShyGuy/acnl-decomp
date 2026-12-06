@@ -1,4 +1,5 @@
 #include "fgobj/fgobj_Api.h"
+#include "Other/dSeadParticle.h"
 
 #include "fgobj/dPacket.h"
 #include "fgobj/dPlace.h"
@@ -776,7 +777,7 @@ bool fgobj::PlaceAction::BreakRock()
 {
     nn::math::VEC3 position;
     GetObjectPosition(&position, replace, pos.x, pos.y, false);
-    Func207B90(PARTICLE_CGU_FOB_STONE_BREAK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(PARTICLE_CGU_FOB_STONE_BREAK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     nn::math::VEC3 soundPosition;
     GetObjectPosition(&soundPosition, replace, pos.x, pos.y, false);
     {

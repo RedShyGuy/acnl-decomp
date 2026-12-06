@@ -157,11 +157,6 @@ void AcStrcCampingCar::vf_0x98()
 {
 }
 
-// 0x007B2C88 slot 0xA0 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0xA0()
-{
-}
-
 // 0x005BF400 slot 0xA4 | virtual slot, introduced by AcStrcCampingCar
 void AcStrcCampingCar::vf_0xA4()
 {

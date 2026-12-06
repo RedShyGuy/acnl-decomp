@@ -2,21 +2,33 @@
 
 #include "decomp.h"
 #include "Bs/dBsSeadParticleDrawBase.h"
+#include "nn/math/math_MTX34.h"
+#include "nn/math/math_MTX44.h"
 
-// RTTI 20BsSeadParticleDraw2D @ 0x008CCB34
+// The draw process of the 2D particles of Puzzle League (SeadParticle::GROUP_2D): a fixed camera that looks from 100
+// in front at the origin and an orthographic projection of the top screen (400 x 240, depth -500..500, turned for the
+// LCD). Member names are ours.
+// RTTI 20BsSeadParticleDraw2D @ 0x008CCB34
 // vtable 0x008F56F8 (vptr 0x008F5700), offset_to_top 0, 21 entries
 class BsSeadParticleDraw2D : public ::BsSeadParticleDrawBase
 {
 public:
-    BsSeadParticleDraw2D(); // ctor candidate(s) 0x0031CD98 (unverified)
-    virtual ~BsSeadParticleDraw2D(); // 0x0032FE6C slot 0x00 | slot vf_0x00 of oml::framework::Process
-    // 0x0031CDB8 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-    virtual oml::framework::Result Initialize(); // 0x0031CA9C slot 0x0C | slot vf_0x0C of oml::framework::Process
-    virtual oml::framework::Result Finalize(); // 0x0031CD74 slot 0x18 | slot vf_0x18 of oml::framework::Process
-    virtual oml::framework::Result Calc(); // 0x0032FB48 slot 0x24 | slot vf_0x24 of oml::framework::Process
-    virtual oml::framework::Result Draw(); // 0x0031CA94 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    virtual void vf_0x44(); // 0x007261A0 slot 0x44 | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x48(); // 0x00726188 slot 0x48 | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x4C(); // 0x007261C4 slot 0x4C | virtual slot, introduced by BsSeadParticleDrawBase
-    virtual void vf_0x50(); // 0x007261B8 slot 0x50 | virtual slot, introduced by BsSeadParticleDrawBase
+    BsSeadParticleDraw2D(); // 0x0031CD98
+    virtual ~BsSeadParticleDraw2D(); // 0x0032FE6C slot 0x00
+    // 0x0031CDB8 slot 0x04 (deleting dtor)
+    oml::framework::Result Initialize() override; // 0x0031CA9C slot 0x0C
+    oml::framework::Result Finalize() override; // 0x0031CD74 slot 0x18
+    oml::framework::Result Calc() override; // 0x0032FB48 slot 0x24
+    oml::framework::Result Draw() override; // 0x0031CA94 slot 0x30
+    u8 GetNumPtclLog2() override; // 0x007261A0 slot 0x44
+    u8 GetNumEmitterLog2() override; // 0x00726188 slot 0x48
+    u8 GetNumEmitterSetLog2() override; // 0x007261C4 slot 0x4C
+    s32 GetNumStripes() override; // 0x007261B8 slot 0x50
+
+    // the process while it exists (NULL: none)
+    static BsSeadParticleDraw2D* s_pInstance;
+
+    nn::math::MTX34 m_ViewMatrix;        // 0x44
+    nn::math::MTX44 m_ProjectionMatrix;  // 0x74
 };
+ASSERT_SIZE(BsSeadParticleDraw2D, 0xB4);

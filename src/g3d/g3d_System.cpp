@@ -11,7 +11,7 @@
 #include "g3d/dSortMeshGroup.h"
 #include "graphic/dModuleRenderer.h"
 #include "graphic/dScreenCamera.h"
-#include "graphic/dShadowRenderer.h"
+#include "Bs/dBsShadowMapMgr.h"
 #include "nn/gx/gx_Api.h"
 #include "nonameg3d/dCharTreeNode.h"
 #include "nw/gfx/gfx_BillboardUpdater.h"
@@ -279,7 +279,7 @@ g3d::SavedCmdlist::SavedCmdlist() : cmdlist(0)
 // 0x004EAB28 (name is ours)
 void RenderShadow()
 {
-    graphic::ShadowRenderer* shadowRenderer = graphic::ShadowRenderer::s_pInstance;
+    BsShadowMapMgr* shadowRenderer = BsShadowMapMgr::s_pInstance;
     if (shadowRenderer == NULL) {
         return;
     }
@@ -653,7 +653,7 @@ void SetupRenderContext()
 {
     s_pRenderContext->ResetState();
     nw::gfx::SceneEnvironment& environment = s_pRenderContext->m_SceneEnvironment;
-    graphic::ShadowRenderer* shadowRenderer = graphic::ShadowRenderer::s_pInstance;
+    BsShadowMapMgr* shadowRenderer = BsShadowMapMgr::s_pInstance;
     nw::gfx::Camera* camera =
         (shadowRenderer != NULL && shadowRenderer->m_IsDrawing) ? shadowRenderer->m_pCamera : s_pCurrentCamera;
     *environment.m_Cameras.begin() = camera;

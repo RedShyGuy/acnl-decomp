@@ -32,7 +32,21 @@ inline void SetAmiiboCameraLight(u8 light)
 void Func1E7A6C(u32 a, stage::Name name); // 0x001E7A6C
 void Func1E7554(u32 a, stage::Name name); // 0x001E7554
 // a flag of the object (cleared by Func1E83DC when the stage changes)
+// the darkness of the shadows for the time of the day (+0x1C of the object; the argument is not read)
+f32 Func1E83BC(bool isIndoor); // 0x001E83BC
 bool Func1E83CC(); // 0x001E83CC
+// a flag of the object: the color of the light changed (SeadParticleHandle::UpdateAll gives the effects the new color and
+// clears it)
+bool Func1E8A64(); // 0x001E8A64
+void Func1E8A74(bool value); // 0x001E8A74
+// a flag of the object: the fog color changed (BsFogMgr::UpdateFog takes the new color and clears it)
+bool Func1E890C(); // 0x001E890C
+void Func1E8A34(bool value); // 0x001E8A34
+// the start and end of the fog for the time of the day (+0x20, +0x24 of the object)
+f32 Func1E641C(); // 0x001E641C
+f32 Func1E8A9C(); // 0x001E8A9C
+// a flash of the light into a list of 5 requests at 0x009AC638 (BsThunderMgr: 1, 0, 10, 100; meaning of the values unknown)
+void Func1E6898(s32 kind, s32 a, s32 frames, s32 b); // 0x001E6898
 
 // (CRO imports of ModuleClub: the two club lights of the module and a function of each; names after the thunk addresses)
 void* Func14FD78(); // 0x0014FD78 (ModuleClub +0xF870)

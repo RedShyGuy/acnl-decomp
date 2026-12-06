@@ -161,6 +161,8 @@ public:
             s_pInstance->AddRange(address, size);
         }
     }
+    // Add behind a call that armlink removed (a nop that falls into Add; name is ours)
+    static void AddEntry(uptr address, u32 size); // 0x0012D2A4
     // without an instance all of device memory is flushed
     static void Flush(uptr address, u32 size); // 0x00567F08
 

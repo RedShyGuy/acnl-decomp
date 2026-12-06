@@ -431,6 +431,8 @@ extern const ProcName PROC_PHOTO_BS_INVOKE = static_cast<ProcName>(525);
 extern const ProcName PROC_BS_CAMERA = static_cast<ProcName>(526);
 // 0x00888330
 extern const ProcName PROC_BS_SHADOW_VIEW_MGR = static_cast<ProcName>(527);
+// 0x00888332
+extern const ProcName PROC_BS_SHADOW_MAP_MGR = static_cast<ProcName>(528);
 // 0x00888334
 extern const ProcName PROC_BS_OBJ_CHECK_MGR = static_cast<ProcName>(529);
 // 0x00888336
@@ -629,6 +631,16 @@ extern const ProcName PROC_BS_UPDATE_SELECT = static_cast<ProcName>(630);
 extern const ProcName PROC_BS_TAKUMI_FLOW_LOADER = static_cast<ProcName>(631);
 // 0x008883FC
 extern const ProcName PROC_BS_SEAD_PARTICLE_MGR = static_cast<ProcName>(632);
+// 0x008883FE
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_DEFAULT = static_cast<ProcName>(633);
+// 0x00888400
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_FOOTMARK = static_cast<ProcName>(634);
+// 0x00888402
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_FIREWORKS = static_cast<ProcName>(635);
+// 0x00888404
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_MINIGAME = static_cast<ProcName>(636);
+// 0x00888406
+extern const ProcName PROC_BS_SEAD_PARTICLE_DRAW_2D = static_cast<ProcName>(637);
 // 0x00888408
 extern const ProcName PROC_BS_MODEL_EFFECT_MGR = static_cast<ProcName>(638);
 // 0x0088840A

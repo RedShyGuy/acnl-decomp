@@ -1,4 +1,5 @@
 #include "fgobj/dObjectBase.h"
+#include "Other/dSeadParticle.h"
 #include "Bs/dBsCamera.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Other/dWorldCurve.h"
@@ -166,7 +167,7 @@ void fgobj::ObjectBase::Finalize()
     if ((m_Flags & FLAG_EFFECT) && m_EffectIndex != -1) {
         SeadParticleHandle* handle = GetParticleHandle(m_EffectIndex);
         if (handle != NULL && handle->GetEmitterSet() != NULL) {
-            handle->Kill();
+            handle->Release();
         }
     }
     m_EffectIndex = -1;
@@ -698,7 +699,7 @@ void fgobj::ObjectBase::StartEffect()
     m_EffectIndex = index;
     const u32 effectId = (m_Flags & FLAG_UNK_80) ? PARTICLE_CG_JORO_COMP_A_S : PARTICLE_CG_JORO_COMP_A;
     if (index != -1) {
-        Func207998(GetParticleHandle(index), effectId, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        SeadParticle::Start(GetParticleHandle(index), effectId, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     }
 }
 

@@ -15,6 +15,12 @@ void AudioObj1::Start(const nn::math::VEC3* world)
     m_IsStarted = true;
 }
 
+// 0x0025096C (name is ours)
+sead::SoundHandle* AudioObj1::HoldSound(u32 soundId)
+{
+    return m_Obj.SoundObj<1>::HoldSound(soundId);
+}
+
 // 0x00250A90 (name is ours)
 sead::SoundHandle* AudioObj1::StartSound(u32 soundId)
 {

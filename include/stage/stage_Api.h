@@ -230,10 +230,19 @@ using ::FieldName;
 
 // (the following types and names are ours)
 
+// the command functions (the data of each command)
+enum CommandId : u16
+{
+    COMMAND_PROCESS_ENTRY = 0,  // ProcessEntry
+    COMMAND_ACTOR_ENTRY = 1,    // ActorEntry
+    COMMAND_PLAYER_START = 2,
+    COMMAND_NPC_ENTRY = 3,
+};
+
 // a command of a stage definition: the stage runs the command functions in turn when it is built
 struct Command
 {
-    u16 id;             // 0x0 the index into the table of command functions
+    u16 id;             // 0x0 the index into the table of command functions (CommandId)
     u16 count;          // 0x2 the entries
     const void* data;   // 0x4
 };

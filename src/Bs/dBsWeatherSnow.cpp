@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherSnow.h"
+#include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
 #include "Bs/dBsWeatherSnowHioNode.h"
 #include "Bs/dBsCamera.h"
@@ -525,8 +526,8 @@ void BsWeatherSnow::UpdateFlakes(s32 count, bool isTrainStation)
     flake = &m_Flakes[first];
     if (isTrainStation) {
         nw::math::AABB box = g_TrainStationBox;
-        if (g_pUnknown94EFCC != NULL) {
-            const nn::math::VEC3_& position = g_pUnknown94EFCC->m_Position;
+        if (g_pTrain != NULL) {
+            const nn::math::VEC3_& position = g_pTrain->m_Position;
             box.m_Min.x += position.x;
             box.m_Min.y += position.y;
             box.m_Min.z += position.z;

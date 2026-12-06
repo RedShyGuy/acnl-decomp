@@ -10,7 +10,7 @@ class WaterCurtain : public ::BsGrRenderer::Functor
 {
 public:
     WaterCurtain(); // ctor candidate(s) 0x0020E694 (unverified)
-    virtual void vf_0x00(); // 0x0020E6F8 slot 0x00 | virtual slot, introduced by WaterCurtain
-    virtual void vf_0x04(); // 0x0020E6CC slot 0x04 | virtual slot, introduced by WaterCurtain
-    virtual void vf_0x08(); // 0x0020E178 slot 0x08 | virtual slot, introduced by WaterCurtain
+    virtual ~WaterCurtain(); // 0x0020E6F8 slot 0x00
+    // 0x0020E6CC slot 0x04 (deleting dtor)
+    void Draw(nw::gfx::MeshRenderer* renderer) override; // 0x0020E178 slot 0x08
 };

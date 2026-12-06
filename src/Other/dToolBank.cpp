@@ -1,4 +1,5 @@
 #include "Other/dToolBank.h"
+#include "Other/dSeadParticle.h"
 
 #include <cfloat>
 #include <cmath>
@@ -221,7 +222,7 @@ void ToolBank::PlayFloatSplash()
     }
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207B90(PARTICLE_CG_FSH_FLOATPICK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(PARTICLE_CG_FSH_FLOATPICK, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
 }
 
 // 0x006BF4A0 slot 0x10 (name after libgarden)
@@ -1129,7 +1130,7 @@ void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matr
     if (m_HookedEffect.GetEmitterSet() != NULL) {
         m_HookedEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     } else {
-        Func207998(&m_HookedEffect, PARTICLE_CG_FSH_FLOATCATCH, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        SeadParticle::Start(&m_HookedEffect, PARTICLE_CG_FSH_FLOATCATCH, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         m_HookedEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
         m_HookedEffect.SetPtclCallback(Func6889B4, -1);
     }
@@ -1272,7 +1273,7 @@ void ToolBank::UpdateFloatBite(const Actor* actor, const nn::math::MTX34* matrix
     } else {
         nn::math::VEC3 position = m_FloatPosition;
         position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-        Func207B90(PARTICLE_CG_FSH_FLOATMISS, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+        SeadParticle::Start(PARTICLE_CG_FSH_FLOATMISS, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
         ChangeFloatState(FLOAT_STATE_FLOAT, actor, matrix);
     }
 }
@@ -1290,7 +1291,7 @@ void ToolBank::UpdateFloatHold(const Actor* actor, const nn::math::MTX34* matrix
 void ToolBank::ExitFloatHooked(u32 nextState)
 {
     if (m_HookedEffect.GetEmitterSet() != NULL) {
-        m_HookedEffect.Kill();
+        m_HookedEffect.Release();
     }
 }
 
@@ -1350,7 +1351,7 @@ void ToolBank::ExitFloatSink(u32 nextState)
 void ToolBank::ExitFloatBite(u32 nextState)
 {
     if (m_BiteEffect.GetEmitterSet() != NULL) {
-        m_BiteEffect.Kill();
+        m_BiteEffect.Release();
     }
 }
 
@@ -1421,7 +1422,7 @@ void ToolBank::ExitFloatFall(u32 nextState)
     }
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_LandEffect, PARTICLE_CG_FSH_FLOATIN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_LandEffect, PARTICLE_CG_FSH_FLOATIN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_LandEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_LandEffect.SetPtclCallback(Func6889B4, -1);
 }
@@ -1520,10 +1521,10 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
                 if (m_DriftEffect.GetEmitterSet() != NULL) {
                     m_DriftEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
                 } else {
-                    Func207998(&m_DriftEffect, PARTICLE_CG_FSH_FLOATWAIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE,
-                               true, 0);
+                    SeadParticle::Start(&m_DriftEffect, PARTICLE_CG_FSH_FLOATWAIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE,
+                               true, SeadParticle::GROUP_DEFAULT);
                 }
-                m_DriftEffect.Func2E6550(&direction);
+                m_DriftEffect.SetDirectional(&direction);
             }
         }
     }
@@ -1577,7 +1578,7 @@ void ToolBank::EnterFloatBite(const Actor* actor, const nn::math::MTX34* matrix)
     m_FloatTargetRotation.x.value = 1024;
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_BiteEffect, PARTICLE_CG_FSH_FLOATHIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_BiteEffect, PARTICLE_CG_FSH_FLOATHIT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_BiteEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_BiteEffect.SetPtclCallback(Func6889B4, -1);
     const u32 slot = GetCurrentSlot();
@@ -1616,7 +1617,7 @@ void ToolBank::ExitFloatReel(u32 nextState)
 void ToolBank::ExitFloatFloat(u32 nextState)
 {
     if (m_DriftEffect.GetEmitterSet() != NULL) {
-        m_DriftEffect.Kill();
+        m_DriftEffect.Release();
     }
 }
 
@@ -1625,7 +1626,7 @@ void ToolBank::ExitFloatPullOut(u32 nextState)
 {
     m_FloatHandle.m_Value = 0;
     if (m_PullOutEffect.GetEmitterSet() != NULL) {
-        m_PullOutEffect.Kill();
+        m_PullOutEffect.Release();
     }
 }
 
@@ -1635,7 +1636,7 @@ void ToolBank::EnterFloatFall(const Actor* actor, const nn::math::MTX34* matrix)
     m_FloatSpeedY = Func5D50D8(m_FloatPosition.y, m_FloatTarget.y, s_FloatGravity, s_FloatFallFrames);
     m_FloatFallFrames = s_FloatFallFrames;
     if (m_LandEffect.GetEmitterSet() != NULL) {
-        m_LandEffect.Kill();
+        m_LandEffect.Release();
     }
 }
 
@@ -1690,7 +1691,7 @@ void ToolBank::EnterFloatPullOut(const Actor* actor, const nn::math::MTX34* matr
     m_PullOutFrames = frames;
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
-    Func207998(&m_PullOutEffect, PARTICLE_CG_FSH_FLOATOUT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
+    SeadParticle::Start(&m_PullOutEffect, PARTICLE_CG_FSH_FLOATOUT, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
     m_PullOutEffect.SetTransform(&position, &ANGLE16_VEC3_ZERO, true);
     m_PullOutEffect.SetPtclCallback(Func6889B4, -1);
     const u32 slot = GetCurrentSlot();

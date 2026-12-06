@@ -22,7 +22,7 @@ public:
 
     virtual ~BalloonString(); // 0x00213808 slot 0x00
     // 0x002137C0 slot 0x04 (deleting dtor)
-    virtual void vf_0x08(); // 0x00213358 slot 0x08 | virtual slot, introduced by BalloonString
+    void Draw(nw::gfx::MeshRenderer* renderer) override; // 0x00213358 slot 0x08
     // the matrix of the balloon at the end of the string from the matrix of the hand (slot 0x10/0x14/0x18 by the state)
     virtual const nn::math::MTX34* vf_0x0C(const nn::math::MTX34* matrix); // 0x002134C4 slot 0x0C
     virtual void vf_0x10(); // 0x00213518 slot 0x10 | virtual slot, introduced by BalloonString

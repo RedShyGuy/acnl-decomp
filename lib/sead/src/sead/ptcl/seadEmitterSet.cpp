@@ -108,3 +108,15 @@ sead::ptcl::EmitterSet::EmitterSet() : mNumCreated(0), mNumEmitter(0), mCreateID
 }
 } // namespace ptcl
 } // namespace sead
+
+// 0x0074EC90 (name is ours)
+s32 sead::ptcl::EmitterSet::getEmitCnt(s32 idx) const
+{
+    if (mNumEmitter > idx) {
+        EmitterInstance* emitter = mInstance[mNumEmitter - idx - 1];
+        if (emitter != nullptr && emitter->mCalc != nullptr) {
+            return emitter->mEmitCnt;
+        }
+    }
+    return -1;
+}

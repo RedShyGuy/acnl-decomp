@@ -1,4 +1,5 @@
 #include "fgobj/dObjectHanabi.h"
+#include "Other/dSeadParticle.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "fgobj/fgobj_Api.h"
@@ -18,7 +19,7 @@ const s16 BURN_FRAMES = 300;
 void fgobj::ObjectHanabi::Finalize()
 {
     if (m_Effect.GetEmitterSet() != NULL) {
-        m_Effect.Kill();
+        m_Effect.Release();
     }
     if (m_HoldsRequest == true) {
         FinishPlaceRequest(m_X, m_Z, stage::GetCurrent());
@@ -47,7 +48,7 @@ s32 fgobj::ObjectHanabi::Execute()
         m_State = STATE_BURN;
         m_Position = m_Target;
         UpdateMatrix(false, 0.0f);
-        Func207998(&m_Effect, PARTICLE_CGU_ITM_SETFIREWORKS00, &m_Position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, false, 0);
+        SeadParticle::Start(&m_Effect, PARTICLE_CGU_ITM_SETFIREWORKS00, &m_Position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, false, SeadParticle::GROUP_DEFAULT);
         SoundMgr::SPlaySharedSound(SE_ACT_PUT_FIRE, &m_Position, this, false);
         return EXECUTE_CONTINUE;
     }
