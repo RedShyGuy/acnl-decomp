@@ -461,6 +461,8 @@ struct SvPlayerUnlockedItems {
     // (game code, not decompiled yet) all bits are cleared / the bit of an item is set
     void Clear(); // 0x0024ABA8
     bool Func7711D4(SvFgName item) const; // 0x007711D4
+    // (game code, not decompiled yet) the bit of the item of kind and index (SvFgName::MakeOfKind) is set
+    bool Func771214(u8 kind, s32 index) const; // 0x00771214
 
     /* 0x0000 */ u32 bits[0xBA];
 };
@@ -1216,9 +1218,12 @@ s32 Func76A018(const SvFgName* item); // 0x0076A018
 // (name is ours) the item is a rental tool (SvFgName::NAME_RENTAL_*: axe, net, rod, shovel, can, slingshot, toy hammer,
 // wet suit; the wrapped bit 0x8000 is ignored)
 bool IsRentalItem(const SvFgName* item); // 0x00769644
+// (open) the insect id of an item (item::InsectID)
 u8 Func70162C(const SvFgName& item); // 0x0070162C
 u8 Func61643C(const SvFgName& item); // 0x0061643C
 void Func617740(s32* index, item::Kind* kind, s32 id); // 0x00617740
+// (open) the item kind (item::Kind, as a word) and index of an insect id (the insect counterpart of Func617740)
+void Func702540(s32* index, s32* kind, u8 id); // 0x00702540
 bool Func76EE94(SvPlayer* player, const SvNpcRef* npc, s32 index); // 0x0076EE94
 u16 Func76981C(const SvFgName& item); // 0x0076981C
 void Func20C8AC(SvPlayer* player, u32 a, u32 b, u32 c, const SvTownId* town, u32 townSlot); // 0x0020C8AC

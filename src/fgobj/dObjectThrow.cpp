@@ -1,3 +1,4 @@
+#include "Bs/dBsInsectFieldMgr.h"
 #include "fgobj/dObjectThrow.h"
 #include "Item/item_Api.h"
 #include "fgobj/fgobj_Extern.h"
@@ -87,16 +88,12 @@ s32 fgobj::ObjectThrow::Execute()
     if (s_IsOutdoor && !netgame::IsMultiplePlayer()) {
         u32 kind = m_Item.GetKind();
         if (kind == item::KIND_CANDY || kind == item::KIND_LOLLIPOP || kind == item::KIND_BAD_FRUIT) {
-            if (!s_Unk950530) {
-                s_Unk950530 = true;
-            }
+            BsInsectFieldMgr::RequestAnts();
         } else if (kind == item::KIND_DUST) {
-            s_Unk950531 = true;
+            BsInsectFieldMgr::RequestRafflesiaSearch();
         } else if (kind == item::KIND_BAD_KABU) {
-            if (!s_Unk950530) {
-                s_Unk950530 = true;
-            }
-            s_Unk950531 = true;
+            BsInsectFieldMgr::RequestAnts();
+            BsInsectFieldMgr::RequestRafflesiaSearch();
         }
     }
     return EXECUTE_FINISHED;

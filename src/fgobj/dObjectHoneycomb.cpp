@@ -1,3 +1,4 @@
+#include "Bs/dBsInsectFieldMgr.h"
 #include "fgobj/dObjectHoneycomb.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -66,7 +67,7 @@ s32 fgobj::ObjectHoneycomb::Execute()
             m_State = STATE_BOUNCE;
         } else if (m_State == STATE_BOUNCE) {
             PlayLandSound(false);
-            Func2AAF80(&m_Position);
+            BsInsectFieldMgr::CreateBees(&m_Position);
             Func5C61E4(&m_Position);
             return EXECUTE_FINISHED;
         } else if (m_State == STATE_FALL_TO_NEIGHBOUR) {
@@ -79,7 +80,7 @@ s32 fgobj::ObjectHoneycomb::Execute()
             m_Position = m_Target;
             UpdateMatrix(false, 0.0f);
             m_FadeFrame = FADE_FRAMES;
-            Func2AAF80(&m_Position);
+            BsInsectFieldMgr::CreateBees(&m_Position);
             Func5C61E4(&m_Position);
             return EXECUTE_CONTINUE;
         } else {

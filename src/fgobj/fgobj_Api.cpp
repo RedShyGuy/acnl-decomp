@@ -1,3 +1,4 @@
+#include "Bs/dBsTourMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "Other/dSeadParticle.h"
 
@@ -364,7 +365,8 @@ void fgobj::PlaceAction::OnPlanted(const SvFgName* planted)
         return;
     }
     if (TourData::s_pInstance->Func76F6E8() == TOUR_GAME_PLANT_SCORE &&
-        FdInfo::GetAttribute(pos.x, pos.y, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_SOIL_AC && Func6E13E0()) {
+        FdInfo::GetAttribute(pos.x, pos.y, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_SOIL_AC &&
+        BsTourMgr::GetState() != BsTourMgr::STATE_NONE) {
         TourResult* tourResult = TourResult::s_pInstance;
         if (tourResult != NULL) {
             tourResult->ChangeScore(player, 1, *planted);

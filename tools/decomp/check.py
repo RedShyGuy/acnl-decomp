@@ -506,6 +506,7 @@ def header_addresses():
     """(name, parameter count, const) -> address of the declarations in the headers that end
     with a '// 0x...' comment; names are qualified by the enclosing namespaces and classes"""
     out, dup = {}, set()
+    by_types = {}                                 # typed_key -> addresses
     for d in ('src', 'lib', 'modules', 'include'):
         for path in glob.glob(os.path.join(ROOT, d, '**', '*.h'), recursive=True):
             scopes = []                           # (name or None, brace depth inside it)
@@ -569,11 +570,17 @@ def header_addresses():
                     if key in out and out[key] != address:
                         dup.add(key)
                     out[key] = address
+                    by_types.setdefault(typed_key(name, params, const), set()).add(address)
                     if pending_copies:
                         HEADER_COPIES.setdefault(key, []).extend(pending_copies)
                         pending_copies = []
     for k in dup:
         out.pop(k, None)
+    # overloads with the same number of parameters that only the headers declare (functions not yet
+    # written): told apart by their parameter types; definitions in the sources come first
+    for tkey, addrs in by_types.items():
+        if len(addrs) == 1:
+            SOURCE_BY_TYPES.setdefault(tkey, next(iter(addrs)))
     return out
 
 

@@ -22,4 +22,11 @@ public:
     virtual void vf_0x90(); // 0x001E95DC slot 0x90 | virtual slot, introduced by AcFishCommon
     virtual void vf_0x94(); // 0x0011C12F slot 0x94 | slot vf_0x00 of ChangeRentalBase
     virtual void vf_0x98(); // 0x0011C12F slot 0x98 | slot vf_0x00 of ChangeRentalBase
+
+    // (the members that BsFishFieldMgr reads; the layout follows with the code of the fish, names are ours)
+    u32 _unk48[(0xC8 - 0x48) / 4]; // (words: GCC would put bytes into the tail padding of the base, ARMCC does not)
+    u8 m_UnknownC8;                // 0xC8
+    u8 m_FishId;                   // 0xC9 item::FishID
+    u8 _unkCA[2];
+    u32 _unkCC;
 };

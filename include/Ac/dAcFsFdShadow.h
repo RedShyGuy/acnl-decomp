@@ -23,10 +23,16 @@ public:
     virtual void vf_0x9C(); // 0x001EBC8C slot 0x9C | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xA0(); // 0x001EB41C slot 0xA0 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xA4(); // 0x00712598 slot 0xA4 | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xA8(); // 0x001EB3F4 slot 0xA8 | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xAC(); // 0x001EC200 slot 0xAC | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xB0(); // 0x001EC370 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
+    bool vf_0xA8() override; // 0x001EB3F4 slot 0xA8 | virtual slot, introduced by AcFishFieldBase
+    void vf_0xAC() override; // 0x001EC200 slot 0xAC | virtual slot, introduced by AcFishFieldBase
+    void vf_0xB0(u8 value) override; // 0x001EC370 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xBC(); // 0x001EA180 slot 0xBC | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xC0(); // 0x001EA3D4 slot 0xC0 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xC4(); // 0x001EBBCC slot 0xC4 | virtual slot, introduced by AcFishFieldBase
+
+    // (the members that BsFishFieldMgr reads; the layout follows with the code of the fish, names are ours)
+    u32 _unk198[(0x1CC - 0x198) / 4];
+    u8 _unk1CC[3];
+    u8 m_IsSeaFish; // 0x1CF counted as a sea fish of BsFishFieldMgr (else as a river fish)
+    u32 _unk1D0[(0x20C - 0x1D0) / 4];
 };

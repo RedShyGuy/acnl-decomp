@@ -32,16 +32,13 @@ s32 Func300B7C(s32 x, s32 z, bool unknown); // 0x00300B7C
 // water; meaning unknown)
 void Func67D0F8(); // 0x0067D0F8
 void Func5C8834(); // 0x005C8834
-// functions of the game at the position where an ObjectHoneycomb has landed (meaning unknown; 0x002AAF80 lies in the code
-// that reads s_Unk950530, 0x005C61E4 works with the actor of this player)
-void Func2AAF80(const nn::math::VEC3* position); // 0x002AAF80
+// a function of the game at the position where an ObjectHoneycomb has landed (after BsInsectFieldMgr::CreateBees; meaning
+// unknown, it works with the actor of this player)
 void Func5C61E4(const nn::math::VEC3* position); // 0x005C61E4
 // the field object item at the unit x, z of layer on stage (the field code; name after the address)
 void Func168E20(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item); // 0x00168E20
 // a count of the game after Func6F0C80 / Func24BD74 (meaning unknown; it works on the garden data)
 void Func2A83B0(); // 0x002A83B0
-// the byte 0x00951800 (meaning unknown)
-bool Func6E13E0(); // 0x006E13E0
 // the position of a carried item of the player (meaning unknown; false without it)
 bool Func5C3D1C(nn::math::VEC3* out, netgame::PlayerNo player); // 0x005C3D1C
 // an object of the actor of the player (+0x5EC; NULL without the actor) and a sound with it (names after the addresses)
@@ -120,9 +117,6 @@ u8 Func6060F8(u16 bgName); // 0x006060F8
 // that gives the scale of an object of the field indoors (false: the object keeps no scale; meaning unknown)
 extern void* g_pUnk7B2C88;
 bool Func150238(void* module, f32* scale, s32 id); // 0x00150238
-// the object 0x00950534 and a value of it (index 12; meaning unknown)
-extern void* g_pUnk950534;
-const u32* Func2AB114(const void* object, s32 index); // 0x002AB114
 // the last three byte pairs of a BytePairPacket in the town data from SvTownData::savedTime (pairs at +0x10, number
 // +0x16, index of the last +0x17; meaning unknown)
 void Func52B188(void* object, u8 a, u8 b); // 0x0052B188
@@ -161,11 +155,6 @@ void Func150200(fgobj::ObjectBase* object); // 0x00150200 (ModuleFtr.cro +0x01D1
 void Func150208(s16 handle); // 0x00150208 (ModuleFtr.cro +0x01C450)
 s16 Func150210(fgobj::ObjectBase* object); // 0x00150210 (ModuleFtr.cro +0x01C400)
 
-// set when a thrown item of item::KIND_CANDY, KIND_LOLLIPOP, KIND_BAD_FRUIT or KIND_BAD_KABU (s_Unk950530) / of KIND_DUST
-// or KIND_BAD_KABU (s_Unk950531) lands outdoors without other players (ObjectThrow::Execute); read by the game code at
-// 0x002AAB8C.. (owner and meaning unknown)
-extern bool s_Unk950530;
-extern bool s_Unk950531;
 
 // a bit for each unit of a field of 112 x 112 units and a flag that one was set (owner and meaning unknown: the fountain
 // fireworks set the units around them while they burn; read by AcFsFdShadow::vf_0x60 and fgobj::Proc::Calc)

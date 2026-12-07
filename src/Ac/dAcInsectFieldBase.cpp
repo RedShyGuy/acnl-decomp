@@ -102,17 +102,17 @@ void AcInsectFieldBase::vf_0xAC()
 }
 
 // 0x002C3F44 slot 0xB0 | virtual slot, introduced by AcInsectFieldBase
-void AcInsectFieldBase::vf_0xB0()
+void AcInsectFieldBase::vf_0xB0(const nn::math::VEC3*, u8)
 {
 }
 
 // 0x002C3A8C slot 0xB4 | virtual slot, introduced by AcInsectFieldBase
-void AcInsectFieldBase::vf_0xB4()
+u32 AcInsectFieldBase::vf_0xB4()
 {
 }
 
 // 0x002C3B1C slot 0xB8 | virtual slot, introduced by AcInsectFieldBase
-void AcInsectFieldBase::vf_0xB8()
+bool AcInsectFieldBase::vf_0xB8()
 {
 }
 

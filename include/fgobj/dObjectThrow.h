@@ -14,7 +14,8 @@ class ObjectThrow : public ::fgobj::ObjectMove
 public:
     virtual ~ObjectThrow(); // 0x00594C20 slot 0x00
     // 0x00594BF0 (deleting dtor)
-    // Update; outdoors without other players the kinds of thrown items set s_Unk950530 / s_Unk950531
+    // Update; outdoors without other players the kinds of thrown items start the ants / the search for the
+    // Rafflesia of BsInsectFieldMgr
     s32 Execute() override; // 0x00594B58 slot 0x20
 
     // the flight from from to the position of the object (the target), starting at scale

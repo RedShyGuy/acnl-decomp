@@ -246,7 +246,7 @@ typedef enum SvFgCategory {
 typedef struct SvTownId {
     /* 0x0000 */ u16 tid; // Default is 0
     /* 0x0002 */ char16 dataTownName[9]; // Default is 0
-    /* 0x0014 */ u8 unk_0x14; // Default is 0xA
+    /* 0x0014 */ u8 region; // the region of the town (an index like GetRegionIndex); 10 = none (default)
     /* 0x0015 */ u8 unk_0x15;
 
 } SvTownId;
@@ -262,6 +262,7 @@ typedef struct SvPlayerId {
     /* 0x0002 */ char16 playerName[9];
     /* 0x0014 */ u8 gender;
     /* 0x0015 */ u8 pad_0x15;
+
 } SvPlayerId;
 
 typedef struct SvPersonalId {
@@ -274,17 +275,46 @@ typedef struct SvPersonalId {
     SvPersonalId() {} // 0x001B5138
 } SvPersonalId;
 
+// (game code, not decompiled yet; names are ours) a copy of a town id; two personal ids are the same player (player id, name,
+// gender and town id)
+void AssignTownId(SvTownId* town, const SvTownId* other); // 0x0030F69C
+u8 IsSamePersonalId(const SvPersonalId* id, const SvPersonalId* other); // 0x002FEBC4
+
 /* ---- dSvMyDesign.h ---- */
 // Custom designs ("My Design" patterns).
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
+struct TextureImage16;
+namespace script {
+class IWord;
+} // namespace script
+
+// The functions of the designs (dSvMyDesign.cpp; names are ours). The pattern is four parts of 32x32 color indices (four
+// bits each, 15 = transparent) in words: part * 128 + y * 4 + x / 8, the nibble x % 8. The color indices point into the
+// palette of 15 colors of the design, those into the color table s_Colors (RGBA4, MyDesign/plt/picker.bin).
 typedef struct SvMyDesign {
+    // the region of a part of the pattern for a kind of design (name is ours)
+    struct PartRegion
+    {
+        u32 row;           // 0x00 the first row
+        u32 part;          // 0x04
+        u32 width;         // 0x08
+        u32 height;        // 0x0C
+        u8 isRotated;    // 0x10 (the parts 2 and 3 of the kinds below 6: the sleeves)
+        u8 hasExtra;     // 0x11 a second region of 16 columns in part 3
+        u32 extraRow;      // 0x14
+    };
+    
+
+    // the colors (RGBA4, alpha 0) and the palettes (12 x 15 colors)
+    static u16 s_Colors[256];
+    static u8 s_Palettes[12][15];
 
     /* 0x0000 */ char16 title[0x15];
     /* 0x002A */ SvPersonalId creatorData;
     /* 0x0058 */ u8 palette[0xF];
-    /* 0x0067 */ u8 unk_0x67; // research name: UnusedChecksum / changing seems to have no effect / Default: 1, Set at 0x1B4F74 EUR 1.5
+    /* 0x0067 */ u8 mainColors; // the most frequent kinds of colors (UpdateMainColors: low nibble first, high second, 12 none; research name: UnusedChecksum, default 1)
     /* 0x0068 */ u8 tenConstant; // seems to always be 0x0A
     /* 0x0069 */ u8 patternType;
     /* 0x006A */ u16 pad_0x6A; // Zero Padding; Always 0x0000
@@ -292,8 +322,94 @@ typedef struct SvMyDesign {
     /* 0x026C */ u8 patternData2[0x200]; // optional
     /* 0x046C */ u8 patternData3[0x200]; // optional
     /* 0x066C */ u8 patternData4[0x200]; // optional
-    /* 0x086C */ u32 pad_0x86C; // Zero Padding; Optional*/
+    /* 0x086C */ u8 isGuestDesign; // a design of a player changed on this machine as a guest of a network game (kind 0 of FindDesignId)
+    /* 0x086D */ u8 pad_0x86D[3];
 } SvMyDesign;
+
+inline u8 SvMyDesign::GetPartRegion(PartRegion* region, u32 part) const
+{
+    if (region == NULL) {
+        return false;
+    }
+    region->width = 32;
+    if (patternType >= 6) {
+        region->row = 0;
+        region->part = 0;
+        region->height = 32;
+        region->isRotated = false;
+        region->hasExtra = false;
+        return true;
+    }
+    if (part == 2 || part == 3) {
+        if (patternType == 2 || patternType == 5) {
+            return false;
+        }
+        region->height = 16;
+        region->isRotated = true;
+        region->part = 2;
+        region->row = part == 2 ? 16 : 0;
+        region->hasExtra = false;
+        if (patternType == 1 || patternType == 4) {
+            region->width = 16;
+        }
+        return true;
+    }
+    region->isRotated = false;
+    region->row = 0;
+    region->height = 32;
+    if (patternType <= 2) {
+        region->hasExtra = true;
+        region->extraRow = part != 0 ? 16 : 0;
+        region->part = part != 0 ? 1 : 0;
+    } else {
+        region->hasExtra = false;
+        region->part = part != 0 ? 1 : 0;
+    }
+    return true;
+}
+
+// The designs in the save data by an id and the textures that show them (the file after MenuBase; not decompiled yet, names
+// are ours). The id: kind << 8 | sub << 4 | index (0xFFFF: none); kinds 0 the designs of player sub, 1 the design of
+// villager sub, 2 the displays of the Able Sisters, 3 the designs of Re-Tail, 4 the design of museum exhibit sub, 5 the town
+// flag, 6 the design stands.
+u16 FindDesignId(const SvMyDesign* design); // 0x006AB738
+// the textures of the item loaders that show design are updated
+void UpdateDesignTextures(SvMyDesign* design); // 0x006ABB88
+// (a nop entry that falls into UpdateDesignTextures)
+void UpdateDesignTexturesEntry(SvMyDesign* design); // 0x006ABB84
+// (game code that is not decompiled yet; called with the slot after a design of the current player was saved; name is
+// ours)
+void Func5C4398(s32 slot); // 0x005C4398
+// (only kind 0) the design index of player sub changed
+void OnDesignChanged(u16 id, u8 isChanged); // 0x006ABA70
+// the pixel x, y (y: row of parts * 32 + row) of the textures of the item loaders that show design
+void DrawDesignPixel(SvMyDesign* design, u16 color, u32 x, u32 y); // 0x006AB530
+namespace item {
+class ResLoader;
+} // namespace item
+// (names are ours) an item loader shows the design of its m_pDesign (until it is unregistered); the design of an id; a copy /
+// a swap of designs with their textures (network packet 109)
+void RegisterDesignLoader(item::ResLoader* loader); // 0x006AB518
+void UnregisterDesignLoader(item::ResLoader* loader); // 0x006AB6F0
+SvMyDesign* GetDesign(u16 id); // 0x006AB5C0
+void AssignDesign(SvMyDesign* design, const SvMyDesign* src); // 0x006AB940
+void SwapDesigns(SvMyDesign* a, SvMyDesign* b); // 0x006AB95C
+// (the designs of the current player changed as a guest: their bits to Func4E514C, the flags cleared; false: none)
+u8 Func6ABAE4(); // 0x006ABAE4
+
+// (game code, not decompiled yet; names after the addresses) the designs of a player: the design of an index (two copies),
+// the flags isGuestDesign cleared, one of them is set
+void* Func20C50C(SvMyDesign* designs, u32 index); // 0x0020C50C
+// the places a and b of the order of the designs (SvPlayer::patternOrder) are swapped
+void Func20C5B4(SvMyDesign* designs, u32 a, u32 b); // 0x0020C5B4
+// the design of an index (0..9) becomes a copy of src (false: no such design)
+u8 Func20C4E0(SvMyDesign* designs, u32 index, const SvMyDesign* src); // 0x0020C4E0
+void Func20C524(SvMyDesign* designs); // 0x0020C524
+u8 Func7133CC(const SvMyDesign* designs); // 0x007133CC
+// (OnDesignChanged: the design index of player sub changed)
+void Func24F5CC(u32 sub, u32 index, u8 isValidPlayer); // 0x0024F5CC
+void Func4E638C(u32 sub, u32 index, u8 isLocal); // 0x004E638C
+void Func4E514C(const u8* bits); // 0x004E514C
 
 /* ---- dSvMail.h ---- */
 // Letters (mail) and mail related flags.
@@ -305,6 +421,7 @@ typedef struct SvMyDesign {
 namespace script {
 class Phrase;
 class WordPtrSv;
+class IWord;
 } // namespace script
 namespace sead {
 template <typename T0>
@@ -318,30 +435,43 @@ void Func6148BC(SvNpcRef* dst, const SvNpcRef* src); // 0x006148BC
 u8 Func302050(const SvNpcRef* npc); // 0x00302050
 void Func1B29AC(char16* header); // 0x001B29AC
 u8 Func769190(const SvFgName* item); // 0x00769190
+struct SvMail;
+// (game code, not decompiled yet; names are ours) the letter of an index of a mailbox of ten letters (the first one
+// for a wrong index) / the letter of the index becomes a copy of mail
+SvMail* GetMailboxLetter(SvMail* letters, u32 index); // 0x002C05F8
+void SetMailboxLetter(SvMail* letters, u32 index, const SvMail* mail); // 0x002C0550
 
 typedef struct SvMailPerson {
     SvMailPerson()
     {
-        unk_0x30 = 0;
+        kind = 0;
     }
 
     /* 0x0000 */ SvPersonalId id;
     /* 0x002E */ u16 pad_0x2E;
-    /* 0x0030 */ u8 unk_0x30;
+    /* 0x0030 */ u8 kind;
 } SvMailPerson;
 
 // the 8 bytes at the end of a letter (type and name ours): an empty constructor, copied with its own assignment
-typedef struct SvMailUnk278 {
-    SvMailUnk278() {}
+typedef struct SvMailMelody {
+    SvMailMelody() {}
 
     /* 0x0000 */ u32 data[2];
-} SvMailUnk278;
+} SvMailMelody;
 
 typedef struct SvMail {
     // (game code, not decompiled yet; names are ours) the letter is written from a label of a file to a player on a
     // paper (two values) / it is sent (three values; true: sent)
     u8 Func306374(const char* file, s32 label, const SvPersonalId* player, const SvFgName* paper, u32 a,
                     u32 b); // 0x00306374
+    // the status of the letter (GetStatus: the bits 0..2 of letterFlag; names are ours, the others unknown yet)
+    enum Status
+    {
+        STATUS_UNKNOWN_0 = 0,
+        STATUS_UNREAD = 1,
+        STATUS_UNKNOWN_2 = 2,
+        STATUS_UNKNOWN_3 = 3,
+    };
     u8 LoadNpc(const char* toFile, s32 toLabel, const char* bodyFile, s32 bodyLabel, const char* fromFile,
                  s32 fromLabel, const void* npc, const SvPersonalId* player, const SvFgName* paper,
                  sead::IDelegate1<script::Phrase*>* callback); // 0x005CCB4C
@@ -368,7 +498,7 @@ typedef struct SvMail {
     /* 0x0272 */ u8 letterType; // 0x88 time capsule
     /* 0x0273 */ u8 unk_0x273;
     /* 0x0274 */ SvFgName attachedItem;
-    /* 0x0278 */ SvMailUnk278 unk_0x278;
+    /* 0x0278 */ SvMailMelody melody;
 } SvMail;
 
 typedef enum SvGulliverMail {
@@ -638,7 +768,7 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_CLUB_TORTIMER_FIRST_ASKED = 178,
     PLAYER_FLAG_CLUB_TORTIMER_RULES_EXPLAINED = 179,
     PLAYER_FLAG_UNK_0x1F_5 = 180,
-    PLAYER_FLAG_UNK_0x1F_6 = 181,
+    PLAYER_FLAG_BEST_FRIEND_LIST_EXPLAINED = 181,
     PLAYER_FLAG_UNK_0x1F_7 = 182,
     PLAYER_FLAG_UNK_0x20_0 = 183,
     PLAYER_FLAG_UNK_0x20_1 = 184,
@@ -651,10 +781,10 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x21_0 = 191,
     PLAYER_FLAG_UNK_0x21_1 = 192,
     PLAYER_FLAG_UNK_0x21_2 = 193,
-    PLAYER_FLAG_UNK_0x21_3 = 194,
-    PLAYER_FLAG_UNK_0x21_4 = 195,
+    PLAYER_FLAG_PEOPLE_HERE_EXPLAINED = 194,
+    PLAYER_FLAG_RECEIVED_BULLETIN_BOARD_PERMIT_POINTS = 195,
     PLAYER_FLAG_UNK_0x21_5 = 196, // 3 bits
-    PLAYER_FLAG_UNK_0x22_0 = 197,
+    PLAYER_FLAG_PEOPLE_HERE_ISLAND_EXPLAINED = 197,
     PLAYER_FLAG_UNK_0x22_1 = 198, // 7 bits
     PLAYER_FLAG_UNK_0x23_0 = 199,
     PLAYER_FLAG_UNK_0x23_1 = 200,
@@ -679,15 +809,15 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x25_4 = 219,
     PLAYER_FLAG_UNK_0x25_5 = 220, // 3 bits
     PLAYER_FLAG_UNK_0x26_0 = 221,
-    PLAYER_FLAG_UNK_0x26_1 = 222,
-    PLAYER_FLAG_UNK_0x26_2 = 223,
+    PLAYER_FLAG_FRIEND_CARD_EXPLAINED = 222,
+    PLAYER_FLAG_HAS_FIRST_BEST_FRIEND = 223,
     PLAYER_FLAG_UNK_0x26_3 = 224,
     PLAYER_FLAG_UNK_0x26_4 = 225,
     PLAYER_FLAG_UNK_0x26_5 = 226,
-    PLAYER_FLAG_UNK_0x26_6 = 227,
+    PLAYER_FLAG_TPC_EXPLAINED = 227,
     PLAYER_FLAG_UNK_0x26_7 = 228,
     PLAYER_FLAG_UNK_0x27_0 = 229,
-    PLAYER_FLAG_UNK_0x27_1 = 230,
+    PLAYER_FLAG_USED_IMAGE_SHARE = 230,
     PLAYER_FLAG_SECRET_STORAGE_EXPLAINED = 231,
     PLAYER_FLAG_UNK_0x27_3 = 232,
     PLAYER_FLAG_UNK_0x27_4 = 233,
@@ -739,11 +869,11 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x2F_5 = 279,
     PLAYER_FLAG_CAN_USE_CENSUS_MENU = 280,
     PLAYER_FLAG_UNK_0x2F_7 = 281,
-    PLAYER_FLAG_UNK_0x30_0 = 282,
-    PLAYER_FLAG_UNK_0x30_1 = 283,
-    PLAYER_FLAG_UNK_0x30_2 = 284,
+    PLAYER_FLAG_INITIATIVE_INTRO_EXPLAINED = 282,
+    PLAYER_FLAG_STAMP_EXPLAINED = 283,
+    PLAYER_FLAG_COUPON_KICKOFF_EXPLAINED = 284,
     PLAYER_FLAG_UNK_0x30_3 = 285,
-    PLAYER_FLAG_UNK_0x30_4 = 286,
+    PLAYER_FLAG_TPC_INITIATIVES_EXPLAINED = 286,
     PLAYER_FLAG_UNK_0x30_5 = 287,
     PLAYER_FLAG_UNK_0x30_6 = 288,
     PLAYER_FLAG_UNK_0x30_7 = 289,
@@ -753,10 +883,10 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x31_3 = 293,
     PLAYER_FLAG_UNK_0x31_4 = 294,
     PLAYER_FLAG_UNK_0x31_5 = 295,
-    PLAYER_FLAG_UNK_0x31_6 = 296,
+    PLAYER_FLAG_CHAT_BUTTON_EXPLAINED = 296,
     PLAYER_FLAG_UNK_0x31_7 = 297,
     PLAYER_FLAG_UNK_0x32_0 = 298,
-    PLAYER_FLAG_UNK_0x32_1 = 299,
+    PLAYER_FLAG_INITIATIVES_EXPLAINED = 299,
     PLAYER_FLAG_NUM = 300,
 };
 
@@ -945,7 +1075,7 @@ typedef struct SvPlayerFlags {
     /* 0x001F.3 */ u8 clubTortimerFirstAsked : 1; // Kappn asks user for the first time
     /* 0x001F.4 */ u8 clubTortimerRulesExplained : 1;
     /* 0x001F.5 */ u8 unk_0x1F_5 : 1;
-    /* 0x001F.6 */ u8 unk_0x1F_6 : 1;
+    /* 0x001F.6 */ u8 bestFriendListExplained : 1; // the intro of the best friend list was shown
     /* 0x001F.7 */ u8 unk_0x1F_7 : 1;
     /* 0x0020.0 */ u8 unk_0x20_0 : 1;
     /* 0x0020.1 */ u8 unk_0x20_1 : 1; // lyle talked to you at your house for becoming VIP
@@ -958,10 +1088,10 @@ typedef struct SvPlayerFlags {
     /* 0x0021.0 */ u8 unk_0x21_0 : 1;
     /* 0x0021.1 */ u8 unk_0x21_1 : 1;
     /* 0x0021.2 */ u8 unk_0x21_2 : 1; // maybe donated fossil?
-    /* 0x0021.3 */ u8 unk_0x21_3 : 1;
-    /* 0x0021.4 */ u8 unk_0x21_4 : 1;
+    /* 0x0021.3 */ u8 peopleHereExplained : 1; // the intro of the people here window was shown
+    /* 0x0021.4 */ u8 receivedBulletinBoardPermitPoints : 1; // the first post on the bulletin board gave permit points
     /* 0x0021.5 */ u8 unk_0x21_5 : 3;
-    /* 0x0022.0 */ u8 unk_0x22_0 : 1; // Island People Here Tutorial
+    /* 0x0022.0 */ u8 peopleHereIslandExplained : 1; // the intro of the people here window on the island was shown
     /* 0x0022.1 */ u8 unk_0x22_1 : 7;
     /* 0x0023.0 */ u8 unk_0x23_0 : 1; // Tommy/Timmy first time selling item
     /* 0x0023.1 */ u8 unk_0x23_1 : 1;
@@ -986,15 +1116,15 @@ typedef struct SvPlayerFlags {
     /* 0x0025.4 */ u8 unk_0x25_4 : 1;
     /* 0x0025.5 */ u8 unk_0x25_5 : 3;
     /* 0x0026.0 */ u8 unk_0x26_0 : 1;
-    /* 0x0026.1 */ u8 unk_0x26_1 : 1;
-    /* 0x0026.2 */ u8 unk_0x26_2 : 1;
+    /* 0x0026.1 */ u8 friendCardExplained : 1; // the friend card was explained
+    /* 0x0026.2 */ u8 hasFirstBestFriend : 1; // set with the first best friend
     /* 0x0026.3 */ u8 unk_0x26_3 : 1;
     /* 0x0026.4 */ u8 unk_0x26_4 : 1;
     /* 0x0026.5 */ u8 unk_0x26_5 : 1;
-    /* 0x0026.6 */ u8 unk_0x26_6 : 1;
+    /* 0x0026.6 */ u8 tpcExplained : 1; // the TPC (passport) was explained (three pages SYS_2D_UI_TPC_EXPLAIN_*)
     /* 0x0026.7 */ u8 unk_0x26_7 : 1;
     /* 0x0027.0 */ u8 unk_0x27_0 : 1;
-    /* 0x0027.1 */ u8 unk_0x27_1 : 1; // Nintendo 3DS Image Share used for the first time
+    /* 0x0027.1 */ u8 usedImageShare : 1; // Nintendo 3DS Image Share used for the first time
     /* 0x0027.2 */ u8 secretStorageExplained : 1; // Tom nook tells you what the secret storage is
     /* 0x0027.3 */ u8 unk_0x27_3 : 1; // Found magic lamp for the first time
     /* 0x0027.4 */ u8 unk_0x27_4 : 1; // Talked to wisp for the first time
@@ -1046,11 +1176,11 @@ typedef struct SvPlayerFlags {
     /* 0x002F.5 */ u8 unk_0x2F_5 : 1;
     /* 0x002F.6 */ u8 canUseCensusMenu : 1;
     /* 0x002F.7 */ u8 unk_0x2F_7 : 1;
-    /* 0x0030.0 */ u8 unk_0x30_0 : 1; // finished cat entry (First intro one?)
-    /* 0x0030.1 */ u8 unk_0x30_1 : 1; // finished cat entry (Second Intro one)
-    /* 0x0030.2 */ u8 unk_0x30_2 : 1; // finished all intro cat entries?
+    /* 0x0030.0 */ u8 initiativeIntroExplained : 1; // the intro dialog of the initiatives was shown
+    /* 0x0030.1 */ u8 stampExplained : 1; // the dialog after the first stamp was shown
+    /* 0x0030.2 */ u8 couponKickoffExplained : 1; // the dialog after the initiative CouponKickoff was shown
     /* 0x0030.3 */ u8 unk_0x30_3 : 1;
-    /* 0x0030.4 */ u8 unk_0x30_4 : 1; // TPC explained (Intro)
+    /* 0x0030.4 */ u8 tpcInitiativesExplained : 1; // the TPC with the initiatives was explained (SYS_2D_DIALOG_TEXT_TPC, or TPC_UPDATED after tpcExplained)
     /* 0x0030.5 */ u8 unk_0x30_5 : 1;
     /* 0x0030.6 */ u8 unk_0x30_6 : 1;
     /* 0x0030.7 */ u8 unk_0x30_7 : 1;
@@ -1060,10 +1190,10 @@ typedef struct SvPlayerFlags {
     /* 0x0031.3 */ u8 unk_0x31_3 : 1;
     /* 0x0031.4 */ u8 unk_0x31_4 : 1;
     /* 0x0031.5 */ u8 unk_0x31_5 : 1; // Related to finishing first day
-    /* 0x0031.6 */ u8 unk_0x31_6 : 1;
+    /* 0x0031.6 */ u8 chatButtonExplained : 1; // the button that turns chat on or off was explained (SYS_2D_DIALOG_TEXT_CHAT_BUTTON)
     /* 0x0031.7 */ u8 unk_0x31_7 : 1;
     /* 0x0032.0 */ u8 unk_0x32_0 : 1;
-    /* 0x0032.1 */ u8 unk_0x32_1 : 1; // CAT explained in TPC (Intro)
+    /* 0x0032.1 */ u8 initiativesExplained : 1; // SYS_2D_DIALOG_TEXT_INITIATIVES was shown
     /* 0x0032.2 */ u8 unk_0x32_2 : 1;
     /* 0x0032.3 */ u8 unk_0x32_3 : 1;
     /* 0x0032.4 */ u8 unk_0x32_4 : 1;
@@ -1212,7 +1342,7 @@ typedef struct SvPlayerInitiative {
     /* 0x001A */ u8 unk_0x1A; // ???; Set to 0 in player ctor
     /* 0x001B */ u8 pad_0x1B; // Padding: Not set in player ctor
     /* 0x001C */ u32 initiativeProgress[0x66]; // If current progress is the same or higher than initiative goal, then initiative is completed
-    /* 0x01B4 */ u8 unk_0x1B4[0x66]; // ???; 0x66 buffer size set to 0 in player ctor
+    /* 0x01B4 */ u8 initiativeFlags[0x66]; // ???; 0x66 buffer size set to 0 in player ctor
     /* 0x021A */ u8 pad_0x21A; // Padding: Not set in player ctor
     /* 0x021B */ u8 pad_0x21B; // Padding: Not set in player ctor
     /* 0x021C */ u32 unk_0x21C; // ???; Set to 0 in player ctor
@@ -1224,6 +1354,16 @@ typedef struct SvPlayerInitiative {
     /* 0x0234 */ u32 unk_0x234; // ???; Set to 0 in player ctor
     /* 0x0238 */ u32 unk_0x238; // ???; Set to 0 in player ctor
 } SvPlayerInitiative;
+
+// (game code, not decompiled yet; names after the addresses) the initiative of a place of the list (0: none; the
+// passport shows four) / whether an initiative is completed
+u32 Func716500(const SvPlayerInitiative* initiative, u32 index); // 0x00716500
+u8 Func7167E8(const SvPlayerInitiative* initiative, u32 id); // 0x007167E8
+// (game code) the coupons of an initiative after the kind of the initiative (Func29BE48()[1]: 0 -> 2, 1/2 -> 3, 3 -> 1)
+u32 Func7166D8(const SvPlayerInitiative* initiative, u32 id); // 0x007166D8
+// (game code) bit 1 of initiativeFlags of an initiative is set (the stamp was shown) / bit 2 is set and the census counts it
+void Func24AC74(SvPlayerInitiative* initiative, u32 id); // 0x0024AC74
+void Func24BBBC(SvPlayerInitiative* initiative, u32 id); // 0x0024BBBC
 
 // Goal of every initiative, starting with FashionForward (index 0 = None).
 
@@ -1257,6 +1397,32 @@ typedef struct SvPlayerInventory {
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
 typedef struct SvEmoticons {
+    // (copy for the game; name is ours) the player has an emotion
+    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 HasAny() const // 0x00717478
+    {
+        for (u32 i = 0; i < 0x28; i++) {
+            if (emoticons[i] != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+    // (copies for the game; names are ours) the slot holds a reaction
+    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 IsSet(u32 slot) const // 0x0071742C
+    {
+        return emoticons[slot] != 0;
+    }
+    // the index of the name of a reaction id (STR_Emoticon: id - 1) when it is one of the 40 reactions, else -1
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndex(u8 id) const // 0x00717354
+    {
+        for (s32 i = 0; i < 0x28; i++) {
+            if (s_ReactionIds[i] == id) {
+                return id - 1;
+            }
+        }
+        return -1;
+    }
+
     /* 0x0000 */ u8 emoticons[0x28];
 } SvEmoticons;
 
@@ -1486,7 +1652,7 @@ typedef struct SvPlayerUnk8D84 {
     /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
     /* 0x000C */ SvNpcRef mini1;
     /* 0x003C */ SvNpcRef mini2;
-    /* 0x006C */ u32 unk_0x6C; // ???; Set to 0x00007ffe in player ctor
+    /* 0x006C */ SvFgName unk_0x6C; // ???; Set to 0x00007ffe (empty) in player ctor; an item (ItemDragIconNode compares it)
     /* 0x0070 */ u32 unk_0x70; // ???; Set to 0x00007ffe in player ctor
     /* 0x0074 */ u8 unk_0x74; // ???; Set to 0 in player ctor
     /* 0x0075 */ u8 unk_0x75; // ???; Set to 0 in player ctor
@@ -1506,6 +1672,11 @@ typedef struct SvPlayerUnk8DFA {
 } SvPlayerUnk8DFA;
 
 // Similar to UnknownStruct3
+// (game code, not decompiled; name after the address) the number of valid persons in the six 24-byte entries at +0x24 (the
+// signatures shown on the icon of a signature sheet)
+struct SvPlayerUnk8E08;
+u32 Func7580CC(const SvPlayerUnk8E08* data); // 0x007580CC
+
 typedef struct SvPlayerUnk8E08 {
 
     /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
@@ -1534,11 +1705,11 @@ typedef struct SvPlayerUnk8EE0 {
     /* 0x0029 */ u8 pad_0x29; // Padding: Not set in ctor
 } SvPlayerUnk8EE0;
 
-typedef struct SvPlayerUnkA468 {
+typedef struct SvCampgroundOrder {
 
-    /* 0x0000 */ SvFgName unk_0x0; // Some Item; Set to 0x00007ffe in player ctor
+    /* 0x0000 */ SvFgName item; // the ordered item (empty: a free entry)
     /* 0x0004 */ u16 unk_0x4; // ???; Set to 0 in player ctor
-} SvPlayerUnkA468;
+} SvCampgroundOrder;
 
 typedef struct SvHhaLyleFlags {
     /* 0x0000.0 */ u8 hasHeardEvaluation : 1; // Set when asking about home evaluation
@@ -1572,6 +1743,7 @@ typedef struct SvPlayerFeatures {
 } SvPlayerFeatures;
 
 typedef struct SvPlayerOutfit {
+
     /* 0x0000 */ SvFgName hat; // Item ID < 0xXXXX
     /* 0x0004 */ SvFgName accessory; // Item ID < 0xXXXX
     /* 0x0008 */ SvFgName topWear; // Item ID < 0xXXXX
@@ -1597,7 +1769,7 @@ typedef struct SvPlayerUnlockedItems {
 } SvPlayerUnlockedItems;
 
 // the texts of the letters of the player (cleared, both indents 0xFF)
-typedef struct SvPlayerUnk8908 {
+typedef struct SvPlayerLetterTexts {
 
     /* 0x0000 */ char16 letterHeader[0x20];
     /* 0x0040 */ u16 pad_0x8948;
@@ -1607,7 +1779,7 @@ typedef struct SvPlayerUnk8908 {
     /* 0x00C4 */ u16 pad_0x89CC;
     /* 0x00C6 */ u8 defaultLtrReceiverNameIndent;
     /* 0x00C7 */ u8 defaultFutureLtrReceiverNameIndent; // Cannot be >= 0x20
-} SvPlayerUnk8908;
+} SvPlayerLetterTexts;
 
 typedef struct SvPlayerUnk89FA {
     SvPlayerUnk89FA()
@@ -1621,12 +1793,12 @@ typedef struct SvPlayerUnk89FA {
 } SvPlayerUnk89FA;
 
 // the meow coupons and five values that 0x002BF528 adds to them
-typedef struct SvPlayerUnk8D1C {
+typedef struct SvPlayerMeowCoupons {
 
     /* 0x0000 */ SvEncValue meowCoupons;
     // (research: the flows read the second word of [2] as a count)
     /* 0x0008 */ SvEncValue unk_0x8[5];
-} SvPlayerUnk8D1C;
+} SvPlayerMeowCoupons;
 
 typedef struct SvPlayerUnk8EBE {
 
@@ -2065,10 +2237,10 @@ typedef struct SvPlayerUnk9604 {
     /* 0x0000 */ SvMail unk_0x0[5];
 } SvPlayerUnk9604;
 
-typedef struct SvPlayerUnkA47A {
+typedef struct SvPlayerTownFruit {
 
     /* 0x0000 */ SvFgName item;
-} SvPlayerUnkA47A;
+} SvPlayerTownFruit;
 
 // the first part of the player (checksum1 and the data it covers); the player constructor builds it first
 // (name is ours)
@@ -2109,6 +2281,13 @@ typedef struct SvPlayerUnk0 {
 } SvPlayerUnk0;
 
 struct SvPlayer : SvPlayerUnk0 {
+    // the loan still to pay: 0 when the house upgrade is finished (copy in the common area; name is ours)
+    DECOMP_EMIT_COPY u32 GetDebt() const // 0x0076F0E8
+    {
+        if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
+            return 0;
+        }
+    }
 
     /* 0x6B88 */ u32 checksum2;
     /* 0x6B8C */ SvEncValue bankAmount;
@@ -2128,13 +2307,13 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x7000 */ SvFgName unk_0x7000;
     /* 0x7004 */ SvFgName unk_0x7004;
     /* 0x7008 */ SvMail letters[0xA];
-    /* 0x8908 */ SvPlayerUnk8908 unk_0x8908;
+    /* 0x8908 */ SvPlayerLetterTexts letterTexts;
     /* 0x89D0 */ SvEmoticons emotes; // Players Emotes (40 slots)
     /* 0x89F8 */ s8 emotePage; // 0xFF = Page 1, 0x00 = Page 2
     /* 0x89F9 */ u8 pad_0x89F9;
     /* 0x89FA */ SvPlayerUnk89FA spotpassDlcReceivedIds; // Not Verified; 0xFFFF is default, then 0xXXXX is ID of DLC recieved
     /* 0x8A3A */ u16 pad_0x8A3A;
-    /* 0x8A3C */ SvPlayerSpecialMail unk_0x8A3C;
+    /* 0x8A3C */ SvPlayerSpecialMail specialMail;
     /* 0x8ABC */ u16 pad_0x8ABC;
     /* 0x8ABE */ SvHhaLyleFlags lyleFlag;
     /* 0x8ABF */ u8 hasDeductions; // Not 100% sure; something to do with items facing a wall, therefore deductions; Reads HouseUnk9 later in code
@@ -2144,7 +2323,7 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8AC3 */ u8 hhaUnk2; // READU8(CurrentHouseTheme+1) | 0x80; Only When Exterior/Theme???
     /* 0x8AC4 */ u8 hhaUnk3[0x1C]; // Come back to later
     /* 0x8AE0 */ SvPlayerInitiative initiative;
-    /* 0x8D1C */ SvPlayerUnk8D1C unk_0x8D1C;
+    /* 0x8D1C */ SvPlayerMeowCoupons meowCouponData;
     /* 0x8D4C */ SvPlayerUnk8D4C unk_0x8D4C;
     /* 0x8D5C */ SvPlayerUnk8D5C unk_0x8D5C;
     /* 0x8D6C */ SvPlayerUnk8D6C unk_0x8D6C;
@@ -2186,8 +2365,8 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0xA3E4 */ u8 unk_0xA3E4[0x40] = {}; // a bit for each index below 512 (Func6BE028)
     /* 0xA424 */ u8 unk_0xA424[0x40] = {}; // a bit for each index below 512 (Func6BE05C)
     /* 0xA464 */ s32 unk_0xA464; // a random value 0..4, another one than before (Func6BE210)
-    /* 0xA468 */ SvPlayerUnkA468 unk_0xA468[3];
-    /* 0xA47A */ SvPlayerUnkA47A unk_0xA47A; // Some Item; Set to 0x00007ffe in player ctor
+    /* 0xA468 */ SvCampgroundOrder campgroundOrders[3];
+    /* 0xA47A */ SvPlayerTownFruit townFruit; // the fruit of the own town (ScStage copies it to the players; a guest plants with it)
     /* 0xA47E */ u16 pad_0xA47E;
 };
 
@@ -2199,13 +2378,20 @@ typedef struct SvPlayerData {
 
 // (game code that the functions of the player call, not decompiled yet; names after the addresses)
 u32 Func76E7CC(SvPlayer* player); // 0x0076E7CC
+// the place of the reaction in slot among the 40 reactions (table 0x008902A4), -1: none (a copy in the area 0x717xxx)
+s32 Func7173E4(const SvEmoticons* emotes, u32 slot); // 0x007173E4
+// (open) a player of the save data (starts like Func71AD8C: a valid player with bit 4 of +0x5700; the reaction menu on
+// the amiibo Camera stage takes it, else the first player)
+SvPlayer* Func27AC0C(SvPlayerData* players); // 0x0027AC0C
 void Func58381C(SvPlayer* player); // 0x0058381C
 void Func5836A8(SvPlayer* player); // 0x005836A8
 u32 Func24AC8C(SvPlayerInitiative* initiative); // 0x0024AC8C
 // (open) the value of an item when the pockets are sold on leaving the island: KIND_MONEY at full value, the others
 // price * priceMultiplier / 80 (fruit and KIND_MT_FRUIT a fifth of it, times the count), at least 1 when there is a price
 s32 Func76A018(const SvFgName* item); // 0x0076A018
-u8 Func769644(const SvFgName* item); // 0x00769644
+// (name is ours) the item is a rental tool (SvFgName::NAME_RENTAL_*: axe, net, rod, shovel, can, slingshot, toy hammer,
+// wet suit; the wrapped bit 0x8000 is ignored)
+u8 IsRentalItem(const SvFgName* item); // 0x00769644
 u8 Func70162C(const SvFgName& item); // 0x0070162C
 u8 Func61643C(const SvFgName& item); // 0x0061643C
 void Func617740(s32* index, item::Kind* kind, s32 id); // 0x00617740
@@ -2236,13 +2422,42 @@ void Func24AE04(SvPlayerInitiative* initiative); // 0x0024AE04
 // (the flags of Func6BE93C and the parts of Func6BE9F4)
 u8 Func5C304C(SvPlayer* player); // 0x005C304C
 u8 Func5C6AF4(SvPlayer* player); // 0x005C6AF4
+// (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
+// before the name of the player is set or after the permit); false: none were added
+u8 AddPermitPoints(SvPlayer* player, u32 points, u8 isBonus); // 0x00312558
 void Func20CBD8(SvPlayer* player, u32 a, u32 b, u8 c); // 0x0020CBD8
 void Func3238AC(SvPlayerInventory* inventory, u32 b); // 0x003238AC
 void Func6CD8D0(SvFgName* dressers, u32 b); // 0x006CD8D0
+// (game code, not decompiled yet; names are ours) the bag of presents of the player (santaBagInv): whether a slot is
+// empty, its item and the item of BsMenuMgr::s_SantaBagIndex (the empty item for an invalid one)
+// (game code, not decompiled yet; names are ours) the badges of the player (a table of 24 entries per badge): the
+// message number of a badge at a level (0: none, 1 bronze .. 3 gold), the number of its icon texture (bdg_NN) at a level
+// and the number of its hole pane (P_hole_NN) in the badge layout of the passport
+u32 Func716CB8(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CB8
+u32 Func716CDC(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CDC
+u32 Func716B94(const SvPlayerBadges* badges, u32 index); // 0x00716B94
+u8 Func70CA88(const SvFgName* bag, u32 index); // 0x0070CA88
+const SvFgName* Func70CB28(const SvFgName* bag, u32 index); // 0x0070CB28
+const SvFgName* Func70CAD0(const SvFgName* bag); // 0x0070CAD0
+// (game code, not decompiled yet; names are ours) the dressers (three holders of six pages of ten items) and the secret
+// storage (four holders of nine pages): the first empty slot of a page (-1: none) and an item is put into a slot (the
+// item that was there is returned)
+s32 Func76FE90(const SvFgName* dressers, u32 holder, u32 page); // 0x0076FE90
+SvFgName Func6CD864(SvFgName* dressers, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CD864
+s32 Func76FFE4(void* storage, u32 holder, u32 page); // 0x0076FFE4
+SvFgName Func6CDAC0(void* storage, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
 void Func2D5004(SvFgName* islandBox, u32 b); // 0x002D5004
+// (game code, not decompiled yet; names are ours) the island box of a player (islandBox, pages of ten items): an item
+// (the empty item for an invalid one), the first empty slot of a page (-1: none) and an item is put into a slot (false:
+// the item cannot be stored)
+const SvFgName* Func720E88(const SvFgName* islandBox, u32 index); // 0x00720E88
+s32 Func720DB4(const SvFgName* islandBox, u32 page); // 0x00720DB4
+u8 Func2D4FA4(SvFgName* islandBox, u32 index, const SvFgName& item); // 0x002D4FA4
 struct SvSharedData;
 void Func6CDB2C(void* data, u32 b); // 0x006CDB2C
 void Func332E88(SvPlayerUnk9604* data, u32 a, SvPersonalId* player, u32 b); // 0x00332E88
+// (game code, not decompiled yet; meaning unknown) an order of the Happy Home Showcase is added (false: the daily limit)
+u8 Func332DD4(SvPlayerUnk9604* data, const SvPersonalId* player, const SvFgName* item); // 0x00332DD4
 void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b); // 0x006BC774
 void Func24DD34(SvPlayerSpecialMail* mail); // 0x0024DD34
 void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4
@@ -2355,7 +2570,13 @@ typedef struct SvNpc {
     /* 0x24A6 */ SvFgName carpet; // 247A - 247D
     /* 0x24AA */ SvFgName umbrella; // 247E - 2481
     /* 0x24AE */ SvFgName furniture[0x10]; // 2482 - 24C1
-    /* 0x24EE */ SvDate date1; // 24C2 - 24C5
+    // (not a date as in the research: the constructor builds no SvDate here, and the save data has values below 399, like
+    // an index of the villager tables; meaning not shown by code yet)
+    /* 0x24EE */ u16 unk_0x24EE; // 24C2 - 24C3
+    // the key of the room layout of the house of the villager (FieldFactory::Create reads it signed for the layout 2 of
+    // Func6E565C, like UnknownA8449CEntry::roomLayout)
+    /* 0x24F0 */ s8 roomLayout; // 24C4
+    /* 0x24F1 */ u8 pad_0x24F1; // 24C5
     /* 0x24F2 */ char16 catchphrase[0xB]; // Last character is null terminator | 24C6 - 24DB
     /* 0x2508 */ u8 unk_0x2508; // ctor sets to 7
     /* 0x2509 */ u8 pad_0x2509;
@@ -2746,6 +2967,7 @@ typedef struct SvHouseExterior {
     /* 0x0006 */ u8 houseFence;
     /* 0x0007 */ u8 housePavement;
     /* 0x0008 */ u8 houseMailBox;
+
 } SvHouseExterior;
 
 typedef struct SvRoomState {
@@ -2794,6 +3016,7 @@ typedef struct SvRoom {
     /* 0x02F6 */ SvFgName flooring;
     /* 0x02FA */ SvFgName playingSong;
     /* 0x02FE */ SvFgName unk_0x2FE;
+
 } SvRoom;
 
 typedef struct SvCockroachData {
@@ -2915,7 +3138,7 @@ enum SvTownFlagId : u8 {
     TOWN_FLAG_UNK_0x7_0 = 37,
     TOWN_FLAG_UNK_0x7_1 = 38,
     TOWN_FLAG_UNK_0x7_2 = 39,
-    TOWN_FLAG_UNK_0x7_3 = 40, // 10 bits
+    TOWN_FLAG_VISIT_COUNT = 40, // 10 bits
     TOWN_FLAG_UNK_0x8_5 = 41,
     TOWN_FLAG_UNK_0x8_6 = 42,
     TOWN_FLAG_UNK_0x8_7 = 43,
@@ -3016,7 +3239,7 @@ typedef struct SvTownFlags {
     /* 0x0007.0 */ u8 unk_0x7_0 : 1;
     /* 0x0007.1 */ u8 unk_0x7_1 : 1;
     /* 0x0007.2 */ u8 unk_0x7_2 : 1;
-    /* 0x0007.3 */ u16 unk_0x7_3 : 10;
+    /* 0x0007.3 */ u16 visitCount : 10; // the visits of other players (at most 1000, AddCounter10<59>)
     /* 0x0008.5 */ u8 unk_0x8_5 : 1;
     /* 0x0008.6 */ u8 unk_0x8_6 : 1;
     /* 0x0008.7 */ u8 unk_0x8_7 : 1; // gets set when you talked to isabelle after she wants to build the dream suite
@@ -3099,6 +3322,17 @@ typedef struct SvSnowman {
     /* 0x000B */ u8 bottomSnowBallSize;
 } SvSnowman;
 
+// The weather of the town (names are ours; weather/weather_Api.h): the daily patterns (weather::Pattern) of today and
+// tomorrow and the hour of the cumulus clouds of today, made once a day (the Thumb part of the weather module).
+
+typedef struct SvTownWeather {
+
+    /* 0x0000 */ SvTime lastUpdate; // the time of the last Update (time::SvTimeSetNow)
+    /* 0x0008 */ s8 cumulusHour; // -1: none
+    /* 0x0009 */ u8 todayPattern;
+    /* 0x000A */ u8 tomorrowPattern;
+} SvTownWeather;
+
 // The part of the town data from 0x5C on: the map (built by its own constructor; the type and the member name are
 // ours, the field names after the research).
 // one byte per slot of an acre, 16*16 (the grass of the town; name is ours)
@@ -3108,7 +3342,7 @@ typedef struct SvAcreGrass {
     /* 0x0000 */ u8 slots[0x100];
 } SvAcreGrass;
 
-typedef struct SvTownDataUnk5C {
+typedef struct SvTownMap {
 
     /* 0x0000 */ u8 oceanSide; // [0-1]; 0: Left, 1: Right; Museum and Camping Ground and the starting position of the train driving by are all on the opposite side to this.; Ctor sets to 3
     /* 0x0001 */ u8 townGrassType; // [0-2]; 0: Triangle / Square (Winter) | 1: Circle / Star (Winter) | 2: Square / Circle (Winter); Ctor sets to 2
@@ -3120,14 +3354,14 @@ typedef struct SvTownDataUnk5C {
     /* 0x6458 */ u8 unk_0x6458[0x28]; // Town data ctor never initializes this, so likely not used.
     /* 0x6480 */ u8 mapGrass[0x3000];
     /* 0x9480 */ u8 unk_0x9480[0x1000]; // Town data actually includes it with MapGrass (0x8000 in total)
-} SvTownDataUnk5C;
+} SvTownMap;
 
 // (types and member names ours) parts of the town data that are built by their own constructors (game code, not
 // decompiled yet)
-typedef struct SvTownDataUnkEDBE {
+typedef struct SvLostAndFound {
 
     /* 0x0000 */ SvFgName lostAndFoundItems[0x10];
-} SvTownDataUnkEDBE;
+} SvLostAndFound;
 
 typedef struct SvTownDataUnkEE28 {
 
@@ -3137,10 +3371,19 @@ typedef struct SvTownDataUnkEE28 {
     /* 0x0003 */ u8 pad_0x3;
 } SvTownDataUnkEE28;
 
-typedef struct SvTownDataUnkEF14 {
+typedef struct SvAbleDisplays {
+    // the display of index (the first one for 8 or more; name is ours)
+    // 0x0071006C (copy)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 index) // 0x00304CE0
+    {
+        if (index < 8) {
+            return &ableDisplayPattern[index];
+        }
+        return ableDisplayPattern;
+    }
 
     /* 0x0000 */ SvMyDesign ableDisplayPattern[8];
-} SvTownDataUnkEF14;
+} SvAbleDisplays;
 
 typedef struct SvTownDataUnk1AE50 {
 
@@ -3150,10 +3393,10 @@ typedef struct SvTownDataUnk1AE50 {
     /* 0x0017 */ u8 unk_0x17[7];
 } SvTownDataUnk1AE50;
 
-typedef struct SvTownDataUnk1AE94 {
+typedef struct SvBulletinBoard {
 
-    /* 0x0000 */ SvBulletinBoardMessage bBoardMessages[0xF];
-} SvTownDataUnk1AE94;
+    /* 0x0000 */ SvBulletinBoardMessage bBoardMessages[MESSAGE_NUM];
+} SvBulletinBoard;
 
 // The Fishing Tourney of the town (the counterpart of SvInsectConvention; the binary has the namespace svfscnve for its
 // classes, the class name is ours): the fish of the tourney, the three best places with a player or a villager each,
@@ -3177,12 +3420,12 @@ typedef struct SvTownDataUnk1C7A8 {
     // (inline in the constructor of the save data)
     SvTownDataUnk1C7A8()
     {
-        unk_0x1C.flags = 0;
+        fishingConvention.flags = 0;
     }
 
     /* 0x0000 */ SvTime unk_0x0;
     /* 0x0008 */ u8 unk_0x8[0x14];
-    /* 0x001C */ SvFishingConvention unk_0x1C;
+    /* 0x001C */ SvFishingConvention fishingConvention;
 } SvTownDataUnk1C7A8;
 
 // The Bug-Off of the town (the class name is from the original file dSvInsectConvention.cpp; all other names are ours):
@@ -3215,10 +3458,59 @@ typedef struct SvTownDataUnk1CA92 {
     /* 0x1022 */ SvStrc islandBuildings[2]; // Island Hut and Lloid
 } SvTownDataUnk1CA92;
 
-typedef struct SvTownDataUnk1E368 {
+// The history of the town (shown by the credits BsMenuWhatTreeIsThisTree under "The History of <town>"; the texts of
+// the kinds are SYS_Tree 9..25): the newest entries last, at most HISTORY_NUM. The functions that add and remove
+// entries (0x001B6680..0x001B6BD0) are not decompiled yet. All names are ours.
+typedef struct SvTownHistory {
+    // what happened (the text of the credits, SYS_Tree)
+    enum Kind : s8
+    {
+        KIND_NONE = -1,
+        KIND_PLAYER_MOVED_IN = 0,     // index: the save number of the player
+        KIND_VILLAGER_MOVED_IN = 1,   // index: the villager (SvNpcData::npcs)
+        KIND_POLICE_STATION = 2,
+        KIND_ROOST = 3,
+        KIND_RESET_CENTER = 4,
+        KIND_FORTUNE_TELLER = 5,
+        KIND_DREAM_SUITE = 6,
+        KIND_CLUB_LOL = 7,
+        KIND_MUSEUM_2F = 8,
+        KIND_TT_MART = 9,             // 9..12: the renewals of the shop of the Nooklings (SvShopZakka)
+        KIND_SUPER_TT = 10,
+        KIND_TIY = 11,
+        KIND_TT_EMPORIUM = 12,
+        KIND_GARDEN_SHOP = 13,
+        KIND_KICKS = 14,
+        KIND_SHAMPOODLE = 15,
+        // 16..21: other completed public works projects ("The <project> was completed")
+        KIND_CAMPSITE = 16,
+        KIND_ILLUMINATED_TREE = 17,
+        KIND_WINDMILL = 18,
+        KIND_LIGHTHOUSE = 19,
+        KIND_TOWER = 20,
+        KIND_FLOWER_CLOCK = 21,
+        KIND_NUM = 22,
+    };
 
-    /* 0x0000 */ u8 unk_0x0[0xD4];
-} SvTownDataUnk1E368;
+    typedef struct Entry {
+        // (inline, a copy for the array: 0x001B6BA4) only the date is cleared
+        Entry() {}
+
+        /* 0x0000 */ SvDate date;
+        /* 0x0004 */ s8 kind;   // Kind
+        /* 0x0005 */ s8 index;  // the player or the villager of the kind
+    };
+
+    // the history kind of a structure (a public works project or a shop) and back (table 0x0089098C)
+    typedef struct StructureKind {
+        u8 structure; // StructureId
+        s8 kind;      // Kind
+    };
+
+    /* 0x0000 */ Entry entries[HISTORY_NUM];
+    /* 0x00D2 */ u8 count;
+    /* 0x00D3 */ u8 pad_0xD3;
+} SvTownHistory;
 
 typedef struct SvTownDataUnk1E448 {
 
@@ -3258,14 +3550,14 @@ typedef struct SvShopZakka {
 
 // The shops of the town (one object that the daily update and the loading get; names are ours). The Nooklings are the
 // first one.
-typedef struct SvTownDataUnkEE2C {
+typedef struct SvTownShops {
 
     /* 0x0000 */ SvShopZakka shopZakka;
     /* 0x009C */ SvFgName ablesItems[5];
     /* 0x00B0 */ SvFgName ablesPatternItems[8];
     /* 0x00D0 */ SvEncValue unk_0xEEFC;
     /* 0x00D8 */ u8 unk_0xEF04[0x10]; // likely padding
-    /* 0x00E8 */ SvTownDataUnkEF14 unk_0xEF14;
+    /* 0x00E8 */ SvAbleDisplays ableDisplays;
     /* 0x4468 */ SvFgName labellesItems[7]; // Accessories in right of shop
     /* 0x4484 */ u8 unk_0x132B0[8]; // likely padding
     /* 0x448C */ SvEncValue unk_0x132B8;
@@ -3336,15 +3628,15 @@ typedef struct SvTownDataUnkEE2C {
     /* 0x8BFC */ SvFgName unk_0x17A28[2]; // new year hats?
     /* 0x8C04 */ SvFgName campgroundShopItems[2];
     /* 0x8C0C */ u8 unk_0x17A38[4];
-    /* 0x8C10 */ u16 campgroundCaravan[2]; // left and right caravan (uses NPC VID); 0xFFFF if empty
+    /* 0x8C10 */ u16 campgroundCampingCar[2]; // left and right camping car (uses NPC VID); 0xFFFF if empty
     /* 0x8C14 */ u8 unk_0x17A40[8];
     /* 0x8C1C */ SvDate unk_0x17A48;
     /* 0x8C20 */ SvDate unk_0x17A4C;
     /* 0x8C24 */ u8 unk_0x17A50[0x44];
-} SvTownDataUnkEE2C;
+} SvTownShops;
 
 // (game code, not decompiled yet; names after the addresses) the clear functions of the shops that
-// SvTownDataUnkEE2C::Clear calls, with the first field of each shop
+// SvTownShops::Clear calls, with the first field of each shop
 void Func314144(SvEncValue* turnips); // 0x00314144 (unk_0x179A4, before the turnip prices)
 void Func109FF4(SvFgName* items); // 0x00109FF4 (Thumb; ablesItems)
 void Func2A809C(SvFgName* items); // 0x002A809C (labellesItems)
@@ -3370,23 +3662,23 @@ typedef struct SvTownData {
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x1E4D8 of this data
     /* 0x0004 */ u8 unk_0x4[0x58];
-    /* 0x005C */ SvTownDataUnk5C unk_0x5C;
+    /* 0x005C */ SvTownMap townMap;
     /* 0xA4DC */ SvPlayerHouseList playerHouses;
     /* 0xED7C */ SvS64 currentTime;
     /* 0xED84 */ SvS64 unk_0xED84;
     /* 0xED8C */ SvS64 playtime;
     /* 0xED94 */ SvTownId townData1;
-    /* 0xEDAA */ u8 unk_0xEDAA; // low four bits: the region of the game (event::Region), from the console
+    /* 0xEDAA */ u8 region; // the region of the console the town was made on: low four bits the region of the game (event::Region), high four bits its GetRegionIndexOf
     /* 0xEDAB */ SvTownFlags townFlags;
     /* 0xEDBD */ u8 pad_0xEDBD;
-    /* 0xEDBE */ SvTownDataUnkEDBE unk_0xEDBE;
+    /* 0xEDBE */ SvLostAndFound lostAndFound;
     /* 0xEDFE */ u8 unk_0xEDFE[0x10]; // likely padding
-    /* 0xEE0E */ SvTime unk_0xEE0E; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime prefers it
+    /* 0xEE0E */ SvTime savedTime; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime returns it when valid
     /* 0xEE16 */ SvFgName townFruit;
     /* 0xEE1A */ u16 daysPlayed;
     /* 0xEE1C */ u8 unk_0xEE1C[0xC];
     /* 0xEE28 */ SvTownDataUnkEE28 unk_0xEE28;
-    /* 0xEE2C */ SvTownDataUnkEE2C unk_0xEE2C;
+    /* 0xEE2C */ SvTownShops shops;
     /* 0x17A94 */ SvMuseum museum;
     /* 0x1AE50 */ SvTownDataUnk1AE50 unk_0x1AE50;
     /* 0x1AE6E */ SvTime unk_0x1AE6E; // ctor sets 0x7FFFFFFFFFFFFFFF (none; the constructor sets it like a time, 0x005CEA18)
@@ -3395,12 +3687,14 @@ typedef struct SvTownData {
     /* 0x1AE7E */ u8 unk_0x1AE7E[0x2];
     /* 0x1AE80 */ SvPwpProject nextPwpToBuild;
     /* 0x1AE90 */ SvStrc unk_0x1AE90;
-    /* 0x1AE94 */ SvTownDataUnk1AE94 unk_0x1AE94;
+    /* 0x1AE94 */ SvBulletinBoard bulletinBoard;
     /* 0x1C7A8 */ SvTownDataUnk1C7A8 unk_0x1C7A8;
-    /* 0x1C90E */ SvInsectConvention unk_0x1C90E;
+    /* 0x1C90E */ SvInsectConvention insectConvention;
     /* 0x1CA54 */ SvSnowman snowmen[4];
-    /* 0x1CA84 */ SvTime unk_0x1CA84;
-    /* 0x1CA8C */ u8 unk_0x1CA8C[6];
+    /* 0x1CA84 */ SvTownWeather weather;
+    /* 0x1CA8F */ u8 unk_0x1CA8F;
+    /* 0x1CA90 */ u8 unk_0x1CA90; // flags 0x08, 0x40 (dSvSaveMemory), 0x80 (BsNpcMgr)
+    /* 0x1CA91 */ u8 unk_0x1CA91;
     /* 0x1CA92 */ SvTownDataUnk1CA92 unk_0x1CA92;
     /* 0x1DABC */ u16 unk_0x1DABC;
     /* 0x1DABE */ SvTime unk_0x1DABE; // set to the current time when the town data is cleared
@@ -3410,7 +3704,7 @@ typedef struct SvTownData {
     /* 0x1DAC9 */ u8 pad_0x1DAC9;
     /* 0x1DACA */ SvPersonalId unk_0x1DACA;
     /* 0x1DAF8 */ SvMyDesign townFlag; // the design of the town flag (cleared with SvMyDesign's clear 0x00305B40)
-    /* 0x1E368 */ SvTownDataUnk1E368 unk_0x1E368;
+    /* 0x1E368 */ SvTownHistory history;
     /* 0x1E43C */ SvTime unk_0x1E43C; // (read after a load: set as the current date when valid)
     /* 0x1E444 */ SvDate unk_0x1E444;
     /* 0x1E448 */ SvTownDataUnk1E448 unk_0x1E448;
@@ -3954,6 +4248,10 @@ typedef struct SvMailbox {
     /* 0x0000 */ SvMail letters[0xA]; // MailBox
     /* 0x1900 */ SvFutureMail futureLetter;
 } SvMailbox;
+
+struct SvSharedData;
+// (game code, not decompiled yet; name is ours) the mailbox of the current player (NULL: not a player of the town)
+SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
 
 // (types and member names ours) parts of the storage data that are built by their own constructors (game code, not
 // decompiled yet)

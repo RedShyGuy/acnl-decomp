@@ -205,6 +205,8 @@ extern const ProcName PROC_BS_SHOW_MGR = static_cast<ProcName>(292);
 extern const ProcName PROC_BS_COCKROACH_MGR = static_cast<ProcName>(385);
 // 0x0088821C
 extern const ProcName PROC_BS_PIKO_HAN_OBJ_MGR = static_cast<ProcName>(387);
+// 0x0088821E
+extern const ProcName PROC_AC_PIKO_HAN_OBJ = static_cast<ProcName>(388);
 // 0x00888222
 extern const ProcName PROC_BS_NPC_MGR = static_cast<ProcName>(390);
 // 0x00888224
@@ -413,6 +415,10 @@ extern const ProcName PROC_AC_NPC_AUTO_CAMP_OUT = static_cast<ProcName>(511);
 extern const ProcName PROC_BS_AUTO_CAMP_BIRD_MGR = static_cast<ProcName>(512);
 // 0x00888318
 extern const ProcName PROC_BS_SNOW_BALL_MGR = static_cast<ProcName>(515);
+// 0x0088831C
+extern const ProcName PROC_BS_GENERAL_OBJ = static_cast<ProcName>(517);
+// 0x0088831E
+extern const ProcName PROC_BS_CAFE_CUP_IN = static_cast<ProcName>(518);
 // 0x00888320
 extern const ProcName PROC_AC_PHOTO_MGR = static_cast<ProcName>(519);
 // 0x00888322

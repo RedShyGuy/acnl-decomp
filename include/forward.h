@@ -1848,8 +1848,8 @@ namespace ishutfact2 {
 
 namespace item { 
     class ResLoader;
-    struct FishID { u32 _unknown; }; // placeholder, real type unknown
-    struct InsectID { u32 _unknown; }; // placeholder, real type unknown
+    enum FishID : u8; // Item/item_FishId.h
+    enum InsectID : u8; // Item/item_InsectId.h
 }
 
 namespace jonny { 

@@ -96,6 +96,7 @@ public:
                 // 0x00AF941C (guard 0x00983310) [<25216u, 2u, false, BankVramConfig<736u, 4u, 3824u, 4u, false> >]
                 // 0x00AF95D4 (guard 0x00983360) [<66384u, 2u, false, BankVramConfig<66000u, 1u, 0u, 0u, false> >]
                 // 0x00AF9600 (guard 0x0098336C) [<8984u, 2u, false, BankVramConfig<8320u, 1u, 0u, 0u, false> >]
+                // 0x00AF957C (guard 0x00983350) [<35840u, 1u, false, BankVramConfig<8704u, 6u, 1536u, 6u, false> >]
                 static sead::FixedSafeString<32> s_VramAName;
                 // 0x00983328 [<26275u, 2u, false, BankVramConfig<1800u, 4u, 6600u, 4u, false> >]
                 // 0x009832F8 [<18597u, 2u, true, BankVramConfig<500u, 2u, 2800u, 2u, false> >]
@@ -107,6 +108,7 @@ public:
                 // 0x00983318 [<25216u, 2u, false, BankVramConfig<736u, 4u, 3824u, 4u, false> >]
                 // 0x00983364 [<66384u, 2u, false, BankVramConfig<66000u, 1u, 0u, 0u, false> >]
                 // 0x00983370 [<8984u, 2u, false, BankVramConfig<8320u, 1u, 0u, 0u, false> >]
+                // 0x00983358 [<35840u, 1u, false, BankVramConfig<8704u, 6u, 1536u, 6u, false> >]
                 static ssys::ma::VramHeap* (*s_GetVramHeaps[2])() = {&graphic::MemoryMgr::GetVramAHeap,
                                                                     &graphic::MemoryMgr::GetVramBHeap};
                 ssys::ma::VramHeap* vramAHeap = s_GetVramHeaps[vramA]();
@@ -127,6 +129,7 @@ public:
                     // 0x00AF92E8 (guard 0x009832D4) [<14156u, 2u, true, BankVramConfig<300u, 2u, 2000u, 2u, false> >]
                     // 0x00AF94F8 (guard 0x00983334) [<32191u, 2u, true, BankVramConfig<2500u, 3u, 12400u, 3u, false> >]
                     // 0x00AF9448 (guard 0x00983314) [<25216u, 2u, false, BankVramConfig<736u, 4u, 3824u, 4u, false> >]
+                    // 0x00AF95A8 (guard 0x00983354) [<35840u, 1u, false, BankVramConfig<8704u, 6u, 1536u, 6u, false> >]
                     static sead::FixedSafeString<32> s_VramBName;
                     ssys::ma::VramHeap* vramB = s_GetVramHeaps[1]();
                     {

@@ -24,9 +24,3 @@ u8 g_UnknownA83000[4];
 // 0x00AAFF14
 u8 g_UnknownAAFF14;
 } // namespace netgame
-
-// (globals of the game that fgobj reads; owners unknown)
-// 0x00950534
-void* g_pUnk950534;
-// 0x00951155
-u8 g_Byte0x951155;

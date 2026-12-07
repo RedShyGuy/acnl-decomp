@@ -33,4 +33,15 @@ public:
     virtual void vf_0x94(); // 0x007191C8 slot 0x94 | virtual slot, introduced by AcInsectCommon
     virtual void vf_0x98(); // 0x0011C12F slot 0x98 | slot vf_0x00 of ChangeRentalBase
     virtual void vf_0x9C(); // 0x0011C12F slot 0x9C | slot vf_0x00 of ChangeRentalBase
+
+    // (the members that BsInsectFieldMgr reads; the layout follows with the code of the insects, names are ours)
+    u32 _unk48[(0xC4 - 0x48) / 4]; // (words: GCC would put bytes into the tail padding of the base, ARMCC does not)
+    u8 _unkC4[2];
+    u8 m_State;                    // 0xC6 (2: active; BsInsectFieldMgr lets only active insects flee)
+    u8 _unkC7[2];
+    u8 m_InsectId;                 // 0xC9 item::InsectID
+    u8 _unkCA[2];
+    u32 _unkCC[(0x118 - 0xCC) / 4];
+    f32 m_Radius;                  // 0x118 a player nearer than this (on x / z) makes the insect flee
+    u32 _unk11C[(0x18C - 0x11C) / 4];
 };

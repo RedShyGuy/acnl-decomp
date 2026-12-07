@@ -11,6 +11,14 @@
 #include <cstring>
 
 namespace mutil {
+// starts / goes on loading a resource of a BaseResourceMgr (true when it is loaded); other loaders have an overload in
+// their namespace (FgDataLoader)
+template <typename T>
+DECOMP_ALWAYS_INLINE bool StartResourceLoad(T& resource, const char* name, sead::Heap* heap, u32 alignment)
+{
+    return resource.LoadAsync(sead::SafeStringBase<char>(name), heap, alignment);
+}
+
 // The key of a resource of a BaseResourceMgr: the CRC-32C of its path (the class has no RTTI; all names are ours).
 class ResourceKey
 {
@@ -36,7 +44,7 @@ public:
 };
 ASSERT_SIZE(ResourceKey, 0x8);
 
-// A fixed number of resources (T = a loader with LoadAsync(path, heap, alignment) and Unload) in their own heap, found by the
+// A fixed number of resources (T = a loader with LoadAsync(path, heap, alignment), see StartResourceLoad, and Unload) in their own heap, found by the
 // CRC of their path. The class name and the instances are from the RTTI of ResourceNode; the members and functions are
 // ours. Instantiations found in the binary (ResourceNode typeinfo / vtable):
 //   <FgDataLoader, 18u>  0x008D2D04 / 0x0090918C
@@ -138,7 +146,7 @@ public:
         for (ResourceNode* node = static_cast<ResourceNode*>(m_LoadingList.GetFirst()); node != NULL;
              node = static_cast<ResourceNode*>(node->GetNext())) {
             if (key == node->m_Key) {
-                if (!node->m_Resource.LoadAsync(sead::SafeStringBase<char>(name), heap, LOAD_ALIGNMENT)) {
+                if (!StartResourceLoad(node->m_Resource, name, heap, LOAD_ALIGNMENT)) {
                     return ResourceKey();
                 }
                 m_LoadingList.Erase(node);
@@ -148,7 +156,7 @@ public:
         }
         // (the free list is not checked)
         ResourceNode* node = static_cast<ResourceNode*>(m_FreeList.GetFirst());
-        node->m_Resource.LoadAsync(sead::SafeStringBase<char>(name), heap, LOAD_ALIGNMENT);
+        StartResourceLoad(node->m_Resource, name, heap, LOAD_ALIGNMENT);
         node->m_Key = key;
         m_FreeList.Erase(node);
         m_LoadingList.PushBack(node);

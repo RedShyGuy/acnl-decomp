@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Ac/dAcInsectCommon.h"
+#include "nn/math/math_Vector3.h"
 
 // RTTI 17AcInsectFieldBase @ 0x008CC418
 // vtable 0x0083FB4C (vptr 0x0083FB54), offset_to_top 0, 56 entries
@@ -36,11 +37,15 @@ public:
     virtual void vf_0x9C(); // 0x002C3284 slot 0x9C | virtual slot, introduced by AcInsectCommon
     virtual void vf_0xA0(); // 0x002C4114 slot 0xA0 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xA4(); // 0x00521750 slot 0xA4 | virtual slot, introduced by AcInsectFieldBase
+    // (BsInsectFieldMgr: the insect goes away (in weather it does not like, at events); meaning unknown)
     virtual void vf_0xA8(); // 0x002C2F3C slot 0xA8 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xAC(); // 0x002C3DE4 slot 0xAC | virtual slot, introduced by AcInsectFieldBase
-    virtual void vf_0xB0(); // 0x002C3F44 slot 0xB0 | virtual slot, introduced by AcInsectFieldBase
-    virtual void vf_0xB4(); // 0x002C3A8C slot 0xB4 | virtual slot, introduced by AcInsectFieldBase
-    virtual void vf_0xB8(); // 0x002C3B1C slot 0xB8 | virtual slot, introduced by AcInsectFieldBase
+    // (BsInsectFieldMgr: a player came near at position; the insect flees)
+    virtual void vf_0xB0(const nn::math::VEC3* position, u8 player); // 0x002C3F44 slot 0xB0 | virtual slot, introduced by AcInsectFieldBase
+    // (the state for BsInsectFieldMgr::NetInsectState::state)
+    virtual u32 vf_0xB4(); // 0x002C3A8C slot 0xB4 | virtual slot, introduced by AcInsectFieldBase
+    // (BsInsectFieldMgr stops the insect when it is set and its net state is free; meaning unknown)
+    virtual bool vf_0xB8(); // 0x002C3B1C slot 0xB8 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xBC(); // 0x002C3F14 slot 0xBC | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xC0(); // 0x002C3340 slot 0xC0 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xC4(); // 0x002C3C10 slot 0xC4 | virtual slot, introduced by AcInsectFieldBase
@@ -50,4 +55,9 @@ public:
     virtual void vf_0xD4(); // 0x002C3320 slot 0xD4 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xD8(); // 0x002C3A98 slot 0xD8 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xDC(); // 0x002C3A94 slot 0xDC | virtual slot, introduced by AcInsectFieldBase
+
+    // (the members that BsInsectFieldMgr reads; names are ours)
+    u8 m_Serial;                   // 0x18C the serial of BsInsectFieldMgr::ListInsectEntry
+    u8 _unk18D[3];
+    u32 _unk190[(0x1D0 - 0x190) / 4];
 };

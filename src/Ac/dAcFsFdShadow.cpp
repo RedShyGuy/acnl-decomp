@@ -53,7 +53,7 @@ void AcFsFdShadow::vf_0xA4()
 }
 
 // 0x001EB3F4 slot 0xA8 | virtual slot, introduced by AcFishFieldBase
-void AcFsFdShadow::vf_0xA8()
+bool AcFsFdShadow::vf_0xA8()
 {
 }
 
@@ -63,7 +63,7 @@ void AcFsFdShadow::vf_0xAC()
 }
 
 // 0x001EC370 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
-void AcFsFdShadow::vf_0xB0()
+void AcFsFdShadow::vf_0xB0(u8 /* value */)
 {
 }
 

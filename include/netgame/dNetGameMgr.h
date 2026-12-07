@@ -569,6 +569,8 @@ s32 GetLockResult(); // 0x00626D24
 // (the lock requests of the save demos and the save of the network game)
 bool RequestLock2();
 bool RequestLock3();
+// (the lock request of the end of a tour; BsTourMgr)
+bool RequestLock4();
 void StartSaveContinue();
 void StartSave(bool endSession);
 void BuildSessionData(const SvPersonalId* players); // 0x006295E4

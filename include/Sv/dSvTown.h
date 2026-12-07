@@ -56,6 +56,9 @@ ASSERT_SIZE(SvBulletinBoardMessage, 0x1AC);
 struct SvSnowman {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvSnowman(); // 0x006F5E8C
+    // (game code, not decompiled yet; meaning unknown) BsInsectFieldMgr lets snowflakes appear in the snow season while
+    // a snowman with bit 0 of topSnowBallSize has it set
+    bool Func7719D0() const; // 0x007719D0
 
     /* 0x0000 */ SvTime dayOfDeath; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
     /* 0x0008 */ u8 bingoNumberOfTheDay; // Will be set when talking to the snowman

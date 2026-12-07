@@ -36,6 +36,8 @@ enum PacketId : u8
     PACKET_ENTRY_FINISHED_HOST = 30,    // JoinMgr
     PACKET_ENTRY_FINISHED_GUEST = 31,
     PACKET_DEMO = 57,                   // the requests of the demos between the players (demo)
+    PACKET_PIKO_HAN_TIME = 63,          // the start time of a phase of the hammer tour (BsPikoHanObjMgr::SendTime)
+    PACKET_FISH_OWNERSHIP = 60,         // the owner of a fish of BsFishFieldMgr (BsFishFieldMgr::OwnershipPacket)
     PACKET_TRAMPLE = 0x47,              // fgobj::TramplePacket
     PACKET_BYTE_PAIR = 0x48,            // fgobj::BytePairPacket
     PACKET_WATER = 0x49,                // fgobj::WaterPacket

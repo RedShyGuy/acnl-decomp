@@ -1,6 +1,7 @@
 // The requests of this console for changes of the field objects at a unit (by the action of the player: picking up,
 // throwing, planting, burying, displaying a pattern, shaking, cutting, digging) and changes that are made directly
 // (the name of the file and all names but GetShake are ours).
+#include "Bs/dBsInsectFieldMgr.h"
 #include "fgobj/dPlace.h"
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Exe.h"
@@ -52,8 +53,8 @@ inline Field* GetFieldOfStage(stage::Name stage)
     return stage::GetField(GetFieldName(stage));
 }
 
-// whether a shaken bee tree lets the bees out (only for the player alone, after the first day and without the states of
-// the objects 0x00950534 and 0x00951155; meaning of these unknown)
+// whether a shaken bee tree lets the bees out (only for the player alone, after the first day, while the bees are not out
+// and without the flag 0x00951155; meaning of it unknown)
 inline bool CanReleaseBees()
 {
     if (netgame::IsMultiPlayer()) {
@@ -63,7 +64,8 @@ inline bool CanReleaseBees()
     if (player == NULL || !player->playerFlags.finishedFirstDay) {
         return false;
     }
-    if (g_pUnk950534 == NULL || *Func2AB114(g_pUnk950534, 12) != 0) {
+    if (BsInsectFieldMgr::s_pInstance == NULL ||
+        BsInsectFieldMgr::s_pInstance->GetPermanentEntry(item::INSECT_ID_BEE)->actor != NULL) {
         return false;
     }
     return g_Byte0x951155 == 0;

@@ -27,12 +27,23 @@ public:
     virtual void vf_0x9C(); // 0x0027DE80 slot 0x9C | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xA0(); // 0x0027DE54 slot 0xA0 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xA4(); // 0x0071B590 slot 0xA4 | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xA8(); // 0x0027DE4C slot 0xA8 | virtual slot, introduced by AcFishFieldBase
+    // (BsFishFieldMgr: any fish with it set (IsAnyFishVfA8) / the player took over the fish / the fish is given back
+    // to the stage with the value / the state for NetFishState::state; meaning unknown)
+    virtual bool vf_0xA8(); // 0x0027DE4C slot 0xA8 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xAC(); // 0x0027E0C0 slot 0xAC | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xB0(); // 0x0027E0C4 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
-    virtual void vf_0xB4(); // 0x0027DE5C slot 0xB4 | virtual slot, introduced by AcFishFieldBase
+    virtual void vf_0xB0(u8 value); // 0x0027E0C4 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
+    virtual u32 vf_0xB4(); // 0x0027DE5C slot 0xB4 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xB8(); // 0x0027DF1C slot 0xB8 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xBC(); // 0x0027DC2C slot 0xBC | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xC0(); // 0x0027DCAC slot 0xC0 | virtual slot, introduced by AcFishFieldBase
     virtual void vf_0xC4(); // 0x0011C12F slot 0xC4 | slot vf_0x00 of ChangeRentalBase
+
+    // (the members that BsFishFieldMgr reads; the layout follows with the code of the fish, names are ours)
+    u32 _unk100[(0x114 - 0x100) / 4];
+    u8 m_Unknown114;               // 0x114
+    u8 m_Serial;                   // 0x115 the serial of BsFishFieldMgr::ListFishEntry
+    u8 _unk116[4];
+    u8 m_Unknown11A;               // 0x11A (BsFishFieldMgr stops the fish when it is set and its net state is free)
+    u8 _unk11B;
+    u32 _unk11C[(0x18C - 0x11C) / 4];
 };

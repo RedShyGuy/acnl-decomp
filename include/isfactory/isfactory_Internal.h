@@ -23,13 +23,13 @@ DECOMP_ALWAYS_INLINE void GetAcreKinds(u16* kinds, u8 state, u8 oceanSide, sead:
     TourAcreList* list;
     switch (state) {
     case 0:
-        list = oceanSide != 0 ? mgr->GetAcreList0WithOceanSide() : mgr->GetAcreList0();
+        list = oceanSide != 0 ? mgr->GetVillageRightAcreList() : mgr->GetVillageLeftAcreList();
         break;
     case 1:
-        list = mgr->GetAcreList1();
+        list = mgr->GetPeninsulaAcreList();
         break;
     case 2:
-        list = mgr->GetAcreList2();
+        list = mgr->GetIslandAcreList();
         break;
     default:
         return;

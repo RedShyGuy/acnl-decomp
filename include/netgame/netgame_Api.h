@@ -41,6 +41,10 @@ bool RequestOpenGateRandomMatch(GateMgr::Flag flag); // 0x0061B2E8 | libgarden
 bool StageTransitionTourResult(); // 0x0061F204 | libgarden
 bool RequestCloseGateRandomMatch(GateMgr::Flag flag); // 0x00620840 | libgarden
 void EnqueuePacket(u8 type, PlayerNo target, const void* data = NULL, size_t size = 0); // 0x00625488 | libgarden
+// the shared state id (a block of the PacketQueue that all players see) is set to value (shouldSend: sent to the
+// others) / the state id (names are ours)
+void UpdateState(u32 id, const void* value, bool shouldSend); // 0x00625C04 (name is ours)
+void* GetState(u32 id); // 0x006273D0 (name is ours)
 u8 GetMask(PlayerNo player); // 0x00625750 | libgarden
 bool ExistsPlayer(PlayerNo player); // 0x006259D8 | libgarden
 void SetNetGameType(Type type); // 0x00625B88 | libgarden

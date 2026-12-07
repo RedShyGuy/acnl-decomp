@@ -14,7 +14,7 @@ FgDataLoader::FgDataLoader()
 }
 
 // 0x00201028 (name is ours)
-bool FgDataLoader::Load(const char* path, sead::Heap* heap)
+bool FgDataLoader::Load(const char* path, sead::Heap* heap, u32)
 {
     if (path == NULL || heap == NULL) {
         return true;

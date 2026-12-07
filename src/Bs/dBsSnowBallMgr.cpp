@@ -1,6 +1,7 @@
 #include "Utl/dUtlBase.h"
 #include "Other/dBase.h"
 #include "Bs/dBsSnowBallMgr.h"
+#include "Other/dActor.h"
 
 // ctor candidate(s) 0x0022705C (unverified)
 BsSnowBallMgr::BsSnowBallMgr()
@@ -54,3 +55,7 @@ bool BsSnowBallMgr::EndFinalize()
 
 // 0x009516A4 (name is ours)
 BsSnowBallMgr* BsSnowBallMgr::s_pInstance;
+
+// the snowballs of the field (BsInsectFieldMgr reads them)
+// 0x00998C30
+Actor* g_SnowBalls[6];

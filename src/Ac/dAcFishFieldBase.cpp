@@ -65,23 +65,27 @@ void AcFishFieldBase::vf_0xA4()
 }
 
 // 0x0027DE4C slot 0xA8 | virtual slot, introduced by AcFishFieldBase
-void AcFishFieldBase::vf_0xA8()
+bool AcFishFieldBase::vf_0xA8()
 {
+    return false;
 }
 
 // 0x0027E0C0 slot 0xAC | virtual slot, introduced by AcFishFieldBase
 void AcFishFieldBase::vf_0xAC()
 {
+    // empty (in the original too)
 }
 
 // 0x0027E0C4 slot 0xB0 | virtual slot, introduced by AcFishFieldBase
-void AcFishFieldBase::vf_0xB0()
+void AcFishFieldBase::vf_0xB0(u8 /* value */)
 {
+    // empty (in the original too)
 }
 
 // 0x0027DE5C slot 0xB4 | virtual slot, introduced by AcFishFieldBase
-void AcFishFieldBase::vf_0xB4()
+u32 AcFishFieldBase::vf_0xB4()
 {
+    return 0;
 }
 
 // 0x0027DF1C slot 0xB8 | virtual slot, introduced by AcFishFieldBase

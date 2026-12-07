@@ -22,4 +22,10 @@ public:
 
     // (name after libgarden)
     static TourResult* s_pInstance;
+
+    // (the members that BsTourMgr reads; names are ours)
+    u32 _unk00[0x30 / 4];
+    s32 m_Unknown30; // 0x30 (> 0: BsTourMgr finishes the tour after Func290B40; meaning unknown)
+    u32 _unk34[2];
 };
+ASSERT_SIZE(TourResult, 0x3C);

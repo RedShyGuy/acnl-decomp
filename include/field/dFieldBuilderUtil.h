@@ -38,8 +38,9 @@ public:
     FgDataLoader(); // 0x0012D3C4
     ~FgDataLoader(); // 0x00201120
 
-    // starts loading the file (true without path or heap)
-    bool Load(const char* path, sead::Heap* heap); // 0x00201028
+    // starts loading the file (true without path or heap; the alignment of BaseResourceMgr is not used, the original
+    // passes 0)
+    bool Load(const char* path, sead::Heap* heap, u32 alignment); // 0x00201028
     void Unload(); // 0x0020106C
     // the items of the ground bg are copied to out (0: no file, none or out is too small)
     u32 GetItems(FgDataItem* out, u32 size, u32 bg) const; // 0x00201070
@@ -50,6 +51,12 @@ public:
 
     ::ssys::ma::LoadSplit m_File; // 0x00
 };
+
+// (for mutil::BaseResourceMgr<FgDataLoader, N>: the loader starts with an alignment of 0)
+DECOMP_ALWAYS_INLINE bool StartResourceLoad(FgDataLoader& resource, const char* name, sead::Heap* heap, u32)
+{
+    return resource.Load(name, heap, 0);
+}
 
 // the function for each block of the field (the blocks of rect), the function object is returned
 template <typename F>

@@ -10,6 +10,9 @@ math::Angle16 GetWorldCurvePosition(nn::math::VEC3* curvedPosition, const nn::ma
 // the same relative to the current camera
 // the matrix of position on the curve of the world from the camera, turned by rotateY (name is ours)
 void MakeWorldCurveMatrix(nn::math::MTX34* out, const nn::math::VEC3* position, math::Angle16 rotateY); // 0x0052E940
+// the matrix of position on the curve of the world from the camera, turned by rotate (y, x, z; name is ours)
+void MakeWorldCurveMatrix(nn::math::MTX34* out, const nn::math::VEC3* position,
+                          const math::Angle16Vec3* rotate); // 0x0052E228
 math::Angle16 GetWorldCurvePositionFromCamera(nn::math::VEC3* curvedPosition, const nn::math::VEC3& position); // 0x0052E898
 // the position on the curve of the world on stages that have it (stage::HasWorldCurve), else the position itself
 void Func52EA98(nn::math::VEC3* out, const nn::math::VEC3* position); // 0x0052EA98
