@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuChat.h"
+#include "Bs/dBsBalloonChat.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsMenuMgrExtern.h"
@@ -93,9 +94,9 @@ void BsMenuChat::State_Send()
     if (!m_pSkb->IsTextOutDone()) {
         return;
     }
-    if (netgame::g_pUnknown94FD84 != NULL) {
+    if (BsBalloonChat::s_pInstance != NULL) {
         const script::WordCPtr text(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE);
-        Func218104(netgame::g_pUnknown94FD84, &text);
+        BsBalloonChat::s_pInstance->ShowChat(&text);
     }
     sys::g_pTextManager->SetText(NULL, -1);
     Change(&BsMenuChat::State_SendWait);

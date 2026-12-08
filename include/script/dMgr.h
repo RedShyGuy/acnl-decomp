@@ -56,6 +56,9 @@ public:
 
     u32 m_SingletonDisposerBuffer[4];      // 0x00 the SingletonDisposer_
     nn::fnd::DateTimeParameters* m_pDate;  // 0x10 the date of the talk and the flows
+    // (inline copy; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE TalkSystem* GetTalk() const { return m_pTalk; } // 0x00316BE8
+
     TalkSystem* m_pTalk;                   // 0x14
     FlowSystem* m_pFlow;                   // 0x18
 };

@@ -105,8 +105,21 @@ struct SvRoom {
 };
 ASSERT_SIZE(SvRoom, 0x302);
 
+// the cockroaches of the rooms of a house (BsCockroachMgr; method names are ours): two bits per room (SvRoomIndex), one per
+// cockroach (at most two in a room)
 struct SvCockroachData {
-    /* 0x0000 */ u16 cockroachAmount;
+    // the cockroach index (0, 1) of the room is gone
+    void Remove(u32 room, u32 index); // 0x001DEA64
+    // the cockroaches of all rooms
+    u32 GetTotalNum() const; // 0x001DEA7C
+    // the cockroaches of a room (0..2)
+    u32 GetNum(u32 room) const; // 0x001DED8C
+    // the cockroach index (0, 1) of the room is there
+    bool Has(u32 room, u32 index) const; // 0x001DEDB4
+    // no cockroaches; unk_0x2 becomes 30
+    void Clear(); // 0x001DEDF0
+
+    /* 0x0000 */ u16 cockroachAmount; // two bits per room (see above)
     /* 0x0002 */ u8 unk_0x2;
     /* 0x0003 */ u8 pad_0x3;
 };
@@ -129,6 +142,8 @@ struct SvPlayerHouse {
     /* 0x0016 */ u16 pad_0x16;
     // the size of a room (SvRoomState::roomSize)
     u8 GetRoomSize(u32 room) const; // 0x0072108C (name is ours)
+    // (name is ours)
+    SvCockroachData* GetCockroachData(); // 0x0024DFF4
 
     /* 0x0018 */ SvRoom rooms[6]; // ROOM_*: the code indexes them
     /* 0x1224 */ SvCockroachData cockroachData;

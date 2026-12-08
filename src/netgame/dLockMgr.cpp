@@ -476,7 +476,7 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ShowTelop()
         return;
     }
     if (m_CancelTelopTimer != 0) {
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(8));
+        BsTelop::ShowTelop(BsTelop::TELOP_SELECTION_CANCELED);
         if (--m_CancelTelopTimer == 0) {
             m_IsActionInProgress = false;
         }
@@ -484,29 +484,29 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::ShowTelop()
     }
     switch (m_Cmd) {
     case CMD_FRIEND_MATCH_ENTRY:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(0));
+        BsTelop::ShowTelop(BsTelop::TELOP_SOMEONE_HERE);
         break;
     case CMD_FRIEND_MATCH_LEAVE:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(1));
+        BsTelop::ShowTelop(BsTelop::TELOP_SOMEONE_LEAVING);
         break;
     case CMD_SAVE_CONTINUE:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(2));
+        BsTelop::ShowTelop(BsTelop::TELOP_SOMEONE_SAVES);
         break;
     case CMD_SAVE_INTERRUPT:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(3));
+        BsTelop::ShowTelop(BsTelop::TELOP_TIME_TO_GO_HOME);
         break;
     case CMD_TOUR_END:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(30));
+        BsTelop::ShowTelop(BsTelop::TELOP_GAME_OVER);
         break;
     case CMD_RANDOM_MATCH_ENTRY:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(4));
+        BsTelop::ShowTelop(BsTelop::TELOP_ISLAND_SOMEONE_ARRIVED);
         break;
     case CMD_RANDOM_MATCH_LEAVE:
-        BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(5));
+        BsTelop::ShowTelop(BsTelop::TELOP_ISLAND_SOMEONE_LEAVING);
         break;
     case CMD_RANDOM_MATCH_START_TOUR: {
         TourName tourName = static_cast<TourName>(g_TourStatus.tourName);
-        BsTelop::TelopName telop = static_cast<BsTelop::TelopName>(mgr->m_IslandMgr.m_PlayersThatDepartForTour.IsSet(GetCurrentPlayerNo()) ? 21 : 23);
+        BsTelop::TelopName telop = static_cast<BsTelop::TelopName>(mgr->m_IslandMgr.m_PlayersThatDepartForTour.IsSet(GetCurrentPlayerNo()) ? BsTelop::TELOP_TOUR_DEPARTING : BsTelop::TELOP_TOUR_DEPARTED);
         BsTelop::ShowTourTelop(telop, tourName);
         break;
     }

@@ -8,7 +8,7 @@ namespace audio {
 namespace bgm {
 // RTTI N5audio3bgm14EvOpusCleaningE @ 0x008D260C
 // vtable 0x009077FC (vptr 0x00907804), offset_to_top 0, 16 entries
-// A cleaning event with the music STRM_BGM_IND_FLORISTS. It is not selected by a date but by a state of the game (Func2932E4);
+// A cleaning event with the music STRM_BGM_IND_FLORISTS. It is not selected by a date but by a state of the game (BsTimeBelWindow::IsWeeding);
 // which event of the game that is (Weeding Day or Leif in a town with many weeds) is still open. Member names are ours.
 class EvOpusCleaning : public ::audio::bgm::EvOpusBase
 {

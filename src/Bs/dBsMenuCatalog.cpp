@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuCatalog.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Bs/dBsCommonDialog.h"
@@ -87,9 +88,6 @@ const u32 PRICE_DIGITS = 10;
 // the input of the confirm button (Control2Button::SetInput) with and without the hand cursor
 const u32 CONFIRM_INPUT_BACK = 8;
 const u32 CONFIRM_INPUT = 4;
-// the argument of Func2912B8 for the orders and the coupons
-const u32 FUNC2912B8_ORDER = 1;
-const u32 FUNC2912B8_TICKET = 4;
 // the parameters of the software keyboard of the search
 const s32 SEARCH_KEYBOARD_ACCEPT_MODE = 2;
 const u16 SEARCH_MAX_LENGTH = 12;
@@ -597,9 +595,9 @@ void BsMenuCatalog::Trans_ListIn()
     }
     SoundMgr::PlaySound(SE_SYS_CTLG_OPEN, 0.0f);
     if (m_Kind == KIND_ORDER) {
-        Func2912B8(FUNC2912B8_ORDER);
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
     } else if (m_Kind == KIND_TICKET) {
-        Func2912B8(FUNC2912B8_TICKET);
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
     }
 }
 
@@ -678,7 +676,7 @@ void BsMenuCatalog::Trans_ListOut()
         m_TopOutAnim.SetFrame(0.0f);
         m_TopLayout.Animate();
         if (m_Kind == KIND_ORDER || m_Kind == KIND_TICKET) {
-            Func293264();
+            BsTimeBelWindow::HideMoney();
         }
     }
     ButtonActionControl::DisableHandCursor();
@@ -745,7 +743,7 @@ void BsMenuCatalog::Trans_SelectIn()
     m_BookInAnim.SetFrame(0.0f);
     m_BookLayout.Animate();
     if (!m_IsSearch) {
-        Func2912B8(FUNC2912B8_ORDER);
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_INVENTORY);
     }
     m_IsSearch = false;
 }
@@ -883,7 +881,7 @@ void BsMenuCatalog::Trans_SelectOut()
     m_BookLayout.Animate();
     m_BookControl.m_Flags |= ButtonActionControl::DISABLED;
     if (!m_IsSearch && m_Kind != KIND_CATALOG) {
-        Func293264();
+        BsTimeBelWindow::HideMoney();
     }
 }
 

@@ -81,7 +81,7 @@ public:
     struct FlyingItem
     {
         DECOMP_EMIT_COPY FlyingItem() {} // 0x0069456C
-        DECOMP_EMIT_COPY ~FlyingItem() {} // 0x00694580
+        ~FlyingItem(); // 0x00694580
 
         nn::math::VEC3 position; // 0x00
         nn::math::VEC3 target;   // 0x0C (its y is the lowest the item falls to)

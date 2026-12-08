@@ -34,23 +34,8 @@ u8 Func3189EC(); // 0x003189EC
 bool Func309C6C(u8 id, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 // another event of the game that is going on (event::EventId)
 u8 Func30BA74(); // 0x0030BA74
-// the cleaning runs: 0x951718 mode 3, its counter +0x10 above 0, flag5 clear, bit 3 and not bit 6 of the byte at town +0x1CA90
-// (the music of EvOpusCleaning; no date in here)
-bool Func2932E4(); // 0x002932E4
 // the player can be seen (flags of the player actor and of 0xAAEAD4)
 u8 Func5C68C8(); // 0x005C68C8
-// a state object of the game at 0x951718 (meaning unknown)
-struct Unknown951718
-{
-    u8 mode;   // 0x00
-    u8 _1[4];  // 0x01
-    u8 flag5;  // 0x05
-    u8 _6[2];  // 0x06
-    u8 unk_8;  // 0x08 (set to 1 by the step "preparation of the save" of BsSvMgr)
-    u8 _9[7];  // 0x09
-    void* p10; // 0x10
-};
-extern Unknown951718 g_Unknown951718;
 // the position of the player actor (NULL without one; PlayerGetActor + 0x14)
 const nn::math::VEC3* Func5C37B0(u8 player, bool flag); // 0x005C37B0
 // two kinds of the field at the position (StageOpusVillageDowntown compares them with 1/5 and 4)

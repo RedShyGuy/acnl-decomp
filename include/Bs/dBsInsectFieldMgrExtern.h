@@ -49,9 +49,6 @@ bool Func1F4F58(const s32* unit, u8 id, bool flag); // 0x001F4F58
 bool Func114C98(); // 0x00114C98 (Thumb)
 bool Func114D08(); // 0x00114D08 (Thumb)
 
-// the snowballs of the field (BsSnowBallMgr; the position at +0x14)
-extern Actor* g_SnowBalls[6];
-
 // (flags of the game, owners unknown) the insects go away while one is set: 0x951154 stops all, 0x951153 (and
 // 0x951155) the mosquitos, tarantulas and scorpions
 extern bool g_Byte0x951153;

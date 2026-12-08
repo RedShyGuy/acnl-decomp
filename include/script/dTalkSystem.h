@@ -193,6 +193,17 @@ struct TalkLabel
         return true;
     }
 
+    // (inline copies; names are ours) a file is set / the label is set from a text ("051")
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasFile() const // 0x0075BD04
+    {
+        return !m_File.isEmpty();
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetLabel(const char* label) // 0x00316D38
+    {
+        m_Label.copy(sead::SafeStringBase<char>(label), -1);
+        m_Flags = FLAG_LABEL;
+    }
+
     u32 m_Flags;                     // 0x00
     s32 m_Index;                     // 0x04 the index of the text
     s32 m_Number;                    // 0x08 the label as a number (-1: none)

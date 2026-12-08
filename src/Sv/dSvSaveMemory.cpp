@@ -1,4 +1,5 @@
 #include "Sv/dSvSaveMemory.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Sv/dSvTownTune.h"
 
 #include <cstring>
@@ -217,7 +218,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     (void)data;
     VisitorLocalInfo::s_pInstance->Func2C2B04();
     VisitorLocalInfo::s_pInstance->Func2C2CDC();
-    Func2932C4();
+    BsTimeBelWindow::StopLocal();
     AttachStageHeap();
     Func6A6EE0();
     Func2422F0();
@@ -245,7 +246,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
 // 0x005CB690 (name is ours)
 void Func5CB690()
 {
-    Func2932C4();
+    BsTimeBelWindow::StopLocal();
     AttachStageHeap();
     Func6A6EE0();
     Func2422F0();

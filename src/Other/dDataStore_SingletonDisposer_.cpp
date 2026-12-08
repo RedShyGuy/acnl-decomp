@@ -1,7 +1,7 @@
 #include "sead/seadIDisposer.h"
 #include "Other/dDataStore_SingletonDisposer_.h"
 
-// ctor candidate(s) 0x006E3148 (unverified)
+// (inline in DataStore::createInstance 0x006E3148)
 DataStore::SingletonDisposer_::SingletonDisposer_()
 {
 }

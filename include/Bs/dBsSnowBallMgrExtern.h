@@ -1,0 +1,49 @@
+#pragma once
+
+#include "decomp.h"
+
+class Actor;
+class Field;
+struct SvFgNameSet;
+struct SvTime;
+
+namespace nn {
+namespace fnd {
+struct DateTimeParameters;
+} // namespace fnd
+} // namespace nn
+
+// The functions of AcSnowBall (ModuleWinter) that BsSnowBallMgr calls through the import thunks of static.crs (names are
+// ours). Func14FE98 is for a snowman: if the actor is the one of its index, the snowman gets bit 0 of topSnowBallSize
+// cleared, its item is removed and the actor goes away. Func14FEA0 clears bit 0 of the flags +0x5AD of the actor (the
+// meanings of the two flags are unknown).
+void Func14FE98(Actor* snowBall); // 0x0014FE98 (ModuleWinter +0x00358C)
+void Func14FEA0(Actor* snowBall, bool flag1, bool flag2); // 0x0014FEA0 (ModuleWinter +0x009840)
+
+// the flags of AcSnowBall that BsSnowBallMgr sets (the class is not in the main program)
+struct SnowBallFields
+{
+    u8 _unk000[0x5AF];
+    u8 flags5AF; // 0x5AF bit 4: a preview of something built covers it (BsSnowBallMgr::OnPreview)
+};
+
+// (game code, not decompiled yet; names are ours)
+// the unit test of the places of the snowballs (BkUnitSearchCandCb; arg: a SnowBallPlaceArg*)
+struct SnowBallPlaceArg
+{
+    u8 unknown0; // 1
+    u8 unknown1; // 1 in the first round over the blocks, 0 in the second
+};
+bool Func1745CC(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x001745CC
+// the item at the unit x, z of the field is removed (the empty item placed; meanings of the details unknown)
+void Func6FC05C(s32 x, s32 z, Field* field); // 0x006FC05C
+// an object of a table of four (0x00AB8DE4) and a test of the unit x, z of it (a byte map of 112 x 96 units, 255: no)
+struct Unknown2405CC;
+Unknown2405CC* Func2405CC(u32 index); // 0x002405CC
+bool Func721370(const Unknown2405CC* map, s32 x, s32 z); // 0x00721370
+// comparisons of a time of the save data with the current date / a date (BsSnowBallMgr: the age of a snowman, 4 and more
+// melts it; the snowballs are not placed when a snowman fails the test with the current date)
+u32 Func75A338(const SvTime* time); // 0x0075A338
+bool Func303844(const SvTime* time, const nn::fnd::DateTimeParameters* date); // 0x00303844
+// the item set is not empty (? tested before a random pick; arg 0)
+s32 Func6F128C(SvFgNameSet* set, u32 arg); // 0x006F128C

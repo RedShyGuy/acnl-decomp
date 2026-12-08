@@ -53,7 +53,7 @@ oml::framework::Result BsCommonDialog::Initialize()
 // 0x00251D90 slot 0x18
 oml::framework::Result BsCommonDialog::Finalize()
 {
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     BsMenuMgr::Get()->m_HandMode = 0;
     m_Dialog.Finalize();
     s_pInstance = NULL;
@@ -129,7 +129,7 @@ void BsCommonDialog::State_In()
 void BsCommonDialog::Enter_In()
 {
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    cursor->m_Unknown0x4D7 = true;
+    cursor->m_IsLocked = true;
     cursor->Disable();
     m_Dialog.StartIn();
 }

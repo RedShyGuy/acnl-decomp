@@ -36,7 +36,10 @@ enum PacketId : u8
     PACKET_ENTRY_FINISHED_HOST = 30,    // JoinMgr
     PACKET_ENTRY_FINISHED_GUEST = 31,
     PACKET_DEMO = 57,                   // the requests of the demos between the players (demo)
+    PACKET_SHOW = 61,                   // a fish or insect shown by a player (BsShowMgr::ShowPacket)
+    PACKET_COCKROACH_GONE = 62,         // a cockroach of a room is gone (BsCockroachMgr::RemoveCockroach)
     PACKET_PIKO_HAN_TIME = 63,          // the start time of a phase of the hammer tour (BsPikoHanObjMgr::SendTime)
+    PACKET_SHOW_INSECT = 59,            // a step of showing an insect of the field (BsShowMgr::InsectPacket)
     PACKET_FISH_OWNERSHIP = 60,         // the owner of a fish of BsFishFieldMgr (BsFishFieldMgr::OwnershipPacket)
     PACKET_TRAMPLE = 0x47,              // fgobj::TramplePacket
     PACKET_BYTE_PAIR = 0x48,            // fgobj::BytePairPacket

@@ -1,4 +1,5 @@
 #include "Audio/bgm/dEvOpusCleaning.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Sound/sound_Extern.h"
 
@@ -23,7 +24,7 @@ bool audio::bgm::EvOpusCleaning::StopRequest(u8 kind, u32 id)
         GetRequestMgr()->SetFade(kind, id, 5, 0, 0);
         return true;
     }
-    if (Func2932E4()) {
+    if (BsTimeBelWindow::IsWeeding()) {
         return false;
     }
     GetRequestMgr()->SetFade(kind, id, 5, 30, 0);
@@ -33,7 +34,7 @@ bool audio::bgm::EvOpusCleaning::StopRequest(u8 kind, u32 id)
 // 0x00586994
 void audio::bgm::EvOpusCleaning::Update()
 {
-    if (m_IsActive && Func2932E4()) {
+    if (m_IsActive && BsTimeBelWindow::IsWeeding()) {
         m_IsActive = 0;
     }
 }

@@ -103,7 +103,7 @@ void BsMenuMyDesignSelect::UpdateDisabled()
         return;
     }
     // the designs shown on the field
-    Field* field = stage::GetField(static_cast<FieldName>(1));
+    Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         m_DisabledStep = -1;
         return;

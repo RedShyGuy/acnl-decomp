@@ -259,6 +259,9 @@ public:
     DECOMP_NOINLINE void CreateHeaps(); // 0x002AD7F8
     // (inline in libgarden)
     NetInsectState* GetNetState(u32 index) { return index < MAX_ENTRY ? &m_NetInsectStates[index] : NULL; }
+    // (name is ours; inline in this class, called by BsShowMgr) the net state of the entry is shared with netgame (only
+    // the first MAX_ENTRY)
+    void ShareNetState(s32 index); // 0x0071D85C
 
     static BsInsectFieldMgr* s_pInstance;
     static u8 s_AntState;                       // AntState

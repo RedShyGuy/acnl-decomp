@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBestFriendRegister.h"
+#include "Bs/dBsBalloonChat.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsMenuMgr.h"
@@ -486,7 +487,7 @@ void BsMenuBestFriendRegister::SetRow(SvPlayer* player, u32 row, s32 playerNo)
 void BsMenuBestFriendRegister::State_ChatOn()
 {
     netgame::g_PlayerFlags |= 1 << m_SelectedPlayer;
-    netgame::Func216760(netgame::g_pUnknown94FD84);
+    BsBalloonChat::s_pInstance->UpdateChatFlags();
     m_Rows[m_SelectedRow].SetOnOff(true);
     Change(&BsMenuBestFriendRegister::State_Neutral);
 }
@@ -557,7 +558,7 @@ void BsMenuBestFriendRegister::Trans_Dialog()
 void BsMenuBestFriendRegister::State_ChatOff()
 {
     netgame::g_PlayerFlags &= ~(1 << m_SelectedPlayer);
-    netgame::Func216760(netgame::g_pUnknown94FD84);
+    BsBalloonChat::s_pInstance->UpdateChatFlags();
     m_Rows[m_SelectedRow].SetOnOff(false);
     Change(&BsMenuBestFriendRegister::State_Neutral);
 }

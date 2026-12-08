@@ -147,12 +147,6 @@ bool Func150290(); // 0x00150290
 // a byte of a CRO module (the original loads a pointer the module loader sets)
 extern u8 g_ModuleStandIndex;
 
-struct FlowObject951138
-{
-    u8 _unknown0x0[0x1C];
-    u8 isDone; // 0x1C
-};
-extern FlowObject951138* g_pObject951138;
 extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
 extern u8 g_Byte0xAAEAD4;
@@ -160,9 +154,6 @@ extern u8 g_Byte0xAAEAD4;
 const s32* Func1BB904(); // 0x001BB904
 void Func1E0818(u32 value); // 0x001E0818
 void Func1E0870(u32 value); // 0x001E0870
-void Func1FE400(u32 kind); // 0x001FE400
-void Func1FE458(); // 0x001FE458
-void Func1FE478(u32 kind, script::WordFix<33>* word); // 0x001FE478
 void* Func20C4C8(SvMyDesign* designs, u32 index); // 0x0020C4C8
 // (a copy of Func20C4C8 that returns the design: designs[index], designs for an index of 10 or more)
 SvMyDesign* Func713388(SvMyDesign* designs, u32 index); // 0x00713388
@@ -174,12 +165,6 @@ bool Func23CB14(u32* value); // 0x0023CB14
 bool Func23CBC0(); // 0x0023CBC0
 bool Func23CBF0(); // 0x0023CBF0
 void Func23CC08(u32 value); // 0x0023CC08
-void Func2912B8(u32 value); // 0x002912B8
-void Func293264(); // 0x00293264
-// (game code) the sound states of the menus: whether a state is saved / the saved state / a state is set
-bool Func293168(); // 0x00293168
-u8 Func2927F8(); // 0x002927F8
-bool Func293378(u32 value); // 0x00293378
 void Func2BBDE8(void* flags, u32 index, bool value); // 0x002BBDE8
 // item into the pockets (SvPlayerInventory::AddItem with appearance)
 void Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearance, u32 c); // 0x002BFDE0

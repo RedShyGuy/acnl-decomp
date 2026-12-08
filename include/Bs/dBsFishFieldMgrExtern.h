@@ -75,6 +75,8 @@ void Func1EAAFC(AcFsFdShadow* fish, u8 player); // 0x001EAAFC
 void Func2FD6A8(g3d::Model* model, u8 alpha); // 0x002FD6A8
 // the position of the player (position may be NULL); false: no such player
 bool Func5C1760(nn::math::VEC3* position, u8 player); // 0x005C1760
+// the model of the player (AcPlayer + 0x1B4; NULL: no actor)
+class HumanModel* Func5C1A2C(u8 player); // 0x005C1A2C
 // the position and the angle of the player; false: none
 bool Func5C87AC(nn::math::VEC3* position, math::Angle16* angle, u8 player, bool flag); // 0x005C87AC
 // (once a frame before the fish of the players)

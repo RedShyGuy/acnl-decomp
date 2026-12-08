@@ -1,4 +1,5 @@
 #include "Other/dPassport.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsMenuTab.h"
@@ -34,7 +35,7 @@
 // (names after the addresses, see dSoPaCaWindowBase.h) the saved sound state, the current window of BsMenuPassport and
 // the switch between the windows; then the photo of a player
 // 0x00951018
-u8 g_Unknown951018 = 5;
+u8 g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
 // 0x00951014
 s32 g_Unknown951014;
 // 0x00954378
@@ -514,9 +515,9 @@ void Passport::State_Out()
         m_Badges[i].m_Control.Reset();
         m_Badges[i].m_Control.UnselectActive();
     }
-    if (g_Unknown951018 != 5 && g_Unknown951014 != 0) {
-        Func2912B8(g_Unknown951018);
-        g_Unknown951018 = 5;
+    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE && g_Unknown951014 != 0) {
+        BsTimeBelWindow::ShowMoney(g_SavedMoneyKind);
+        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
     }
     Change(&Passport::State_Idle);
 }
@@ -708,9 +709,9 @@ void Passport::State_ChangeBadge()
         profile->Animate();
         profile->UnbindAnimation(profileAnim, profile->FindGroup("G_change_00"), false);
         badge->UnbindAnimation(badgeAnim, badge->FindGroup("G_change_00"), false);
-        if (Func293168()) {
-            g_Unknown951018 = Func2927F8();
-            Func293264();
+        if (BsTimeBelWindow::IsMoneyShown()) {
+            g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
+            BsTimeBelWindow::HideMoney();
         }
         Change(&Passport::State_NeutralBadge);
         return;
@@ -856,9 +857,9 @@ void Passport::Trans_NeutralProfile()
     m_BadgeControl.m_Flags |= ButtonActionControl::DISABLED;
     BsMenuTab::s_Flags &= ~BsMenuTab::DO_NOT_UPDATE_BUTTONS;
     m_IsDecided = false;
-    if (g_Unknown951018 != 5) {
-        Func2912B8(g_Unknown951018);
-        g_Unknown951018 = 5;
+    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE) {
+        BsTimeBelWindow::ShowMoney(g_SavedMoneyKind);
+        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
     }
 }
 

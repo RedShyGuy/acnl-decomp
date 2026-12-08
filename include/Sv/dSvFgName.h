@@ -21,7 +21,7 @@ class SvFgName
 public:
     // Item ID. The game has this enumeration (it uses (SvFgName::Name)32766, the empty item, as template argument of
     // ExchangeBankKeywordFgNameEx; the save constructors fill empty slots with it), the binary has no identifiers: the
-    // enumerators are generated from the item list of the project (tools/build/gen_item_names.py).
+    // enumerators come from the item list of the project (Sv/dSvFgNameList.inc).
     enum Name {
 #include "Sv/dSvFgNameList.inc"
     };

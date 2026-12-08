@@ -33,9 +33,8 @@ void Func114D18(u32 value); // 0x00114D18 (Thumb)
 void Func4E8EF0(); // 0x004E8EF0
 void Func51D910(); // 0x0051D910
 void Func10CCA8(SvNpc* npcs); // 0x0010CCA8 (Thumb)
-bool Func5C58D0(); // 0x005C58D0
-void Func24DFF4(); // 0x0024DFF4
-void Func1DEDF0(); // 0x001DEDF0
+// the house of the own player (NULL: none)
+SvPlayerHouse* Func5C58D0(); // 0x005C58D0
 void Func1DEE04(); // 0x001DEE04
 void Func304D04(); // 0x00304D04
 void Func20DE60(s64* time); // 0x0020DE60
@@ -57,7 +56,6 @@ void* Func3180E4(void* object, u8 index); // 0x003180E4
 void Func5D07C0(); // 0x005D07C0
 void Func3052C4(); // 0x003052C4
 void Func305080(); // 0x00305080
-void Func2904BC(); // 0x002904BC
 void Func27D8CC(); // 0x0027D8CC
 struct SvTownMap;
 void Func27C884(SvTownMap* map, s32 index); // 0x0027C884

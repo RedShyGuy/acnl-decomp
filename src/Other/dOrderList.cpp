@@ -1,4 +1,5 @@
 #include "Other/dOrderList.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsFtrMgr_Preview.h"
 
 #include "Item/item_Api.h"
@@ -23,7 +24,7 @@ OrderList::~OrderList()
 void OrderList::Finalize()
 {
     SelectBase::Finalize();
-    Func293264();
+    BsTimeBelWindow::HideMoney();
     if (GetFtrPreview()->m_pProcess != NULL) {
         GetFtrPreview()->Hide();
     }

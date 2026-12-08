@@ -1,4 +1,5 @@
 #include "Bs/dBsTourMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsStrcMgr.h"
 #include "Bs/dBsTourMgrExtern.h"
@@ -26,8 +27,6 @@ namespace {
 
 // the seconds of the tour in which the music speeds up
 const s32 TIME_WARNING_SECONDS = 30;
-// g_Unknown951718.mode while the tour runs (meaning unknown)
-const u8 UNKNOWN_951718_MODE_PLAY = 4;
 
 // the hide-and-seek tour (ModuleTour)
 DECOMP_ALWAYS_INLINE bool IsHideAndSeek(const TourData* data)
@@ -35,10 +34,10 @@ DECOMP_ALWAYS_INLINE bool IsHideAndSeek(const TourData* data)
     return GetTourType(data->m_Tour) == isfactory::TOUR_TYPE_HIDE_AND_SEEK;
 }
 
-// the state 0x951718 of the tour (meaning unknown)
-DECOMP_ALWAYS_INLINE bool IsUnknown951718Play()
+// the timer of the tour runs
+DECOMP_ALWAYS_INLINE bool IsTourTimerRunning()
 {
-    return g_Unknown951718.mode == UNKNOWN_951718_MODE_PLAY && static_cast<s8>(g_Unknown951718.flag5) == 0;
+    return BsTimeBelWindow::s_State.mode == BsTimeBelWindow::MODE_TOUR && !BsTimeBelWindow::s_State.isEnded;
 }
 
 } // namespace
@@ -72,7 +71,7 @@ void BsTourMgr::SetState(State state)
         s_IsTimeWarned = false;
         break;
     case STATE_UNKNOWN_3:
-        Func293184(data->m_Unknown1E);
+        BsTimeBelWindow::StartTour(data->m_Unknown1E);
         break;
     case STATE_PLAY:
         if (IsHideAndSeek(data)) {
@@ -125,23 +124,23 @@ oml::framework::Result BsTourMgr::Calc()
 {
     switch (s_State) {
     case STATE_UNKNOWN_3:
-        if (IsUnknown951718Play()) {
+        if (IsTourTimerRunning()) {
             SetState(STATE_PLAY);
         }
         break;
     case STATE_PLAY:
         if (TourResult::s_pInstance->m_Unknown30 > 0) {
-            Func290B40();
+            BsTimeBelWindow::FinishTour();
             SetState(STATE_FINISH);
-        } else if (!IsUnknown951718Play()) {
+        } else if (!IsTourTimerRunning()) {
             SetState(STATE_FINISH);
-        } else if (!s_IsTimeWarned && Func2935A0() <= TIME_WARNING_SECONDS) {
+        } else if (!s_IsTimeWarned && BsTimeBelWindow::GetTourSeconds() <= TIME_WARNING_SECONDS) {
             s_IsTimeWarned = true;
             audio::bgm::GetFieldMusic()->SpeedUpIslandGame();
         }
         break;
     case STATE_FINISH:
-        if (!IsUnknown951718Play() && netgame::IsHost() && netgame::RequestLock4()) {
+        if (!IsTourTimerRunning() && netgame::IsHost() && netgame::RequestLock4()) {
             SetState(STATE_UNKNOWN_6);
         }
         break;
@@ -168,6 +167,7 @@ bool IsTourStage()
 // 0x006E16B8
 BsTourMgr::BsTourMgr()
 {
+    // empty (in the original too)
 }
 
 // 0x006E16E0

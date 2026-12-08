@@ -27,9 +27,6 @@ void Func1AD28C(void* object, u32 param); // 0x001AD28C
 void BuildSaveBlocks(NetGameMgr* mgr); // 0x001AE4AC
 void AssignPersonalId(SvPersonalId* id, const SvPersonalId* other); // 0x001B5048
 void MakePersonalId(SvPersonalId* id, const char16* name, u16 playerId, u32 gender, const SvTownId* town); // 0x001B5050
-void Func215508(void* object, u32 player); // 0x00215508
-// (the chat log g_pUnknown94FD84 after the chat of a player was turned on or off; name after the address)
-void Func216760(void* object); // 0x00216760
 bool Func23C4CC(); // 0x0023C4CC
 bool Func23C4DC(); // 0x0023C4DC
 bool Func23CB00(); // 0x0023CB00

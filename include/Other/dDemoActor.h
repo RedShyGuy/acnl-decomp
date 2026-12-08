@@ -43,6 +43,8 @@ public:
     virtual void vf_0x74(); // 0x00770564 slot 0x74 | virtual slot, introduced by AcStrcCampingCar
 
     u32 GetId() const { return m_Node.m_Id; }
+    // (game code, not decompiled yet; name is ours) bits 0 and 1 of m_Unk64 are cleared
+    void Func6E5070(); // 0x006E5070
 
     ListNodeDemoActor m_Node; // 0x48
     f32 m_Unk5C;              // 0x5C

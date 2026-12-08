@@ -16,6 +16,7 @@ enum PlayerNo : u8
     PLAYER_NO_MY_NO = 4,
     PLAYER_NO_TARGET_ALL = 4,
     PLAYER_NO_MAX = 4,
+    PLAYER_NO_TARGET_STAGE_OWNER = 5, // (EnqueuePacket) the owner of the stage (the stage control)
 };
 
 // the kind of the network game (names after libgarden)

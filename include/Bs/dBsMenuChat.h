@@ -10,8 +10,6 @@ namespace script {
 class IWord;
 } // namespace script
 
-// (game code; name after the address) takes the sent chat text (the object g_pUnknown94FD84)
-void Func218104(void* obj, const script::IWord* text); // 0x00218104
 
 // The chat input (MENU_CHAT): opens the software keyboard (BsSkb) for a chat text of at most 32 characters and sends it;
 // the keyboard stays open for the next text until the menu goes out. Class name from the RTTI, the state names from

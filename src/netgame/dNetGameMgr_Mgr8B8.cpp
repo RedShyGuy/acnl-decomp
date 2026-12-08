@@ -1,4 +1,5 @@
 #include "netgame/dGameGlobals.h"
+#include "Bs/dBsBalloonChat.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
 
@@ -56,7 +57,7 @@ void netgame::NetGameMgr::Mgr8B8::Process()
         if (list->IsProfileDone()) {
             if (list->GetResult() >= 0) {
                 m_Players[m_Current].flags |= PLAYER_FLAG_DONE;
-                BsTelop::ShowNameTelop(static_cast<BsTelop::TelopName>(27), &m_Names[m_Current]);
+                BsTelop::ShowNameTelop(BsTelop::TELOP_NEW_FRIEND, &m_Names[m_Current]);
             }
             m_Current = NO_CURRENT;
         }
@@ -83,7 +84,7 @@ bool netgame::NetGameMgr::Mgr8B8::SendProfile(PlayerNo no)
     }
     EnqueuePacket(PACKET_PROFILE, no, m_Profiles[myNo], PROFILE_SIZE);
     m_Players[no].flags |= PLAYER_FLAG_SENT;
-    Func215508(g_pUnknown94FD84, no);
+    BsBalloonChat::s_pInstance->ShowFriendRegist(no);
     return true;
 }
 

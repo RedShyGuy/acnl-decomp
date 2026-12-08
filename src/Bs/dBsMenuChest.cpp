@@ -236,7 +236,7 @@ void BsMenuChest::State_Main()
     }
     if (m_pStock->m_Button.IsSelectOkDone()) {
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        cursor->m_Unknown0x4D7 = true;
+        cursor->m_IsLocked = true;
         cursor->Disable();
         Change(&BsMenuChest::State_Out);
     }
@@ -463,7 +463,7 @@ oml::framework::Result BsMenuChest::Finalize()
         m_pStock = NULL;
     }
     BsMenuMgr::s_Result = true;
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     return oml::framework::RESULT_SUCCESS;
 }
 

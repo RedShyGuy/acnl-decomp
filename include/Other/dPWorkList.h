@@ -15,11 +15,6 @@ bool Func6CBAC8(u8 project); // 0x006CBAC8
 u8 Func5CAE10(u8 project); // 0x005CAE10
 u32 Func5CACA4(u8 entry); // 0x005CACA4
 void Func56E4B4(script::WordPtr* word, u8 entry); // 0x0056E4B4
-// (game code) the object that shows the selected project (pointer at 0x009516B0): show one / hide
-struct Unknown9516B0;
-extern Unknown9516B0* g_pUnknown9516B0;
-void Func229054(Unknown9516B0* object, u8 project); // 0x00229054
-void Func2274A4(Unknown9516B0* object); // 0x002274A4
 
 // The list of the public works projects that can be ordered. Only the class name is from the RTTI ("PWork" =
 // public works); all other names are ours.

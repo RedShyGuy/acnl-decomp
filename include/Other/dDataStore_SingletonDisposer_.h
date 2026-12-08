@@ -9,7 +9,7 @@
 class DataStore::SingletonDisposer_ : public ::sead::IDisposer
 {
 public:
-    SingletonDisposer_(); // ctor candidate(s) 0x006E3148 (unverified)
+    SingletonDisposer_(); // (inline in DataStore::createInstance 0x006E3148)
     virtual ~SingletonDisposer_(); // 0x006E3DF8 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x006E3D38 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
 };

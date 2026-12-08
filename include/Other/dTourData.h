@@ -55,8 +55,8 @@ public:
     // the half of the places for treasures of the treasure hunt (isfactory::TreasureHuntBuilder::Setup1C)
     s32 m_TreasurePairNum;  // 0x018
     s8 m_Tour;              // 0x01C the tour (see GetTourType)
-    u8 _unknown1D;
-    s8 m_Unknown1E;         // 0x01E (BsTourMgr passes it to Func293184 at STATE_UNKNOWN_3; meaning unknown)
+    u8 m_Unknown1D;         // 0x01D (1: BsTimeBelWindow shows the bell counter on the tours of the types 2, 3 and 10)
+    s8 m_Unknown1E;         // 0x01E (BsTourMgr passes it to BsTimeBelWindow::StartTour: the minutes of the tour)
     u8 _unknown1F[5];
     union {
         // the fossils of the even huts of the tour of type 9 (ishutfact2::FossilTemplateBuilder::SetupGrass)

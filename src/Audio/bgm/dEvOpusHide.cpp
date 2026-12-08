@@ -1,4 +1,5 @@
 #include "Audio/bgm/dEvOpusHide.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Sound/sound_Extern.h"
 
@@ -32,7 +33,7 @@ bool audio::bgm::EvOpusHide::StopRequest(u8 kind, u32 id)
         GetRequestMgr()->Remove(kind, id);
         return true;
     }
-    if (m_IsWaiting && g_Unknown951718.mode == 1 && g_Unknown951718.flag5 == 0) {
+    if (m_IsWaiting && BsTimeBelWindow::s_State.mode == 1 && BsTimeBelWindow::s_State.isEnded == 0) {
         return false;
     }
     if (m_StopsAtOnce) {

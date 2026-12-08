@@ -133,7 +133,7 @@ void AcNpc::vf_0xA8()
 }
 
 // 0x007531EC slot 0xAC | virtual slot, introduced by AcNpc
-void AcNpc::vf_0xAC()
+bool AcNpc::GetHandOffset(nn::math::VEC3* out, bool isFish)
 {
 }
 

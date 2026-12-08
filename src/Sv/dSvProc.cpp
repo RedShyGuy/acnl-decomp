@@ -1,4 +1,5 @@
 #include "Sv/dSvProc.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "Other/dProcThread.h"
 #include "Other/dRegion.h"
@@ -173,9 +174,9 @@ DECOMP_ALWAYS_INLINE void ApplyTown()
 
 DECOMP_ALWAYS_INLINE void ApplyFirstDay()
 {
-    if (Func5C58D0()) {
-        Func24DFF4();
-        Func1DEDF0();
+    SvPlayerHouse* house = Func5C58D0();
+    if (house != NULL) {
+        house->GetCockroachData()->Clear();
     }
     Func304D04();
 }
@@ -366,7 +367,7 @@ void SvProc::FinishApply()
 void SvReturnToLoad()
 {
     g_Unknown95D35D = 1;
-    Func2904BC();
+    BsTimeBelWindow::Stop();
     stage::Transition(stage::NAME_LOAD, 0, 0, 1, 1);
 }
 

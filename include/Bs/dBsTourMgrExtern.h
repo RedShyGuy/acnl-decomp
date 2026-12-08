@@ -20,7 +20,3 @@ void Func150440(ModuleTourHideAndSeekState* state); // 0x00150440 (ModuleTour +0
 s8 Func76F744(const u32* part); // 0x0076F744
 // (meanings unknown)
 void Func1E6384(); // 0x001E6384
-void Func293184(s8 value); // 0x00293184
-void Func290B40(); // 0x00290B40
-// the seconds left on the tour
-s32 Func2935A0(); // 0x002935A0

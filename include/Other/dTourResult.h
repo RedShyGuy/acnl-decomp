@@ -19,13 +19,20 @@ public:
 
     // an ore that a player picked up on a tour (name after the address until it is decompiled)
     void Func70D7AC(const SvFgName* item); // 0x0070D7AC
+    // (game code, not decompiled yet; names are ours) the score of the own player (m_Scores), of all players, the goal of the
+    // tour is reached (BsTimeBelWindow plays SE_SYS_TOUR_NORMA_CLEAR)
+    s32 GetMyScore() const; // 0x0070CE60
+    s32 GetTotalScore() const; // 0x0070D6AC
+    bool Func70D398() const; // 0x0070D398
 
     // (name after libgarden)
     static TourResult* s_pInstance;
 
     // (the members that BsTourMgr reads; names are ours)
-    u32 _unk00[0x30 / 4];
-    s32 m_Unknown30; // 0x30 (> 0: BsTourMgr finishes the tour after Func290B40; meaning unknown)
+    u32 _unk00[4];
+    s32 m_Scores[4]; // 0x10 the scores of the players
+    u32 _unk20[4];
+    s32 m_Unknown30; // 0x30 (> 0: BsTourMgr finishes the tour after BsTimeBelWindow::FinishTour; meaning unknown)
     u32 _unk34[2];
 };
 ASSERT_SIZE(TourResult, 0x3C);

@@ -98,10 +98,23 @@ SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
 
 // (types and member names ours) parts of the storage data that are built by their own constructors (game code, not
 // decompiled yet)
+// (a part of SvStorageDataUnk14CB4 that BsReturnSaveMgr keeps over a visit of the dream suite; names are ours)
+struct SvStorageDataUnk14E54 {
+    // (game code, not decompiled yet)
+    SvStorageDataUnk14E54(); // 0x002A769C
+
+    /* 0x0000 */ u8 unk_0x0[0x68];
+};
+ASSERT_SIZE(SvStorageDataUnk14E54, 0x68);
+
 struct SvStorageDataUnk14CB4 {
     SvStorageDataUnk14CB4(); // 0x001DF488
 
-    /* 0x0000 */ u8 unk_0x0[0x220];
+    /* 0x0000 */ u8 unk_0x0[0x1A0];
+    /* 0x01A0 */ SvStorageDataUnk14E54 unk_0x1A0; // (kept by BsReturnSaveMgr)
+    /* 0x0208 */ u8 unk_0x208[0xC];              // (kept by BsReturnSaveMgr with unk_0x214)
+    /* 0x0214 */ u32 unk_0x214;
+    /* 0x0218 */ u8 unk_0x218[8];
 };
 ASSERT_SIZE(SvStorageDataUnk14CB4, 0x220);
 

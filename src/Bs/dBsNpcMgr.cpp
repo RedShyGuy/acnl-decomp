@@ -918,7 +918,7 @@ bool BsNpcMgr::PlaceMethod2(nn::math::VEC3* position, s8 (*units)[2], s32 num)
 bool BsNpcMgr::PlaceMethod1(nn::math::VEC3* position, s8 (*units)[2], s32 num)
 {
     // in front of (z - 1) a grown tree of a random block, beside it (half a unit to the left or right)
-    Field* field = stage::GetField(static_cast<FieldName>(1));
+    Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         return false;
     }
@@ -1269,7 +1269,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
         // the chosen villager stands on a random unit of a random block away from the structure 4 (meaning unknown)
         if (m_UnknownF11C == index) {
             const nn::math::VEC3* structure = Func5C37B0(4, true);
-            Field* field = stage::GetField(static_cast<FieldName>(1));
+            Field* field = stage::GetField(FIELD_NAME_TOWN);
             if (structure != NULL && field != NULL) {
                 s32 avoidX;
                 s32 avoidZ;
@@ -1356,7 +1356,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
         if (isPlaced && netgame::IsStageControl()) {
             const u8 state = npc->unk_0x250F;
             if (state == 0 || state == 1) {
-                if (!Func51FC50(&position, true, true) || IsNpcAt(&position) || !FdInfo::HasEqualHeights(position, static_cast<FieldName>(1))) {
+                if (!Func51FC50(&position, true, true) || IsNpcAt(&position) || !FdInfo::HasEqualHeights(position, FIELD_NAME_TOWN)) {
                     isPlaced = Func51CCF4(&position, &position, 2, reinterpret_cast<const void*>(&Func51D0FC), 0, true, 0);
                 }
             }
@@ -1506,23 +1506,23 @@ namespace {
 // (inline) a unit that cannot be walked on
 inline bool IsBlockedUnit(s32 x, s32 z)
 {
-    if (FdInfo::HasPart95E93E(x, z, static_cast<FieldName>(1))) {
+    if (FdInfo::HasPart95E93E(x, z, FIELD_NAME_TOWN)) {
         return true;
     }
-    if (!FdInfo::IsFlat(x, z, static_cast<FieldName>(1)) && !FdInfo::HasPartIn891697(x, z, static_cast<FieldName>(1))) {
+    if (!FdInfo::IsFlat(x, z, FIELD_NAME_TOWN) && !FdInfo::HasPartIn891697(x, z, FIELD_NAME_TOWN)) {
         return true;
     }
-    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z, static_cast<FieldName>(1))) {
+    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z, FIELD_NAME_TOWN)) {
         return true;
     }
-    return FdInfo::HasPartIn89166C(x, z, static_cast<FieldName>(1));
+    return FdInfo::HasPartIn89166C(x, z, FIELD_NAME_TOWN);
 }
 } // namespace
 
 // 0x0069A674
 void BsNpcMgr::BuildWalkMap()
 {
-    Field* field = stage::GetField(static_cast<FieldName>(1));
+    Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         return;
     }
@@ -1549,7 +1549,7 @@ void BsNpcMgr::BuildWalkMap()
                     if (IsBlockedUnit(x, z)) {
                         continue;
                     }
-                    const u8 kind = FdInfo::GetKind(blockX, blockZ, unitX, unitZ, static_cast<FieldName>(1));
+                    const u8 kind = FdInfo::GetKind(blockX, blockZ, unitX, unitZ, FIELD_NAME_TOWN);
                     for (s32 i = 0; i < 2; i++) {
                         const s32 nextUnitX = steps[i][0] + unitX;
                         const s32 nextUnitZ = steps[i][1] + unitZ;
@@ -1560,7 +1560,7 @@ void BsNpcMgr::BuildWalkMap()
                             continue;
                         }
                         const u8 next =
-                            FdInfo::GetKind(blockX, blockZ, nextUnitX, nextUnitZ, static_cast<FieldName>(1));
+                            FdInfo::GetKind(blockX, blockZ, nextUnitX, nextUnitZ, FIELD_NAME_TOWN);
                         if (kind == next) {
                             continue;
                         }

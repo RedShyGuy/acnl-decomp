@@ -43,9 +43,6 @@ bool Func5C3B2C(const SvFgName* item, bool flag); // 0x005C3B2C
 // (game code, not decompiled yet; name is ours) the bit 5 of the byte 0x8C5 of the actor of the player (BsMenuItemChange:
 // the item of a slot cannot be planted, released or tossed while it is set)
 bool Func5C2410(u32 player); // 0x005C2410
-// the stopwatch starts with minutes / stops
-void Func290544(u32 minutes); // 0x00290544
-void Func294E4C(); // 0x00294E4C
 // states of the player action (meanings unknown)
 bool Func5C1B30(u32 unknown); // 0x005C1B30
 bool Func5C1714(); // 0x005C1714

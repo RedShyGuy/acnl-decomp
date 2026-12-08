@@ -71,6 +71,10 @@ extern const ProcName PROC_BS_STRC_CATALOG = static_cast<ProcName>(160);
 extern const ProcName PROC_BS_FLAG = static_cast<ProcName>(161);
 // 0x00887F76
 extern const ProcName PROC_BS_OBJ_CONTROL = static_cast<ProcName>(163);
+// 0x00887F78
+extern const ProcName PROC_AC_VERSATILE_PLATE = static_cast<ProcName>(164);
+// 0x00887F7A
+extern const ProcName PROC_AC_VERSATILE_FLOW = static_cast<ProcName>(165);
 // 0x00887F7C
 extern const ProcName PROC_AC_ROBJ_TRAIN = static_cast<ProcName>(166);
 // 0x00887F7E
@@ -201,8 +205,12 @@ extern const ProcName PROC_BS_FISH_MUSEUM_MGR = static_cast<ProcName>(290);
 extern const ProcName PROC_BS_SEALIFE_MUSEUM_MGR = static_cast<ProcName>(291);
 // 0x0088815E
 extern const ProcName PROC_BS_SHOW_MGR = static_cast<ProcName>(292);
+// 0x00888216
+extern const ProcName PROC_AC_OBJECT_SHOW = static_cast<ProcName>(384);
 // 0x00888218
 extern const ProcName PROC_BS_COCKROACH_MGR = static_cast<ProcName>(385);
+// 0x0088821A
+extern const ProcName PROC_AC_COCKROACH = static_cast<ProcName>(386);
 // 0x0088821C
 extern const ProcName PROC_BS_PIKO_HAN_OBJ_MGR = static_cast<ProcName>(387);
 // 0x0088821E
@@ -415,6 +423,8 @@ extern const ProcName PROC_AC_NPC_AUTO_CAMP_OUT = static_cast<ProcName>(511);
 extern const ProcName PROC_BS_AUTO_CAMP_BIRD_MGR = static_cast<ProcName>(512);
 // 0x00888318
 extern const ProcName PROC_BS_SNOW_BALL_MGR = static_cast<ProcName>(515);
+// 0x0088831A
+extern const ProcName PROC_AC_SNOW_BALL = static_cast<ProcName>(516);
 // 0x0088831C
 extern const ProcName PROC_BS_GENERAL_OBJ = static_cast<ProcName>(517);
 // 0x0088831E
@@ -443,6 +453,8 @@ extern const ProcName PROC_BS_SHADOW_MAP_MGR = static_cast<ProcName>(528);
 extern const ProcName PROC_BS_OBJ_CHECK_MGR = static_cast<ProcName>(529);
 // 0x00888336
 extern const ProcName PROC_BS_TITLE = static_cast<ProcName>(530);
+// 0x00888338
+extern const ProcName PROC_BS_NAME_WINDOW = static_cast<ProcName>(531);
 // 0x0088833A
 extern const ProcName PROC_BS_SV_MGR = static_cast<ProcName>(532);
 // 0x0088833C

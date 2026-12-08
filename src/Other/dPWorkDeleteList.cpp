@@ -1,4 +1,6 @@
 #include "Other/dPWorkDeleteList.h"
+#include "Bs/dBsStrcCatalog.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "Other/dPaneVisible.h"
 #include "Other/dFormatBuffer.h"
@@ -127,7 +129,7 @@ bool PWorkDeleteList::SetupItems()
             Func56E4B4(&m_Names[i], Func5CAE10(m_Ids[i]));
         }
         Func56E4B4(&m_Names[m_ItemNum - 1], Func5CAE10(m_Ids[m_ItemNum - 1]));
-        Func2912B8(1);
+        BsTimeBelWindow::ShowMoney(1);
         return true;
     }
     default:
@@ -184,7 +186,7 @@ void PWorkDeleteList::UpdateIn()
 // 0x0029EA28 slot 0x54
 void PWorkDeleteList::OnEnterOut()
 {
-    Func2274A4(g_pUnknown9516B0);
+    BsStrcCatalog::s_pInstance->Clear();
     m_Map.SetInOutFrame(BsMenuMapBase::ANIM_OUT, 0.0f);
     m_Map.m_pLayout->Animate();
     m_Map.UpdateIconPositions();

@@ -7,10 +7,10 @@ namespace netgame {
 const void* g_pUnknown94EB2C;
 // 0x0094EE08
 TourStatus g_TourStatus;
+// (bits 0..3: the chat of a player is on, 4..7: set by BsBalloonChat from the other players; the static initializer of
+// BsBalloonChat sets the start value)
 // 0x0094FD82
-volatile u8 g_PlayerFlags;
-// 0x0094FD84
-void* g_pUnknown94FD84;
+volatile u8 g_PlayerFlags = 0xF;
 // 0x009516CC
 u8 g_EnteringPlayer = PLAYER_NO_INVALID;
 // 0x00954238

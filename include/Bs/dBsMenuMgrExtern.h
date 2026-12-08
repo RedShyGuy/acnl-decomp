@@ -31,9 +31,6 @@ extern void* g_pModuleIndoor8E300;
 // the archives of the lasting menus are loaded (BsMenuMgr::AreArchivesLoaded)
 bool Func6E7090(); // 0x006E7090
 bool Func209D2C(); // 0x00209D2C
-bool Func294D68(); // 0x00294D68
-bool Func217678(); // 0x00217678
-bool Func60C8A8(); // 0x0060C8A8
 // (area select / QR encoder; values are the arguments)
 void Func2AE4B4(u32 value); // 0x002AE4B4
 void Func1503E0(u32 value); // 0x001503E0 (a static.crs import thunk)
@@ -41,8 +38,6 @@ void Func1503E0(u32 value); // 0x001503E0 (a static.crs import thunk)
 void Func26D8E4(void* object); // 0x0026D8E4
 // the item is a plant that the census counts when planted
 u32 Func76D5AC(const SvFgName* item); // 0x0076D5AC (a one-bit flag of the item parameters)
-// (CloseMenus asks it first)
-bool Func1FE500(); // 0x001FE500
 // a group (0..2, 3: none) of the structures 18..65 and the index in it (model house)
 u8 Func6CC9F8(u8 structure); // 0x006CC9F8
 u32 Func6CCA38(u8 structure); // 0x006CCA38

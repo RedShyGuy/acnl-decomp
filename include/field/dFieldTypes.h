@@ -29,6 +29,7 @@ const u32 ISLAND_FG_BLOCK_Z_NUM = ISLAND_BLOCK_Z_NUM - 2;
 enum FieldName : u8
 {
     FIELD_NAME_CURRENT = 0,
+    FIELD_NAME_TOWN = 1, // the field of the town (stage Village; GetFieldName)
     // the rooms of the player houses PlayerHouse0_1F..PlayerHouse3_Back (stages 3..26; six rooms per player)
     FIELD_NAME_PLAYER_HOUSE_0_1F = 2,
     FIELD_NAME_PLAYER_HOUSE_3_BACK = 25,

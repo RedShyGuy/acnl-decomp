@@ -142,7 +142,7 @@ DECOMP_ALWAYS_INLINE void ToTourDesk()
 
 DECOMP_ALWAYS_INLINE void ShowTourTelop()
 {
-    BsTelop::ShowTourTelop(static_cast<BsTelop::TelopName>(21), static_cast<TourName>(g_TourStatus.tourName));
+    BsTelop::ShowTourTelop(BsTelop::TELOP_TOUR_DEPARTING, static_cast<TourName>(g_TourStatus.tourName));
 }
 } // namespace
 

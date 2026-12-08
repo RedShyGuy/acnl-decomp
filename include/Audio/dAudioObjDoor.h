@@ -34,3 +34,33 @@ public:
     bool m_IsStarted;         // 0xDC
 };
 ASSERT_SIZE(AudioObjDoor, 0xE0);
+
+// The sequence of a door with its sounds at a place (knocking, opening, closing, the door melody; BsIndoorDoorSE plays it at
+// the doors of the rooms; the class and all names are ours)
+struct AudioDoorSequence
+{
+    // (inline in the constructor of BsIndoorDoorSE)
+    AudioDoorSequence(f32 x, f32 y, f32 z)
+        : m_Position(x, y, z), m_IsActive(false), m_Frame(0), m_KnockSound(0xFFFFFFFF), m_OpenSound(0xFFFFFFFF), m_MelodySound(0xFFFFFFFF),
+          m_CloseSound(0xFFFFFFFF), m_IsKnock(false), m_IsOpen(false), m_IsSpecialDoor(false)
+    {
+    }
+    // starts the sequence at position with the door sounds of the stage (BsStrcMgr::GetDoorSounds): knocking and/or opening;
+    // false: already running, no door or nothing to play
+    DECOMP_NOINLINE bool Start(const nn::math::VEC3* position, bool isKnock, bool isOpen, bool isIgnoreMaster); // 0x002564D8
+    // (game code, not decompiled yet) the sounds frame by frame
+    void Update(); // 0x002D6198
+
+    nn::math::VEC3 m_Position; // 0x000
+    AudioObjDoor m_Sound;      // 0x00C
+    bool m_IsActive;           // 0x0EC
+    s32 m_Frame;               // 0x0F0
+    u32 m_KnockSound;          // 0x0F4 (0xFFFFFFFF: none)
+    u32 m_OpenSound;           // 0x0F8
+    u32 m_MelodySound;         // 0x0FC
+    u32 m_CloseSound;          // 0x100
+    bool m_IsKnock;            // 0x104
+    bool m_IsOpen;             // 0x105
+    bool m_IsSpecialDoor;      // 0x106 the flag of GetDoorSounds (tent and automatic doors)
+};
+ASSERT_SIZE(AudioDoorSequence, 0x108);

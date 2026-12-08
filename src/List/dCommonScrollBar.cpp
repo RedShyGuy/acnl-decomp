@@ -41,7 +41,7 @@ void CommonScrollBar::Finalize()
     m_Layout.UnbindAllAnimation();
     m_ArcReader.Clear();
     BsHandCursor* cursor = GetHandCursor();
-    cursor->m_Unknown0x4D7 = false;
+    cursor->m_IsLocked = false;
     if (m_Unknown0x701 == true) {
         cursor->Disable();
     }
@@ -246,7 +246,7 @@ void CommonScrollBar::UpdateHandCursor()
     }
     if (m_IsThumbSelected) {
         // the thumb is grabbed with the cursor
-        GetHandCursor()->Func1F9FC4();
+        GetHandCursor()->Grip();
         MoveHandCursorToThumb();
         m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
         m_GrabOffset = 0.0f;
@@ -254,7 +254,7 @@ void CommonScrollBar::UpdateHandCursor()
         SetThumbSelected(true);
         SoundMgr::PlaySound(SE_SYS_SCROLL_BAR_ACTIVE, m_ThumbPan);
     } else if (nw::lyt::IsContain(m_pBar, pos)) {
-        GetHandCursor()->Func1F9FC4();
+        GetHandCursor()->Grip();
         MoveHandCursorToThumb();
         m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
         m_GrabOffset = 0.0f;
@@ -276,7 +276,7 @@ void CommonScrollBar::UpdateDrag()
         m_Layout.ScreenToLayout(reinterpret_cast<const nn::math::VEC2&>(Controller::GetPointer()), &pos);
     } else if (m_Mode == MODE_HAND_CURSOR) {
         if (BsMenuMgr::s_pInstance->IsRelease(PAD_GRAB)) {
-            GetHandCursor()->Func1FA0C4(false);
+            GetHandCursor()->Release(false);
             m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
             EndDrag();
             return;
@@ -334,7 +334,7 @@ void CommonScrollBar::Scroll(s32 pos)
     m_SoundBottom = m_Scroll * m_ScrollSpace - m_HalfSpace;
     if (m_IsDragging == true) {
         if (m_Mode == MODE_HAND_CURSOR) {
-            GetHandCursor()->Func1FA0C4(false);
+            GetHandCursor()->Release(false);
             m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
         }
         EndDrag();
@@ -558,7 +558,7 @@ void CommonScrollBar::UpdateMode()
                 }
                 m_Control.m_Flags |= CONTROL_FLAG_BLOCKED;
                 BsHandCursor* cursor = GetHandCursor();
-                cursor->m_Unknown0x4D7 = true;
+                cursor->m_IsLocked = true;
                 cursor->Disable();
                 m_IsPadModeEntered = true;
             }
@@ -668,7 +668,7 @@ void CommonScrollBar::LeaveMode()
     switch (m_Mode) {
     case MODE_PAD:
         m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
-        GetHandCursor()->m_Unknown0x4D7 = false;
+        GetHandCursor()->m_IsLocked = false;
         break;
     case MODE_TOUCH:
         if (m_IsDragging == true) {
@@ -677,7 +677,7 @@ void CommonScrollBar::LeaveMode()
         break;
     case MODE_HAND_CURSOR:
         if (m_IsDragging == true) {
-            GetHandCursor()->Func1FA0C4(false);
+            GetHandCursor()->Release(false);
             m_Control.m_Flags &= ~CONTROL_FLAG_BLOCKED;
             EndDrag();
         }

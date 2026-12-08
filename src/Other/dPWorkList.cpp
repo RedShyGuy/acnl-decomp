@@ -1,9 +1,8 @@
 #include "Other/dPWorkList.h"
+#include "Bs/dBsStrcCatalog.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "script/dScriptExtern.h"
-
-// 0x009516B0
-Unknown9516B0* g_pUnknown9516B0 = NULL;
 
 // 0x007F4EE8
 template CatalogBase* CatalogBase::Create<PWorkList>();
@@ -19,7 +18,7 @@ PWorkList::~PWorkList()
 void PWorkList::Finalize()
 {
     SelectBase::Finalize();
-    Func293264();
+    BsTimeBelWindow::HideMoney();
 }
 
 // 0x00770D0C slot 0x2C
@@ -44,7 +43,7 @@ bool PWorkList::SetupItems()
         }
     }
     m_ItemNum = num;
-    Func2912B8(1);
+    BsTimeBelWindow::ShowMoney(1);
     return true;
 }
 
@@ -53,16 +52,16 @@ void PWorkList::OnSelect(s32 selected, s32 prev)
 {
     SelectBase::OnSelect(selected, prev);
     if (m_Selected != -1) {
-        Func229054(g_pUnknown9516B0, m_Ids[m_Selected]);
+        BsStrcCatalog::s_pInstance->SetProject(m_Ids[m_Selected]);
     } else {
-        Func2274A4(g_pUnknown9516B0);
+        BsStrcCatalog::s_pInstance->Clear();
     }
 }
 
 // 0x006EF704 slot 0x54
 void PWorkList::OnEnterOut()
 {
-    Func2274A4(g_pUnknown9516B0);
+    BsStrcCatalog::s_pInstance->Clear();
 }
 
 // 0x006EF824 slot 0x5C
@@ -77,10 +76,10 @@ void PWorkList::UpdateWait()
     const s32 prev = m_Selected;
     SelectBase::UpdateWait();
     if (m_Selected != prev && m_Selected != -1) {
-        if (g_pUnknown9516B0 != NULL) {
-            Func229054(g_pUnknown9516B0, m_Ids[m_Selected]);
+        if (BsStrcCatalog::s_pInstance != NULL) {
+            BsStrcCatalog::s_pInstance->SetProject(m_Ids[m_Selected]);
         }
     } else if (m_Selected == -1 && prev != -1) {
-        Func2274A4(g_pUnknown9516B0);
+        BsStrcCatalog::s_pInstance->Clear();
     }
 }

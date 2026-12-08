@@ -376,7 +376,7 @@ void audio::bgm::FieldMusic::SpeedUpIslandGame()
 {
     GetRequestMgr()->SetFade(19, s_IslandGameBgm[gameIndex][gameColumn], 5, 0, 0);
     gameColumn += 2;
-    BsTelop::ShowTelop(static_cast<BsTelop::TelopName>(28));
+    BsTelop::ShowTelop(BsTelop::TELOP_GAME_30_SECONDS);
     SoundMgr::PlaySound(SE_SYS_TOUR_GAME_REMAINING, 0.0f);
     RequestMgr::EventParam param = {5, 0, -1, 0};
     GetRequestMgr()->RequestEvent(20, s_IslandGameBgm[gameIndex][gameColumn], 18, param, 0);

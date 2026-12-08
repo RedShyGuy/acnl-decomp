@@ -357,7 +357,7 @@ void DragIconControl::CheckInputForNodeTouch()
             DragIconNode* icon = GetCurrentIcon();
             icon->StartDragAnimation();
             icon->SetAttached(false);
-            GetHandCursor()->Func1F9FC4();
+            GetHandCursor()->Grip();
             if (m_pOnDragStart != NULL) {
                 m_pOnDragStart(GetCurrentIcon()->m_Index);
             }
@@ -382,14 +382,14 @@ void DragIconControl::CheckInputForNodeTouch()
                 node->RewindDragAnimation();
                 m_LastPosition = pos;
                 SelectCurrent();
-                GetHandCursor()->Func1FA0C4(false);
+                GetHandCursor()->Release(false);
                 return;
             }
             node->RewindDragAnimation();
             node->Select(false, false);
             GetCurrentIcon()->OnDropTargetLeave();
             m_pFunc = &ButtonActionControl::FUN_002f7300;
-            GetHandCursor()->Func1FA0C4(false);
+            GetHandCursor()->Release(false);
             SoundMgr::PlaySound(SE_SYS_ITEM_ICON_SET, GetCurrentIcon()->GetPan());
             return;
         }
@@ -526,7 +526,7 @@ void DragIconControl::FUN_002f7300()
     if (m_pCurrent != NULL) {
         GetCurrentIcon()->FollowParentPane();
     } else if (m_pDropTarget == NULL) {
-        if (GetHandCursor()->Func1FA040()) {
+        if (GetHandCursor()->IsIdle()) {
             m_IsDragging = false;
             m_pFunc = &ButtonActionControl::State_Normal;
         }
@@ -545,7 +545,7 @@ void DragIconControl::FUN_002f7300()
             GetCurrentIcon()->SetAttached(true);
             m_pCurrent = NULL;
         }
-        if (GetHandCursor()->Func1FA040()) {
+        if (GetHandCursor()->IsIdle()) {
             m_pFunc = &ButtonActionControl::State_Normal;
         }
         m_IsDragging = false;

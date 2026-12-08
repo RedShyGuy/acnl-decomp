@@ -54,13 +54,16 @@ public:
     u32 m_UnknownE4[(0x1A8 - 0xE4) / 4]; // 0xE4 (words: ARMCC does not use the tail padding of the bases)
     u8 m_Unknown0x1A8;
     u8 m_Action;                  // 0x1A9 (index of the action table)
-    u8 m_Unknown0x1AA[0x1B4 - 0x1AA];
+    u8 m_Unknown0x1AA[0x1AC - 0x1AA];
+    u8 m_PlayerNo;                // 0x1AC netgame::PlayerNo
+    u8 m_Unknown0x1AD[0x1B4 - 0x1AD];
     PlayerModel m_Model;          // 0x1B4
     u8 m_Unknown0x424[0x8C7 - 0x424];
     u8 m_Unknown0x8C7;            // 0x8C7 (bits 0 and 5: no menu, see BsMenuMgr::CanOpenMenuThink)
 };
 ASSERT_OFFSET(AcPlayer, m_Model, 0x1B4);
 ASSERT_OFFSET(AcPlayer, m_Action, 0x1A9);
+ASSERT_OFFSET(AcPlayer, m_PlayerNo, 0x1AC);
 ASSERT_OFFSET(AcPlayer, m_Unknown0x8C7, 0x8C7);
 
 inline const PlayerActionInfo* AcPlayer::GetActionInfo() const

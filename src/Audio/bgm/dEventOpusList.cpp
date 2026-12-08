@@ -1,4 +1,5 @@
 #include "Audio/bgm/dBgmMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Sound/sound_Extern.h"
 #include "event/event_Api.h"
 #include "netgame/netgame_Api.h"
@@ -29,13 +30,13 @@ audio::bgm::EvOpusBase* audio::bgm::EventOpusList::Select()
     }
     const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
     u8 event = Func3189EC();
-    if (Func2932E4()) {
+    if (BsTimeBelWindow::IsWeeding()) {
         return &m_Cleaning;
     }
     if (m_Hide.m_IsStarted) {
         return &m_Hide;
     }
-    if (m_Hide.m_IsWaiting && g_Unknown951718.mode == 1 && g_Unknown951718.flag5 == 0) {
+    if (m_Hide.m_IsWaiting && BsTimeBelWindow::s_State.mode == 1 && BsTimeBelWindow::s_State.isEnded == 0) {
         return &m_Hide;
     }
     if (m_Hide.m_IsResumed) {

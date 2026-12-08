@@ -161,3 +161,10 @@ void AcInsectFieldBase::vf_0xDC()
 {
 }
 
+// 0x002C40CC (name is ours)
+AcInsectFieldBase::Link::~Link()
+{
+    if (pInsect != NULL) {
+        pInsect->LeaveLink(this);
+    }
+}

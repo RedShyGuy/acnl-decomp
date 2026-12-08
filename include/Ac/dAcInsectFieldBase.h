@@ -59,5 +59,26 @@ public:
     // (the members that BsInsectFieldMgr reads; names are ours)
     u8 m_Serial;                   // 0x18C the serial of BsInsectFieldMgr::ListInsectEntry
     u8 _unk18D[3];
-    u32 _unk190[(0x1D0 - 0x190) / 4];
+    u8 _unk190[0x1C8 - 0x190];
+    u8 m_ShowState;                // 0x1C8 (BsShowMgr: 2 while it is shown, 1 and 3 other steps; meanings unknown)
+    u8 m_Unknown1C9;               // 0x1C9 (BsShowMgr clears it with m_ShowState)
+    u8 _unk1CA[2];
+    u8 m_Unknown1CC;               // 0x1CC (BsShowMgr: the insect is shown only while it is 0)
+    u8 _unk1CD[3];
+
+    // (game code, not decompiled yet; names are ours) a slot that the insect enters itself into while it is shown
+    // (BsShowMgr keeps one per player)
+    struct Link
+    {
+        DECOMP_NOINLINE Link() : pInsect(NULL), unknown4(0) {} // 0x002C40BC
+        DECOMP_NOINLINE ~Link(); // 0x002C40CC
+
+        AcInsectFieldBase* pInsect; // 0x0
+        u32 unknown4;               // 0x4
+    };
+    void LeaveLink(Link* link); // 0x002C35A0
+    void EnterLink(Link* link); // 0x002C3324
+    void Func2C3F20(); // 0x002C3F20
+    // the insect is put at a position (BsShowMgr: the left hand of the player that shows it)
+    void Func2C3D24(const nn::math::VEC3* position); // 0x002C3D24
 };

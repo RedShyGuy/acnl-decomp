@@ -1567,7 +1567,7 @@ bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
         return false;
     }
     if (field == FIELD_NAME_CURRENT) {
-        Field* field1 = stage::GetField(static_cast<FieldName>(1));
+        Field* field1 = stage::GetField(FIELD_NAME_TOWN);
         if (field1 == NULL) {
             return false;
         }

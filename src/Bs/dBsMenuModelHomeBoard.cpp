@@ -303,7 +303,7 @@ void BsMenuModelHomeBoard::Close()
         return;
     }
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    cursor->m_Unknown0x4D7 = true;
+    cursor->m_IsLocked = true;
     cursor->Disable();
     if (m_HasCloseButton == 1) {
         Change(&BsMenuModelHomeBoard::State_ButtonOut);
@@ -371,7 +371,7 @@ void BsMenuModelHomeBoard::State_BoardOut()
         }
         return;
     }
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     StopSelf();
 }
 
@@ -417,7 +417,7 @@ void BsMenuModelHomeBoard::State_Wait()
 {
     if (s_IsCloseRequested != 0) {
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        cursor->m_Unknown0x4D7 = true;
+        cursor->m_IsLocked = true;
         cursor->Disable();
         if (m_HasCloseButton == 1) {
             Change(&BsMenuModelHomeBoard::State_ButtonOut);
@@ -456,7 +456,7 @@ void BsMenuModelHomeBoard::State_Wait()
         control.m_Flags |= ButtonActionControl::DISABLED;
         BsMenuMgr::s_Unknown950D38 = 1;
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        cursor->m_Unknown0x4D7 = true;
+        cursor->m_IsLocked = true;
         cursor->Disable();
         if (m_HasCloseButton == 1) {
             Change(&BsMenuModelHomeBoard::State_ButtonOut);

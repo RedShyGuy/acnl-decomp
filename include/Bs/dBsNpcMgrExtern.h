@@ -269,9 +269,12 @@ struct UnknownA8513C
 {
     struct Entry
     {
-        u8 _0[4];
+        u8 _0[2];
+        u8 replyNumber; // 0x2 the text of STR_Reply_SPnpc
+        u8 _3;
         s8 villager; // 0x4 the index of a villager (-1: none)
-        u8 _5[7];
+        u8 _5[2];
+        char model[5]; // 0x7 (three characters)
     };
 
     u32 _0;

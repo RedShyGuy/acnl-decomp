@@ -45,8 +45,6 @@ u8* g_pUnknown94F4C8;
 // 0x00953630
 void* g_pUnknown953630;
 // (globals of another file of the game; the step "preparation of the save" of BsSvMgr reads/sets them)
-// 0x00951718
-Unknown951718 g_Unknown951718 = {0, {5, 0, 0, 0}, 0, {0, 0}, 0, {0, 0, 1, 0, 0, 0, 0}, NULL};
 // (a pointer of another file; BsSvMgr::Finalize reads it)
 // 0x0094FD5C
 void* g_pUnknown94FD5C;

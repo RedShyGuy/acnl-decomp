@@ -15,6 +15,9 @@ struct AcNpcUnknown78 {
     void Func6EA738(u32 a, const s16* angle, const void* b, f32 c, u32 d); // 0x006EA738
     void Func6EB384(u32 a, u32 animId, u32 b, f32 c, f32 d, u32 e); // 0x006EB384
 
+    // (Func7195A8 reads the part from here; its class is not known yet)
+    const void* GetUnknown3C() const { return &_unk34[(0x3C - 0x34) / 4]; }
+
     u32 _unk0[0x30 / 4];
     u8 m_State;                  // 0x30 (AcNpc 0xA8; BsNpcMgr::SetupAsrWords leaves out a special character with 27)
     u8 _unk31[3];
@@ -63,7 +66,8 @@ public:
     virtual void vf_0xA0(); // 0x0057A514 slot 0xA0 | virtual slot, introduced by AcNpc
     virtual void vf_0xA4(); // 0x00579EB8 slot 0xA4 | virtual slot, introduced by AcNpc
     virtual void vf_0xA8(); // 0x00752F54 slot 0xA8 | virtual slot, introduced by AcNpc
-    virtual void vf_0xAC(); // 0x007531EC slot 0xAC | virtual slot, introduced by AcNpc
+    // where the NPC holds an item (isFish: a fish or sea creature), from its hand or in front of it (BsHandItem; name is ours)
+    virtual bool GetHandOffset(nn::math::VEC3* out, bool isFish); // 0x007531EC slot 0xAC
     virtual void vf_0xB0(); // 0x007536A4 slot 0xB0 | virtual slot, introduced by AcNpc
     virtual void vf_0xB4(); // 0x007531B8 slot 0xB4 | virtual slot, introduced by AcNpc
     virtual void vf_0xB8(); // 0x0057BA04 slot 0xB8 | virtual slot, introduced by AcNpc

@@ -264,6 +264,9 @@ ASSERT_SIZE(SvStrcData, 0x44BC);
 
 // (game code, not decompiled yet; names are ours) the design stands are set up for a new town / cleared
 void Func27A61C(SvDesignStand* stands); // 0x0027A61C
+// (game code, not decompiled yet; name is ours) the index of the first free design stand (no coordinates; 0 if all are
+// used)
+u32 Func27A5C0(const SvDesignStand* stands); // 0x0027A5C0
 void Func27A65C(SvDesignStand* stands); // 0x0027A65C
 
 struct SvPwpProject {

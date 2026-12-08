@@ -440,7 +440,7 @@ void BsMenuBulletinBoard::State_Wait()
     }
     const s32 index = m_Control.GetPressedIndex();
     BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    handCursor->m_Unknown0x4D7 = true;
+    handCursor->m_IsLocked = true;
     handCursor->Disable();
     if (static_cast<u32>(index) >= BUTTON_NUM) {
         return;
@@ -463,7 +463,7 @@ void BsMenuBulletinBoard::Trans_Wait()
     m_Control.SetFlags(ButtonActionControl::DISABLED, false);
     m_Button.ButtonActionControl::Reset();
     m_Button.SetFlags(ButtonActionControl::DISABLED, false);
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
 }
 
 // 0x002F0310 (name from the state table)
@@ -633,7 +633,7 @@ oml::framework::Result BsMenuBulletinBoard::Initialize()
     m_IsArrowScroll = 0;
     m_IsPaperMoving = 0;
     BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    handCursor->m_Unknown0x4D7 = true;
+    handCursor->m_IsLocked = true;
     handCursor->Disable();
     Start("BsMenuBulletinBoard", s_StateInfos, 8);
     return oml::framework::RESULT_SUCCESS;
@@ -665,7 +665,7 @@ oml::framework::Result BsMenuBulletinBoard::Calc()
     if (state::Mode<BsMenuBulletinBoard>::GetState() != &BsMenuBulletinBoard::State_WindowOut &&
         m_Button.IsSelectOkDone()) {
         BsHandCursor* handCursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        handCursor->m_Unknown0x4D7 = true;
+        handCursor->m_IsLocked = true;
         handCursor->Disable();
         if (m_Button.GetDecidedIndex() == 0) {
             Change(&BsMenuBulletinBoard::State_WindowOut);
@@ -728,7 +728,7 @@ oml::framework::Result BsMenuBulletinBoard::Finalize()
     }
     m_ScrollBar.Finalize();
     BsMenuMgr::s_IsBoardClosed = 1;
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     return oml::framework::RESULT_SUCCESS;
 }
 

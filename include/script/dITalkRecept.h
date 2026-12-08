@@ -90,6 +90,7 @@ public:
     s32 m_Number;                          // 0x48 its label as a number (-1: none)
     WordFix<9> m_Name;                     // 0x4C the name of the speaker
     u8 m_NameMode;                         // 0x78 (3)
+    u8 _unk79[3];                          // (ARMCC does not put members of derived classes here)
 };
 ASSERT_SIZE(ITalkRecept, 0x7C);
 } // namespace script

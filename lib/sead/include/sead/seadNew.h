@@ -25,6 +25,11 @@ __attribute__((returns_nonnull)) void* operator new(size_t size, sead::Heap* hea
 void* operator new[](size_t size, sead::Heap* heap, int alignment); // 0x0012E3C0 (name after symbols_us)
 // (symbols_us gives 0x001328D8 both of the names above; it is the nothrow variant)
 void* operator new(size_t size, sead::Heap* heap, int alignment, const std::nothrow_t&); // 0x001328D8
+// (inline: an array on a heap calls the scalar operator, e.g. in BsBalloonChat::Initialize)
+inline void* operator new[](size_t size, sead::Heap* heap, int alignment, const std::nothrow_t& tag)
+{
+    return operator new(size, heap, alignment, tag);
+}
 void* operator new(size_t size); // 0x002FF7DC (name after the C++ operator)
 void* operator new[](size_t size); // 0x003075E0 (name after the C++ operator)
 // the nothrow operators (the callers test the result and pass a second argument in r1, scalar objects go to

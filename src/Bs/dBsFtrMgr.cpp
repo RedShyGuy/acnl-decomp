@@ -1911,3 +1911,9 @@ void BsFtrMgr::WorkPool::Finalize()
     m_pBuffer = NULL;
     std::memset(m_Bits, 0, sizeof(m_Bits));
 }
+
+// 0x00694580 (name is ours)
+BsFtrMgr::FlyingItem::~FlyingItem()
+{
+    // (only the members are destroyed)
+}

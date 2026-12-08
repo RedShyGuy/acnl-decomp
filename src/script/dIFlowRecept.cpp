@@ -1,3 +1,5 @@
+#include "Bs/dBsNameWindow.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsCommonDialog.h"
 #include "weather/weather_Api.h"
 #include "script/dIFlowRecept.h"
@@ -1119,15 +1121,15 @@ s32 IFlowRecept::EventMenu(libms::Flow* flow, const libms::FlowNodeEvent& node)
                 break;
             }
             if (hasWord) {
-                Func1FE478(kind, &word);
+                BsNameWindow::SetName(kind, &word);
             }
-            Func1FE400(kind);
+            BsNameWindow::Create(kind);
             m_EventState = 1;
             return RESULT_WAIT;
         }
         if (m_EventState == 1) {
-            if (g_pObject951138->isDone) {
-                Func1FE458();
+            if (BsNameWindow::s_pInstance->m_IsDone) {
+                BsNameWindow::End();
                 return RESULT_DONE;
             }
             return RESULT_WAIT;
@@ -1763,13 +1765,13 @@ s32 IFlowRecept::EventMenu2(libms::Flow* flow, const libms::FlowNodeEvent& node)
         return WaitMenuClosed(m_EventState);
     case 7:
         if (m_EventState == 0) {
-            Func1FE400(10);
+            BsNameWindow::Create(BsNameWindow::KIND_DREAM_ADDRESS);
             m_EventState = 1;
             return RESULT_WAIT;
         }
         if (m_EventState == 1) {
-            if (g_pObject951138->isDone) {
-                Func1FE458();
+            if (BsNameWindow::s_pInstance->m_IsDone) {
+                BsNameWindow::End();
                 return RESULT_DONE;
             }
             return RESULT_WAIT;
@@ -2167,9 +2169,9 @@ s32 IFlowRecept::Event22(libms::Flow* flow, const libms::FlowNodeEvent& node)
 {
     (void)flow;
     if (node.GetParam() != 0) {
-        Func293264();
+        BsTimeBelWindow::HideMoney();
     } else {
-        Func2912B8(4);
+        BsTimeBelWindow::ShowMoney(4);
     }
     return RESULT_DONE;
 }

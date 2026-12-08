@@ -1,4 +1,5 @@
 #include "Sc/dScStage.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsFtrMgr_Preview.h"
 #include "Other/dTicketList.h"
 
@@ -26,7 +27,7 @@ TicketList::~TicketList()
 void TicketList::Finalize()
 {
     SelectBase::Finalize();
-    Func293264();
+    BsTimeBelWindow::HideMoney();
     if (GetFtrPreview()->m_pProcess != NULL) {
         GetFtrPreview()->Hide();
     }

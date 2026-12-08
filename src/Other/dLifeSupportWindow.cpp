@@ -1,4 +1,5 @@
 #include "Other/dLifeSupportWindow.h"
+#include "Bs/dBsTimeBelWindow.h"
 
 #include "Bs/dBsMenuPassport.h"
 #include "font/dMgr.h"
@@ -16,9 +17,6 @@ const u32 INITIATIVE_NUM = 102;
 // the size of the command caches of both layouts
 const u32 CMD_CACHE_SIZE = 0x7000;
 // the argument of the sound state functions (as in BsMenuCatalog: the coupons)
-const u32 SOUND_STATE_TICKET = 4;
-// g_Unknown951018: no saved sound state
-const u8 SOUND_STATE_NONE = 5;
 
 // (inline) the button looks chosen and takes no input
 DECOMP_ALWAYS_INLINE void ShowChosen(ButtonActionNode& node)
@@ -187,11 +185,11 @@ void LifeSupportWindow::Trans_In()
             m_List.m_Layout.Animate();
         }
     }
-    if (Func293168()) {
-        g_Unknown951018 = Func2927F8();
-        Func293378(SOUND_STATE_TICKET);
+    if (BsTimeBelWindow::IsMoneyShown()) {
+        g_SavedMoneyKind = BsTimeBelWindow::GetMoneyKind();
+        BsTimeBelWindow::ChangeMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
     } else {
-        Func2912B8(SOUND_STATE_TICKET);
+        BsTimeBelWindow::ShowMoney(BsTimeBelWindow::MONEY_KIND_MEOW_COUPONS);
     }
     if (g_Unknown954378 != 0) {
         m_List.m_InOut.SetInEnd();
@@ -299,11 +297,11 @@ void LifeSupportWindow::State_Out()
     if (!isDone) {
         return;
     }
-    if (g_Unknown951018 != SOUND_STATE_NONE) {
-        Func293378(g_Unknown951018);
-        g_Unknown951018 = SOUND_STATE_NONE;
+    if (g_SavedMoneyKind != BsTimeBelWindow::MONEY_KIND_NONE) {
+        BsTimeBelWindow::ChangeMoney(g_SavedMoneyKind);
+        g_SavedMoneyKind = BsTimeBelWindow::MONEY_KIND_NONE;
     } else {
-        Func293264();
+        BsTimeBelWindow::HideMoney();
     }
     Change(&LifeSupportWindow::State_Idle);
 }

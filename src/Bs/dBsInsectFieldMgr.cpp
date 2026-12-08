@@ -93,12 +93,10 @@ DECOMP_ALWAYS_INLINE bool IsSnowWeather(u32 weather)
     return weather == weather::WEATHER_SNOW || weather == weather::WEATHER_HEAVY_SNOW;
 }
 
-// the net state shared with netgame (only the first MAX_ENTRY)
-DECOMP_ALWAYS_INLINE void ShareNetState(BsInsectFieldMgr* mgr, s32 index)
+// the net state shared with netgame (the member, inline here like in the original)
+DECOMP_ALWAYS_INLINE void ShareNetStateOf(BsInsectFieldMgr* mgr, s32 index)
 {
-    if (index < static_cast<s32>(BsInsectFieldMgr::MAX_ENTRY)) {
-        netgame::UpdateState(s_InsectNetStateIds[index], &mgr->m_NetInsectStates[index], true);
-    }
+    mgr->ShareNetState(index);
 }
 
 // the net states from netgame
@@ -159,6 +157,14 @@ DECOMP_ALWAYS_INLINE void CreateActor(BsInsectFieldMgr* mgr, BsInsectFieldMgr::L
 }
 
 } // namespace
+
+// 0x0071D85C (name is ours)
+void BsInsectFieldMgr::ShareNetState(s32 index)
+{
+    if (index < static_cast<s32>(MAX_ENTRY)) {
+        netgame::UpdateState(s_InsectNetStateIds[index], &m_NetInsectStates[index], true);
+    }
+}
 
 // 0x002AAB8C
 bool BsInsectFieldMgr::CreateAnts(const nn::math::VEC3* position)
@@ -1034,7 +1040,7 @@ void BsInsectFieldMgr::CreateInsect(item::InsectID id, const nn::math::VEC3& pos
         state.posX = static_cast<u32>(position.x) >> 2;
         state.posZ = static_cast<u32>(position.z) >> 2;
         state._unk44 = 0;
-        ShareNetState(this, index);
+        ShareNetStateOf(this, index);
     }
     m_pFree = entry->next;
     entry->next = m_pNewest;
@@ -1281,7 +1287,7 @@ oml::framework::Result BsInsectFieldMgr::Calc()
         // (the free entries have no insect)
         for (ListInsectEntry* entry = m_pFree; entry != NULL; entry = entry->next) {
             m_NetInsectStates[entry->index].id = item::INSECT_ID_INVALID;
-            ShareNetState(this, entry->index);
+            ShareNetStateOf(this, entry->index);
         }
         UpdateFlee();
     } else {

@@ -36,6 +36,6 @@ ASSERT_SIZE(SoPaCaWindowBase, 0x8);
 // (defined in dPassport.cpp; names after the addresses) the sound state the windows restore when they go out (5: none),
 // the current window of BsMenuPassport (BsMenuPassport::Window) and whether the windows are being switched by the tabs
 // (then they come in and go out with their short InOutAnimation)
-extern u8 g_Unknown951018;
+extern u8 g_SavedMoneyKind;
 extern s32 g_Unknown951014;
 extern u8 g_Unknown954378;

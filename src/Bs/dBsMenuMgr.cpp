@@ -1,4 +1,6 @@
 #include "Bs/dBsMenuMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Bs/dBsBalloonChat.h"
 
 #include "Ac/dAcPlayer.h"
 #include "Player/dPlayerApi.h"
@@ -12,6 +14,8 @@
 #include "Bs/dBsMenuMain.h"
 #include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuMgrExtern.h"
+#include "Bs/dBsNameWindow.h"
+#include "Bs/dBsTelop.h"
 #include "Bs/dBsMenuRandomHeadsUp.h"
 #include "Bs/dBsMenuRoomMgr.h"
 #include "Bs/dBsMenuTab.h"
@@ -1318,9 +1322,9 @@ bool BsMenuMgr::AreArchivesLoaded()
     bool loaded = CommonButtonSingle::LoadArchive();
     loaded &= Func6E7090();
     loaded &= Func209D2C();
-    loaded &= Func294D68();
-    loaded &= Func217678();
-    return Func60C8A8() & loaded;
+    loaded &= BsTimeBelWindow::LoadArchive();
+    loaded &= BsBalloonChat::LoadArchive();
+    return BsTelop::LoadArchive() & loaded;
 }
 
 // 0x006D425C
@@ -1497,7 +1501,7 @@ bool BsMenuMgr::OpenNextBorrowThingList()
 // 0x006D4574
 bool BsMenuMgr::CloseMenus()
 {
-    if (!Func1FE500()) {
+    if (!BsNameWindow::Close()) {
         return false;
     }
     bool isDone = true;

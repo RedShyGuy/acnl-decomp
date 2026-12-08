@@ -522,7 +522,7 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
     }
     CollectHouseDesigns();
     // the designs on the field
-    Field* field = stage::GetField(static_cast<FieldName>(1));
+    Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field != NULL) {
         const u32 width = field->GetUnitWidth();
         const u32 height = field->GetUnitHeight();

@@ -186,7 +186,7 @@ oml::framework::Result BsMenuNumberInput::Calc()
         // the button was chosen: no more digits
         m_Tenkey.Disable();
         BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-        cursor->m_Unknown0x4D7 = true;
+        cursor->m_IsLocked = true;
         cursor->Disable();
     }
     m_Tenkey.Update();
@@ -220,7 +220,7 @@ oml::framework::Result BsMenuNumberInput::Finalize()
     m_Tenkey.Finalize();
     m_Button.Finalize();
     BsMenuMgr::s_Result = m_Result;
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     s_IsOpen = 0;
     return oml::framework::RESULT_SUCCESS;
 }

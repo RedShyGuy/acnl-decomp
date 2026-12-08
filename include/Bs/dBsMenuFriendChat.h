@@ -9,10 +9,6 @@ namespace script {
 class IWord;
 } // namespace script
 
-// (game code; names after the addresses) the sent text goes into the chat log (the object g_pUnknown94FD84; isToFriend:
-// to one best friend, else to all)
-void Func215248(void* obj, const script::IWord* text, bool isToFriend); // 0x00215248
-
 // The text of the best friends (MENU_FRIEND_CHAT): the software keyboard for a text of at most 32 characters to the best
 // friend g_BestFriendIndex (or to all online best friends with -1). Class name from the RTTI, all other names are ours.
 // RTTI 16BsMenuFriendChat @ 0x008CC1E0

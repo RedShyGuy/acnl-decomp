@@ -43,6 +43,7 @@ public:
         MIX_UNKNOWN_37 = 37,  // StageOpusTour (indoor stages)
         MIX_UNKNOWN_39 = 39,  // the game camera (CameraGame::StartState13)
         MIX_UNKNOWN_43 = 43,  // the upward tilt of the game camera (CameraGame::StartUpwardTilt)
+        MIX_UNKNOWN_44 = 44,  // the countdown (BsEventMgr: removed with 45 and 43 for the announcement)
         MIX_UNKNOWN_45 = 45,  // TownState::isLow (Village/Downtown, Prologue2/4)
         MIX_UNKNOWN_46 = 46,  // the sides of the town at the ocean (UpdateSideMixes)
         MIX_UNKNOWN_47 = 47,

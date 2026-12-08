@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuItem.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Camera/camera_Api.h"
 
 #include <new>
@@ -649,14 +650,14 @@ void BsMenuItem::Trans_ShowOffEnd()
 // 0x0019AC60 (name is ours)
 void BsMenuItem::Action_Timer3()
 {
-    Func290544(3);
+    BsTimeBelWindow::StartTimer(3);
     Change(&BsMenuItem::State_Main);
 }
 
 // 0x0019AC88 (name is ours)
 void BsMenuItem::Action_Timer5()
 {
-    Func290544(5);
+    BsTimeBelWindow::StartTimer(5);
     Change(&BsMenuItem::State_Main);
 }
 
@@ -837,14 +838,14 @@ void BsMenuItem::Trans_ItemIn0()
 // 0x0019B330 (name is ours)
 void BsMenuItem::Action_Timer10()
 {
-    Func290544(10);
+    BsTimeBelWindow::StartTimer(10);
     Change(&BsMenuItem::State_Main);
 }
 
 // 0x0019B358 (name is ours)
 void BsMenuItem::Action_Timer15()
 {
-    Func290544(15);
+    BsTimeBelWindow::StartTimer(15);
     Change(&BsMenuItem::State_Main);
 }
 
@@ -1007,7 +1008,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
             num++;
         }
         if (item->GetKind() == item::KIND_TIMER) {
-            if (g_Unknown951718.mode == 2 && g_Unknown951718.flag5 == 0) {
+            if (BsTimeBelWindow::s_State.mode == 2 && BsTimeBelWindow::s_State.isEnded == 0) {
                 choices[num].SetLabel(file, SYS_2D_UI_STOP, 0, 0, ACTION_STOP, script::ChoiceItem::KIND_SELECT_ITEM);
             } else {
                 choices[num].SetLabel(file, SYS_2D_UI_TIME, 0, 0, ACTION_TIME, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -1813,7 +1814,7 @@ void BsMenuItem::Action_WriteLetter()
 // 0x0019E240 (name is ours)
 void BsMenuItem::Action_Stop()
 {
-    Func294E4C();
+    BsTimeBelWindow::StopTimer();
     Change(&BsMenuItem::State_Main);
 }
 
@@ -1980,7 +1981,7 @@ void BsMenuItem::Action_Time()
         } else {
             message = SYS_ERROR_STOPWATCH_HIDE_AND_SEEK;
         }
-    } else if (Func2932E4()) {
+    } else if (BsTimeBelWindow::IsWeeding()) {
         message = SYS_ERROR_STOPWATCH_WEEDS;
     } else if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         message = SYS_ERROR_STOPWATCH_DREAM;

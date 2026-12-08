@@ -38,8 +38,6 @@ struct CpuTimeLimit
 bool Func566AD0(); // 0x00566AD0
 // (called by the steps "reset initialization" and "end")
 void Func10C760(); // 0x0010C760
-struct SvGardenPlus;
-void Func2510F0(SvGardenPlus* data); // 0x002510F0
 // (called by the step "initialization of the game start")
 void Func6066F4(s32 value); // 0x006066F4
 void Func27EC2C(SvStepInner* request); // 0x0027EC2C
@@ -50,16 +48,12 @@ void Func27EBF0(SvStepInner* request); // 0x0027EBF0
 struct SvPlayer;
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src); // 0x006BD94C
 void Func283100(netgame::PlayerNo player); // 0x00283100
-// (called by the steps after the network error, back in the own town and after the game start)
-void Func2932C4(); // 0x002932C4
 void Func17D478(); // 0x0017D478
-void Func293988(); // 0x00293988
 void Func6F0C80(s32 a, s32 b); // 0x006F0C80
 void Func24BD74(s32 a, s32 b); // 0x0024BD74
 void Func1266A0(); // 0x001266A0
 void Func30C948(); // 0x0030C948
 void Func27E778(s32 a, s32 b); // 0x0027E778
-void Func293814(); // 0x00293814
 // (the callback at the end of the commit in a network game)
 void Func5D0334(); // 0x005D0334
 // (called by the steps of the saves of the network game; names after the addresses)

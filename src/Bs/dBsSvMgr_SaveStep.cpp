@@ -1,3 +1,5 @@
+#include "Bs/dBsCockroachMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsSvMgr_SaveStep.h"
 
 #include "Audio/bgm/dBgmMgr.h"
@@ -128,7 +130,7 @@ void BsSvMgr::SaveStep::Step_End()
     GetTalk()->HideWaitIcon(false);
     GetTalk()->Jump(5, NULL, NULL, 3);
     GetTalk()->SetJumped();
-    Func2510F0(SvGetSaveMemoryChecked());
+    BsCockroachMgr::Func2510F0(SvGetSaveMemoryChecked());
     Next();
 }
 
@@ -638,7 +640,7 @@ void BsSvMgr::SaveStep::Step_WaitCreateTown()
 // 0x0060A234 (name is ours, "通信エラー後初期化処理")
 void BsSvMgr::SaveStep::Step_InitializeAfterNetError()
 {
-    Func2932C4();
+    BsTimeBelWindow::StopLocal();
     Next();
 }
 
@@ -647,7 +649,7 @@ void BsSvMgr::SaveStep::Step_BackInOwnTown()
 {
     Func6ABAE4();
     Func17D478();
-    Func293988();
+    BsTimeBelWindow::EndWeedingEvent();
     GetGardenData()->townData.townFlags.AddCounter10<76>();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
@@ -914,7 +916,7 @@ void BsSvMgr::SaveStep::Step_CountVisits()
         player->playerFlags.unk_0xC_7 = 1;
         Func24BD74(8, 1);
     }
-    Func293814();
+    BsTimeBelWindow::ClearPlayersOfPacket();
     Next();
 }
 
@@ -1194,9 +1196,9 @@ void BsSvMgr::SaveStep::Step_EndInterruptDemo()
 void BsSvMgr::SaveStep::Step_PrepareSave()
 {
     Func17D478();
-    g_Unknown951718.unk_8 = 1;
-    if (g_Unknown951718.mode == 2 && g_Unknown951718.flag5 == 0) {
-        Func2932C4();
+    BsTimeBelWindow::s_State.isSaving = 1;
+    if (BsTimeBelWindow::s_State.mode == 2 && BsTimeBelWindow::s_State.isEnded == 0) {
+        BsTimeBelWindow::StopLocal();
     }
     Next();
 }

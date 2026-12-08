@@ -1,4 +1,5 @@
 #include "Bs/dBsPikoHanObjMgr.h"
+#include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsPikoHanObjMgrExtern.h"
 #include "netgame/dGameFunctions.h"
 #include "netgame/dPacketId.h"
@@ -29,8 +30,6 @@ const s32 TIME_LIMIT_FRAMES = 1800;
 const u32 SEND_TIME_DELAY = 750;
 // the frames of phase 4
 const u32 PHASE_4_FRAMES = 200;
-// g_Unknown951718.mode while the tour runs (meaning unknown)
-const u8 UNKNOWN_951718_MODE_PLAY = 4;
 
 // the members of the object of the module
 DECOMP_ALWAYS_INLINE PikoHanObjFields* GetFields(AcPikoHanObj* obj)
@@ -291,7 +290,7 @@ oml::framework::Result BsPikoHanObjMgr::Initialize()
 // 0x0028E000
 oml::framework::Result BsPikoHanObjMgr::Calc()
 {
-    if (!m_IsStarted && g_Unknown951718.mode == UNKNOWN_951718_MODE_PLAY && g_Unknown951718.flag5 == 0) {
+    if (!m_IsStarted && BsTimeBelWindow::s_State.mode == BsTimeBelWindow::MODE_TOUR && !BsTimeBelWindow::s_State.isEnded) {
         m_IsStarted = true;
     }
     UpdateTime();

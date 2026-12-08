@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuFriendChat.h"
+#include "Bs/dBsBalloonChat.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
@@ -47,7 +48,7 @@ oml::framework::Result BsMenuFriendChat::Initialize()
     sys::g_IsBufferOwned = false;
     m_pSkb = static_cast<BsSkb*>(ProcMgr::Create(PROC_BS_SKB, this, 0, PROC_TYPE_BASE));
     BsHandCursor* cursor = BsMenuMgr::Get()->m_pBsHandCursor;
-    cursor->m_Unknown0x4D7 = true;
+    cursor->m_IsLocked = true;
     cursor->Disable();
     BsMenuMgr::Get()->m_HandMode = 1;
     s_IsOpen = 1;
@@ -78,7 +79,7 @@ oml::framework::Result BsMenuFriendChat::Calc()
             mgr->SendBestFriendTextToAll(m_Text);
         }
         const script::WordCPtr text(reinterpret_cast<const char16*>(m_Text.getCString()), TEXT_SIZE);
-        Func215248(netgame::g_pUnknown94FD84, &text, index != -1);
+        BsBalloonChat::s_pInstance->ShowFriendChat(&text, index != -1);
         sys::SetFinished(false, sys::KEYBOARD_RESULT_NONE);
         m_pSkb->OnClose();
         m_Step++;
@@ -96,7 +97,7 @@ oml::framework::Result BsMenuFriendChat::Calc()
 oml::framework::Result BsMenuFriendChat::Finalize()
 {
     g_Unknown95F320 = 1;
-    BsMenuMgr::Get()->m_pBsHandCursor->m_Unknown0x4D7 = false;
+    BsMenuMgr::Get()->m_pBsHandCursor->m_IsLocked = false;
     m_pSkb = NULL;
     s_IsOpen = 0;
     return oml::framework::RESULT_SUCCESS;

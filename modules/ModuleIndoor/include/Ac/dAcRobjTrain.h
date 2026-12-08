@@ -15,7 +15,9 @@ public:
     virtual oml::framework::Result Draw(); // ModuleIndoor.cro +0x00A158 slot 0x30
 
     // (only what code.bin reads; names are ours)
-    u8 m_Unknown[0x484 - sizeof(UtlBase<Actor>)]; // (after the base)
+    u8 m_Unknown[0x480 - sizeof(UtlBase<Actor>)]; // (after the base)
+    u8 m_Unknown480;                  // 0x480 not 0: the train moves the cloth of BsFlag
+    u8 m_Unknown481[3];
     nn::math::MTX34 m_ShadowMatrix;   // 0x484 the world matrix of its shadow on the shadow map (BsShadowMapMgr)
 };
 ASSERT_OFFSET(AcRobjTrain, m_ShadowMatrix, 0x484);
