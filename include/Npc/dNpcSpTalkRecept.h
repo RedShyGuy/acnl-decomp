@@ -12,10 +12,10 @@ public:
     NpcSpTalkRecept(); // ctor candidate(s) 0x0029E710 (unverified)
     virtual ~NpcSpTalkRecept(); // 0x0029E750 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x0029E740 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
-    virtual void vf_0x118(); // 0x0071C8E0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x11C(); // 0x0029DF1C slot 0x11C | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x120(); // 0x0029DFEC slot 0x120 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x138(); // 0x0071C78C slot 0x138 | virtual slot, introduced by NpcTalkRecept
+    virtual u8 GetVoice(); // 0x0071C8E0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x0029DF1C slot 0x11C | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0029DFEC slot 0x120 | virtual slot, introduced by NpcTalkRecept
+    virtual bool GetName(script::WordFix<9>* name, u8* mode); // 0x0071C78C slot 0x138 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x0029E6B8 slot 0x140 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x144(); // 0x0029E6C0 slot 0x144 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x148(); // 0x0029E6C8 slot 0x148 | virtual slot, introduced by NpcSpTalkRecept

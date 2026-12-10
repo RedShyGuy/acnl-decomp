@@ -42,9 +42,6 @@ s32 g_Unknown951014;
 u8 g_Unknown954378;
 // the photo data has a photo (bit 0 of its first word)
 bool Func75EBE0(const void* photo); // 0x0075EBE0
-// the dream address of a player is set / the address (in r0:r1)
-bool Func771358(const SvDreamAddress* address); // 0x00771358
-u64 Func77131C(const SvDreamAddress* address); // 0x0077131C
 
 namespace {
 // the badge cursor without a badge

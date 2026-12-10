@@ -16,8 +16,8 @@ public:
     virtual void GetWord238(script::IWord* word); // 0x00329090 slot 0x34
     virtual void GetTag5_35(script::IWord* word, u32 index); // 0x0071C2BC slot 0x44
     virtual s32 GetValue88(u8 gender); // 0x003291E0 slot 0x88
-    virtual void vf_0x118(); // 0x00725AC0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x138(); // 0x007258EC slot 0x138 | virtual slot, introduced by NpcTalkRecept
+    virtual u8 GetVoice(); // 0x00725AC0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
+    virtual bool GetName(script::WordFix<9>* name, u8* mode); // 0x007258EC slot 0x138 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x0032901C slot 0x140 | virtual slot, introduced by NpcDemoDollTalkRecept
     virtual void vf_0x144(); // 0x003299C8 slot 0x144 | virtual slot, introduced by NpcDemoDollTalkRecept
     virtual void vf_0x148(); // 0x003299C0 slot 0x148 | virtual slot, introduced by NpcDemoDollTalkRecept

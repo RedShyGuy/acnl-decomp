@@ -99,7 +99,7 @@ u8 BsMenuMgr::s_Unknown950D34;
 // 0x00950D35
 u8 BsMenuMgr::s_SelectedSlot = 0xFF;
 // 0x00950D36
-u8 BsMenuMgr::s_Unknown950D36;
+bool BsMenuMgr::s_Unknown950D36;
 // 0x00950D37
 u8 BsMenuMgr::s_Unknown950D37;
 // 0x00950D38
@@ -1080,7 +1080,7 @@ bool BsMenuMgr::Func6D3D90(u16 value, u8 menu, u32 arg)
         s_DisabledPocketSlots = value;
         s_MenuArg = arg;
         s_SelectedSlot = 0xFF;
-        s_Unknown950D36 = 0;
+        s_Unknown950D36 = false;
     }
     return result;
 }
@@ -1550,7 +1550,7 @@ bool BsMenuMgr::Func6D46E0(u16 value, u8 menu, u32 arg)
         s_DisabledPocketSlots = value;
         s_MenuArg = arg;
         s_SelectedSlot = 0xFF;
-        s_Unknown950D36 = 0;
+        s_Unknown950D36 = false;
     }
     return result;
 }
@@ -1563,7 +1563,7 @@ bool BsMenuMgr::Func6D4724(u16 value, u8 menu, u32 arg)
     if (result) {
         s_DisabledPocketSlots = value;
         s_MenuArg = arg;
-        s_Unknown950D36 = 1;
+        s_Unknown950D36 = true;
     }
     return result;
 }

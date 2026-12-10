@@ -59,7 +59,7 @@ void MakeTownName(script::WordFix<9>* word, const SvTownId* town); // 0x0056EB34
 // a player of the save data (purpose unknown)
 SvPlayer* Func71AD8C(void* data); // 0x0071AD8C
 // the impression of the player (0..50; purpose of the value unknown)
-u32 Func7713C8(); // 0x007713C8
+u32 Func7713C8(const SvPlayer* player); // 0x007713C8
 // the conversions of the measures of Tag4_19 / Tag4_20 by region (purpose unknown)
 f32 Func5D2A54(u16 value); // 0x005D2A54
 f32 Func5D2B2C(u16 value); // 0x005D2B2C

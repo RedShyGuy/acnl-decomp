@@ -620,9 +620,10 @@ void Insert::UpdateWord238()
 void Insert::UpdateImpression(u32 index)
 {
     WordFix<36>* word = &m_Impression[index];
-    if (IsEmpty(*word) && SvGetCurrentPlayer() != NULL) {
-        u32 impression = Func7713C8();
-        const SvPlayer* player = SvGetCurrentPlayer();
+    const SvPlayer* player;
+    if (IsEmpty(*word) && (player = SvGetCurrentPlayer()) != NULL) {
+        u32 impression = Func7713C8(player);
+        player = SvGetCurrentPlayer();
         const char* label;
         if (player != NULL && player->playerInfo.IsValid() && (player->playerInfo.playerData.gender & 1) != 0) {
             label = impression <= 50 ? "STR_ImpressF" : NULL;

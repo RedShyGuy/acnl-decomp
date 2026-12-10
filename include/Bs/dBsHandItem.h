@@ -7,6 +7,7 @@
 #include "Sv/dSvFgName.h"
 
 class AcNpc;
+extern const nn::math::VEC3 VEC3_ZERO;
 
 // The items that are handed over between the players and the NPCs: one item per player. An item appears in a hand, moves to
 // the hand of the other one and vanishes there (the states of Item). Class name after the RTTI, the rest is ours.
@@ -219,6 +220,14 @@ public:
                        Drawer* drawer); // 0x0018FEC8
     bool StartNpcToNpc(u32 index, const SvFgName* item, AcNpc* npc, AcNpc* npc2, AcNpc* owner, u8 state, f32 scale, u8 holdKind,
                        Drawer* drawer); // 0x0018FFC0
+
+    // (inline) the state / the second NPC / the position of an item
+    u8 GetState(u32 index) const { return index < ITEM_NUM ? m_Items[index].m_State : static_cast<u8>(Item::STATE_NONE); }
+    AcNpc* GetNpc2(u32 index) const { return index < ITEM_NUM ? m_Items[index].m_Npc2.GetNpc() : NULL; }
+    const nn::math::VEC3* GetPosition(u32 index) const
+    {
+        return index < ITEM_NUM ? &m_Items[index].m_Position : &VEC3_ZERO;
+    }
 
     static BsHandItem* s_pInstance;
 

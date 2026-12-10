@@ -32,12 +32,12 @@ s32 NpcDemoDollTalkRecept::GetValue88(u8)
 }
 
 // 0x00725AC0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-void NpcDemoDollTalkRecept::vf_0x118()
+u8 NpcDemoDollTalkRecept::GetVoice()
 {
 }
 
 // 0x007258EC slot 0x138 | virtual slot, introduced by NpcTalkRecept
-void NpcDemoDollTalkRecept::vf_0x138()
+bool NpcDemoDollTalkRecept::GetName(script::WordFix<9>*, u8*)
 {
 }
 

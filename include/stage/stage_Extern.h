@@ -195,6 +195,9 @@ stage::Name GetStageOfStructure(u8 structure); // 0x005CAE68
 // the stage inside a structure (table 0x88C754: the first room of a house, e.g. NAME_PLAYER_HOUSE_0_1F for the house of
 // player 1; NAME_NONE for none and for 252 or more)
 stage::Name GetInsideStageOfStructure(u8 structure); // 0x005CADF8 (name is ours)
+// the number of the name of a structure / of a public works project in STR_Fobj_name (-1: none)
+s32 GetStructureNameNumber(u8 structure); // 0x005CAE80 (name is ours)
+s32 GetPublicWorkNameNumber(u8 publicWork); // 0x005CAE98 (name is ours)
 // the structure is a bridge (its category in the table 0x88CD40 is 15: exactly STRUCTURE_BRIDGE_FIRST..LAST)
 bool IsBridgeStructure(u32 structure); // 0x006CD484 (name is ours)
 // the structures with variants: 0x50..0x53 the town hall, 0x54..0x57 the train station (classic, zen, fairy-tale, modern)

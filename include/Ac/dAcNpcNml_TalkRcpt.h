@@ -43,15 +43,15 @@ public:
     virtual s32 GetMood(); // 0x00761668 slot 0xF4
     virtual void vf_0x100(); // 0x00636584 slot 0x100 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x104(); // 0x00635930 slot 0x104 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x108(); // 0x006407A4 slot 0x108 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x10C(); // 0x0063CE9C slot 0x10C | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x118(); // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x11C(); // 0x006335F8 slot 0x11C | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x120(); // 0x00633C90 slot 0x120 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x128(); // 0x0064A600 slot 0x128 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x12C(); // 0x00633BC4 slot 0x12C | virtual slot, introduced by NpcTalkRecept
+    virtual void vf_0x108(const Event* event); // 0x006407A4 slot 0x108 | virtual slot, introduced by NpcTalkRecept
+    virtual void vf_0x10C(const Event* event); // 0x0063CE9C slot 0x10C | virtual slot, introduced by NpcTalkRecept
+    virtual u8 GetVoice(); // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x006335F8 slot 0x11C | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00633C90 slot 0x120 | virtual slot, introduced by NpcTalkRecept
+    virtual void vf_0x128(bool isLost); // 0x0064A600 slot 0x128 | virtual slot, introduced by NpcTalkRecept
+    virtual void OnFlowEnd(); // 0x00633BC4 slot 0x12C | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x130(); // 0x00230A50 slot 0x130 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x138(); // 0x0076184C slot 0x138 | virtual slot, introduced by NpcTalkRecept
+    virtual bool GetName(script::WordFix<9>* name, u8* mode); // 0x0076184C slot 0x138 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x00762090 slot 0x140 | virtual slot, introduced by AcNpcNml::TalkRcpt
     virtual void vf_0x144(); // 0x00761F68 slot 0x144 | virtual slot, introduced by AcNpcNml::TalkRcpt
     virtual void vf_0x148(); // 0x007628F0 slot 0x148 | virtual slot, introduced by AcNpcNml::TalkRcpt

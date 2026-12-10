@@ -14,7 +14,7 @@ public:
     virtual ~TalkRecept(); // 0x001F1CA0 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x001F1C74 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual void vf_0x104(); // 0x001EDE2C slot 0x104 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x120(); // 0x0029DFE8 slot 0x120 | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0029DFE8 slot 0x120 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x001EDF14 slot 0x140 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x144(); // 0x001EE338 slot 0x144 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x14C(); // 0x001EE504 slot 0x14C | virtual slot, introduced by NpcSpTalkRecept

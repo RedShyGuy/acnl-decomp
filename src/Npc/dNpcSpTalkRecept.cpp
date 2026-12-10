@@ -12,22 +12,22 @@ NpcSpTalkRecept::~NpcSpTalkRecept()
 }
 
 // 0x0071C8E0 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-void NpcSpTalkRecept::vf_0x118()
+u8 NpcSpTalkRecept::GetVoice()
 {
 }
 
 // 0x0029DF1C slot 0x11C | virtual slot, introduced by NpcTalkRecept
-void NpcSpTalkRecept::vf_0x11C()
+s32 NpcSpTalkRecept::OnEvent(libms::Flow*, const libms::FlowNodeEvent&)
 {
 }
 
 // 0x0029DFEC slot 0x120 | virtual slot, introduced by NpcTalkRecept
-void NpcSpTalkRecept::vf_0x120()
+s32 NpcSpTalkRecept::OnBranch(u32*, const libms::FlowNodeBranch&)
 {
 }
 
 // 0x0071C78C slot 0x138 | virtual slot, introduced by NpcTalkRecept
-void NpcSpTalkRecept::vf_0x138()
+bool NpcSpTalkRecept::GetName(script::WordFix<9>*, u8*)
 {
 }
 

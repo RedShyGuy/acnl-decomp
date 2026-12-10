@@ -14,6 +14,7 @@
 
 namespace nw {
 namespace lyt {
+class NpcTalkRecept;
 class Group;
 class Pane;
 class TextBox;
@@ -278,7 +279,7 @@ public:
     static bool IsMoneyShown(); // 0x00293168
     static void StartTour(s8 minutes); // 0x00293184
     // (called by the talk of the villagers with the talk at object; the flag 7 of the set at +0x224 hides the money)
-    static void HideMoneyOfTalk(u8* object); // 0x0029323C
+    static void HideMoneyOfTalk(NpcTalkRecept* recept); // 0x0029323C
     static bool HideMoney(); // 0x00293264
     static void AddCount1(); // 0x00293288
     static void StopLocal(); // 0x002932C4

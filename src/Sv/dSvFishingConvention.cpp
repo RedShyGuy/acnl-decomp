@@ -146,7 +146,7 @@ DECOMP_ALWAYS_INLINE s32 PickVillager(SvFishingConvention* convention, BitSet32*
             for (s32 i = 0; i < 10; i++) {
                 SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i));
                 if (npc != NULL && Func309D64(i) < 0 && Func312888(npc) && !Func11A1E0(npc) &&
-                    Func118E3C(GetGardenPlus()->data.npcData.npcs, npc)) {
+                    !Func118E3C(GetGardenPlus()->data.npcData.npcs, npc)) {
                     index = i;
                     break;
                 }
@@ -482,7 +482,7 @@ void SvFishingConvention::Start()
     time::SvTimeSet(&startTime, start);
     time::SvTimeSet(&endTime, end);
     if ((flags >> 4) == 0) {
-        const u32 random = GetRandom(2) + 1;
+        const u32 random = GetRandom(2);
         flags = (flags & 0x8F) | ((random << 4) & 0x70);
     }
     // the tourneys of January, March, May and November have a fish, the others take any fish

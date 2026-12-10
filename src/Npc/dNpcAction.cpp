@@ -2989,3 +2989,15 @@ NpcAction::~NpcAction()
 {
     // (only the members are destroyed)
 }
+
+// 0x00770BF8 (name is ours)
+bool NpcAction::IsRequested(u8 state) const
+{
+    return m_RequestState == state;
+}
+
+// 0x00770C0C (name is ours)
+bool NpcAction::HasRequest() const
+{
+    return m_RequestState < STATE_NUM;
+}

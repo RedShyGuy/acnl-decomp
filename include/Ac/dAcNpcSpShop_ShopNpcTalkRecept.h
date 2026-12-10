@@ -16,8 +16,8 @@ public:
     virtual void OnMessageStart(script::TalkLabel* message); // 0x001BFC70 slot 0x9C
     virtual void vf_0x100(); // 0x001BFC04 slot 0x100 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x110(); // 0x001BFA94 slot 0x110 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x11C(); // 0x001BF850 slot 0x11C | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x120(); // 0x001BFA00 slot 0x120 | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x001BF850 slot 0x11C | virtual slot, introduced by NpcTalkRecept
+    virtual s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x001BFA00 slot 0x120 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x001BFB8C slot 0x140 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x144(); // 0x001C0094 slot 0x144 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x148(); // 0x001C0100 slot 0x148 | virtual slot, introduced by NpcSpTalkRecept

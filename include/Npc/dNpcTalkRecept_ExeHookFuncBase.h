@@ -1,11 +1,4 @@
 #pragma once
 
-#include "decomp.h"
+// (the class is a member of NpcTalkRecept and defined there)
 #include "Npc/dNpcTalkRecept.h"
-
-// RTTI N13NpcTalkRecept15ExeHookFuncBaseE @ 0x008CD9A4
-class NpcTalkRecept::ExeHookFuncBase
-{
-public:
-    ExeHookFuncBase(); // ctor address unknown
-};

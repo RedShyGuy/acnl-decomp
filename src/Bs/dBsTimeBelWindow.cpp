@@ -1,4 +1,5 @@
 #include "Bs/dBsTimeBelWindow.h"
+#include "Npc/dNpcTalkRecept.h"
 #include "applet/dErrEulaMgr.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsBalloonChat.h"
@@ -1498,13 +1499,13 @@ void BsTimeBelWindow::StartTour(s8 minutes)
     StartTourInline(minutes);
 }
 
-// 0x0029323C (name is ours) the money of the talk of a villager goes (the flag 7 of the set at +0x224 of the talk)
-void BsTimeBelWindow::HideMoneyOfTalk(u8* object)
+// 0x0029323C (name is ours) the money of the talk of a villager goes
+void BsTimeBelWindow::HideMoneyOfTalk(NpcTalkRecept* recept)
 {
-    if ((object[0x224] >> 7) == 0) {
+    if (!recept->m_Flags.Test(NpcTalkRecept::FLAG_MONEY_7)) {
         return;
     }
-    Func814C30(object + 0x224, 7, false);
+    recept->m_Flags.Set(NpcTalkRecept::FLAG_MONEY_7, false);
     HideMoney();
 }
 

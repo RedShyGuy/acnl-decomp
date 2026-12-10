@@ -75,6 +75,8 @@ public:
     // (the file and the entry label of FlowSystem::Start)
     void SetStart(const char* file, const char* label); // 0x005DCE44
     DECOMP_EMIT_COPY FlowSystem* GetOwner() const { return m_pOwner; } // 0x005DDCF4
+    // the current node is handled for the first time (it has not waited; name is ours)
+    DECOMP_NOINLINE bool IsFirstCall() const; // 0x0075BAE4
     void SetSelectedPocketItem(const SvFgName* item); // 0x005DB268
     void ClearSelectedPocketItem(); // 0x005DB9EC
     void ClearMarkedPocketItems(); // 0x005DBCE8
@@ -168,6 +170,12 @@ public:
     s32 Branch158(u32* index, const libms::FlowNodeBranch& node); // 0x005DDB84
     s32 Branch51(u32* index, const libms::FlowNodeBranch& node); // 0x005DDBA8
     s32 BranchSelectedItem(u32* index, const libms::FlowNodeBranch& node); // 0x005DDBF0
+
+    // the pocket item that was chosen in the item menu (the empty item: none) / its appearance / several were chosen
+    // (inline functions of the original; copies in the shared code)
+    DECOMP_NOINLINE const SvFgName* GetSelectedItem() const; // 0x0075BA7C (name is ours)
+    DECOMP_NOINLINE u8 GetSelectedAppearance() const; // 0x0075BB10 (name is ours)
+    DECOMP_NOINLINE bool IsSeveralSelected() const; // 0x0075BB4C (name is ours)
 
     static const u8 EVENT_KIND_MENU = 6;  // (name is ours)
     typedef s32 (IFlowRecept::*EventFunc)(libms::Flow* flow, const libms::FlowNodeEvent& node);

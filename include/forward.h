@@ -1166,7 +1166,7 @@ template <int N> class InstSelect; // Other/dInstSelect.h
 template <int N> class SearchCand;
 template <auto T0> class SoundObj;
 template <int N> class Tab;
-template <auto T0> class mySearchCand;
+template <int N> class mySearchCand;
 // ExchangeBankKeywordFgNameEx<SvFgName::Name>: Exchange/dExchangeBankKeyword.h
 // ExchangeBankKeywordMyDesignFgNameEx<SvFgName::Name>: Exchange/dExchangeBankKeyword.h
 template <typename T, u32 N> class BankTable; // Bank/dBankTable.h

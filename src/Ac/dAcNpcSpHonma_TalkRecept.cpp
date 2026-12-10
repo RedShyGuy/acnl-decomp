@@ -17,7 +17,7 @@ void AcNpcSpHonma::TalkRecept::vf_0x104()
 }
 
 // 0x0029DFE8 slot 0x120 | virtual slot, introduced by NpcTalkRecept
-void AcNpcSpHonma::TalkRecept::vf_0x120()
+s32 AcNpcSpHonma::TalkRecept::OnBranch(u32*, const libms::FlowNodeBranch&)
 {
 }
 

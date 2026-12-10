@@ -2411,4 +2411,38 @@ bool IFlowRecept::vf_0x30(WordFix<33>* word)
     return false;
 }
 
+// 0x0075BA7C (name is ours)
+const SvFgName* IFlowRecept::GetSelectedItem() const
+{
+    const SvPlayer* player = SvGetCurrentPlayer();
+    const u8 slot = BsMenuMgr::s_SelectedSlot;
+    if (slot < SvPlayerInventory::SIZE && player != NULL) {
+        return player->inventory.GetItem(slot, NULL);
+    }
+    return &SvFgName::s_Empty;
+}
+
+// 0x0075BB10 (name is ours)
+u8 IFlowRecept::GetSelectedAppearance() const
+{
+    const SvPlayer* player = SvGetCurrentPlayer();
+    const u8 slot = BsMenuMgr::s_SelectedSlot;
+    if (slot < SvPlayerInventory::SIZE && player != NULL) {
+        return player->inventory.GetAppearance(slot);
+    }
+    return 0;
+}
+
+// 0x0075BAE4 (name is ours)
+bool IFlowRecept::IsFirstCall() const
+{
+    return m_pOwner != NULL && m_pOwner->m_pCurrent != NULL && m_pOwner->m_pCurrent->m_Count == 0;
+}
+
+// 0x0075BB4C (name is ours)
+bool IFlowRecept::IsSeveralSelected() const
+{
+    return BsMenuMgr::s_Unknown950D36;
+}
+
 } // namespace script

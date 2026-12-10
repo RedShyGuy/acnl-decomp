@@ -207,21 +207,21 @@ public:
     DECOMP_NOINLINE void ClearRootRotation(); // 0x001AC13C
 
     // (inline; copies for the game)
-    DECOMP_EMIT_COPY bool IsAnimFinished(u32 idx) // 0x0070B674
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAnimFinished(u32 idx) // 0x0070B674
     {
         if (idx >= ANIM_SLOT_NUM) {
             return false;
         }
         return m_Anim.m_Anims[idx].IsFinished();
     }
-    DECOMP_EMIT_COPY f32 GetAnimSpeed(u32 idx) // 0x0070B794
+    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetAnimSpeed(u32 idx) // 0x0070B794
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0.0f;
         }
         return m_Anim.m_Anims[idx].GetSpeed();
     }
-    DECOMP_EMIT_COPY f32 GetAnimFrame(u32 idx) // 0x0070B7FC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetAnimFrame(u32 idx) // 0x0070B7FC
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0.0f;
@@ -229,7 +229,7 @@ public:
         return m_Anim.m_Anims[idx].GetFrame();
     }
     // the last frame step of slot idx passed frame (see g3d::BaseAnim::IsFramePassed)
-    DECOMP_EMIT_COPY bool IsAnimFramePassed(u32 idx, f32 frame) // 0x0070B820
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsAnimFramePassed(u32 idx, f32 frame) // 0x0070B820
     {
         if (idx >= ANIM_SLOT_NUM) {
             return false;
@@ -237,7 +237,7 @@ public:
         return m_Anim.m_Anims[idx].IsFramePassed(frame);
     }
     // the play mode of slot idx (g3d::FrameController::PlayMode)
-    DECOMP_EMIT_COPY u8 GetAnimPlayMode(u32 idx) // 0x0070B848
+    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetAnimPlayMode(u32 idx) // 0x0070B848
     {
         if (idx >= ANIM_SLOT_NUM) {
             return 0;
@@ -251,7 +251,7 @@ public:
     // the world position of a bone (isCurved: in the curved world)
     bool GetBonePosition(nn::math::VEC3* out, s32 boneIdx, bool isCurved) const; // 0x0070B7B8
     // the arm animation plays
-    DECOMP_EMIT_COPY bool IsArmAnimPlaying() const // 0x0070B970
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsArmAnimPlaying() const // 0x0070B970
     {
         return m_ArmFlags == 0 && m_AnimIds[ANIM_SLOT_ARMS] < ANIM_COUNT;
     }

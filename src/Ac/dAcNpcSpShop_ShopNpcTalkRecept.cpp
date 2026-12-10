@@ -27,12 +27,12 @@ void AcNpcSpShop::ShopNpcTalkRecept::vf_0x110()
 }
 
 // 0x001BF850 slot 0x11C | virtual slot, introduced by NpcTalkRecept
-void AcNpcSpShop::ShopNpcTalkRecept::vf_0x11C()
+s32 AcNpcSpShop::ShopNpcTalkRecept::OnEvent(libms::Flow*, const libms::FlowNodeEvent&)
 {
 }
 
 // 0x001BFA00 slot 0x120 | virtual slot, introduced by NpcTalkRecept
-void AcNpcSpShop::ShopNpcTalkRecept::vf_0x120()
+s32 AcNpcSpShop::ShopNpcTalkRecept::OnBranch(u32*, const libms::FlowNodeBranch&)
 {
 }
 

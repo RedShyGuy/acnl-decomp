@@ -266,7 +266,7 @@ void AcNpc::Func578A20()
 bool AcNpc::vf_0x68(u32 /* value */)
 {
     NpcTalkRecept* recept = m_pRecept;
-    if (!recept->m_Unknown20D && !recept->m_TurnCtrl.Func714620()) {
+    if (!recept->m_Unknown20D && !recept->m_TalkCtrl.IsActive()) {
         return true;
     }
     return false;
@@ -324,7 +324,7 @@ void AcNpc::vf_0xE0()
 // 0x00578C24 slot 0x6C
 bool AcNpc::vf_0x6C()
 {
-    return m_pRecept->m_TurnCtrl.m_pEndCheck != NULL;
+    return m_pRecept->m_TalkCtrl.m_pStartCheck != NULL;
 }
 
 // 0x00578C38 slot 0x15C
@@ -396,7 +396,7 @@ void AcNpc::vf_0xE4()
         return;
     }
     if (netgame::IsMultiPlayer() && IsFlag(FLAG_UNKNOWN_19) && !m_pRecept->m_Unknown20D &&
-        !m_pRecept->m_TurnCtrl.Func714620()) {
+        !m_pRecept->m_TalkCtrl.IsActive()) {
         SetIndex(m_DemoIndex);
         m_Flags.Set(FLAG_UNKNOWN_19, false);
         SetFlag2();
@@ -1085,10 +1085,10 @@ wait:
 bool AcNpc::vf_0x134()
 {
     if (IsFlag(FLAG_UNKNOWN_5)) {
-        return m_pRecept->m_TurnCtrl.Func23A7BC(true);
+        return m_pRecept->m_TalkCtrl.Prepare(true);
     }
     AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
-    return m_pRecept->m_TurnCtrl.Func23A810(player, g_Unknown9547E2);
+    return m_pRecept->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2);
 }
 
 // 0x0057A514 slot 0xA0
@@ -1386,12 +1386,12 @@ oml::framework::Result AcNpc::Calc()
     }
 
     // the talk animation of the face
-    if (m_pRecept->m_Flags224 & 1) {
+    if (m_pRecept->m_Flags.Test(NpcTalkRecept::FLAG_FACE_TALK)) {
         HumanFaceAnimControl* face = m_pModel->GetFaceCtrl();
         if (face != NULL && !face->m_Unknown17) {
             face->m_Unknown16 = true;
         }
-        m_pRecept->m_Flags224 &= ~1;
+        m_pRecept->m_Flags.m_Bits[0] &= ~1;
     }
     const bool isFalling = is7533C4 && IsFlag(FLAG_UNKNOWN_2) && !isState27;
     m_Action.NpcMove::Update(isFalling);
@@ -1415,9 +1415,9 @@ oml::framework::Result AcNpc::Calc()
     }
 
     NpcTalkRecept* recept = m_pRecept;
-    if (recept->m_Unknown20D || recept->m_TurnCtrl.Func714620()) {
+    if (recept->m_Unknown20D || recept->m_TalkCtrl.IsActive()) {
         if (m_pNetRecord == NULL || IsRecordControlledHere(m_pNetRecord)) {
-            m_pRecept->m_TurnCtrl.Func23A864();
+            m_pRecept->m_TalkCtrl.Update();
         }
     } else {
         // another player talks to the NPC
@@ -1444,10 +1444,10 @@ oml::framework::Result AcNpc::Calc()
                 demo::EndTalk(this);
             }
         } else if (IsFlag(FLAG_UNKNOWN_13)) {
-            sead::IDelegateR<bool>* check = m_pRecept->m_TurnCtrl.m_pEndCheck;
+            sead::IDelegateR<bool>* check = m_pRecept->m_TalkCtrl.m_pStartCheck;
             if (check != NULL && check->invoke()) {
-                m_pRecept->m_TurnCtrl.m_pEndCheck = NULL;
-                m_pRecept->m_TurnCtrl.m_Unknown0C = false;
+                m_pRecept->m_TalkCtrl.m_pStartCheck = NULL;
+                m_pRecept->m_TalkCtrl.m_IsStartWaiting = false;
             }
         } else if (m_pSequence != NULL) {
             if (m_pSequence->invoke()) {
@@ -1629,7 +1629,7 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
             vf_0x90(message);
         }
         NpcTalkRecept* recept = m_pRecept;
-        sead::IDelegateR<bool>* check = recept->m_TurnCtrl.m_pEndCheck;
+        sead::IDelegateR<bool>* check = recept->m_TalkCtrl.m_pStartCheck;
         if (IsFlag(FLAG_UNKNOWN_13)) {
             return;
         }
@@ -1641,17 +1641,17 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         if (check != NULL) {
             const bool isEnded = check->invoke();
             if (isEnded) {
-                m_pRecept->m_TurnCtrl.m_pEndCheck = NULL;
+                m_pRecept->m_TalkCtrl.m_pStartCheck = NULL;
             }
-            m_pRecept->m_TurnCtrl.m_Unknown0C = !isEnded;
+            m_pRecept->m_TalkCtrl.m_IsStartWaiting = !isEnded;
             if (!isEnded) {
                 return;
             }
         }
         if (IsFlag(FLAG_UNKNOWN_5)) {
-            m_pRecept->m_TurnCtrl.Func23A7BC(true);
+            m_pRecept->m_TalkCtrl.Prepare(true);
         } else {
-            m_pRecept->m_TurnCtrl.Func23A810(demo::PlayerGetActorEntry(player, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.PrepareTurn(demo::PlayerGetActorEntry(player, false), g_Unknown9547E2);
         }
         m_pRecept->vf_0xFC();
         return;
@@ -1666,9 +1666,9 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         if (IsFlag(FLAG_UNKNOWN_13)) {
             m_Flags.Set(FLAG_UNKNOWN_14, true);
         } else if (IsFlag(FLAG_UNKNOWN_5)) {
-            m_pRecept->m_TurnCtrl.Func23A28C(true);
+            m_pRecept->m_TalkCtrl.StartTalk(true);
         } else {
-            m_pRecept->m_TurnCtrl.Func23A2E0(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.StartTalkTurn(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), g_Unknown9547E2);
         }
         return;
     case 14:
@@ -1926,7 +1926,7 @@ void* AcNpc::vf_0x5C()
 // 0x00752DB8 slot 0x58
 const nn::math::VEC3_* AcNpc::vf_0x58()
 {
-    if (m_pRecept->m_Flags224 & 2) {
+    if (m_pRecept->m_Flags.Test(NpcTalkRecept::FLAG_UNKNOWN_1)) {
         return DemoActor::vf_0x58();
     }
     return NULL;
@@ -1969,7 +1969,7 @@ bool AcNpc::Func752DE0(DemoActor* actor, bool flag)
             }
         }
     }
-    if (!m_pRecept->m_Unknown20D && !m_pRecept->m_TurnCtrl.Func714620()) {
+    if (!m_pRecept->m_Unknown20D && !m_pRecept->m_TalkCtrl.IsActive()) {
         return true;
     }
     return false;
@@ -2106,7 +2106,7 @@ void AcNpc::GetUnit(s32* x, s32* z) const
 // 0x00753238 slot 0x60
 const nn::math::VEC3_* AcNpc::vf_0x60()
 {
-    if (!(m_pRecept->m_Flags224 & 4)) {
+    if (!m_pRecept->m_Flags.Test(NpcTalkRecept::FLAG_UNKNOWN_2)) {
         return NULL;
     }
     if (IsFlag(FLAG_UNKNOWN_15)) {

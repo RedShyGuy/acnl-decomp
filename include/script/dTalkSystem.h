@@ -69,6 +69,17 @@ struct TalkAttribute
         return speaker;
     }
 
+    // (inline functions of the original whose copies lie in the shared code; names are ours) the conditions of a text that
+    // is picked at random: the sex of the player ([7]; 0: both, 1: male, 2: female), [1] is 1, the hour ([6]), the day of
+    // the month ([9]) and the month or the season ([8]) of the date of the talk
+    DECOMP_NOINLINE u8 GetPlayerSex() const; // 0x0075C454
+    DECOMP_NOINLINE bool IsRandom() const; // 0x0075C46C
+    DECOMP_NOINLINE bool IsHour(const TalkSystem* talk) const; // 0x0075C390
+    DECOMP_NOINLINE bool IsDay(const TalkSystem* talk) const; // 0x0075C480
+    DECOMP_NOINLINE bool IsMonth(const TalkSystem* talk) const; // 0x0075C224
+    // the window of the speaker (TalkSeq::s_SpeakerWindows)
+    DECOMP_NOINLINE u8 GetWindow() const; // 0x0075C574
+
     const u8* pData;  // 0x0
     u8 speaker;       // 0x4 (SPEAKER_NUM: the one of the attribute)
 };
@@ -191,6 +202,13 @@ struct TalkLabel
             return false;
         }
         return true;
+    }
+
+    // the index, the number or the label is set (name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasLabel() const // 0x0075BCAC
+    {
+        return ((m_Flags & FLAG_INDEX) != 0 && m_Index != -1) || ((m_Flags & FLAG_NUMBER) != 0 && m_Number != -1) ||
+               ((m_Flags & FLAG_LABEL) != 0 && !m_Label.isEmpty());
     }
 
     // (inline copies; names are ours) a file is set / the label is set from a text ("051")
@@ -507,6 +525,28 @@ public:
     DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFinished() const // 0x0075E10C
     {
         return (m_State == STATE_IDLE) & m_pJump->IsEnd();
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsClosed() const // 0x0075DDE4
+    {
+        return m_State == STATE_CLOSED;
+    }
+    // the next message is the end
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsJumpEnd() const // 0x0075BD2C
+    {
+        return m_pJump->IsEnd();
+    }
+    // the file and the index of the current message, the number of texts of its file
+    DECOMP_EMIT_COPY DECOMP_NOINLINE const sead::FixedSafeString<32>* GetMessageFile() const // 0x0075DDD8
+    {
+        return &m_pMessage->m_File;
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMessageIndex() const // 0x0075DE94
+    {
+        return m_pMessage->m_Index;
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTextNum() // 0x0075E138
+    {
+        return m_Message.GetTextNum();
     }
     // the number of the label of the current message
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMessageNumber() const // 0x0075DF98

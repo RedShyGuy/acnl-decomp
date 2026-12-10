@@ -74,6 +74,9 @@ const NpcAction::UpdateFunc NpcAction::s_SubStates11[2] = {&NpcAction::SubState1
 // (the speeds 4 and 5 of the movement of the NPCs, read by AcNpc::LoadUserData; defined here so that AcNpc does not fold them)
 // 0x00881B40
 extern const f32 g_Unknown881B40 = 1.25f;
+// (read by the static initializer of NpcTalkRecept)
+// 0x00881B3C
+extern const f32 g_Unknown881B3C = 2.0f;
 // 0x00881B44
 extern const f32 g_Unknown881B44 = 0.8f;
 // (a constant of another file read by the shadow of the NPCs; defined here so that AcNpc does not fold it)

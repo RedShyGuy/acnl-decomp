@@ -396,7 +396,7 @@ public:
     static u8 s_Unknown950D33;
     static u8 s_Unknown950D34;
     static u8 s_SelectedSlot;      // the pocket slot of the item menu
-    static u8 s_Unknown950D36;
+    static bool s_Unknown950D36; // several items can be chosen (BsMenuItemSelect::m_IsMulti)
     static u8 s_Unknown950D37;
     static u8 s_Unknown950D38;
     static u8 s_Unknown950D39;

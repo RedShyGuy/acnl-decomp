@@ -76,6 +76,11 @@ public:
             seq->m_IsAborted = 1;
         }
     }
+    // no flow and no message runs (name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFinished() const // 0x0075DD30
+    {
+        return m_pCurrent == NULL && m_Message.m_State == FlowMessage::STATE_NONE;
+    }
     DECOMP_EMIT_COPY FlowSeq* GetCurrent() { return m_pCurrent; } // 0x00600CB8
     DECOMP_EMIT_COPY nn::fnd::DateTimeParameters* GetDate() { return m_pDate; } // 0x00600D80
     // (inline) the state machine

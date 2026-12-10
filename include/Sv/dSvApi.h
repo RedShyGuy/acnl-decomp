@@ -56,6 +56,10 @@ bool IsSaveIoOnNpcData(); // 0x00607F8C
 // whether it is working on one of the four players of the town (index 0..3)
 bool IsSaveIoOnPlayer(u8 index); // 0x00608298
 
+// the dream address of a player is set / the address (in r0:r1)
+bool Func771358(const SvDreamAddress* address); // 0x00771358
+u64 Func77131C(const SvDreamAddress* address); // 0x0077131C
+
 // the save file and its parts (names are ours)
 SvGardenPlus* GetGardenPlus(); // 0x002FB344
 SvGardenData* GetGardenData(); // 0x002FAEAC

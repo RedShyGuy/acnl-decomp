@@ -77,6 +77,9 @@ public:
                    const s16* angle, const s16* turnStep, u8 turnDirection, const Param* moveParam); // 0x006E7D54
     // the requests of the states 0 to 4 (states 1 to 3 move with the speed m_MoveSpeeds[0..2])
     s32 RequestState0(u8 priority, f32 morphFrames); // 0x006EA77C
+    // a request waits / the request of state waits (inline functions of the original; copies in the shared code)
+    DECOMP_NOINLINE bool HasRequest() const; // 0x00770C0C
+    DECOMP_NOINLINE bool IsRequested(u8 state) const; // 0x00770BF8
     s32 RequestState1(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA7D4
     s32 RequestState2(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA198
     s32 RequestState3(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA6CC

@@ -17,7 +17,7 @@ void AcNpcSpPreSisyo::TalkRecept::vf_0x104()
 }
 
 // 0x0027EDF4 slot 0x108 | virtual slot, introduced by NpcTalkRecept
-void AcNpcSpPreSisyo::TalkRecept::vf_0x108()
+void AcNpcSpPreSisyo::TalkRecept::vf_0x108(const Event*)
 {
 }
 

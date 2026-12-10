@@ -162,37 +162,37 @@ void AcNpcNml::TalkRcpt::vf_0x104()
 }
 
 // 0x006407A4 slot 0x108 | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x108()
+void AcNpcNml::TalkRcpt::vf_0x108(const Event*)
 {
 }
 
 // 0x0063CE9C slot 0x10C | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x10C()
+void AcNpcNml::TalkRcpt::vf_0x10C(const Event*)
 {
 }
 
 // 0x00762BE8 slot 0x118 | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x118()
+u8 AcNpcNml::TalkRcpt::GetVoice()
 {
 }
 
 // 0x006335F8 slot 0x11C | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x11C()
+s32 AcNpcNml::TalkRcpt::OnEvent(libms::Flow*, const libms::FlowNodeEvent&)
 {
 }
 
 // 0x00633C90 slot 0x120 | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x120()
+s32 AcNpcNml::TalkRcpt::OnBranch(u32*, const libms::FlowNodeBranch&)
 {
 }
 
 // 0x0064A600 slot 0x128 | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x128()
+void AcNpcNml::TalkRcpt::vf_0x128(bool)
 {
 }
 
 // 0x00633BC4 slot 0x12C | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x12C()
+void AcNpcNml::TalkRcpt::OnFlowEnd()
 {
 }
 
@@ -202,7 +202,7 @@ void AcNpcNml::TalkRcpt::vf_0x130()
 }
 
 // 0x0076184C slot 0x138 | virtual slot, introduced by NpcTalkRecept
-void AcNpcNml::TalkRcpt::vf_0x138()
+bool AcNpcNml::TalkRcpt::GetName(script::WordFix<9>*, u8*)
 {
 }
 

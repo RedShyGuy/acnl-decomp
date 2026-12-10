@@ -14,7 +14,7 @@ public:
     virtual ~TalkRecept(); // 0x00210430 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x00210420 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual void vf_0x104(); // 0x0020EDF4 slot 0x104 | virtual slot, introduced by NpcTalkRecept
-    virtual void vf_0x108(); // 0x002103CC slot 0x108 | virtual slot, introduced by NpcTalkRecept
+    virtual void vf_0x108(const Event* event); // 0x002103CC slot 0x108 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x140(); // 0x0020EF18 slot 0x140 | virtual slot, introduced by NpcSpTalkRecept
     virtual void vf_0x144(); // 0x0020FEF0 slot 0x144 | virtual slot, introduced by NpcSpTalkRecept
 };

@@ -14,5 +14,3 @@ u32 Func6C9D58(); // 0x006C9D58
 bool Func5C3F4C(); // 0x005C3F4C
 // the date of the hide-and-seek of the save data (GardenPlus + 0x40690; the flag: meaning unknown)
 nn::fnd::DateTimeParameters Func757AF4(const void* data, bool flag); // 0x00757AF4
-// a bit of a set of 19 bits (the talk of the villagers)
-void Func814C30(u8* bits, u32 index, bool value); // 0x00814C30

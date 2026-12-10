@@ -17,7 +17,7 @@ void AcNpcSpRollan::TalkRecept::vf_0x104()
 }
 
 // 0x002103CC slot 0x108 | virtual slot, introduced by NpcTalkRecept
-void AcNpcSpRollan::TalkRecept::vf_0x108()
+void AcNpcSpRollan::TalkRecept::vf_0x108(const Event*)
 {
 }
 

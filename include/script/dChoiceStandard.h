@@ -15,6 +15,7 @@ struct ChoiceItemData
 {
     static const u8 TYPE_WORD = 0;   // the text is pWord
     static const u8 TYPE_LABEL = 1;  // the text is the string number of label (StrMgr)
+    static const u8 TYPE_NONE = 2;   // no text
 
     u8 type;          // 0x00
     const IWord* pWord;  // 0x04 (TYPE_WORD)
@@ -28,10 +29,16 @@ struct ChoiceItemData
     u8 isPeriod;         // 0x1E a "." is appended
     u8 isExclamation;    // 0x1F a "!" is appended
 
-    // (game code; names are ours) no text / the text of the string number of label
+    // (names are ours) no text / the text of the string number of label / the text of word
     ChoiceItemData(); // 0x005E40AC
+    ChoiceItemData(const char* label, s32 number, s32 value, s32 sound, s32 data, u8 kind); // 0x005E4020
+    ChoiceItemData(const IWord* word, s32 value, s32 sound, s32 data, u8 kind); // 0x005E4068
     ~ChoiceItemData(); // 0x005E40E8
     void SetLabel(const char* label, s32 number, s32 value, s32 sound, s32 data, u8 kind); // 0x005E3F94
+    void SetWord(const IWord* word, s32 value, s32 sound, s32 data, u8 kind); // 0x005E3FDC
+    // the upper case and the end of the sentence the kind of the choice (0..7, meaning unknown) has in the language of the
+    // game
+    void SetPunctuation(u32 punctuation); // 0x005E3E14
 };
 ASSERT_SIZE(ChoiceItemData, 0x20);
 

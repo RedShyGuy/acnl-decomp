@@ -23,6 +23,11 @@ struct Tag
     static const char16 TAG_END = 0xF;  // 0x0F, group, index (name is ours)
 
     static Tag GetTag(const char16* const* text); // 0x005D855C (name after libgarden)
+    // the first byte of the arguments (name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void GetArg(u8* value) const // 0x0075B938
+    {
+        *value = *reinterpret_cast<const u8*>(args);
+    }
 
     const char16* data;   // 0x00
     s32 group;            // 0x04 (none: 0x7FFFFFFF)

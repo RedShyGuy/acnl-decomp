@@ -51,6 +51,9 @@ class Random;
 } // namespace math
 
 struct BitSet32 {
+    BitSet32() {}
+    // num places with the set ones in bits
+    BitSet32(u32 num, u32 bits); // 0x00116ED6 (Thumb)
     // (game code, Thumb, not decompiled yet) a bit is set / cleared / all places are set or none / a copy (two copies)
     // / a random set index
     void Add(u32 index); // 0x00116E48 (Thumb)
