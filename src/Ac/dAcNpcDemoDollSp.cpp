@@ -17,27 +17,27 @@ bool AcNpcDemoDollSp::EndInitialize()
 }
 
 // 0x0071B59C slot 0xA8 | virtual slot, introduced by AcNpc
-void AcNpcDemoDollSp::vf_0xA8()
+bool AcNpcDemoDollSp::vf_0xA8(u16* /* index */)
 {
 }
 
 // 0x0027E43C slot 0xF4 | virtual slot, introduced by AcNpc
-void AcNpcDemoDollSp::vf_0xF4()
+NpcModelBase* AcNpcDemoDollSp::vf_0xF4()
 {
 }
 
 // 0x0071B5C8 slot 0xF8 | virtual slot, introduced by AcNpc
-void AcNpcDemoDollSp::vf_0xF8()
+void* AcNpcDemoDollSp::vf_0xF8()
 {
 }
 
 // 0x0027E430 slot 0xFC | virtual slot, introduced by AcNpc
-void AcNpcDemoDollSp::vf_0xFC()
+NpcModel* AcNpcDemoDollSp::vf_0xFC()
 {
 }
 
 // 0x0071B5BC slot 0x100 | virtual slot, introduced by AcNpc
-void AcNpcDemoDollSp::vf_0x100()
+void* AcNpcDemoDollSp::vf_0x100()
 {
 }
 

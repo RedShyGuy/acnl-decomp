@@ -7,7 +7,7 @@ HalloweenWalk::AStarForeachCB::AStarForeachCB()
 }
 
 // 0x0022D204 slot 0x00 | virtual slot, introduced by HalloweenWalk::AStarForeachCB
-void HalloweenWalk::AStarForeachCB::vf_0x00()
+void HalloweenWalk::AStarForeachCB::Call(RoadSearchNode* node)
 {
 }
 

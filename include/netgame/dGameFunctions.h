@@ -44,12 +44,7 @@ void FinishSendGarden(SvGardenData* garden); // 0x0027AB14
 void Func283200(u32 player, bool flag); // 0x00283200
 void Func283234(); // 0x00283234
 void Func283328(); // 0x00283328
-void Func29D318(void* object); // 0x0029D318
-void Func29D3CC(void* object); // 0x0029D3CC
-void Func29D43C(void* object); // 0x0029D43C
-void Func2C2644(void* object); // 0x002C2644
 void Func2D5DC0(); // 0x002D5DC0
-void Func2FA1FC(void* object); // 0x002FA1FC
 u32 Func2FF63C(u32 max); // 0x002FF63C
 void Func30048C(u32 a, u32 b); // 0x0030048C
 SvPlayer* Func3038EC(u32 saveNo); // 0x003038EC

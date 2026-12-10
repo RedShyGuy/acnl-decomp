@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/math/math_Vector3.h"
+#include "Sv/dSvFgName.h"
 
 // the save slot of a player (names after libgarden)
 enum PlayerSaveNumber : u8
@@ -24,3 +25,7 @@ bool PlayerGetPosition(long& x, long& z, netgame::PlayerNo player, bool unknown)
 const nn::math::VEC3* PlayerGetPositionForCamera(); // 0x005C3238 | libgarden [tier A]
 const PlayerState* PlayerGetState(netgame::PlayerNo player); // 0x005C3DDC | libgarden [tier A]
 AcPlayer* PlayerGetActor(netgame::PlayerNo, bool); // 0x005C3EA0 | libgarden [tier A]
+// the sound of changing into item (-1: none, the item is not a usual one; name after the address)
+s32 Func5C5004(SvFgName item); // 0x005C5004
+// the head position of the actor of the player (the actor's DemoActor::vf_0x5C; NULL without it; name after the address)
+const nn::math::VEC3* Func5C22E4(netgame::PlayerNo player, bool unknown); // 0x005C22E4

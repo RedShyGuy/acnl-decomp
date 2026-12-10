@@ -94,6 +94,8 @@ public:
     bool PlayToolAnim(const SvFgName* item, bool armsOnly, bool force, f32 duration, bool restart, bool clearRightArm,
                       bool stopArmAnim); // 0x001CFF80
     void StopToolAnim(f32 duration); // 0x001D0AD8
+    // the tool bank of the held item (NULL: none; the original embeds it, the copy lies in the shared code)
+    ToolBank* GetToolBank(); // 0x0070F180
     // an animation of the tool bank itself (see ToolBank::PlayAnim)
     bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
     // the speed / the frame / the play mode of slot idx (slot 0 also for the tool when its kind entry has the flag)
@@ -162,7 +164,6 @@ private:
     PlayerShoesBank* GetShoesBank();
     PlayerAcceBank* GetAcceBank();
     PlayerCapBank* GetCapBank();
-    ToolBank* GetToolBank();
     HumanResTextureAnimBank* GetEyeBank(BankHandle* handle);
     HumanResTextureAnimBank* GetMouthBank(BankHandle* handle);
 

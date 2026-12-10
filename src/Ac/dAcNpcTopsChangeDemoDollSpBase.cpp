@@ -17,27 +17,27 @@ bool AcNpcTopsChangeDemoDollSpBase::EndInitialize()
 }
 
 // 0x00726818 slot 0xA8 | virtual slot, introduced by AcNpc
-void AcNpcTopsChangeDemoDollSpBase::vf_0xA8()
+bool AcNpcTopsChangeDemoDollSpBase::vf_0xA8(u16* /* index */)
 {
 }
 
 // 0x00343C44 slot 0xF4 | virtual slot, introduced by AcNpc
-void AcNpcTopsChangeDemoDollSpBase::vf_0xF4()
+NpcModelBase* AcNpcTopsChangeDemoDollSpBase::vf_0xF4()
 {
 }
 
 // 0x00726840 slot 0xF8 | virtual slot, introduced by AcNpc
-void AcNpcTopsChangeDemoDollSpBase::vf_0xF8()
+void* AcNpcTopsChangeDemoDollSpBase::vf_0xF8()
 {
 }
 
 // 0x00343C3C slot 0xFC | virtual slot, introduced by AcNpc
-void AcNpcTopsChangeDemoDollSpBase::vf_0xFC()
+NpcModel* AcNpcTopsChangeDemoDollSpBase::vf_0xFC()
 {
 }
 
 // 0x00726838 slot 0x100 | virtual slot, introduced by AcNpc
-void AcNpcTopsChangeDemoDollSpBase::vf_0x100()
+void* AcNpcTopsChangeDemoDollSpBase::vf_0x100()
 {
 }
 

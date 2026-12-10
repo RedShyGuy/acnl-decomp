@@ -24,7 +24,7 @@ public:
     virtual void OnNotify(); // 0x0056FC8C slot 0x38 | slot vf_0x38 of oml::framework::Process
     virtual u32 GetTypeMask(); // 0x00751DF4 slot 0x3C (name is ours)
     virtual void vf_0x50(u8 message, netgame::PlayerNo player); // 0x00577D9C slot 0x50 | virtual slot, introduced by DemoActor
-    virtual void vf_0x58(); // 0x0075198C slot 0x58 | virtual slot, introduced by DemoActor
+    virtual const nn::math::VEC3_* vf_0x58(); // 0x0075198C slot 0x58 | virtual slot, introduced by DemoActor
     bool StartInitialize() override; // 0x0056F4EC slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x0056F1AC slot 0x7C
     bool EndInitialize() override; // 0x0056ED34 slot 0x80

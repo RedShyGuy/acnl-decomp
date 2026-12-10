@@ -12,6 +12,7 @@
 #include "field/dFdInfo.h"
 #include "g3d/g3d_System.h"
 #include "netgame/netgame_Api.h"
+#include "Npc/dNpcNetShareInfo.h"
 #include "Npc/dNpcOnBuildFunc.h"
 #include "Npc/dNpcOnPreviewEndFunc.h"
 #include "Npc/dNpcOnPreviewFunc.h"
@@ -70,7 +71,7 @@ u32 BsNpcMgr::s_CounterPeriod;
 // 0x00951164
 u32 BsNpcMgr::s_Counter;
 // 0x00951180
-u32 BsNpcMgr::s_Unknown951180;
+AcNpc* BsNpcMgr::s_Unknown951180;
 
 // (the blob initializer 0x0078676C writes the process names)
 // 0x009511A4
@@ -133,7 +134,7 @@ const AccessoryEntry s_AccessoryEntries[2] = {
 
 // 0x006A27F0
 BsNpcMgr::BsNpcMgr()
-    : m_Level(0.0f), m_UnknownF11C(-1), m_Frame(0), m_UnknownF124(0), m_UnknownF125(1),
+    : m_Level(0.0f), m_UnknownF11C(-1), m_Frame(0), m_NextDemoIndex(0x100),
       m_AccessoryKind(ACCESSORY_NONE), m_UnknownF12E(0)
 {
     const u32 num = stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA ? 14 : 10;
@@ -141,7 +142,7 @@ BsNpcMgr::BsNpcMgr()
     m_Npcs.last = m_NpcBuffer;
     m_Npcs.capacity = num;
     m_LoadFlags.m_Bits = 0;
-    g_Unknown994484.SetLimits(16, 16, 83, 83);
+    g_Unknown994484.SetBounds(16, 16, 83, 83);
 }
 
 // 0x006A266C slot 0x30
@@ -153,7 +154,7 @@ oml::framework::Result BsNpcMgr::Draw()
 // 0x006A2674 (name is ours)
 void BsNpcMgr::ClearState()
 {
-    s_Unknown951180 = 0;
+    s_Unknown951180 = NULL;
     s_Unknown95115C = 0;
     s_State.unk00 = stage::NAME_MAX;
     s_State.unk01 = 0;
@@ -234,7 +235,7 @@ bool BsNpcMgr::PassToNpcOfKind(u8 kind, const void* arg)
 {
     for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
         AcNpc* npc = *it;
-        if (npc != NULL && npc->m_Kind == kind) {
+        if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->vf_0xEC(arg);
         }
     }
@@ -578,8 +579,8 @@ void BsNpcMgr::PlaceWalkingVillagers()
         const u32 weights[3] = {40, 40, 20};
         nn::math::VEC3 position = VEC3_ZERO;
         if (PlaceByMethods(&position, units, num, weights, s_Methods)) {
-            NpcPositionEntry& entry = GetNpcPositions()->GetEntry(index);
-            entry.Set(static_cast<u32>(position.x), static_cast<u32>(position.z));
+            NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(index);
+            entry.SetUnit(static_cast<u32>(position.x), static_cast<u32>(position.z));
             entry.stage = stage::GetCurrent();
             if (num < 3) {
                 s32 x;
@@ -607,7 +608,7 @@ void BsNpcMgr::PlaceWalkingVillager(nn::math::VEC3* out, s32 index)
         if (other == -1) {
             continue;
         }
-        const NpcPositionEntry& entry = GetNpcPositions()->GetEntry(other);
+        const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(other);
         nn::math::VEC3 position(static_cast<f32>(entry.GetX()), 0.0f, static_cast<f32>(entry.GetZ()));
         if (num >= 2) {
             continue;
@@ -1014,7 +1015,7 @@ bool BsNpcMgr::SetValueOfKind(u8 kind, u32 value)
 {
     for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
         AcNpc* npc = *it;
-        if (npc != NULL && npc->m_Kind == kind) {
+        if (npc != NULL && npc->m_NetIndex == kind) {
             npc->m_Unknown938 = value;
             return true;
         }
@@ -1087,10 +1088,10 @@ bool BsNpcMgr::FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX
         FdInfo::ToUnit(x, z, block[0], block[1], unitX, unitZ);
         if (x < minX || maxX < x || z < minZ || maxZ < z) {
             FdInfo::ToCenterWorld(out, block[0], block[1], unitX, unitZ);
-            u8* data = static_cast<u8*>(netgame::g_pUnknown95488C);
+            NpcNetShareInfo* data = NpcNetShareInfo::s_pInstance;
             if (data != NULL) {
-                data[0x9F] |= 2;
-                data[0x9E] = unitX | (unitZ << 4);
+                data->unk_0x9F |= 2;
+                data->unk_0x9E = unitX | (unitZ << 4);
             }
             return true;
         }
@@ -1195,9 +1196,9 @@ void BsNpcMgr::SetupVillageGuards()
 // 0x0069993C
 void BsNpcMgr::Func69993C()
 {
-    u8* data = static_cast<u8*>(netgame::g_pUnknown954884);
-    data[0x174] = stage::NAME_MAX;
-    data[0x184] = stage::NAME_MAX;
+    NpcNetPacketMgr* mgr = NpcNetPacketMgr::s_pInstance;
+    mgr->m_Records[22].stage = stage::NAME_MAX;
+    mgr->m_Records[23].stage = stage::NAME_MAX;
 }
 
 // 0x0069995C
@@ -1225,14 +1226,14 @@ bool BsNpcMgr::CreateWalkingVillagers()
     // the villagers that are in the town (online: those of the host)
     BitSet32 set;
     set.Init(10, false);
-    const u8* online = static_cast<const u8*>(netgame::g_pUnknown95488C);
+    const NpcNetShareInfo* online = NpcNetShareInfo::s_pInstance;
     for (s32 i = 0; i < 10; i++) {
         SvNpc* npc = Func305AC0(npcs, i);
         if (npc == NULL || npc->unk_0x250E != 0) {
             continue;
         }
         if (netgame::IsMultiPlayer()) {
-            if (online == NULL || static_cast<u32>(i) >= 10 || !((online[0x98 + i / 8] >> (i % 8)) & 1)) {
+            if (online == NULL || static_cast<u32>(i) >= 10 || !((online->villagersInTown[i / 8] >> (i % 8)) & 1)) {
                 continue;
             }
         }
@@ -1257,13 +1258,13 @@ bool BsNpcMgr::CreateWalkingVillagers()
         nn::math::VEC3 position;
         bool isPlaced = false;
         // the position of the last time on this stage
-        const NpcPositionEntry& entry = GetNpcPositions()->GetEntry(index);
+        const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(index);
         if (stage::GetCurrent() == entry.stage) {
             position.x = static_cast<f32>(entry.GetX());
             position.y = 96.0f;
             position.z = static_cast<f32>(entry.GetZ());
             position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
-            rotation.y.value = entry.packed[3] << 8;
+            rotation.y.value = entry.angle << 8;
             isPlaced = true;
         }
         // the chosen villager stands on a random unit of a random block away from the structure 4 (meaning unknown)
@@ -1530,7 +1531,7 @@ void BsNpcMgr::BuildWalkMap()
         for (u32 x = 0; x < WALK_MAP_WIDTH; x++) {
             WalkMapEntry& entry = g_WalkMap[z * WALK_MAP_WIDTH + x];
             entry.dirs.m_Bits = 0;
-            entry.kind = 0;
+            entry.state = RoadSearchNode::STATE_NONE;
         }
     }
     GetGardenPlus();
@@ -1639,7 +1640,7 @@ void BsNpcMgr::BuildWalkMap()
                     } else {
                         // no way into the block: the ways of the neighbours into it are closed too
                         const s32 neighbours[8][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 1}};
-                        entry->kind = 3;
+                        entry->state = RoadSearchNode::STATE_BLOCKED;
                         for (u8 i = 0; i < 4; i++) {
                             const s32 nx = neighbours[i][0] + x;
                             const s32 nz = neighbours[i][1] + z;
@@ -1840,14 +1841,14 @@ void BsNpcMgr::Func69B33C(u32 dx, u32 dz)
     if (dx < 16) {
         for (s32 x = x0 + dx; x < x1; x++) {
             for (s32 z = z0; z < z1; z++) {
-                g_Unknown994484.Func7CFF58(x, z);
+                g_Unknown994484.Block(x, z);
             }
         }
     }
     if (dz < 16) {
         for (s32 x = x0; x < x1; x++) {
             for (s32 z = z0 + dz; z < z1; z++) {
-                g_Unknown994484.Func7CFF58(x, z);
+                g_Unknown994484.Block(x, z);
             }
         }
     }
@@ -1858,7 +1859,7 @@ s32 BsNpcMgr::PassToNpcOfKindF0(u8 kind)
 {
     for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
         AcNpc* npc = *it;
-        if (npc != NULL && npc->m_Kind == kind) {
+        if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->vf_0xF0();
         }
     }
@@ -2399,7 +2400,7 @@ bool BsNpcMgr::CreateSpecialDayNpc()
         if (index != 0xFFFF && g_UnknownA8513C.entries != NULL && index < 72) {
             const UnknownA8513C::Entry* entry = &g_UnknownA8513C.entries[index];
             if (entry != NULL && entry->villager >= 0) {
-                Func2069EC(&GetNpcPositions()->GetEntry(entry->villager + 25));
+                NpcNetPacketMgr::s_pInstance->GetRecord(entry->villager + 25).Clear();
             }
         }
     }
@@ -2459,11 +2460,11 @@ bool BsNpcMgr::CreateSpecialDayNpc()
 }
 
 // 0x0069D290
-s32 BsNpcMgr::PassToNpcOfKind57A600(u8 kind, u32 arg)
+s32 BsNpcMgr::PassToNpcOfKind57A600(u8 kind, const void* arg)
 {
     for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
         AcNpc* npc = *it;
-        if (npc != NULL && npc->m_Kind == kind) {
+        if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->Func57A600(arg);
         }
     }
@@ -2804,7 +2805,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
 
     // the villagers go in and out of their houses
     if (!(netgame::IsMultiplePlayer() && !isControlled)) {
-        const u8* online = static_cast<const u8*>(netgame::g_pUnknown95488C);
+        const NpcNetShareInfo* online = NpcNetShareInfo::s_pInstance;
         for (s32 i = 0; i < 10; i++) {
             SvNpc* npc = Func305AC0(npcs, i);
             if (npc == NULL) {
@@ -2834,7 +2835,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
             }
             if (Func309B70(npc, 0)) {
                 if (Func11972C(npcs, i, 0)) {
-                    if (online != NULL && !(static_cast<u32>(i) < 10 && ((online[0x98 + i / 8] >> (i % 8)) & 1))) {
+                    if (online != NULL && !(static_cast<u32>(i) < 10 && ((online->villagersInTown[i / 8] >> (i % 8)) & 1))) {
                         Func113A14(npc, 2);
                     }
                 } else {
@@ -2899,8 +2900,8 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
                     Func113A14(npc, 0);
                     nn::math::VEC3_ position;
                     if (GetStructurePosition(&position, 88)) {
-                        NpcPositionEntry& entry = GetNpcPositions()->GetEntry(i);
-                        entry.Set(static_cast<u32>(position.x), static_cast<u32>(position.z + FdInfo::UNIT_WORLD_SIZE_XF));
+                        NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(i);
+                        entry.SetUnit(static_cast<u32>(position.x), static_cast<u32>(position.z + FdInfo::UNIT_WORLD_SIZE_XF));
                         entry.stage = 0;
                     }
                 }
@@ -2954,7 +2955,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
     }
     // April Fools: the chosen villager stays at home
     if (event::IsActive(event::EVENT_ID_APRIL_FOOLS_DAY)) {
-        const s8 chosen = static_cast<const s8*>(netgame::g_pUnknown95488C)[0x9A];
+        const s8 chosen = NpcNetShareInfo::s_pInstance->aprilFoolsVillager;
         if (chosen == -1) {
             for (s32 i = 0; i < 10; i++) {
                 u32* extra = static_cast<u32*>(Func2FE4A0(i));
@@ -3105,7 +3106,7 @@ bool BsNpcMgr::SetupAsrWords()
             if (!sp.isAlways) {
                 continue;
             }
-        } else if (!sp.isAlways && (actor == NULL || actor->m_Unknown78.m_State == 27)) {
+        } else if (!sp.isAlways && (actor == NULL || actor->m_Action.m_State == 27)) {
             continue;
         }
         u16 first;
@@ -3255,13 +3256,13 @@ void BsNpcMgr::CreateStageVillagers()
         bool isPlaced = false;
         if (netgame::IsMultiplePlayer()) {
             // the position the host sent
-            const NpcPositionEntry& entry = GetNpcPositions()->GetEntry(i);
+            const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(i);
             if (stage::GetCurrent() == entry.stage) {
                 position.x = static_cast<f32>(entry.GetX());
                 position.y = 96.0f;
                 position.z = static_cast<f32>(entry.GetZ());
                 position.y = FdInfo::GetUnitHeight(position, FIELD_NAME_CURRENT);
-                rotation.y.value = entry.packed[3] << 8;
+                rotation.y.value = entry.angle << 8;
                 isPlaced = true;
             }
         }
@@ -4098,7 +4099,7 @@ bool BsNpcMgr::PassToNpcOfKind57A8FC(u8 kind)
 {
     for (AcNpc** it = m_Npcs.first; it != m_Npcs.last; it++) {
         AcNpc* npc = *it;
-        if (npc != NULL && npc->m_Kind == kind) {
+        if (npc != NULL && npc->m_NetIndex == kind) {
             return npc->Func57A8FC();
         }
     }
@@ -4329,12 +4330,12 @@ bool BsNpcMgr::CreateVillageNpcs()
     bool isGpEvent = false;
     bool isEvent = false;
     bool isGpEventCreated = false;
-    u8* online = static_cast<u8*>(netgame::g_pUnknown95488C);
+    NpcNetShareInfo* online = NpcNetShareInfo::s_pInstance;
     if (Func333628()) {
         isGpEvent = true;
     } else if (Func150330()) {
         isEvent = true;
-    } else if (online[156] == 1 && netgame::IsMultiplePlayer()) {
+    } else if (online->unk_0x9C == 1 && netgame::IsMultiplePlayer()) {
         const u8 value = Func3189EC();
         if (value != 8 && value != 7) {
             isGpEvent = true;
@@ -4471,7 +4472,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         }
     }
     if (!(isGpEventCreated | isEvent)) {
-        online[156] = 0;
+        online->unk_0x9C = 0;
     }
     if (isNormal) {
         const bool isRequested = CreateRequestedNpc();
@@ -4554,13 +4555,13 @@ bool BsNpcMgr::CreateShopNpcs(u32 bankNum)
             bool isPlaced = false;
             if (netgame::IsMultiplePlayer()) {
                 // the position the host sent (entries 10 and 11)
-                const NpcPositionEntry& entry = GetNpcPositions()->GetEntry(i + 10);
+                const NpcNetPacketMgr::Record& entry = NpcNetPacketMgr::s_pInstance->GetRecord(i + 10);
                 if (stage::GetCurrent() == entry.stage) {
                     position.x = static_cast<f32>(entry.GetX());
                     position.y = 96.0f;
                     position.z = static_cast<f32>(entry.GetZ());
                     position.y = FdInfo::GetUnitHeight(position, FIELD_NAME_CURRENT);
-                    rotation.y.value = entry.packed[3] << 8;
+                    rotation.y.value = entry.angle << 8;
                     isPlaced = true;
                 }
             }

@@ -200,3 +200,9 @@ NpcAccessoryModel::~NpcAccessoryModel()
 {
     // (only the members are destroyed)
 }
+
+// 0x0070EF60 (name is ours)
+bool NpcAccessoryModel::HasAccessory() const
+{
+    return m_State != STATE_NONE;
+}

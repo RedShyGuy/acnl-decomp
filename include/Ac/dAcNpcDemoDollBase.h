@@ -16,8 +16,8 @@ public:
     oml::framework::Result UpdateInitialize() override; // 0x0010B8D9 slot 0x7C
     bool EndInitialize() override; // 0x0010B869 slot 0x80
     oml::framework::Result UpdateFinalize() override; // 0x0010B965 slot 0x88
-    virtual void vf_0x10C(); // 0x002C51A8 slot 0x10C | virtual slot, introduced by AcNpc
-    virtual void vf_0x110(); // 0x0071F900 slot 0x110 | virtual slot, introduced by AcNpc
+    virtual void* vf_0x10C(); // 0x002C51A8 slot 0x10C | virtual slot, introduced by AcNpc
+    virtual void* vf_0x110(); // 0x0071F900 slot 0x110 | virtual slot, introduced by AcNpc
     virtual void vf_0x120(); // 0x002C5068 slot 0x120 | virtual slot, introduced by AcNpc
     virtual void vf_0x164(); // 0x0011C12F slot 0x164 | slot vf_0x00 of ChangeRentalBase
     virtual void vf_0x168(); // 0x0011C12F slot 0x168 | slot vf_0x00 of ChangeRentalBase

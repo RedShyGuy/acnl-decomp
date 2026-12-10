@@ -1,7 +1,3 @@
 #include "Other/dTryLockPlayerBase.h"
 
-// ctor address unknown
-TryLockPlayerBase::TryLockPlayerBase()
-{
-}
-
+// (the base has no code of its own: Check is pure virtual)

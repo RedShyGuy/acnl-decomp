@@ -106,6 +106,9 @@ public:
     void ApplyLightColor(); // 0x002E6798
     // the callback for the particles of the emitter at index (-1: of all emitters)
     void SetPtclCallback(sead::ptcl::PtclCallback callback, s32 index); // 0x002E6880
+    // the user data of the emitter set (EmitterSet +0xF8; an inline function of the original, its copy lies in the
+    // shared code)
+    void SetUserData(void* data); // 0x00307CB4
     // the emitters are calculated for frames frames at once (EmitterSet::preCalc into s_PreCalcBuffer)
     void PreCalc(s32 frames); // 0x002E6E84
 

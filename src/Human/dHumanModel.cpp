@@ -36,6 +36,8 @@ const char* HumanModel::s_BoneNames[HumanModel::BONE_NAME_NUM] = {
 };
 // 0x0086947C
 extern const s16 HumanModel::s_HeadDivisors[2] = {12, 8};
+// 0x00869480
+extern const f32 HumanModel::s_HeadViewHeight[2] = {-32.0f, 128.0f};
 // (read by game code at 0x0018E944 and 0x006059C4; meaning unknown)
 // 0x00953D68
 f32 g_Unknown953D68 = FdInfo::UNIT_WORLD_SIZE_XF * 4.0f;
@@ -908,3 +910,18 @@ bool HumanModel::IsAnimMorphing(u32 idx) const
 
 // the static initializer of the file sets g_Unknown953D68 and g_UnknownA1914C
 // 0x00792390 (static initializer)
+
+// 0x0070B9D8 (name is ours)
+bool HumanModel::HeadCtrl::IsInView(const nn::math::VEC3* from, const math::Angle16Vec3* rotation,
+                                    const nn::math::VEC3* target, f32 maxDistance, f32 minY, f32 maxY, s16 maxAngle) const
+{
+    nn::math::VEC3 diff(target->x - from->x, target->y - from->y, target->z - from->z);
+    const f32 distance = std::sqrt(diff.x * diff.x + diff.z * diff.z);
+    if (distance >= maxDistance || diff.y < minY || diff.y > maxY) {
+        return false;
+    }
+    math::Angle16 angle;
+    angle.value = static_cast<u16>(-(m_Yaw + rotation->y.value));
+    RotateY(&diff, angle);
+    return diff.z >= nn::math::CosIdx(static_cast<u16>(maxAngle)) * distance;
+}

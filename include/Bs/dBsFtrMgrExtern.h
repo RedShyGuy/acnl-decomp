@@ -68,6 +68,8 @@ struct MoveTest
 {
     MoveTest(); // 0x006153BC
     ~MoveTest() {}
+    // (the first three words become zero; name is ours)
+    void Reset(); // 0x006153A4
     // the default mask of the test
     static u32 GetDefaultMask(); // 0x00615238
     // a body of radius moves from from to to

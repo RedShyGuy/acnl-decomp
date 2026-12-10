@@ -17,7 +17,7 @@ oml::framework::Result AcNpcSpResetsan::Calc()
 }
 
 // 0x0071B5D4 slot 0x4C | virtual slot, introduced by DemoActor
-void AcNpcSpResetsan::vf_0x4C()
+bool AcNpcSpResetsan::vf_0x4C(DemoActor*)
 {
 }
 
@@ -57,7 +57,7 @@ void AcNpcSpResetsan::vf_0x124()
 }
 
 // 0x00281824 slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpResetsan::vf_0x144()
+bool AcNpcSpResetsan::vf_0x144()
 {
 }
 

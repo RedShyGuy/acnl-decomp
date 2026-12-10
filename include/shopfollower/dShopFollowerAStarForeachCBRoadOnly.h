@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Road/dRoadSearchForeachNodeCB.h"
+#include "Road/dRoadSearch.h"
 
 namespace shopfollower {
 // RTTI N12shopfollower34ShopFollowerAStarForeachCBRoadOnlyE @ 0x008CD950
@@ -10,6 +11,6 @@ class ShopFollowerAStarForeachCBRoadOnly : public ::RoadSearchForeachNodeCB
 {
 public:
     ShopFollowerAStarForeachCBRoadOnly(); // ctor address unknown
-    virtual void vf_0x00(); // 0x0020E810 slot 0x00 | virtual slot, introduced by shopfollower::ShopFollowerAStarForeachCBRoadOnly
+    void Call(RoadSearchNode* node) override; // 0x0020E810 slot 0x00
 };
 } // namespace shopfollower

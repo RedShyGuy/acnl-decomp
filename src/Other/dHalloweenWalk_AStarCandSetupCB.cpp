@@ -7,7 +7,7 @@ HalloweenWalk::AStarCandSetupCB::AStarCandSetupCB()
 }
 
 // 0x0022D2B4 slot 0x00 | virtual slot, introduced by HalloweenWalk::AStarCandSetupCB
-void HalloweenWalk::AStarCandSetupCB::vf_0x00()
+bool HalloweenWalk::AStarCandSetupCB::Call(const RoadSearchNode* node)
 {
 }
 

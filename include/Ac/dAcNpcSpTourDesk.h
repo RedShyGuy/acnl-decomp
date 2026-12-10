@@ -15,15 +15,15 @@ public:
     virtual ~AcNpcSpTourDesk(); // 0x002835EC slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002834F8 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Draw(); // 0x0057ADC8 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    virtual void vf_0x4C(); // 0x0071B5EC slot 0x4C | virtual slot, introduced by DemoActor
+    virtual bool vf_0x4C(DemoActor* actor); // 0x0071B5EC slot 0x4C | virtual slot, introduced by DemoActor
     bool StartInitialize() override; // 0x0010B195 slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x0010B149 slot 0x7C
     bool EndInitialize() override; // 0x0010B0D9 slot 0x80
     oml::framework::Result UpdateFinalize() override; // 0x0010B1AD slot 0x88
-    virtual void vf_0x90(); // 0x00282F1C slot 0x90 | virtual slot, introduced by AcNpc
+    virtual void vf_0x90(u8 message); // 0x00282F1C slot 0x90 | virtual slot, introduced by AcNpc
     virtual void vf_0x11C(); // 0x00283144 slot 0x11C | virtual slot, introduced by AcNpc
     virtual void vf_0x12C(); // 0x00283300 slot 0x12C | virtual slot, introduced by AcNpc
-    virtual void vf_0x144(); // 0x00282F44 slot 0x144 | virtual slot, introduced by AcNpc
-    virtual void vf_0x148(); // 0x002832B8 slot 0x148 | virtual slot, introduced by AcNpc
+    virtual bool vf_0x144(); // 0x00282F44 slot 0x144 | virtual slot, introduced by AcNpc
+    virtual bool vf_0x148(); // 0x002832B8 slot 0x148 | virtual slot, introduced by AcNpc
     void SendAssistPacket(netgame::PlayerNo, AcNpcSpTourDesk::AssistPacketData const&); // 0x007D1F24 | libgarden [tier A]
 };

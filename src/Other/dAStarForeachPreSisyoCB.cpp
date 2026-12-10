@@ -7,7 +7,7 @@ AStarForeachPreSisyoCB::AStarForeachPreSisyoCB()
 }
 
 // 0x0032D524 slot 0x00 | virtual slot, introduced by AStarForeachPreSisyoCB
-void AStarForeachPreSisyoCB::vf_0x00()
+void AStarForeachPreSisyoCB::Call(RoadSearchNode* node)
 {
 }
 

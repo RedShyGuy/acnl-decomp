@@ -36,7 +36,7 @@ public:
     virtual oml::framework::Result Calc(); // 0x0068DB7C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x0068D44C slot 0x30 | slot vf_0x30 of oml::framework::Process
     virtual void vf_0x40(); // 0x00650CFC slot 0x40 | virtual slot, introduced by Actor
-    virtual void vf_0x5C(); // 0x007631D4 slot 0x5C | virtual slot, introduced by DemoActor
+    virtual void* vf_0x5C(); // 0x007631D4 slot 0x5C | virtual slot, introduced by DemoActor
     bool StartInitialize() override; // 0x0064DD30 slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x001170B9 slot 0x7C
     bool EndInitialize() override; // 0x0064D0D0 slot 0x80

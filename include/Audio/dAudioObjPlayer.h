@@ -11,6 +11,13 @@ public:
     void Start(const nn::math::VEC3* world); // 0x00250190
     void Walk(f32 speed, u32 walkSound, u32 groundValue); // 0x002501C8
     void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x00250200
+    AudioObjPlayer(); // 0x002508F0
+    // a sound that goes on while it is held in every frame / a sound that starts (SoundObj<4>, the results are dropped)
+    void HoldSound(u32 soundId); // 0x0025020C
+    void StartSound(u32 soundId); // 0x002505E0
+    // the position (relative to the camera from it); isListener: the listener follows it
+    void SetPosition(const nn::math::VEC3* world, bool isListener); // 0x0025059C
+    void Stop(); // 0x002508C8
 
     SoundObjPlayer m_Obj;  // 0x00
     f32 m_MaxSpeed; // 0xC0 of the steps

@@ -37,12 +37,12 @@ oml::framework::Result AcNpcDemoDollBase::UpdateFinalize()
 }
 
 // 0x002C51A8 slot 0x10C | virtual slot, introduced by AcNpc
-void AcNpcDemoDollBase::vf_0x10C()
+void* AcNpcDemoDollBase::vf_0x10C()
 {
 }
 
 // 0x0071F900 slot 0x110 | virtual slot, introduced by AcNpc
-void AcNpcDemoDollBase::vf_0x110()
+void* AcNpcDemoDollBase::vf_0x110()
 {
 }
 

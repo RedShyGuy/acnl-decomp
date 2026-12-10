@@ -930,7 +930,7 @@ void CameraGame::UpdateStateFollowNpc()
     nn::math::VEC3 p = m_To.position;
     if (m_Npc.GetNpc() != NULL) {
         GetNpcTarget(&p, m_Npc.GetNpc());
-        if (m_Npc.GetNpc()->m_Unknown78.m_State != 27) {
+        if (m_Npc.GetNpc()->m_Action.m_State != 27) {
             ClampX(&p);
             Follow(&p);
             return;
@@ -2454,7 +2454,7 @@ CameraGame::CameraGame()
         u32 id = s_TitleNpcId + 1;
         AcNpc* npc;
         if (BsNpcMgr::s_pInstance != NULL && (npc = Func7670B8(BsNpcMgr::s_pInstance, &id)) != NULL &&
-            id != s_TitleNpcId && npc->m_Unknown78.m_State != 27) {
+            id != s_TitleNpcId && npc->m_Action.m_State != 27) {
             m_Npc.Clear();
             m_Npc.Set(npc);
             s_TitleNpcId = id;

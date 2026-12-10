@@ -17,12 +17,12 @@ oml::framework::Result AcNpcSpMaiko::Calc()
 }
 
 // 0x007126D8 slot 0x4C | virtual slot, introduced by DemoActor
-void AcNpcSpMaiko::vf_0x4C()
+bool AcNpcSpMaiko::vf_0x4C(DemoActor*)
 {
 }
 
 // 0x001F38B0 slot 0x64 | virtual slot, introduced by DemoActor
-void AcNpcSpMaiko::vf_0x64()
+bool AcNpcSpMaiko::vf_0x64(u32)
 {
 }
 
@@ -47,7 +47,7 @@ oml::framework::Result AcNpcSpMaiko::UpdateFinalize()
 }
 
 // 0x001F250C slot 0x90 | virtual slot, introduced by AcNpc
-void AcNpcSpMaiko::vf_0x90()
+void AcNpcSpMaiko::vf_0x90(u8 /* message */)
 {
 }
 
@@ -72,7 +72,7 @@ void AcNpcSpMaiko::vf_0x120()
 }
 
 // 0x001F255C slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpMaiko::vf_0x144()
+bool AcNpcSpMaiko::vf_0x144()
 {
 }
 

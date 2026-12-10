@@ -8,7 +8,7 @@ shopfollower::ShopFollowerAStarForeachCBRoadOnly::ShopFollowerAStarForeachCBRoad
 }
 
 // 0x0020E810 slot 0x00 | virtual slot, introduced by shopfollower::ShopFollowerAStarForeachCBRoadOnly
-void shopfollower::ShopFollowerAStarForeachCBRoadOnly::vf_0x00()
+void shopfollower::ShopFollowerAStarForeachCBRoadOnly::Call(RoadSearchNode* node)
 {
 }
 

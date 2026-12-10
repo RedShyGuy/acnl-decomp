@@ -77,6 +77,10 @@ public:
     // (two heights of the auto camp stages; names after the address)
     static f32 Func6C8C4C(const nn::math::VEC3& wpos, FieldName field); // 0x006C8C4C
     static f32 Func6C880C(const nn::math::VEC3& wpos, FieldName field); // 0x006C880C
+    // (a value of the unit at wpos: on stages of stage::KIND_DOWNTOWN 255 where the attribute is FC, else 0; on outdoor
+    // stages from the stage module, elsewhere from the current field; FootMark puts marks on soil only below 64 or in the
+    // snow season; not decompiled yet, names after the address)
+    static u8 Func6C92C8(const nn::math::VEC3& wpos); // 0x006C92C8
     // GetHeightDefault after the table 95E93E of the part (2: the water surface, 1/3: 32 higher) and 112 for the
     // parts of s_Attributes891697
     static f32 GetSurfaceHeightDefault(const nn::math::VEC3& wpos, FieldName field); // 0x006C863C

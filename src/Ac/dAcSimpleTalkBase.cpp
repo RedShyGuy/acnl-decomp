@@ -23,7 +23,7 @@ bool AcSimpleTalkBase::vf_0x48(DemoActor*)
 }
 
 // 0x0071D5F0 slot 0x4C | virtual slot, introduced by DemoActor
-void AcSimpleTalkBase::vf_0x4C()
+bool AcSimpleTalkBase::vf_0x4C(DemoActor*)
 {
 }
 
@@ -33,12 +33,12 @@ void AcSimpleTalkBase::vf_0x50(u8, netgame::PlayerNo)
 }
 
 // 0x0071D5E0 slot 0x5C | virtual slot, introduced by DemoActor
-void AcSimpleTalkBase::vf_0x5C()
+void* AcSimpleTalkBase::vf_0x5C()
 {
 }
 
 // 0x0071D7F8 slot 0x60 | virtual slot, introduced by DemoActor
-void AcSimpleTalkBase::vf_0x60()
+const nn::math::VEC3_* AcSimpleTalkBase::vf_0x60()
 {
 }
 

@@ -48,7 +48,7 @@ void AcStrcCampingCar::OnNotify()
 }
 
 // 0x00770824 slot 0x44 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x44()
+u32 AcStrcCampingCar::vf_0x44()
 {
 }
 
@@ -58,7 +58,7 @@ bool AcStrcCampingCar::vf_0x48(DemoActor*)
 }
 
 // 0x00770578 slot 0x4C | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x4C()
+bool AcStrcCampingCar::vf_0x4C(DemoActor*)
 {
 }
 
@@ -68,27 +68,27 @@ void AcStrcCampingCar::vf_0x50(u8, netgame::PlayerNo)
 }
 
 // 0x007707F8 slot 0x54 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x54()
+const nn::math::VEC3_* AcStrcCampingCar::vf_0x54()
 {
 }
 
 // 0x007B2C88 slot 0x58 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x58()
+const nn::math::VEC3_* AcStrcCampingCar::vf_0x58()
 {
 }
 
 // 0x0077055C slot 0x5C | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x5C()
+void* AcStrcCampingCar::vf_0x5C()
 {
 }
 
 // 0x007707F0 slot 0x60 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x60()
+const nn::math::VEC3_* AcStrcCampingCar::vf_0x60()
 {
 }
 
 // 0x006E5238 slot 0x64 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x64()
+bool AcStrcCampingCar::vf_0x64(u32)
 {
 }
 
@@ -98,7 +98,7 @@ bool AcStrcCampingCar::vf_0x68(u32)
 }
 
 // 0x006E5068 slot 0x6C | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x6C()
+bool AcStrcCampingCar::vf_0x6C()
 {
 }
 
@@ -108,7 +108,7 @@ bool AcStrcCampingCar::vf_0x70(DemoActor*)
 }
 
 // 0x00770564 slot 0x74 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x74()
+bool AcStrcCampingCar::vf_0x74()
 {
 }
 

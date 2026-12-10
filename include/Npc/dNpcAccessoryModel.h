@@ -30,6 +30,8 @@ struct NpcAccessoryModel
 
     // the model of the accessory of kind for info (false: the accessory resources are not loaded or not of kind)
     bool Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::SkeletalModel* parent, const stage::NpcInfo* info); // 0x001CC2EC
+    // an accessory is set up (an inline function of the original; its copy lies in the shared code)
+    DECOMP_NOINLINE bool HasAccessory() const; // 0x0070EF60
     // the model follows its bone of parent
     void Update(g3d::SkeletalModel* parent); // 0x001CC0DC
     // the user data "<name>_t", "<name>_r" (degrees) and "<name>_s" of model (true: one of them)

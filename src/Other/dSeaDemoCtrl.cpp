@@ -228,13 +228,13 @@ void SeaDemoCtrl::UpdateStepUnmoor()
         return;
     }
     if (timer == 70) {
-        GetNpc(this)->m_Unknown78.Func6EA738(0, reinterpret_cast<const s16*>(&m_pBoat->m_Rotation.y.value),
-                                             &g_Unknown9547E2, g_Unknown8816A4, 0);
+        GetNpc(this)->m_Action.RequestState4(0, reinterpret_cast<const s16*>(&m_pBoat->m_Rotation.y.value),
+                                              &g_Unknown9547E2, 0, g_Unknown8816A4);
     }
-    AcNpcUnknown78& action = GetNpc(this)->m_Unknown78;
+    NpcAction& action = GetNpc(this)->m_Action;
     if (action.m_State == 4) {
-        if (action.m_Unknown4DC) {
-            action.Func6EB384(0, HumanAnimName::KPP_DRIVE_1, 2, 20.0f, 16.0f, 0);
+        if (action.m_IsInterruptible) {
+            action.RequestState13(0, HumanAnimName::KPP_DRIVE_1, 2, 20.0f, 16.0f, 0);
         }
     } else {
         Rock(0);
@@ -310,8 +310,8 @@ void SeaDemoCtrl::BeginStepCrank()
     AcNpc* npc = GetNpc(this);
     s16 angle = static_cast<s16>(m_pBoat->m_Rotation.y.value - 0x7107);
     Func331D64(GetBoardingModel(npc));
-    npc->m_Unknown78.Func6EA738(0, &angle, &g_Unknown9547E2, g_Unknown8816A4, 0);
-    npc->m_Unknown5D0.Func1CDC24(1);
+    npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
+    npc->m_HeadCtrl.LookAtNothing(1);
     nn::fnd::DateTimeParameters now = time::GetSavedTime();
     m_DriveFrame = 20.0f;
     m_WaveAngle = 0;
@@ -329,12 +329,12 @@ void SeaDemoCtrl::UpdateStepCrank()
 {
     Actor* boat = m_pBoat;
     AcNpc* npc = GetNpc(this);
-    AcNpcUnknown78& action = npc->m_Unknown78;
+    NpcAction& action = npc->m_Action;
     HumanModel* model = npc->m_pModel;
     if (action.m_State == 4) {
-        if (action.m_Unknown4DC) {
+        if (action.m_IsInterruptible) {
             GetBoatPart(boat)->isEngineSound = false;
-            action.Func6EB384(0, HumanAnimName::KPP_SET_1, 2, 27.0f, g_Unknown8816A4, 0);
+            action.RequestState13(0, HumanAnimName::KPP_SET_1, 2, 27.0f, g_Unknown8816A4, 0);
         }
         return;
     }
@@ -352,7 +352,7 @@ void SeaDemoCtrl::UpdateStepCrank()
             Start();
             m_pSubUpdate = &SeaDemoCtrl::UpdateBob;
         }
-        action.Func6EB384(0, HumanAnimName::KPP_SET_1, 2, 0.0f, g_Unknown8816A4, 1);
+        action.RequestState13(0, HumanAnimName::KPP_SET_1, 2, 0.0f, g_Unknown8816A4, 1);
     } else {
         ChangeStep(this, STEP_UNMOOR);
     }

@@ -17,7 +17,7 @@ bool AcNpcSpRollan::vf_0x48(DemoActor*)
 }
 
 // 0x00210C04 slot 0x64 | virtual slot, introduced by DemoActor
-void AcNpcSpRollan::vf_0x64()
+bool AcNpcSpRollan::vf_0x64(u32)
 {
 }
 
@@ -42,7 +42,7 @@ oml::framework::Result AcNpcSpRollan::UpdateFinalize()
 }
 
 // 0x00210860 slot 0x90 | virtual slot, introduced by AcNpc
-void AcNpcSpRollan::vf_0x90()
+void AcNpcSpRollan::vf_0x90(u8 /* message */)
 {
 }
 
@@ -67,7 +67,7 @@ void AcNpcSpRollan::vf_0x120()
 }
 
 // 0x00210894 slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpRollan::vf_0x144()
+bool AcNpcSpRollan::vf_0x144()
 {
 }
 

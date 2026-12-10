@@ -15,10 +15,6 @@ volatile u8 g_PlayerFlags = 0xF;
 u8 g_EnteringPlayer = PLAYER_NO_INVALID;
 // 0x00954238
 void* g_pUnknown954238;
-// 0x00954884
-void* g_pUnknown954884;
-// 0x0095488C
-void* g_pUnknown95488C;
 // 0x00A83000
 u8 g_UnknownA83000[4];
 // 0x00AAFF14

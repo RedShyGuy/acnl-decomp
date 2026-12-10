@@ -47,17 +47,17 @@ oml::framework::Result AcNpcNml::UpdateFinalize()
 }
 
 // 0x00762FDC slot 0xB0 | virtual slot, introduced by AcNpc
-void AcNpcNml::vf_0xB0()
+s32 AcNpcNml::vf_0xB0()
 {
 }
 
 // 0x006320B4 slot 0xC0 | virtual slot, introduced by AcNpc
-void AcNpcNml::OnPreview(s32 /* x0 */, s32 /* z0 */, s32 /* x1 */, s32 /* z1 */, u8 /* flag */)
+bool AcNpcNml::OnPreview(s32 /* x0 */, s32 /* z0 */, s32 /* x1 */, s32 /* z1 */, u8 /* flag */)
 {
 }
 
 // 0x0063240C slot 0xC4 | virtual slot, introduced by AcNpc
-void AcNpcNml::OnPreviewEnd()
+bool AcNpcNml::OnPreviewEnd()
 {
 }
 
@@ -67,22 +67,22 @@ void AcNpcNml::OnPlayerStartEmoticon(u8 /* emoticon */)
 }
 
 // 0x00632594 slot 0xF4 | virtual slot, introduced by AcNpc
-void AcNpcNml::vf_0xF4()
+NpcModelBase* AcNpcNml::vf_0xF4()
 {
 }
 
 // 0x0076155C slot 0xF8 | virtual slot, introduced by AcNpc
-void AcNpcNml::vf_0xF8()
+void* AcNpcNml::vf_0xF8()
 {
 }
 
 // 0x006324D8 slot 0xFC | virtual slot, introduced by AcNpc
-void AcNpcNml::vf_0xFC()
+NpcModel* AcNpcNml::vf_0xFC()
 {
 }
 
 // 0x00761118 slot 0x100 | virtual slot, introduced by AcNpc
-void AcNpcNml::vf_0x100()
+void* AcNpcNml::vf_0x100()
 {
 }
 

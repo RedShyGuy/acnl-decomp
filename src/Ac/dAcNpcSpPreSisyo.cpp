@@ -12,7 +12,7 @@ AcNpcSpPreSisyo::~AcNpcSpPreSisyo()
 }
 
 // 0x00770574 slot 0x4C | virtual slot, introduced by DemoActor
-void AcNpcSpPreSisyo::vf_0x4C()
+bool AcNpcSpPreSisyo::vf_0x4C(DemoActor*)
 {
 }
 
@@ -47,7 +47,7 @@ void AcNpcSpPreSisyo::vf_0x120()
 }
 
 // 0x0027EEF0 slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpPreSisyo::vf_0x144()
+bool AcNpcSpPreSisyo::vf_0x144()
 {
 }
 

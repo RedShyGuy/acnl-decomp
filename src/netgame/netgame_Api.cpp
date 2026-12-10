@@ -9,6 +9,8 @@
 #include <cstring>
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
+#include "Npc/dNpcNetPacketMgr.h"
+#include "Npc/dNpcNetShareInfo.h"
 
 namespace netgame {
 
@@ -613,7 +615,7 @@ void netgame::NetGameMgr::OnPlayerEntered()
 void OnPlayerEntered(PlayerNo player, const MachineBitTable* /* players */)
 {
     Func30804C();
-    Func29D43C(g_pUnknown954884);
+    NpcNetPacketMgr::s_pInstance->ResetAll();
     g_EnteringPlayer = player;
     Func582F4C();
     Func30048C(1, 1);
@@ -642,7 +644,7 @@ void netgame::NetGameMgr::LoadEntry()
 void OnEntered(PlayerNo player, const MachineBitTable* /* players */)
 {
     Func30804C();
-    Func29D318(g_pUnknown954884);
+    NpcNetPacketMgr::s_pInstance->ReceiveAndResetAll();
     g_EnteringPlayer = PLAYER_NO_INVALID;
     Func582F4C();
     Func30048C(1, 1);
@@ -686,10 +688,10 @@ void OnPlayerLeaveFinished(PlayerNo player, const MachineBitTable* others)
 {
     ClearPlayerStates(player);
     Func30804C();
-    Func29D43C(g_pUnknown954884);
+    NpcNetPacketMgr::s_pInstance->ResetAll();
     Func4E83C0(player, 0);
     if (others->GetCount() == 0) {
-        Func2C2644(g_pUnknown95488C);
+        Func2C2644(NpcNetShareInfo::s_pInstance);
     }
 }
 
@@ -697,14 +699,14 @@ void OnPlayerLeaveFinished(PlayerNo player, const MachineBitTable* others)
 void OnSessionEnd(PlayerNo /* player */, const MachineBitTable* /* others */)
 {
     Func30804C();
-    Func29D3CC(g_pUnknown954884);
+    NpcNetPacketMgr::s_pInstance->ClearAll();
     Func582F4C();
     Func30048C(1, 1);
     for (u32 i = 0; i < PLAYER_NO_MAX; i++) {
         Func4E83C0(i, 0);
     }
     Func3043F4(g_UnknownA83000);
-    Func2FA1FC(g_pUnknown95488C);
+    NpcNetShareInfo::s_pInstance->Reset();
     g_UnknownAAFF14 &= ~4;
 }
 

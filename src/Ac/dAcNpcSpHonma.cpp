@@ -12,7 +12,7 @@ AcNpcSpHonma::~AcNpcSpHonma()
 }
 
 // 0x007125A4 slot 0x4C | virtual slot, introduced by DemoActor
-void AcNpcSpHonma::vf_0x4C()
+bool AcNpcSpHonma::vf_0x4C(DemoActor*)
 {
 }
 
@@ -47,7 +47,7 @@ void AcNpcSpHonma::vf_0x120()
 }
 
 // 0x001F1DD8 slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpHonma::vf_0x144()
+bool AcNpcSpHonma::vf_0x144()
 {
 }
 

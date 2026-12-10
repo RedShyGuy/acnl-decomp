@@ -4,6 +4,10 @@
 #include "netgame/netgame_Api.h"
 #include "Ac/dAcNpc.h"
 
+class NpcModelBase;
+
+class NpcModel;
+
 // RTTI 8AcNpcNml @ 0x008CD428
 // vtable 0x008F952C (vptr 0x008F9534), offset_to_top 0, 105 entries
 class AcNpcNml : public ::AcNpc
@@ -20,14 +24,14 @@ public:
     oml::framework::Result UpdateInitialize() override; // 0x00116FB1 slot 0x7C
     bool EndInitialize() override; // 0x00116F4D slot 0x80
     oml::framework::Result UpdateFinalize() override; // 0x00117081 slot 0x88
-    virtual void vf_0xB0(); // 0x00762FDC slot 0xB0 | virtual slot, introduced by AcNpc
-    void OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag) override; // 0x006320B4 slot 0xC0
-    void OnPreviewEnd() override; // 0x0063240C slot 0xC4
+    virtual s32 vf_0xB0(); // 0x00762FDC slot 0xB0 | virtual slot, introduced by AcNpc
+    bool OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag) override; // 0x006320B4 slot 0xC0
+    bool OnPreviewEnd() override; // 0x0063240C slot 0xC4
     void OnPlayerStartEmoticon(u8 emoticon) override; // 0x00632704 slot 0xD8
-    virtual void vf_0xF4(); // 0x00632594 slot 0xF4 | virtual slot, introduced by AcNpc
-    virtual void vf_0xF8(); // 0x0076155C slot 0xF8 | virtual slot, introduced by AcNpc
-    virtual void vf_0xFC(); // 0x006324D8 slot 0xFC | virtual slot, introduced by AcNpc
-    virtual void vf_0x100(); // 0x00761118 slot 0x100 | virtual slot, introduced by AcNpc
+    virtual NpcModelBase* vf_0xF4(); // 0x00632594 slot 0xF4 | virtual slot, introduced by AcNpc
+    virtual void* vf_0xF8(); // 0x0076155C slot 0xF8 | virtual slot, introduced by AcNpc
+    virtual NpcModel* vf_0xFC(); // 0x006324D8 slot 0xFC | virtual slot, introduced by AcNpc
+    virtual void* vf_0x100(); // 0x00761118 slot 0x100 | virtual slot, introduced by AcNpc
     virtual void vf_0x11C(); // 0x006320F4 slot 0x11C | virtual slot, introduced by AcNpc
     virtual void vf_0x120(); // 0x00631F58 slot 0x120 | virtual slot, introduced by AcNpc
     virtual void vf_0x128(); // 0x00632188 slot 0x128 | virtual slot, introduced by AcNpc

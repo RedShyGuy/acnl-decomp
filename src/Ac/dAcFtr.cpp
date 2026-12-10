@@ -46,7 +46,7 @@ void AcFtr::vf_0x50(u8, netgame::PlayerNo)
 }
 
 // 0x0075198C slot 0x58 | virtual slot, introduced by DemoActor
-void AcFtr::vf_0x58()
+const nn::math::VEC3_* AcFtr::vf_0x58()
 {
 }
 

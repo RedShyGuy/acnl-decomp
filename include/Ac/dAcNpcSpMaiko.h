@@ -13,16 +13,16 @@ public:
     virtual ~AcNpcSpMaiko(); // 0x001F3D58 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x001F3C64 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x001F3870 slot 0x24 | slot vf_0x24 of oml::framework::Process
-    virtual void vf_0x4C(); // 0x007126D8 slot 0x4C | virtual slot, introduced by DemoActor
-    virtual void vf_0x64(); // 0x001F38B0 slot 0x64 | virtual slot, introduced by DemoActor
+    virtual bool vf_0x4C(DemoActor* actor); // 0x007126D8 slot 0x4C | virtual slot, introduced by DemoActor
+    virtual bool vf_0x64(u32 id); // 0x001F38B0 slot 0x64 | virtual slot, introduced by DemoActor
     bool StartInitialize() override; // 0x001098AD slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x00109825 slot 0x7C
     bool EndInitialize() override; // 0x00109791 slot 0x80
     oml::framework::Result UpdateFinalize() override; // 0x001098BD slot 0x88
-    virtual void vf_0x90(); // 0x001F250C slot 0x90 | virtual slot, introduced by AcNpc
+    virtual void vf_0x90(u8 message); // 0x001F250C slot 0x90 | virtual slot, introduced by AcNpc
     s32 vf_0xC8(u32 a, u32 b) override; // 0x001F2C28 slot 0xC8 | virtual slot, introduced by AcNpc
     virtual void vf_0x114(); // 0x001F3830 slot 0x114 | virtual slot, introduced by AcNpc
     virtual void vf_0x11C(); // 0x001F28C8 slot 0x11C | virtual slot, introduced by AcNpc
     virtual void vf_0x120(); // 0x00578488 slot 0x120 | virtual slot, introduced by AcNpc
-    virtual void vf_0x144(); // 0x001F255C slot 0x144 | virtual slot, introduced by AcNpc
+    virtual bool vf_0x144(); // 0x001F255C slot 0x144 | virtual slot, introduced by AcNpc
 };

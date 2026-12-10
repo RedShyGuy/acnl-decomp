@@ -18,7 +18,7 @@ bool AcStrc::vf_0x78()
 
 
 // ModuleOutdoor.cro +0x05FF78 slot 0x7C
-void AcStrc::vf_0x7C()
+void AcStrc::vf_0x7C(u32, u32)
 {
 }
 

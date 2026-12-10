@@ -1,13 +1,11 @@
-#include "sead/seadIDisposer.h"
 #include "Npc/dNpcNetShareInfo_SingletonDisposer_.h"
 
-// ctor candidate(s) 0x0029D538 (unverified)
-NpcNetShareInfo::SingletonDisposer_::SingletonDisposer_()
-{
-}
-
-// 0x0029D5E8 slot 0x00 | slot vf_0x00 of sead::IDisposer
+// 0x0029D5E8 slot 0x00
+// 0x0029D5A4 (deleting dtor)
 NpcNetShareInfo::SingletonDisposer_::~SingletonDisposer_()
 {
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
 }
-

@@ -33,6 +33,8 @@ void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 a
                 bool isCurved); // 0x0064F96C
 // a speed of the game (a constant of another file times 5.4)
 f32 Func651E54(); // 0x00651E54
+// a speed of the game (the same constant times 3.2)
+f32 Func651E90(); // 0x00651E90
 // the start speed of a throw from height from to height to in frames with gravity (per frame)
 f32 Func5D50D8(f32 from, f32 to, f32 gravity, s32 frames); // 0x005D50D8
 // the xz of value chases target (a part of the distance per call, between minStep and maxStep; the rest)

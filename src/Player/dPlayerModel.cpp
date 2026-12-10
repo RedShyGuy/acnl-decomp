@@ -145,7 +145,8 @@ inline PlayerCapBank* PlayerModel::GetCapBank()
     return BsPlayerMgr::GetBankTables()->m_Cap.GetBank(&m_CapHandle);
 }
 
-inline ToolBank* PlayerModel::GetToolBank()
+// 0x0070F180 (name is ours; the original embeds it, the copy lies in the shared code)
+ToolBank* PlayerModel::GetToolBank()
 {
     return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_ToolHandle);
 }

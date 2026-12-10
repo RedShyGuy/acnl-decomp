@@ -52,8 +52,8 @@ DECOMP_ALWAYS_INLINE DemoActor* CreateSign(ProcName proc, BsIndoorPlateMgr* pare
         fields->flags6C = (fields->flags6C | 2) & ~4;
         fields->talkRange = range;
         fields->unknown74 = SIGN_UNKNOWN_74;
-        sign->m_Unk5C = rangeSquare;
-        sign->Func6E5070();
+        sign->m_ReachDistanceSq = rangeSquare;
+        sign->ClearState();
     }
     return sign;
 }

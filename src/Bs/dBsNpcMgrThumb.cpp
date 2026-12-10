@@ -41,7 +41,7 @@ oml::framework::Result BsNpcMgr::Initialize()
     // the first step: the heaps, the villagers of the day and the guards
     if (!m_LoadFlags.Test(LOAD_SETUP)) {
         s_pInstance = this;
-        s_Unknown951180 = 0;
+        s_Unknown951180 = NULL;
         s_State.unk11 = 0;
         Func5D4C4C();
         s_CounterPeriod = 0;
@@ -146,7 +146,7 @@ oml::framework::Result BsNpcMgr::Initialize()
         isDone = false;
     }
     if (netgame::IsMultiPlayer()) {
-        Func29D0E0(netgame::g_pUnknown954884);
+        NpcNetPacketMgr::s_pInstance->ReceiveAll();
     }
     // the NPCs of the stage
     if (!m_LoadFlags.Test(LOAD_NPCS)) {

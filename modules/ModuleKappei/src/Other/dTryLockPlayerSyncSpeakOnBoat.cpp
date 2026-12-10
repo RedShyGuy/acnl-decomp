@@ -1,8 +1,6 @@
-#include "Other/dTryLockPlayerBase.h"
 #include "Other/dTryLockPlayerSyncSpeakOnBoat.h"
 
-// ctor address unknown
-TryLockPlayerSyncSpeakOnBoat::TryLockPlayerSyncSpeakOnBoat()
+// ModuleKappei.cro +0x0021F8 slot 0x00
+bool TryLockPlayerSyncSpeakOnBoat::Check(u32 /* player */, u32 /* stage */)
 {
 }
-

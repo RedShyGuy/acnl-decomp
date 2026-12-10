@@ -17,22 +17,22 @@ bool AcNpcDemoDoll::EndInitialize()
 }
 
 // 0x0020EBAC slot 0xF4 | virtual slot, introduced by AcNpc
-void AcNpcDemoDoll::vf_0xF4()
+NpcModelBase* AcNpcDemoDoll::vf_0xF4()
 {
 }
 
 // 0x00713F14 slot 0xF8 | virtual slot, introduced by AcNpc
-void AcNpcDemoDoll::vf_0xF8()
+void* AcNpcDemoDoll::vf_0xF8()
 {
 }
 
 // 0x0020EBA0 slot 0xFC | virtual slot, introduced by AcNpc
-void AcNpcDemoDoll::vf_0xFC()
+NpcModel* AcNpcDemoDoll::vf_0xFC()
 {
 }
 
 // 0x00713F08 slot 0x100 | virtual slot, introduced by AcNpc
-void AcNpcDemoDoll::vf_0x100()
+void* AcNpcDemoDoll::vf_0x100()
 {
 }
 

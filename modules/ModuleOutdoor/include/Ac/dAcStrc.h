@@ -12,7 +12,7 @@ public:
     virtual ~AcStrc(); // ModuleOutdoor.cro +0x04B92C slot 0x00
     // (introduced by AcStrc; true once the structure has started: BsStrcMgr::UpdateInitialize waits for it)
     virtual bool vf_0x78(); // ModuleOutdoor.cro +0x07E770 slot 0x78
-    virtual void vf_0x7C(); // ModuleOutdoor.cro +0x05FF78 slot 0x7C
+    virtual void vf_0x7C(u32 a, u32 b); // ModuleOutdoor.cro +0x05FF78 slot 0x7C
     virtual void vf_0x80(); // ModuleOutdoor.cro +0x05FF6C slot 0x80
     virtual void vf_0x84(); // ModuleOutdoor.cro +0x05FF80 slot 0x84
     virtual void vf_0x88(); // ModuleOutdoor.cro +0x07E688 slot 0x88

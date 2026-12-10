@@ -1,8 +1,13 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/netgame_Api.h"
 #include "script/dIFlowRecept.h"
 #include "script/dITalkRecept.h"
+#include "sead/seadIDelegateR.h"
+
+class AcNpc;
+class DemoActor;
 
 // RTTI 13NpcTalkRecept @ 0x008CBA2C
 // vtable 0x008EF3C8 (vptr 0x008EF3D0), offset_to_top 0, 80 entries
@@ -59,4 +64,40 @@ public:
     virtual void vf_0x134(); // 0x0023144C slot 0x134 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x138(); // 0x00714590 slot 0x138 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x13C(); // 0x00238720 slot 0x13C | virtual slot, introduced by NpcTalkRecept
+
+    // the turn of the NPC towards whom it talks to (the code at 0x23A28C-0x23A9FC and 0x714620, not decompiled yet;
+    // only what AcNpc uses; names are ours)
+    struct TurnCtrl
+    {
+        // (meanings unknown) a turn is still running
+        bool Func714620(); // 0x00714620
+        // the NPC turns to the own player (true: started)
+        bool Func23A28C(bool flag); // 0x0023A28C
+        // the NPC turns to player with step
+        bool Func23A2E0(DemoActor* player, s16 step); // 0x0023A2E0
+        bool Func23A7BC(bool flag); // 0x0023A7BC
+        bool Func23A810(DemoActor* player, s16 step); // 0x0023A810
+        void Func23A864(); // 0x0023A864
+
+        NpcTalkRecept* m_pOwner;                // 0x00
+        sead::IDelegateR<bool>* m_pEndCheck;    // 0x04 (the turn ends when it returns true)
+        u32 _8;
+        bool m_Unknown0C;                       // 0x0C
+        u8 _D[0x24 - 0xD];                      // (the rest of the turn, not known yet)
+    };
+
+    AcNpc* m_pNpc;                              // 0x0F0
+    TurnCtrl m_TurnCtrl;                        // 0x0F4
+    u8 _118[0x20D - 0x118];
+    bool m_Unknown20D;                          // 0x20D
+    bool m_Unknown20E;                          // 0x20E
+    u8 _20F[0x224 - 0x20F];
+    u8 m_Flags224;                              // 0x224 (bit 0: the NPC hides (AcNpc::Calc); bit 1: AcNpc::vf_0x60; bit
+                                                // 2: AcNpc::vf_0x58)
+    u8 _225[0x258 - 0x225];
+    netgame::PlayerNo m_TalkPlayer;             // 0x258 the player who talks to the NPC
 };
+ASSERT_OFFSET(NpcTalkRecept, m_TurnCtrl, 0xF4);
+ASSERT_OFFSET(NpcTalkRecept, m_Unknown20D, 0x20D);
+ASSERT_OFFSET(NpcTalkRecept, m_Flags224, 0x224);
+ASSERT_OFFSET(NpcTalkRecept, m_TalkPlayer, 0x258);

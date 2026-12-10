@@ -3,7 +3,6 @@
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
-#include "Bs/dBsHandItemExtern.h"
 #include "Bs/dBsShowMgr.h"
 #include "Camera/dCameraBase.h"
 #include "demo/demo_Extern.h"
@@ -113,7 +112,7 @@ DECOMP_ALWAYS_INLINE bool GetMouth(nn::math::VEC3* out, AcNpc* npc)
         return false;
     }
     nn::math::VEC3 position;
-    if (!Func7195A8(npc->m_Unknown78.GetUnknown3C(), &position, "mouth", 0)) {
+    if (!npc->m_Action.m_Emoticon.m_Effects.GetJointPosition(&position, "mouth", 0)) {
         Copy(&position, VEC3_ZERO);
     }
     sead::Vector3CalcCtr<f32>::mul(position, matrix, position);

@@ -17,6 +17,7 @@ const f32 TOOL_MOVE_MIN = 0.01f;
 } // namespace
 
 // 0x006ABEF4
+// 0x00767B38 (copy)
 ToolBank* NpcModel::GetToolBank()
 {
     if (m_pBankTables->m_Tool.m_Size == 0) {
@@ -26,6 +27,7 @@ ToolBank* NpcModel::GetToolBank()
 }
 
 // 0x006ABF68
+// 0x00767BAC (copy)
 NpcTopsBank* NpcModel::GetTopsBank()
 {
     if (m_pBankTables->m_Tops.m_Size == 0) {

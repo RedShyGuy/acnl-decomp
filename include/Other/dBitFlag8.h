@@ -9,6 +9,7 @@ struct BitFlag8
     BitFlag8() : m_Bits(0) {}
 
     DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool Test(u32 bit) const; // 0x00317B54
+    // 0x00814CD0 (copy)
     DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Set(u32 bit, bool on); // 0x00317BE8
 
     u8 m_Bits; // 0x0

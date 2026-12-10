@@ -1,9 +1,11 @@
 #pragma once
 
 #include "decomp.h"
+#include "Npc/dNpcNetPacketMgr.h"
 #include "nn/math/math_Vector3.h"
 #include "netgame/dGameGlobals.h"
 #include "Other/dBitFlag8.h"
+#include "Road/dRoadSearchCand.h"
 
 namespace g3d {
 class ResourceLoader;
@@ -36,39 +38,8 @@ s32 Func118F30(void* npcs, u8 index); // 0x00118F30 (Thumb)
 // after the queued NPCs are created
 void Func2C51B0(); // 0x002C51B0
 
-// the limits of an area of units (a global of another file: 0x00994484; names are ours)
-struct Unknown994484
-{
-    // (inline) the limits; the position is clamped into them
-    void SetLimits(u8 minX, u8 minZ, u8 maxX, u8 maxZ)
-    {
-        m_MinX = minX;
-        m_MinZ = minZ;
-        m_MaxX = maxX;
-        m_MaxZ = maxZ;
-        if (m_X < m_MinX) {
-            m_X = m_MinX;
-        } else if (m_X > m_MaxX) {
-            m_X = m_MaxX;
-        }
-        if (m_Z < m_MinZ) {
-            m_Z = m_MinZ;
-        } else if (m_Z > m_MaxZ) {
-            m_Z = m_MaxZ;
-        }
-    }
-
-    u8 m_X;    // 0x0
-    u8 m_Z;    // 0x1
-    u8 m_MinX; // 0x2
-    u8 m_MinZ; // 0x3
-    u8 m_MaxX; // 0x4
-    u8 m_MaxZ; // 0x5
-
-    // (meaning unknown) the unit x, z of the area
-    void Func7CFF58(s32 x, s32 z); // 0x007CFF58
-};
-extern Unknown994484 g_Unknown994484;
+// a path search window of 16 x 16 units that BsNpcMgr blocks (a global of another file; its use is not decompiled yet)
+extern RoadSearchCand<16, 16, IRootLocateRelative> g_Unknown994484;
 
 // the accessories of a season: an event or a day (kind 0: Func309C6C on the date, 1: event::IsActive) and the
 // accessory kind (names are ours)
@@ -122,38 +93,6 @@ bool Func180784(nn::math::VEC3* position, s8 (*units)[2], s32 num, const void* t
 void Func175178(); // 0x00175178
 void Func17C1F8(); // 0x0017C1F8
 
-// the positions of the NPCs (an object of the game behind netgame::g_pUnknown954884; names are ours): a unit as 12-bit
-// x and z and the stage
-struct NpcPositionEntry
-{
-    u32 GetX() const { return packed[0] + ((packed[1] & 0xF) << 8); }
-    u32 GetZ() const { return (packed[1] >> 4) + (packed[2] << 4); }
-    void Set(u32 x, u32 z)
-    {
-        packed[0] = x;
-        packed[1] = (packed[1] & ~0xF) | ((x & 0xF00) >> 8);
-        packed[1] = (packed[1] & ~0xF0) | (z << 4);
-        packed[2] = z >> 4;
-        packed[3] = 0;
-    }
-
-    u8 packed[4]; // 0x0
-    u8 stage;     // 0x4
-    u8 _5[0xB];
-};
-struct NpcPositionTable
-{
-    // (63 entries; the index is checked)
-    NpcPositionEntry& GetEntry(u32 index) { return entries[static_cast<u8>(index) < 63 ? static_cast<u8>(index) : 0]; }
-
-    u8 _0[0x10];
-    NpcPositionEntry entries[63]; // 0x10
-};
-inline NpcPositionTable* GetNpcPositions()
-{
-    return static_cast<NpcPositionTable*>(netgame::g_pUnknown954884);
-}
-
 // (the system 0x0051Dxxx; meanings unknown)
 void Func51D35C(u32 value); // 0x0051D35C
 s32 Func51E3DC(); // 0x0051E3DC
@@ -187,13 +126,15 @@ bool Func51CCF4(nn::math::VEC3* out, const nn::math::VEC3* from, u32 range, cons
 // the unit can be stood on (also the unit test of Func51CCF4)
 bool Func51D0FC(s32 x, s32 z); // 0x0051D0FC
 
-// the map of the ways between the quarters of the blocks of the town (BsNpcMgr::BuildWalkMap; a global of another file
-// whose limits follow at 0x00994484; names are ours): the open directions (0 -x, 1 +x, 2 -z, 3 +z) and a kind (3: the
-// block cannot be entered)
+// the map of the ways between the quarters of the blocks of the town (BsNpcMgr::BuildWalkMap; MacroRoadSearch::SetupMacro
+// copies it into its macro grid; names are ours): the open directions (RoadSearchDirection 0 -x, 1 +x, 2 -z, 3 +z) and
+// the state of the node (RoadSearchNode::STATE_BLOCKED: the quarter cannot be entered)
 struct WalkMapEntry
 {
+    WalkMapEntry(); // 0x00274CBC
+
     BitFlag8 dirs; // 0x0
-    u8 kind;       // 0x1
+    u8 state;      // 0x1 RoadSearchNode::State
 };
 static const u32 WALK_MAP_WIDTH = 14;
 static const u32 WALK_MAP_HEIGHT = 12;
@@ -283,8 +224,6 @@ struct UnknownA8513C
 extern UnknownA8513C g_UnknownA8513C;
 // the index of the model in the table (0xFFFF: none)
 u16 Func724650(UnknownA8513C* table, const char* model); // 0x00724650
-// the stored position of an NPC is updated (meaning unknown)
-void Func2069EC(NpcPositionEntry* entry); // 0x002069EC
 
 // the structure the villagers gather at (s_State.unk0F; meaning unknown) and its kind, unit and center
 void* Func30CEDC(); // 0x0030CEDC
@@ -393,7 +332,6 @@ void Func14FCB0(); // 0x0014FCB0 (ModuleIndoor)
 void Func30B458(u32 value); // 0x0030B458
 void Func111064(SvNpc* npcs); // 0x00111064 (Thumb)
 void Func51DB48(); // 0x0051DB48
-void Func29D0E0(void* object); // 0x0029D0E0
 void Func12DD40(BsNpcMgr* mgr); // 0x0012DD40
 void Func12DAE4(); // 0x0012DAE4
 struct SvPlayerFlags;

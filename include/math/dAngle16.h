@@ -6,7 +6,11 @@ namespace math {
 class Angle16
 {
 public:
-    static Angle16 Atan2(float, float); // 0x005667A8 | libgarden [tier A]
+    // the angle of atan2(y, x) (0x4000 = a quarter turn; nearly zero y: 0 or 0x8000, nearly zero x: 0x4000 or 0xC000)
+    static Angle16 Atan2(float y, float x); // 0x005667A8 | libgarden [tier A]
+
+    // atan(i / 1024) as an angle for i = 0..1024 (name is ours)
+    static u16 s_AtanTable[1025];
 
     u16 value; // 0x0 (name after libgarden)
 };
@@ -21,6 +25,9 @@ extern const f32 DEG_TO_RAD;
 extern const f32 DEG_TO_ANGLE16;
 extern const f32 RAD_TO_ANGLE16;
 extern const f32 RAD_TO_DEG;
+
+// the angle of Angle16::Atan2 in radians (name is ours)
+f32 Atan2Rad(f32 y, f32 x); // 0x00566758
 
 // a rotation as three angles (name is ours; an aggregate: the stage definitions are arrays of it)
 struct Angle16Vec3

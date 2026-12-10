@@ -27,27 +27,27 @@ bool AcNpcSp::EndInitialize()
 }
 
 // 0x0075E148 slot 0xB4 | virtual slot, introduced by AcNpc
-void AcNpcSp::vf_0xB4()
+u32 AcNpcSp::vf_0xB4()
 {
 }
 
 // 0x00605B30 slot 0xF4 | virtual slot, introduced by AcNpc
-void AcNpcSp::vf_0xF4()
+NpcModelBase* AcNpcSp::vf_0xF4()
 {
 }
 
 // 0x0075E15C slot 0xF8 | virtual slot, introduced by AcNpc
-void AcNpcSp::vf_0xF8()
+void* AcNpcSp::vf_0xF8()
 {
 }
 
 // 0x006059D4 slot 0xFC | virtual slot, introduced by AcNpc
-void AcNpcSp::vf_0xFC()
+NpcModel* AcNpcSp::vf_0xFC()
 {
 }
 
 // 0x0075E154 slot 0x100 | virtual slot, introduced by AcNpc
-void AcNpcSp::vf_0x100()
+void* AcNpcSp::vf_0x100()
 {
 }
 

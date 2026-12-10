@@ -27,22 +27,22 @@ void AcNpcSpShop::vf_0x50(u8, netgame::PlayerNo)
 }
 
 // 0x0070DD10 slot 0x54 | virtual slot, introduced by DemoActor
-void AcNpcSpShop::vf_0x54()
+const nn::math::VEC3_* AcNpcSpShop::vf_0x54()
 {
 }
 
 // 0x00752DB4 slot 0x58 | virtual slot, introduced by DemoActor
-void AcNpcSpShop::vf_0x58()
+const nn::math::VEC3_* AcNpcSpShop::vf_0x58()
 {
 }
 
 // 0x0070D9EC slot 0x5C | virtual slot, introduced by DemoActor
-void AcNpcSpShop::vf_0x5C()
+void* AcNpcSpShop::vf_0x5C()
 {
 }
 
 // 0x0070DC60 slot 0x60 | virtual slot, introduced by DemoActor
-void AcNpcSpShop::vf_0x60()
+const nn::math::VEC3_* AcNpcSpShop::vf_0x60()
 {
 }
 
@@ -62,7 +62,7 @@ bool AcNpcSpShop::EndFinalize()
 }
 
 // 0x00578340 slot 0x90 | virtual slot, introduced by AcNpc
-void AcNpcSpShop::vf_0x90()
+void AcNpcSpShop::vf_0x90(u8 /* message */)
 {
 }
 
@@ -72,7 +72,7 @@ void AcNpcSpShop::vf_0x11C()
 }
 
 // 0x001BF7E4 slot 0x148 | virtual slot, introduced by AcNpc
-void AcNpcSpShop::vf_0x148()
+bool AcNpcSpShop::vf_0x148()
 {
 }
 

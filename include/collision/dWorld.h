@@ -34,6 +34,8 @@ public:
     void Add(Body* body); // 0x006F89E0
     // the last body takes the place of body (NULL: nothing; inline, the copy lies in the shared code)
     DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Remove(Body* body); // 0x00139A00
+    // the list of the bodies is full (an inline function of the original; its copy lies in the shared code)
+    DECOMP_NOINLINE bool IsFull() const; // 0x00771C2C
     void Clear(); // 0x006F8BA4
     // the bodies that touch body into hits (size bytes): their number
     s32 Test(Hit* hits, u32 size, Body* body); // 0x006F89FC

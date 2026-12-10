@@ -8,7 +8,7 @@ nnmfolw::FollowerAStarForeachCB::FollowerAStarForeachCB()
 }
 
 // 0x0062D414 slot 0x00 | virtual slot, introduced by nnmfolw::FollowerAStarForeachCB
-void nnmfolw::FollowerAStarForeachCB::vf_0x00()
+void nnmfolw::FollowerAStarForeachCB::Call(RoadSearchNode* node)
 {
 }
 

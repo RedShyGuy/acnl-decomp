@@ -13,7 +13,7 @@ public:
     virtual ~AcNpcSpResetsan(); // 0x0028217C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0028206C slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x00281DC0 slot 0x24 | slot vf_0x24 of oml::framework::Process
-    virtual void vf_0x4C(); // 0x0071B5D4 slot 0x4C | virtual slot, introduced by DemoActor
+    virtual bool vf_0x4C(DemoActor* actor); // 0x0071B5D4 slot 0x4C | virtual slot, introduced by DemoActor
     bool StartInitialize() override; // 0x0010B071 slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x0010B045 slot 0x7C
     bool EndInitialize() override; // 0x00280F2C slot 0x80
@@ -21,5 +21,5 @@ public:
     virtual void vf_0x11C(); // 0x00281AD8 slot 0x11C | virtual slot, introduced by AcNpc
     virtual void vf_0x120(); // 0x00281820 slot 0x120 | virtual slot, introduced by AcNpc
     virtual void vf_0x124(); // 0x002818F8 slot 0x124 | virtual slot, introduced by AcNpc
-    virtual void vf_0x144(); // 0x00281824 slot 0x144 | virtual slot, introduced by AcNpc
+    virtual bool vf_0x144(); // 0x00281824 slot 0x144 | virtual slot, introduced by AcNpc
 };

@@ -1,13 +1,11 @@
-#include "sead/seadIDisposer.h"
 #include "Npc/dNpcNetPacketMgr_SingletonDisposer_.h"
 
-// ctor candidate(s) 0x0029D130 (unverified)
-NpcNetPacketMgr::SingletonDisposer_::SingletonDisposer_()
-{
-}
-
-// 0x0029D204 slot 0x00 | slot vf_0x00 of sead::IDisposer
+// 0x0029D204 slot 0x00
+// 0x0029D1C0 (deleting dtor)
 NpcNetPacketMgr::SingletonDisposer_::~SingletonDisposer_()
 {
+    if (this == s_pSingletonDisposer) {
+        s_pSingletonDisposer = NULL;
+        s_pInstance = NULL;
+    }
 }
-

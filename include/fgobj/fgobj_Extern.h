@@ -6,6 +6,7 @@
 #include "Sv/dSvApi.h"
 #include <cstring>
 
+class AudioObjPlayer;
 class SvFgName;
 struct SvPlayer;
 #include "nn/math/math_Vector3.h"
@@ -41,9 +42,8 @@ void Func168E20(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item)
 void Func2A83B0(); // 0x002A83B0
 // the position of a carried item of the player (meaning unknown; false without it)
 bool Func5C3D1C(nn::math::VEC3* out, netgame::PlayerNo player); // 0x005C3D1C
-// an object of the actor of the player (+0x5EC; NULL without the actor) and a sound with it (names after the addresses)
-void* Func5C119C(netgame::PlayerNo player); // 0x005C119C
-void Func2505E0(void* object, u32 soundId); // 0x002505E0
+// the sound object of the actor of the player (+0x5EC; NULL without the actor; name after the address)
+AudioObjPlayer* Func5C119C(netgame::PlayerNo player); // 0x005C119C
 // after the player buried item at x, z (isOrdered: demo::CheckOrder(demo::PLAYER_THINK)); meaning unknown
 void Func5C3B70(s32 x, s32 z, bool isOrdered, const SvFgName* item); // 0x005C3B70
 // after a pulled weed or a dug hole at x, z (isHole: the hole of a dig; meaning unknown)

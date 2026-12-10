@@ -65,6 +65,14 @@ void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC
     MakeGroundMatrix(matrix, position, &rotate, isOnGround);
 }
 
+// 0x00545E54 (name is ours; falls into sead::Matrix34CalcCtr<float>::scaleBases in the original)
+void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
+                                    const nn::math::VEC3* scale, bool isOnGround)
+{
+    MakeGroundMatrix(matrix, position, rotate, isOnGround);
+    sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, scale->x, scale->y, scale->z);
+}
+
 // 0x0020774C (name is ours)
 void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
                                     bool isOnGround)

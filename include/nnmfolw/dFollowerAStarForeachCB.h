@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Road/dRoadSearchForeachNodeCB.h"
+#include "Road/dRoadSearch.h"
 
 namespace nnmfolw {
 // RTTI N7nnmfolw22FollowerAStarForeachCBE @ 0x008D3F7C
@@ -10,6 +11,6 @@ class FollowerAStarForeachCB : public ::RoadSearchForeachNodeCB
 {
 public:
     FollowerAStarForeachCB(); // ctor address unknown
-    virtual void vf_0x00(); // 0x0062D414 slot 0x00 | virtual slot, introduced by nnmfolw::FollowerAStarForeachCB
+    void Call(RoadSearchNode* node) override; // 0x0062D414 slot 0x00
 };
 } // namespace nnmfolw

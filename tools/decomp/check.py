@@ -31,7 +31,7 @@ Grade: every implemented function gets a compiler independent similarity score
 equivalent >= 0.97, close >= 0.85, else far. With --function the differences are listed
 feature by feature. A function is done when it is equivalent.
 """
-import argparse, bisect, copy, glob, json, os, re, subprocess, sys
+import argparse, bisect, copy, glob, hashlib, json, multiprocessing, os, pickle, re, subprocess, sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,8 +88,18 @@ def norm(name):
     return re.sub(r'\s+', '', n)
 
 
+_SPLIT_CACHE = {}
+
+
 def split_signature(sig):
     """'void A::B::f(int, X<a, b>) const' -> ('A::B::f', ['int', 'X<a, b>'], True)"""
+    r = _SPLIT_CACHE.get(sig)
+    if r is None:
+        r = _SPLIT_CACHE[sig] = _split_signature(sig)
+    return tuple(list(x) if isinstance(x, list) else x for x in r) if isinstance(r, tuple) else r
+
+
+def _split_signature(sig):
     sig = sig.strip().replace('(anonymous namespace)', '@anon')
     sig = re.sub(r'^extern\s+"C"\s+', '', sig)        # a C function defined with its linkage
     sig = re.sub(r'(?<=>)\s+(?=>)', '', sig)          # "X<Y<Z> >" (demangler) == "X<Y<Z>>"
@@ -302,9 +312,7 @@ def source_by_types(parsed, demangled):
     # "LinkList<AnimationLink,0l>*"): the overload that agrees in the most other parameters, if
     # exactly one does
     best, best_n = set(), 0
-    for key, a in SOURCE_BY_TYPES.items():
-        if key[0] != tkey[0] or key[2] != tkey[2] or len(key[1]) != len(tkey[1]):
-            continue
+    for key, a in _types_index().get((tkey[0], tkey[2], len(tkey[1])), ()):
         n = sum(x == y for x, y in zip(key[1], tkey[1]))
         if key in DUP_CANDIDATES:
             # (an instance of a template for several argument types: the one whose scopes match)
@@ -319,6 +327,20 @@ def source_by_types(parsed, demangled):
         addr = best.pop()
         return None if scope_conflict(tkey, addr, demangled) else addr
     return None
+
+
+_TYPES_INDEX = [None, None]
+
+
+def _types_index():
+    """SOURCE_BY_TYPES by (name, const, number of parameters), in its order (rebuilt when it changed)"""
+    state = (len(SOURCE_BY_TYPES), id(SOURCE_BY_TYPES))
+    if _TYPES_INDEX[0] != state:
+        index = {}
+        for key, a in SOURCE_BY_TYPES.items():
+            index.setdefault((key[0], key[2], len(key[1])), []).append((key, a))
+        _TYPES_INDEX[:] = [state, index]
+    return _TYPES_INDEX[1]
 
 
 # (key, deleting) -> address of the this-adjusting thunk named in the sources ("(thunk)" lines)
@@ -712,11 +734,36 @@ def tool(name):
     return 'arm-none-eabi-' + name
 
 
+# the demangled names of earlier runs (c++filt is slow to start; the result of a name never changes)
+DEMANGLE_CACHE = os.path.join(ROOT, 'build', 'demangle_cache.json')
+_DEMANGLED = None
+
+
+def _demangle_cache():
+    global _DEMANGLED
+    if _DEMANGLED is None:
+        try:
+            with open(DEMANGLE_CACHE, encoding='utf-8') as fp:
+                _DEMANGLED = json.load(fp)
+        except (OSError, ValueError):
+            _DEMANGLED = {}
+    return _DEMANGLED
+
+
 def demangle(names):
     if not names:
         return {}
-    p = subprocess.run([tool('c++filt')], input='\n'.join(names), capture_output=True, text=True)
-    return dict(zip(names, p.stdout.splitlines()))
+    cache = _demangle_cache()
+    missing = sorted({n for n in names if n not in cache})
+    if missing:
+        p = subprocess.run([tool('c++filt')], input='\n'.join(missing), capture_output=True, text=True)
+        cache.update(zip(missing, p.stdout.splitlines()))
+        os.makedirs(os.path.dirname(DEMANGLE_CACHE), exist_ok=True)
+        tmp = DEMANGLE_CACHE + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fp:
+            json.dump(cache, fp)
+        os.replace(tmp, DEMANGLE_CACHE)
+    return {n: cache.get(n, n) for n in names}
 
 
 def masked_words(data, relocs, size):
@@ -978,7 +1025,7 @@ def make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables=None):
         parts = secname.split('.', 2)
         if len(parts) == 3 and parts[1] in ('bss', 'data', 'rodata') and parts[2].startswith('_Z'):
             if parts[2] not in section_names:
-                section_names[parts[2]] = demangle([parts[2]]).get(parts[2], parts[2])
+                section_names[parts[2]] = names.get(parts[2]) or demangle([parts[2]]).get(parts[2], parts[2])
             return variable_address(section_names[parts[2]], value + addend)
         return None
 
@@ -1465,6 +1512,129 @@ def make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables=None):
     return pair
 
 
+# ---- the fuzzy comparisons: in parallel processes and with a cache per object file ----
+
+# every source of the comparison: a change of one of them makes the whole cache invalid
+FINGERPRINT_FILES = [os.path.abspath(m.__file__) for m in (sys.modules[__name__], elf32, elfmem, fuzzy, thumb)]
+_WORKER = {}
+
+
+def run_fingerprint(a, by_source, empty_bodies, by_source_deleting, variables, thumb_symbols):
+    """a hash of everything a comparison depends on besides its own object file: the tools, the
+    configuration, the original and all tables read from the sources"""
+    h = hashlib.sha256()
+    for p in FINGERPRINT_FILES:
+        h.update(open(p, 'rb').read())
+    for p in sorted(glob.glob(os.path.join(ROOT, 'config', a.version, '**', '*'), recursive=True)):
+        if os.path.isfile(p):
+            h.update(p.encode())
+            h.update(open(p, 'rb').read())
+    elf = os.path.join(ROOT, 'orig', a.version, 'code.elf')
+    h.update(repr((os.path.getsize(elf), os.path.getmtime(elf))).encode())
+    tables = (by_source, empty_bodies, by_source_deleting, variables, thumb_symbols, THUNKS,
+              THUNKS_BY_FUNC, FOLDED, COPIES, STATIC_INITS, HEADER_COPIES, SOURCE_BY_TYPES, DUP_CANDIDATES,
+              ADDR_SCOPES, DELETING_CANDIDATES, VTABLE_ADDRESS_POINTS)
+    for t in tables:
+        h.update(_canonical(t).encode())
+    return h.hexdigest()
+
+
+def _canonical(x):
+    """a text of x that does not depend on the order of sets and dicts (string hashes differ per process)"""
+    if isinstance(x, dict):
+        return '{' + ','.join(sorted(_canonical(k) + ':' + _canonical(v) for k, v in x.items())) + '}'
+    if isinstance(x, (set, frozenset)):
+        return 'set(' + ','.join(sorted(_canonical(v) for v in x)) + ')'
+    if isinstance(x, (list, tuple)):
+        return '(' + ','.join(_canonical(v) for v in x) + ')'
+    return repr(x)
+
+
+def _compare(fuzzy_pair, job, part):
+    PART_CLONES.clear()
+    PART_CLONES.update(part)
+    fz = fuzzy_pair(*job[:7], is_thumb=job[7])
+    return fuzzy.compare(*fz)
+
+
+def run_jobs_serial(jobs, fuzzy_pair):
+    return {jid: _compare(fuzzy_pair, job, part) for jid, obj, job, part, cacheable, entry in jobs}
+
+
+def _worker_init(version, vtable_points):
+    """a process of the pool: the same tables as the main process (read again from the sources)"""
+    sys.stdout.reconfigure(errors='backslashreplace')
+    VTABLE_ADDRESS_POINTS.update(vtable_points)
+    mem = elfmem.Mem(os.path.join(ROOT, 'orig', version, 'code.elf'))
+    by_name, starts, db = load_targets(version)
+    names = {k: re.sub(r' \[clone [^\]]*\]', '', v) for k, v in _demangle_cache().items()}
+    by_source, _, _ = source_addresses()
+    _WORKER['pair'] = make_fuzzy_pair(mem, db, starts, names, by_source, by_name, source_variables())
+
+
+def _worker_run(batch):
+    return [(key, _compare(_WORKER['pair'], job, part)) for key, job, part in batch]
+
+
+def run_jobs(jobs, fuzzy_pair, fingerprint, a):
+    """job id -> (score, categories) of every job; the results of unchanged object files come from the cache
+    when the fingerprint is the same (a job of an object file is known by its place among the jobs of that file)"""
+    cache_path = os.path.join(a.build_dir, 'check', 'fuzzy_cache.pickle')
+    cache = None
+    if not a.no_cache:
+        try:
+            with open(cache_path, 'rb') as fp:
+                cache = pickle.load(fp)
+        except (OSError, pickle.PickleError, EOFError, ValueError):
+            cache = None
+    if cache is None or cache.get('fingerprint') != fingerprint:
+        cache = {'fingerprint': fingerprint, 'objects': {}}
+    obj_hash = {}
+    for obj in {j[1] for j in jobs}:
+        with open(os.path.join(a.build_dir, obj), 'rb') as fp:
+            obj_hash[obj] = hashlib.sha256(fp.read()).hexdigest()
+    ordinal, counter = {}, Counter()
+    for j in jobs:
+        ordinal[j[0]] = counter[j[1]]
+        counter[j[1]] += 1
+    out, todo = {}, []
+    for j in jobs:
+        jid, obj, job, part, cacheable, _ = j
+        entry = cache['objects'].get(obj)
+        if (cacheable and entry is not None and entry['hash'] == obj_hash[obj] and entry['count'] == counter[obj]
+                and ordinal[jid] in entry['results']):
+            out[jid] = entry['results'][ordinal[jid]]
+        else:
+            todo.append(j)
+    print(f'fuzzy: {len(jobs) - len(todo)} comparisons from the cache, {len(todo)} to do', flush=True)
+    if len(todo) < 3000 or a.jobs <= 1:
+        done = run_jobs_serial(todo, fuzzy_pair)
+    else:
+        # the large functions first; batches small enough to balance the processes
+        todo_sorted = sorted(todo, key=lambda j: -(j[2][1] or 0))
+        n_batches = a.jobs * 16
+        batches = [[(t[0], t[2], t[3]) for t in todo_sorted[i::n_batches]] for i in range(n_batches)]
+        ctx = multiprocessing.get_context('spawn')
+        with ctx.Pool(a.jobs, initializer=_worker_init, initargs=(a.version, dict(VTABLE_ADDRESS_POINTS))) as pool:
+            done = {}
+            for part in pool.imap_unordered(_worker_run, [b for b in batches if b]):
+                done.update(part)
+    out.update(done)
+    # the cache: the results of every object file of this run
+    objects = {}
+    for jid, obj, job, part, cacheable, _ in jobs:
+        if cacheable:
+            entry = objects.setdefault(obj, {'hash': obj_hash[obj], 'count': counter[obj], 'results': {}})
+            entry['results'][ordinal[jid]] = out[jid]
+    cache = {'fingerprint': fingerprint, 'objects': objects}
+    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+    tmp = cache_path + '.tmp'
+    with open(tmp, 'wb') as fp:
+        pickle.dump(cache, fp, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp, cache_path)
+    return out
+
+
 def main():
     # strings of the binary can be Shift-JIS text: never fail on a console without those characters
     sys.stdout.reconfigure(errors='backslashreplace')
@@ -1478,6 +1648,10 @@ def main():
     ap.add_argument('--explain', metavar='TEXT',
                     help='print the differences of every implemented, not equivalent function whose name contains TEXT')
     ap.add_argument('--fuzzy', action='store_true', help=argparse.SUPPRESS)   # always on; kept for old commands
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 1,
+                    help='processes for the fuzzy comparisons (default: all cores)')
+    ap.add_argument('--no-cache', action='store_true',
+                    help='compare every function again (the cache is renewed)')
     a = ap.parse_args()
 
     # data blobs (extern declarations) must be listed for the link (tools/decomp/extract_data.py)
@@ -1512,6 +1686,7 @@ def main():
                       if x < len(e.symbols) and e.symbols[x].name.startswith('_ZTI')]
                 if ti:
                     VTABLE_ADDRESS_POINTS[sec.name[len('.rodata.'):]] = min(ti) + 4
+        rel_path = os.path.relpath(path, a.build_dir)
         per_section = {}
         for s in e.symbols:
             if s.type == elf32.STT_FUNC and 0 < s.shndx < len(e.sections):
@@ -1533,7 +1708,7 @@ def main():
                         sec2 = e.sections[rs.shndx] if 0 < rs.shndx < len(e.sections) else None
                         syminfo[o] = (rs.name, rs.type, sec2.name if sec2 else '',
                                       sec2.data if sec2 else b'', rs.value)
-                funcs.append((os.path.relpath(path, a.build_dir), s.name, data, size, rel, syminfo))
+                funcs.append((rel_path, s.name, data, size, rel, syminfo))
                 func_is_thumb.append(bool(s.value & 1))
 
     thumb_symbols = thumb_defs - arm_defs
@@ -1542,14 +1717,21 @@ def main():
     # vtables of classes in an unnamed namespace are local: GCC refers to them through the section
     # symbol of '.rodata._ZTV...', so demangle the section names, too
     vtable_sections = {i[2][len('.rodata.'):] for f in funcs for i in f[5].values() if i[2].startswith('.rodata._ZTV')}
-    names = demangle(sorted({f[1] for f in funcs} | {i[0] for f in funcs for i in f[5].values()} | vtable_sections))
+    # (and the sections of static variables: fuzzy_pair looks them up by name)
+    static_sections = {i[2].split('.', 2)[2] for f in funcs for i in f[5].values()
+                       if i[2].startswith(('.bss._Z', '.data._Z', '.rodata._Z'))}
+    names = demangle(sorted({f[1] for f in funcs} | {i[0] for f in funcs for i in f[5].values()} | vtable_sections
+                            | static_sections))
     # GCC's clones of a function (".constprop.0", ".isra.0", ".part.0") stand for the function
     names = {k: re.sub(r' \[clone [^\]]*\]', '', v) for k, v in names.items()}
     by_source, empty_bodies, by_source_deleting = source_addresses()
     # the names of the static initializers in symbols.json ("__sti___10_fs_Api_cpp")
     static_init_names = {v: k for k, v in by_name.items() if v in set(STATIC_INITS.values())}
     thumb = {s & ~1 for s in db['function_starts'] if s & 1}
-    fuzzy_pair = make_fuzzy_pair(mem, db, starts, names, by_source, by_name, source_variables())
+    variables = source_variables()
+    fuzzy_pair = make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables)
+    focused = bool(a.function or a.explain)
+    jobs = []                                     # fuzzy comparisons: (key, obj, args, part clones, cacheable)
     results, counts = {}, {}
     details = []
     # the functions by symbol (a thunk that ARMCC filled with a copy of the body is compared with the
@@ -1564,6 +1746,13 @@ def main():
     static_bodies = {f[0]: f for f in funcs if 'static_initialization_and_destruction' in f[1]}
     # the functions, plus one more round for each "(copy)" address of a function
     work = [(f, None) for f in funcs]
+    if focused:
+        # only the functions asked for (and the static initializers, whose names are not demangled ones)
+        wanted_names = {norm(f) for f in a.function}
+        wanted_heads = [f.split('(')[0].split('::')[-1].strip() for f in a.function]
+        work = [w for w in work if any(h in names.get(w[0][1], w[0][1]) for h in wanted_heads)
+                and norm(names.get(w[0][1], w[0][1])) in wanted_names
+                or (a.explain and a.explain in names.get(w[0][1], w[0][1]))]
     copies_added = set()
     wi = 0
     while wi < len(work):
@@ -1705,6 +1894,7 @@ def main():
             else:
                 fdata, fsize, fsyminfo = data, size, syminfo
                 this_offset = 0
+                cacheable = True
                 if is_thunk and size == 8 and osize is not None and osize > 16:
                     # GCC: "sub r0, r0, #n; b f"; ARMCC copied the body of f into the thunk (where
                     # r0 points to the secondary base, n bytes into the object)
@@ -1713,18 +1903,44 @@ def main():
                         fdata, fsize, fsyminfo = target[2], target[3], target[5]
                         mo = re.match(r'_ZThn(\d+)_', mangled)
                         this_offset = int(mo.group(1)) if mo else 0
+                        cacheable = False             # (the body of another object)
                 # prefix: the original range runs into the next (unknown) function
-                fz = fuzzy_pair(fdata, fsize, fsyminfo, addr, size if status == 'prefix' else osize, name,
-                                this_offset, is_thumb=mangled in thumb_symbols)
-                score, cats = fuzzy.compare(*fz)
-                results[key].update(score=round(score, 3), grade=fuzzy.grade(score),
-                                    categories={k: (round(v, 3) if v is not None else None)
-                                                for k, v in cats.items()})
+                fz = (fdata, fsize, fsyminfo, addr, size if status == 'prefix' else osize, name, this_offset,
+                      mangled in thumb_symbols)
+                # (the result goes into this entry: a later function at the same address replaces it, as before)
+                jobs.append((len(jobs), obj, fz, part_clones.get(obj, {}), cacheable, results[key]))
         wanted = any(norm(f) == norm(name) for f in a.function)
-        if a.explain and a.explain in name and fz is not None and results.get(key, {}).get('grade') != 'equivalent':
-            wanted = True
-        if wanted:
-            details.append((name, addr, mine, size, fz))
+        explained = bool(a.explain and a.explain in name and fz is not None)
+        if wanted or explained:
+            details.append((name, addr, mine, size, fz, part_clones.get(obj, {}), key, explained))
+
+    if focused:
+        # only the functions asked for (results.json stays as it is)
+        keys = {d[6] for d in details}
+        jobs = [j for j in jobs if any(j[5] is results.get(k) for k in keys)]
+        scores = run_jobs_serial(jobs, fuzzy_pair)
+    else:
+        fingerprint = run_fingerprint(a, by_source, empty_bodies, by_source_deleting, variables, thumb_symbols)
+        scores = run_jobs(jobs, fuzzy_pair, fingerprint, a)
+    for jid, obj, job, part, cacheable, entry in jobs:        # (in the order of the loop)
+        score, cats = scores[jid]
+        entry.update(score=round(score, 3), grade=fuzzy.grade(score),
+                     categories={k: (round(v, 3) if v is not None else None) for k, v in cats.items()})
+    fuzzy_details = []
+    # (an inline function is compiled in many objects: only its last copy, the one the result is of)
+    last = {d[6]: i for i, d in enumerate(details)}
+    details = [d for i, d in enumerate(details) if last[d[6]] == i]
+    for name, addr, mine, size, job, part, key, explained in details:
+        if explained and not any(norm(f) == norm(name) for f in a.function) and (
+                results.get(key, {}).get('grade') in ('equivalent', None)):
+            continue
+        fz = None
+        if job is not None:
+            PART_CLONES.clear()
+            PART_CLONES.update(part)
+            fz = fuzzy_pair(*job[:7], is_thumb=job[7])
+        fuzzy_details.append((name, addr, mine, size, fz))
+    details = fuzzy_details
 
     # armlink's veneers (ARM to Thumb, long ones, a "b" to them) have no source: they share the result of the
     # Thumb function behind them
@@ -1735,16 +1951,19 @@ def main():
             if target is not None and target.get('status') != 'stub':
                 results[f'0x{s:08X}'] = dict(target, name=target['name'] + ' [veneer]', size=8, orig_size=8)
 
-    out_dir = os.path.join(a.build_dir, 'check')
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, 'results.json'), 'w', encoding='utf-8') as fp:
-        json.dump({'version': a.version, 'functions': results}, fp, indent=1)
+    if not focused:
+        out_dir = os.path.join(a.build_dir, 'check')
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, 'results.json'), 'w', encoding='utf-8') as fp:
+            json.dump({'version': a.version, 'functions': results}, fp, indent=1)
 
     total = sum(counts.values())
     print(f'{total} compiled functions: ' + ', '.join(f'{k} {v}' for k, v in sorted(counts.items())))
     scored = [(k, r) for k, r in results.items() if 'score' in r]
     grades = Counter(r['grade'] for r in results.values() if 'grade' in r)
-    if scored:
+    if focused:
+        pass                                      # (the details below are the output)
+    elif scored:
         mean = sum(r['score'] for _, r in scored) / len(scored)
         print(f'fuzzy: {len(scored)} implemented functions, mean score {mean:.3f}: '
               + ', '.join(f'{g} {grades[g]}' for g in ('equivalent', 'close', 'far', 'thumb') if grades[g]))

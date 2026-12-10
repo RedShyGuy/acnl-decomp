@@ -10,7 +10,7 @@ struct SimpleTalkFields
     u8 _unk000[0x6C];
     u8 flags6C;        // 0x6C BsIndoorPlateMgr sets bit 1 and clears bit 2
     u8 _unk06D[3];
-    f32 talkRange;     // 0x70 the unit size * 1.5 (DemoActor::m_Unk5C gets its square)
+    f32 talkRange;     // 0x70 the unit size * 1.5 (DemoActor::m_ReachDistanceSq gets its square)
     u16 unknown74;     // 0x74 0x2000
 };
 

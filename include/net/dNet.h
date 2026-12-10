@@ -131,7 +131,7 @@ public:
         }
         return m_pFramework->IsInitialized(ignoresBlock);
     }
-    DECOMP_EMIT_COPY s64 GetSessionTime() const // 0x00747BDC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s64 GetSessionTime() const // 0x00747BDC
     {
         if (m_pFramework == NULL) {
             return 0;

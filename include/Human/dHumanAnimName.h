@@ -260,6 +260,8 @@ struct HumanAnimName
         NML_TALK_2 = 249,
         ANIM_FA = 250, // (name is ours)
         ANIM_FB = 251, // (name is ours)
+        ANIM_FC = 252, // (name is ours; EmoticonAction)
+        ANIM_FD = 253, // (name is ours; EmoticonAction)
         TRANS_PASS_1 = 254,
         TRANS_PASS_2 = 255,
         TRANS_PASS_3 = 256,
@@ -281,6 +283,7 @@ struct HumanAnimName
         TRANS_EAT1 = 272,
         BEV_ESTIMATE_1 = 273,
         TRANS_MR_HAND_1 = 274,
+        ANIM_113 = 275, // (name is ours; EmoticonAction)
         MAIL_PASS_1 = 276,
         MAIL_PUTAWAY_1 = 277,
         MAIL_RECEIVE_1 = 278,

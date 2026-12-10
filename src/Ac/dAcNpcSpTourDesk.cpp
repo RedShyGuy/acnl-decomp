@@ -17,7 +17,7 @@ oml::framework::Result AcNpcSpTourDesk::Draw()
 }
 
 // 0x0071B5EC slot 0x4C | virtual slot, introduced by DemoActor
-void AcNpcSpTourDesk::vf_0x4C()
+bool AcNpcSpTourDesk::vf_0x4C(DemoActor*)
 {
 }
 
@@ -42,7 +42,7 @@ oml::framework::Result AcNpcSpTourDesk::UpdateFinalize()
 }
 
 // 0x00282F1C slot 0x90 | virtual slot, introduced by AcNpc
-void AcNpcSpTourDesk::vf_0x90()
+void AcNpcSpTourDesk::vf_0x90(u8 /* message */)
 {
 }
 
@@ -57,12 +57,12 @@ void AcNpcSpTourDesk::vf_0x12C()
 }
 
 // 0x00282F44 slot 0x144 | virtual slot, introduced by AcNpc
-void AcNpcSpTourDesk::vf_0x144()
+bool AcNpcSpTourDesk::vf_0x144()
 {
 }
 
 // 0x002832B8 slot 0x148 | virtual slot, introduced by AcNpc
-void AcNpcSpTourDesk::vf_0x148()
+bool AcNpcSpTourDesk::vf_0x148()
 {
 }
 

@@ -425,3 +425,12 @@ bool SeadParticleHandle::IsAlive() const
     sead::ptcl::EmitterSet* set = GetEmitterSet();
     return set != NULL && set->mNumCreated > 0;
 }
+
+// 0x00307CB4 (name is ours)
+void SeadParticleHandle::SetUserData(void* data)
+{
+    sead::ptcl::EmitterSet* set = GetEmitterSet();
+    if (set != NULL) {
+        set->field_0xF8 = reinterpret_cast<uptr>(data);
+    }
+}

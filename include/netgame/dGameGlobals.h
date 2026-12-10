@@ -23,8 +23,6 @@ extern TourStatus g_TourStatus;
 extern void* g_pUnknown954238;
 extern volatile u8 g_PlayerFlags;
 extern const void* g_pUnknown94EB2C;
-extern void* g_pUnknown954884;
-extern void* g_pUnknown95488C;
 extern u8 g_UnknownA83000[];
 extern u8 g_UnknownAAFF14;
 extern u8 g_EnteringPlayer;

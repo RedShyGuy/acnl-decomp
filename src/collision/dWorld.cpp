@@ -77,3 +77,9 @@ void collision::World::Update()
     Clear();
 }
 } // namespace collision
+
+// 0x00771C2C (name is ours)
+bool collision::World::IsFull() const
+{
+    return m_Num >= BODY_NUM;
+}

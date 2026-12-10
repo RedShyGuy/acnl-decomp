@@ -66,8 +66,6 @@ bool Func5C1534(Order* order); // 0x005C1534
 
 // PlayerGetActor with a removed call in front (falls into it)
 AcPlayer* PlayerGetActorEntry(netgame::PlayerNo player, bool flag); // 0x005C3E9C
-// the demo actor with the id (NULL: none)
-DemoActor* FindDemoActor(u32 id); // 0x006E5218
 void Func5C3998(); // 0x005C3998
 bool Func5C32D8(); // 0x005C32D8
 void Func5C2CC0(); // 0x005C2CC0

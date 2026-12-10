@@ -39,7 +39,7 @@ void AcPlayer::vf_0x40()
 }
 
 // 0x007631D4 slot 0x5C | virtual slot, introduced by DemoActor
-void AcPlayer::vf_0x5C()
+void* AcPlayer::vf_0x5C()
 {
 }
 

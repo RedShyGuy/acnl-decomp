@@ -104,6 +104,11 @@ public:
         void Restore(); // 0x001AC82C
         // looking at target for frames frames (the divisors of the chase towards the target and back)
         void SetTarget(const nn::math::VEC3* target, u16 frames, s16 divisor, s16 returnDivisor); // 0x001ACC20
+        // target is closer than maxDistance to from, between minY and maxY above it and within maxAngle of the
+        // direction of the head (rotation of the owner plus the yaw of the head; an inline function of the original,
+        // its copy lies in the shared code)
+        bool IsInView(const nn::math::VEC3* from, const math::Angle16Vec3* rotation, const nn::math::VEC3* target,
+                      f32 maxDistance, f32 minY, f32 maxY, s16 maxAngle) const; // 0x0070B9D8
 
         nn::math::MTX34 m_SavedMtx;       // 0x00 the local matrix of the head bone before the rotation
         s16 m_Divisor;                    // 0x30
@@ -258,6 +263,8 @@ public:
     static const char* s_BoneNames[BONE_NAME_NUM];
     // the divisors of the head (HeadCtrl::m_Divisor/m_ReturnDivisor; PlayerModel reads them too)
     static const s16 s_HeadDivisors[2];
+    // the heights below and above the head within which a target is in view (NpcHeadCtrl)
+    static const f32 s_HeadViewHeight[2];
 
     HeadCtrl m_HeadCtrl;                   // 0x04
     u16 m_PrevAnimIds[ANIM_SLOT_NUM];      // 0x68 HumanAnimName

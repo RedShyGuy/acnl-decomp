@@ -87,6 +87,9 @@ public:
     static void MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
                                  bool isOnGround); // 0x0020774C
     static void MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, s16 rotateY, bool isOnGround); // 0x00207724
+    // the same with the axes scaled by scale (FootMark; its copy lies in the code of sead)
+    static void MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* position, const math::Angle16Vec3* rotate,
+                                 const nn::math::VEC3* scale, bool isOnGround); // 0x00545E54
 
     // a particle callback: a particle that falls into water / onto the ground starts the effect there (if it moves
     // little enough in a frame) and disappears; LAND_EFFECT_NONE: no test, LAND_EFFECT_REMOVE: it only disappears

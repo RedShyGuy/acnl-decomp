@@ -10,7 +10,7 @@ class FollowerRoadSearchAgent : public ::RoadSearchDefaultAgent
 {
 public:
     FollowerRoadSearchAgent(); // ctor address unknown
-    virtual void vf_0x00(); // 0x007607C8 slot 0x00 | virtual slot, introduced by RoadSearchDefaultAgent
-    virtual void vf_0x04(); // 0x007607C4 slot 0x04 | virtual slot, introduced by RoadSearchDefaultAgent
+    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to) override; // 0x007607C8 slot 0x00
+    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal) override; // 0x007607C4 slot 0x04
 };
 } // namespace nnmfolw

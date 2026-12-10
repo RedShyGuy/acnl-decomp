@@ -34,3 +34,50 @@ void AudioObjNpc::SetFootstepVariable(s32 value)
 {
     m_Obj.m_Footstep.m_Variable = value;
 }
+
+// 0x001C0E54 (name is ours)
+void AudioObjNpc::HoldSound(u32 soundId)
+{
+    m_Obj.SoundObj<2>::HoldSound(soundId);
+}
+
+// 0x001C11D8 (name is ours)
+void AudioObjNpc::SetPosition(const nn::math::VEC3* world)
+{
+    nn::math::VEC3 relative;
+    Func1E5E50(&relative, world);
+    m_Obj.SetPosition(world, &relative);
+}
+
+// 0x001C1210 (name is ours)
+void AudioObjNpc::StartSound(u32 soundId)
+{
+    m_Obj.SoundObj<2>::StartSound(soundId);
+}
+
+// 0x001C14F8 (name is ours)
+void AudioObjNpc::Stop()
+{
+    if (m_IsStarted) {
+        m_Obj.Stop();
+        m_IsStarted = false;
+    }
+}
+
+// 0x001C1520 (name is ours)
+bool AudioObjNpc::RequestHum()
+{
+    m_Obj.m_Hum.m_IsRequested = true;
+    return m_Obj.m_Hum.m_IsBarStart;
+}
+
+// 0x001C1534 (name is ours)
+void AudioObjNpc::StopSounds(s32 fadeFrames)
+{
+    m_Obj.SoundObj<2>::StopSounds(fadeFrames);
+}
+
+// 0x001C1598 (name is ours)
+AudioObjNpc::AudioObjNpc() : m_MaxSpeed(1.0f), m_IsStarted(false)
+{
+}

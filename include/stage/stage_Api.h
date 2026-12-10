@@ -281,6 +281,8 @@ struct alignas(4) NpcInfo
     // (inline in the original: the stage file builds the NPC infos in its static initializer)
     // (nothing; BsNpcMgr keeps uninitialized entries in its queue)
     NpcInfo() {}
+    // (inline; the copy lies in the file of the NPC models)
+    explicit NpcInfo(u8 kind) : kind(kind), flag(0) {} // 0x0029CF20
     NpcInfo(u8 kind, u8 flag, const char* model) : kind(kind), flag(flag)
     {
         for (s32 i = 0; i < 3; i++) {
@@ -295,6 +297,7 @@ struct alignas(4) NpcInfo
         KIND_ID = 0,    // a villager by its id (the low 16 bits of value)
         KIND_MODEL = 1, // a special character by its model (all stage NPCs)
         KIND_VALUE = 2, // the whole word value (meaning unknown)
+        KIND_UNKNOWN_3 = 3, // (AcNpc without an info)
     };
 
     u8 kind;        // 0x0 Kind
@@ -303,6 +306,14 @@ struct alignas(4) NpcInfo
     union {
         char model[4];  // 0x4 the three letters of the NPC model ("ttl", "owl", ...)
         u32 value;      // 0x4
+        // (KIND_ID) the villager and how AcNpc gets its record of NpcNetPacketMgr (netKind 0: netValue, 1: 10 + netValue &
+        // 31, 2: 21, 3: 10 + netValue, 4: 22/23 in the camping cars; meanings unknown)
+        struct
+        {
+            u16 id;      // 0x4
+            u8 netValue; // 0x6
+            s8 netKind;  // 0x7
+        } villager;
     };
 };
 ASSERT_SIZE(NpcInfo, 0x8);

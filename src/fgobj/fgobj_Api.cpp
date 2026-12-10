@@ -1,3 +1,4 @@
+#include "Audio/dAudioObjPlayer.h"
 #include "Bs/dBsTourMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "Other/dSeadParticle.h"
@@ -50,6 +51,7 @@
 #include "nw/gfx/gfx_Api.h"
 #include "nn/math/math_Api.h"
 #include "netgame/netgame_Api.h"
+#include "Npc/dNpcNetShareInfo.h"
 #include "Other/dActor.h"
 #include "Particle/dParticleId.h"
 
@@ -413,9 +415,9 @@ void fgobj::PlaceAction::Update()
             from = actor->m_Position;
             from.y += THROW_START_HEIGHT;
         }
-        void* object = Func5C119C(player);
+        AudioObjPlayer* object = Func5C119C(player);
         if (object != NULL) {
-            Func2505E0(object, SE_ACT_ITEM_CMN_THROW_OUT);
+            object->StartSound(SE_ACT_ITEM_CMN_THROW_OUT);
         }
         if (!PlaceThrowHole(fg2, pos.x, pos.y, &from, scale)) {
             return;
@@ -443,9 +445,9 @@ void fgobj::PlaceAction::Update()
             from = actor->m_Position;
             from.y += THROW_START_HEIGHT;
         }
-        void* object = Func5C119C(player);
+        AudioObjPlayer* object = Func5C119C(player);
         if (object != NULL) {
-            Func2505E0(object, SE_ACT_ITEM_CMN_THROW_OUT);
+            object->StartSound(SE_ACT_ITEM_CMN_THROW_OUT);
         }
         if (!PlaceThrow(fg2, pos.x, pos.y, param.layer, scale, &from)) {
             return;
@@ -457,9 +459,9 @@ void fgobj::PlaceAction::Update()
         break;
     }
     case PLACE_TYPE_PLANT: {
-        void* object = Func5C119C(player);
+        AudioObjPlayer* object = Func5C119C(player);
         if (object != NULL) {
-            Func2505E0(object, SE_OBJ_PLANT_CMN_GROW);
+            object->StartSound(SE_OBJ_PLANT_CMN_GROW);
         }
         OnPlanted(&fg1);
         if (!PlacePlant(fg1, pos.x, pos.y, false)) {
@@ -468,9 +470,9 @@ void fgobj::PlaceAction::Update()
         break;
     }
     case PLACE_TYPE_DISPLAY: {
-        void* object = Func5C119C(player);
+        AudioObjPlayer* object = Func5C119C(player);
         if (object != NULL) {
-            Func2505E0(object, SE_ACT_MYDESIGN_S_CHANGE);
+            object->StartSound(SE_ACT_MYDESIGN_S_CHANGE);
         }
         if (!PlaceScale(fg1, pos.x, pos.y, false)) {
             return;
@@ -534,9 +536,9 @@ void fgobj::PlaceAction::Start()
         }
         data->unk_0x8F77.unk_0x7_0 = weeds;
         u16 pid = data->playerInfo.playerData.pid;
-        u8* pids = static_cast<u8*>(netgame::g_pUnknown95488C);
-        if (pids != NULL && player < netgame::PLAYER_NO_INVALID) {
-            reinterpret_cast<u16*>(pids + 0xA0)[player] = pid;
+        NpcNetShareInfo* info = NpcNetShareInfo::s_pInstance;
+        if (info != NULL && player < netgame::PLAYER_NO_INVALID) {
+            info->weedPullerPids[player] = pid;
         }
         PulledWeedPacket packet;
         packet.pid = pid;

@@ -224,7 +224,7 @@ public:
     // the guard boxes of the town: in front of the train station, the second one where Func6FA888 says, two through a
     // module
     void SetupVillageGuards(); // 0x0069976C
-    // (meaning unknown) two bytes of netgame::g_pUnknown954884 become stage::NAME_MAX
+    // (meaning unknown) the stages of the records 22 and 23 of NpcNetPacketMgr become stage::NAME_MAX
     static void Func69993C(); // 0x0069993C
     // the villagers who walk in the town (at most five, three in the Dream Suite): their positions of the last time,
     // a random unit, the countdown of the new year, else in front of their houses (false: no banks)
@@ -266,7 +266,7 @@ public:
     // the doors of the houses follow their villagers (one villager per frame) while this console controls the stage
     void CalcStageControl(); // 0x0069ACEC
     // the special character of an event or a day of today (s_EventNpcs; false: none)
-    bool CreateEventNpc(); // 0x0069AECC
+    DECOMP_NOINLINE bool CreateEventNpc(); // 0x0069AECC
     // the broadcasts of the pitfalls (offline)
     void OnMoveOutPitfall(); // 0x0069B094
     void OnStrugglePitfall(); // 0x0069B2B4
@@ -337,13 +337,13 @@ public:
     void CreateResetsan(); // 0x0069BEC8
     // the special character that s_State requests (in front of the structure of Func106314), or the villager who asked
     // for a visit; the requests are cleared (false: nothing)
-    bool CreateRequestedNpc(); // 0x0069C078
+    DECOMP_NOINLINE bool CreateRequestedNpc(); // 0x0069C078
     // the visiting special character of today (s_VisitorNpcs; false: none)
-    bool CreateVisitorNpc(); // 0x0069C764
+    DECOMP_NOINLINE bool CreateVisitorNpc(); // 0x0069C764
     // the special character of a special day (the first one whose conditions hold; false: none)
-    bool CreateSpecialDayNpc(); // 0x0069C944
+    DECOMP_NOINLINE bool CreateSpecialDayNpc(); // 0x0069C944
     // the first NPC of the kind: its function 0x0057A600 (0: none)
-    s32 PassToNpcOfKind57A600(u8 kind, u32 arg); // 0x0069D290
+    s32 PassToNpcOfKind57A600(u8 kind, const void* arg); // 0x0069D290
     // the same for AcNpc::Func57A8FC (false: none)
     bool PassToNpcOfKind57A8FC(u8 kind); // 0x006A22C4
     // two of the file globals are reset
@@ -393,8 +393,8 @@ public:
     u32 m_Timer;                                       // 0x0F118 counts down to 0
     s32 m_UnknownF11C;                                 // 0x0F11C
     u32 m_Frame;                                       // 0x0F120 counts 0..9 while the stage is controlled here
-    u8 m_UnknownF124;                                  // 0x0F124
-    u8 m_UnknownF125;                                  // 0x0F125
+    u16 m_NextDemoIndex;                               // 0x0F124 the next index of DemoActor of a NPC with an
+                                                       // stage::NpcInfo of KIND_VALUE (256 first; AcNpc::EndInitialize)
     BitFlag8 m_LoadFlags;                              // 0x0F126 LoadFlag
     u8 m_DailyOrder[DAILY_ORDER_NUM];                  // 0x0F127
     u8 _F12B;
@@ -481,7 +481,15 @@ public:
     // a counter that runs from 0 to the period (Calc)
     static u32 s_CounterPeriod;
     static u32 s_Counter;
-    static u32 s_Unknown951180;
+    // (a NPC; only it may talk outside of a network game, see AcNpc::Func752DE0; meaning unknown)
+    static AcNpc* s_Unknown951180;
+    // s_Unknown951180 becomes NULL if it is npc (an inline function of the original; its copy lies in the shared code)
+    DECOMP_EMIT_COPY static void ClearUnknown951180(AcNpc* npc) // 0x00305EBC
+    {
+        if (s_Unknown951180 == npc) {
+            s_Unknown951180 = NULL;
+        }
+    }
 };
 ASSERT_OFFSET(BsNpcMgr, m_SpBanks, 0x72F0);
 ASSERT_OFFSET(BsNpcMgr, m_CmnLoader, 0xE5CC);
