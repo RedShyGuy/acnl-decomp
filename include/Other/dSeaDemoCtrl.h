@@ -116,8 +116,6 @@ ASSERT_OFFSET(SeaDemoCtrl, m_pBoat, 0x68);
 ASSERT_OFFSET(SeaDemoCtrl, m_FloatRate, 0xA0);
 ASSERT_SIZE(SeaDemoCtrl, 0xCC);
 
-class NpcBoardingSimpleModel;
-
 // (game globals of other files, meaning unknown)
 extern s16 g_Unknown9547E2;
 extern const f32 g_Unknown8816A4;
@@ -126,7 +124,3 @@ extern const f32 g_Unknown8816A4;
 void Func14FE18(Actor* boat); // 0x0014FE18 (ModuleOutdoor +0x5E28)
 void Func14FE20(Actor* boat, u32 arg); // 0x0014FE20 (ModuleOutdoor +0x63C8)
 void Func150300(Actor* boat); // 0x00150300 (ModuleOutdoor +0x55F8)
-
-// (game code of NpcBoardingSimpleModel, not decompiled yet; the model takes the turn of the actor it sits on: +0x4EC
-// = the rotation in y of the actor at +0x4E4, +0x4EE = 1; ARMCC inlines it)
-void Func331D64(NpcBoardingSimpleModel* model); // 0x00331D64

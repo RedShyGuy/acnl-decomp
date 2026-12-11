@@ -1,4 +1,5 @@
 #include "Npc/dNpcAccessoryModel.h"
+#include "Npc/dNpcVillager.h"
 
 #include "Bs/dBsNpcMgr.h"
 #include "Human/dHumanModel.h"
@@ -111,7 +112,7 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
     u32 texture = 0;
     u32 model = 0;
     if (info->kind == stage::NpcInfo::KIND_ID) {
-        const u32 value = Func71C420(reinterpret_cast<const u16*>(&info->value));
+        const u32 value = GetVillagerPersonality(reinterpret_cast<const u16*>(&info->value));
         if (kind == ACCESSORY_NEW_YEARS_HAT) {
             const SvFgName* hats = &GetGardenPlus()->data.townData.shops.unk_0x17A24;
             if (hats != NULL) {

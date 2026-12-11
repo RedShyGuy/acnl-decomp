@@ -113,6 +113,8 @@ public:
     DECOMP_EMIT_COPY bool GetString(IWord* word, const char* name, u32 index); // 0x00312610
     // the string of the list and index as a resource word; true: found
     bool Find(WordRes* word, const char* name, s32 index); // 0x0075CE3C
+    // the string of the list and label into the word (not found: the word is emptied); true: found
+    bool GetStringByLabel(IWord* word, const char* name, const char* label); // 0x00308210
     // the string of the list and label as a resource word; true: found
     bool FindByLabel(WordRes* word, const char* name, const char* label); // 0x0075D364
     // the string of the list with the label "%03d" of the number (< 1000) as a resource word; true: found

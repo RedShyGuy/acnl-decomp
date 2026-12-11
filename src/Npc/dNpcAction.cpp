@@ -2936,6 +2936,14 @@ s32 NpcAction::RequestState4(u8 priority, const s16* angle, const s16* turnStep,
     return SetRequest(4, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, morphFrames, angle, turnStep, turnDirection, &PARAM_STOP);
 }
 
+// 0x003042C8 (name is ours)
+s32 NpcAction::RequestState27(u8 priority)
+{
+    const s16 angle = 0;
+    const s16 turnStep = 0;
+    return SetRequest(27, priority, &VEC3_ZERO, STAND_ARRIVE_DISTANCE, 0.0f, &angle, &turnStep, false, &PARAM_UNKNOWN_CC);
+}
+
 // 0x006EA77C (name is ours)
 s32 NpcAction::RequestState0(u8 priority, f32 morphFrames)
 {

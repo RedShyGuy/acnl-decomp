@@ -54,4 +54,15 @@ u32 ToInsectFishID(const SvFgName& item)
         return 0;
     }
 }
+// 0x0076B9F8 (name is ours)
+u32 GetShoesFootstep(const SvFgName& shoes)
+{
+    const ParamItemEntry* entry = GetParamItemEntry(shoes);
+    if (entry == NULL) {
+        return 0;
+    }
+    const u32 footstep = entry->unk_0x12[2] >> 4;
+    return footstep < 3 ? footstep : 0;
+}
+
 } // namespace item

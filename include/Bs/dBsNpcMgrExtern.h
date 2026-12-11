@@ -7,6 +7,10 @@
 #include "Other/dBitFlag8.h"
 #include "Road/dRoadSearchCand.h"
 
+namespace script {
+class IWord;
+} // namespace script
+
 namespace g3d {
 class ResourceLoader;
 } // namespace g3d
@@ -35,8 +39,6 @@ bool Func309C6C(u8 day, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 bool Func11A3A8(void* npc); // 0x0011A3A8 (Thumb)
 // the index of the villager of the stage (Thumb; -1: none)
 s32 Func118F30(void* npcs, u8 index); // 0x00118F30 (Thumb)
-// after the queued NPCs are created
-void Func2C51B0(); // 0x002C51B0
 
 // a path search window of 16 x 16 units that BsNpcMgr blocks (a global of another file; its use is not decompiled yet)
 extern RoadSearchCand<16, 16, IRootLocateRelative> g_Unknown994484;
@@ -212,7 +214,7 @@ struct UnknownA8513C
     {
         u8 _0[2];
         u8 replyNumber; // 0x2 the text of STR_Reply_SPnpc
-        u8 _3;
+        u8 voice;       // 0x3 (NpcTalkRecept::GetVoice)
         s8 villager; // 0x4 the index of a villager (-1: none)
         u8 _5[2];
         char model[5]; // 0x7 (three characters)
@@ -286,6 +288,8 @@ bool Func119474(SvNpc* npcs, s32 value); // 0x00119474 (Thumb)
 s32 Func1194F8(SvNpc* npcs, u32 index); // 0x001194F8 (Thumb)
 s32 Func309A70(void* extra); // 0x00309A70
 const u8* Func309D90(SvNpc* npc, SvPersonalId* player); // 0x00309D90 (Thumb)
+// fills the word from the record of Func309D90 (what the villager calls the player?)
+void Func11B3AC(const u8* record, script::IWord* word); // 0x0011B3AC (Thumb)
 bool Func717934(u8* club); // 0x00717934
 bool Func7176C4(u8* club); // 0x007176C4
 // (meaning unknown) the cafe guest of the key may come on the date (data: the garden data + 0x70E60)

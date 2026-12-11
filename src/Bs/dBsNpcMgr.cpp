@@ -2,6 +2,9 @@
 #include "weather/weather_Api.h"
 #include "script/dStrMgr.h"
 #include "Ac/dAcNpc.h"
+#include "Ac/dAcNpcDemoDoll.h"
+#include "Ac/dAcNpcDemoDollSp.h"
+#include "Ac/dAcNpcNmlView.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsSnowBallMgr.h"
 #include "Bs/dBsNpcMgr_NpcPosGetCB.h"
@@ -389,7 +392,7 @@ bool BsNpcMgr::CreateQueuedNpcs()
     command.count = m_QueuedNpcs.GetSize();
     command.data = m_QueuedNpcs.first;
     CreateSpecialNpcs(&command);
-    Func2C51B0();
+    AcNpcDemoDollBase::OnNpcsCreated();
     m_QueuedNpcs.Clear();
     return true;
 }
@@ -1824,7 +1827,7 @@ AcNpc* BsNpcMgr::FindNpcByName(u32 value, u16 name)
         if (npc == NULL || npc->m_Index != name) {
             continue;
         }
-        if (npc->m_Unknown1030 == value) {
+        if (static_cast<const AcNpcNmlView*>(npc)->m_Unknown1030 == value) {
             return npc;
         }
     }
@@ -3358,7 +3361,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
             Actor::Create(PROC_AC_NPC_DEMO_DOLL_SP, this, reinterpret_cast<u32>(&info), &position, &rotation);
         if (actor != NULL) {
             m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
-            static_cast<AcNpc*>(actor)->m_UnknownDA5 |= 4;
+            static_cast<AcNpcDemoDollSp*>(actor)->m_Model.m_ItemFlags |= NpcModel::ITEM_FLAG_TOOL;
         }
     }
     // a villager: of the ones that may take part, those with a date (0x250A) not before the date of the first
@@ -3403,7 +3406,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
                 Actor::Create(PROC_AC_NPC_DEMO_DOLL, this, reinterpret_cast<u32>(&info), &position, &rotation);
             if (actor != NULL) {
                 m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
-                static_cast<AcNpc*>(actor)->m_UnknownB1E = true;
+                static_cast<AcNpcDemoDoll*>(actor)->m_IsLookingAtNothing = true;
             }
         }
     }
@@ -4385,7 +4388,7 @@ bool BsNpcMgr::CreateVillageNpcs()
                                                               &guestRotation);
                 if (doll != NULL) {
                     m_Npcs.PushBackFast(static_cast<AcNpc*>(doll));
-                    static_cast<AcNpc*>(doll)->m_UnknownB1E = true;
+                    static_cast<AcNpcDemoDollSp*>(doll)->m_IsLookingAtNothing = true;
                 }
             }
         }

@@ -54,9 +54,6 @@ class SvFgName;
 // (functions of the game that NpcAccessoryModel calls; names after the addresses while the purpose is unknown)
 // the name of the accessory resources of kind (Thumb)
 const char* Func117820(u16 kind); // 0x00117820
-// the high four bits of byte 0x1C of the entry of a villager (the accessory of kind 1 by it; for kind 0 the values 0..3
-// take the second hat)
-u32 Func71C420(const u16* villagerId); // 0x0071C420
 // the item index + 1 of a pair of items behind an item (the empty item for 2 or more)
 SvFgName Func71CE28(const SvFgName* items, u32 index); // 0x0071CE28
 // the transformation of an accessory in the loaded GMO data (meaning unknown)

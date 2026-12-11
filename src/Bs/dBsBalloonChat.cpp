@@ -1,6 +1,7 @@
 #include "Bs/dBsBalloonChat.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Ac/dAcNpc.h"
+#include "Ac/dAcNpcNmlView.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsBalloonChatExtern.h"
 #include "Bs/dBsCamera.h"
@@ -1570,7 +1571,7 @@ BsBalloonChat::~BsBalloonChat()
 // 0x00527060
 void SearchNpcCB::Invoke(AcNpc* npc)
 {
-    if (npc->m_Info.kind == 0 && npc->m_Info.model[3] == 0 && static_cast<s32>(npc->m_Unknown1030) == m_Villager) {
+    if (npc->m_Info.kind == 0 && npc->m_Info.model[3] == 0 && static_cast<s32>(static_cast<const AcNpcNmlView*>(npc)->m_Unknown1030) == m_Villager) {
         m_pNpc = npc;
     }
 }

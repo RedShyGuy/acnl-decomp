@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Bank/dBankTableBase.h"
+#include "Human/dHumanAnimName.h"
 #include "Human/dHumanFaceAnimControl.h"
 #include "Human/dHumanModel.h"
 #include "Sv/dSvFgName.h"
@@ -54,6 +55,7 @@ public:
     // m_Flags
     enum Flag
     {
+        FLAG_PREPARED = 1 << 0,     // Prepare is done
         FLAG_LOADED = 1 << 1,       // Load built the model
         FLAG_UPPER_BODY = 1 << 2,   // PlayAnim plays in slot 1 from the bone chest
         FLAG_PKN_MODEL = 1 << 5,    // the model of BsNpcMgr "pkn"
@@ -118,6 +120,15 @@ public:
     // the model in its own ResourceLoader (the steps of LoadState; skipCommon: done without the common resources of
     // BsNpcMgr); true while it goes on or when it is done
     bool Load(const stage::NpcInfo* info, u16 modelIndex, bool skipCommon); // 0x002058B4
+    // the model loads (StartLoad), then it is updated once (true: done, also when it was before)
+    bool Prepare(const stage::NpcInfo* info, u16 modelIndex); // 0x003040E8
+    // (inline) the model sits on a chair
+    void PlayChairSitAnim()
+    {
+        if (PlayAnimImpl(HumanAnimName::CHAIR_SITDOWN_WAIT_1, ANIM_SLOT_BODY, 2, 0.0f, 1.0f, 0.0f, 0, NULL, 0)) {
+            m_Flags |= FLAG_UPPER_BODY;
+        }
+    }
     // the model of its own ResourceLoader again (m_ModelIndex 0)
     bool SetupModel(); // 0x002042C0
     // the same without the flags of the models of BsNpcMgr
@@ -196,7 +207,5 @@ ASSERT_SIZE(NpcModelBase, 0x384);
 
 // the render priorities of the materials of the villagers (game data; name is ours)
 extern NpcModelBase::MeshPriorityTable g_NpcMeshPriorities;
-// the model name of a villager id (the five characters of its entry in g_UnknownA84AEC; name is ours)
-const char* GetVillagerModelName(const u16* villagerId); // 0x0071C3DC
 // the animation sits on a chair (CHAIR_SITDOWN_WAIT_1, CHAIR_SLEEP_WAIT_1; name is ours)
 bool IsChairWaitAnim(u32 id); // 0x006E58FC

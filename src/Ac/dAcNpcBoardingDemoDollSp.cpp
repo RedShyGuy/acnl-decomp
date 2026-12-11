@@ -1,53 +1,64 @@
-#include "Ac/dAcNpcDemoDollBase.h"
 #include "Ac/dAcNpcBoardingDemoDollSp.h"
 
-// ctor address unknown
-AcNpcBoardingDemoDollSp::AcNpcBoardingDemoDollSp()
-{
-}
+// 0x007F2498
+template oml::framework::Process* oml::framework::Process::Create<AcNpcBoardingDemoDollSp>();
 
-// 0x00333334 slot 0x00 | slot vf_0x00 of oml::framework::Process
-AcNpcBoardingDemoDollSp::~AcNpcBoardingDemoDollSp()
-{
-}
-
-// 0x0033316C slot 0x80
+// 0x0033316C
 bool AcNpcBoardingDemoDollSp::EndInitialize()
 {
+    const bool result = AcNpcDemoDollBase::EndInitialize();
+    if (m_IsSitting) {
+        m_Model.PlayChairSitAnim();
+    }
+    return result;
 }
 
-// 0x00726530 slot 0xA8 | virtual slot, introduced by AcNpc
-bool AcNpcBoardingDemoDollSp::vf_0xA8(u16* /* index */)
+// 0x003331EC
+bool AcNpcBoardingDemoDollSp::LoadModel()
 {
+    return m_Model.Prepare(&m_Info, 0);
 }
 
-// 0x0033322C slot 0xF4 | virtual slot, introduced by AcNpc
-NpcModelBase* AcNpcBoardingDemoDollSp::vf_0xF4()
+// 0x00333214
+bool AcNpcBoardingDemoDollSp::UnloadModel()
 {
+    return m_Model.NpcModelBase::vf_0x2C();
 }
 
-// 0x0072655C slot 0xF8 | virtual slot, introduced by AcNpc
-void* AcNpcBoardingDemoDollSp::vf_0xF8()
-{
-}
-
-// 0x00333220 slot 0xFC | virtual slot, introduced by AcNpc
+// 0x00333220
 NpcModel* AcNpcBoardingDemoDollSp::vf_0xFC()
 {
+    return &m_Model;
 }
 
-// 0x00726550 slot 0x100 | virtual slot, introduced by AcNpc
+// 0x0033322C
+NpcModelBase* AcNpcBoardingDemoDollSp::vf_0xF4()
+{
+    return &m_Model;
+}
+
+// 0x00333334
+// 0x00333238 (deleting dtor)
+AcNpcBoardingDemoDollSp::~AcNpcBoardingDemoDollSp()
+{
+    // (only the members are destroyed)
+}
+
+// 0x00726530
+bool AcNpcBoardingDemoDollSp::vf_0xA8(u16* index)
+{
+    *index = s_Sequence.nextDemoIndex++;
+    return true;
+}
+
+// 0x00726550
 void* AcNpcBoardingDemoDollSp::vf_0x100()
 {
+    return &m_Model;
 }
 
-// 0x003331EC slot 0x164 | virtual slot, introduced by AcNpcDemoDollBase
-void AcNpcBoardingDemoDollSp::vf_0x164()
+// 0x0072655C
+void* AcNpcBoardingDemoDollSp::vf_0xF8()
 {
+    return &m_Model;
 }
-
-// 0x00333214 slot 0x168 | virtual slot, introduced by AcNpcDemoDollBase
-void AcNpcBoardingDemoDollSp::vf_0x168()
-{
-}
-

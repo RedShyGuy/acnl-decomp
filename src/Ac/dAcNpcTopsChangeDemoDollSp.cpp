@@ -1,13 +1,11 @@
-#include "Ac/dAcNpcTopsChangeDemoDollSpBase.h"
 #include "Ac/dAcNpcTopsChangeDemoDollSp.h"
 
-// ctor candidate(s) 0x007F2A8C (unverified)
-AcNpcTopsChangeDemoDollSp::AcNpcTopsChangeDemoDollSp()
-{
-}
+// 0x007F2A88
+template oml::framework::Process* oml::framework::Process::Create<AcNpcTopsChangeDemoDollSp>();
 
-// 0x0033F06C slot 0x00 | slot vf_0x00 of oml::framework::Process
+// 0x0033F06C
+// 0x0033F00C (deleting dtor)
 AcNpcTopsChangeDemoDollSp::~AcNpcTopsChangeDemoDollSp()
 {
+    // (only the members are destroyed)
 }
-

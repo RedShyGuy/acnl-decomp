@@ -84,6 +84,8 @@ public:
     s32 RequestState2(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA198
     s32 RequestState3(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA6CC
     s32 RequestState4(u8 priority, const s16* angle, const s16* turnStep, u8 turnDirection, f32 morphFrames); // 0x006EA738
+    // a request of the state 27 (the NPC waits)
+    s32 RequestState27(u8 priority); // 0x003042C8
     // the angle of the running state (and of a waiting request)
     void SetAngle(const s16* angle); // 0x006EA840
     // the states (begin: true when it started)

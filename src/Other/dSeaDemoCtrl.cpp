@@ -1,4 +1,5 @@
 #include "Other/dSeaDemoCtrl.h"
+#include "Npc/dNpcBoardingSimpleModel.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcNpcSp.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -309,7 +310,7 @@ void SeaDemoCtrl::BeginStepCrank()
 {
     AcNpc* npc = GetNpc(this);
     s16 angle = static_cast<s16>(m_pBoat->m_Rotation.y.value - 0x7107);
-    Func331D64(GetBoardingModel(npc));
+    GetBoardingModel(npc)->StartTurning();
     npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
     npc->m_HeadCtrl.LookAtNothing(1);
     nn::fnd::DateTimeParameters now = time::GetSavedTime();

@@ -8,7 +8,8 @@
 class NpcTopsChangeModel : public ::NpcModel
 {
 public:
-    NpcTopsChangeModel(); // ctor address unknown
+    // (inline)
+    NpcTopsChangeModel() : NpcModel(true, false, false) {}
     virtual ~NpcTopsChangeModel(); // 0x002E600C slot 0x1C | slot vf_0x1C of HumanModel
     // 0x002E5FFC slot 0x20 | slot vf_0x20 of HumanModel (deleting dtor)
 };

@@ -279,6 +279,10 @@ public:
     bool Func57965C(); // 0x0057965C
     void Func579C2C(); // 0x00579C2C
     void Func579CAC(); // 0x00579CAC
+    // the record index of NpcNetPacketMgr with its record (NULL: none)
+    void SetNetIndex(u8 index); // 0x00306D68
+    // a request of the state 27 of NpcAction with priority 0
+    void RequestState27(); // 0x003042BC
     void Func579DE4(u8 a, u8 b); // 0x00579DE4
     void Func579EF0(); // 0x00579EF0
     bool Func579F28(); // 0x00579F28
@@ -382,17 +386,6 @@ public:
     u16 m_EmoticonCount;                   // 0xB04 (3)
     BitFlag40 m_Flags;                     // 0xB06 FlagBit
     u8 _B0B;
-
-    // --- (the fields below belong to the derived classes; they move there when those are written)
-    u8 _B0C[0xB1E - 0xB0C];
-    bool m_UnknownB1E;           // 0xB1E (set for a villager of BsNpcMgr::CreateAnniversaryNpcs)
-    u8 _B1F;
-    u32 _B20[(0xDA4 - 0xB20) / 4];
-    u8 _DA4;
-    u8 m_UnknownDA5;             // 0xDA5 (BsNpcMgr::CreateAnniversaryNpcs sets the bit 4)
-    u8 _DA6[2];
-    u32 _DA8[(0x1030 - 0xDA8) / 4];
-    u32 m_Unknown1030;           // 0x1030 (BsNpcMgr::FindNpcByName)
 };
 ASSERT_OFFSET(AcNpc, m_Action, 0x78);
 ASSERT_OFFSET(AcNpc, m_HeadCtrl, 0x5D0);
@@ -408,6 +401,7 @@ ASSERT_OFFSET(AcNpc, m_TalkDelegate, 0x96C);
 ASSERT_OFFSET(AcNpc, m_Delegate990, 0x990);
 ASSERT_OFFSET(AcNpc, m_Info, 0x9A8);
 ASSERT_OFFSET(AcNpc, m_Audio, 0x9B4);
+ASSERT_SIZE(AcNpc, 0xB0C);
 ASSERT_OFFSET(AcNpc, m_pNetRecord, 0xAA0);
 ASSERT_OFFSET(AcNpc, m_ToolScale, 0xAE8);
 ASSERT_OFFSET(AcNpc, m_Flags, 0xB06);

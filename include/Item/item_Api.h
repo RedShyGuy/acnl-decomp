@@ -201,7 +201,7 @@ struct ParamItemEntry
     s8 priceMultiplier;         // 0x0E
     u8 unk_0xF[2];              // 0x0F
     u8 ftr;                     // 0x11
-    u8 unk_0x12[5];             // 0x12
+    u8 unk_0x12[5];             // 0x12 (0x14: the high four bits are the footsteps of shoes, GetShoesFootstep)
     u8 shape;                   // 0x17 the shape of the furniture (low 4 bits; BsFtrMgr::FindPlace; name is ours)
     u8 unk_0x18;                // 0x18
     u8 type;                    // 0x19
@@ -293,4 +293,6 @@ s32 GetIndex(const SvFgName& item); // 0x002FF76C (name after libgarden's item h
 // the id of a creature in the list of the insects and fish (insects, fish, dive fish, and the kinds counted with them;
 // 0: other kinds)
 u32 ToInsectFishID(const SvFgName& item); // 0x006D9BA8 | libgarden
+// the kind of the footsteps of shoes (0..2; 0 for an item without an entry)
+u32 GetShoesFootstep(const SvFgName& shoes); // 0x0076B9F8 (name is ours)
 } // namespace item

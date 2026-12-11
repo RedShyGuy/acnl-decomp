@@ -2311,6 +2311,19 @@ bool AcNpc::Func7536D8()
     return ssys::ma::IsInRange(dz, min, 160.0f);
 }
 
+// 0x00306D68 (name is ours)
+void AcNpc::SetNetIndex(u8 index)
+{
+    m_NetIndex = index;
+    m_pNetRecord = GetNetRecord(NpcNetPacketMgr::s_pInstance, index);
+}
+
+// 0x003042BC (name is ours)
+void AcNpc::RequestState27()
+{
+    m_Action.RequestState27(0);
+}
+
 // 0x0022CF1C (name is ours)
 AcNpc::AnimData::AnimData() : animId(HumanAnimName::COUNT), pFrames(NULL), frameNum(0), isEnabled(false)
 {

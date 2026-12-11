@@ -8,7 +8,8 @@
 class NpcSimpleModel : public ::NpcModel
 {
 public:
-    NpcSimpleModel(); // ctor address unknown
+    // (inline)
+    NpcSimpleModel() : NpcModel(false, false, false) {}
     virtual ~NpcSimpleModel(); // 0x00270B0C slot 0x1C | slot vf_0x1C of HumanModel
     // 0x00270AFC slot 0x20 | slot vf_0x20 of HumanModel (deleting dtor)
 };

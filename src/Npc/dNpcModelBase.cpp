@@ -1,4 +1,5 @@
 #include "Npc/dNpcModelBase.h"
+#include "Npc/dNpcVillager.h"
 #include "weather/weather_Api.h"
 
 #include "Bank/bank_Extern.h"
@@ -731,6 +732,23 @@ void NpcModelBase::vf_0x08()
     }
     m_FaceCtrl.Update(false);
     m_Model.UpdateAnimFrames();
+}
+
+// 0x003040E8 (name is ours)
+bool NpcModelBase::Prepare(const stage::NpcInfo* info, u16 modelIndex)
+{
+    if (m_Flags & FLAG_PREPARED) {
+        return true;
+    }
+    const bool isDone = StartLoad(info, modelIndex);
+    if (isDone) {
+        vf_0x08();
+        vf_0x0C();
+        vf_0x10();
+        vf_0x4C();
+        m_Flags |= FLAG_PREPARED;
+    }
+    return isDone;
 }
 
 // 0x00304260

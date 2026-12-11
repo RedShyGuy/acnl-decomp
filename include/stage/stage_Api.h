@@ -296,7 +296,7 @@ struct alignas(4) NpcInfo
     {
         KIND_ID = 0,    // a villager by its id (the low 16 bits of value)
         KIND_MODEL = 1, // a special character by its model (all stage NPCs)
-        KIND_VALUE = 2, // the whole word value (meaning unknown)
+        KIND_VALUE = 2, // the doll of a player: value is its SvPlayer*
         KIND_UNKNOWN_3 = 3, // (AcNpc without an info)
     };
 

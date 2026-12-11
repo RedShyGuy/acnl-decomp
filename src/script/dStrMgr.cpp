@@ -387,6 +387,19 @@ bool StrMgr::GetStringNumbered(IWord* word, const char* name, u32 number)
     return isFound;
 }
 
+// 0x00308210 (name is ours)
+bool StrMgr::GetStringByLabel(IWord* word, const char* name, const char* label)
+{
+    WordRes res;
+    bool isFound = FindByLabel(&res, name, label);
+    if (isFound) {
+        word->Copy(res);
+    } else {
+        word->Clear();
+    }
+    return isFound;
+}
+
 // 0x0075D174 (name is ours)
 bool StrMgr::FindNumberedIndex(s32* index, const char* name, s32 number)
 {
