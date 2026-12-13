@@ -53,8 +53,6 @@ private:
     void Trans_Idle(); // 0x0025FC44 Idle
 
     static const Info s_StateInfos[4]; // 0x00854624
-    // the personalities of the villagers in the names of the message files
-    static const char* const s_PersonalityCodes[8]; // 0x00882170
 
 public:
     static BsMenuSignList* s_pInstance; // 0x00951060

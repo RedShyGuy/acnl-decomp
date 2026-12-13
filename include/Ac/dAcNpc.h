@@ -283,6 +283,8 @@ public:
     void SetNetIndex(u8 index); // 0x00306D68
     // a request of the state 27 of NpcAction with priority 0
     void RequestState27(); // 0x003042BC
+    // the flag 25 is set and the flag 27 becomes on (meanings unknown; AcNpcSpMaiko::EndInitialize)
+    void Func3040C0(bool on); // 0x003040C0
     void Func579DE4(u8 a, u8 b); // 0x00579DE4
     void Func579EF0(); // 0x00579EF0
     bool Func579F28(); // 0x00579F28

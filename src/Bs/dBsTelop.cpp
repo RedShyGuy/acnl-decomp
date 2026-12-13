@@ -1,3 +1,4 @@
+#include "Npc/dNpcNetShareInfo.h"
 #include "Bs/dBsTelop.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsDemoCancelMgr.h"
@@ -180,7 +181,7 @@ bool BsTelop::IsBlocked(u32 telop)
         return true;
     }
     // (during a demo only the messages of the photos)
-    if (audio::bgm::IsSubActive() || Func71F6A0(Func282284()) || stage::GetCurrent() == stage::NAME_STATION_ENTRY_DEMO ||
+    if (audio::bgm::IsSubActive() || Func71F6A0(NpcNetShareInfo::GetInstance()) || stage::GetCurrent() == stage::NAME_STATION_ENTRY_DEMO ||
         stage::GetCurrent() == stage::NAME_STATION_COME_HOME_DEMO || stage::GetCurrent() == stage::NAME_STATION_RETIRE_DEMO) {
         return GetGroup(telop) != GROUP_PHOTO;
     }

@@ -223,7 +223,7 @@ u32 g_Unknown98D508[3];
 // 0x0098D514
 SvFgName BsMenuMgr::s_PocketItems[16];
 // 0x0098D554
-u32 BsMenuMgr::s_Unknown98D554[3];
+nn::fnd::DateTimeParameters BsMenuMgr::s_Unknown98D554;
 // 0x0098D560
 u32 BsMenuMgr::s_ReleasePosition[3];
 
@@ -882,11 +882,9 @@ void BsMenuMgr::UpdateRoomMgr()
 }
 
 // 0x006D3984
-void BsMenuMgr::GetUnknown98D554(u32* out)
+void BsMenuMgr::GetUnknown98D554(nn::fnd::DateTimeParameters* out)
 {
-    out[0] = s_Unknown98D554[0];
-    out[1] = s_Unknown98D554[1];
-    out[2] = s_Unknown98D554[2];
+    *out = s_Unknown98D554;
 }
 
 // 0x006D39A4
@@ -993,11 +991,9 @@ void BsMenuMgr::UsePocketSlotPaper()
 }
 
 // 0x006D3C14
-void BsMenuMgr::SetUnknown98D554(const u32* value)
+void BsMenuMgr::SetUnknown98D554(const nn::fnd::DateTimeParameters* value)
 {
-    s_Unknown98D554[0] = value[0];
-    s_Unknown98D554[1] = value[1];
-    s_Unknown98D554[2] = value[2];
+    s_Unknown98D554 = *value;
 }
 
 // 0x006D3C28

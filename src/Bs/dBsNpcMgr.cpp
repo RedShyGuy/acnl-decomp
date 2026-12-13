@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "Npc/dNpcFeeling.h"
 #include "weather/weather_Api.h"
 #include "script/dStrMgr.h"
 #include "Ac/dAcNpc.h"
@@ -68,7 +69,7 @@ BsNpcMgr::State BsNpcMgr::s_State = {
 // 0x00951158
 BsNpcMgr* BsNpcMgr::s_pInstance;
 // 0x0095115C
-u32 BsNpcMgr::s_Unknown95115C;
+const stage::NpcEntry* BsNpcMgr::s_Unknown95115C;
 // 0x00951160
 u32 BsNpcMgr::s_CounterPeriod;
 // 0x00951164
@@ -158,7 +159,7 @@ oml::framework::Result BsNpcMgr::Draw()
 void BsNpcMgr::ClearState()
 {
     s_Unknown951180 = NULL;
-    s_Unknown95115C = 0;
+    s_Unknown95115C = NULL;
     s_State.unk00 = stage::NAME_MAX;
     s_State.unk01 = 0;
     s_State.unk02 = 0;
@@ -514,6 +515,24 @@ bool BsNpcMgr::SetGuardOwner(AcNpc* owner)
     m_GuardBoxA.SetMask(m_GuardBoxA.GetMask() | 1);
     for (s32 i = 0; i < 2; i++) {
         m_GuardBoxes[i].SetMask(m_GuardBoxes[i].GetMask() | 1);
+    }
+    return true;
+}
+
+// 0x0030432C (name is ours)
+bool BsNpcMgr::ReleaseGuardOwner(AcNpc* owner)
+{
+    if (m_GuardOwner != owner) {
+        return false;
+    }
+    m_GuardOwner = NULL;
+    m_Level = 0.0f;
+    if (m_GuardBoxB.IsActive()) {
+        m_GuardBoxB.SetMask(m_GuardBoxB.GetMask() & ~1);
+    }
+    m_GuardBoxA.SetMask(m_GuardBoxA.GetMask() & ~1);
+    for (s32 i = 0; i < 2; i++) {
+        m_GuardBoxes[i].SetMask(m_GuardBoxes[i].GetMask() & ~1);
     }
     return true;
 }
@@ -1998,11 +2017,11 @@ bool BsNpcMgr::PickAprilFoolsVillager()
         if (isChosen) {
             continue;
         }
-        u8* extra = static_cast<u8*>(Func2FE4A0(i));
+        NpcNmlRecord* extra = Func2FE4A0(i);
         if (extra == NULL) {
             continue;
         }
-        if (*reinterpret_cast<u32*>(extra + 68) & 0x80) {
+        if (extra->unk_0x44 & 0x80) {
             isChosen = true;
             continue;
         }
@@ -2036,10 +2055,10 @@ bool BsNpcMgr::PickAprilFoolsVillager()
         return true;
     }
     SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, best);
-    u8* extra = static_cast<u8*>(Func2FE4A0(best));
+    NpcNmlRecord* extra = Func2FE4A0(best);
     if (npc != NULL && extra != NULL) {
         Func113A14(npc, 2);
-        *reinterpret_cast<u32*>(extra + 68) |= 0x80;
+        extra->unk_0x44 |= 0x80;
     }
     return true;
 }
@@ -2203,14 +2222,14 @@ bool BsNpcMgr::CreateRequestedNpc()
     s32 num = 1;
     SvNpc* npcs = GetGardenData()->GetNpcData()->npcs;
     for (s32 i = 0; i < 10; i++) {
-        u32* extra = static_cast<u32*>(Func2FE4A0(i));
+        NpcNmlRecord* extra = Func2FE4A0(i);
         if (extra == NULL) {
             continue;
         }
-        const u32 flags = extra[17];
+        const u32 flags = extra->unk_0x44;
         if (flags & 0x20) {
             villagers[0] = i;
-            extra[17] = flags | 0x100;
+            extra->unk_0x44 = flags | 0x100;
             SvNpc* npc = Func305AC0(npcs, i);
             if (npc == NULL || !Func309B70(npc, 0)) {
                 continue;
@@ -2243,18 +2262,18 @@ bool BsNpcMgr::CreateRequestedNpc()
     if (s_State.unk03) {
         npc = CreateNpcAtStructure(this, PROC_AC_NPC_SP_PERIO_TUTORIAL, "plb", &position, &rotation);
     } else if (villagers[0] != -1) {
-        u32* extra = static_cast<u32*>(Func2FE4A0(villagers[0]));
+        NpcNmlRecord* extra = Func2FE4A0(villagers[0]);
         if (extra != NULL) {
-            extra[17] |= 0x20;
+            extra->unk_0x44 |= 0x20;
             SvNpc* villager = Func305AC0(npcs, villagers[0]);
             if (villager != NULL) {
                 Func113A0C(villager, 0);
             }
         }
         for (s32 i = 1; i < 3; i++) {
-            extra = static_cast<u32*>(Func2FE4A0(villagers[i]));
+            extra = Func2FE4A0(villagers[i]);
             if (extra != NULL) {
-                extra[17] |= 0x40;
+                extra->unk_0x44 |= 0x40;
             }
         }
         isCreated = true;
@@ -2477,7 +2496,7 @@ s32 BsNpcMgr::PassToNpcOfKind57A600(u8 kind, const void* arg)
 // 0x0069D2F4
 void BsNpcMgr::ClearState2()
 {
-    s_Unknown95115C = 0;
+    s_Unknown95115C = NULL;
     s_State.unk00 = stage::NAME_MAX;
 }
 
@@ -2780,19 +2799,20 @@ inline void SettleVillager(SvNpc* npc)
 // 0x0069ED50
 bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
 {
-    SvNpc* npcs = GetGardenData()->GetNpcData()->npcs;
+    SvNpcData* npcData = GetGardenData()->GetNpcData();
+    SvNpc* npcs = npcData->npcs;
     const s32 pairA = Func119244(npcs);
     const s32 pairB = Func119378(npcs);
     if (Func51E3DC() >= 2) {
         Func51E3EC(-1);
-        u32* extraA = static_cast<u32*>(Func2FE4A0(pairA));
+        NpcNmlRecord* extraA = Func2FE4A0(pairA);
         if (extraA != NULL) {
-            extraA[17] &= ~0x10;
+            extraA->unk_0x44 &= ~0x10;
         }
-        u32* extraB = static_cast<u32*>(Func2FE4A0(pairB));
+        NpcNmlRecord* extraB = Func2FE4A0(pairB);
         if (extraB != NULL) {
             SvNpc* npc = Func305AC0(npcs, pairB);
-            extraB[17] &= ~8;
+            extraB->unk_0x44 &= ~8;
             if (npc != NULL) {
                 Func113A0C(npc, 2);
             }
@@ -2845,13 +2865,13 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
                     if (i == pairA || i == pairB) {
                         SvNpc* npcA = Func305AC0(npcs, pairA);
                         SvNpc* npcB = Func305AC0(npcs, pairB);
-                        u32* extraA = static_cast<u32*>(Func2FE4A0(pairA));
-                        u32* extraB = static_cast<u32*>(Func2FE4A0(pairB));
+                        NpcNmlRecord* extraA = Func2FE4A0(pairA);
+                        NpcNmlRecord* extraB = Func2FE4A0(pairB);
                         if (npcA != NULL && npcB != NULL && extraA != NULL && extraB != NULL) {
                             Func113A14(npcA, 2);
                             Func113A14(npcB, 2);
-                            extraA[17] &= ~0x10;
-                            extraB[17] &= ~8;
+                            extraA->unk_0x44 &= ~0x10;
+                            extraB->unk_0x44 &= ~8;
                             set->Remove(pairA);
                             set->Remove(pairB);
                         }
@@ -2877,11 +2897,11 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
 
     // the villagers of the club (meaning of Func7179B8 / Func717DA4 unknown)
     SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
-    u8* club = &shops->clubLolUnlockState;
-    if (club != NULL && Func7179B8(club)) {
+    SvClubLol* club = &shops->clubLol;
+    if (club != NULL && club->Func7179B8()) {
         for (s32 i = 0; i < 10; i++) {
             SvNpc* npc = Func305AC0(npcs, i);
-            if (npc == NULL || Func717DA4(club, npc->npc.villagerId)) {
+            if (npc == NULL || club->Func717DA4(npc->npc.villagerId)) {
                 continue;
             }
             SettleVillager(npc);
@@ -2926,7 +2946,7 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
     }
     // the villagers with a wish of the host (Func30E90C)
     SvPlayer* host = SvGetNetPlayer(netgame::PLAYER_NO_0);
-    u8* wish = reinterpret_cast<u8*>(npcs) + 0x173C6;
+    SvNpcDataUnk173A4* wish = &npcData->unk_0x173CA;
     for (s32 i = 0; i < 10; i++) {
         SvNpc* npc = Func305AC0(npcs, i);
         if (npc == NULL) {
@@ -2951,9 +2971,9 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
         }
         if (Func309DDC(wish)) {
             Func113A14(npc, 2);
-            wish[31] = 2;
-        } else if (wish[31] == 0 && Func75863C(wish, time::GetCurrentDate(), 15)) {
-            wish[31] = 2;
+            wish->unk_0x16.unk_0x9 = 2;
+        } else if (wish->unk_0x16.unk_0x9 == 0 && Func75863C(wish, time::GetCurrentDate(), 15)) {
+            wish->unk_0x16.unk_0x9 = 2;
         }
     }
     // April Fools: the chosen villager stays at home
@@ -2961,8 +2981,8 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
         const s8 chosen = NpcNetShareInfo::s_pInstance->aprilFoolsVillager;
         if (chosen == -1) {
             for (s32 i = 0; i < 10; i++) {
-                u32* extra = static_cast<u32*>(Func2FE4A0(i));
-                if (extra == NULL || !(extra[17] & 0x80)) {
+                NpcNmlRecord* extra = Func2FE4A0(i);
+                if (extra == NULL || !(extra->unk_0x44 & 0x80)) {
                     continue;
                 }
                 SvNpc* npc = Func305AC0(npcs, i);
@@ -2995,8 +3015,8 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
     // the villager who asked for a visit (flag 0x20) is at home in its house, else outside
     if (Func30FCCC() != -1) {
         for (s32 i = 0; i < 10; i++) {
-            u32* extra = static_cast<u32*>(Func2FE4A0(i));
-            if (extra == NULL || !(extra[17] & 0x20)) {
+            NpcNmlRecord* extra = Func2FE4A0(i);
+            if (extra == NULL || !(extra->unk_0x44 & 0x20)) {
                 continue;
             }
             SvNpc* npc = Func305AC0(npcs, i);
@@ -3553,7 +3573,7 @@ void BsNpcMgr::Func6A0964(BitSet32* set)
     }
     for (s32 i = 0; i < 10; i++) {
         SvNpc* npc = Func305AC0(npcs, i);
-        const u8* extra = static_cast<const u8*>(Func2FE4A0(i));
+        const NpcNmlRecord* extra = Func2FE4A0(i);
         if (npc == NULL || set->Test(i) || extra == NULL) {
             continue;
         }
@@ -3567,7 +3587,7 @@ void BsNpcMgr::Func6A0964(BitSet32* set)
             candidates.count = 0;
             return;
         }
-        if (static_cast<u32>(own - 8) < 15 && extra[29] == 165) {
+        if (static_cast<u32>(own - 8) < 15 && extra->prevStage == stage::NAME_NONE) {
             candidates.Add(i);
         }
     }
@@ -3605,11 +3625,11 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
         if (set->Test(i)) {
             continue;
         }
-        const u8* extra = static_cast<const u8*>(Func2FE4A0(i));
+        const NpcNmlRecord* extra = Func2FE4A0(i);
         if (extra == NULL) {
             continue;
         }
-        if (extra[28] != 165 || extra[29] != 165) {
+        if (extra->stage != stage::NAME_NONE || extra->prevStage != stage::NAME_NONE) {
             continue;
         }
         if (Func11A084(npc) != 2) {
@@ -3639,8 +3659,8 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
         return;
     }
     if (player != NULL) {
-        const u8* data = Func30A1C4(npc, &player->playerInfo);
-        if (data == NULL || !(data[188] >> 7) || Func11A668(npc)) {
+        const SvNpcHomeHistory* data = Func30A1C4(npc, &player->playerInfo);
+        if (data == NULL || !data->unk_0xBC_7 || Func11A668(npc)) {
             Func51DD94(&choices);
         }
     }
@@ -3683,7 +3703,7 @@ void BsNpcMgr::Func6A0F9C(BitSet32* set)
         if (npc == NULL) {
             continue;
         }
-        void* extra = Func2FE4A0(i);
+        NpcNmlRecord* extra = Func2FE4A0(i);
         if (extra == NULL) {
             continue;
         }
@@ -3754,8 +3774,8 @@ void BsNpcMgr::Func6A10D8(BitSet32* set)
         if (Func309B70(npc, 0) && !Func11972C(npcs, i, 0)) {
             continue;
         }
-        const u8* extra = static_cast<const u8*>(Func2FE4A0(i));
-        if (extra == NULL || extra[28] != 165 || extra[29] != 165) {
+        const NpcNmlRecord* extra = Func2FE4A0(i);
+        if (extra == NULL || extra->stage != stage::NAME_NONE || extra->prevStage != stage::NAME_NONE) {
             continue;
         }
         Func309D90(npc, playerInfo);
@@ -3966,12 +3986,12 @@ void BsNpcMgr::Func6A19A4(BitSet32* set)
         if (Func309B70(npc, 0) && !Func11972C(npcs, i, 0)) {
             continue;
         }
-        const u8* data = Func309D90(npc, playerInfo);
-        if (data == NULL || !(data[188] >> 7) || Func11A668(npc)) {
+        const SvNpcHomeHistory* data = Func309D90(npc, playerInfo);
+        if (data == NULL || !data->unk_0xBC_7 || Func11A668(npc)) {
             continue;
         }
-        const u8* extra = static_cast<const u8*>(Func2FE4A0(i));
-        if (extra == NULL || extra[28] != 165 || extra[29] != 165) {
+        const NpcNmlRecord* extra = Func2FE4A0(i);
+        if (extra == NULL || extra->stage != stage::NAME_NONE || extra->prevStage != stage::NAME_NONE) {
             continue;
         }
         villagers.Add(i);
@@ -3988,11 +4008,11 @@ void BsNpcMgr::Func6A19A4(BitSet32* set)
     }
     u8 newState;
     if (current == stage::NAME_CLUB444_DJKK || current == stage::NAME_CLUB444_LIVE) {
-        u8* club = &GetGardenPlus()->data.townData.shops.clubLolUnlockState;
+        SvClubLol* club = &GetGardenPlus()->data.townData.shops.clubLol;
         if (club == NULL) {
             return;
         }
-        if (!Func717934(club) && !Func7176C4(club)) {
+        if (!club->Func717934() && !club->Func7176C4()) {
             return;
         }
         newState = state;
@@ -4040,7 +4060,7 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
     }
     // a fifth of the villagers who are out move on
     for (s32 i = 0; i < 10; i++) {
-        const u32* extra = static_cast<const u32*>(Func2FE4A0(i));
+        const NpcNmlRecord* extra = Func2FE4A0(i);
         SvNpc* npc = Func305AC0(npcs, i);
         if (extra == NULL || npc == NULL) {
             continue;
@@ -4056,7 +4076,7 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
         default:
             break;
         }
-        if (!set->Test(i) && !Func11A1E0(npc) && !Func119900(npc) && ((extra[8] >> 13) & 3) == 0 &&
+        if (!set->Test(i) && !Func11A1E0(npc) && !Func119900(npc) && ((extra->unk_0x20 >> 13) & 3) == 0 &&
             Func2FF638(100) < 20) {
             villagers.Add(i);
         }
@@ -4071,8 +4091,8 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
         }
         BitSet32 choices = states;
         if (player != NULL) {
-            const u8* data = Func30A1C4(npc, &player->playerInfo);
-            if (data == NULL || !(data[188] >> 7) || Func11A668(npc)) {
+            const SvNpcHomeHistory* data = Func30A1C4(npc, &player->playerInfo);
+            if (data == NULL || !data->unk_0xBC_7 || Func11A668(npc)) {
                 Func51DD94(&choices);
             }
         }
@@ -4302,7 +4322,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         }
         if (stage::IsKind(stage::KIND_ISLAND_DEMO, stage::GetCurrent())) {
             stage::NpcInfo tortimer(stage::NpcInfo::KIND_MODEL, 0, "ttl");
-            Func2D4BC0(reinterpret_cast<u8*>(GetGardenData()) + 0x70E60, &tortimer);
+            Func2D4BC0(&GetGardenData()->townData.unk_0x1DABC, &tortimer);
         }
     } else if (!netgame::IsMultiPlayer()) {
         SvPlayer* current = SvGetCurrentPlayer();

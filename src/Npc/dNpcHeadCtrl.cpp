@@ -18,9 +18,6 @@ const u16 FRAMES_ACTOR = 12;
 const u16 FRAMES_POSITION = 1;
 const u16 FRAMES_ACTOR_REF = 8;
 const u16 FRAMES_PLAYER = 20;
-// how far the own player may be (KIND_MY_PLAYER) and the half angle of the view
-const f32 MY_PLAYER_DISTANCE = 96.0f;
-const s16 MY_PLAYER_VIEW_ANGLE = 0x4000;
 const s16 PLAYER_VIEW_ANGLE = 0x6000;
 // the head looks a bit below the head of a player
 const f32 PLAYER_HEAD_OFFSET_Y = 2.0f;
@@ -29,6 +26,10 @@ const f32 SWING_ANGLE = 6372.0f;
 const s16 SWING_DIVISOR = 4;
 } // namespace
 
+// 0x00882128
+const s16 NpcHeadCtrl::MY_PLAYER_VIEW_ANGLE = 0x4000;
+// 0x0088212C
+const f32 NpcHeadCtrl::MY_PLAYER_DISTANCE = 96.0f;
 // 0x00882130
 const NpcHeadCtrl::UpdateFunc NpcHeadCtrl::s_UpdateFuncs[KIND_NUM] = {
     &NpcHeadCtrl::UpdateNone,   &NpcHeadCtrl::UpdateMyPlayer, &NpcHeadCtrl::UpdatePosition, &NpcHeadCtrl::UpdatePlayer,

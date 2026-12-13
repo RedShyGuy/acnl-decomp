@@ -59,6 +59,8 @@ struct BitSet32 {
     void Add(u32 index); // 0x00116E48 (Thumb)
     void Remove(u32 index); // 0x00116E66 (Thumb)
     void Init(u32 num, bool isFull); // 0x00116EBC (Thumb)
+    // the bits are set (the places stay; name is ours)
+    void SetBits(u32 bits); // 0x00116E84 (Thumb)
     BitSet32& operator=(const BitSet32& other); // 0x00116F32 (Thumb)
     // 0x00116EAA (copy)
     s32 PickRandom() const; // 0x002FE468 (Thumb)

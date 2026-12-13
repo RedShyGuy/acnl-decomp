@@ -200,7 +200,8 @@ DECOMP_ALWAYS_INLINE void netgame::LockMgr::HandleAction(PlayerNo myNo)
             if (mgr->m_IsSessionClosedForIsland) {
                 fails = true;
             } else if (cmd == CMD_RANDOM_MATCH_ENTRY &&
-                       (g_TourStatus.state == 1 || g_TourStatus.state == 2 || g_TourStatus.unk_0x4)) {
+                       (g_TourStatus.state == TourStatus::STATE_TOUR || g_TourStatus.state == TourStatus::STATE_RETURN ||
+                        g_TourStatus.talkRequests)) {
                 fails = true;
             }
         }

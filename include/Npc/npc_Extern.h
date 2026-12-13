@@ -42,6 +42,8 @@ void Func6EFAD8(const nn::math::VEC3* position, u32 unknown1, u32 unknown2, u32 
 extern const s16 g_Unknown869488;
 // (globals of other files)
 extern s16 g_Unknown9547E2;
+// a request to the own player with an angle (false: a demo runs or the player cannot; meanings unknown)
+bool Func5C1C68(const s16* angle, bool flag, u32 a, u32 b, u32 c); // 0x005C1C68
 // (the file of NpcTalkRecept: steps of turns)
 extern s16 g_Unknown9548A4;
 extern s16 g_Unknown9548A6;

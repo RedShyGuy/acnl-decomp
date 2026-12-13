@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuSignList.h"
+#include "Ac/dAcNpcNml_TalkRcpt.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "font/dMgr.h"
@@ -26,8 +27,6 @@ bool Func309DC8(void* data); // 0x00309DC8
 u32 Func75817C(const u8* petition); // 0x0075817C
 s32 Func758020(const u8* petition); // 0x00758020
 bool Func7581BC(const u8* petition, void* out, u16* npcId, s32 index); // 0x007581BC
-// the number of the signatures of the petition for the live venue
-s32 Func7178D0(const u8* petition); // 0x007178D0
 
 namespace {
 // the command cache size of the layout
@@ -44,9 +43,6 @@ const u8 PETITION_STAGE_NUM = 3;
 const u32 PETITION_KIND_NUM = 8;
 // the personality whose title has the town of the petition in it, with the title message
 const u32 PERSONALITY_TOWN_TITLE = 7;
-// the petition for the live venue in the town data, with its signatures (npc ids)
-const u32 TOWN_LIVE_VENUE_PETITION = 0x6AD02;
-const u32 LIVE_VENUE_SIGNATURES = 4;
 
 // (inline) the petition of a villager of the current player
 DECOMP_ALWAYS_INLINE u8* GetPetition()
@@ -57,9 +53,6 @@ DECOMP_ALWAYS_INLINE u8* GetPetition()
 
 // 0x00951060
 BsMenuSignList* BsMenuSignList::s_pInstance;
-
-// 0x00882170
-const char* const BsMenuSignList::s_PersonalityCodes[8] = {"BO", "HA", "KO", "ZK", "FU", "GE", "OT", "AN"};
 
 // 0x00854624
 const BsMenuSignList::Info BsMenuSignList::s_StateInfos[4] = {
@@ -105,7 +98,7 @@ void BsMenuSignList::SetPensVisible(s32 num)
 void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
 {
     sead::FixedSafeString<32> file;
-    file.format("STR_Q12_Signature_%s", s_PersonalityCodes[kind]);
+    file.format("STR_Q12_Signature_%s", AcNpcNml::TalkRcpt::s_PersonalityCodes[kind]);
     script::WordFix<75> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     if (kind == PERSONALITY_TOWN_TITLE && index == 0) {
@@ -156,10 +149,10 @@ void BsMenuSignList::SetupVillagerPetition()
 // 0x00260098 (name is ours)
 void BsMenuSignList::SetupLiveVenuePetition()
 {
-    const u8* petition = reinterpret_cast<const u8*>(GetGardenData()) + TOWN_LIVE_VENUE_PETITION;
-    const s32 num = Func7178D0(petition);
+    const SvClubLol* club = &GetGardenData()->townData.shops.clubLol;
+    const s32 num = club->Func7178D0();
     for (s32 i = 0; i < num; i++) {
-        u16 npcId = reinterpret_cast<const u16*>(petition + LIVE_VENUE_SIGNATURES)[i];
+        u16 npcId = club->petitionSignatures[i];
         script::WordFix<9> name;
         Func56E35C(&name, &npcId);
         m_Names[i].SetText(&name);

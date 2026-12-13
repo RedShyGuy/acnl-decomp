@@ -130,7 +130,8 @@ DECOMP_ALWAYS_INLINE bool IsCallTabShown(s8 currentTab)
     if (!connect->IsConnectingOrDisconnecting(netgame::ConnectMgr::CONNECTION_RANDOM_MATCH)) {
         return false;
     }
-    if (netgame::g_TourStatus.state == 1 && netgame::GetMyPlayerNo() == netgame::g_TourStatus.unk_0x2[0]) {
+    if (netgame::g_TourStatus.state == netgame::TourStatus::STATE_TOUR &&
+        netgame::GetMyPlayerNo() == netgame::g_TourStatus.chooser) {
         return false;
     }
     return currentTab == BsMenuTab::TAB_BACK || currentTab == BsMenuTab::TAB_NONE || currentTab == BsMenuTab::TAB_PLUS ||
@@ -244,7 +245,7 @@ void BsMenuTab::ApplyRequest()
             s_Flags = (s_Flags & ~(FLAG_MAP_2 | FLAG_MAP_4)) | FLAG_MAP_1;
         }
         if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH &&
-            (netgame::g_TourStatus.unk_0x4 & (1 << netgame::GetMyPlayerNo())) != 0) {
+            (netgame::g_TourStatus.talkRequests & (1 << netgame::GetMyPlayerNo())) != 0) {
             Change(&BsMenuTab::State_ExitIslandPressed);
             return;
         }
@@ -441,7 +442,7 @@ void BsMenuTab::State_TabSelection()
             if (m_Mode == MODE_NONE) {
                 u8 mode;
                 if (g_pUnknown950D98 != NULL) {
-                    g_pUnknown950D98->OnTabPressed();
+                    g_pUnknown950D98->invoke();
                     mode = MODE_WAIT;
                 } else if (demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) &&
                            !demo::CheckOrder(demo::PLAYER_THINK, false)) {
@@ -1403,7 +1404,7 @@ void BsMenuTab::State_ExitIslandPressed()
     case 2:
         if (dialog != NULL) {
             if (dialog->m_Dialog.m_Kind == ComDialogA::KIND_TWO_BUTTONS && dialog->m_Dialog.GetSelectingOkIndex() == 1) {
-                Func283260();
+                netgame::TourDeskRequestTalk();
                 demo::EndIslandForceLeaveThink(1);
             }
             return;
@@ -1425,7 +1426,7 @@ void BsMenuTab::State_ExitIslandPressed()
                 control = dialog->m_Dialog.m_pTwoButtons;
             }
             if (control != NULL && control->IsSelectingOk()) {
-                Func2831A0();
+                netgame::TourDeskCancelTalkRequest();
                 return;
             }
             if (demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -1455,10 +1456,10 @@ void BsMenuTab::State_ExitIslandPressed()
         }
         return;
     case 7:
-        if (netgame::g_TourStatus.unk_0x2[1] >= 4) {
+        if (netgame::g_TourStatus.talker >= netgame::PLAYER_NO_MAX) {
             return;
         }
-        if (netgame::GetMyPlayerNo() == netgame::g_TourStatus.unk_0x2[1]) {
+        if (netgame::GetMyPlayerNo() == netgame::g_TourStatus.talker) {
             Change(&BsMenuTab::State_Idle);
             return;
         }
@@ -1483,7 +1484,7 @@ void BsMenuTab::State_TabMapSyncEnter()
 void BsMenuTab::Trans_ExitIslandPressed()
 {
     if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH &&
-        (netgame::g_TourStatus.unk_0x4 & (1 << netgame::GetMyPlayerNo())) != 0) {
+        (netgame::g_TourStatus.talkRequests & (1 << netgame::GetMyPlayerNo())) != 0) {
         m_DialogMode = 7;
         return;
     }

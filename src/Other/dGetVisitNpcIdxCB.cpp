@@ -1,14 +1,16 @@
 #include "Bs/dBsNpcMgr_NpcForeachFunction.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Other/dGetVisitNpcIdxCB.h"
+#include "Ac/dAcNpcNml.h"
 
-// ctor candidate(s) 0x00643288, 0x0064C57C (unverified)
-GetVisitNpcIdxCB::GetVisitNpcIdxCB()
+// 0x002B8638 slot 0x00
+void GetVisitNpcIdxCB::Invoke(AcNpc* npc)
 {
-}
-
-// 0x002B8638 slot 0x00 | virtual slot, introduced by GetVisitNpcIdxCB
-void GetVisitNpcIdxCB::vf_0x00()
-{
+    if (npc->m_Info.kind != stage::NpcInfo::KIND_ID) {
+        const s32 villager = static_cast<AcNpcNml*>(npc)->m_VillagerIndex;
+        if (villager != m_HouseIndex) {
+            m_VisitorIndex = villager;
+        }
+    }
 }
 

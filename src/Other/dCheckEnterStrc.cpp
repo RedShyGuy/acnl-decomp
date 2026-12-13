@@ -1,14 +1,15 @@
-#include "Bs/dBsNpcMgr_NpcForeachFunction.h"
-#include "Bs/dBsNpcMgr.h"
 #include "Other/dCheckEnterStrc.h"
+#include "Ac/dAcNpc.h"
+#include "field/dFdInfo.h"
+#include "sead/seadMathCalcCommon.h"
+#include <cmath>
 
-// ctor candidate(s) 0x007196A0 (unverified)
-CheckEnterStrc::CheckEnterStrc()
+// 0x00268C20 slot 0x00
+void CheckEnterStrc::Invoke(AcNpc* npc)
 {
+    nn::math::VEC3 diff;
+    sead::Vector3CalcCtr<f32>::sub(diff, *reinterpret_cast<const nn::math::VEC3*>(&npc->m_Position), m_Position);
+    if (std::sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) < FdInfo::UNIT_WORLD_SIZE_HALF_XF) {
+        m_IsFree = false;
+    }
 }
-
-// 0x00268C20 slot 0x00 | virtual slot, introduced by CheckEnterStrc
-void CheckEnterStrc::vf_0x00()
-{
-}
-

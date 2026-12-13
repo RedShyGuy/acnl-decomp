@@ -17,7 +17,7 @@ void SvTownShops::Clear()
     Func10AF5C(&museumShopUnlockState);
     Func10B6CC(nooksHomeItems);
     Func108A98(&gracieUnlockStatus);
-    Func10A3FC(&clubLolUnlockState);
+    clubLol.Clear();
     Func108444(&dreamSuiteUnlockStatus);
     Func10A4A4(&fortuneTellerUnlockStatus);
     Func10B438(&unk_0x17981[0xB]);

@@ -310,6 +310,7 @@ enum ProcType : u8
 
 // the number of the process classes (a variable of the file of the constants)
 extern const ProcName PROC_AC_NPC_SP_MAIKO;
+extern const ProcName PROC_AC_NPC_IN;
 extern const ProcName PROC_AC_NPC_OUT;
 extern const ProcName PROC_AC_NPC_SP_CAFE_TALK;
 extern const ProcName PROC_AC_NPC_SP_SECRETARY_CEREMONY;
@@ -351,6 +352,7 @@ extern const ProcName PROC_AC_NPC_SP_RESETSAN_IN;
 extern const ProcName PROC_AC_NPC_SP_RACKETSAN_IN;
 extern const ProcName PROC_AC_OBJ_WALL_HANG_BACK;
 extern const ProcName PROC_AC_OBJ_WALL_HANG_UNIT_CURSOR;
+extern const ProcName PROC_AC_STRC_POST;
 extern const ProcName PROC_AC_STRC_TRAIN;
 extern const ProcName PROC_AC_STRC_BOAT;
 extern const ProcName PROC_AC_HOME_TICKET_MACHINE;

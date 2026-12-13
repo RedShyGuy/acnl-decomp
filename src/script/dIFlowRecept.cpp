@@ -1570,11 +1570,11 @@ s32 IFlowRecept::Event6(libms::Flow* flow, const libms::FlowNodeEvent& node)
 {
     (void)flow;
     if (m_EventState == 0) {
-        u32 arg = vf_0x28(node);
-        if (arg == 0) {
+        SvMail* mail = vf_0x28(node);
+        if (mail == NULL) {
             return RESULT_NONE;
         }
-        BsMenuMgr::OpenLetter(reinterpret_cast<SvMail*>(arg), 0, 69);
+        BsMenuMgr::OpenLetter(mail, 0, 69);
         m_EventState = 1;
         TalkSystem* talk = m_pTalkRecept->m_pOwner;
         if (talk != NULL) {
@@ -1889,10 +1889,10 @@ s32 IFlowRecept::BranchPlayerCount(u32* index, const libms::FlowNodeBranch& node
 }
 
 // 0x005DCFA8 slot 0x28
-u32 IFlowRecept::vf_0x28(const libms::FlowNodeEvent& node)
+SvMail* IFlowRecept::vf_0x28(const libms::FlowNodeEvent& node)
 {
     (void)node;
-    return 0;
+    return NULL;
 }
 
 // 0x005DCFB0 (name is ours)
@@ -2057,11 +2057,11 @@ s32 IFlowRecept::EventMenu3(libms::Flow* flow, const libms::FlowNodeEvent& node)
 }
 
 // 0x005DD4A4 (name is ours)
-void IFlowRecept::SetPocketItemAndNotify(u32 a, u32 b)
+void IFlowRecept::SetPocketItemAndNotify(const SvFgName* item, u32 b)
 {
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func2BFDE0(&player->inventory, reinterpret_cast<const SvFgName*>(a), b, 1);
+        Func2BFDE0(&player->inventory, item, b, 1);
         Func5C8CC4();
     }
 }

@@ -241,6 +241,8 @@ struct SvStrcData {
     // 50, 100, 180, 300, 500)
     void RemovePlayerHouse(u32 saveNo); // 0x005CE370
     void UnlockPwp(SvPwpUnlockId index); // 0x005CE494
+    // the project is unlocked (the bit of unlockedPwPs; false for 81 or more)
+    bool IsPwpUnlocked(SvPwpUnlockId index) const; // 0x0075A178
     SvStrc* GetStrc(u32 index); // 0x005CE4C8
     bool ClearEventPwps(); // 0x005CE4D8
     SvDesignStand* GetDesignStands(); // 0x005CE50C

@@ -73,6 +73,9 @@ public:
     u8 unk_0xB2;                             // 0xB2
     u32 m_SingletonDisposerBuf[4];           // 0xB4 (SingletonDisposer_, built by createInstance)
 
+    // the instance (called by BsTelop and BsBalloonChat; the copy of the original lies behind AcNpcSpResetsan)
+    static NpcNetShareInfo* GetInstance(); // 0x00282284 (name is ours)
+
     static NpcNetShareInfo* s_pInstance;               // 0x0095488C
     static SingletonDisposer_* s_pSingletonDisposer;   // 0x00954890
 };

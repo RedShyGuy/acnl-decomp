@@ -1,11 +1,4 @@
-#include "Ac/dAcNpcSp_AcNpcSpHioNode.h"
-#include "Ac/dAcNpcSp.h"
 #include "maiko/dAcNpcSpMaikoHioNode.h"
 
-namespace maiko {
-// ctor candidate(s) 0x00796DC4 (unverified)
-maiko::AcNpcSpMaikoHioNode::AcNpcSpMaikoHioNode()
-{
-}
-
-} // namespace maiko
+// (empty: the class has only its inline constructor; its one virtual slot 0x0074EE78 is inherited from
+// sead::hostio::LifeCheckable, the instance is in dAcNpcSpMaiko.cpp)

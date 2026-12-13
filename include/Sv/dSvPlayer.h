@@ -115,6 +115,11 @@ struct SvHhaEvaluation {
     /* 0x0029 */ u8 goldExteriorsUnlocked; // 5 is max
     /* 0x002A */ u8 goldExteriorsApplied; // Not Verified; 5 is max
     /* 0x002B */ u8 houseUnk21;
+
+    // (inline copies in the shared code; names are ours) the house has a theme (currentHouseTheme 0..7; 8: none) /
+    // the theme ends
+    bool HasTheme() const; // 0x0070FA0C
+    void ClearTheme(); // 0x001DF6FC
 };
 ASSERT_SIZE(SvHhaEvaluation, 0x2C);
 
@@ -291,11 +296,11 @@ struct SvPlayerUnk8D6C {
     /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
     /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
     /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
-    /* 0x000C */ u32 unk_0xC; // ???; Set to 0x00007ffe in player ctor
-    /* 0x0010 */ u32 unk_0x10; // ???; Set to 0x00007ffe in player ctor
+    /* 0x000C */ SvFgName unk_0xC; // ???; Set to 0x00007ffe (empty) in player ctor; an item (the villager talk places it in the room, 0x0063D4F4)
+    /* 0x0010 */ SvFgName unk_0x10; // ???; Set to 0x00007ffe in player ctor; an item (the villager gives it back, Slot108Q05Give)
     /* 0x0014 */ u8 unk_0x14; // ???; Set to 0xFF in player ctor
     /* 0x0015 */ u8 unk_0x15; // ???; Set to 0x7 in player ctor
-    /* 0x0016 */ u8 unk_0x16; // ???; Set to 0xFF in player ctor
+    /* 0x0016 */ s8 unk_0x16; // ???; Set to 0xFF in player ctor; the item index of the room for it (read as s8, BranchQ05Give)
     /* 0x0017 */ u8 pad_0x17; // Padding: Not set in ctor;
 };
 ASSERT_SIZE(SvPlayerUnk8D6C, 0x18);
@@ -315,7 +320,7 @@ struct SvPlayerUnk8D84 {
     /* 0x000C */ SvNpcRef mini1;
     /* 0x003C */ SvNpcRef mini2;
     /* 0x006C */ SvFgName unk_0x6C; // ???; Set to 0x00007ffe (empty) in player ctor; an item (ItemDragIconNode compares it)
-    /* 0x0070 */ u32 unk_0x70; // ???; Set to 0x00007ffe in player ctor
+    /* 0x0070 */ SvFgName unk_0x70; // ???; Set to 0x00007ffe in player ctor; an item (AcNpcNml::TalkRcpt::BranchQ06BOpen sets a random one)
     /* 0x0074 */ u8 unk_0x74; // ???; Set to 0 in player ctor
     /* 0x0075 */ u8 unk_0x75; // ???; Set to 0 in player ctor
 };
@@ -333,7 +338,7 @@ struct SvPlayerUnk8DFA {
     /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
     /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
     /* 0x000B */ u8 unk_0xB; // ???; Set to 0xFF in player ctor
-    /* 0x000C */ u8 unk_0xC; // ???; Set to 0xFF in player ctor
+    /* 0x000C */ s8 unk_0xC; // ???; Set to 0xFF in player ctor (a villager index, read signed)
     /* 0x000D */ u8 pad_0xD; // Padding: Not set in ctor
 };
 #pragma pack(pop)
@@ -518,7 +523,8 @@ struct SvPlayerUnk8EBE {
     SvPlayerUnk8EBE(); // 0x005BF390
     void Func5BF34C(); // 0x005BF34C
 
-    /* 0x0000 */ u8 data[0x16]; // Always contains 0x16 0xFF bytes. ctor sets this.
+    /* 0x0000 */ u16 data[11]; // Always contains 0x16 0xFF bytes. ctor sets this. ([3]: AcNpcNml::TalkRcpt::BranchApproach compares
+    //                             it with the villager id of AcNpc::m_Info)
 };
 ASSERT_SIZE(SvPlayerUnk8EBE, 0x16);
 

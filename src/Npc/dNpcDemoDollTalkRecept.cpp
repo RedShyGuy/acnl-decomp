@@ -147,10 +147,9 @@ void NpcDemoDollTalkRecept::GetWord238(script::IWord* word)
         SvNpc* npc = static_cast<SvNpc*>(
             event::Func300928(GetGardenPlus()->data.npcData.npcs, static_cast<s8>(info.villager.netValue)));
         if (npc != NULL) {
-            const u8* record = Func309D90(npc, person);
+            const SvNpcHomeHistory* record = Func309D90(npc, person);
             // (bit fields of the record; meanings unknown)
-            if (record != NULL && record[182] >> 7 != 0 &&
-                static_cast<u32>((record[185] >> 1) + ((record[186] & 1) << 7)) >= 60) {
+            if (record != NULL && record->unk_0xB6_7 != 0 && record->unk_0xB9_1 >= 60) {
                 Func11B3AC(record, word);
                 return;
             }

@@ -1,8 +1,3 @@
-#include "sead/hostio/seadNode.h"
 #include "Ac/dAcNpcSp_AcNpcSpHioNode.h"
 
-// ctor address unknown
-AcNpcSp::AcNpcSpHioNode::AcNpcSpHioNode()
-{
-}
-
+// (empty: the class has only its inline constructor; the binary has no vtable of its own for it)

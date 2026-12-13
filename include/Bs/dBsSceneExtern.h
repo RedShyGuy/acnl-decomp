@@ -7,8 +7,9 @@
 bool Func566B2C(); // 0x00566B2C
 // starts a fade of the two types (the last argument is always 0)
 void Func6A67E4(u8 typeA, u8 typeB, u32 value); // 0x006A67E4
-void Func6A66D8(u32 param); // 0x006A66D8 (the fade out of a change)
-void Func6A6660(u32 param); // 0x006A6660 (the fade in of a change)
+// (true: the fade has started)
+bool Func6A66D8(u32 param); // 0x006A66D8 (the fade out of a change)
+bool Func6A6660(u32 param); // 0x006A6660 (the fade in of a change)
 // the states of BlackWait
 bool Func6CF2C0(); // 0x006CF2C0
 bool Func6CFA78(); // 0x006CFA78

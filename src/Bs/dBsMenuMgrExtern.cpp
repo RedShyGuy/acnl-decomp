@@ -9,6 +9,6 @@ Unknown976400* g_pUnknown976404;
 // 0x0095F320
 u8 g_Unknown95F320 = 1;
 // 0x00950D98
-Unknown950D98* g_pUnknown950D98;
+sead::IDelegate* g_pUnknown950D98;
 // 0x00950D9C
-Unknown950D98* g_pUnknown950D9C;
+sead::IDelegate* g_pUnknown950D9C;

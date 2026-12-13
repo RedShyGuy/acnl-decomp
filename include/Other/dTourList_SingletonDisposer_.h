@@ -9,7 +9,7 @@
 class TourList::SingletonDisposer_ : public ::sead::IDisposer
 {
 public:
-    SingletonDisposer_(); // ctor candidate(s) 0x006C5D34 (unverified)
+    SingletonDisposer_(); // (inline in TourList::createInstance 0x006C5D34)
     virtual ~SingletonDisposer_(); // 0x006C5DE4 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x006C5DA0 slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
 };

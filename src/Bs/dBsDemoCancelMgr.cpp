@@ -19,11 +19,12 @@ bool BsDemoCancelMgr::Activate()
 }
 
 // 0x00284F3C (name is ours)
-void BsDemoCancelMgr::CancelMenu()
+bool BsDemoCancelMgr::CancelMenu()
 {
     if (BsMenuMgr::Get() != NULL) {
-        BsMenuMgr::Get()->RequestCancel();
+        return BsMenuMgr::Get()->RequestCancel();
     }
+    return false;
 }
 
 // 0x00284F58 (name is ours)

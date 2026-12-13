@@ -305,7 +305,7 @@ void BsMenuRoomLightSwitch::State_Neutral()
                 return;
             }
             if (g_pUnknown950D98 != NULL) {
-                g_pUnknown950D98->OnTabPressed();
+                g_pUnknown950D98->invoke();
                 m_State = STATE_INTERRUPT;
                 return;
             }

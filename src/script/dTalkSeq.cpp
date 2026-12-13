@@ -1280,7 +1280,7 @@ void TalkSeq::Tag10_0(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        Branch(recept->GetBranch10_0());
+        Branch(recept->GetBranch10_0(tag));
     }
 }
 
@@ -1435,7 +1435,7 @@ void TalkSeq::Tag10_11(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        Branch(recept->GetBranch10_11());
+        Branch(recept->GetBranch10_11(tag));
     }
 }
 
@@ -1622,7 +1622,7 @@ void TalkSeq::Tag10_23(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        Branch(recept->GetBranch10_23());
+        Branch(recept->GetBranch10_23(tag));
     }
 }
 
@@ -1736,7 +1736,7 @@ void TalkSeq::Tag10_30(const Tag* tag)
 {
     ITalkRecept* recept = m_pOwner->m_pRecept;
     if (recept != NULL) {
-        Branch(recept->GetBranch10_30());
+        Branch(recept->GetBranch10_30(tag));
     }
 }
 

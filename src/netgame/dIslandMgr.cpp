@@ -257,7 +257,7 @@ void netgame::IslandMgr::Process()
         if (GetNetgameType() == TYPE_RANDOM_MATCH && m_ChosenTrip == TOUR_DESK_SELECTION_TOUR) {
             PlayerNo myNo = mgr->GetMyPlayerNo();
             PlayerNo requester = m_TripRequestPlayer;
-            if (requester >= PLAYER_NO_MAX || requester != myNo || !Func5C8B84(0, requester) || g_TourStatus.unk_0x4 ||
+            if (requester >= PLAYER_NO_MAX || requester != myNo || !Func5C8B84(0, requester) || g_TourStatus.talkRequests ||
                 !demo::MakeOrderNetgameLock()) {
                 break;
             }
@@ -1640,7 +1640,7 @@ void netgame::IslandMgr::ConfirmLeaveSelf()
 void netgame::IslandMgr::StartTourTransition()
 {
     if (GetNetgameType() != TYPE_RANDOM_MATCH || m_IsSelfDepartingForTour) {
-        Func283328();
+        TourDeskReset();
         BsTourMgr::SetState(static_cast<BsTourMgr::State>(2));
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
@@ -1653,7 +1653,7 @@ void netgame::IslandMgr::StartTourTransition()
         Func1148DC();
         Func61E708();
     } else {
-        Func283234();
+        TourDeskClearChoice();
         stage::GetTransitionMgr()->TransitionToReturnPoint(0, 0, 1, 1);
         if (IsHost()) {
             Reset();
@@ -1876,7 +1876,7 @@ void netgame::IslandMgr::AddPrincipal(PlayerNo player, const u32* principalId, b
                 m_StayingPrincipals[freeNo] = m_StayingPrincipals[player];
                 MoveFlag(g_PlayerFlags, bit, 1 << freeNo);
                 MoveFlag(g_PlayerFlags, upperBit, 1 << (freeNo + 4));
-                Func283200(freeNo, (g_TourStatus.unk_0x4 & bit) != 0);
+                TourDeskSetTalkRequest(freeNo, (g_TourStatus.talkRequests & bit) != 0);
                 Func5C660C(player, freeNo);
                 Func5C7284(player, freeNo);
             }
@@ -1890,8 +1890,8 @@ void netgame::IslandMgr::AddPrincipal(PlayerNo player, const u32* principalId, b
         g_PlayerFlags |= oldBit;
         MoveFlag(g_PlayerFlags, oldUpperBit, upperBit);
         g_PlayerFlags &= ~oldUpperBit;
-        Func283200(player, (g_TourStatus.unk_0x4 & oldBit) != 0);
-        Func283200(oldNo, false);
+        TourDeskSetTalkRequest(player, (g_TourStatus.talkRequests & oldBit) != 0);
+        TourDeskSetTalkRequest(oldNo, false);
         ClearPlayer(oldNo);
     }
     NetGameMgr* mgr = NetGameMgr::s_pInstance;

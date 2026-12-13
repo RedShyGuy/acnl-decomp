@@ -95,6 +95,9 @@ public:
     Target* GetTop() { return &m_pBegin[(m_pEnd - m_pBegin) - 1]; }
 
     static const UpdateFunc s_UpdateFuncs[KIND_NUM];
+    // how far the own player may be (KIND_MY_PLAYER) and the half angle of the view (AcNpcSp reads them from memory)
+    static const s16 MY_PLAYER_VIEW_ANGLE;
+    static const f32 MY_PLAYER_DISTANCE;
 
     AcNpc* m_pNpc;                              // 0x04
     Target* m_pBegin;                           // 0x08

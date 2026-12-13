@@ -1,5 +1,6 @@
 #include "script/dITalkRecept.h"
 #include "script/dScriptExtern.h"
+#include "script/dTalkSystem.h"
 #include "sead/seadStringFormatter.h"
 
 namespace script {
@@ -143,19 +144,19 @@ void ITalkRecept::GetVoices(sead::CheckedArray<u8, 4>*)
 }
 
 // 0x005DE12C slot 0xC4
-s32 ITalkRecept::GetBranch10_0()
+s32 ITalkRecept::GetBranch10_0(const Tag*)
 {
     return 0;
 }
 
 // 0x005DE030 slot 0xC8
-s32 ITalkRecept::GetBranch10_11()
+s32 ITalkRecept::GetBranch10_11(const Tag*)
 {
     return 0;
 }
 
 // 0x005DE11C slot 0xCC
-s32 ITalkRecept::GetBranch10_23()
+s32 ITalkRecept::GetBranch10_23(const Tag*)
 {
     return 0;
 }
@@ -167,7 +168,7 @@ s32 ITalkRecept::GetBranch10_28()
 }
 
 // 0x005DE108 slot 0xD4
-s32 ITalkRecept::GetBranch10_30()
+s32 ITalkRecept::GetBranch10_30(const Tag*)
 {
     return 0;
 }
@@ -206,5 +207,11 @@ void ITalkRecept::OnTag11(const Tag*)
 void ITalkRecept::OnTag12(const Tag*)
 {
     // empty (in the original too)
+}
+
+// 0x0075DDC8
+const sead::FixedSafeString<32>* ITalkRecept::GetTalkMessageFile() const
+{
+    return m_pOwner->GetMessageFile();
 }
 } // namespace script

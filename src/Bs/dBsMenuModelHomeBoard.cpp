@@ -42,8 +42,6 @@ void Func537A04(const u8* house); // 0x00537A04
 void Func537F28(const u8* house); // 0x00537F28
 bool Func5379D4(); // 0x005379D4
 s32 Func537D84(); // 0x00537D84
-// the HHA evaluation has a theme
-bool Func70FA0C(const SvHhaEvaluation* evaluation); // 0x0070FA0C
 // the photo of the player is set
 bool Func75EBE0(const void* photo); // 0x0075EBE0
 
@@ -268,7 +266,7 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     script::WordFix<50> pointsText;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->GetPhrase()->SetTag4_6(points, 0);
-    if (Func70FA0C(&m_pPlayer->hhaHouse)) {
+    if (m_pPlayer->hhaHouse.HasTheme()) {
         script::WordFix<30> theme;
         script::UiMgr::s_pInstance->ReadWord(&theme, "STR_Select_SPnpc",
                                              m_pPlayer->hhaHouse.currentHouseTheme + HHA_THEME_FIRST, 0);

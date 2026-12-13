@@ -290,6 +290,10 @@ ASSERT_OFFSET(HumanModel, m_PrevAnimIds, 0x68);
 ASSERT_OFFSET(HumanModel, m_Model, 0x78);
 ASSERT_OFFSET(HumanModel, m_BoneIndices, 0x9C);
 ASSERT_OFFSET(HumanModel, m_Anim, 0xCC);
+
+// how far a NPC sees the own player (four units; read by game code at 0x0018E944 and AcNpcSp::UpdateWander; the
+// static initializer of dHumanModel.cpp sets it)
+extern f32 g_Unknown953D68;
 ASSERT_OFFSET(HumanModel, m_IsNpc, 0x142);
 ASSERT_SIZE(HumanModel, 0x144);
 

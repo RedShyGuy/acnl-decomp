@@ -1,7 +1,7 @@
 #include "sead/seadIDisposer.h"
 #include "Other/dTourList_SingletonDisposer_.h"
 
-// ctor candidate(s) 0x006C5D34 (unverified)
+// (inline in TourList::createInstance)
 TourList::SingletonDisposer_::SingletonDisposer_()
 {
 }

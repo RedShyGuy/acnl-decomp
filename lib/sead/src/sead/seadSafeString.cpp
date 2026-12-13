@@ -16,8 +16,12 @@ template const char* sead::SafeStringBase<char>::getCString() const;
 // (out-of-line copies in the game code)
 // 0x003005C0 (name is ours)
 template bool sead::SafeStringBase<char>::isEqual(const SafeStringBase<char>& str) const;
+// 0x008283DC (name is ours)
+template s32 sead::SafeStringBase<char>::compare(const SafeStringBase<char>& str) const;
 // 0x008285E4 (name is ours)
 template s32 sead::SafeStringBase<char>::compare(const SafeStringBase<char>& str, s32 n) const;
+// 0x008284C8 (name is ours)
+template bool sead::SafeStringBase<char>::include(const SafeStringBase<char>& str) const;
 
 // 0x008283D8 slot 0x08 (symbols_us: SetNT)
 template void sead::SafeStringBase<char>::assureTerminationImpl_() const;

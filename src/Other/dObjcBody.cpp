@@ -73,3 +73,9 @@ ObjcBody::~ObjcBody()
 {
     // (only the base is destroyed)
 }
+
+// 0x00767C84 (name is ours)
+bool ObjcBody::IsUnknown30(u32 mask) const
+{
+    return (m_Unknown30 & mask) != 0;
+}

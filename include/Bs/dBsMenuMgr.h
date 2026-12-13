@@ -6,6 +6,7 @@
 #include "applet/dErrEulaMgr.h"
 #include "sead/seadControllerWrapper.h"
 #include "Sv/dSvFgName.h"
+#include "nn/fnd/fnd_DateTime.h"
 
 class BsHandCursor;
 class BsMenuBg;
@@ -360,8 +361,9 @@ public:
     static void Func6D4CC4(); // 0x006D4CC4
     static void Func6D51E4(); // 0x006D51E4
     static u32 Func6D4824(u16 id); // 0x006D4824
-    static void GetUnknown98D554(u32* out); // 0x006D3984
-    static void SetUnknown98D554(const u32* value); // 0x006D3C14
+    // the date and time entered in BsMenuSetupTime (set by the menu, read by the talk of the villagers: NNPC_Q08/Q09_Req)
+    static void GetUnknown98D554(nn::fnd::DateTimeParameters* out); // 0x006D3984
+    static void SetUnknown98D554(const nn::fnd::DateTimeParameters* value); // 0x006D3C14
     static u8* GetUnknown98D34C(); // 0x006D3C28
     // (names are ours) g_CommonDialogArg is reset / g_Unknown98D508 is set to 584
     DECOMP_NOINLINE static void Func6D32D0(); // 0x006D32D0
@@ -441,7 +443,7 @@ public:
     static u16 s_MenuProcs[MENU_NUM];
     static u8 s_Unknown98D34C[0x98];
     static SvFgName s_PocketItems[16];
-    static u32 s_Unknown98D554[3];
+    static nn::fnd::DateTimeParameters s_Unknown98D554;
     // the position where the item of MENU_ITEM_CHANGE_THROW_2 is released (a VEC3, copied as words)
     static u32 s_ReleasePosition[3];
 

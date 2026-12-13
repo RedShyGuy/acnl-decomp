@@ -1,4 +1,5 @@
 #include "Bs/dBsFtrMgr.h"
+#include "Npc/dNpcFeeling.h"
 #include "Other/dActor.h"
 #include "Ac/dAcPlayer.h"
 #include "field/dFdInfo.h"
@@ -1495,13 +1496,13 @@ bool BsFtrMgr::IsTalkStage(stage::Name stage)
 bool BsFtrMgr::IsHouseStage()
 {
     const stage::Name current = stage::GetCurrent();
-    const u8* npcHouse = static_cast<const u8*>(Func2FE4A0(stage::GetNpcHouseIndex(stage::GetCurrent())));
+    const NpcNmlRecord* npcHouse = Func2FE4A0(stage::GetNpcHouseIndex(stage::GetCurrent()));
     if (stage::IsKind(stage::KIND_PLAYER_HOUSE, current) || stage::IsKind(stage::KIND_MODEL_HOUSE, current) ||
         stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, current)) {
         return true;
     }
     if (stage::IsKind(stage::KIND_NPC_HOUSE, current) && npcHouse != NULL &&
-        (*reinterpret_cast<const u32*>(npcHouse + 0x44) & 0x20)) {
+        (npcHouse->unk_0x44 & 0x20)) {
         return true;
     }
     return false;

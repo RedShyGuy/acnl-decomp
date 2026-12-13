@@ -1,4 +1,5 @@
 #include "netgame/dJoinMgr.h"
+#include "Ac/dAcNpcSpMaiko.h"
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -286,9 +287,10 @@ bool netgame::JoinMgr::SendTownData()
         partSizes[0] = PLAYER_DATA_SIZE;
         parts[0] = player;
     }
-    u8 hasUnknown = g_pUnknown94EB2C != NULL;
-    parts[count] = &hasUnknown;
-    partSizes[count] = sizeof(hasUnknown);
+    // Katie is in the town
+    u8 hasKatie = AcNpcSpMaiko::s_pInstance != NULL;
+    parts[count] = &hasKatie;
+    partSizes[count] = sizeof(hasKatie);
     parts[count + 1] = &mgr->m_SaveBlock;
     partSizes[count + 1] = sizeof(SaveBlock);
     parts[count + 2] = &mgr->m_NpcInfo;

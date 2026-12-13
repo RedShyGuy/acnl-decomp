@@ -103,14 +103,22 @@ struct SvStorageDataUnk14E54 {
     // (game code, not decompiled yet)
     SvStorageDataUnk14E54(); // 0x002A769C
 
-    /* 0x0000 */ u8 unk_0x0[0x68];
+    /* 0x0000 */ u32 unk_0x0; // (AcNpcNml::TalkRcpt 0x64AFA4 only uses the entries with 3)
+    /* 0x0004 */ SvPersonalId unk_0x4; // (a person: the talk sets their name, town and the number unk_0x60)
+    /* 0x0032 */ u8 unk_0x32[0x1A];
+    /* 0x004C */ u16 unk_0x4C[10]; // (AcNpcNml 0x6321E0 writes the villager id by the index of the villager in the town,
+                                   //  only in the dream suite; the talk 0x64AFA4 compares it with the villager)
+    /* 0x0060 */ u32 unk_0x60;
+    /* 0x0064 */ u8 unk_0x64[4];
 };
+ASSERT_OFFSET(SvStorageDataUnk14E54, unk_0x4C, 0x4C);
+ASSERT_OFFSET(SvStorageDataUnk14E54, unk_0x60, 0x60);
 ASSERT_SIZE(SvStorageDataUnk14E54, 0x68);
 
 struct SvStorageDataUnk14CB4 {
     SvStorageDataUnk14CB4(); // 0x001DF488
 
-    /* 0x0000 */ u8 unk_0x0[0x1A0];
+    /* 0x0000 */ SvStorageDataUnk14E54 unk_0x0[4]; // (built per __aeabi_vec_ctor with the constructor copy 0x001DEEC8)
     /* 0x01A0 */ SvStorageDataUnk14E54 unk_0x1A0; // (kept by BsReturnSaveMgr)
     /* 0x0208 */ u8 unk_0x208[0xC];              // (kept by BsReturnSaveMgr with unk_0x214)
     /* 0x0214 */ u32 unk_0x214;

@@ -494,6 +494,16 @@ public:
 
         s32 GetNum() const { return m_pEnd - m_pBegin; }
         void Clear() { m_pEnd = m_pBegin; }
+        // (inline; name is ours) the recept is added if there is room
+        void PushBack(NpcTalkRecept* recept)
+        {
+            if (m_Capacity > static_cast<u32>(GetNum())) {
+                if (m_pEnd != NULL) {
+                    *m_pEnd = recept;
+                }
+                m_pEnd++;
+            }
+        }
 
         NpcTalkRecept** m_pBegin;           // 0x00
         NpcTalkRecept** m_pEnd;             // 0x04

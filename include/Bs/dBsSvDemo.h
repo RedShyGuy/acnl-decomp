@@ -14,6 +14,8 @@
 // vtable 0x008F9A50 (vptr 0x008F9A58), offset_to_top 0, 18 entries
 // vtable 0x008F9AA0 (vptr 0x008F9AA8), offset_to_top -20, 63 entries
 // vtable 0x008F9BA4 (vptr 0x008F9BAC), offset_to_top -144, 3 entries
+struct NpcNmlRecord;
+
 class BsSvDemo : public ::Base, public ::script::ITalkRecept, public ::state::Mode<BsSvDemo>
 {
 public:
@@ -99,5 +101,6 @@ ASSERT_SIZE(BsSvDemo, 0xC0);
 
 // (game code that State_Wait calls, not decompiled yet; names after the addresses) the entry of an index of a table of 10
 // (its word +0x44 has the bit 0x20: no save here) and a test on the actor of the player (PlayerGetActor, byte +0x1A9)
-void* Func2FE4A0(s32 index); // 0x002FE4A0
+// the record of the villager with the index in the town (NULL: index >= 10)
+NpcNmlRecord* Func2FE4A0(s32 index); // 0x002FE4A0
 bool Func5C505C(netgame::PlayerNo player); // 0x005C505C

@@ -24,6 +24,8 @@ class Process;
 } // namespace framework
 } // namespace oml
 
+struct SvMail;
+
 namespace script {
 template <u32 N>
 class WordFix;
@@ -65,8 +67,8 @@ public:
     virtual void OnStartMessage(sead::FixedSafeString<32>* file); // 0x0075BB6C slot 0x20
     // the flow (not a call) has ended
     virtual void OnFlowEnd(); // 0x005DA26C slot 0x24
-    // the argument of the menu of the event 6 (0: the event is not handled)
-    virtual u32 vf_0x28(const libms::FlowNodeEvent& node); // 0x005DCFA8 slot 0x28
+    // the letter that the event 6 opens (NULL: the event is not handled)
+    virtual SvMail* vf_0x28(const libms::FlowNodeEvent& node); // 0x005DCFA8 slot 0x28
     // the words for the windows of the event 16 (false: none)
     virtual bool vf_0x2C(WordFix<33>* word); // 0x0075BB5C slot 0x2C
     virtual bool vf_0x30(WordFix<33>* word); // 0x0075BB70 slot 0x30
@@ -80,7 +82,7 @@ public:
     void SetSelectedPocketItem(const SvFgName* item); // 0x005DB268
     void ClearSelectedPocketItem(); // 0x005DB9EC
     void ClearMarkedPocketItems(); // 0x005DBCE8
-    void SetPocketItemAndNotify(u32 a, u32 b); // 0x005DD4A4
+    void SetPocketItemAndNotify(const SvFgName* item, u32 b); // 0x005DD4A4
     // a menu that fills words of the insert of the talk
     s32 OpenTalkMenu(u8 menu); // 0x005DD594
 

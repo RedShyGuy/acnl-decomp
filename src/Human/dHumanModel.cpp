@@ -38,7 +38,7 @@ const char* HumanModel::s_BoneNames[HumanModel::BONE_NAME_NUM] = {
 extern const s16 HumanModel::s_HeadDivisors[2] = {12, 8};
 // 0x00869480
 extern const f32 HumanModel::s_HeadViewHeight[2] = {-32.0f, 128.0f};
-// (read by game code at 0x0018E944 and 0x006059C4; meaning unknown)
+// (read by game code at 0x0018E944 and AcNpcSp::UpdateWander)
 // 0x00953D68
 f32 g_Unknown953D68 = FdInfo::UNIT_WORLD_SIZE_XF * 4.0f;
 // (only the static initializer writes it)

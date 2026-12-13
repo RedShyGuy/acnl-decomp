@@ -42,6 +42,9 @@ public:
                               m_BoundsMin.z + m_BoundsMax.z);
     }
 
+    // whether one of the bits of mask is set in m_Unknown30 (a copy in the shared code of the original; name is ours)
+    bool IsUnknown30(u32 mask) const; // 0x00767C84
+
     Actor* m_pActor;            // 0x10
     nn::math::VEC3 m_BoundsMin; // 0x14 (in x and z; y stays 0)
     nn::math::VEC3 m_BoundsMax; // 0x20

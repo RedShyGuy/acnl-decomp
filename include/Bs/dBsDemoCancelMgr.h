@@ -30,7 +30,7 @@ public:
     // the time of the order starts (BsTelop: the player has to close a window or end a talk); false: not possible
     bool Activate(); // 0x00284ECC
     // the menus are cancelled
-    static void CancelMenu(); // 0x00284F3C
+    static bool CancelMenu(); // 0x00284F3C
     // (demo::UpdateEnding calls it when an order ends)
     void Reset(); // 0x00284F98
     // net play of type 2 in the stages 103/104 (name is ours)

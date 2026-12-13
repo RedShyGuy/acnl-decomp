@@ -544,6 +544,11 @@ public:
     {
         return m_pMessage->m_Index;
     }
+    // no choice runs (any more; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChoiceEnded() const // 0x0075DEA0
+    {
+        return m_IsChoice == 0;
+    }
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTextNum() // 0x0075E138
     {
         return m_Message.GetTextNum();
@@ -552,6 +557,21 @@ public:
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMessageNumber() const // 0x0075DF98
     {
         return m_pMessage->m_Number;
+    }
+    // the index of the text with the numbered label (label "%03d") of the message file (-1: none; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTextIndexByNumber(s32 number) // 0x0075DEB4
+    {
+        s32 index = -1;
+        if (m_Message.IsInitialized()) {
+            FormatLabelNumber(&TalkLabel::s_LabelBuffer, number);
+            if (!TalkLabel::s_LabelBuffer.isEmpty()) {
+                const s32 found = m_Message.GetTextIndex(TalkLabel::s_LabelBuffer.getCString());
+                if (found >= 0) {
+                    index = found;
+                }
+            }
+        }
+        return index;
     }
     // whether the message may be quit now
     DECOMP_EMIT_COPY DECOMP_NOINLINE bool CanQuit(bool isForced) const // 0x0075DFA4

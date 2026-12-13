@@ -47,7 +47,6 @@ void Func27EBF0(SvStepInner* request); // 0x0027EBF0
 // (called by the steps of the loads and the disconnection; names after the addresses)
 struct SvPlayer;
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src); // 0x006BD94C
-void Func283100(netgame::PlayerNo player); // 0x00283100
 void Func17D478(); // 0x0017D478
 void Func6F0C80(s32 a, s32 b); // 0x006F0C80
 void Func24BD74(s32 a, s32 b); // 0x0024BD74

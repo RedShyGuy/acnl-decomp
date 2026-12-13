@@ -99,9 +99,9 @@ struct SvRoom {
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
-    // (inline copies; names are ours)
-    DECOMP_NOINLINE const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
-    DECOMP_NOINLINE const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
+    // (inline copies; names are ours; the original calls them for each use)
+    DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
+    DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
 };
 ASSERT_SIZE(SvRoom, 0x302);
 
@@ -144,6 +144,23 @@ struct SvPlayerHouse {
     u8 GetRoomSize(u32 room) const; // 0x0072108C (name is ours)
     // (name is ours)
     SvCockroachData* GetCockroachData(); // 0x0024DFF4
+    // (game code, not decompiled yet; names are ours) the items of the parts of the exterior (the door by
+    // exterior2.houseDoorShape and exterior1.houseDoor, the others of exterior1)
+    SvFgName GetDoorItem() const; // 0x00725E34
+    SvFgName GetMailboxItem() const; // 0x00725E5C
+    SvFgName GetRoofItem() const; // 0x00725E6C
+    SvFgName GetWallItem() const; // 0x00725E7C
+    SvFgName GetFenceItem() const; // 0x00725F74
+    // (game code, not decompiled yet) the fields of the two exteriors are equal (name is ours)
+    bool AreExteriorsEqual() const; // 0x007260F4
+    // (game code, not decompiled yet) by the kind of the exterior item
+    bool Func725CCC(const SvFgName* item) const; // 0x00725CCC
+    // (game code, not decompiled yet; names are ours) the item goes into its part of exterior2
+    void SetExterior2Door(const SvFgName* item); // 0x0032CFD4
+    void SetExterior2Mailbox(const SvFgName* item); // 0x0032D064
+    void SetExterior2Roof(const SvFgName* item); // 0x0032D0A4
+    void SetExterior2Wall(const SvFgName* item); // 0x0032D0E0
+    void SetExterior2Fence(const SvFgName* item); // 0x0032D11C
 
     /* 0x0018 */ SvRoom rooms[6]; // ROOM_*: the code indexes them
     /* 0x1224 */ SvCockroachData cockroachData;

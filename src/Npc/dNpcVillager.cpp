@@ -15,21 +15,7 @@ namespace {
 // the region of the town in the garden data (the high four bits)
 const u32 TOWN_REGION_OFFSET = 0x6214E;
 // the length of a model name
-const u32 MODEL_NAME_LENGTH = 5;
-
-// the entry of a villager
-struct VillagerEntry
-{
-    u16 id;                          // 0x00
-    s8 unk2;                         // 0x02
-    u8 unk3;                         // 0x03
-    u8 fashionLooks[2];              // 0x04 (0: the same as 2)
-    u8 _06[4];
-    char modelName[MODEL_NAME_LENGTH + 1]; // 0x0A
-    u8 _10[0xC];
-    u8 kinds;                        // 0x1C (the high four bits: the personality)
-};
-ASSERT_OFFSET(VillagerEntry, kinds, 0x1C);
+const u32 MODEL_NAME_LENGTH = VillagerEntry::MODEL_NAME_LENGTH;
 
 // (the original copies the table of the pointers onto the stack)
 DECOMP_ALWAYS_INLINE VillagerEntry* GetEntry(const u16* villager)

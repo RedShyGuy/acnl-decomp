@@ -262,6 +262,9 @@ public:
     bool IsOreRock() const; // 0x007695E0
     u32 GetOreIndex() const; // 0x0076B268
     bool IsEggRock() const; // 0x002FE90C
+    // a field object (up to 253) with bit 3 of ParamFgEntry::unk_0xF (meaning unknown; such units cannot be passed by
+    // the follower of the special NPCs, nnmfolw::FollowerSearch::IsStraightWayFree)
+    bool Func2FE8D8() const; // 0x002FE8D8
     // the decay of the perfect fruit of a perfect tree (bits 4..6 of the flags; -1 for other trees; name is ours)
     s32 GetPerfectFruitDecay() const; // 0x0076BD40
     // the FgKinds of the grown trees (tree, palm, cedar, bamboo) / of the flowers (tulip, pansy, cosmos, rose, gold rose,

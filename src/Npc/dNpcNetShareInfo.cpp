@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "Npc/dNpcFeeling.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsSvDemo.h"
 #include "netgame/dAvatarId.h"
@@ -86,10 +87,10 @@ void NpcNetShareInfo::Reset()
     unk_0x82 = Func51DFB8(1, 1);
     unk_0x83 = Func51DFB8(0, 1);
     for (s32 i = 0; i < VILLAGER_NUM; i++) {
-        const u8* villager = static_cast<const u8*>(Func2FE4A0(i));
+        const NpcNmlRecord* villager = Func2FE4A0(i);
         if (villager != NULL) {
-            villagerUnk78[i] = villager[78];
-            villagerUnk79[i] = villager[79];
+            villagerUnk78[i] = villager->unk_0x4E;
+            villagerUnk79[i] = villager->unk_0x4F;
         } else {
             villagerUnk78[i] = 0;
             villagerUnk79[i] = 0;
@@ -109,4 +110,10 @@ void NpcNetShareInfo::Reset()
     unk_0x65 = 0;
     unk_0xAA = 0;
     unk_0xAC = 0;
+}
+
+// 0x00282284 (name is ours)
+NpcNetShareInfo* NpcNetShareInfo::GetInstance()
+{
+    return s_pInstance;
 }

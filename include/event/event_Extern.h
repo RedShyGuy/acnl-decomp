@@ -6,6 +6,8 @@
 
 // Functions and globals of the game that the events use (not decompiled yet; names are ours, FuncXXXXXX while the purpose
 // is unknown).
+struct VillagerEntry;
+
 namespace event {
 bool Func750EFC(const nn::fnd::DateTimeParameters* date); // 0x00750EFC
 u8 Func75EAF4(void* object, nn::fnd::DateTimeParameters date); // 0x0075EAF4
@@ -45,6 +47,15 @@ struct UnknownA84AEC
     // pointers to the entries of the villagers (the u16 at +0 is the villager, the byte +0x1C a kind in its low four
     // bits; read by ishutfact2::BuildFields)
     u8* entries[399]; // 0x10
+
+    // the entry of a villager in the table (NULL: no table or id >= 399; inline; name is ours)
+    const ::VillagerEntry* GetEntry(u32 id) const // 0x00302094
+    {
+        if (table == NULL || id >= 399) {
+            return NULL;
+        }
+        return reinterpret_cast<const ::VillagerEntry*>(table + id * 34);
+    }
 };
 extern UnknownA84AEC g_UnknownA84AEC;
 extern void* g_pUnknown94FE58;

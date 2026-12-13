@@ -9,6 +9,8 @@ class AudioObjNpc
 {
 public:
     AudioObjNpc(); // 0x001C1598
+    // (sets up the voice by the entry of the villager; name after the address)
+    void Func1DA318(u16 villager); // 0x001DA318
     void Start(const nn::math::VEC3* world); // 0x001C0DCC
     void SetHumAlwaysMadeUp(bool isAlwaysMadeUp); // 0x001C0E04
     void Walk(f32 speed, u32 walkSound, u32 groundValue); // 0x001C0E0C
@@ -25,6 +27,9 @@ public:
     // the npc hums in this frame; true when a bar of the tune starts
     bool RequestHum(); // 0x001C1520
     void StopSounds(s32 fadeFrames); // 0x001C1534
+    // a value 0..2 of the sound object (+0x80; larger values are ignored; meaning unknown; the entry is a nop that falls
+    // into the function)
+    void Func1DA298(u32 value); // 0x001DA298
 
     SoundObjNpc m_Obj;  // 0x00
     f32 m_MaxSpeed; // 0xE4 of the steps

@@ -125,9 +125,9 @@ public:
         }
         return false;
     }
-    // < 0, 0 or > 0 as the string comes before, equals or comes after str (inline in demo::Order::IsBefore; name is
-    // ours)
-    s32 compare(const SafeStringBase& str) const
+    // < 0, 0 or > 0 as the string comes before, equals or comes after str (out-of-line copy 0x008283DC, called by Lyle's
+    // talk; inline in demo::Order::IsBefore; name is ours)
+    DECOMP_NOINLINE s32 compare(const SafeStringBase& str) const
     {
         const T* a = getCString();
         const T* b = str.getCString();
@@ -226,6 +226,20 @@ public:
             }
         }
         return -1;
+    }
+    // whether str occurs in the string (out-of-line copy 0x008284C8, called by the talk of the villagers; name is ours)
+    DECOMP_NOINLINE bool include(const SafeStringBase& str) const
+    {
+        s32 length = getLength();
+        s32 strLength = str.getLength();
+        s32 index = -1;
+        for (s32 i = 0; i <= length - strLength; i++) {
+            if (SafeStringBase(mStringTop + i).compare(str, strLength) == 0) {
+                index = i;
+                break;
+            }
+        }
+        return index != -1;
     }
     // the position of the last occurrence of str, -1 if there is none (inline; name is ours)
     s32 rfindIndex(const SafeStringBase& str) const

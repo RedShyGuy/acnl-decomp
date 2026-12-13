@@ -183,6 +183,19 @@ public:
         return length;
     }
 
+    // cuts num characters off the end (at most the whole string; inline, used by the game; name is ours)
+    void trimEnd(s32 num)
+    {
+        if (num < 0) {
+            return;
+        }
+        s32 length = this->getLength();
+        if (num > length) {
+            num = length;
+        }
+        getMutableStringTop()[length - num] = SafeStringBase<T>::s_NullChar;
+    }
+
     // copies length characters of src (length < 0: all) to the position at (cut at the end of the
     // buffer, terminated); the number of copied characters
     s32 copyAt(s32 at, const SafeStringBase<T>& src, s32 length)

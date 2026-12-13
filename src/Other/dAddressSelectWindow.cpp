@@ -152,8 +152,8 @@ void AddressSelectWindow::BuildEntries()
     for (s32 i = 0; i < static_cast<s32>(VILLAGER_NUM); i++) {
         SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
         if (npc != NULL && Func302050(&npc->npc)) {
-            const u8* memory = Func309D90(npc, &me->playerInfo);
-            if (memory != NULL && (memory[188] >> 7) != 0) {
+            const SvNpcHomeHistory* memory = Func309D90(npc, &me->playerInfo);
+            if (memory != NULL && memory->unk_0xBC_7 != 0) {
                 m_Entries[m_Count] = i + ENTRY_VILLAGER;
                 m_Count++;
             }

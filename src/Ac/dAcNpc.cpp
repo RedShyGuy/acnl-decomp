@@ -2324,6 +2324,17 @@ void AcNpc::RequestState27()
     m_Action.RequestState27(0);
 }
 
+// 0x003040C0 (name is ours)
+void AcNpc::Func3040C0(bool on)
+{
+    OnFlag(25);
+    if (on) {
+        OnFlag(27);
+    } else {
+        OffFlag(27);
+    }
+}
+
 // 0x0022CF1C (name is ours)
 AcNpc::AnimData::AnimData() : animId(HumanAnimName::COUNT), pFrames(NULL), frameNum(0), isEnabled(false)
 {

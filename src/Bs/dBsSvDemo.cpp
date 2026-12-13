@@ -2,6 +2,7 @@
 
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsSvMgr.h"
+#include "Npc/dNpcFeeling.h"
 #include "Sv/dSvApi.h"
 #include "demo/demo_Api.h"
 #include "netgame/dNetGameMgr.h"
@@ -41,8 +42,8 @@ void BsSvDemo::State_Wait()
         number = 17;
     } else {
         Func31336C(stage::GetCurrent());
-        void* entry = Func2FE4A0(Func31336C(stage::GetCurrent()));
-        if (entry != NULL && (static_cast<u32*>(entry)[17] & 0x20)) {
+        NpcNmlRecord* entry = Func2FE4A0(Func31336C(stage::GetCurrent()));
+        if (entry != NULL && (entry->unk_0x44 & 0x20)) {
             number = 19;
         } else {
             number = -1;

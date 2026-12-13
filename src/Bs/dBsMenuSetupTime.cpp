@@ -901,7 +901,7 @@ void BsMenuSetupTime::State_TimeOut()
                 Change(&BsMenuSetupTime::State_MistakeIn);
                 return;
             }
-            BsMenuMgr::SetUnknown98D554(reinterpret_cast<const u32*>(&m_Date));
+            BsMenuMgr::SetUnknown98D554(&m_Date);
         }
         StopSelf();
     }

@@ -61,6 +61,16 @@ public:
     void SetReturnParam(); // 0x005B64AC | libgarden [tier A]
 
     void AddHandle(s32 handle); // 0x005B57D0
+    // whether the handle was added (an inline function of the original; its copy lies in the shared code)
+    DECOMP_NOINLINE bool HasHandle(s32 handle) const // 0x00756CEC (name is ours)
+    {
+        for (s32 i = 0; i < m_HandleCount; i++) {
+            if (m_Handles[i] == handle) {
+                return true;
+            }
+        }
+        return false;
+    }
     void RemoveHandle(s32 handle); // 0x005B5998
     bool TransitionToReturnPoint(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B57EC
     void SetReturnPoint(const nn::math::VEC3_& position, u32 action, u16 rotationY); // 0x005B5A5C
@@ -126,7 +136,7 @@ extern nn::math::VEC3 s_HouseStartPosition;
 extern math::Angle16Vec3 s_ZeroRotation;
 
 // libgarden (copies in the shared area)
-DECOMP_EMIT_COPY inline TransitionMgr* GetTransitionMgr() // 0x00308154 | libgarden [tier A]
+DECOMP_NOINLINE DECOMP_NOIPA DECOMP_EMIT_COPY inline TransitionMgr* GetTransitionMgr() // 0x00308154 | libgarden [tier A]
 {
     return &s_TransitionMgr;
 }

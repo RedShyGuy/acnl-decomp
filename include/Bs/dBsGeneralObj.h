@@ -27,6 +27,10 @@ public:
     // the parameters of an object (copied by the constructor)
     struct Param
     {
+        Param() {}
+        // the parameters with a free id (FindFreeGeneralObjId; game code, not decompiled yet; name is ours)
+        Param(sead::Heap* parent, const char* path, g3d::ResourceLoader* sharedLoader, u32 bufferOption); // 0x002B8610
+
         sead::Heap* parent;                // 0x00 the heap the object's heap is made in
         const char* path;                  // 0x04 the model file
         u32 id;                            // 0x08 (< 32; the argument of the process)
@@ -103,6 +107,8 @@ public:
 // (game code, not decompiled yet; names are ours) the ids of the existing general objects in a bit set (0x00953AFC; ids
 // of 32 and more are ignored)
 void SetGeneralObjId(u32 id); // 0x002B8540
+// the first id that is not set (0: none free)
+u32 FindFreeGeneralObjId(); // 0x002B856C
 void ClearGeneralObjId(u32 id); // 0x002B85DC
 
 ASSERT_OFFSET(BsGeneralObj, m_Resource, 0x1C);

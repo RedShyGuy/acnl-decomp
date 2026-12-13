@@ -8,6 +8,9 @@
 namespace stage {
 namespace detail {
 // positions that the code of special NPCs reads (meaning unknown)
+extern nn::math::VEC3 s_NpcPosition0;
+extern nn::math::VEC3 s_NpcPosition3;
+extern nn::math::VEC3 s_NpcPosition5;
 extern nn::math::VEC3 s_NpcPosition7;
 extern const Info s_AccessoryShopInfo;
 extern const Info s_BeautySalonInfo;

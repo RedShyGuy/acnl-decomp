@@ -24,6 +24,8 @@ struct Tag
 
     static Tag GetTag(const char16* const* text); // 0x005D855C (name after libgarden)
     // the first byte of the arguments (name is ours)
+    // (game code, not decompiled yet; name is ours) the first byte of the arguments and num u16 values behind it
+    void GetArgs(u8* first, u16* values, u32 num) const; // 0x0075B5E4
     DECOMP_EMIT_COPY DECOMP_NOINLINE void GetArg(u8* value) const // 0x0075B938
     {
         *value = *reinterpret_cast<const u8*>(args);

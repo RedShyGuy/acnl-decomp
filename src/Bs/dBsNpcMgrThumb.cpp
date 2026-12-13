@@ -1,5 +1,6 @@
 // The Thumb part of BsNpcMgr (Initialize, Finalize, the destructor and the creation of the NPCs of a stage).
 #include "Bs/dBsNpcMgr.h"
+#include "Npc/dNpcFeeling.h"
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -80,11 +81,11 @@ oml::framework::Result BsNpcMgr::Initialize()
         }
         m_Timer = 5400;
         for (s32 i = 0; i < 10; i++) {
-            u8* extra = static_cast<u8*>(Func2FE4A0(i));
+            NpcNmlRecord* extra = Func2FE4A0(i);
             if (extra != NULL) {
-                const u8 value = extra[28];
-                extra[28] = 165;
-                extra[29] = value;
+                const u8 value = extra->stage;
+                extra->stage = stage::NAME_NONE;
+                extra->prevStage = value;
             }
         }
         m_LoadFlags.Set(LOAD_SETUP, true);

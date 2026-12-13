@@ -663,6 +663,13 @@ def header_statics():
     return out
 
 
+# address -> size in bytes of the arrays of simple types among the source variables ("f32 s_X[3]"; filled by
+# source_variables, for the loads of their elements)
+VARIABLE_EXTENTS = {}
+SIMPLE_TYPE_SIZES = {'f32': 4, 'float': 4, 's32': 4, 'u32': 4, 'int': 4, 'unsigned int': 4, 's16': 2, 'u16': 2,
+                     'short': 2, 'u8': 1, 's8': 1, 'bool': 1, 'char': 1}
+
+
 def source_variables():
     """normalized qualified name -> address of the global variables defined in the sources under a
     '// 0x...' comment (e.g. "// 0x00975F84" above "AutoStackManager* Thread::s_pAutoStackManager;")"""
@@ -723,6 +730,9 @@ def source_variables():
                 out[norm(full)] = address
                 if guard is not None:
                     out['guard variable for ' + norm(full)] = guard
+                e = re.match(r'(?:static\s+)?(?:const\s+)?([a-z][\w ]*?)\s+[\w:]+\[(\d+)\]\s*(?:=|;)', st)
+                if e and e.group(1) in SIMPLE_TYPE_SIZES:
+                    VARIABLE_EXTENTS[address] = SIMPLE_TYPE_SIZES[e.group(1)] * int(e.group(2))
     return out
 
 
@@ -1369,6 +1379,12 @@ def make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables=None):
                 # a constant object of the sources (not a constant pointer to a string: GCC puts
                 # the string itself where ARMCC loads the pointer)
                 return ('gaddr', w)
+            if mem.ro[0] <= w < mem.ro[1] and w % 4 == 0 and not mem.ro[0] <= mem.u32(w) < mem.ro[1]:
+                # an element of such an array (NpcAction::ARRIVE_DISTANCES[1]): GCC loads it through the symbol
+                # plus the offset, a global as the whole array (only inside its size: VARIABLE_EXTENTS)
+                k = bisect.bisect_right(sorted_variables, w) - 1
+                if k >= 0 and 0 < w - sorted_variables[k] < VARIABLE_EXTENTS.get(sorted_variables[k], 0):
+                    return ('gaddr', w)
             if mem.ro[0] <= w < mem.ro[1]:
                 p = mem.u32(w) & ~1 if w % 4 == 0 else None
                 if p is not None and mem.in_text(p) and (p in start_set or p in addr_name):
@@ -1561,8 +1577,63 @@ def run_jobs_serial(jobs, fuzzy_pair):
     return {jid: _compare(fuzzy_pair, job, part) for jid, obj, job, part, cacheable, entry in jobs}
 
 
+def _lower_priority():
+    """the pool runs for minutes on every core: below normal priority keeps the machine usable
+    (USB, input and the desktop starved with normal priority on a 4-core laptop)"""
+    try:
+        if os.name == 'nt':
+            import ctypes
+            BELOW_NORMAL_PRIORITY_CLASS = 0x4000
+            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(),
+                                                    BELOW_NORMAL_PRIORITY_CLASS)
+        else:
+            os.nice(10)
+    except Exception:
+        pass
+
+
+def _free_memory_mb():
+    """available physical memory in MB (None if unknown)"""
+    try:
+        if os.name == 'nt':
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [('dwLength', ctypes.c_ulong), ('dwMemoryLoad', ctypes.c_ulong),
+                            ('ullTotalPhys', ctypes.c_ulonglong), ('ullAvailPhys', ctypes.c_ulonglong),
+                            ('ullTotalPageFile', ctypes.c_ulonglong), ('ullAvailPageFile', ctypes.c_ulonglong),
+                            ('ullTotalVirtual', ctypes.c_ulonglong), ('ullAvailVirtual', ctypes.c_ulonglong),
+                            ('ullAvailExtendedVirtual', ctypes.c_ulonglong)]
+            st = MEMORYSTATUSEX()
+            st.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):
+                return st.ullAvailPhys // (1024 * 1024)
+            return None
+        return os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE') // (1024 * 1024)
+    except Exception:
+        return None
+
+
+# measured 2026-12-12: a worker holds about 250-300 MB after loading code.elf, the targets and the sources;
+# the main process grows to about 800 MB at the end of a full run
+WORKER_MEMORY_MB = 350
+MAIN_MEMORY_RESERVE_MB = 1000
+
+
+def default_jobs():
+    """processes of the pool: one less than the physical cores (hyper-threads do not help this pure-Python work),
+    and no more than the free memory holds (all logical cores starved the machine and ran out of RAM)"""
+    logical = os.cpu_count() or 1
+    jobs = max(1, logical // 2 - 1)
+    free = _free_memory_mb()
+    if free is not None:
+        jobs = min(jobs, max(1, (free - MAIN_MEMORY_RESERVE_MB) // WORKER_MEMORY_MB))
+    return jobs
+
+
 def _worker_init(version, vtable_points):
     """a process of the pool: the same tables as the main process (read again from the sources)"""
+    _lower_priority()
     sys.stdout.reconfigure(errors='backslashreplace')
     VTABLE_ADDRESS_POINTS.update(vtable_points)
     mem = elfmem.Mem(os.path.join(ROOT, 'orig', version, 'code.elf'))
@@ -1648,11 +1719,13 @@ def main():
     ap.add_argument('--explain', metavar='TEXT',
                     help='print the differences of every implemented, not equivalent function whose name contains TEXT')
     ap.add_argument('--fuzzy', action='store_true', help=argparse.SUPPRESS)   # always on; kept for old commands
-    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 1,
-                    help='processes for the fuzzy comparisons (default: all cores)')
+    ap.add_argument('--jobs', type=int, default=None,
+                    help='processes for the fuzzy comparisons (default: physical cores - 1, limited by the free memory)')
     ap.add_argument('--no-cache', action='store_true',
                     help='compare every function again (the cache is renewed)')
     a = ap.parse_args()
+    if a.jobs is None:
+        a.jobs = default_jobs()
 
     # data blobs (extern declarations) must be listed for the link (tools/decomp/extract_data.py)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

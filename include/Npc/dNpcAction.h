@@ -346,5 +346,8 @@ extern NpcMoveSpeeds g_UnknownA843E4[4];
 // (state 25) and comes out of it (state 26; rodata of another file, also read by AcPlayer; names after the addresses)
 extern const u32 g_Unknown8879C8[2];
 extern const u32 g_Unknown8879D0[2];
+// the frames of the animation in which a NPC goes into a building without a door (HumanAnimName::NODOOR_IN_1: from
+// the first it fades out, at the second it is gone; rodata of another file, also read by 0x6829B0)
+extern const u32 g_Unknown8879D8[2];
 // (a callback of the particles of the beans of the state 23; game code, not decompiled yet)
 void Func683E48(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x00683E48

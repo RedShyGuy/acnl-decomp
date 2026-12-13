@@ -40,7 +40,7 @@ enum PacketId : u8
     PACKET_COCKROACH_GONE = 62,         // a cockroach of a room is gone (BsCockroachMgr::RemoveCockroach)
     PACKET_PIKO_HAN_TIME = 63,          // the start time of a phase of the hammer tour (BsPikoHanObjMgr::SendTime)
     PACKET_NPC_NET = 64,                // the records of the NPCs (NpcNetPacketMgr::Packet)
-    PACKET_UNKNOWN_65 = 65,             // sub-packets with a kind in the first byte (0: NpcLockPlayerPermitBit::LockPacket)
+    PACKET_UNKNOWN_65 = 65,             // sub-packets with a kind in the first byte (NpcPacketKind)
     PACKET_SHOW_INSECT = 59,            // a step of showing an insect of the field (BsShowMgr::InsectPacket)
     PACKET_FISH_OWNERSHIP = 60,         // the owner of a fish of BsFishFieldMgr (BsFishFieldMgr::OwnershipPacket)
     PACKET_TRAMPLE = 0x47,              // fgobj::TramplePacket
@@ -79,5 +79,12 @@ enum SystemPacketId : u8
     SYSTEM_PACKET_LEAVE_DONE = 26,
     // the kind of the head of the packets of a frame (NetGameMgr::WritePacketHead; behind the handled system packets)
     SYSTEM_PACKET_FRAME = 27,
+};
+
+// the kinds of the sub-packets of PACKET_UNKNOWN_65 (the first byte; names are ours)
+enum NpcPacketKind : u8
+{
+    NPC_PACKET_LOCK = 0,       // NpcLockPlayerPermitBit::LockPacket
+    NPC_PACKET_TOUR_DESK = 28, // AcNpcSpTourDesk::SendAssistPacket
 };
 } // namespace netgame

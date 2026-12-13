@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/fnd/fnd_DateTime.h"
+#include "sead/seadIDelegate.h"
 
 class SvFgName;
 struct SvNpc;
@@ -56,25 +57,18 @@ extern const Unknown851F14 g_Unknown851F14[118];
 extern u8 g_Unknown95F320;
 
 // (game code that BsMenuTab calls; names after the addresses)
-// an object that takes a press on the tab bar instead of a menu (AcNpcSpResetsan sets its parts at +0x2564/+0x2554 into
-// the two pointers while it talks; BsMenuTab calls slot 0x00 and waits until the pointer is NULL again)
-struct Unknown950D98
-{
-    virtual void OnTabPressed(); // slot 0x00 (name is ours)
-};
-extern Unknown950D98* g_pUnknown950D98;
-// (a second object of the same kind; BsMenuMain calls slot 0x00 before the save and waits until it is NULL again)
-extern Unknown950D98* g_pUnknown950D9C;
+// a delegate that takes a press on the tab bar instead of a menu (Resetti sets AcNpcSpResetsan::m_TabDelegate while he
+// is there; BsMenuTab invokes it and waits until the pointer is NULL again)
+extern sead::IDelegate* g_pUnknown950D98;
+// (a second delegate of the same kind: BsMenuMain invokes it before the save and waits until it is NULL again; Resetti
+// sets AcNpcSpResetsan::m_SaveDelegate)
+extern sead::IDelegate* g_pUnknown950D9C;
 // (two player flags of the save data are clear)
 bool Func5C382C(); // 0x005C382C
 // (a check of the player, 0x005C5B4C with 7; the house editor of the room menu may be used)
 bool Func5C3820(); // 0x005C3820
 // (on the player actor after the return dialog of the random match)
 void Func5C7A70(); // 0x005C7A70
-// in a random match: the bit of this player in g_TourStatus.unk_0x4 is set / cleared and the tour desk is told so
-// (AcNpcSpTourDesk::SendAssistPacket)
-void Func283260(); // 0x00283260
-void Func2831A0(); // 0x002831A0
 // (on a villager: its id is below 399, its personality below 8 and both town ids of its SvNpcRef are set)
 bool Func2FE4C0(const SvNpc* npc); // 0x002FE4C0
 // (BsMenuSetupTime, kind FUTURE_DATE) the chosen date is kept (copied to 0x00AB06A4)

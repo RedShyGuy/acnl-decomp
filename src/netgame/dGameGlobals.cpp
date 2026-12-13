@@ -3,10 +3,6 @@
 #include "script/dScriptExtern.h"
 
 namespace netgame {
-// 0x0094EB2C
-const void* g_pUnknown94EB2C;
-// 0x0094EE08
-TourStatus g_TourStatus;
 // (bits 0..3: the chat of a player is on, 4..7: set by BsBalloonChat from the other players; the static initializer of
 // BsBalloonChat sets the start value)
 // 0x0094FD82

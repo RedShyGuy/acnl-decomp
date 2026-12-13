@@ -1,3 +1,4 @@
+#include "Npc/dNpcNetShareInfo.h"
 #include "Bs/dBsBalloonChat.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Ac/dAcNpc.h"
@@ -735,7 +736,7 @@ bool BsBalloonChat::ShowTimer(const script::IWord* text)
 bool BsBalloonChat::IsHidden()
 {
     if (stage::IsKind(stage::KIND_SCREEN, stage::GetCurrent()) || g_pUnknown951068 != NULL ||
-        BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_QR_ENCODER) || audio::bgm::IsSubActive() || Func71F6A0(Func282284()) ||
+        BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_QR_ENCODER) || audio::bgm::IsSubActive() || Func71F6A0(NpcNetShareInfo::GetInstance()) ||
         g3d::IsRendering() == true) {
         return true;
     }

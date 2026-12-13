@@ -2,8 +2,6 @@
 
 #include "decomp.h"
 #include "Other/dICameraUpdater.h"
-#include "Sv/dSvCommon.h"
-#include "time/time_Extern.h"
 #include "nn/math/math_Vector3.h"
 
 extern const nn::math::VEC3 VEC3_ZERO;
@@ -29,7 +27,6 @@ public:
         : m_pUpdate(NULL), m_Offset(VEC3_ZERO), m_Velocity(VEC3_ZERO), m_Timer(0), m_Index(0), m_IsShaking(false),
           m_IsDone(false)
     {
-        time::SvTimeClear(&m_Time);
     }
 
     void Update(CameraGame::Placement* placement) override; // 0x002BC864 slot 0x00
@@ -46,9 +43,7 @@ public:
     s16 m_Index;                    // 0x26 the next push
     bool m_IsShaking;               // 0x28
     bool m_IsDone;                  // 0x29 all pushes are done
-    u8 _pad2A[2];
-    SvTime m_Time;                  // 0x2C
+    // (the SvTime behind it at +0x2C is AcNpcSpRollan::m_WaitStart: the camera does not use it)
 };
 ASSERT_OFFSET(RollanDemoCamera, m_Timer, 0x24);
-ASSERT_OFFSET(RollanDemoCamera, m_Time, 0x2C);
-ASSERT_SIZE(RollanDemoCamera, 0x34);
+ASSERT_SIZE(RollanDemoCamera, 0x2C);

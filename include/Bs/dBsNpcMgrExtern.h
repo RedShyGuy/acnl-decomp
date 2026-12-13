@@ -117,6 +117,7 @@ void VillageStationGuard(const nn::math::VEC3* contact, u32 flags, void* object)
 void VillageGuardB(const nn::math::VEC3* contact, u32 flags, void* object);       // ModuleVillage +0x190EC
 
 struct SvNpc;
+struct SvNpcHomeHistory;
 // (Thumb) a villager gets the state value (meaning unknown)
 void Func113A14(SvNpc* npc, u32 value); // 0x00113A14 (Thumb)
 // the block of the countdown of the new year (meaning of the block unknown)
@@ -213,19 +214,33 @@ struct UnknownA8513C
     struct Entry
     {
         u8 _0[2];
-        u8 replyNumber; // 0x2 the text of STR_Reply_SPnpc
+        u8 replyNumber; // 0x2 the text of STR_Reply_SPnpc (AcNpcSp: also the name of STR_SPNpc_name)
         u8 voice;       // 0x3 (NpcTalkRecept::GetVoice)
         s8 villager; // 0x4 the index of a villager (-1: none)
-        u8 _5[2];
+        u8 audioKind;   // 0x5 (AudioObjNpc::Func1DA298)
+        u8 _6;
         char model[5]; // 0x7 (three characters)
     };
+    static const u32 ENTRY_NUM = 72;
+
+    // the entry of the model (NULL: none; an inline function of the original, its copy lies in the shared code)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE Entry* Find(const char* model); // 0x00316674
 
     u32 _0;
-    Entry* entries; // 0x4 (72)
+    Entry* entries; // 0x4 (ENTRY_NUM)
 };
 extern UnknownA8513C g_UnknownA8513C;
 // the index of the model in the table (0xFFFF: none)
 u16 Func724650(UnknownA8513C* table, const char* model); // 0x00724650
+
+inline UnknownA8513C::Entry* UnknownA8513C::Find(const char* model)
+{
+    const u16 index = Func724650(this, model);
+    if (index != 0xFFFF && entries != NULL && index < ENTRY_NUM) {
+        return &entries[index];
+    }
+    return NULL;
+}
 
 // the structure the villagers gather at (s_State.unk0F; meaning unknown) and its kind, unit and center
 void* Func30CEDC(); // 0x0030CEDC
@@ -253,8 +268,6 @@ bool Func1120B8(); // 0x001120B8 (Thumb)
 bool Func112004(); // 0x00112004 (Thumb)
 s32 Func51D8A4(); // 0x0051D8A4
 void Func2FE520(s32 index); // 0x002FE520
-bool Func7179B8(u8* club); // 0x007179B8
-bool Func717DA4(u8* club, u16 villagerId); // 0x00717DA4
 bool Func3094C0(void* data, const nn::fnd::DateTimeParameters* date); // 0x003094C0
 // 64 bits returned in memory (bit 16 tested by Func69ED50)
 struct Bits64
@@ -264,8 +277,9 @@ struct Bits64
 Bits64 Func30E90C(SvNpc* npcs, SvNpc* npc, u32 a, u32 b, u32 c, u32 d); // 0x0030E90C (Thumb)
 struct SvPersonalId;
 bool Func11A7DC(SvNpc* npc, SvPersonalId* player); // 0x0011A7DC (Thumb)
-bool Func309DDC(u8* data); // 0x00309DDC
-bool Func75863C(u8* data, const nn::fnd::DateTimeParameters* date, u32 value); // 0x0075863C
+struct SvNpcDataUnk173A4;
+bool Func309DDC(SvNpcDataUnk173A4* data); // 0x00309DDC
+bool Func75863C(SvNpcDataUnk173A4* data, const nn::fnd::DateTimeParameters* date, u32 value); // 0x0075863C
 s32 Func30FCCC(); // 0x0030FCCC
 bool Func309DC8(void* data); // 0x00309DC8
 // (static.crs import thunk into ModuleNpcDt; meaning unknown) the position of a villager in a stage of AcNpcDt
@@ -281,17 +295,17 @@ bool Func119900(const SvNpc* npc); // 0x00119900 (Thumb)
 void Func30A270(BitSet32* states, u32 value); // 0x0030A270
 void Func51DD94(BitSet32* states); // 0x0051DD94
 s32 Func11A084(const SvNpc* npc); // 0x0011A084 (Thumb)
-const u8* Func30A1C4(SvNpc* npc, SvPersonalId* player); // 0x0030A1C4 (Thumb)
+// the entry of the player in the memories of the villager (SvNpc::home; NULL: none)
+SvNpcHomeHistory* Func30A1C4(SvNpc* npc, SvPersonalId* player); // 0x0030A1C4 (Thumb)
 bool Func11A668(const SvNpc* npc); // 0x0011A668 (Thumb)
 bool Func11AB1C(const SvNpc* npc, s32 index); // 0x0011AB1C (Thumb)
 bool Func119474(SvNpc* npcs, s32 value); // 0x00119474 (Thumb)
 s32 Func1194F8(SvNpc* npcs, u32 index); // 0x001194F8 (Thumb)
 s32 Func309A70(void* extra); // 0x00309A70
-const u8* Func309D90(SvNpc* npc, SvPersonalId* player); // 0x00309D90 (Thumb)
+// the record of the player at the villager, as Func30A1C4 (the same search)
+const SvNpcHomeHistory* Func309D90(SvNpc* npc, SvPersonalId* player); // 0x00309D90 (Thumb)
 // fills the word from the record of Func309D90 (what the villager calls the player?)
-void Func11B3AC(const u8* record, script::IWord* word); // 0x0011B3AC (Thumb)
-bool Func717934(u8* club); // 0x00717934
-bool Func7176C4(u8* club); // 0x007176C4
+void Func11B3AC(const SvNpcHomeHistory* record, script::IWord* word); // 0x0011B3AC (Thumb)
 // (meaning unknown) the cafe guest of the key may come on the date (data: the garden data + 0x70E60)
 bool Func720B4C(u8* data, u8 key, const nn::fnd::DateTimeParameters* date); // 0x00720B4C
 // (used by BsNpcMgr::CreateVillageNpcs; meanings unknown) static.crs import thunks into ModuleDream (the NPCs of the
@@ -310,7 +324,7 @@ struct CeremonyGuest
 const CeremonyGuest* Func150348(u32 kind); // 0x00150348
 bool Func333628(); // 0x00333628
 bool Func70BEDC(void* object); // 0x0070BEDC
-void Func2D4BC0(u8* data, const stage::NpcInfo* info); // 0x002D4BC0
+void Func2D4BC0(u16* flags, const stage::NpcInfo* info); // 0x002D4BC0
 // (meanings unknown) a stage of the value / the id of the NPC of a kind (0xFFFF: none; BsNpcMgr::CreateShopNpcs)
 u8 Func51DFB8(u32 a, u32 b); // 0x0051DFB8
 u16 Func51D990(u8 kind, u32 value); // 0x0051D990

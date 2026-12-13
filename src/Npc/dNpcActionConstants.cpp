@@ -27,6 +27,8 @@ const NpcMove::Param NpcMove::PARAM_UNKNOWN_E4 = {0.0f, 1.6f};
 extern const u32 g_Unknown8879C8[2] = {29, 47};
 // 0x008879D0
 extern const u32 g_Unknown8879D0[2] = {2, 20};
+// 0x008879D8
+extern const u32 g_Unknown8879D8[2] = {13, 30};
 
 // 0x0088174C
 const NpcAction::StateInfo NpcAction::s_States[STATE_NUM] = {

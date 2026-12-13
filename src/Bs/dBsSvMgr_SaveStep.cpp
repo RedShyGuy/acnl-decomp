@@ -483,7 +483,7 @@ void BsSvMgr::SaveStep::Step_WaitDisconnect()
 {
     if (netgame::IsLeavingPlayerGone()) {
         if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
-            Func283100(netgame::GetLeavingPlayer());
+            netgame::TourDeskOnPlayerLeft(netgame::GetLeavingPlayer());
         }
         Next();
     }
@@ -1307,7 +1307,7 @@ void BsSvMgr::SaveStep::Step_LiftNewPlayerLimitRandomMatch()
 {
     if (netgame::IsHost()) {
         netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
-        if (!mgr->m_IslandMgr.m_IsRejoining && netgame::g_TourStatus.unk_0x4 == 0) {
+        if (!mgr->m_IslandMgr.m_IsRejoining && netgame::g_TourStatus.talkRequests == 0) {
             mgr->m_GateMgr.Open(netgame::GateMgr::FLAG_RANDOM_MATCH_PLAYER_LEAVING);
         }
     }

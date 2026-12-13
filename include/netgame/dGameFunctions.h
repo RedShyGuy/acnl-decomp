@@ -41,9 +41,6 @@ void AssignPlayerId(SvPlayerId* id, const SvPlayerId* other); // 0x0027A9E8
 void ClearPlayerId(SvPlayerId* id); // 0x0027AA48
 void PrepareSendGarden(SvGardenData* garden); // 0x0027AA74
 void FinishSendGarden(SvGardenData* garden); // 0x0027AB14
-void Func283200(u32 player, bool flag); // 0x00283200
-void Func283234(); // 0x00283234
-void Func283328(); // 0x00283328
 void Func2D5DC0(); // 0x002D5DC0
 u32 Func2FF63C(u32 max); // 0x002FF63C
 void Func30048C(u32 a, u32 b); // 0x0030048C

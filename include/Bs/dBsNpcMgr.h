@@ -168,6 +168,9 @@ public:
     bool AddLevel(const LevelSource* source, s32 index); // 0x00698AA4
     // the guard boxes touch the group 1 too (false: there is an owner already)
     bool SetGuardOwner(AcNpc* owner); // 0x00696A88
+    // the counterpart: the guard ends if owner has it (an inline function of the original; its copy lies in the shared
+    // code; name is ours)
+    bool ReleaseGuardOwner(AcNpc* owner); // 0x0030432C
     // the three villagers who walk in the town get random positions (the methods by weight)
     void PlaceWalkingVillagers(); // 0x006964F4
     // a new position for the walking villager index
@@ -195,6 +198,18 @@ public:
     // (false: never; the actor is not added twice)
     bool AddActorUnit(Actor* actor); // 0x00697B0C
     bool RemoveActorUnit(Actor* actor); // 0x00698960
+    // an actor of m_ActorUnits stands on the unit (the copy of an inline function; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsActorUnit(s32 x, s32 z) const // 0x00767028
+    {
+        const s32 num = m_ActorUnits.GetSize();
+        const ActorUnit* unit = m_ActorUnits.first;
+        for (s32 i = 0; i < num; i++, unit++) {
+            if (unit->x == x && unit->z == z) {
+                return true;
+            }
+        }
+        return false;
+    }
     // (only ModuleIndoor; meaning unknown) not online, no special character 0x2000/0x2010 in the right camping car, the
     // player has a name and finished the first day, and flag 65 of SvPlayerUnk8F77 is not set
     static bool Func697C40(); // 0x00697C40
@@ -477,7 +492,9 @@ public:
 
     static State s_State;
     static BsNpcMgr* s_pInstance;
-    static u32 s_Unknown95115C;
+    // an entry of a special NPC that a NPC requests with s_State.unk00 (AcNpcSp::SetNpcMgrState; AcNpcSpRollan in the
+    // house; NULL: none)
+    static const stage::NpcEntry* s_Unknown95115C;
     // a counter that runs from 0 to the period (Calc)
     static u32 s_CounterPeriod;
     static u32 s_Counter;

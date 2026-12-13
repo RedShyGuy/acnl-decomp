@@ -4,6 +4,8 @@
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
+#include <cstring>
+
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvFgName.h"
@@ -13,9 +15,200 @@
 #include "Sv/dSvPersonalId.h"
 
 #pragma pack(push, 1)
+// The bit fields of SvNpcHomeHistory at 0xB6 (10 bytes, names after the byte and the bit): the talk of the villagers
+// reads and writes them by the index of the field (0..40; 0x001DFF60, 0x001E0224, 0x0070FBA8, AcNpcNml::TalkRcpt).
+// The defaults are 0 except the field 11 (25).
+struct SvNpcHomeHistoryFlags {
+    static const u32 FIELD_NUM = 41;
+
+    // (inline) all fields get their defaults
+    void SetDefaults()
+    {
+        std::memset(this, 0, sizeof(*this));
+        for (u32 i = 0; i < FIELD_NUM; i++) {
+            Reset(i);
+        }
+    }
+    // (inline) the field gets its default
+    void Reset(u32 index)
+    {
+        switch (index) {
+        case 0:
+            unk_0x0_0 = 0;
+            break;
+        case 1:
+            unk_0x0_3 = 0;
+            break;
+        case 2:
+            unk_0x0_6 = 0;
+            break;
+        case 3:
+            unk_0x0_7 = 0;
+            break;
+        case 4:
+            unk_0x1_0 = 0;
+            break;
+        case 5:
+            unk_0x1_1 = 0;
+            break;
+        case 6:
+            unk_0x1_5 = 0;
+            break;
+        case 7:
+            unk_0x2_1 = 0;
+            break;
+        case 8:
+            unk_0x2_2 = 0;
+            break;
+        case 9:
+            unk_0x2_3 = 0;
+            break;
+        case 10:
+            unk_0x2_6 = 0;
+            break;
+        case 11:
+            unk_0x3_1 = 25;
+            break;
+        case 12:
+            unk_0x4_1 = 0;
+            break;
+        case 13:
+            unk_0x4_4 = 0;
+            break;
+        case 14:
+            unk_0x4_7 = 0;
+            break;
+        case 15:
+            unk_0x5_0 = 0;
+            break;
+        case 16:
+            unk_0x5_1 = 0;
+            break;
+        case 17:
+            unk_0x5_2 = 0;
+            break;
+        case 18:
+            unk_0x5_3 = 0;
+            break;
+        case 19:
+            unk_0x5_4 = 0;
+            break;
+        case 20:
+            unk_0x5_5 = 0;
+            break;
+        case 21:
+            unk_0x5_6 = 0;
+            break;
+        case 22:
+            unk_0x6_0 = 0;
+            break;
+        case 23:
+            unk_0x6_1 = 0;
+            break;
+        case 24:
+            unk_0x6_2 = 0;
+            break;
+        case 25:
+            unk_0x6_3 = 0;
+            break;
+        case 26:
+            unk_0x6_4 = 0;
+            break;
+        case 27:
+            unk_0x6_5 = 0;
+            break;
+        case 28:
+            unk_0x6_6 = 0;
+            break;
+        case 29:
+            unk_0x6_7 = 0;
+            break;
+        case 30:
+            unk_0x7_0 = 0;
+            break;
+        case 31:
+            unk_0x7_1 = 0;
+            break;
+        case 32:
+            unk_0x7_2 = 0;
+            break;
+        case 33:
+            unk_0x7_3 = 0;
+            break;
+        case 34:
+            unk_0x7_4 = 0;
+            break;
+        case 35:
+            unk_0x7_5 = 0;
+            break;
+        case 36:
+            unk_0x7_6 = 0;
+            break;
+        case 37:
+            unk_0x7_7 = 0;
+            break;
+        case 38:
+            unk_0x8_0 = 0;
+            break;
+        case 39:
+            unk_0x8_1 = 0;
+            break;
+        case 40:
+            unk_0x8_2 = 0;
+            break;
+        }
+    }
+
+    /* 0x0000.0 */ u8 unk_0x0_0 : 3; // 0
+    /* 0x0000.3 */ u8 unk_0x0_3 : 3; // 1
+    /* 0x0000.6 */ u8 unk_0x0_6 : 1; // 2
+    /* 0x0000.7 */ u8 unk_0x0_7 : 1; // 3
+    /* 0x0001.0 */ u8 unk_0x1_0 : 1; // 4
+    /* 0x0001.1 */ u8 unk_0x1_1 : 4; // 5
+    /* 0x0001.5 */ u16 unk_0x1_5 : 4; // 6
+    /* 0x0002.1 */ u8 unk_0x2_1 : 1; // 7
+    /* 0x0002.2 */ u8 unk_0x2_2 : 1; // 8
+    /* 0x0002.3 */ u8 unk_0x2_3 : 3; // 9
+    /* 0x0002.6 */ u16 unk_0x2_6 : 3; // 10
+    /* 0x0003.1 */ u16 unk_0x3_1 : 8; // 11
+    /* 0x0004.1 */ u8 unk_0x4_1 : 3; // 12
+    /* 0x0004.4 */ u8 unk_0x4_4 : 3; // 13
+    /* 0x0004.7 */ u8 unk_0x4_7 : 1; // 14
+    /* 0x0005.0 */ u8 unk_0x5_0 : 1; // 15
+    /* 0x0005.1 */ u8 unk_0x5_1 : 1; // 16
+    /* 0x0005.2 */ u8 unk_0x5_2 : 1; // 17
+    /* 0x0005.3 */ u8 unk_0x5_3 : 1; // 18
+    /* 0x0005.4 */ u8 unk_0x5_4 : 1; // 19
+    /* 0x0005.5 */ u8 unk_0x5_5 : 1; // 20
+    /* 0x0005.6 */ u8 unk_0x5_6 : 2; // 21
+    /* 0x0006.0 */ u8 unk_0x6_0 : 1; // 22
+    /* 0x0006.1 */ u8 unk_0x6_1 : 1; // 23
+    /* 0x0006.2 */ u8 unk_0x6_2 : 1; // 24
+    /* 0x0006.3 */ u8 unk_0x6_3 : 1; // 25
+    /* 0x0006.4 */ u8 unk_0x6_4 : 1; // 26
+    /* 0x0006.5 */ u8 unk_0x6_5 : 1; // 27
+    /* 0x0006.6 */ u8 unk_0x6_6 : 1; // 28
+    /* 0x0006.7 */ u8 unk_0x6_7 : 1; // 29
+    /* 0x0007.0 */ u8 unk_0x7_0 : 1; // 30
+    /* 0x0007.1 */ u8 unk_0x7_1 : 1; // 31
+    /* 0x0007.2 */ u8 unk_0x7_2 : 1; // 32
+    /* 0x0007.3 */ u8 unk_0x7_3 : 1; // 33
+    /* 0x0007.4 */ u8 unk_0x7_4 : 1; // 34
+    /* 0x0007.5 */ u8 unk_0x7_5 : 1; // 35
+    /* 0x0007.6 */ u8 unk_0x7_6 : 1; // 36
+    /* 0x0007.7 */ u8 unk_0x7_7 : 1; // 37
+    /* 0x0008.0 */ u8 unk_0x8_0 : 1; // 38
+    /* 0x0008.1 */ u8 unk_0x8_1 : 1; // 39
+    /* 0x0008.2 */ u8 unk_0x8_2 : 1; // 40
+    /* 0x0008.3 */ u8 unk_0x8_3 : 5;
+    /* 0x0009 */ u8 unk_0x9;
+};
+ASSERT_SIZE(SvNpcHomeHistoryFlags, 0xA);
+
 struct SvNpcHomeHistory {
     /* 0x0000 */ SvPersonalId unk_0x0;
-    /* 0x002E */ u8 unk_0x2E[0x22]; // research name: Zerod / Related to class script::WordPtrSv, technically same buffer as UnkName
+    /* 0x002E */ char16 unk_0x2E[17]; // research name: Zerod / Related to class script::WordPtrSv, technically same buffer as UnkName
+                                      // (a text of 16 characters: AcNpcNml::TalkRcpt::vf_0x34)
     /* 0x0050 */ char16 unk_0x50[9]; // research name: UnkName / Related to class script::WordPtrSv, technically same buffer as Zerod
     /* 0x0062 */ SvFgName unk_0x62; // Group 1; Some Item; Set to 0x00007ffe in player ctor
     /* 0x0066 */ SvFgName unk_0x66; // Group 1; Some Item; Set to 0x00007ffe in player ctor
@@ -38,10 +231,45 @@ struct SvNpcHomeHistory {
     /* 0x00AA */ SvFgName unk_0xAA; // Group 5; Some Item; Set to 0x00007ffe in player ctor
     /* 0x00AE */ SvFgName unk_0xAE; // Group 6; Some Item; Set to 0x00007ffe in player ctor
     /* 0x00B2 */ SvFgName unk_0xB2; // Group 7; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x00B6 */ u8 unk_0xB6[8];
-    /* 0x00BE */ u16 unk_0xBE;
+    // (bit fields; the talk of the villagers reads them by the index of the field: flags; the other names are the
+    // older ones of the users)
+    union {
+        /* 0x00B6 */ SvNpcHomeHistoryFlags flags;
+        struct {
+            /* 0x00B6.0 */ u32 unk_0xB6_0 : 3;
+            /* 0x00B6.3 */ u32 unk_0xB6_3 : 3;
+            /* 0x00B6.6 */ u32 unk_0xB6_6 : 1;
+            /* 0x00B6.7 */ u32 unk_0xB6_7 : 1;
+            /* 0x00B7.0 */ u32 unk_0xB7_0 : 1;
+            /* 0x00B7.1 */ u32 unk_0xB7_1 : 4;
+            /* 0x00B7.5 */ u32 unk_0xB7_5 : 4; // (into the bit 0 of 0xB8)
+            /* 0x00B8.1 */ u32 unk_0xB8_1 : 1;
+            /* 0x00B8.2 */ u32 unk_0xB8_2 : 1;
+            /* 0x00B8.3 */ u32 unk_0xB8_3 : 3;
+            /* 0x00B8.6 */ u32 unk_0xB8_6 : 3; // (into the bit 0 of 0xB9)
+            /* 0x00B9.1 */ u32 unk_0xB9_1 : 8; // (into the bit 0 of 0xBA)
+            /* 0x00BA.1 */ u32 unk_0xBA_1 : 3;
+            /* 0x00BA.4 */ u32 unk_0xBA_4 : 3;
+            /* 0x00BA.7 */ u32 unk_0xBA_7 : 1;
+            /* 0x00BB.0 */ u32 unk_0xBB_0 : 1;
+            /* 0x00BB.1 */ u32 unk_0xBB_1 : 1;
+            /* 0x00BB.2 */ u32 unk_0xBB_2 : 1;
+            /* 0x00BB.3 */ u32 unk_0xBB_3 : 1;
+            /* 0x00BB.4 */ u32 unk_0xBB_4 : 1;
+            /* 0x00BB.5 */ u32 unk_0xBB_5 : 1;
+            /* 0x00BB.6 */ u32 unk_0xBB_6 : 2;
+            // (the code reads the bytes 0xBC..0xBE one by one: AcNpcNml::Func6321E0, BsNpcMgr)
+            /* 0x00BC.0 */ u8 unk_0xBC_0 : 7;
+            /* 0x00BC.7 */ u8 unk_0xBC_7 : 1;
+            /* 0x00BD.0 */ u8 unk_0xBD_0 : 7;
+            /* 0x00BD.7 */ u8 unk_0xBD_7 : 1;
+            /* 0x00BE.0 */ u8 unk_0xBE_0 : 1;
+            /* 0x00BE.1 */ u8 unk_0xBE_1 : 7;
+            /* 0x00BF */ u8 unk_0xBF;
+        };
+    };
     /* 0x00C0 */ SvTownId unk_0xC0;
-    /* 0x00D6 */ SvU64 unk_0xD6; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
+    /* 0x00D6 */ SvTime unk_0xD6; // ctor sets 0x7FFFFFFFFFFFFFFF (no time; AcNpcNml::TalkRcpt::MessageRe7days reads it as a time)
     /* 0x00DE */ SvDate date1;
     /* 0x00E2 */ SvDate date2;
     /* 0x00E6 */ SvDate date3;
@@ -65,13 +293,12 @@ struct SvNpcStatus {
     /* 0x0001.0 */ u8 unk_0x1_0 : 1;
     /* 0x0001.1 */ u8 unk_0x1_1 : 1;
     /* 0x0001.2 */ u8 unk_0x1_2 : 1;
-    /* 0x0001.3 */ u8 unk_0x1_3 : 1;
-    /* 0x0001.4 */ u8 unk_0x1_4 : 1;
-    /* 0x0001.5 */ u8 unk_0x1_5 : 1; // research name: RelatedToBelowButUnk
+    // (AcNpcNml::TalkRcpt::MessageReFirstE reads bits 11..13 as one value; research name of bit 13: RelatedToBelowButUnk)
+    /* 0x0001.3 */ u8 unk_0x1_3 : 3;
     /* 0x0001.6 */ u8 movingToAnotherTown : 1;
     /* 0x0001.7 */ u8 unk_0x1_7 : 1;
-    /* 0x0002.0 */ u8 unk_0x2_0 : 1;
-    /* 0x0002.1 */ u8 unk_0x2_1 : 1;
+    // (a value 0..3: AcNpcNml::TalkRcpt::MessageApDMoving writes 1 or 2)
+    /* 0x0002.0 */ u8 unk_0x2_0 : 2;
     /* 0x0002.2 */ u8 unk_0x2_2 : 1;
     /* 0x0002.3 */ u8 unk_0x2_3 : 1;
     /* 0x0002.4 */ u8 unk_0x2_4 : 1;
@@ -94,7 +321,7 @@ struct SvNpc {
     /* 0x0000 */ SvNpcRef npc; // Which villager
     /* 0x0030 */ SvMyDesign pattern;
     /* 0x08A0 */ SvTownId townId1;
-    /* 0x08B6 */ u32 unk_0x8B6[2]; // Game copies value from 0x6E29A, otherwise gens random number, gets u32 value then does something to it (EUR 1.5 IDA: 0x6BBBD4)
+    /* 0x08B6 */ u8 melody[8]; // the packed melody the villager hums (SoundMgr::SPlayPackedMelody; AcNpcNml::TalkRcpt::ProcessTag13_3); the game copies the town tune 0x6E29A or makes a random one (EUR 1.5 IDA: 0x6BBBD4)
     /* 0x08BE */ SvU64 unk_0x8BE; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
     /* 0x08C6 */ SvFgName unk_0x8C6; // Group 1; Some Item; Set to 0x00007ffe in player ctor
     /* 0x08CA */ SvFgName unk_0x8CA; // Group 1; Some Item; Set to 0x00007ffe in player ctor
@@ -135,29 +362,17 @@ struct SvNpc {
     /* 0x250F */ u8 unk_0x250F; // ctor sets to 0x18; 0x2 means they're at home
     /* 0x2510 */ SvNpcStatus status; // ctor sets to 0; bit 1 set: moving out, bit 2 set: moving in; bit 3 removed from all villagers when loading game, unk
     /* 0x2514 */ u8 unk_0x2514; // ctor sets to 0xFF
-    /* 0x2515 */ u8 unk_0x2515; // ctor sets to 0xFF
-    /* 0x2516 */ u8 unk_0x2516; // ctor sets to 0xFF
+    /* 0x2515 */ s8 unk_0x2515; // ctor sets to 0xFF; a villager index (-1: none; read signed, Func64BC58)
+    /* 0x2516 */ s8 unk_0x2516; // ctor sets to 0xFF; a villager index (-1: none; read signed, Func64BC58)
     /* 0x2517 */ u8 unk_0x2517; // ctor sets to 0
 };
 #pragma pack(pop)
 ASSERT_SIZE(SvNpc, 0x2518);
 
-struct SvNpcDataUnk1744CUnk0Unk9 {
-    /* 0x0000.0 */ u8 unk_0x0_0 : 1;
-    /* 0x0000.1 */ u8 unk_0x0_1 : 1;
-    /* 0x0000.2 */ u8 unk_0x0_2 : 1;
-    /* 0x0000.3 */ u8 unk_0x0_3 : 1;
-    /* 0x0000.4 */ u8 unk_0x0_4 : 1;
-    /* 0x0000.5 */ u8 unk_0x0_5 : 1;
-    /* 0x0000.6 */ u8 unk_0x0_6 : 1;
-    /* 0x0000.7 */ u8 unk_0x0_7 : 1;
-};
-ASSERT_SIZE(SvNpcDataUnk1744CUnk0Unk9, 0x1);
-
 struct SvNpcDataUnk1744CUnk0 {
     /* 0x0000 */ SvU64 unk_0x0; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
     /* 0x0008 */ u8 unk_0x8;
-    /* 0x0009 */ SvNpcDataUnk1744CUnk0Unk9 unk_0x9; // Time capsule? / 2 = Return Time Capsule | 9 = Time Capsule Returned
+    /* 0x0009 */ u8 unk_0x9; // Time capsule? / 2 = Return Time Capsule | 9 = Time Capsule Returned (Slot108Q03ReqC writes 9)
     /* 0x000A */ u8 unk_0xA[0x36];
 };
 ASSERT_SIZE(SvNpcDataUnk1744CUnk0, 0x40);
@@ -264,7 +479,13 @@ struct SvNpcData {
     /* 0x196F4 */ u8 unk_0x196F4[2];
     /* 0x196F6 */ u16 unk_0x196F6[4]; // a year each, 2011 after the constructor (an element type with the constructor
                                      // 0x006137E4, like SvPlayer::unk_0x8F2A)
-    /* 0x196FE */ u8 unk_0x196FE[0x6E];
+    /* 0x196FE */ u8 unk_0x196FE[0x66];
+    /* 0x19764 */ u8 unk_0x19764; // (0 after AcNpcNml::TalkRcpt::Func64660C)
+    /* 0x19765 */ u8 unk_0x19765;
+    /* 0x19766 */ u8 unk_0x19766; // (0xFF after AcNpcNml::TalkRcpt::Func64660C)
+    /* 0x19767 */ u8 unk_0x19767[2];
+    /* 0x19769 */ u8 unk_0x19769; // (an index of a villager in the town: AcNpcNml::TalkRcpt::Func64660C)
+    /* 0x1976A */ u8 unk_0x1976A[2];
     /* 0x1976C */ SvNpc unk_0x1976C[4];
     /* 0x22BCC */ u8 unk_0x22BCC[0x14];
 };

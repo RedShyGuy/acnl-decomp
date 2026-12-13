@@ -49,6 +49,8 @@ extern const ProcName PROC_BS_PLAYER_MGR = static_cast<ProcName>(106);
 extern const ProcName PROC_BS_INDOOR_DOOR_SE = static_cast<ProcName>(107);
 // 0x00887F08
 extern const ProcName PROC_BS_STRC_MGR = static_cast<ProcName>(108);
+// 0x00887F0C
+extern const ProcName PROC_AC_STRC_POST = static_cast<ProcName>(110);
 // 0x00887F18
 extern const ProcName PROC_AC_STRC_TRAIN = static_cast<ProcName>(116);
 // 0x00887F1C
@@ -221,6 +223,8 @@ extern const ProcName PROC_BS_NPC_MGR = static_cast<ProcName>(390);
 extern const ProcName PROC_AC_NPC_DEMO_DOLL = static_cast<ProcName>(391);
 // 0x00888226
 extern const ProcName PROC_AC_NPC_DEMO_DOLL_SP = static_cast<ProcName>(392);
+// 0x00888236
+extern const ProcName PROC_AC_NPC_IN = static_cast<ProcName>(401);
 // 0x00888238
 extern const ProcName PROC_AC_NPC_OUT = static_cast<ProcName>(402);
 // 0x0088823A

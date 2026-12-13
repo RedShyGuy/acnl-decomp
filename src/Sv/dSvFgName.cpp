@@ -1867,6 +1867,19 @@ u32 SvFgName::GetOreIndex() const
     return 0;
 }
 
+// 0x002FE8D8
+bool SvFgName::Func2FE8D8() const
+{
+    if ((id & 0x7FFF) > 253) {
+        return false;
+    }
+    const item::ParamFgEntry* entry = item::GetParamFgEntry(*this);
+    if (entry == NULL) {
+        return false;
+    }
+    return (entry->unk_0xF >> 3) & 1;
+}
+
 // 0x002FE90C (name is ours)
 bool SvFgName::IsEggRock() const
 {

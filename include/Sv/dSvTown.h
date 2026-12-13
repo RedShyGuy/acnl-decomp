@@ -434,6 +434,36 @@ struct SvShopZakka {
 };
 ASSERT_SIZE(SvShopZakka, 0x9C);
 
+// Club LOL in the shops of the town (names are ours): its state, the petition for it that Shrunk (AcNpcSpPreSisyo)
+// hands out on the Signature Sheet, and its gyroids. The game code of the club (0x7176C4..0x717DA4, the meanings open)
+// gets a pointer to this struct.
+struct SvClubLol {
+    // (game code, not decompiled yet; names are ours) everything is cleared (the struct, the state 0, the signatures and
+    // the gyroids) / the state (0: unk_0x1 = 0, 1: unk_0x1 = 5, 2: unk_0x1 = 0 and two town flags)
+    void Clear(); // 0x0010A3FC (Thumb)
+    void SetUnlockState(u8 state); // 0x00305254
+    // (game code, not decompiled yet) the number of the signatures / all signatures are cleared (0xFFFF) / (names after
+    // the addresses, meanings unknown)
+    s32 Func7178D0() const; // 0x007178D0
+    void Func24E3A8(); // 0x0024E3A8
+    bool Func7176C4(); // 0x007176C4
+    bool Func717934(); // 0x00717934
+    bool Func7179B8(); // 0x007179B8
+    bool Func717DA4(u16 villagerId); // 0x00717DA4
+    // (name is ours) the villager signs: its id goes into the first free entry of petitionSignatures (none: nothing)
+    void AddSignature(u16 villagerId); // 0x0024E370
+    // (does not read the struct: the weekday of the game date is 6; meaning unknown)
+    bool Func717DDC() const; // 0x00717DDC
+
+    /* 0x00 */ u8 unlockState; // (research name clubLolUnlockState; 2: open)
+    /* 0x01 */ u8 unk_0x1;
+    /* 0x02 */ u8 isPetitionHandedIn; // set when Shrunk takes the Signature Sheet back (NpcTalkRecept::Event::KIND_NPC_PUT_AWAY)
+    /* 0x03 */ u8 unk_0x3;
+    /* 0x04 */ u16 petitionSignatures[6]; // the villagers that signed (npc ids; 0xFFFF: none)
+    /* 0x10 */ SvFgName gyroids[4]; // (research name clubLolGyroids)
+};
+ASSERT_SIZE(SvClubLol, 0x20);
+
 // The shops of the town (one object that the daily update and the loading get; names are ours). The Nooklings are the
 // first one.
 struct SvTownShops {
@@ -503,9 +533,7 @@ struct SvTownShops {
     /* 0x8AA8 */ SvFgName gracieItems[0x12];
     /* 0x8AF0 */ u8 unk_0x1791C[0x12]; // likely padding
     /* 0x8B02 */ SvMannequin gracieMannequins[2]; // the mannequins in Gracie's shop (one array in the constructor)
-    /* 0x8B32 */ u8 clubLolUnlockState;
-    /* 0x8B33 */ u8 unk_0x1795F[0xF];
-    /* 0x8B42 */ SvFgName clubLolGyroids[4];
+    /* 0x8B32 */ SvClubLol clubLol;
     /* 0x8B52 */ u8 dreamSuiteUnlockStatus;
     /* 0x8B53 */ u8 unk_0x1797F;
     /* 0x8B54 */ u8 fortuneTellerUnlockStatus;
@@ -542,7 +570,6 @@ void Func10AB28(SvFgName* items); // 0x0010AB28 (Thumb; reTailPremiumItems)
 void Func10AF5C(u8* data); // 0x0010AF5C (Thumb; museumShopUnlockState)
 void Func10B6CC(SvFgName* items); // 0x0010B6CC (Thumb; nooksHomeItems)
 void Func108A98(u8* data); // 0x00108A98 (Thumb; gracieUnlockStatus)
-void Func10A3FC(u8* data); // 0x0010A3FC (Thumb; clubLolUnlockState)
 void Func108444(u8* data); // 0x00108444 (Thumb; dreamSuiteUnlockStatus)
 void Func10A4A4(u8* data); // 0x0010A4A4 (Thumb; fortuneTellerUnlockStatus)
 void Func10B438(u8* data); // 0x0010B438 (Thumb; unk_0x17981 + 0xB)
@@ -591,7 +618,7 @@ struct SvTownData {
     /* 0x1CA90 */ u8 unk_0x1CA90; // flags 0x08, 0x40 (dSvSaveMemory), 0x80 (BsNpcMgr)
     /* 0x1CA91 */ u8 unk_0x1CA91;
     /* 0x1CA92 */ SvTownDataUnk1CA92 unk_0x1CA92;
-    /* 0x1DABC */ u16 unk_0x1DABC;
+    /* 0x1DABC */ u16 unk_0x1DABC; // flags of special NPCs, set byte-wise by Func2D4BC0 (cleared as one halfword)
     /* 0x1DABE */ SvTime unk_0x1DABE; // set to the current time when the town data is cleared
     /* 0x1DAC6 */ u8 unk_0x1DAC6; // high four bits: a counter up to 10 (counted up after a load)
     /* 0x1DAC7 */ u8 unk_0x1DAC7; // bits 0 and 2 are read by netgame::JoinMgr

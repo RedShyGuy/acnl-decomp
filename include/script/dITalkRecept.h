@@ -54,13 +54,15 @@ public:
     virtual void GetWord198(IWord* word); // 0x005DE118 slot 0xB8
     virtual void OnTag7(u32 index); // 0x005DE140 slot 0xBC
     virtual void OnTag7_18(u8 a, u8 b, u16 c, u16 d); // 0x005DE14C slot 0xC0
-    virtual s32 GetBranch10_0(); // 0x005DE12C slot 0xC4
+    // the label of the branch tag 10/0 (the tag holds an index and two labels)
+    virtual s32 GetBranch10_0(const Tag* tag); // 0x005DE12C slot 0xC4
     // the label of the branch tag 10/11 (negative: none)
-    virtual s32 GetBranch10_11(); // 0x005DE030 slot 0xC8
-    virtual s32 GetBranch10_23(); // 0x005DE11C slot 0xCC
+    virtual s32 GetBranch10_11(const Tag* tag); // 0x005DE030 slot 0xC8
+    // the label of the branch tag 10/23 (the tag holds an index and two labels)
+    virtual s32 GetBranch10_23(const Tag* tag); // 0x005DE11C slot 0xCC
     // the label of the branch tag 10/28 (negative: none)
     virtual s32 GetBranch10_28(); // 0x005DE070 slot 0xD0
-    virtual s32 GetBranch10_30(); // 0x005DE108 slot 0xD4
+    virtual s32 GetBranch10_30(const Tag* tag); // 0x005DE108 slot 0xD4
     // the tags 11 (index < 6) and 12 (index < 10)
     virtual void OnTag11(const Tag* tag); // 0x005DE164 slot 0xD8
     virtual void OnTag12(const Tag* tag); // 0x005DE168 slot 0xDC
@@ -82,6 +84,9 @@ public:
     void SetNumberText(s32 number); // 0x005DE088
     // the talk the recept belongs to (copy 0x0075BBE8)
     TalkSystem* GetOwner() const; // 0x005DE158
+    // the file of the current message of the talk (no test of m_pOwner, unlike NpcTalkRecept::GetMessageFile; name is
+    // ours)
+    const sead::FixedSafeString<32>* GetTalkMessageFile() const; // 0x0075DDC8
 
     // the next message (the talk takes it when a message ends without a jump; see TalkLabel)
     TalkSystem* m_pOwner;                  // 0x04 (set by TalkSystem::SetRecept)

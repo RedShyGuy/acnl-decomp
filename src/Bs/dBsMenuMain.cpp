@@ -596,7 +596,7 @@ void BsMenuMain::State_RequestSaveDemo()
         return;
     }
     if (g_pUnknown950D9C != NULL) {
-        g_pUnknown950D9C->OnTabPressed();
+        g_pUnknown950D9C->invoke();
         Change(&BsMenuMain::State_WaitObject);
         return;
     }

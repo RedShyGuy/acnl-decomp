@@ -35,4 +35,6 @@ ASSERT_SIZE(TourList, 0x3BCC);
 extern void* g_pUnknown95D734;
 u32 Func76FD4C(void* manager); // 0x0076FD4C
 u32 Func76FD78(void* manager, u32 index); // 0x0076FD78
+// (the number of the index-th tour of the manager; -1: none)
+s8 Func76FCAC(void* manager, u32 index); // 0x0076FCAC
 } // namespace lyt
