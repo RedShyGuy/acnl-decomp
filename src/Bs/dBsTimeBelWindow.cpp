@@ -1,4 +1,5 @@
 #include "Bs/dBsTimeBelWindow.h"
+#include "Player/dPlayerApi.h"
 #include "Npc/dNpcTalkRecept.h"
 #include "applet/dErrEulaMgr.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -254,7 +255,7 @@ void BsTimeBelWindow::MoneyCounter::SetKind(u8 kind)
     }
     m_Kind = kind;
     f32 frame = 0.0f;
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         m_Value = 0;
     } else {
@@ -530,7 +531,7 @@ void BsTimeBelWindow::Number::Setup(s32 value, nw::lyt::TextBox* textBox, bool i
     } else if (TourResult::s_pInstance == NULL || TourResult::s_pInstance->m_Unknown30 > 0 || TourData::s_pInstance == NULL) {
         m_IsDone = true;
     } else {
-        m_IsDone = ::GetTourType(TourData::s_pInstance->m_Tour) == 5;
+        m_IsDone = ::GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_TREASURE_HUNT;
     }
     if (m_pTextBox != NULL) {
         (this->*m_Draw)();
@@ -1040,7 +1041,7 @@ void BsTimeBelWindow::State_Wait()
     }
     if (stage::GetCurrent() == stage::NAME_TOUR_DESK || stage::GetCurrent() == stage::NAME_LOBBY_ISLAND ||
         demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) || netgame::GetNetgameType() == netgame::TYPE_DREAM ||
-        !Func5C3F4C()) {
+        !PlayerIsFishing()) {
         if (state.isShown) {
             Change(&BsTimeBelWindow::State_ClockOut);
         }
@@ -1304,16 +1305,18 @@ void BsTimeBelWindow::Setup(bool isStart)
         m_pColonShadow = m_TimerLayout.FindTextBox("S_cnm_00");
         state.isCountdown = isStart;
         if (state.mode == MODE_TOUR) {
-            const u8 tourKinds[12] = {
+            const u8 tourKinds[isfactory::TOUR_TYPE_NUM] = {
                 KIND_HIDE_AND_SEEK, KIND_NONE, KIND_FISH, KIND_BUG,    KIND_BALLOON, KIND_TREASURE,
                 KIND_NONE,          KIND_NONE, KIND_NONE, KIND_FOSSIL, KIND_DIVE,    KIND_NONE,
             };
-            const s32 type = ::GetTourType(TourData::s_pInstance->m_Tour);
-            if ((type == 2 || type == 3 || type == 10) && TourData::s_pInstance->m_Unknown1D == 1) {
+            const isfactory::TourType type = ::GetTourType(TourData::s_pInstance->m_Tour);
+            if ((type == isfactory::TOUR_TYPE_FISHING || type == isfactory::TOUR_TYPE_INSECT_CATCHING ||
+                 type == isfactory::TOUR_TYPE_DIVING) &&
+                TourData::s_pInstance->m_Unknown1D == 1) {
                 m_Kind = KIND_BELL;
-                if (type == 2) {
+                if (type == isfactory::TOUR_TYPE_FISHING) {
                     m_SubKind = 0;
-                } else if (type == 3) {
+                } else if (type == isfactory::TOUR_TYPE_INSECT_CATCHING) {
                     m_SubKind = 1;
                 } else {
                     m_SubKind = 2;
@@ -1321,7 +1324,7 @@ void BsTimeBelWindow::Setup(bool isStart)
             } else {
                 m_Kind = tourKinds[type];
             }
-            const u32 tourSounds[12] = {
+            const u32 tourSounds[isfactory::TOUR_TYPE_NUM] = {
                 0, 0, SE_SYS_TOUR_FISH_COUNT, SE_SYS_TOUR_INSECT_COUNT, SE_SYS_TOUR_BALLOON_SCORE,
                 SE_SYS_TOUR_TREASURE_COUNT, 0, 0, 0, 0, SE_SYS_TOUR_DIVE_COUNT, 0,
             };
@@ -1806,7 +1809,7 @@ oml::framework::Result BsTimeBelWindow::Initialize()
     m_ResAcc.SetData(s_File.m_pData, ".");
     if (state.mode == MODE_TOUR) {
         if (BsTourMgr::GetState() != BsTourMgr::STATE_PLAY ||
-            ::GetTourType(TourData::s_pInstance->m_Tour) == -1) {
+            ::GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_NONE) {
             StopInline();
             state.isEnded = false;
         }
@@ -2366,7 +2369,7 @@ void BsTimeBelWindow::MoneyProc::Update()
     }
 update:
     if (GetState() == &MoneyProc::State_Wait) {
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL) {
             m_Counter.m_Target = GetMoneyOfKind(player, m_Counter.m_Kind, m_Counter.m_Target);
             if (m_Counter.m_Value != m_Counter.m_Target) {

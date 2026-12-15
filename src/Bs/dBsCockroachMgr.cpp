@@ -1,4 +1,5 @@
 #include "Bs/dBsCockroachMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsCockroachMgrExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -194,7 +195,7 @@ void BsCockroachMgr::RemoveCockroach(u8 player, u8 index)
         u8 packet = index;
         netgame::EnqueuePacket(netgame::PACKET_COCKROACH_GONE, netgame::PLAYER_NO_TARGET_ALL, &packet, sizeof(packet));
     }
-    if (total == 0 && !Func5C836C()) {
+    if (total == 0 && !PlayerStartCockroachesGoneAnnouncement()) {
         m_DemoTimer = DEMO_FRAMES;
     }
 }
@@ -337,7 +338,7 @@ void BsCockroachMgr::CreateCockroachesFromNetStates()
         position.z = static_cast<f32>(state.z * NET_STATE_POSITION_SCALE);
         // (not created by the stage control: at the own player)
         if (state.isCreated == 0) {
-            const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 position.x = player->x;
                 position.y = player->y;
@@ -420,7 +421,7 @@ oml::framework::Result BsCockroachMgr::Initialize()
         CreateCockroachesFromNetStates();
     }
     if (m_Cockroaches[0].pCockroach != NULL || m_Cockroaches[1].pCockroach != NULL) {
-        Func5C92B4();
+        PlayerRequestCockroachShock();
     }
     m_InitState = INIT_STATE_DONE;
     return oml::framework::RESULT_SUCCESS;
@@ -434,7 +435,7 @@ oml::framework::Result BsCockroachMgr::Calc()
         if (demo::CheckOrder(demo::ORDER_5, false)) {
             m_DemoTimer = 0;
         } else {
-            Func5C836C();
+            PlayerStartCockroachesGoneAnnouncement();
         }
     }
     if (!netgame::IsMultiPlayer() || netgame::IsStageControl()) {

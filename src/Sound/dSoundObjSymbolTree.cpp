@@ -55,7 +55,7 @@ void SoundObjSymbolTree::SetPosition(const nn::math::VEC3* world, const nn::math
         SoundObjBase::SetPosition(world, relative);
         SoundObjBase::Calc();
     }
-    if (stage::GetCurrent() == 0 && s_Sounds[m_Size][0] >= 0) {
+    if (stage::GetCurrent() == stage::NAME_VILLAGE && s_Sounds[m_Size][0] >= 0) {
         f32 distance = m_Distance;
         if (!(0.0f > distance) && distance < NEAR_DISTANCE) {
             if (++m_NearFrames > NEAR_FRAMES) {

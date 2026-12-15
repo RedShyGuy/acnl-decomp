@@ -2,6 +2,7 @@
 // belong to the classes that they call); they are named after their address here.
 // generated from the binary, see the notes in PacketQueue
 #include "netgame/dPacketQueue.h"
+#include "Player/dPlayerApi.h"
 
 namespace netgame {
 namespace packet {
@@ -206,7 +207,6 @@ void PacketHandler185F28(u32 sender, const void* data, u32 size, u32 target, u32
 void PacketHandler185F58(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00185F58
 void PacketHandler185F88(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00185F88
 void PacketHandler5C74B0(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x005C74B0
-void PacketHandler5C0B1C(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x005C0B1C
 void PacketHandler182530(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00182530
 void PacketHandler1832D8(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001832D8
 void PacketHandler185E4C(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x00185E4C
@@ -563,7 +563,7 @@ const PacketQueue::PacketHandler PacketQueue::s_PacketHandlers[133] = {
     PacketHandler187F98, PacketHandler187084, PacketHandler187530, PacketHandler188310,
     PacketHandler1860C4, PacketHandler1880DC, PacketHandler186BFC, PacketHandler185EF8,
     PacketHandler185F28, PacketHandler185F58, PacketHandler185F88, PacketHandler5C74B0,
-    PacketHandler5C0B1C, PacketHandler182530, PacketHandler1832D8, PacketHandler185E4C,
+    PlayerHandleBoatSeatPacket, PacketHandler182530, PacketHandler1832D8, PacketHandler185E4C,
     PacketHandler1855E8, PacketHandler184A50, PacketHandler185AD0, PacketHandler186614,
     PacketHandler185B64, PacketHandler186058, PacketHandler18333C, PacketHandler1849AC,
     PacketHandler184300, PacketHandler18624C, PacketHandler1E72D4, PacketHandler18520C,

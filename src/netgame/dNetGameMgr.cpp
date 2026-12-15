@@ -1,4 +1,5 @@
 #include "netgame/dGameFunctions.h"
+#include "Player/dPlayerApi.h"
 #include "netgame/dNetGameMgr.h"
 
 #include "Other/dFriendList.h"
@@ -108,10 +109,10 @@ bool netgame::NetGameMgr::StopNetAndConnection()
     u8 saveNo = m_SaveNo;
     InitEntryOrExit(false);
     if (saveNo < 8) {
-        SetPlayerActive(0, saveNo, NULL);
+        PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        ClearPlayer(i);
+        PlayerClearSaveNo(i);
     }
     FiniNet();
     m_ConnectMgr.Clear();
@@ -428,9 +429,9 @@ void netgame::NetGameMgr::OnSessionStarted(u32 unknown, bool isRestart)
     } else {
         for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
             if (i == 0) {
-                SetPlayerActive(0, 7, SvGetCurrentPlayer());
+                PlayerSetSaveNo(0, 7, SvGetCurrentPlayer());
             } else {
-                ClearPlayer(i);
+                PlayerClearSaveNo(i);
             }
         }
     }
@@ -590,9 +591,9 @@ void netgame::NetGameMgr::AssignPlayer(bool keepsPlayers)
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
         if (i == myNo) {
-            SetPlayerActive(i, i + 3, player);
+            PlayerSetSaveNo(i, i + 3, player);
         } else {
-            ClearPlayer(i);
+            PlayerClearSaveNo(i);
         }
     }
 }
@@ -648,9 +649,9 @@ bool netgame::NetGameMgr::CreateSession(const char16* text, u32 length, u16 para
     m_StageMgr.Reset();
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         if (i == 0) {
-            SetPlayerActive(0, saveNo, SvGetCurrentPlayer());
+            PlayerSetSaveNo(0, saveNo, SvGetCurrentPlayer());
         } else {
-            ClearPlayer(i);
+            PlayerClearSaveNo(i);
         }
     }
     m_PacketQueue.ClearAllStates();
@@ -700,10 +701,10 @@ bool netgame::NetGameMgr::StopNet()
     u8 saveNo = m_SaveNo;
     InitEntryOrExit(false);
     if (saveNo < 8) {
-        SetPlayerActive(0, saveNo, NULL);
+        PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        ClearPlayer(i);
+        PlayerClearSaveNo(i);
     }
     FiniNet();
     return true;
@@ -888,10 +889,10 @@ void netgame::NetGameMgr::ResetSession()
     u8 saveNo = m_SaveNo;
     InitEntryOrExit(false);
     if (saveNo < 8) {
-        SetPlayerActive(0, saveNo, NULL);
+        PlayerSetSaveNo(0, saveNo, NULL);
     }
     for (s32 i = 1; i < PLAYER_NO_MAX; i++) {
-        ClearPlayer(i);
+        PlayerClearSaveNo(i);
     }
     FiniNet();
 }

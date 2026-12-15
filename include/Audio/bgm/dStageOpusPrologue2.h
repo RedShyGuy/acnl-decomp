@@ -29,7 +29,7 @@ public:
     }
 
     u8 m_IsNamedArrival; // 0x1E m_IsArrival and the name of the player and of the town are set (mix 21)
-    u8 m_IsArrival;    // 0x1F (Func5C58C0() == 1)
+    u8 m_IsArrival;    // 0x1F (PlayerGetArrivalType() == PLAYER_ARRIVAL_UNKNOWN_1)
     u8 m_StartsLater;  // 0x20 the music starts when the player is ready
 };
 ASSERT_SIZE(StageOpusPrologue2, 0x24);

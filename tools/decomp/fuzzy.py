@@ -251,6 +251,11 @@ def extract(words, base, resolve_call, resolve_word, returns_this=lambda key: Fa
             j = i + 2 + off // 4
             if 0 <= j < n and off % 4 == 0:
                 pool.add(j)
+        elif (w & 0x0F7F0090) == 0x015F0090 and (w >> 5) & 3:             # ldrh / ldrsh / ldrsb rX, [pc, #+-imm]
+            off = (((w >> 8) & 0xF) << 4 | (w & 0xF)) * (1 if w & (1 << 23) else -1)
+            j = i + 2 + (8 + off) // 4 - 2
+            if 0 <= j < n:
+                pool.add(j)
         elif (w & 0x0FFF0000) == 0x028F0000:                              # add rX, pc, #imm
             # the address of data in the code that the next instructions load from (GCC: a 64
             # bit constant read with ldrd); not "add rX, pc, #imm" as the current address
@@ -563,6 +568,28 @@ def extract(words, base, resolve_call, resolve_word, returns_this=lambda key: Fa
         if op3 == 0b000 and (w & 0x90) == 0x90 and (w >> 5) & 3:          # ldrh / ldrsb / ldrd ...
             load = bool(w & (1 << 20))
             sh = (w >> 5) & 3
+            if (w & 0x0F7F0090) == 0x015F0090:
+                # ldrh / ldrsh / ldrsb rX, [pc, #+-imm]: a 16 (8) bit literal (GCC passes a small
+                # struct like math::Angle16 this way, ARMCC loads the word and stores the half)
+                off = 8 + (((w >> 8) & 0xF) << 4 | (w & 0xF)) * (1 if w & (1 << 23) else -1)
+                j = i + off // 4
+                lit = words[j] if 0 <= j < n else read_word(base + 4 * j) if read_word is not None else None
+                if lit is not None:
+                    shift = (off % 4) * 8
+                    if sh == 2:                                           # ldrsb
+                        v = (lit >> shift) & 0xFF
+                        v = v - 0x100 if v & 0x80 else v
+                    else:
+                        v = (lit >> shift) & 0xFFFF
+                        if sh == 3 and v & 0x8000:                        # ldrsh
+                            v -= 0x10000
+                    v &= 0xFFFFFFFF
+                    if (j, shift) not in seen_literals:
+                        consts[('k', v)] += 1
+                    seen_literals.add((j, shift))
+                    regs[rd] = (('c', v, ('lit', j)), 0)
+                    shape.append('lit')
+                    continue
             width = {(1, 1): 'h', (1, 2): 'sb', (1, 3): 'sh', (0, 1): 'h', (0, 2): 'd', (0, 3): 'd'}[(int(load), sh)]
             is_load = load or sh == 2                                     # ldrd has L=0, sh=2
             org = get(rn)[0]
@@ -644,6 +671,81 @@ def extract(words, base, resolve_call, resolve_word, returns_this=lambda key: Fa
             imm = op3 == 0b001
             val = _ror(w & 0xFF, ((w >> 8) & 0xF) * 2) if imm else None
             rm = w & 0xF
+            if not imm and opc == 13 and not w & 0x10 or imm and opc == 0 and val == 1:
+                # a single bit tested or read by shifting: ARMCC "lsl rX, rY, #k ; lsr(s) rX, rX, #31" and GCC
+                # "lsr/asr rX, rY, #b ; and(s) rX, rX, #1" are "tst rY, #1 << b"; with flags also a small mask
+                # "ands rX, rY, #1 << b" (not a general one: GCC masks values that ARMCC compares otherwise, e.g.
+                # the failure bit of a result)
+                # the shift is the last instruction before that writes the source register (the compilers
+                # schedule up to two other instructions in between)
+                src = rn if imm else rm
+                prev_w = 0
+                prev_i = -1
+                for j in (1, 2, 3):
+                    if i - j < 0 or i - j in pool:
+                        break
+                    cand = words[i - j]
+                    if (cand & 0x0E000000) in (0x0A000000, 0x08000000) or cand >> 28 not in (0xE, w >> 28):
+                        break                                       # branch, block transfer, other condition
+                                                                    # (GCC: "lsreq ; andeq" both conditional)
+                    if (cand & 0x0C000000) == 0x0C000000:
+                        continue                                    # coprocessor (VFP)
+                    is_dp = (cand & 0x0C000000) == 0 and cand & 0x0E000090 != 0x00000090
+                    if is_dp and ((cand >> 21) & 0xF) in (8, 9, 10, 11):
+                        continue                                    # tst teq cmp cmn
+                    if (cand >> 12) & 0xF == src:
+                        prev_w = cand if is_dp else 0
+                        prev_i = i - j
+                        break
+                prev_amount, prev_kind = (prev_w >> 7) & 0x1F, (prev_w >> 5) & 3
+                prev_rd = (prev_w >> 12) & 0xF
+                if (prev_w & 0x0FFF0010) == 0x01A00000 and prev_amount:
+                    # (ARMCC's conditional form only on a value loaded just before, "ldrbne ; lslne ; lsrne #31":
+                    # "lslhi ; lsrhi #31" on a computed value is arithmetic, e.g. in a vector's growth; GCC's
+                    # "lsreq ; andeq #1" is a conditional bit read)
+                    loaded = prev_w >> 28 == 0xE or any(
+                        k >= 0 and k not in pool and (words[k] >> 12) & 0xF == (prev_w & 0xF)
+                        and ((words[k] & 0x0C100000) == 0x04100000
+                             or (words[k] & 0x0E100090) == 0x00100090 and words[k] & 0x60)
+                        for k in (prev_i - 1, prev_i - 2))
+                    if (not imm and (w >> 5) & 3 == 1 and (w >> 7) & 0x1F == 31 and prev_kind == 0
+                            and prev_rd == rm and loaded):
+                        consts[('cmp', 1 << (31 - prev_amount))] += 1
+                    elif imm and prev_kind in (1, 2) and prev_rd == rn:
+                        consts[('cmp', 1 << prev_amount)] += 1
+            if (w >> 20) & 1 and imm and opc == 0 and 1 < val < 0x10000 and not val & (val - 1):
+                consts[('cmp', val)] += 1
+            elif (imm and opc == 0 and 1 < val < 0x80000000 and not val & (val - 1)
+                    and val not in (0x80, 0x8000)):
+                # ARMCC reads a bit as "and rX, rY, #1 << b ; lsr rX, rX, #b" (GCC: "lsr ; and #1", above; not the
+                # top bit of a byte or a halfword, which GCC reads with the shift alone); ARMCC may schedule up to
+                # four other instructions in between (three "and" first, then the three "lsr"); GCC also tests a
+                # bit as "and rX, rY, #1 << b ; ... ; cmp rX, #0"
+                rd = (w >> 12) & 0xF
+                for j in (1, 2, 3, 4, 5):
+                    if i + j >= n or i + j in pool:
+                        break
+                    next_w = words[i + j]
+                    if (next_w & 0x0FEF0070) == 0x01A00020 and (next_w >> 12) & 0xF == rd and next_w & 0xF == rd:
+                        if 1 << ((next_w >> 7) & 0x1F) == val:
+                            consts[('cmp', val)] += 1
+                        break
+                    if (next_w & 0x0FFFFFFF) == (0x03500000 | rd << 16):
+                        consts[('cmp', val)] += 1
+                        break
+                    # (a conditional instruction in between is fine unless it writes the register)
+                    if ((next_w & 0x0E000000) in (0x0A000000, 0x08000000) or next_w >> 28 == 0xF
+                            or (next_w & 0x0C000000) in (0, 0x04000000) and (next_w >> 12) & 0xF == rd):
+                        break
+            if (not imm and opc == 13 and (w >> 20) & 1 and not w & 0x10 and not (w >> 5) & 3 and (w >> 7) & 0x1F
+                    and i + 1 < n and i + 1 not in pool and (words[i + 1] & 0x0F000000) == 0x0A000000
+                    and words[i + 1] >> 28 in (4, 5)
+                    and any(i - j >= 0 and i - j not in pool and ((words[i - j] & 0x0C100000) == 0x04100000
+                                 or (words[i - j] & 0x0E100090) == 0x00100090 and words[i - j] & 0x60)
+                            and (words[i - j] >> 12) & 0xF == rm for j in (1, 2, 3))):
+                # "lsls rX, rY, #k ; bmi/bpl" on a value loaded just before: bit 31 - k (not on a computed value:
+                # ARMCC's unrolled copy loops test the count like that)
+                consts[('cmp', 1 << (31 - ((w >> 7) & 0x1F)))] += 1
             if opc in (8, 9, 10, 11):                                     # tst teq cmp cmn
                 shape.append('cmp')
                 flags_set = True

@@ -5,6 +5,7 @@
 class Actor;
 class Field;
 struct SvFgNameSet;
+struct SvPlayer;
 struct SvTime;
 
 namespace nn {
@@ -45,5 +46,5 @@ bool Func721370(const Unknown2405CC* map, s32 x, s32 z); // 0x00721370
 // melts it; the snowballs are not placed when a snowman fails the test with the current date)
 u32 Func75A338(const SvTime* time); // 0x0075A338
 bool Func303844(const SvTime* time, const nn::fnd::DateTimeParameters* date); // 0x00303844
-// the item set is not empty (? tested before a random pick; arg 0)
-s32 Func6F128C(SvFgNameSet* set, u32 arg); // 0x006F128C
+// the item set is not empty (? tested before a random pick; the player: PlayerSendStarMail, NULL: the snowballs)
+s32 Func6F128C(SvFgNameSet* set, const SvPlayer* player); // 0x006F128C

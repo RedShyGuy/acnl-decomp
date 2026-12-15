@@ -1,4 +1,5 @@
 #include "Sc/dScStage.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsFtrMgr_Preview.h"
 #include "Other/dTicketList.h"
@@ -39,7 +40,7 @@ u32 TicketList::vf_0x2C()
     if (m_Selected == -1) {
         return 0;
     }
-    return Func5C3750() ? 3 : 5;
+    return PlayerIsOwnSaveValid() ? 3 : 5;
 }
 
 // 0x001B7524 slot 0x34

@@ -1,4 +1,5 @@
 #include "fgobj/dWaterPacket.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "demo/demo_Extern.h"
 #include "fgobj/fgobj_Extern.h"
@@ -75,7 +76,7 @@ void WaterFlowers(s32 x, s32 z, stage::Name stage, s32 area, u16 skipMask, bool 
             continue;
         }
         SvFgName watered(*fg);
-        if (isMine && Func5C3750() && !fg->IsWatered()) {
+        if (isMine && PlayerIsOwnSaveValid() && !fg->IsWatered()) {
             if (fg->IsFlower() || fg->GetFgKind() == SvFgName::FG_KIND_WILTED_FLOWER) {
                 SvPlayer* player = SvGetCurrentPlayer();
                 if (player != NULL) {
@@ -103,7 +104,7 @@ void Water(s32 x, s32 z, s32 area, bool isUnknown)
 {
     const stage::Name stage = stage::GetCurrent();
     u16 skipMask;
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         skipMask = 0;
     } else {

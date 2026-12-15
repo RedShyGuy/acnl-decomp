@@ -54,11 +54,6 @@ extern const u16 s_OreRockItems[6] = {
     SvFgName::NAME_GOLD_NUGGET, SvFgName::NAME_SILVER_NUGGET, SvFgName::NAME_RUBY,
     SvFgName::NAME_SAPPHIRE,    SvFgName::NAME_EMERALD,       SvFgName::NAME_AMETHYST,
 };
-// the world size of a unit in x and z for the areas of the Proc (name is ours)
-// 0x008602D4
-extern const f32 s_AreaUnitSizeX = 32.0f;
-// 0x008602D8
-extern const f32 s_AreaUnitSizeZ = 32.0f;
 // 0x008601BC
 extern const s8 s_DropUnitOffsets[2][PLACE_UNIT_NUM] = {{0, 0, 0, 1, -1, 1, -1, 1, -1}, {0, 1, -1, 0, 0, 1, 1, -1, -1}};
 // 0x008601CE

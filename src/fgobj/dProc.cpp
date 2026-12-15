@@ -134,9 +134,6 @@ const f32 AREA_NARROWING = 4.5f;
 const f32 AREA_NARROWING_WIDE = 4.2f;
 } // namespace
 
-extern const f32 s_AreaUnitSizeX;
-extern const f32 s_AreaUnitSizeZ;
-
 // 0x0059C730 (name is ours)
 bool fgobj::Proc::UpdateAreas()
 {
@@ -163,20 +160,20 @@ bool fgobj::Proc::UpdateAreas()
     center.z = camera->m_pCamera->m_Target.z;
     FdInfo::ToUnit(m_CameraUnitX, m_CameraUnitZ, center);
     f32 narrowing = AREA_NARROWING;
-    const f32 sizeZ = s_AreaUnitSizeZ;
+    const f32 sizeZ = FdInfo::UNIT_WORLD_SIZE_ZF;
     const f32 createFront = sizeZ * 3.2f;
     const f32 showFront = sizeZ * 1.9f;
     if (stage::IsKind(stage::KIND_DOWNTOWN, stage::GetCurrent())) {
-        const f32 halfWidth = s_AreaUnitSizeX * 10.1f;
-        m_Areas[0].Set(&center, halfWidth, s_AreaUnitSizeX * 15.1f, showFront, narrowing);
-        m_Areas[1].Set(&center, halfWidth, s_AreaUnitSizeZ * 15.1f, createFront, 3.2f);
+        const f32 halfWidth = FdInfo::UNIT_WORLD_SIZE_XF * 10.1f;
+        m_Areas[0].Set(&center, halfWidth, FdInfo::UNIT_WORLD_SIZE_XF * 15.1f, showFront, narrowing);
+        m_Areas[1].Set(&center, halfWidth, FdInfo::UNIT_WORLD_SIZE_ZF * 15.1f, createFront, 3.2f);
     } else {
         const bool isExhibition = stage::IsKind(stage::KIND_EXHIBITION, stage::GetCurrent());
-        const f32 createHalfWidth = s_AreaUnitSizeX * 8.5f;
-        const f32 createBack = s_AreaUnitSizeZ * 13.6f;
+        const f32 createHalfWidth = FdInfo::UNIT_WORLD_SIZE_XF * 8.5f;
+        const f32 createBack = FdInfo::UNIT_WORLD_SIZE_ZF * 13.6f;
         const f32 createNarrowing = 4.8f;
         if (isExhibition) {
-            m_Areas[0].Set(&center, s_AreaUnitSizeX * 7.5f, s_AreaUnitSizeX * 12.6f, s_AreaUnitSizeZ * 2.1f, narrowing);
+            m_Areas[0].Set(&center, FdInfo::UNIT_WORLD_SIZE_XF * 7.5f, FdInfo::UNIT_WORLD_SIZE_XF * 12.6f, FdInfo::UNIT_WORLD_SIZE_ZF * 2.1f, narrowing);
             m_Areas[1].Set(&center, createHalfWidth, createBack, createFront, createNarrowing);
         } else {
             // the wide areas on some ground of the block of the camera
@@ -206,10 +203,10 @@ bool fgobj::Proc::UpdateAreas()
             }
             if (isWide) {
                 narrowing = AREA_NARROWING_WIDE;
-                m_Areas[0].Set(&center, s_AreaUnitSizeX * 8.25f, s_AreaUnitSizeX * 17.2f, s_AreaUnitSizeZ * 4.0f, narrowing);
-                m_Areas[1].Set(&center, s_AreaUnitSizeX * 10.0f, s_AreaUnitSizeZ * 19.4f, s_AreaUnitSizeZ * 5.6f, 6.0f);
+                m_Areas[0].Set(&center, FdInfo::UNIT_WORLD_SIZE_XF * 8.25f, FdInfo::UNIT_WORLD_SIZE_XF * 17.2f, FdInfo::UNIT_WORLD_SIZE_ZF * 4.0f, narrowing);
+                m_Areas[1].Set(&center, FdInfo::UNIT_WORLD_SIZE_XF * 10.0f, FdInfo::UNIT_WORLD_SIZE_ZF * 19.4f, FdInfo::UNIT_WORLD_SIZE_ZF * 5.6f, 6.0f);
             } else {
-                m_Areas[0].Set(&center, s_AreaUnitSizeX * 8.15f, s_AreaUnitSizeX * 13.8f, showFront, narrowing);
+                m_Areas[0].Set(&center, FdInfo::UNIT_WORLD_SIZE_XF * 8.15f, FdInfo::UNIT_WORLD_SIZE_XF * 13.8f, showFront, narrowing);
                 m_Areas[1].Set(&center, createHalfWidth, createBack, createFront, createNarrowing);
             }
         }
@@ -786,7 +783,7 @@ void StartWaterEffects(s32 x, s32 z, f32 height, s32 area, bool isMine)
             continue;
         }
         if (isMine) {
-            Func6F0C80(9, 1);
+            Func6F0C80(SV_ACTIVITY_FLOWER_WATERED, 1);
         }
         if (object->m_Flags & ObjectBase::FLAG_EFFECT) {
             continue;

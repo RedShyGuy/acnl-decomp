@@ -1,14 +1,16 @@
 #include "Player/dPlayerAcceBank.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsPlayerMgr.h"
 
 #include "Bank/bank_Extern.h"
 #include "g3d/g3d_System.h"
 #include "script/dScriptExtern.h"
+#include "Item/item_Api.h"
 
 // 0x00270D30 slot 0x10 (name is ours)
 bool PlayerAcceBank::LoadResource(const Keyword& keyword, u32 slot)
 {
-    if (!keyword.IsUsual() || Func311840(&keyword) != 1) {
+    if (!keyword.IsUsual() || GetItemParamKind(&keyword) != item::PARAM_KIND_ACCESSORY) {
         return false;
     }
     return GetLoader(slot, 0)->Load(&keyword, GetAllocator(slot)->m_pHeap, 0, 0, 0, true, 0);
@@ -24,7 +26,7 @@ bool PlayerAcceBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     item::ResLoader* loader = GetLoader(slot, 0);
     loader->Read(0x10000, 0x30000, 0x20000);
     loader->SetHeaps(GetVramAHeap(slot), GetVramBHeap(slot), NULL);
-    loader->InitializeCgfx(allocator, Func5C22D8(), true);
+    loader->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
     loader->InitializeCgfx(allocator, Func536700(), true);
     loader->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0)),
@@ -44,7 +46,7 @@ bool PlayerAcceBank::Finalize(const Keyword& keyword, u32 slot)
 // 0x00270F90 slot 0x14 (name is ours)
 s32 PlayerAcceBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 {
-    if (!keyword.IsUsual() || Func311840(&keyword) != 1) {
+    if (!keyword.IsUsual() || GetItemParamKind(&keyword) != item::PARAM_KIND_ACCESSORY) {
         return 2;
     }
     item::ResLoader* loader = GetLoader(slot, 0);

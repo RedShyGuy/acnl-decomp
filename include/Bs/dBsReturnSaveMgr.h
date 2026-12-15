@@ -47,6 +47,8 @@ public:
 
     static StateFunc s_StateFuncs[STATE_NUM];
 
+    u8 _unk8D[3];                               // (the tail padding of ITalkRecept stays free: SvMyDesign is word
+                                                // aligned in the original)
     SvMyDesign m_Patterns[10];                  // 0x0090 SvPlayer::patterns
     u8 m_PatternOrder[10];                      // 0x54F0 SvPlayer::patternOrder
     u8 _unk54FA[6];

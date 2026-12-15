@@ -1,4 +1,5 @@
 #include "Npc/dNpcTalkRecept.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpc.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Bs/dBsBalloonChatExtern.h"
@@ -815,7 +816,7 @@ bool NpcTalkRecept::ProcessTag2(const script::Tag* tag)
     const u8 emoticon = tag->index + EMOTICON_TAG2_BEGIN;
     if (m_pNpc->IsFlag(AcNpc::FLAG_DRAWN)) {
         if (emoticon == EMOTICON_54) {
-            Func5C1870(0);
+            PlayerStartStartle(0);
         }
     } else if (emoticon != 0) {
         return isDone;
@@ -886,8 +887,8 @@ void NpcTalkRecept::OnMessageStart(script::TalkLabel* message)
         SearchCand<256> cand;
         cand.Clear();
         u8 playerSex = 0;
-        if (g_UnkAAFF18.pPlayer != NULL) {
-            playerSex = (g_UnkAAFF18.pPlayer->playerInfo.playerData.gender & 1) != 0 ? 2 : 1;
+        if (g_PlayerWork.own.pPlayer != NULL) {
+            playerSex = (g_PlayerWork.own.pPlayer->playerInfo.playerData.gender & 1) != 0 ? 2 : 1;
         }
         for (s32 i = 0; i < num; i++) {
             attribute = script::TalkAttribute(talk, i);
@@ -927,7 +928,7 @@ s32 NpcTalkRecept::EventJanken(libms::Flow*, const libms::FlowNodeEvent& node)
         if (SetHook(&s_JankenHook)) {
             m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_POSE_1, 2, 0.0f, g_Unknown8816A4, 0);
         }
-        Func5C2CF4();
+        PlayerStartJankenPose();
         return RESULT_DONE;
     }
     return RESULT_NONE;
@@ -1368,7 +1369,7 @@ s32 NpcTalkRecept::Branch97Janken(u32* index, const libms::FlowNodeBranch& node)
             *index = 1;
         }
         m_pNpc->m_Action.RequestState0(0, g_Unknown8816A4);
-        Func5C3A40(true);
+        PlayerStartTalkOnLand(true);
         return RESULT_DONE;
     }
     case 1: // the hand of the NPC
@@ -1377,7 +1378,7 @@ s32 NpcTalkRecept::Branch97Janken(u32* index, const libms::FlowNodeBranch& node)
         switch (GetEventState()) {
         case 0:
             m_pNpc->m_Action.RequestState13(0, HumanAnimName::JANKEN_HOI_1, 2, 0.0f, g_Unknown8816A4, 0);
-            Func5C206C();
+            PlayerStartJankenHoi();
             NextEventState();
             return RESULT_WAIT;
         case 1:
@@ -1527,7 +1528,7 @@ bool NpcTalkRecept::SetDesignWord(const SvMyDesign* design)
 bool NpcTalkRecept::StartAtch(AcNpc* npc)
 {
     npc->m_Flags.Set(AcNpc::FLAG_UNKNOWN_15, true);
-    Func5C1CEC();
+    PlayerStartAtchPoseAction();
     return npc->m_pRecept->StartAtchHook();
 }
 
@@ -1887,7 +1888,7 @@ bool NpcTalkRecept::Abort()
 // 0x00239354 (name is ours)
 bool NpcTalkRecept::SetDreamAddress()
 {
-    const SvDreamAddress* address = &g_UnkAAFF18.pPlayer->dreamCode;
+    const SvDreamAddress* address = &g_PlayerWork.own.pPlayer->dreamCode;
     if (!Func771358(address)) {
         return false;
     }

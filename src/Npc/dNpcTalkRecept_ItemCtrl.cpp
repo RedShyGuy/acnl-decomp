@@ -1,3 +1,4 @@
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpc.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsCamera.h"
@@ -153,7 +154,7 @@ DECOMP_ALWAYS_INLINE bool TurnBy(AcNpc* npc, s16 angle)
 DECOMP_ALWAYS_INLINE s16 LookAtPlayer(AcNpc* npc)
 {
     s16 angle = 0;
-    const AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
         angle = npc->GetAngleTo(player).value - npc->m_Rotation.y.value;
         npc->m_HeadCtrl.LookAtPlayerNo(1, netgame::PLAYER_NO_MY_NO, HumanModel::s_HeadDivisors[0],
@@ -269,7 +270,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::ItemCtrl::UpdatePlayerPickUp(AcNpc* npc
 {
     m_Timer++;
     bool isDone = true;
-    if (!Func5C1A70(netgame::PLAYER_NO_MY_NO)) {
+    if (!PlayerIsTalk(netgame::PLAYER_NO_MY_NO)) {
         isDone = false;
         if (m_Timer == 13) {
             SetHandState(npc, BsHandItem::Item::STATE_TO_PLAYER);
@@ -337,7 +338,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcReceive(NpcTalkRecept* owner, const Event*
 {
     ResetStep();
     AcNpc* npc = owner->m_pNpc;
-    const AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
         nn::math::VEC3 position;
         const f32 ratio = CalcNearRatio(&position, npc, player);
@@ -385,7 +386,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcReceive(NpcTalkRecept* owner, const Event
             if (event->GetTarget() == Event::TARGET_EXCHANGE) {
                 PlayWait(GetPartner(owner, event));
             } else {
-                Func5C7124(true);
+                PlayerStartTalkOrRest(true);
             }
         }
         break;
@@ -449,7 +450,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerReceive(NpcTalkRecept* owner, const Eve
     ResetStep();
     const nn::math::VEC3* target = NULL;
     nn::math::VEC3 position;
-    const AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    const AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (!owner->m_Flags.Test(FLAG_PLAYER_STAYS) && player != NULL) {
         const AcNpc* npc = GetGiver(owner, event);
         const f32 ratio = CalcNearRatio(&position, player, npc);
@@ -458,7 +459,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerReceive(NpcTalkRecept* owner, const Eve
             target = &position;
         }
     }
-    Func5C7E58(GetPlayerKind(), target);
+    PlayerStartTransactionReceive(GetPlayerKind(), target);
     return true;
 }
 
@@ -534,7 +535,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPass(NpcTalkRecept* owner, const Event* e
             } else if (target == Event::TARGET_NOBODY) {
                 m_Step++;
                 return true;
-            } else if (demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
+            } else if (PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
                 SetState(STATE_PLAYER_RECEIVE, owner, event);
                 break;
             }
@@ -552,11 +553,11 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerReceive(NpcTalkRecept* owner, const Ev
     case 0: {
         AcNpc* npc = owner->m_pNpc;
         const AcNpc* giver = GetGiver(owner, event);
-        if (Func5C87F4()) {
+        if (PlayerIsTransactionReceive1Done()) {
             NextStep();
             SetHandState(npc, BsHandItem::Item::STATE_TO_PLAYER);
         } else {
-            const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 BsHandItem::s_pInstance->SetPlane(netgame::GetMyPlayerNo(), npc, &GetPosition(giver), player);
             }
@@ -566,11 +567,11 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerReceive(NpcTalkRecept* owner, const Ev
     case 1:
         if (GetHandState() == BsHandItem::Item::STATE_PLAYER_HOLD) {
             NextStep();
-            Func5C8430(GetPlayerKind());
+            PlayerStartTransactionReceive2(GetPlayerKind());
         }
         break;
     case 2:
-        if (Func5C8A5C()) {
+        if (PlayerIsTransactionReceive2Done()) {
             PlayWait(GetGiver(owner, event));
             if ((event->kind == Event::KIND_NPC_PASS || event->kind == Event::KIND_NPC_GIVE_BACK) && event->IsHold()) {
                 return true;
@@ -714,7 +715,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcGiveBack(NpcTalkRecept* owner, const Even
     HumanModel* model = npc->m_pModel;
     if (m_Step == 0 && model->IsAnimFinished(HumanModel::ANIM_SLOT_BODY)) {
         PlayAnim(npc, m_IsFish ? HumanAnimName::TRANS_PASS_WAIT1 : HumanAnimName::TRANS_PASS_WAIT_1);
-        if (demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
+        if (PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
             SetState(STATE_PLAYER_RECEIVE, owner, event);
         } else {
             m_Step++;
@@ -761,7 +762,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerPass(NpcTalkRecept* owner, const Event*
     }
     UpdateIsFish();
     ResetStep();
-    Func5C7174(GetPlayerKind(), &m_Item);
+    PlayerStartTransactionPass(GetPlayerKind(), &m_Item);
     return true;
 }
 
@@ -799,7 +800,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPass(NpcTalkRecept* owner, const Event
 {
     switch (m_Step) {
     case 0:
-        if (Func5C8A20()) {
+        if (PlayerIsTransactionPassItemShown()) {
             NextStep();
             AcNpc* npc = owner->m_pNpc;
             if (event->GetTarget() == Event::TARGET_PARTNER) {
@@ -820,7 +821,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPass(NpcTalkRecept* owner, const Event
         }
         break;
     case 2:
-        if (Func5C7F80()) {
+        if (PlayerIsTransactionPassDone()) {
             if (event->GetVariant() == Event::VARIANT_PUT_DOWN) {
                 NextStep();
                 SetHandState(owner->m_pNpc, BsHandItem::Item::STATE_TO_FREE);
@@ -835,7 +836,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPass(NpcTalkRecept* owner, const Event
     case 3:
         if (GetHandState() == BsHandItem::Item::STATE_FREE) {
             NextStep();
-            Func5C7124(true);
+            PlayerStartTalkOrRest(true);
         }
         break;
     case 4:
@@ -897,7 +898,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePartnerPass(NpcTalkRecept* owner, const Even
     case 2:
         if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, 0.0f)) {
             StartHand2(npc, partner, BsHandItem::Item::STATE_NPC2_APPEAR, GetHoldKind());
-            const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+            const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
             if (player != NULL) {
                 BsHandItem::s_pInstance->SetPlane(netgame::GetMyPlayerNo(), npc, &GetPosition(partner), player);
             }
@@ -910,7 +911,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePartnerPass(NpcTalkRecept* owner, const Even
             PlayAnim(partner, m_IsFish ? HumanAnimName::TRANS_PASS_WAIT1 : HumanAnimName::TRANS_PASS_WAIT_1);
             if (event->kind == Event::KIND_EXCHANGE && event->GetTarget() == Event::TARGET_EXCHANGE) {
                 SetState(STATE_NPC_RECEIVE, owner, event);
-            } else if (demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
+            } else if (PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
                 SetState(STATE_PLAYER_RECEIVE, owner, event);
             } else {
                 m_Step++;
@@ -938,7 +939,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcEat(NpcTalkRecept* owner, const Event*)
 // 0x0023450C (name is ours)
 bool NpcTalkRecept::ItemCtrl::BeginPlayerPutAway(NpcTalkRecept* owner, const Event*)
 {
-    Func5C7E24(GetPlayerKind(), true);
+    PlayerStartTransactionPutaway(GetPlayerKind(), true);
     ResetStep();
     SetHandState(owner->m_pNpc, BsHandItem::Item::STATE_PLAYER_VANISH);
     return true;
@@ -980,7 +981,7 @@ bool NpcTalkRecept::ItemCtrl::BeginNpcPutDownMail(NpcTalkRecept* owner, const Ev
 bool NpcTalkRecept::ItemCtrl::BeginPlayerReceiveMail(NpcTalkRecept*, const Event*)
 {
     ResetStep();
-    Func5C7E58(PLAYER_TRANS_KIND_MAIL, NULL);
+    PlayerStartTransactionReceive(PLAYER_TRANS_KIND_MAIL, NULL);
     return true;
 }
 
@@ -1019,7 +1020,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcEat(NpcTalkRecept* owner, const Event*)
 bool NpcTalkRecept::ItemCtrl::UpdatePlayerPutAway(NpcTalkRecept* owner, const Event* event)
 {
     m_Timer++;
-    if (m_Step == 0 && Func5C1A70(netgame::PLAYER_NO_MY_NO)) {
+    if (m_Step == 0 && PlayerIsTalk(netgame::PLAYER_NO_MY_NO)) {
         m_Count++;
         if (event->kind == Event::KIND_BUY && m_Count == 1) {
             SetState(STATE_PLAYER_PASS, owner, event);
@@ -1107,14 +1108,14 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutDownMail(NpcTalkRecept* owner, const E
                     }
                     m_Step++;
                 } else {
-                    Func5C7E58(PLAYER_TRANS_KIND_ITEM, NULL);
+                    PlayerStartTransactionReceive(PLAYER_TRANS_KIND_ITEM, NULL);
                     NextStep();
                 }
             }
         }
         break;
     case 5:
-        if (Func5C87F4()) {
+        if (PlayerIsTransactionReceive1Done()) {
             NextStep();
             SetHandState(npc, BsHandItem::Item::STATE_TO_PLAYER);
         }
@@ -1122,11 +1123,11 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcPutDownMail(NpcTalkRecept* owner, const E
     case 6:
         if (GetHandState() == BsHandItem::Item::STATE_PLAYER_HOLD) {
             NextStep();
-            Func5C8430(PLAYER_TRANS_KIND_ITEM);
+            PlayerStartTransactionReceive2(PLAYER_TRANS_KIND_ITEM);
         }
         break;
     case 7:
-        if (Func5C8A5C()) {
+        if (PlayerIsTransactionReceive2Done()) {
             SetState(STATE_PLAYER_PUT_AWAY, owner, event);
         }
         break;
@@ -1139,7 +1140,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerReceiveMail(NpcTalkRecept* owner, cons
 {
     switch (m_Step) {
     case 0:
-        if (Func5C87F4()) {
+        if (PlayerIsTransactionReceive1Done()) {
             NextStep();
             SetHandState(owner->m_pNpc, BsHandItem::Item::STATE_TO_PLAYER);
         }
@@ -1147,11 +1148,11 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerReceiveMail(NpcTalkRecept* owner, cons
     case 1:
         if (GetHandState() == BsHandItem::Item::STATE_PLAYER_HOLD) {
             NextStep();
-            Func5C8430(PLAYER_TRANS_KIND_MAIL);
+            PlayerStartTransactionReceive2(PLAYER_TRANS_KIND_MAIL);
         }
         break;
     case 2:
-        if (Func5C8A5C()) {
+        if (PlayerIsTransactionReceive2Done()) {
             if (event->kind == Event::KIND_NPC_PASS && event->IsHold()) {
                 return true;
             }
@@ -1267,7 +1268,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcTakeOutMail(NpcTalkRecept* owner, const E
     case 2:
         if (GetHandState() == BsHandItem::Item::STATE_FREE) {
             PlayAnimReverse(npc, HumanAnimName::MAIL_RECEIVE_1);
-            Func5C2D68();
+            PlayerStartTransactionMail();
             NextStep();
         }
         break;
@@ -1292,7 +1293,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerPlant(NpcTalkRecept* owner, const Event
     m_IsFish = false;
     ResetStep();
     BsHandItem::s_pInstance->SetHoldKind(netgame::GetMyPlayerNo(), owner->m_pNpc, BsHandItem::Item::HOLD_KIND_BODY);
-    Func5C4D0C(0, 0, 0);
+    PlayerStartCeremonyTreePut(NULL, NULL, 0);
     return true;
 }
 
@@ -1326,7 +1327,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcCoffee(NpcTalkRecept* owner, const Event*
                 }
                 m_Step++;
             } else {
-                Func5C2D68();
+                PlayerStartTransactionMail();
                 NextStep();
             }
         }
@@ -1340,7 +1341,7 @@ bool NpcTalkRecept::ItemCtrl::UpdateNpcCoffee(NpcTalkRecept* owner, const Event*
 // 0x00235BB0 (name is ours)
 bool NpcTalkRecept::ItemCtrl::UpdatePlayerPlant(NpcTalkRecept* owner, const Event*)
 {
-    HumanModel* player = Func5C1A2C(netgame::PLAYER_NO_MY_NO);
+    HumanModel* player = PlayerGetHumanModel(netgame::PLAYER_NO_MY_NO);
     AcNpc* npc = owner->m_pNpc;
     BsStrcMgr* strcMgr = BsStrcMgr::s_InitState == BsStrcMgr::INIT_STATE_READY ? BsStrcMgr::s_pInstance : NULL;
     switch (m_Step) {
@@ -1368,7 +1369,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPlant(NpcTalkRecept* owner, const Even
         }
         break;
     case 3:
-        if (Func5C1A70(netgame::PLAYER_NO_MY_NO)) {
+        if (PlayerIsTalk(netgame::PLAYER_NO_MY_NO)) {
             return true;
         }
         break;
@@ -1405,7 +1406,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPlayerPassMail(NpcTalkRecept*, const Event* e
         SetDefaultItem(static_cast<SvFgName::ID>(SvFgName::NAME_MAIL_SPRITE));
     }
     ResetStep();
-    Func5C7174(PLAYER_TRANS_KIND_MAIL, &m_Item);
+    PlayerStartTransactionPass(PLAYER_TRANS_KIND_MAIL, &m_Item);
     return true;
 }
 
@@ -1503,7 +1504,7 @@ bool NpcTalkRecept::ItemCtrl::UpdatePlayerPassMail(NpcTalkRecept* owner, const E
 // 0x002363CC (name is ours)
 bool NpcTalkRecept::ItemCtrl::BeginPlayerPutAwayMail(NpcTalkRecept* owner, const Event*)
 {
-    Func5C7E24(PLAYER_TRANS_KIND_MAIL, true);
+    PlayerStartTransactionPutaway(PLAYER_TRANS_KIND_MAIL, true);
     ResetStep();
     SetHandState(owner->m_pNpc, BsHandItem::Item::STATE_PLAYER_VANISH);
     return true;
@@ -1526,7 +1527,7 @@ bool NpcTalkRecept::ItemCtrl::BeginPartnerPutAwayMail(NpcTalkRecept* owner, cons
 bool NpcTalkRecept::ItemCtrl::UpdatePlayerPutAwayMail(NpcTalkRecept*, const Event*)
 {
     m_Timer++;
-    if (m_Step == 0 && Func5C1A70(netgame::PLAYER_NO_MY_NO)) {
+    if (m_Step == 0 && PlayerIsTalk(netgame::PLAYER_NO_MY_NO)) {
         m_IsItemDone = true;
         return true;
     }

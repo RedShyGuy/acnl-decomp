@@ -8,6 +8,10 @@
 // the declarations g3d uses): the position on the curve and the angle the ground tilts there.
 math::Angle16 GetWorldCurvePosition(nn::math::VEC3* curvedPosition, const nn::math::VEC3& position); // 0x0052E4A4
 // the same relative to the current camera
+// the matrix of position on the curve of the world (GetWorldCurvePosition, not from the camera), turned by rotateY
+// (name is ours)
+void MakeWorldCurveMatrixNoCamera(nn::math::MTX34* out, const nn::math::VEC3* position,
+                                  math::Angle16 rotateY); // 0x0052E4FC
 // the matrix of position on the curve of the world from the camera, turned by rotateY (name is ours)
 void MakeWorldCurveMatrix(nn::math::MTX34* out, const nn::math::VEC3* position, math::Angle16 rotateY); // 0x0052E940
 // the matrix of position on the curve of the world from the camera, turned by rotate (y, x, z; name is ours)

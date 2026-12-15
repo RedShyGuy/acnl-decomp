@@ -24,11 +24,29 @@ const NpcMove::Param NpcMove::PARAM_UNKNOWN_E4 = {0.0f, 1.6f};
 
 // (rodata of another file that the NPCs and the player read)
 // 0x008879C8
-extern const u32 g_Unknown8879C8[2] = {29, 47};
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_0[2] = {29, 47};
 // 0x008879D0
-extern const u32 g_Unknown8879D0[2] = {2, 20};
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_0[2] = {2, 20};
 // 0x008879D8
-extern const u32 g_Unknown8879D8[2] = {13, 30};
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_1[2] = {13, 30};
+// 0x008879E0
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_1[2] = {4, 15};
+// 0x008879E8
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_2[2] = {25, 55};
+// 0x008879F0
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_2[2] = {10, 34};
+// 0x008879F8
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_3[2] = {25, 55};
+// 0x00887A00
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_3[2] = {10, 34};
+// 0x00887A08
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_4[2] = {25, 55};
+// 0x00887A10
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_4[2] = {10, 34};
+// 0x00887A18
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_5[2] = {63, 80};
+// 0x00887A20
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_5[2] = {10, 30};
 
 // 0x0088174C
 const NpcAction::StateInfo NpcAction::s_States[STATE_NUM] = {

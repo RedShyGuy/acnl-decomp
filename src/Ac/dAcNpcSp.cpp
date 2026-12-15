@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSp.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsNpcMgr.h"
 #include "demo/demo_Extern.h"
@@ -152,7 +153,7 @@ void AcNpcSp::UpdateWander()
         }
     }
 
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL ||
         !m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, player,
                                        g_Unknown953D68, HumanModel::s_HeadViewHeight[0],
@@ -195,7 +196,7 @@ u8 AcNpcSp::FindPlayerInView(u8 player)
         end = player + 1;
     }
     for (s32 i = player; i < end; i++) {
-        const nn::math::VEC3* position = Func5C37B0(i, true);
+        const nn::math::VEC3* position = PlayerGetActorPosition(i, true);
         if (position != NULL &&
             m_pModel->m_HeadCtrl.IsInView(reinterpret_cast<const nn::math::VEC3*>(&m_Position), &m_Rotation, position,
                                            NpcHeadCtrl::MY_PLAYER_DISTANCE, HumanModel::s_HeadViewHeight[0],
@@ -222,7 +223,7 @@ bool AcNpcSp::TurnToReturnAngle()
 // 0x00605AF4 (name is ours)
 void AcNpcSp::Func605AF4()
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL && player->playerFlags.finishedFirstDay) {
         m_IsGst = true;
     }
@@ -237,15 +238,16 @@ NpcModelBase* AcNpcSp::vf_0xF4()
 // 0x00605B38 (name is ours)
 void AcNpcSp::TurnToPlayer()
 {
-    s16 angle = GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
+    s16 angle = GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
     m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
 }
 
 // 0x00605B94 (name is ours)
 void AcNpcSp::Func605B94()
 {
-    s16 angle = GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value - 0x8000;
-    Func5C1C68(&angle, true, 9, 0, 0);
+    const math::Angle16 angle = {
+        static_cast<u16>(GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value - 0x8000)};
+    PlayerStartWaitNpc(&angle, true, 9, 0, 0);
 }
 
 // 0x00605BEC (name is ours)

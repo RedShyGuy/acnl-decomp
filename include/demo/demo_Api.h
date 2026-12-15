@@ -77,6 +77,8 @@ extern u8 s_NetResult;
 
 // the current order is of the kind (REVOKED_PLAYER_CONTROL: any); checkState: only while it runs and its result is not 2
 DECOMP_NOINLINE bool CheckOrder(OrderID id, bool checkState = false); // 0x00316DA4 | libgarden
+// an order is current (CheckOrder of any order; armlink made its tail call a fall-through into CheckOrder)
+DECOMP_NOINLINE bool IsAnyOrder(); // 0x00316D98
 
 void Initialize(bool all); // 0x0052C508
 // the first order of the game: talk to the actor of Func241598 or order 0

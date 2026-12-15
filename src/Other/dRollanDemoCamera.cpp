@@ -1,4 +1,5 @@
 #include "Other/dRollanDemoCamera.h"
+#include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 #include "Sound/sound_Extern.h"
 
@@ -10,7 +11,7 @@ const RollanDemoCamera::Impulse RollanDemoCamera::s_Impulses[6] = {
 // 0x002BC6B8 (name is ours)
 void RollanDemoCamera::Shake(CameraGame::Placement* placement)
 {
-    const nn::math::VEC3* player = Func5C37B0(4, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return;
     }

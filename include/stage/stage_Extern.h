@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "isfactory/dTourType.h"
 #include "field/dFdInfo.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_Vector2.h"
@@ -22,42 +23,9 @@ SvPlayerHouse* GetHouseOfStage(stage::Name name); // 0x006F9774
 u32 GetHouseOwner(stage::Name name); // 0x006FAF5C
 
 // the players
-// places the player at the start of the stage
-bool PlayerSetStart(netgame::PlayerNo no, const nn::math::VEC3_* position, const math::Angle16Vec3* rotation, u32 action,
-                    u32 arg); // 0x005C2260
-void SetPlayerArrivalType(u8 type); // 0x005C5DE8
 // whether the player can take a return point at the entrance (the own player actor exists and agrees)
-bool PlayerCanReturn(); // 0x005C3708
-// the position and rotation of the own player; returns the action to take on return
-u32 PlayerGetReturnPoint(nn::math::VEC3_* pPosition, math::Angle16Vec3* pRotation); // 0x005C7B18
 // two positions in the campground stages (meaning unknown; near one of them the entrance becomes the return point)
 void GetAutoCampPoints(nn::math::VEC3_* pPoint0, nn::math::VEC3_* pPoint1); // 0x00150258
-
-// a start position of the players after a scene change
-struct PlayerStartPosition
-{
-    PlayerStartPosition(); // 0x005C02CC
-    PlayerStartPosition(const nn::math::VEC3_& position, const math::Angle16& rotation); // 0x005C029C
-
-    nn::math::VEC3_ position; // 0x00
-    u16 rotationY;            // 0x0C
-    u32 _10;                  // 0x10
-};
-// where the players start in the next stage
-class PlayerStartInfo
-{
-public:
-    void Reset(); // 0x005C03C0
-    void Set(stage::Name name, u32 hostAction, u32 guestAction, const PlayerStartPosition& position0,
-             const PlayerStartPosition& position1, const PlayerStartPosition& position2,
-             const PlayerStartPosition& position3); // 0x005C02FC
-
-    PlayerStartPosition m_Positions[4]; // 0x00
-    stage::Name m_Stage;                // 0x50
-    u32 m_HostAction;                   // 0x54
-    u32 m_GuestAction;                  // 0x58
-};
-extern PlayerStartInfo g_PlayerStartInfo;
 
 // the actions of the player on arrival (values of libgarden's PlayerAction::Name, as constants of another file)
 extern const u32 PLAYER_ACTION_HIDE;
@@ -259,7 +227,7 @@ void UnitToWorld(nn::math::VEC3_* pPosition, s32 unitX, s32 unitZ); // 0x006A69E
 
 // the type of a tour of the island (TransitionFromTourHut: the huts lead back to Island_FossilDig for 9 and to
 // Island_BorrowingRace for 11)
-s8 GetTourType(s8 tour); // 0x006C4DD0
+isfactory::TourType GetTourType(s8 tour); // 0x006C4DD0
 // whether the current stage is a tour or a hut of the island
 bool IsTourStage(); // 0x006E167C
 bool IsHutOfFossilTour(stage::Name name); // 0x004E750C

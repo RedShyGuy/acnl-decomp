@@ -1,4 +1,5 @@
 #include "Player/dPlayerTopsBank.h"
+#include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
 #include "Bs/dBsPlayerMgr.h"
 
@@ -49,10 +50,10 @@ bool PlayerTopsBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     model->SetHeaps(GetVramAHeap(slot), GetVramBHeap(slot), NULL);
     if (m_pAppearance != NULL) {
         PlayerModel::SetModelColors(static_cast<const nw::gfx::res::ResModelData*>(model->GetGraphicsFile().GetModels(0)),
-                   Func713788(m_pAppearance), Func713778(m_pAppearance), &keyword.m_UnknownC, 8);
+                   GetValidHairColor(m_pAppearance), GetValidEyeColor(m_pAppearance), &keyword.m_UnknownC, 8);
     }
     textures->InitializeCgfx(allocator, NULL, true);
-    model->InitializeCgfx(allocator, Func5C22D8(), true);
+    model->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
     model->InitializeCgfx(allocator, Func536700(), true);
     model->InitializeCgfx(allocator, textures, true);
     model->InitializeCgfx(allocator, NULL, true);
@@ -142,6 +143,6 @@ bool PlayerTopsBank::SetColors(const ExchangeBankKeywordUnknown3* skinColor)
     }
     const nw::gfx::res::ResModelData* model =
         static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0));
-    PlayerModel::SetModelColors(model, Func713788(m_pAppearance), Func713778(m_pAppearance), skinColor, 8);
+    PlayerModel::SetModelColors(model, GetValidHairColor(m_pAppearance), GetValidEyeColor(m_pAppearance), skinColor, 8);
     return true;
 }

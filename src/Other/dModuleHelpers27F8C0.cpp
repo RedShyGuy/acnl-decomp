@@ -55,13 +55,13 @@ void Func27F8C0(nn::math::VEC3* out, const nn::math::VEC3* target, const nn::mat
 s32 Func27F978(s32* slot)
 {
     *slot = -1;
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         return 8;
     }
     const SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
 
-    const SvFgName* hat = Func71B33C(outfit);
+    const SvFgName* hat = outfit->GetHat();
     if (hat->IsEmpty()) {
         return 0;
     }
@@ -69,7 +69,7 @@ s32 Func27F978(s32* slot)
         return 1;
     }
 
-    const SvFgName* tops = Func71B3B8(outfit);
+    const SvFgName* tops = outfit->GetTopWear();
     const item::Kind kind = tops->GetKind();
     if (kind != item::KIND_TOPS_WET_SUIT) {
         if (kind == item::KIND_ONE_PIECE_OUTFIT) {
@@ -85,7 +85,7 @@ s32 Func27F978(s32* slot)
             }
         }
     }
-    if (IsAllowedItem(Func71B3DC(outfit))) {
+    if (IsAllowedItem(outfit->GetShoes())) {
         return 5;
     }
 
@@ -103,7 +103,7 @@ s32 Func27F978(s32* slot)
 // 0x0027FCC4 (name is ours)
 s32 Func27FCC4()
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         return -1;
     }

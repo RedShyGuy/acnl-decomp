@@ -10,6 +10,18 @@ void AudioObjPlayer::Start(const nn::math::VEC3* world)
     m_IsStarted = true;
 }
 
+// 0x002783D8
+void AudioObjPlayer::Jump(u32 walkSound, u32 groundValue)
+{
+    m_Obj.Jump(walkSound, groundValue);
+}
+
+// 0x00278410
+void AudioObjPlayer::Land(u32 walkSound, u32 groundValue)
+{
+    m_Obj.Land(walkSound, groundValue);
+}
+
 // 0x002501C8
 void AudioObjPlayer::Walk(f32 speed, u32 walkSound, u32 groundValue)
 {

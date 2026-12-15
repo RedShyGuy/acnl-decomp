@@ -1,5 +1,7 @@
 // Katie (AcNpcSpMaiko): the ARM part; the steps of the initialization are in dAcNpcSpMaikoThumb.cpp.
+#include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaiko.h"
+#include "Player/dPlayerApi.h"
 #include <cmath>
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Ac/dAcRobjTrain.h"
@@ -161,12 +163,12 @@ void AcNpcSpMaiko::vf_0x90(u8 message)
 }
 
 // 0x001F2C28
-s32 AcNpcSpMaiko::vf_0xC8(u32 a, u32 /* b */)
+s32 AcNpcSpMaiko::SetFollowGoal(const nn::math::VEC3* goal, u32 /* doorKind */)
 {
     if (m_State != STATE_FOLLOW) {
         ChangeState(STATE_FOLLOW);
     }
-    m_Follower.SetGoal(reinterpret_cast<const nn::math::VEC3*>(a));
+    m_Follower.SetGoal(goal);
     return 1;
 }
 
@@ -343,7 +345,7 @@ void AcNpcSpMaiko::UpdateStateStationWalk()
     if (GetDistanceXZ(&target, &m_Position) < ARRIVE_DISTANCE) {
         ChangeState(STATE_STATION_WAIT);
     }
-    if (Func5C3420(netgame::PLAYER_NO_MY_NO)) {
+    if (PlayerIsEnterConnectionWalk(netgame::PLAYER_NO_MY_NO)) {
         ChangeState(STATE_STATION_UNKNOWN_9);
     }
 }
@@ -471,10 +473,10 @@ bool AcNpcSpMaiko::SequenceAfterTalk()
 {
     switch (m_SequenceStep) {
     case 0: {
-        const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player != NULL) {
             nn::math::VEC3 position(player->x, player->y, player->z + 32.0f);
-            Func5C1BEC(&position, 0, false, 0, netgame::PLAYER_NO_MY_NO);
+            PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
             m_SequenceStep++;
         }
         break;
@@ -560,7 +562,7 @@ void AcNpcSpMaiko::UpdateStateStationWait()
         s16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO).value;
         m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
     }
-    if (Func5C3420(netgame::PLAYER_NO_MY_NO)) {
+    if (PlayerIsEnterConnectionWalk(netgame::PLAYER_NO_MY_NO)) {
         if (netgame::IsMultiPlayer()) {
             m_Action.RequestState0(0, g_Unknown8816A4);
         } else {

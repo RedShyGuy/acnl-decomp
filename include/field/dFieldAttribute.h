@@ -303,7 +303,9 @@ bool HasAttributeFlag08At(s32 x, s32 z, FieldName field); // 0x005CEA58
 u8 GetAttribute95EC3BAt(s32 x, s32 z, FieldName field); // 0x005CEBD4
 // ... of the part of the unit at a world position
 u8 GetAttribute95E93EAt(const nn::math::VEC3& wpos, FieldName field); // 0x005CEBFC
+// the direction of the current of the water (angle = value << 13), FIELD_FLOW_NONE: none
 u8 GetAttribute95E83FAt(const nn::math::VEC3& wpos, FieldName field); // 0x005CED78
+const u8 FIELD_FLOW_NONE = 8;
 // ... of the unit at a world position
 s8 GetAttribute95E740At(const nn::math::VEC3& wpos, FieldName field); // 0x005CEDFC
 // flag 4 of the attribute of a flat unit whose two units to the north do not have attribute UNKNOWN_03; only in the field of the

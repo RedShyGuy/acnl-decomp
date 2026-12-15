@@ -1,4 +1,5 @@
 #include "applet/dErrEulaMgr.h"
+#include "Player/dPlayerApi.h"
 #include "netgame/dIslandMgr.h"
 
 #include "Bs/dBsSvMgr.h"
@@ -198,7 +199,7 @@ void netgame::IslandMgr::Process()
                     GetCensus()->UpdateAbdBalance(second);
                     GetCensus()->AddBellsEarned(first);
                 }
-                Func5C6688();
+                PlayerRemoveRentalItems();
                 Func1148DC();
                 Func61E708();
             }
@@ -257,7 +258,7 @@ void netgame::IslandMgr::Process()
         if (GetNetgameType() == TYPE_RANDOM_MATCH && m_ChosenTrip == TOUR_DESK_SELECTION_TOUR) {
             PlayerNo myNo = mgr->GetMyPlayerNo();
             PlayerNo requester = m_TripRequestPlayer;
-            if (requester >= PLAYER_NO_MAX || requester != myNo || !Func5C8B84(0, requester) || g_TourStatus.talkRequests ||
+            if (requester >= PLAYER_NO_MAX || requester != myNo || !PlayerIsSittingOnChair(NULL, requester) || g_TourStatus.talkRequests ||
                 !demo::MakeOrderNetgameLock()) {
                 break;
             }
@@ -267,7 +268,7 @@ void netgame::IslandMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (m_TripRequestPlayer != no && ExistsPlayer(no)) {
-                    if (Func5C8B84(0, no)) {
+                    if (PlayerIsSittingOnChair(NULL, no)) {
                         m_PlayersThatDepartForTour.Add(no);
                     } else {
                         m_PlayersThatDoNotDepartForTour.Add(no);
@@ -284,7 +285,7 @@ void netgame::IslandMgr::Process()
             PlayerNo myNo = GetMyPlayerNo();
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
-                if ((no == myNo || ExistsPlayer(no)) && !Func5C8B84(0, no)) {
+                if ((no == myNo || ExistsPlayer(no)) && !PlayerIsSittingOnChair(NULL, no)) {
                     return;
                 }
             }
@@ -303,7 +304,7 @@ void netgame::IslandMgr::Process()
         PlayerNo myNo = GetMyPlayerNo();
         for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
             PlayerNo no = static_cast<PlayerNo>(i);
-            if (no != myNo && ExistsPlayer(no) && !Func5C8B84(0, no)) {
+            if (no != myNo && ExistsPlayer(no) && !PlayerIsSittingOnChair(NULL, no)) {
                 demo::RevokeNetgameLockOrder();
                 if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
                     queue.BeginPacket();
@@ -509,8 +510,8 @@ void netgame::IslandMgr::Process()
     case 25:
         if (Func6A7EE8()) {
             m_Confirms[2].Update(mgr->GetMyPlayerNo(), false);
-            Func5C4D04(&SvFgName::s_Empty);
-            Func5C7050();
+            PlayerReplaceHeldItems0(&SvFgName::s_Empty);
+            PlayerStoreInventory0();
             m_State = 3;
         }
         break;
@@ -547,8 +548,8 @@ void netgame::IslandMgr::Process()
         }
         Func6A76AC();
         Func6A7CC4();
-        Func5C4D04(&SvFgName::s_Empty);
-        Func5C7050();
+        PlayerReplaceHeldItems0(&SvFgName::s_Empty);
+        PlayerStoreInventory0();
         StartEntry();
         m_State = 29;
         break;
@@ -752,7 +753,7 @@ void netgame::IslandMgr::Process()
     case 60:
         if (net::Net::s_Instance.LeaveSession()) {
             NetGameMgr::SaveDemoMgr::NotifyEvent();
-            Func5C5874();
+            PlayerSaveStates();
             Func5C6C4C();
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 Func51DD6C(&m_NpcInfos[i], i);
@@ -973,7 +974,7 @@ void netgame::IslandMgr::Process()
             leave.CheckLeaveB(m_LeavingPlayer);
             leave.NotifySessionEnd(m_LeavingPlayer);
             m_Confirms[2].Update(mgr->GetMyPlayerNo(), false);
-            Func5C5874();
+            PlayerSaveStates();
             Func5C6C4C();
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 Func51DD6C(&m_NpcInfos[i], i);
@@ -1649,7 +1650,7 @@ void netgame::IslandMgr::StartTourTransition()
             GetCensus()->UpdateAbdBalance(second);
             GetCensus()->AddBellsEarned(first);
         }
-        Func5C6688();
+        PlayerRemoveRentalItems();
         Func1148DC();
         Func61E708();
     } else {
@@ -1743,8 +1744,8 @@ void netgame::IslandMgr::StartIslandReturn(bool isLeaving)
             return;
         }
     }
-    Func5C401C();
-    Func5C69C4();
+    PlayerRestoreHeldItems0();
+    PlayerRestoreInventory0();
     NetGameMgr::s_pInstance->m_IsConnectRandomMatch = false;
 }
 
@@ -1763,8 +1764,8 @@ void Func61F5F8()
         stage::GetTransitionMgr()->TransitionWithStartPositions(stage::NAME_TOUR_DESK, PLAYER_ACTION_EXIT_CONNECTION_WALK, PLAYER_ACTION_HIDE, PLAYER_ACTION_IDLE,
                                                                 PLAYER_ACTION_2, &position, &rotation, &s_TourDeskPositions[1], &rotation,
                                                                 &s_TourDeskPositions[2], &rotation, &s_TourDeskPositions[3], &rotation, 0, 0, 1, 1);
-        Func5C4D04(&SvFgName::s_Empty);
-        Func5C7050();
+        PlayerReplaceHeldItems0(&SvFgName::s_Empty);
+        PlayerStoreInventory0();
     }
     Func2D5DC0();
 }
@@ -1857,7 +1858,7 @@ void netgame::IslandMgr::AddPrincipal(PlayerNo player, const u32* principalId, b
     }
     u8 saveNo = player != 0 ? player + 3 : 7;
     if (player == oldNo) {
-        SetPlayerActive(player, saveNo, NULL);
+        PlayerSetSaveNo(player, saveNo, NULL);
     } else {
         s32 freeNo = FindStayingPrincipal(s_NoPrincipal);
         if (freeNo < 0) {
@@ -1872,16 +1873,16 @@ void netgame::IslandMgr::AddPrincipal(PlayerNo player, const u32* principalId, b
         if (m_StayingPrincipals[player] != 0) {
             SvPlayer* oldPlayer = Func3038EC(saveNo);
             if (oldPlayer != NULL && oldPlayer->playerInfo.IsValid()) {
-                SetPlayerActive(freeNo, freeNo != 0 ? freeNo + 3 : 7, oldPlayer);
+                PlayerSetSaveNo(freeNo, freeNo != 0 ? freeNo + 3 : 7, oldPlayer);
                 m_StayingPrincipals[freeNo] = m_StayingPrincipals[player];
                 MoveFlag(g_PlayerFlags, bit, 1 << freeNo);
                 MoveFlag(g_PlayerFlags, upperBit, 1 << (freeNo + 4));
                 TourDeskSetTalkRequest(freeNo, (g_TourStatus.talkRequests & bit) != 0);
-                Func5C660C(player, freeNo);
+                PlayerCopySavedState(player, freeNo);
                 Func5C7284(player, freeNo);
             }
         }
-        SetPlayerActive(player, saveNo, newPlayer);
+        PlayerSetSaveNo(player, saveNo, newPlayer);
         m_StayingPrincipals[player] = *principalId;
         m_StayingPrincipals[oldNo] = 0;
         u8 oldBit = 1 << oldNo;
@@ -1892,7 +1893,7 @@ void netgame::IslandMgr::AddPrincipal(PlayerNo player, const u32* principalId, b
         g_PlayerFlags &= ~oldUpperBit;
         TourDeskSetTalkRequest(player, (g_TourStatus.talkRequests & oldBit) != 0);
         TourDeskSetTalkRequest(oldNo, false);
-        ClearPlayer(oldNo);
+        PlayerClearSaveNo(oldNo);
     }
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     Principal myself;

@@ -33,7 +33,11 @@ public:
     virtual bool CanDraw() const; // 0x0057C514 slot 0x2C
     virtual void ProcessDrawResult(oml::framework::Result result); // 0x005220E4 slot 0x34
     virtual u32 GetTypeMask(); // 0x007537F0 slot 0x3C (name is ours)
-    virtual void vf_0x40(); // 0x0057C510 slot 0x40
+    // the part of the ground normal along the facing of the last frame (m_PrevRotation.y; positive: downhill ahead;
+    // name is ours)
+    f32 CalcSlopeAhead(const nn::math::VEC3* normal) const; // 0x007537F8
+    // a bean that this actor threw landed at position (AcPlayer::BeanHit; name is ours)
+    virtual void OnThrownBeanLand(const nn::math::VEC3* position); // 0x0057C510 slot 0x40
 
     // the position at distance from the actor in the direction angle (with withHeight on the ground of field 0)
     void GetPositionTo(nn::math::VEC3& out, u16 angle, f32 distance, bool withHeight) const; // 0x0076330C | libgarden [tier A]
@@ -58,6 +62,17 @@ public:
 };
 ASSERT_SIZE(Actor, 0x48);
 
-// the position at distance from from in the direction angle (y stays; out NULL: nothing; game code that is not
-// decompiled yet, name after the address)
-void Func5D4EC4(nn::math::VEC3_* out, const nn::math::VEC3_* from, u16 angle, f32 distance); // 0x005D4EC4
+// the position at distance from from in the direction angle (y stays; out NULL: nothing; name is ours)
+void CalcPositionAtAngle(nn::math::VEC3_* out, const nn::math::VEC3_* from, u16 angle, f32 distance); // 0x005D4EC4
+// out = from + offset turned by rotateY (a matrix of the rotation y with the translation from; out NULL: nothing;
+// a nop entry; name is ours)
+void AddRotatedOffset(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 rotateY,
+                const nn::math::VEC3* offset); // 0x005D4E20
+// the speed in xz that goes from from to to in frames (y 0; VEC3_ZERO for 0 frames; name is ours)
+void CalcMoveSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames); // 0x005D5138
+// the same with the start speed y of a throw that reaches to in frames with gravity added each frame (name is ours)
+void CalcThrowSpeed(nn::math::VEC3* out, const nn::math::VEC3* from, const nn::math::VEC3* to, u32 frames,
+                    f32 gravity); // 0x005D4FD4
+// out: distance from from towards to in xz, with the height of to (from itself when they meet) (name is ours)
+void CalcPositionTowards(nn::math::VEC3_* out, const nn::math::VEC3_* from, const nn::math::VEC3_* to,
+                f32 distance); // 0x005D4F1C

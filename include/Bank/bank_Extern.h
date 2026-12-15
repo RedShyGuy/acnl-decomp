@@ -9,8 +9,6 @@ class ResourceLoader;
 
 // Game code that the banks call and that is not decompiled yet (names after the addresses).
 
-// shared graphics files that the models of the banks are set up against
-g3d::ResourceLoader* Func5C22D8(); // 0x005C22D8
 g3d::ResourceLoader* Func536700(); // 0x00536700
 // the light set index of the models of the banks
 s32 Func1E891C(); // 0x001E891C
@@ -20,13 +18,9 @@ class SvFgName;
 const char* Func179978(const SvFgName* item); // 0x00179978
 // the path of the model file of a bottoms item (a function-local static string; NULL: no model)
 const char* Func17C3D0(const SvFgName* item); // 0x0017C3D0
-// Func76BB44 (the part of the clothes of an item; PlayerBottomsBank loads only 4) is in Sv/dSvFgName.h
+// GetItemClothesPart (the part of the clothes of an item; PlayerBottomsBank loads only item::CLOTHES_PART_BOTTOMS) is in Sv/dSvFgName.h
 // another shared graphics file (PlayerLegsBank without a socks item)
-g3d::ResourceLoader* Func5C6794(); // 0x005C6794
 struct SvPlayerAppearance;
-// the eye color (below 6) and the hair color (below 16) of an appearance (0 otherwise)
-u8 Func713778(const SvPlayerAppearance* appearance); // 0x00713778
-u8 Func713788(const SvPlayerAppearance* appearance); // 0x00713788
 struct ExchangeBankKeywordUnknown3;
 namespace nw {
 namespace gfx {

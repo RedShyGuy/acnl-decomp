@@ -33,7 +33,7 @@ void AcStrc::vf_0x84()
 }
 
 // ModuleOutdoor.cro +0x07E688 slot 0x88
-void AcStrc::vf_0x88()
+bool AcStrc::vf_0x88()
 {
 }
 
@@ -43,7 +43,7 @@ void AcStrc::vf_0x8C()
 }
 
 // ModuleOutdoor.cro +0x07E680 slot 0x90
-void AcStrc::vf_0x90()
+bool AcStrc::vf_0x90()
 {
 }
 

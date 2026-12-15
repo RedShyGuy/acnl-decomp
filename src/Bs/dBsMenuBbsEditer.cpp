@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBbsEditer.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuBbsMgr.h"
 #include "Bs/dBsMenuMgr.h"
@@ -133,7 +134,7 @@ void BsMenuBbsEditer::SetupMessage()
     script::WordFix<9> nameCopy;
     static_cast<script::IWord&>(nameCopy).Copy(name);
     m_Message.Func118714(&nameCopy);
-    if (!Func5C3750()) {
+    if (!PlayerIsOwnSaveValid()) {
         script::WordFix<9> town;
         MakeTownName(&town, &SvGetCurrentPlayer()->playerInfo.townData);
         script::WordFix<9> townCopy;
@@ -157,7 +158,7 @@ void BsMenuBbsEditer::State_KeyboardOut()
     // the message is posted
     GetBoard()->Func302120(&m_Message);
     const s32 index = lyt::Func118B88(GetBoard()->bBoardMessages) - 1;
-    if (Func5C3750()) {
+    if (PlayerIsOwnSaveValid()) {
         const PlayerSaveNumber saveNo = SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4));
         GetBoard()->GetMessage(index)->Func118788(saveNo);
         SvPlayer* player = SvGetCurrentPlayer();

@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTelop.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsDemoCancelMgr.h"
@@ -154,11 +155,11 @@ void BsTelop::ShowTourTelop(TelopName telop, TourName tour)
     }
     s_TelopState.next = telop;
     if (telop == TELOP_TOUR_DEPARTED) {
-        switch (Func5C96F0(false)) {
-        case 1:
+        switch (PlayerGetBusyKind(false)) {
+        case PLAYER_BUSY_WINDOW:
             s_TelopState.next = TELOP_CLOSE_WINDOW;
             break;
-        case 2:
+        case PLAYER_BUSY_TALK:
             s_TelopState.next = TELOP_END_CONVERSATION;
             break;
         }
@@ -456,14 +457,14 @@ void BsTelop::ShowTelop(TelopName telop)
     s_TelopState.next = telop;
     if (GetGroup(telop) == GROUP_NETWORK && telop <= TELOP_ISLAND_SOMEONE_LEAVING) {
         // what the player has to do first
-        switch (Func5C96F0(telop == TELOP_SOMEONE_HERE)) {
-        case 1:
+        switch (PlayerGetBusyKind(telop == TELOP_SOMEONE_HERE)) {
+        case PLAYER_BUSY_WINDOW:
             s_TelopState.next = TELOP_CLOSE_WINDOW;
             break;
-        case 2:
+        case PLAYER_BUSY_TALK:
             s_TelopState.next = TELOP_END_CONVERSATION;
             break;
-        case 4:
+        case PLAYER_BUSY_BOAT:
             s_TelopState.next = TELOP_GET_OFF_BOAT;
             break;
         }

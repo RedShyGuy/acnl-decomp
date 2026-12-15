@@ -414,6 +414,18 @@ struct SvMiiData {
 };
 ASSERT_SIZE(SvMiiData, 0xA8);
 
+// the Mii of a player with the byte behind it (the Mii functions of the game, e.g. Func583784/Func753C84, read and
+// write both; PlayerSendMii sends both; names are ours)
+#pragma pack(push, 1)
+struct SvPlayerMii {
+    SvPlayerMii(); // 0x005838A0 (game code; clears hasMii only)
+
+    /* 0x0000 */ SvMiiData data;
+    /* 0x00A8 */ u8 hasMii; // Values: 0 = No Mii, 1 = Has Mii, <1 = Has Mii, face doesn't show
+};
+#pragma pack(pop)
+ASSERT_SIZE(SvPlayerMii, 0xA9);
+
 struct SvEncyclopediaSizes {
     /* 0x0000 */ u16 insects[0x48]; // range 1 to 0x3FFF
     /* 0x0090 */ u16 fish[0x48]; // range 1 to 0x3FFF
@@ -421,7 +433,16 @@ struct SvEncyclopediaSizes {
 };
 ASSERT_SIZE(SvEncyclopediaSizes, 0x15C);
 
+// the numbers of the hair styles, hair colors and eye colors (names are ours)
+static const u32 SV_HAIR_STYLE_NUM = 34;
+extern const u32 SV_HAIR_COLOR_NUM; // 16
+extern const u32 SV_EYE_COLOR_NUM;  // 6
+
 struct SvPlayerFeatures {
+    // (game code) the color is set when it is valid (names are ours)
+    void SetHairColor(u32 color); // 0x0020D43C
+    void SetEyeColor(u32 color); // 0x0020D430
+
     /* 0x0000 */ u8 hairStyle;
     /* 0x0001 */ u8 hairColor; // Values: 0x0 -> 0xF
     /* 0x0002 */ u8 face; // Values: 0x0 -> 0xB
@@ -432,10 +453,43 @@ ASSERT_SIZE(SvPlayerFeatures, 0x6);
 
 #pragma pack(push, 1)
 struct SvPlayerOutfit {
+    // the items in their order (the slots of AcPlayer::ActionChangeOutfit; names are ours)
+    enum Slot : u8 {
+        SLOT_HAT = 0,
+        SLOT_ACCESSORY = 1,
+        SLOT_TOP_WEAR = 2,
+        SLOT_UNDER_TOP_WEAR = 3,
+        SLOT_BOTTOM_WEAR = 4,
+        SLOT_SOCKS = 5,
+        SLOT_SHOES = 6,
+        SLOT_HELD_ITEM = 7,
+        SLOT_NUM = 8,
+    };
+
     // (game code) all items empty, unk_0x20 = 1 (PlayerModel builds its copy with it)
     SvPlayerOutfit(); // 0x0027B9E4
+    // (game code) the outfit of the items (underTopWear empty, unk_0x20 = 1)
+    SvPlayerOutfit(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear, const SvFgName& bottomWear,
+                   const SvFgName& socks, const SvFgName& shoes, const SvFgName& heldItem); // 0x0027B964
+    // (game code; name is ours) all items empty, unk_0x20 = 1 (as the constructor)
+    void Clear(); // 0x0027B138
     // (game code) the tops are set (underTopWear is cleared; a wet suit is handled apart; name is ours)
     void SetTopWear(const SvFgName& item); // 0x0027B1F4
+    // (game code, Thumb) the copy of all items
+    SvPlayerOutfit& operator=(const SvPlayerOutfit& other) = default; // 0x0010AC4D
+    // (game code; name after the address) the bottoms are cleared when the tops are of item::ParamKind 7 (PARAM_KIND_DANDELION_PUFFS; no tops has it)
+    void Func27B1AC(); // 0x0027B1AC
+    // the item of a slot when it is of the matching item::ClothesPart, else SvFgName::s_Empty (out-of-line copies in
+    // the collection of inline functions; names are ours): the hat also when it is a Mii mask, the held item when
+    // Func30BB68 accepts it
+    const SvFgName* GetHat() const; // 0x0071B33C
+    const SvFgName* GetAccessory() const; // 0x0071B370
+    const SvFgName* GetTopWear() const; // 0x0071B3B8
+    const SvFgName* GetUnderTopWear() const; // 0x0071B0C8
+    const SvFgName* GetBottomWear() const; // 0x0071B208
+    const SvFgName* GetSocks() const; // 0x0071B1E4
+    const SvFgName* GetShoes() const; // 0x0071B3DC
+    const SvFgName* GetHeldItem() const; // 0x0071B394
 
     /* 0x0000 */ SvFgName hat; // Item ID < 0xXXXX
     /* 0x0004 */ SvFgName accessory; // Item ID < 0xXXXX
@@ -457,6 +511,11 @@ struct SvPlayerAppearance {
 };
 #pragma pack(pop)
 ASSERT_SIZE(SvPlayerAppearance, 0x27);
+// the hair style (below 34), the eye color (below 6) and the hair color (below 16) of an appearance (0 otherwise;
+// inline functions with copies in the shared code; names are ours)
+u8 GetValidHairStyle(const SvPlayerAppearance* appearance); // 0x00713768
+u8 GetValidEyeColor(const SvPlayerAppearance* appearance); // 0x00713778
+u8 GetValidHairColor(const SvPlayerAppearance* appearance); // 0x00713788
 
 // UnknownNotSetYetX = Not set by player ctor
 // (the parts of the player with their own constructors; names are ours)
@@ -466,8 +525,18 @@ struct SvPlayerUnlockedItems {
     // (game code, not decompiled yet) all bits are cleared / the bit of an item is set
     void Clear(); // 0x0024ABA8
     bool Func7711D4(SvFgName item) const; // 0x007711D4
+    // (game code, not decompiled yet) true when all items of the kind are unlocked (searches the table 0x00AD3F1C;
+    // AcPlayer::HasCaughtAllInsects)
+    bool Func770D54(u8 kind) const; // 0x00770D54
+    // the number of unlocked items of the kind (with isMarkedOnly only the items with bit 4 of
+    // ParamItemEntry::unk_0x1B[1], meaning unknown; the census counts the villager pictures with item::KIND_BROMIDE;
+    // inline copy in the shared code; name is ours)
+    u32 CountOfKind(u8 kind, bool isMarkedOnly) const; // 0x00770E84
     // (game code, not decompiled yet) the bit of the item of kind and index (SvFgName::MakeOfKind) is set
     bool Func771214(u8 kind, s32 index) const; // 0x00771214
+    // (game code, not decompiled yet) sets the bit of the item (not for kinds without parameters, and without
+    // always not for insects and fish); false when it was not set
+    bool Unlock(const SvFgName& item, bool always); // 0x006F02A4
 
     /* 0x0000 */ u32 bits[0xBA];
 };
@@ -998,8 +1067,7 @@ struct SvPlayerUnk0 {
     /* 0x002C */ SvMyDesign patterns[0xA]; // 10 Patterns
     /* 0x548C */ u8 patternOrder[0xA]; // Order of patterns from 0x0 - 0x9
     /* 0x5496 */ u16 pad_0x5496; // U16 Zero Padding; Always 0x0000
-    /* 0x5498 */ SvMiiData playerMii;
-    /* 0x5540 */ u8 hasMii; // Values: 0 = No Mii, 1 = Has Mii, <1 = Has Mii, face doesn't show
+    /* 0x5498 */ SvPlayerMii playerMii;
     /* 0x5541 */ u8 pad_0x5541; // Not Verified: U8 Zero Padding; Always 0x00
     /* 0x5542 */ u16 pad_0x5542; // Not Verified: U16 Zero Padding; Always 0x0000
     /* 0x5544 */ SvMannequin mannequins[4]; // (the constructor builds them as one array)
@@ -1035,7 +1103,7 @@ struct SvPlayer : SvPlayerUnk0 {
     // unk_0x8F77[12] each / the Mii part (0x0058381C) / the bit of an item of the kind 44 / bells from Reese are
     // added / the bits of the kind 44 are cleared / the meow coupons get the value of the initiative / a bit below
     // 0x18F
-    // the play time goes up (at most to the largest time); every full minute goes to Func6F0C80(16, minutes), the
+    // the play time goes up (at most to the largest time); every full minute goes to Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, minutes), the
     // seconds are collected over the calls (name is ours, after SvGardenData::AddPlaytime)
     void AddPlaytime(s64 time); // 0x006BD504
     void UpdateDebt(); // 0x006BD90C
@@ -1078,7 +1146,7 @@ struct SvPlayer : SvPlayerUnk0 {
     // keepUnk8F2C)
     void Clear(bool keepUnk8F2C); // 0x006BE460
     // the debt goes down by a value (to 0 if it is smaller) / medals are added (up to 99999) / hasBeeSting and three
-    // other flags are cleared (two of them only if Func5C304C/Func5C6AF4 hold) / medals go down / the player is
+    // other flags are cleared (two of them only if PlayerSendStarMail/PlayerSendAnniversaryMail hold) / medals go down / the player is
     // taken over (Func20CBD8 and the parts with the arguments; letters with bit 7 of letterType are cleared, the
     // others go through Func6BC774)
     void PayDebt(u32 value); // 0x006BE8E8
@@ -1254,12 +1322,11 @@ void Func20C3D8(SvPlayerUnk8EE0* data); // 0x0020C3D8
 void Func6CD8A4(SvFgName* dressers); // 0x006CD8A4
 void Func1B5184(SvFgName* santaBagInv); // 0x001B5184
 void Func24AE04(SvPlayerInitiative* initiative); // 0x0024AE04
-// (the flags of Func6BE93C and the parts of Func6BE9F4)
-bool Func5C304C(SvPlayer* player); // 0x005C304C
-bool Func5C6AF4(SvPlayer* player); // 0x005C6AF4
 // (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
 // before the name of the player is set or after the permit); false: none were added
 bool AddPermitPoints(SvPlayer* player, u32 points, bool isBonus); // 0x00312558
+// one point (an entry that sets the arguments and falls into AddPermitPoints; name is ours)
+bool AddPermitPoint(SvPlayer* player); // 0x0031254C
 void Func20CBD8(SvPlayer* player, u32 a, u32 b, u8 c); // 0x0020CBD8
 void Func3238AC(SvPlayerInventory* inventory, u32 b); // 0x003238AC
 void Func6CD8D0(SvFgName* dressers, u32 b); // 0x006CD8D0
@@ -1296,4 +1363,9 @@ bool Func332DD4(SvPlayerUnk9604* data, const SvPersonalId* player, const SvFgNam
 void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b); // 0x006BC774
 void Func24DD34(SvPlayerSpecialMail* mail); // 0x0024DD34
 void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4
+// (checks of a player for the initiative 32, AcPlayer::EndInitialize: the first reads the date and +0x55BA, the second
+// the outfit, the third the inventory; NULL is passed to the second and third without a player)
+bool Func23DF58(SvPlayer* player); // 0x0023DF58
+bool Func23E810(SvPlayer* player); // 0x0023E810
+bool Func23E79C(SvPlayer* player); // 0x0023E79C
 

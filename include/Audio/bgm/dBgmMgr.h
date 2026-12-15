@@ -295,8 +295,9 @@ void Reset(); // 0x00586D84
 // the sub music (kind 1, id 0) with the mixes 16 and 17 (all names are ours)
 s8 IsSubActive(); // 0x0058A1AC
 void StartSub(); // 0x0058A1BC
-// the sub music ends when nothing requests the kind 26 any more
-void CheckSubEnd(); // 0x0058A268
+// the sub music ends when nothing requests the kind 26 any more (returns whether it has ended; the player waits for
+// it after the credits)
+bool CheckSubEnd(); // 0x0058A268
 bool IsBgmInactive(); // 0x0058A298
 void FadeSubToMix17(); // 0x0058A2A8
 bool IsSubStopped(); // 0x0058A33C

@@ -48,7 +48,7 @@ public:
     }
     DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(s32 index) // 0x0071F9A8
     {
-        return Func720E88(g_UnkAAFF18.pPlayer->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
+        return Func720E88(g_PlayerWork.own.pPlayer->islandBox, GetSlot(index) + (m_Pages[m_Holder] - 1) * ICON_NUM);
     }
     // (inline) the slot of a node index (-1: not an icon)
     s32 GetSlot(s32 index) const

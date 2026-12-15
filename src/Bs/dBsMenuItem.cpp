@@ -1,3 +1,6 @@
+#include "Player/dPlayerApi.h"
+#include "Ac/dAcPlayer.h"
+#include "Ac/dAcPlayer_ActionPosition.h"
 #include "Bs/dBsMenuItem.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Camera/camera_Api.h"
@@ -240,7 +243,7 @@ void BsMenuItem::TakeBellsOut(u16 bagId)
     SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
-        Func2C02C8(inventory, Func3055C8(&bag));
+        Func2C02C8(inventory, GetItemPrice(&bag));
         Func2BFF98(inventory, slot, &bag, 0, 1);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_Main);
@@ -335,7 +338,7 @@ void BsMenuItem::Action_Eat()
     const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
     item->GetKind();
     m_UsedItem = SvFgName::s_Empty;
-    if (Func5C09F4(item, &m_UsedItem, 0)) {
+    if (PlayerStartEatItem(item, &m_UsedItem, 0)) {
         Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
         m_ItemWindow.UpdateIcon(m_Slot);
     }
@@ -451,12 +454,12 @@ void BsMenuItem::DropOnFigure()
         const SvFgName* pocket = m_ItemWindow.GetItem(m_Slot);
         pocket->GetKind();
         m_UsedItem = SvFgName::s_Empty;
-        if (Func5C09F4(pocket, &m_UsedItem, 0)) {
+        if (PlayerStartEatItem(pocket, &m_UsedItem, 0)) {
             Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
             m_ItemWindow.UpdateIcon(m_Slot);
         }
         Change(&BsMenuItem::State_EatWait);
-    } else if (item.GetKind() == item::KIND_MEDICINE && Func5C8C40(1)) {
+    } else if (item.GetKind() == item::KIND_MEDICINE && PlayerStartUseMedicine(true)) {
         Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
         m_ItemWindow.UpdateIcon(m_Slot);
         Change(&BsMenuItem::State_Main);
@@ -488,7 +491,7 @@ void BsMenuItem::Action_Bury()
 // 0x0019A40C (name is ours)
 void BsMenuItem::Action_ShowOff()
 {
-    if (Func5C0AC0(m_ItemWindow.GetItem(m_Slot))) {
+    if (PlayerStartMenuShowOff(m_ItemWindow.GetItem(m_Slot))) {
         Change(&BsMenuItem::State_ShowOffInit);
     } else {
         Change(&BsMenuItem::State_Main);
@@ -592,7 +595,7 @@ SeID BsMenuItem::DropItem()
 // 0x0019AAD8 たべる待ち
 void BsMenuItem::State_EatWait()
 {
-    if (Func5C1B30(4)) {
+    if (PlayerIsThink(4)) {
         if (!m_UsedItem.IsEmpty()) {
             Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &m_UsedItem, 0, 1);
             m_ItemWindow.UpdateIcon(m_Slot);
@@ -731,7 +734,7 @@ void BsMenuItem::Action_PutAway()
 // 0x0019AEF0 (name is ours)
 bool BsMenuItem::PutBellsIntoWallet()
 {
-    const s32 value = Func3055C8(m_ItemWindow.GetItem(m_Slot));
+    const s32 value = GetItemPrice(m_ItemWindow.GetItem(m_Slot));
     SvPlayer* player = SvGetCurrentPlayer();
     SvPlayerInventory* inventory = &player->inventory;
     const s32 rest = Func2C0284(inventory, player->pocketMoney.Get() + value);
@@ -798,9 +801,9 @@ void BsMenuItem::State_ShowOffInit()
 // 0x0019B250 みせびらかす
 void BsMenuItem::State_ShowOff()
 {
-    if (Func5C075C()) {
+    if (PlayerIsMenuShowFinished()) {
         m_pShowOff->EnableButton();
-        if (m_pShowOff->m_IsDecided == 1 && Func5C2E94(3)) {
+        if (m_pShowOff->m_IsDecided == 1 && PlayerStartMenuShowOffPutAway(AcPlayer::ActionPutAway::NEXT_THINK)) {
             m_pShowOff->Close();
             Change(&BsMenuItem::State_ShowOffEnd);
         }
@@ -859,9 +862,9 @@ void BsMenuItem::Action_Quit()
 void BsMenuItem::Action_RemoveHeadgear()
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    const SvFgName* headgear = Func71B33C(&player->playerAppearance.playerOutfit);
+    const SvFgName* headgear = player->playerAppearance.playerOutfit.GetHat();
     if (Func30F704(headgear)) {
-        Func5C1EF8(&SvFgName::s_Empty, 0);
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
         camera::StartState2B();
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -871,7 +874,7 @@ void BsMenuItem::Action_RemoveHeadgear()
     if (slot >= 0) {
         camera::StartState2B();
         Func2BFF98(inventory, slot, headgear, 0, 1);
-        Func5C1EF8(&SvFgName::s_Empty, 0);
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -1039,7 +1042,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
                                   ACTION_RELEASE, script::ChoiceItem::KIND_SELECT_ITEM);
             num++;
         }
-        if (m_ItemWindow.IsFishOutdoors(item) && Func5C3BEC(&m_ReleasePosition)) {
+        if (m_ItemWindow.IsFishOutdoors(item) && PlayerFindReleaseWater(&m_ReleasePosition)) {
             choices[num].SetLabel(file,
                                   (id == SvFgName::NAME_SEAWEED || id == SvFgName::NAME_SEA_GRAPES) ? SYS_2D_UI_TOSS
                                                                                                      : SYS_2D_UI_RELEASE,
@@ -1139,7 +1142,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
                                 script::ChoiceItem::KIND_SELECT_ITEM);
             num = 1;
         } else {
-            SvPlayer* player = g_UnkAAFF18.pPlayer;
+            SvPlayer* player = g_PlayerWork.own.pPlayer;
             if (player != NULL && !player->unk_0x8D84.unk_0x6C.IsEmpty() &&
                 Func2FE704(item, &player->unk_0x8D84.unk_0x6C)) {
                 choices[0].SetLabel(file, SYS_2D_UI_OPEN, 0, 0, ACTION_OPEN_GIFT, script::ChoiceItem::KIND_SELECT_ITEM);
@@ -1249,8 +1252,8 @@ void BsMenuItem::Action_RemoveAccessory()
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, Func71B370(&player->playerAppearance.playerOutfit), 0, 1);
-        Func5C25DC(&SvFgName::s_Empty, 0);
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetAccessory(), 0, 1);
+        PlayerChangeAccessory(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -1263,9 +1266,9 @@ void BsMenuItem::Action_RemoveAccessory()
 void BsMenuItem::Action_RemoveEquipment()
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    const SvFgName* equipment = Func71B394(&player->playerAppearance.playerOutfit);
+    const SvFgName* equipment = player->playerAppearance.playerOutfit.GetHeldItem();
     if (Func30F704(equipment)) {
-        Func5C263C(&SvFgName::s_Empty, 0, 0);
+        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
         m_ItemWindow.RequestIconChange();
         Change(&BsMenuItem::State_IconChangeWait);
         return;
@@ -1274,7 +1277,7 @@ void BsMenuItem::Action_RemoveEquipment()
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         Func2BFF98(inventory, slot, equipment, 0, 1);
-        Func5C263C(&SvFgName::s_Empty, 0, 0);
+        PlayerStartChangeTool(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         m_ItemWindow.RequestIconChange();
         Change(&BsMenuItem::State_IconChangeWait);
@@ -1292,11 +1295,11 @@ void BsMenuItem::Action_Release()
     switch (item->GetKind()) {
     case item::KIND_FISH:
     case item::KIND_DIVE_FISH:
-        isReleased = Func5C2DAC(item, &m_ReleasePosition, true);
+        isReleased = PlayerStartThrowInsectfish(item, &m_ReleasePosition, true);
         break;
     case item::KIND_INSECT:
     case item::KIND_SNOW_CRYSTAL:
-        isReleased = Func5C3B2C(item, true);
+        isReleased = PlayerStartReleaseInsect(item, true);
         break;
     default:
         Change(&BsMenuItem::State_MenuWait);
@@ -1517,8 +1520,8 @@ void BsMenuItem::Action_RemoveShoes()
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, Func71B3DC(&player->playerAppearance.playerOutfit), 0, 1);
-        Func5C2BF0(&SvFgName::s_Empty, 0);
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShoes(), 0, 1);
+        PlayerChangeShoes(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -1536,7 +1539,7 @@ void BsMenuItem::Action_RemoveSocks()
     if (slot >= 0) {
         camera::StartState2B();
         Func2BFF98(inventory, slot, Func71B400(&player->playerAppearance.playerOutfit), 0, 1);
-        Func5C2C58(&SvFgName::s_Empty, 0);
+        PlayerChangeSocks(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -1639,22 +1642,22 @@ bool BsMenuItem::BuildFigureChoices()
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
     if (static_cast<BsScene*>(BsScene::s_ChangeRequest.pScene)->vf_0x40() == oml::framework::RESULT_SUCCESS &&
-        stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && !Func71B394(outfit)->IsEmpty()) {
+        stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && !outfit->GetHeldItem()->IsEmpty()) {
         choices[0].SetLabel(file, SYS_2D_UI_REMOVE_EQUIPMENT, 0, 0, ACTION_REMOVE_EQUIPMENT,
                             script::ChoiceItem::KIND_SELECT_ITEM);
         num = 1;
     }
-    if (Func71B3B8(outfit)->GetKind() == item::KIND_TOPS_WET_SUIT) {
+    if (outfit->GetTopWear()->GetKind() == item::KIND_TOPS_WET_SUIT) {
         choices[num].SetLabel(file, SYS_2D_UI_REMOVE_WET_SUIT, 0, 0, ACTION_REMOVE_WET_SUIT,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
     }
-    if (!Func71B33C(outfit)->IsEmpty()) {
+    if (!outfit->GetHat()->IsEmpty()) {
         choices[num].SetLabel(file, SYS_2D_UI_REMOVE_HEADGEAR, 0, 0, ACTION_REMOVE_HEADGEAR,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
     }
-    if (!Func71B370(outfit)->IsEmpty()) {
+    if (!outfit->GetAccessory()->IsEmpty()) {
         choices[num].SetLabel(file, SYS_2D_UI_REMOVE_ACCESSORY, 0, 0, ACTION_REMOVE_ACCESSORY,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
@@ -1664,7 +1667,7 @@ bool BsMenuItem::BuildFigureChoices()
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
     }
-    if (!Func71B3DC(outfit)->IsEmpty()) {
+    if (!outfit->GetShoes()->IsEmpty()) {
         choices[num].SetLabel(file, SYS_2D_UI_REMOVE_SHOES, 0, 0, ACTION_REMOVE_SHOES,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
@@ -1831,7 +1834,7 @@ void BsMenuItem::State_ItemIn2()
 // 0x0019E2BC メニューウェイト
 void BsMenuItem::State_MenuWait()
 {
-    if (Func5C1B30(4)) {
+    if (PlayerIsThink(4)) {
         m_ItemWindow.m_Control.EndDrag(true, SE_SYS_ITEM_ICON_SET);
         Change(&BsMenuItem::State_Main);
     }
@@ -1960,8 +1963,8 @@ void BsMenuItem::Action_RemoveWetSuit()
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, Func71B3B8(&player->playerAppearance.playerOutfit), 0, 1);
-        Func5C2684(&SvFgName::s_Empty, 0);
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
+        PlayerChangeTopWear(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
         return;
@@ -2021,7 +2024,7 @@ void BsMenuItem::Action_Open()
     SvFgName item(*m_ItemWindow.GetItem(m_Slot));
     if (item.Unwrap()) {
         Func2BFF98(inventory, m_Slot, &item, 0, 1);
-        Func5C8CC4();
+        PlayerUpdateCensusPicturesReceived();
     }
     m_ItemWindow.GetIconNode(m_Slot)->Func2B8E78(2, &item);
     Change(&BsMenuItem::State_ItemIcon);
@@ -2081,7 +2084,7 @@ void BsMenuItem::Action_OpenGift()
 // 0x0019ED90 (name is ours)
 void BsMenuItem::Action_TakeMedicine()
 {
-    if (Func5C8C40(1)) {
+    if (PlayerStartUseMedicine(true)) {
         Func2BFF98(&SvGetCurrentPlayer()->inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
         m_ItemWindow.UpdateIcon(m_Slot);
         Change(&BsMenuItem::State_Main);
@@ -2091,7 +2094,7 @@ void BsMenuItem::Action_TakeMedicine()
 // 0x0019EDF4 埋める待ち(anm)
 void BsMenuItem::State_BuryAnimWait()
 {
-    if (Func5C1714()) {
+    if (PlayerIsBuryAnimEnded()) {
         Change(&BsMenuItem::State_Main);
     }
 }
@@ -2108,7 +2111,7 @@ void BsMenuItem::State_SelectWait()
             m_IsOnWall = true;
             action = ACTION_PUT_DOWN;
         }
-        if (Func5C1B30(4)) {
+        if (PlayerIsThink(4)) {
             (this->*s_Actions[action])();
             return;
         }
@@ -2182,7 +2185,7 @@ void BsMenuItem::State_TimerSelectWait()
             m_IsOnWall = true;
             action = ACTION_PUT_DOWN;
         }
-        if (Func5C1B30(4)) {
+        if (PlayerIsThink(4)) {
             (this->*s_TimerActions[action])();
             return;
         }
@@ -2461,7 +2464,7 @@ void BsMenuItem::Action_TakePresent()
     }
     SvMail* mail = m_pLetterWindow->GetMail(m_Slot);
     Func2BFF98(inventory, slot, &mail->attachedItem, 0, 1);
-    Func5C8CC4();
+    PlayerUpdateCensusPicturesReceived();
     inventory->SetAppearance(slot, static_cast<SvPlayerInventory::ItemAppearance>(mail->Func759134() & 0xFF));
     mail->Func769154(SvFgName::s_Empty, 0);
     m_ItemWindow.UpdateIcon(slot);

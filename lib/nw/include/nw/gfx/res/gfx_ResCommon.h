@@ -48,6 +48,8 @@ struct ResDicInfo
     void* GetData(int index) const { return GetDic().GetDataByIndex(index); }
     // the object of the name (NULL: none)
     void* GetData(const char* name) const { return GetDic().GetData(name); }
+    // the position of the name (-1: none)
+    int GetIndex(const char* name) const { return GetDic().GetIndex(name); }
 };
 ASSERT_SIZE(ResDicInfo, 0x8);
 

@@ -587,8 +587,6 @@ extern SessionData s_SessionData;
 void ReadSessionPlayers(const void* data, SvPersonalId* players); // 0x00629024
 void CopyNpcInfo(void* npcs, void* info, u32 unknown); // 0x00119184 (Thumb)
 void LoadNpcInfo(void* info, PlayerNo player); // 0x0051DDBC
-void SetPlayerActive(u32 unknown, u32 saveNo, SvPlayer* player); // 0x005C441C
-void ClearPlayer(u32 no); // 0x005C4ED0
 u8 GetDefaultSaveNo(u32 unknown); // 0x002FF6CC
 
 // the session ends for the player (table = the others; names are ours)

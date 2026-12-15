@@ -13,5 +13,3 @@ nn::math::VEC3 g_Unknown998D74;
 nn::math::VEC3 g_Unknown998D80;
 // 0x00998D68
 nn::math::VEC3 g_Unknown998D68;
-// 0x00AAFF90
-UnknownAAFF90 g_UnknownAAFF90;

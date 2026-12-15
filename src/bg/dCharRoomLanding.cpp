@@ -87,7 +87,7 @@ void CharRoomLanding::Part::Initialize(const u32* direction, g3d::ResourceLoader
         matrix.m[2][2] = 1.0f;
         matrix.m[2][3] = m_Position.z;
         const u32 copy = *direction;
-        ssys::ma::RotateY(&matrix, Func6F9090(&copy));
+        ssys::ma::RotateY(&matrix, {static_cast<u16>(Func6F9090(&copy))});
         m_Model.SetMatrix(matrix);
         m_Model.Update();
     }

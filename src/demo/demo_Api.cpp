@@ -1,4 +1,5 @@
 #include "demo/demo_Api.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsDemoCancelMgr.h"
 #include "Other/dDemoActor.h"
@@ -151,6 +152,12 @@ bool CheckOrder(OrderID id, bool checkState)
         return true;
     }
     return false;
+}
+
+// 0x00316D98 (name is ours)
+bool IsAnyOrder()
+{
+    return CheckOrder(REVOKED_PLAYER_CONTROL);
 }
 
 // 0x0052C498 (name is ours)
@@ -360,7 +367,7 @@ bool MakeOrder9()
     if ((s_State.flags & State::FLAG_2) != 0) {
         return false;
     }
-    Func5C3998();
+    ::Func5C3998();
     return MakePlayerOrder(ORDER_9, 5, 0);
 }
 
@@ -391,7 +398,7 @@ bool MakeOrderNetgameLock()
     if (CheckOrder(REVOKED_PLAYER_CONTROL)) {
         return false;
     }
-    if (!Func5C32D8()) {
+    if (!PlayerCanInterruptAction()) {
         return false;
     }
     Order* order = s_OrderList.Alloc();
@@ -407,7 +414,7 @@ bool MakeOrderNetgameLock()
     order->m_State = ORDER_STATE_RUNNING;
     order->m_Result = 4;
     s_State.pCurrent = order;
-    Func5C2CC0();
+    PlayerInterruptAction();
     return true;
 }
 

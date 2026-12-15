@@ -693,38 +693,38 @@ nn::fnd::DateTimeParameters GetFirstDate2()
 }
 
 // 0x0056DB48 (name is ours)
-u8 GetSeason(const nn::fnd::DateTimeParameters& date)
+Season GetSeason(const nn::fnd::DateTimeParameters& date)
 {
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
-        return 1;
+        return SEASON_SUMMER;
     }
     s8 month = date.month;
     if (month == 2) {
         if (date.day < 25) {
-            return 3;
+            return SEASON_WINTER;
         }
-        return 0;
+        return SEASON_SPRING;
     }
     if (month == 3 || month == 4 || month == 5) {
-        return 0;
+        return SEASON_SPRING;
     }
     if (month == 6 || month == 7 || month == 8) {
-        return 1;
+        return SEASON_SUMMER;
     }
     if (month == 9 || month == 10) {
-        return 2;
+        return SEASON_AUTUMN;
     }
     if (month == 11) {
         if (date.day > 25) {
-            return 3;
+            return SEASON_WINTER;
         }
-        return 2;
+        return SEASON_AUTUMN;
     }
-    return 3;
+    return SEASON_WINTER;
 }
 
 // 0x0056DBE4 (name is ours)
-u8 GetCurrentSeason()
+Season GetCurrentSeason()
 {
     return GetSeason(s_CurrentDate);
 }

@@ -60,11 +60,11 @@ void Trample(s32 x, s32 z, bool changedUnit, bool isUnknown1, bool isUnknown2)
         return;
     }
     SwayFieldObject(x, z);
-    const bool isTourKind1 = TourData::s_pInstance->Func76F6E8() == 1;
+    const bool isGardeningTour = TourData::s_pInstance->GetCurrentTourType() == isfactory::TOUR_TYPE_FLOWER_PICKING;
     if (!SvFgName::IsFlowerFgKind(fgKind) && fgKind != SvFgName::FG_KIND_WILTED_FLOWER) {
         return;
     }
-    if (!(changedUnit && isUnknown1) || isTourKind1) {
+    if (!(changedUnit && isUnknown1) || isGardeningTour) {
         return;
     }
     bool isTrampled = false;

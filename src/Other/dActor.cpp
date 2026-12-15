@@ -1,4 +1,5 @@
 #include "Other/dActor.h"
+#include "nn/math/math_Api.h"
 
 #include "field/dFdInfo.h"
 
@@ -107,8 +108,15 @@ u32 Actor::GetTypeMask()
     return TYPE_MASK_ACTOR;
 }
 
+// 0x007537F8 (name is ours)
+f32 Actor::CalcSlopeAhead(const nn::math::VEC3* normal) const
+{
+    const u16 angle = m_PrevRotation.y.value;
+    return nn::math::CosIdx(angle) * normal->z + normal->x * nn::math::SinIdx(angle);
+}
+
 // 0x0057C510 slot 0x40
-void Actor::vf_0x40()
+void Actor::OnThrownBeanLand(const nn::math::VEC3*)
 {
     // empty (in the original too)
 }
@@ -116,9 +124,9 @@ void Actor::vf_0x40()
 // 0x0076330C | libgarden [tier A]
 void Actor::GetPositionTo(nn::math::VEC3& out, u16 angle, f32 distance, bool withHeight) const
 {
-    Func5D4EC4(&out, &m_Position, angle, distance);
+    CalcPositionAtAngle(&out, &m_Position, angle, distance);
     if (withHeight) {
-        out.y = FdInfo::GetHeight(out, static_cast<FieldName>(0));
+        out.y = FdInfo::GetHeight(out, FIELD_NAME_CURRENT);
     }
 }
 

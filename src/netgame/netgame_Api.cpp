@@ -1,4 +1,6 @@
 #include "netgame/netgame_Api.h"
+#include "netgame/dPacketId.h"
+#include "Player/dPlayerWork.h"
 
 #include "netgame/dAvatarId.h"
 #include "netgame/dMatchingList.h"
@@ -581,6 +583,10 @@ void ClearState(u32 id)
 extern const u8 s_PlayerStates[4] = {1, 2, 3, 4};
 // 0x00882B98 (name is ours)
 extern const u8 s_PlayerActionStates[4] = {5, 6, 7, 8};
+// the packets of the states of the players (PlayerSendState)
+// 0x00882B9C (name is ours)
+extern const u8 s_PlayerStatePackets[4] = {PACKET_PLAYER_STATE_0, PACKET_PLAYER_STATE_1, PACKET_PLAYER_STATE_2,
+                                           PACKET_PLAYER_STATE_3};
 
 // 0x00627454 (name is ours)
 void ClearPlayerStates(PlayerNo player)
@@ -705,9 +711,9 @@ void OnSessionEnd(PlayerNo /* player */, const MachineBitTable* /* others */)
     for (u32 i = 0; i < PLAYER_NO_MAX; i++) {
         Func4E83C0(i, 0);
     }
-    Func3043F4(g_UnknownA83000);
+    Func3043F4(&g_UnknownA83000);
     NpcNetShareInfo::s_pInstance->Reset();
-    g_UnknownAAFF14 &= ~4;
+    g_PlayerWork.unkFlags.Clear(PlayerWork::UNK_FLAG_2);
 }
 
 // 0x0062777C (name is ours)

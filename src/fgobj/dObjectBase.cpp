@@ -49,8 +49,6 @@ const s32 SORT_MODEL_CRACK_SAND = 254;
 const s32 SORT_MODEL_HOLE_SOIL = 249;
 const s32 SORT_MODEL_HOLE_SAND = 250;
 const s32 SORT_MODEL_WRAPPING = 253;
-// Func300B7C: the unit is sand
-const s32 GROUND_SAND = 1;
 // the parameter of nngxGetCmdlistParameteri for the current command address
 const GLenum CMDLIST_CURRENT_ADDRESS = 0x208;
 // PICA command headers (registers after 3dbrew): GPUREG_TEXUNIT0_ADDR1 / GPUREG_TEXUNIT0_PARAM with all bytes, and
@@ -216,7 +214,7 @@ void fgobj::ObjectBase::Setup(const SvFgName& item, s32 x, s32 z, bool useObject
     if (item.IsBuried()) {
         s32 sortModel = SORT_MODEL_CRACK_SAND;
         const void* model;
-        if (Func300B7C(x, z, false) == GROUND_SAND) {
+        if (GetGroundKind(x, z, false) == GROUND_KIND_SAND) {
             if (m_Item.IsName(SvFgName::NAME_TRICKY_PITFALL_SEED)) {
                 model = GetFgModel("fg_crack_sand_s");
                 sortModel = SORT_MODEL_CRACK_SAND_PITFALL;
@@ -237,7 +235,7 @@ void fgobj::ObjectBase::Setup(const SvFgName& item, s32 x, s32 z, bool useObject
     if (item.IsName(SvFgName::NAME_HOLE)) {
         s32 sortModel = SORT_MODEL_HOLE_SAND;
         const void* model;
-        if (Func300B7C(x, z, false) == GROUND_SAND) {
+        if (GetGroundKind(x, z, false) == GROUND_KIND_SAND) {
             model = GetFgModel("fg_hole_sand");
         } else {
             model = GetFgModel("fg_hole_soil");
@@ -400,13 +398,13 @@ void fgobj::ObjectBase::UpdateMatrix(bool isCurvedFromCamera, f32 yOffset)
     }
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, m_DrawPosition.x, 0.0f, 1.0f, 0.0f, m_DrawPosition.y, 0.0f, 0.0f, 1.0f,
                            m_DrawPosition.z);
-    ssys::ma::RotateX(&matrix, m_CurveAngle.value);
+    ssys::ma::RotateX(&matrix, m_CurveAngle);
     if (m_Flags & FLAG_FACE_CAMERA) {
-        ssys::ma::RotateY(&matrix, BsCamera::s_pInstance->m_pCamera->m_Rotation[1]);
+        ssys::ma::RotateY(&matrix, {static_cast<u16>(BsCamera::s_pInstance->m_pCamera->m_Rotation[1])});
     } else {
-        ssys::ma::RotateY(&matrix, m_RotateY);
+        ssys::ma::RotateY(&matrix, {static_cast<u16>(m_RotateY)});
     }
-    ssys::ma::RotateZ(&matrix, m_RotateZ);
+    ssys::ma::RotateZ(&matrix, {static_cast<u16>(m_RotateZ)});
     m_Model.SetMatrix(matrix);
     m_Model.Update();
     if (m_Flags & FLAG_HAS_SHADOW) {
@@ -564,7 +562,7 @@ void fgobj::ObjectBase::InitializeDrawFunc()
         static const nn::math::VEC3 s_PatternScaleSand(1.0f, 1.0f, 0.86f);
         // 0x0098B464 (guard 0x0094FE88)
         static const nn::math::VEC3 s_PatternScale(1.0f, 1.0f, 1.01f);
-        if (Func300B7C(m_X, m_Z, true) == GROUND_SAND) {
+        if (GetGroundKind(m_X, m_Z, true) == GROUND_KIND_SAND) {
             m_Model.SetScale(s_PatternScaleSand);
         } else {
             m_Model.SetScale(s_PatternScale);

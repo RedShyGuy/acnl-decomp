@@ -614,7 +614,7 @@ void BsSnowBallMgr::RequestSnowmanLetter(u32 letter, s32 snowman)
         // a random item of the snowman series
         SvFgNameSet set;
         SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
-        if (Func6F128C(&set, 0) == 0) {
+        if (Func6F128C(&set, NULL) == 0) {
             set.Clear();
             SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
         }

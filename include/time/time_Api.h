@@ -166,9 +166,18 @@ void ToSeasonPartStart(const u8* part, nn::fnd::DateTimeParameters* date); // 0x
 void ToPreviousSeasonPartEnd(const u8* part, nn::fnd::DateTimeParameters* date); // 0x0056CAC4
 u8 Func56CF08(); // 0x0056CF08
 u8 Func56D008(); // 0x0056D008
-// one of four parts of the year: 0 from 02-25, 1 from 06-01 (and on the islands), 2 from 09-01, 3 from 11-26
-u8 GetSeason(const nn::fnd::DateTimeParameters& date); // 0x0056DB48
-u8 GetCurrentSeason(); // 0x0056DBE4
+// the four seasons of GetSeason (names are ours, after the dates)
+enum Season : u8
+{
+    SEASON_SPRING = 0, // from 02-25
+    SEASON_SUMMER = 1, // from 06-01 (and always on the islands)
+    SEASON_AUTUMN = 2, // from 09-01
+    SEASON_WINTER = 3, // from 11-26
+};
+// one of four parts of the year: spring from 02-25, summer from 06-01 (and on the islands), autumn from 09-01, winter
+// from 11-26
+Season GetSeason(const nn::fnd::DateTimeParameters& date); // 0x0056DB48
+Season GetCurrentSeason(); // 0x0056DBE4
 // tables by the year
 u8 Func56D1F0(const s32* year); // 0x0056D1F0
 u8 Func56D224(s32 year); // 0x0056D224

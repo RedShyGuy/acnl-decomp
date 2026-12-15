@@ -148,6 +148,9 @@ public:
     // the table 95E93E of the part is 2 / not 0
     static bool IsPart95E93E2(const nn::math::VEC3& wpos, FieldName field);       // 0x006C90E0
     static bool IsPart95E93ENonZero(const nn::math::VEC3& wpos, FieldName field); // 0x006C92B0
+    // the part attribute is SAND_16 or WATER, the unit has no blocking fg object (byte 2 of its model info) and the
+    // ground is at most 2 units from the height of wpos (TryStartLeaveWater; name is ours)
+    static bool IsShorePosition(const nn::math::VEC3& wpos, FieldName field); // 0x006C90FC
     static bool HasFlag01(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field); // 0x006C9460
     static s8 Get95E740(s32 x, s32 z, FieldName field); // 0x006C9478
     // the table 95EC3B is not 0 and the attribute is not one of 7C..7F, FA, FB

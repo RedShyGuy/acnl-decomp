@@ -111,7 +111,7 @@ void BsShootingStarMgr::UpdateStar(s32 index)
     nn::math::VEC3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, position).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(&matrix, tilt);
+    ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
     const nn::math::VEC3 direction(-s_Velocity.x, -s_Velocity.y, -s_Velocity.z);
     if (m_NormalEffectsA[index].IsAlive()) {
         m_NormalEffectsA[index].SetMatrixRT(&matrix);
@@ -135,6 +135,17 @@ void BsShootingStarMgr::UpdateStar(s32 index)
 oml::framework::Result BsShootingStarMgr::Draw()
 {
     return Base::Draw();
+}
+
+// 0x0071F928 (name is ours)
+bool BsShootingStarMgr::IsStarFlying()
+{
+    for (s32 i = 0; i < STAR_NUM; i++) {
+        if (m_Timers[i] > 0 || m_NormalEffectsA[i].IsAlive()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x002C9E34 (name is ours)
@@ -221,7 +232,7 @@ oml::framework::Result BsShootingStarMgr::Calc()
                     nn::math::VEC3 curved;
                     const s16 tilt = GetWorldCurvePosition(&curved, position).value;
                     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-                    ssys::ma::RotateX(&matrix, tilt);
+                    ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
                     if (SeadParticle::StartMatrix(&m_NormalEffectsA[i], PARTICLE_CGU_ENV_SHOOTINGSTAR_NML_A, &matrix,
                                                   SeadParticle::GROUP_FIREWORKS)) {
                         SeadParticle::StartMatrix(&m_NormalEffectsB[i], PARTICLE_CGU_ENV_SHOOTINGSTAR_NML_B, &matrix,

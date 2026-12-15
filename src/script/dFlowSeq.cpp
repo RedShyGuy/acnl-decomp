@@ -564,7 +564,7 @@ bool FlowSeq::CallEntry(libms::Flow* flow, const libms::FlowNodeEvent& node)
 bool FlowSeq::OnNodeDone()
 {
     if (BsDemoCancelMgr::s_pInstance != NULL && BsDemoCancelMgr::IsActiveStage() &&
-        BsDemoCancelMgr::s_pInstance->m_IsActive && BsDemoCancelMgr::s_pInstance->m_State == 0) {
+        BsDemoCancelMgr::s_pInstance->m_IsActive && BsDemoCancelMgr::s_pInstance->m_State == BsDemoCancelMgr::STATE_NONE) {
         m_pOwner->Abort();
         return true;
     }

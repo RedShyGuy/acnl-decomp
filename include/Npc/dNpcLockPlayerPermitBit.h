@@ -99,11 +99,6 @@ public:
 };
 ASSERT_SIZE(NpcLockPlayerPermitBit, 0x18);
 
-// (game code, not decompiled yet; names after the addresses) a flag of the own player (bit 3 of 0x00AAEAD4): it is
-// set (false: not possible), it is set, it is cleared
-bool Func5C83F0(); // 0x005C83F0
-bool Func5C7704(); // 0x005C7704
-void Func5C7A4C(); // 0x005C7A4C
 // (netgame, not decompiled yet) the sub-packet 0 / 35 of PACKET_UNKNOWN_65 to target
 void Func7D1E5C(netgame::PlayerNo target, const NpcLockPlayerPermitBit::LockPacket* packet); // 0x007D1E5C
 void Func7D2264(netgame::PlayerNo target, const u8* value); // 0x007D2264

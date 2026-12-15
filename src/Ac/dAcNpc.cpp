@@ -1,4 +1,5 @@
 #include "Ac/dAcNpc.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcHandle.h"
 #include "Ac/dAcPlayer.h"
 #include "applet/dErrEulaMgr.h"
@@ -211,7 +212,7 @@ bool AcNpc::OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 /* flag */)
     // not at the own player
     s32 otherX;
     s32 otherZ;
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, false);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player != NULL) {
         FdInfo::ToUnit(otherX, otherZ, *player);
         RemoveCandidate(&search, otherX, otherZ);
@@ -303,7 +304,7 @@ void AcNpc::RemoveHandle(AcNpcHandle* handle)
 // 0x00578B3C (name is ours)
 bool AcNpc::OrderTalk()
 {
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (Func7533C4() || vf_0x70(player)) {
         return demo::MakeOrderDefaultTalk(this);
     }
@@ -510,7 +511,7 @@ void AcNpc::vf_0x138(AcStrc* /* structure */)
 }
 
 // 0x00579338 slot 0xC8
-s32 AcNpc::vf_0xC8(u32 /* a */, u32 /* b */)
+s32 AcNpc::SetFollowGoal(const nn::math::VEC3* /* goal */, u32 /* doorKind */)
 {
     return 0;
 }
@@ -530,7 +531,7 @@ bool AcNpc::ApplyNetRecord()
     }
     nn::math::VEC3 position(static_cast<f32>(record->xLow + (record->xHigh << 8)), 0.0f,
                             static_cast<f32>(record->zLow + (record->zHigh << 4)));
-    if (IsFlag(FLAG_UNKNOWN_4)) {
+    if (IsFlag(FLAG_FIXED_HEIGHT)) {
         position.y = m_Position.y;
     } else {
         position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
@@ -576,7 +577,7 @@ void AcNpc::AddUnit()
 // 0x00579504 (name is ours)
 bool AcNpc::OrderTalk3()
 {
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (Func7533C4() || vf_0x70(player)) {
         return demo::MakeOrderDefaultTalk3(this);
     }
@@ -594,7 +595,7 @@ void AcNpc::Func579558(DemoActor* actor)
 // 0x00579588 (name is ours)
 bool AcNpc::OrderTalk1()
 {
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (Func7533C4() || vf_0x70(player)) {
         return demo::MakeOrderDefaultTalk1(this);
     }
@@ -647,7 +648,7 @@ void AcNpc::RemoveUnit()
 // 0x00579700 (name is ours)
 bool AcNpc::OrderTalk4()
 {
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (Func7533C4() || vf_0x70(player)) {
         return demo::MakeOrderDefaultTalk4(this);
     }
@@ -719,7 +720,7 @@ void AcNpc::UpdateTalkEffects()
                 SeadParticle::StartMatrix(&m_TalkEffect, PARTICLE_CGU_MP_TALK, &mtx, 0);
             }
         }
-        HumanModel* player = Func5C1A2C(m_TalkPlayer);
+        HumanModel* player = PlayerGetHumanModel(m_TalkPlayer);
         if (player != NULL) {
             nn::math::VEC3 playerHand;
             if (player->GetBonePosition(&playerHand, player->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
@@ -758,7 +759,7 @@ void AcNpc::UpdateTalkEffects()
 // 0x00579B0C (name is ours)
 math::Angle16 AcNpc::GetAngleToPlayer(u32 player)
 {
-    AcPlayer* actor = demo::PlayerGetActorEntry(static_cast<netgame::PlayerNo>(player), false);
+    AcPlayer* actor = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(player), false);
     if (actor == NULL) {
         return m_Rotation.y;
     }
@@ -853,7 +854,7 @@ void AcNpc::OnFallToPitfall()
     if (!IsFlag(FLAG_UNKNOWN_28) || !IsFlag(FLAG_DRAWN)) {
         return;
     }
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, false);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }
@@ -890,7 +891,7 @@ void AcNpc::Func579DE4(u8 a, u8 b)
         kind = 2;
         break;
     }
-    Func5C0A48(kind);
+    PlayerStartAtchPose(kind);
     u16 animId;
     switch (b) {
     case 0:
@@ -909,7 +910,7 @@ void AcNpc::Func579DE4(u8 a, u8 b)
         animId = HumanAnimName::ATCH_POSE_2;
         break;
     }
-    Func5C0A48(kind);
+    PlayerStartAtchPose(kind);
     m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
 }
 
@@ -970,7 +971,7 @@ void AcNpc::Func579F50()
 void AcNpc::Func579FFC()
 {
     m_Action.RequestState0(0, g_Unknown8816A4);
-    Func5C274C(true);
+    PlayerStartTalk(true);
     m_Flags.Set(FLAG_UNKNOWN_15, false);
 }
 
@@ -1000,7 +1001,7 @@ bool AcNpc::Func57A0C0()
 {
     bool isDone = false;
     bool isInView = false;
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, false);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     nn::math::VEC3 target = VEC3_ZERO;
     if (player != NULL) {
         target = *player;
@@ -1087,7 +1088,7 @@ bool AcNpc::vf_0x134()
     if (IsFlag(FLAG_UNKNOWN_5)) {
         return m_pRecept->m_TalkCtrl.Prepare(true);
     }
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     return m_pRecept->m_TalkCtrl.PrepareTurn(player, g_Unknown9547E2);
 }
 
@@ -1155,7 +1156,7 @@ void AcNpc::OnPlayerStartEmoticon(u8 emoticon)
     if (!IsFlag(FLAG_UNKNOWN_30) || !IsFlag(FLAG_DRAWN)) {
         return;
     }
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, false);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }
@@ -1405,7 +1406,7 @@ oml::framework::Result AcNpc::Calc()
         m_Flags.Set(FLAG_MATRIX_DIRTY, true);
     }
     if (isFalling) {
-        m_MoveTest.Test(static_cast<const nn::math::VEC3*>(&m_Position), static_cast<const nn::math::VEC3*>(&m_BackupPosition), reinterpret_cast<u32>(this), 15.5f, 2,
+        m_MoveTest.Test(static_cast<const nn::math::VEC3*>(&m_Position), static_cast<const nn::math::VEC3*>(&m_BackupPosition), this, 15.5f, 2,
                         bgcheck::MoveTest::GetDefaultMask(), 0);
     } else {
         if (!IsFlag(FLAG_FIXED_HEIGHT)) {
@@ -1525,7 +1526,7 @@ oml::framework::Result AcNpc::Calc()
                 position.x = 2.5f;
                 position.y = 0.0f;
                 position.z = 0.0f;
-                ssys::ma::RotateY(&position, m_Rotation.y.value);
+                ssys::ma::RotateY(&position, m_Rotation.y);
                 position.x += m_Position.x;
                 position.y += m_Position.y;
                 position.z += m_Position.z;
@@ -1535,7 +1536,7 @@ oml::framework::Result AcNpc::Calc()
                 position.x = -2.5f;
                 position.y = 0.0f;
                 position.z = 0.0f;
-                ssys::ma::RotateY(&position, m_Rotation.y.value);
+                ssys::ma::RotateY(&position, m_Rotation.y);
                 position.x += m_Position.x;
                 position.y += m_Position.y;
                 position.z += m_Position.z;
@@ -1651,7 +1652,7 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         if (IsFlag(FLAG_UNKNOWN_5)) {
             m_pRecept->m_TalkCtrl.Prepare(true);
         } else {
-            m_pRecept->m_TalkCtrl.PrepareTurn(demo::PlayerGetActorEntry(player, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.PrepareTurn(PlayerGetActorEntry(player, false), g_Unknown9547E2);
         }
         m_pRecept->vf_0xFC();
         return;
@@ -1668,7 +1669,7 @@ void AcNpc::vf_0x50(u8 message, netgame::PlayerNo player)
         } else if (IsFlag(FLAG_UNKNOWN_5)) {
             m_pRecept->m_TalkCtrl.StartTalk(true);
         } else {
-            m_pRecept->m_TalkCtrl.StartTalkTurn(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), g_Unknown9547E2);
+            m_pRecept->m_TalkCtrl.StartTalkTurn(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), g_Unknown9547E2);
         }
         return;
     case 14:
@@ -1826,7 +1827,7 @@ bool AcNpc::EndInitialize()
     m_Cylinder.m_Center = m_Position;
     m_Cylinder.m_Height = 48.0f;
     m_BodyHeight = 48.0f;
-    m_Body.Initialize(&m_Cylinder, 2, 0x7FFFFFFF, 2, NULL, 0);
+    m_Body.Initialize(&m_Cylinder, 2, 0x7FFFFFFF, 2, NULL, NULL);
     m_Body.m_Unknown34 = GetId();
     m_BodyUnknown = 2;
     m_BodyGrowFrames = -1;
@@ -1990,7 +1991,7 @@ bool AcNpc::vf_0xA8(u16* /* index */)
 // 0x00752F5C (name is ours)
 f32 AcNpc::GetDistanceToPlayer(u8 player, const nn::math::VEC3_* position, bool flag)
 {
-    const nn::math::VEC3* playerPosition = Func5C37B0(player, flag);
+    const nn::math::VEC3* playerPosition = PlayerGetActorPosition(player, flag);
     if (position == NULL) {
         position = &m_Position;
     }
@@ -2034,7 +2035,7 @@ u8 AcNpc::FindNearestPlayer(u8 player, bool checkFacing, bool checkHeight, f32 m
         if (no == exclude) {
             continue;
         }
-        const nn::math::VEC3* playerPosition = Func5C37B0(no, false);
+        const nn::math::VEC3* playerPosition = PlayerGetActorPosition(no, false);
         if (playerPosition == NULL) {
             continue;
         }
@@ -2245,7 +2246,7 @@ bool NpcViewBox::IsOutsideOfPlayers(u8 player, const nn::math::VEC3_* position) 
                 return false;
             }
         } else {
-            const nn::math::VEC3* playerPosition = Func5C37B0(i, true);
+            const nn::math::VEC3* playerPosition = PlayerGetActorPosition(i, true);
             if (playerPosition != NULL && position != NULL && !IsOutsideAt(this, playerPosition, position)) {
                 return false;
             }
@@ -2299,7 +2300,7 @@ bool AcNpc::Func7536D8()
     if (!camera->m_Frustum.IntersectSphere(sphere)) {
         return false;
     }
-    const bool isFar = g_UnknownAAFF90.unk208 > 0.99f || !(0.99f <= m_UnknownAE4);
+    const bool isFar = g_PlayerWork.unk_0x2AA08 > 0.99f || !(0.99f <= m_UnknownAE4);
     const f32 dz = m_Position.z - camera->m_pCamera->m_Target.z;
     f32 min = -496.0f;
     if (isFar) {

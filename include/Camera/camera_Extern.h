@@ -25,9 +25,6 @@ f32 GetFadeRatio(u8 frame); // 0x004DE1CC
 void LerpCameraSetting(const CameraBase::Setting* a, const CameraBase::Setting* b, CameraBase::Setting* out, f32 t); // 0x00166C0C
 
 // (player helpers of the game; meaning unknown)
-bool Func5C2B6C(u32 player); // 0x005C2B6C the action of the player is 47
-bool Func5C389C(); // 0x005C389C the action of the own player is 193
-const nn::math::VEC3* Func5C2944(u32 player, bool flag); // 0x005C2944
 
 // (game flags, meaning unknown; read by the constructor of the game camera on the stages Dream and Village: the camera
 // starts with setting 74 or 76 above the player and moves to 73 or 75)

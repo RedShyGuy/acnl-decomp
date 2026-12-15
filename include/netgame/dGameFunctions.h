@@ -63,19 +63,7 @@ s64 GetCurrentTime(); // 0x0056C448
 void ResetStageData(); // 0x0056C7EC
 void UpdateClock(); // 0x0056D2B0
 void Func582F4C(); // 0x00582F4C
-void Func5C401C(); // 0x005C401C
-void Func5C4D04(void* object); // 0x005C4D04
-void Func5C5874(); // 0x005C5874
 SvPlayer* GetSvPlayer(PlayerNo player); // 0x005C592C
-void Func5C660C(u32 from, u32 to); // 0x005C660C
-void Func5C664C(u32 from, u32 to); // 0x005C664C
-void Func5C6688(); // 0x005C6688
-void Func5C69C4(); // 0x005C69C4
-void Func5C6C4C(); // 0x005C6C4C
-void Func5C7050(); // 0x005C7050
-void Func5C7284(u32 from, u32 to); // 0x005C7284
-void Func5C7AE0(u32 from, u32 to); // 0x005C7AE0
-bool Func5C8B84(u32 param, PlayerNo player); // 0x005C8B84
 void ShowError(u32 code, bool unknown); // 0x005CEEA0
 void Func61E708(); // 0x0061E708
 void Func61F5F8(); // 0x0061F5F8

@@ -114,7 +114,7 @@ bool Create(ModelEffectHandle* handle, u8 resourceIdx, const nn::math::VEC3& pos
     matrix.m[1][3] = curvedPosition.y;
     matrix.m[2][3] = curvedPosition.z;
     if (static_cast<s16>(curveAngle.value) != 0) {
-        ssys::ma::RotateX(&matrix, curveAngle.value);
+        ssys::ma::RotateX(&matrix, curveAngle);
     }
     ssys::ma::RotateYXZ(&matrix, angles[0].value, angles[1].value, angles[2].value);
     sead::Matrix34CalcCtr<f32>::scaleBases(matrix, scale.x, scale.y, scale.z);

@@ -57,6 +57,32 @@ FILES = [
     ('STR_SPNpc_name', 'Str', True, 'StrSpNpcNameLabel', 'STR_SPNPC_NAME', 'dStrSpNpcNameLabel.h',
      'the names of the special characters (NpcSpTalkRecept::m_Name, by the number: StrMgr::GetStringNumbered)',
      {25: 'LYLE', 26: 'KATIE', 33: 'SHRUNK', 60: 'QUESTION_MARKS', 61: 'LEILANI', 70: 'WISP'}),
+    ('SYS_Get_Cookie', 'Talk', True, 'SysGetCookieLabel', 'SYS_GET_COOKIE', 'dSysGetCookieLabel.h',
+     'the messages of the fortune cookies (AcPlayer::UpdateEatItem: the first page, then the text of the cookie)',
+     {1: 'FORTUNE_COOKIE_0', 60: 'REDD_COOKIE_0', 80: 'PRIZE_SLIP_INSIDE', 81: 'FORTUNE_INSIDE'}),
+    ('SYS_Get_Insect', 'Talk', True, 'SysGetInsectLabel', 'SYS_GET_INSECT', 'dSysGetInsectLabel.h',
+     'the messages of a bug, feather or snowflake caught with the net (AcPlayer::UpdateNetCatch); the bugs are '
+     'INSECT_0 + item index, the feathers FEATHER_0 + item index',
+     {1: 'INSECT_0', 75: 'SNOWFLAKE', 76: 'NO_ROOM_LET_GO', 77: 'NO_ROOM_SWAP_OR_LET_GO', 79: 'ALL_BUGS_CAUGHT_1',
+      80: 'ALL_BUGS_CAUGHT_2', 83: 'NO_ROOM_SWAP_OR_DROP', 84: 'NO_ROOM_FORGET', 85: 'NO_ROOM_SWAP_OR_FORGET',
+      86: 'DREAM', 87: 'ENCYCLOPEDIA', 89: 'FEATHER_0', 105: 'TOUR_WORTH', 106: 'TOUR_CAUGHT',
+      107: 'TOUR_NOT_TARGET'}),
+    ('SYS_Get_Fish', 'Talk', True, 'SysGetFishLabel', 'SYS_GET_FISH', 'dSysGetFishLabel.h',
+     'the messages of a fish or another item caught with the rod (AcPlayer::UpdateRodCaught); the fish are '
+     'FISH_0 + item name - NAME_BITTERLING',
+     {1: 'FISH_0', 80: 'FISH_EGG', 81: 'NO_ROOM_LET_GO', 82: 'NO_ROOM_SWAP_OR_LET_GO', 83: 'NO_ROOM_SWAP_OR_DROP',
+      84: 'ALL_FISH_CAUGHT_1', 85: 'ALL_FISH_CAUGHT_2', 86: 'DREAM', 87: 'ENCYCLOPEDIA', 93: 'SEA_BASS_AGAIN',
+      105: 'TOUR_WORTH', 106: 'TOUR_CAUGHT', 107: 'TOUR_NOT_TARGET'}),
+    ('SYS_Get_Diving', 'Talk', True, 'SysGetDivingLabel', 'SYS_GET_DIVING', 'dSysGetDivingLabel.h',
+     'the messages of a sea creature caught while diving (AcPlayer::UpdateDiveCatch); the sea creatures are '
+     'DIVE_FISH_0 + item index',
+     {1: 'DIVE_FISH_0', 80: 'DIVE_FISH_EGG', 81: 'NO_ROOM_LET_GO', 82: 'NO_ROOM_SWAP_OR_LET_GO',
+      83: 'NO_ROOM_SWAP_OR_DROP', 84: 'ALL_CAUGHT_1', 85: 'ALL_CAUGHT_2', 86: 'DREAM', 87: 'ENCYCLOPEDIA',
+      88: 'NO_ROOM_SWAP_OR_FORGET', 105: 'TOUR_WORTH', 106: 'TOUR_CAUGHT', 107: 'TOUR_NOT_TARGET'}),
+    ('SYS_Player', 'Talk', True, 'SysPlayerLabel', 'SYS_PLAYER', 'dSysPlayerLabel.h',
+     'the messages of the player (PlayerSimpleMessage::Request)',
+     {13: 'ROCK_BROKE_SOMETHING_INSIDE', 35: 'EGG_WINNING_TICKET', 36: 'EGG_GRAND_PRIZE_TICKET', 37: 'EGG_CANDY',
+      46: 'AXE_BROKE', 72: 'MEGAPHONE_WIRELESS', 77: 'MEGAPHONE_FEEDBACK', 78: 'MEGAPHONE_MAIN_STREET'}),
 ]
 
 

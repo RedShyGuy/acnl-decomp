@@ -3,8 +3,17 @@
 #include "Sv/dSvCensus.h"
 #include "Item/item_Api.h"
 
-// 0x00AAFF18
-UnkAAFF18 g_UnkAAFF18;
+
+// 0x00724DF4 (name is ours)
+bool SvPlayerInventory::ContainsKind(item::Kind kind, ItemAppearance appearance) const
+{
+    for (u32 i = 0; i < SIZE; i++) {
+        if (items[i].GetKind() == kind && GetAppearance(i) == appearance) {
+            return true;
+        }
+    }
+    return false;
+}
 
 // 0x00725230 (name is ours)
 SvPlayerInventory::ItemAppearance SvPlayerInventory::GetAppearance(u32 index) const
@@ -67,7 +76,7 @@ DECOMP_NOINLINE bool SvPlayerInventory::SetItem(unsigned int index, const SvFgNa
     SvFgName newItem(item);
     if (item::IsMoney(newItem)) {
         // money picked up into the pockets of the current player counts as earned bells
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL && &player->inventory == this && newItem.GetUnkFlag0()) {
             s32 price = item::GetPrice(newItem);
             GetCensus()->AddBellsEarned(price);

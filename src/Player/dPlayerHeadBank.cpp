@@ -1,4 +1,5 @@
 #include "Player/dPlayerHeadBank.h"
+#include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
 #include <cstddef>
 #include "Bank/bank_Extern.h"
@@ -16,6 +17,7 @@
 #include "sead/seadFixedSafeString.h"
 #include "sead/seadStringFormatter.h"
 #include "ssys/ma/ma_Math.h"
+#include "Item/item_Api.h"
 
 // (in dPlayerHeadBankTable.cpp, otherwise GCC folds them)
 extern const f32 s_MiiScale;
@@ -28,13 +30,6 @@ const u32 FILE_ALIGNMENT = 128;
 const u32 HAIR_STYLE_NUM = 17;
 // the hair style with the file name "<sex>_msd"
 const u32 HAIR_STYLE_MSD = 16;
-// Func311840: the kinds of headwear that change the head model
-const s32 HEADWEAR_MODEL_B = 41;
-const s32 HEADWEAR_NO_HEAD = 43;
-const s32 HEADWEAR_BALD_EAR_0 = 44;
-const s32 HEADWEAR_BALD_EAR_1 = 45;
-const s32 HEADWEAR_BALD_0 = 46;
-const s32 HEADWEAR_BALD_1 = 47;
 // the CFL source of a Mii given by its data and the description of the Mii model
 const s32 MII_SOURCE_DATA = 5;
 const s32 MII_RESOLUTION = 128;
@@ -224,7 +219,7 @@ bool PlayerHeadBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     if (faceBank != NULL) {
         model->InitializeCgfx(allocator, &faceBank->m_Loader, true);
     }
-    model->InitializeCgfx(allocator, Func5C22D8(), true);
+    model->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
     model->InitializeCgfx(allocator, Func536700(), true);
     model->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model->GetGraphicsFile().GetModels(0)),
@@ -292,25 +287,25 @@ bool PlayerHeadBank::GetHeadModelPath(sead::BufferedSafeStringBase<char>* path, 
         style = HAIR_STYLE_MSD;
     }
     const char* sex = isBoy ? "boy" : "girl";
-    const s32 kind = Func311840(&item);
+    const item::ParamKind kind = GetItemParamKind(&item);
     const bool isMsd = style == static_cast<s32>(HAIR_STYLE_MSD);
-    if (kind == HEADWEAR_NO_HEAD) {
+    if (kind == item::PARAM_KIND_HEADWEAR_NO_HEAD) {
         return false;
     }
     switch (kind) {
-    case HEADWEAR_BALD_EAR_0:
-    case HEADWEAR_BALD_EAR_1: {
+    case item::PARAM_KIND_HEADWEAR_BALD_EAR_0:
+    case item::PARAM_KIND_HEADWEAR_BALD_EAR_1: {
         sead::StringFormatter formatter(path);
         formatter.append("Player/head_mdl/bald_ear.bcres").flush();
         break;
     }
-    case HEADWEAR_BALD_0:
-    case HEADWEAR_BALD_1: {
+    case item::PARAM_KIND_HEADWEAR_BALD_0:
+    case item::PARAM_KIND_HEADWEAR_BALD_1: {
         sead::StringFormatter formatter(path);
         formatter.append("Player/head_mdl/bald.bcres").flush();
         break;
     }
-    case HEADWEAR_MODEL_B:
+    case item::PARAM_KIND_HEADWEAR_MODEL_B:
         if (isMsd) {
             sead::StringFormatter formatter(path);
             formatter.append("Player/head_mdl/%s_msd_b.bcres").append(sex).flush();
@@ -342,7 +337,7 @@ void PlayerHeadBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
             nn::math::MTX34 worldMtx;
             worldMtx = *boneMtx;
             nn::math::MTX34 mtx(worldMtx);
-            ssys::ma::RotateZ(&mtx, MII_BONE_ROTATE);
+            ssys::ma::RotateZ(&mtx, {static_cast<u16>(MII_BONE_ROTATE)});
             mii.m_Model.SetMatrix(mtx);
         }
         return;

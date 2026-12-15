@@ -199,7 +199,8 @@ struct ParamItemEntry
     u8 unk_0xC;                 // 0x0C
     u8 group;                   // 0x0D Group: the group of the item for the random item sets (name is ours)
     s8 priceMultiplier;         // 0x0E
-    u8 unk_0xF[2];              // 0x0F
+    u8 paramKind;               // 0x0F ParamKind (read through GetItemParamKind)
+    u8 unk_0x10;                // 0x10
     u8 ftr;                     // 0x11
     u8 unk_0x12[5];             // 0x12 (0x14: the high four bits are the footsteps of shoes, GetShoesFootstep)
     u8 shape;                   // 0x17 the shape of the furniture (low 4 bits; BsFtrMgr::FindPlace; name is ours)
@@ -252,6 +253,93 @@ enum Group : u8 {
     GROUP_KK_SONGS_10 = 159,                     // Space K.K., K.K. Oasis
 };
 
+// The kinds of the items within their item kind: byte 0x0F of the item parameters (ParamItemEntry::paramKind;
+// GetItemParamKind 0x00311840 returns 0 for values from PARAM_KIND_NUM on). One value set for all items: the
+// enumerators are ours, after the items of a value in romfs Item/Param/Item.bin and the code that tests them (the tools
+// after ToolBank, the animations of HumanAnimName in brackets).
+enum ParamKind : u8
+{
+    PARAM_KIND_NONE = 0,
+    PARAM_KIND_ACCESSORY = 1,          // glasses, frames, mustaches ... (the accessories PlayerAcceBank loads)
+    PARAM_KIND_AXE = 2,                // the axes (a visibility animation: the damage of the axe, GetVisibilityFrame)
+    PARAM_KIND_FISHING_ROD = 3,        // the fishing rods (TF_POLE_*; model 1 of the file is the float)
+    PARAM_KIND_NET = 4,                // the nets (TF_NET_*)
+    PARAM_KIND_SHOVEL = 5,             // the shovels (TF_NPC_SCOOP_*)
+    PARAM_KIND_WATERING_CAN = 6,       // the watering cans
+    PARAM_KIND_DANDELION_PUFFS = 7,    // (TF_DANDELION_*)
+    PARAM_KIND_UMBRELLA = 8,           // the umbrellas and parasols (TF_UMB_*)
+    PARAM_KIND_TOY_HAMMER = 9,         // (TS_HUMMER_*)
+    PARAM_KIND_SLINGSHOT = 10,         // the slingshots (TF_SLING_*; three more models: the shots)
+    PARAM_KIND_SPARKLER = 11,          // sparkler, roman candle (TF_FIRE_*)
+    PARAM_KIND_PARTY_POPPER = 12,
+    PARAM_KIND_BUBBLE_WAND = 13,
+    PARAM_KIND_BALLOON = 14,           // the balloons (a BalloonString)
+    PARAM_KIND_MEGAPHONE = 15,         // (TF_MEGAPHONE_*)
+    PARAM_KIND_DRINK = 16,             // coffee, fizzy apple juice (TS_TAKEOUTCOFFEE_*)
+    PARAM_KIND_PINWHEEL = 17,          // the pinwheels (TF_WINDMILL_*; bone 1 turns, a material frame per color)
+    PARAM_KIND_BEANS = 18,
+    PARAM_KIND_ICE_CREAM = 19,         // good-luck roll, soft serves, ice creams
+    PARAM_KIND_TWEETER = 20,           // (TF_BLOWOUTS_*)
+    PARAM_KIND_BAG = 21,               // Santa bag, mystery bag (TS_SANTA_BAG_*)
+    PARAM_KIND_WAND = 22,              // the glow wands, flower fairy wand, Kiki and Lala wand
+    PARAM_KIND_FRYING_PAN = 23,        // (TF_SKILLET_*)
+    // the dresses and the tops in three variants each, after the items long sleeves (coats, uniforms, shirts), short
+    // sleeves (party dresses, tees) and sleeveless (tank dresses, tanks; the player sneezes in them in the snow)
+    PARAM_KIND_DRESS_LONG_SLEEVES = 24,
+    PARAM_KIND_DRESS_SHORT_SLEEVES = 25,
+    PARAM_KIND_DRESS_SLEEVELESS = 26,
+    PARAM_KIND_TOPS_LONG_SLEEVES = 27,
+    PARAM_KIND_TOPS_SHORT_SLEEVES = 28,
+    PARAM_KIND_TOPS_SLEEVELESS = 29,
+    PARAM_KIND_WET_SUIT = 30,          // the wet suits (they take off the bottoms; no Pro Design tops over them)
+    PARAM_KIND_MY_DESIGN_TOPS = 31,    // the custom design tops
+    PARAM_KIND_PANTS = 32,             // the long pants
+    PARAM_KIND_SHORTS = 33,
+    PARAM_KIND_SKIRT = 34,
+    PARAM_KIND_SHOES_LOW = 35,         // sneakers, pumps, sandals
+    PARAM_KIND_SHOES_ANKLE = 36,       // ankle-high shoes and boots (high-tops, hiking boots)
+    PARAM_KIND_SHOES_HIGH = 37,        // high boots (Santa boots, rain boots)
+    PARAM_KIND_TIGHTS = 38,            // tights, stockings, leggings
+    PARAM_KIND_SOCKS = 39,
+    PARAM_KIND_ANKLE_SOCKS = 40,
+    // the headwear (the head model of PlayerHeadBank after it)
+    PARAM_KIND_HEADWEAR_MODEL_B = 41,  // caps and hats: the variant b of the head model
+    PARAM_KIND_HEADWEAR_ORNAMENT = 42, // feathers, ribbons, bows (the normal head model)
+    PARAM_KIND_HEADWEAR_NO_HEAD = 43,  // head masks (diving mask, pumpkin heads): no head model
+    PARAM_KIND_HEADWEAR_BALD_EAR_0 = 44, // warbonnet, wigs: the bald head model with ears
+    PARAM_KIND_HEADWEAR_BALD_EAR_1 = 45, // Roman helmet, Toad hat, veils: the bald head model with ears
+    PARAM_KIND_HEADWEAR_BALD_0 = 46,   // knit caps, hoods, wigs: the bald head model
+    PARAM_KIND_HEADWEAR_BALD_1 = 47,   // helmets, ski mask: the bald head model
+    PARAM_KIND_HEADWEAR_UNKNOWN_48 = 48, // ogre masks, Majora's Mask, birthday shades (the normal head model)
+    PARAM_KIND_NUM = 50,
+};
+
+// The part of the outfit an item is worn as (the high four bits of byte 0x0D of the entry of its ParamKind in romfs
+// Item/Param/Outfit.bin; GetItemClothesPart returns CLOTHES_PART_NONE from CLOTHES_PART_NUM on; names are ours)
+enum ClothesPart : u8
+{
+    CLOTHES_PART_NONE = 0,
+    CLOTHES_PART_HAT = 1,       // PARAM_KIND_HEADWEAR_*
+    CLOTHES_PART_ACCESSORY = 2, // PARAM_KIND_ACCESSORY
+    CLOTHES_PART_TOPS = 3,      // the dresses, tops, wet suits and custom design tops
+    CLOTHES_PART_BOTTOMS = 4,   // pants, shorts, skirts
+    CLOTHES_PART_SOCKS = 5,     // tights, socks, ankle socks
+    CLOTHES_PART_SHOES = 6,
+    CLOTHES_PART_TOOL = 7,      // the tools (held in the hand)
+    CLOTHES_PART_NUM = 8,
+};
+
+// The entry of an item::ParamKind in romfs Item/Param/Outfit.bin (50 entries of 14 bytes; names are ours)
+struct OutfitParam
+{
+    u16 toolAnim;   // 0x0 the tool animation of the players (Func6E61CC)
+    u16 unk_0x2;
+    char unk_0x4[9]; // 0x4 a model name for the clothes ("onpL", "shtH_nml", "pntL", "Common" ...), empty for the rest
+    u8 flags : 4;   // 0xD bit 2: ToolBank::HasKindFlag (rods and nets)
+    u8 part : 4;    // 0xD item::ClothesPart (GetItemClothesPart, AcPlayer::CanKeepHeldItemAt)
+};
+ASSERT_SIZE(OutfitParam, 0xE);
+
 // the parameters of a kind of item (names are ours)
 struct KindParamEntry
 {
@@ -279,6 +367,9 @@ ASSERT_SIZE(ParamFgEntry, 0x10);
 const ParamItemEntry* GetParamItemEntry(const SvFgName& item); // 0x00536854 (name after libgarden's item header)
 // the entry of the kind of the item (NULL if it has none)
 const KindParamEntry* GetKindParamEntry(const SvFgName& item); // 0x005368C0 (name is ours)
+// the entry of the item::ParamKind of the item in Item/Param/Outfit.bin (NULL: no parameters, a kind from PARAM_KIND_NUM
+// on or the file is not loaded)
+const OutfitParam* GetOutfitParam(const SvFgName* item); // 0x00536114 (name is ours)
 // the entry of a field object (the names up to 0xFD)
 const ParamFgEntry* GetParamFgEntry(const SvFgName& item); // 0x002FCFB4 (name is ours)
 // the index of the field object (the 254 field objects; -1 for other items; a copy of an inline function; name is ours)

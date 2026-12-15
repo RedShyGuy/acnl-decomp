@@ -12,14 +12,6 @@ class AcStrc;
 // (objects of other files that BsStrcMgr uses; meanings unknown)
 // cleared in EndInitialize outside the multiplayer
 extern u8 g_Unknown998C70[18];
-// its float at +0x204 above 0 sets BsStrcMgr::m_Unknown6B5D (BsPlayerMgr clears two floats of it)
-struct UnknownAAFF90
-{
-    u8 _0[0x204];
-    f32 unk204; // 0x204
-    f32 unk208; // 0x208 (BsWeatherSakura: the petals of the village fade with 1 - this)
-};
-extern UnknownAAFF90 g_UnknownAAFF90;
 
 struct FieldObjectList;
 struct FieldObjectEntry;
@@ -81,12 +73,16 @@ void Func6FB77C(FieldRect* rect, bool flag); // 0x006FB77C
 
 // the position of a structure (a module function)
 const nn::math::VEC3* Func150428(AcStrc* strc); // 0x00150428 (ModuleOutdoor +0x07E690)
+// a position of the structure for the camera (AcPlayer::StartFaceCutoutCamera takes its x when AcStrc::vf_0x90 is true)
+void Func1502C8(nn::math::VEC3* out, AcStrc* strc); // 0x001502C8 (ModuleOutdoor +0x07E698)
 
 
 // the functions of AcStrc (ModuleOutdoor) and other structure classes of the modules, reached through the import thunks of
 // static.crs (meanings unknown)
 // the kind of the structure (EndInitialize: 144.. are special)
 u8 Func1500B0(AcStrc* strc); // 0x001500B0 (ModuleOutdoor +0x07E768)
+// (the fire pit of the AutoCamp, BsStrcMgr::m_pFirePit; AcPlayer::TryStartStrcAction: false = no action; meaning unknown)
+bool Func1502F0(Actor* firePit); // 0x001502F0 (ModuleOutdoor +0x07DCFC)
 bool Func150420(AcStrc* strc); // 0x00150420 (ModuleOutdoor +0x07E31C)
 // (ModuleDowntown) the Main Street building stays out of the arrays (meaning unknown)
 bool Func150410(AcStrc* strc); // 0x00150410 (ModuleDowntown +0x010780)

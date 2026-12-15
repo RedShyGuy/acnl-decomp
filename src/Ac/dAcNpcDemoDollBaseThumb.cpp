@@ -1,5 +1,6 @@
 // The Thumb part of AcNpcDemoDollBase (the steps of the initialization and finalization).
 #include "Ac/dAcNpcDemoDollBase.h"
+#include "Player/dPlayerApi.h"
 #include "Human/dHumanAnimName.h"
 #include "Human/dHumanModel.h"
 #include "Npc/dNpcDemoDollTalkRecept.h"
@@ -14,7 +15,7 @@ bool AcNpcDemoDollBase::EndInitialize()
     if (m_IsState27) {
         m_Action.RequestState27(0);
     }
-    if (m_IsTurnedToPlayer && Func5C37B0(netgame::PLAYER_NO_MY_NO, true) != NULL) {
+    if (m_IsTurnedToPlayer && PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true) != NULL) {
         const math::Angle16 angle = GetAngleToPlayer(netgame::PLAYER_NO_MY_NO);
         m_Rotation.y = angle;
         m_PrevRotation.y = angle;

@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuEdit.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsHandCursor.h"
@@ -554,14 +555,14 @@ oml::framework::Result BsMenuEdit::Finalize()
         s_EditDesign.SetCreatorToCurrentPlayer();
         s_EditDesign.SetTitle(title);
         if (!s_Settings.isSpecial) {
-            Func5C4398(s_Settings.designSlot);
+            PlayerTakeOffDesign(s_Settings.designSlot);
         }
         if (s_Settings.isSpecial) {
             GetGardenData()->strcData.stands[s_Settings.specialSlot].pattern.Assign(&s_EditDesign);
         }
         static_cast<SvMyDesign*>(Func20C4C8(SvGetCurrentPlayer()->patterns, s_Settings.designSlot))->Assign(&s_EditDesign);
         BsMenuMgr::s_Result = 1;
-        Func6F0C80(17, 1);
+        Func6F0C80(SV_ACTIVITY_DESIGN_SAVED, 1);
     } else {
         BsMenuMgr::s_Result = 0;
     }

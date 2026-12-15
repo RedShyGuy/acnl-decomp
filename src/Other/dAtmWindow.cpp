@@ -1,4 +1,5 @@
 #include "Other/dAtmWindow.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsSvMgr.h"
@@ -35,8 +36,6 @@ const u32 NUMBER_ARG_1 = 9;
 const u32 NUMBER_ARG_2 = 5;
 const u32 NUMBER_ARG_3 = 4;
 const u32 NUMBER_ARG_3_REGION_8 = 1;
-// the count of Func6F0C80 for a donation
-const s32 COUNT_DONATION = 7;
 
 // the coupons of the player (an encoded value in the initiatives)
 DECOMP_ALWAYS_INLINE SvEncValue& GetCoupons(SvPlayer* player)
@@ -109,7 +108,7 @@ void AtmWindow::Apply()
         Func6A5CC4(Func30CEDC(), m_Input);
         GetCensus()->AddBellsSpent(m_Input);
         GetCensus()->AddPublicWorkExpenses(m_Input);
-        if (Func5C3750()) {
+        if (PlayerIsOwnSaveValid()) {
             // (the argument of a removed debug output)
             Func30CEDC();
             if (Func70BFB0() != 0) {
@@ -122,7 +121,7 @@ void AtmWindow::Apply()
             u32 bells = m_Input;
             netgame::EnqueuePacket(netgame::PACKET_DONATION, netgame::PLAYER_NO_TARGET_ALL, &bells, sizeof(bells));
         }
-        Func6F0C80(COUNT_DONATION, m_Input);
+        Func6F0C80(SV_ACTIVITY_DONATION, m_Input);
         break;
     case KIND_COUPONS: {
         GetCoupons(player).Sub(m_Input);

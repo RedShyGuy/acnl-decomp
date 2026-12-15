@@ -44,19 +44,33 @@ HumanAnimEntry* Func770970(HumanAnimTable* table, u32 id); // 0x00770970
 // (HumanAnimName, 0: none) and flags
 struct HumanAnimInfo
 {
-    u16 toolAnimNet;      // 0x00 (ToolBank::TOOL_KIND_NET)
-    u16 toolAnimFishingRod;     // 0x02 (ToolBank::TOOL_KIND_FISHING_ROD)
-    u16 toolAnimSlingshot;    // 0x04 (ToolBank::TOOL_KIND_SLINGSHOT)
-    u16 toolAnimShovel;    // 0x06 (ToolBank::TOOL_KIND_SHOVEL)
-    u16 toolAnimFryingPan;  // 0x08 (ToolBank::TOOL_KIND_FRYING_PAN)
-    u16 toolAnimFryingPan1; // 0x0A (ToolBank::TOOL_KIND_FRYING_PAN with the value 1 of PlayToolAnim)
-    u16 toolAnimToyHammer;   // 0x0C (ToolBank::TOOL_KIND_TOY_HAMMER)
+    u16 toolAnimNet;      // 0x00 (item::PARAM_KIND_NET)
+    u16 toolAnimFishingRod;     // 0x02 (item::PARAM_KIND_FISHING_ROD)
+    u16 toolAnimSlingshot;    // 0x04 (item::PARAM_KIND_SLINGSHOT)
+    u16 toolAnimShovel;    // 0x06 (item::PARAM_KIND_SHOVEL)
+    u16 toolAnimFryingPan;  // 0x08 (item::PARAM_KIND_FRYING_PAN)
+    u16 toolAnimFryingPan1; // 0x0A (item::PARAM_KIND_FRYING_PAN with the value 1 of PlayToolAnim)
+    u16 toolAnimToyHammer;   // 0x0C (item::PARAM_KIND_TOY_HAMMER)
     u8 freeArms;          // 0x0E the arms an arm animation may take during this animation (HumanModel::ArmFlag)
     u8 armFlags;          // 0x0F the arms of this animation as an arm animation (low four bits)
+    // flags (only the bits named that the decompiled code tests by name)
+    enum Flag : u8
+    {
+        FLAG_SWIM_EFFECTS = 1 << 2, // AcPlayer::UpdateAnimEffects puts the effects of swimming (name is ours)
+    };
     u8 flags;             // 0x10 (bit 0: PlayerModel may play it in slot 1; bit 3: on the curve of the world; bit 4: a
                           // one-time face animation stays at its end; bit 5: loop; bit 6: a tool animation without a
                           // tool; meanings of the others unknown)
-    u8 flags2;            // 0x11 (bit 7: PlayerModel may play animations in slot 1 during this one)
+    // the bits of flags2 (names are ours)
+    enum Flag2 : u8
+    {
+        FLAG2_NO_MORPH_REMOTE = 1 << 3, // AcPlayer::PlayAnim: a remote player leaves it without morphing
+        FLAG2_SWAY_FG_AT_END = 1 << 4,  // at the end of the one-time animation AcPlayer::UpdateModel calls
+                                        // AcPlayer::SwayFgAtPosition
+        FLAG2_SWAY_FG_AT_START = 1 << 5, // AcPlayer::PlayAnim calls AcPlayer::SwayFgAtPosition when it starts
+                                         // one time from frame 0
+    };
+    u8 flags2;            // 0x11 Flag2 (bit 7: PlayerModel may play animations in slot 1 during this one)
 };
 // the information of id
 const HumanAnimInfo* Func6E6268(u32 id); // 0x006E6268
@@ -65,8 +79,8 @@ class SvFgName;
 u16 Func6E6050(const SvFgName* item); // 0x006E6050
 
 // (functions of the game that HumanModel calls; names after the addresses while the purpose is unknown)
-// the position of value between from and to as a factor 0..1 (1 when from == to)
-f32 Func5D505C(f32 value, f32 from, f32 to); // 0x005D505C
+// the position of value between from and to as a factor 0..1 (1 when from == to; name is ours)
+f32 CalcClampedRatio(f32 value, f32 from, f32 to); // 0x005D505C
 // (two values of the object 0x009530CC)
 f32 Func1E65C8(); // 0x001E65C8
 f32 Func1E72C4(); // 0x001E72C4
@@ -97,3 +111,6 @@ const nw::anim::res::ResAnim* Func6E5778(u32 id); // 0x006E5778
 nw::anim::res::ResAnim Func6E57C0(u32 id, nw::os::IAllocator* allocator); // 0x006E57C0
 const nw::anim::res::ResAnim* Func6E5864(u32 id); // 0x006E5864
 nw::anim::res::ResAnim Func6E58AC(u32 id, nw::os::IAllocator* allocator); // 0x006E58AC
+
+// the animation is NET_POSE_WAIT_1 or NET_POSE_WALK_1 (game code that is not decompiled yet; name is ours)
+bool IsNetPoseAnim(u16 anim); // 0x006E58E8

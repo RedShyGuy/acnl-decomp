@@ -1,4 +1,5 @@
 #include "Other/dController.h"
+#include "Player/dPlayerApi.h"
 
 #include "applet/dErrEulaMgr.h"
 #include "sead/seadController.h"

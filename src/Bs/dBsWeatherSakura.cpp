@@ -1,4 +1,5 @@
 #include "Bs/dBsWeatherSakura.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsStrcMgrExtern.h"
 #include "Ac/dAcRobjTrain.h"
 #include "Bs/dBsWeatherExtern.h"
@@ -382,9 +383,9 @@ void BsWeatherSakura::DrawPetals(nw::gfx::MeshRenderer* /*renderer*/)
             const math::Angle16 zero = {0};
             nn::math::MTX34 mtx;
             MakeWorldCurveMatrix(&mtx, &petal->m_Position, zero);
-            ssys::ma::RotateX(&mtx, petal->m_Rotation[0]);
-            ssys::ma::RotateY(&mtx, petal->m_Rotation[1]);
-            ssys::ma::RotateZ(&mtx, petal->m_Rotation[2]);
+            ssys::ma::RotateX(&mtx, {static_cast<u16>(petal->m_Rotation[0])});
+            ssys::ma::RotateY(&mtx, {static_cast<u16>(petal->m_Rotation[1])});
+            ssys::ma::RotateZ(&mtx, {static_cast<u16>(petal->m_Rotation[2])});
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PETAL_SCALE, PETAL_SCALE, PETAL_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
@@ -446,8 +447,8 @@ oml::framework::Result BsWeatherSakura::Calc()
     m_Alpha = 1.0f;
     // in the village the petals fade (with my player there)
     if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) &&
-        demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
-        m_Alpha = 1.0f - g_UnknownAAFF90.unk208;
+        PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL) {
+        m_Alpha = 1.0f - g_PlayerWork.unk_0x2AA08;
     }
     m_FrameCount++;
     UpdatePetals();

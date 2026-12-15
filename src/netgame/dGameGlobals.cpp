@@ -12,7 +12,5 @@ u8 g_EnteringPlayer = PLAYER_NO_INVALID;
 // 0x00954238
 void* g_pUnknown954238;
 // 0x00A83000
-u8 g_UnknownA83000[4];
-// 0x00AAFF14
-u8 g_UnknownAAFF14;
+UnknownA83000 g_UnknownA83000;
 } // namespace netgame

@@ -1,4 +1,5 @@
 #include "stage/stage_Api.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Bs/dBsPlayerMgr.h"
 #include "Bs/dBsScene.h"
@@ -509,7 +510,7 @@ bool PlacePlayer(const Command* command)
         return false;
     }
     if (current == NAME_VILLAGE && previous == NAME_DOWNTOWN && action == PLAYER_ACTION_EXIT_CONNECTION_RUN) {
-        SetPlayerArrivalType(2);
+        PlayerSetArrivalType(PLAYER_ARRIVAL_DOWNTOWN);
     }
     return true;
 }
@@ -945,7 +946,7 @@ u32 GetEnvironmentSound(Name name)
 bool IsHutOfBorrowingRace(Name name)
 {
     if (IsTourStage() && TourData::s_pInstance != NULL && IsKind(KIND_ISLAND_HUT, name) &&
-        GetTourType(TourData::s_pInstance->m_Tour) == 11) {
+        GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_BORROWING_RACE) {
         return true;
     }
     return false;

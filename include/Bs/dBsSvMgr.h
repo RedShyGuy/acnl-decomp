@@ -48,8 +48,63 @@ void Func27EBF0(SvStepInner* request); // 0x0027EBF0
 struct SvPlayer;
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src); // 0x006BD94C
 void Func17D478(); // 0x0017D478
-void Func6F0C80(s32 a, s32 b); // 0x006F0C80
-void Func24BD74(s32 a, s32 b); // 0x0024BD74
+// the 18 counters of the current player at SvPlayer +0x88C4 (each at most 255; what reads them is not known yet). The
+// names are ours, after the code that counts.
+enum SvActivityCounter {
+    SV_ACTIVITY_FISH_CAUGHT = 0,       // AcPlayer::OnCatchFish
+    SV_ACTIVITY_INSECT_CAUGHT = 1,     // AcPlayer::OnCatchInsect
+    SV_ACTIVITY_SEA_CREATURE_CAUGHT = 2, // AcPlayer::OnCatchSeaCreature
+    SV_ACTIVITY_FLOWER_PLANTED = 3,    // fgobj::PlaceAction::PlaceResult
+    SV_ACTIVITY_SAPLING_PLANTED = 4,   // fgobj::PlaceAction::PlaceResult
+    SV_ACTIVITY_TREE_CUT = 5,          // fgobj::PlaceAction::PlaceResult
+    SV_ACTIVITY_UNKNOWN_6 = 6,
+    SV_ACTIVITY_DONATION = 7,          // AtmWindow (the Bells donated)
+    SV_ACTIVITY_UNKNOWN_8 = 8,
+    SV_ACTIVITY_FLOWER_WATERED = 9,    // fgobj (the flowers the own watering can reaches)
+    SV_ACTIVITY_WEED_PULLED = 10,      // fgobj::PlaceAction::PlaceResult
+    SV_ACTIVITY_VILLAGER_TALK = 11,    // AcNpcNml (a talk with a villager begins)
+    SV_ACTIVITY_BACK_IN_OWN_TOWN = 12, // BsSvMgr::SaveStep::Step_BackInOwnTown
+    SV_ACTIVITY_OUTFIT_CHANGED = 13,   // AcPlayer (CHANGE_OUTFIT)
+    SV_ACTIVITY_UNKNOWN_14 = 14,
+    SV_ACTIVITY_VILLAGER_FAVOR = 15,   // AcNpcNml::TalkRcpt (a favor for a villager is rewarded)
+    SV_ACTIVITY_PLAY_MINUTES = 16,     // SvPlayer::AddPlaytime (the full minutes)
+    SV_ACTIVITY_DESIGN_SAVED = 17,     // BsMenuEdit (a design is saved)
+    SV_ACTIVITY_NUM = 18,
+};
+void Func6F0C80(s32 counter, s32 count); // 0x006F0C80 (SvActivityCounter)
+
+// The values of the badges of the current player (SvPlayerBadges::badgeValues; the index of a value is not the order of
+// the badge names of STR_BadgeM, romfs Badge/BadgeParameter.bin maps them). The names are ours, after the code that
+// counts (and the badge for it); the others are unknown so far.
+enum SvBadgeValue {
+    SV_BADGE_VALUE_FISH = 0,           // AcPlayer::OnCatchFish (Angler)
+    SV_BADGE_VALUE_INSECTS = 1,        // AcPlayer::OnCatchInsect (Bug Catcher)
+    SV_BADGE_VALUE_SEA_CREATURES = 2,  // AcPlayer::OnCatchSeaCreature
+    SV_BADGE_VALUE_UNKNOWN_3 = 3,
+    SV_BADGE_VALUE_UNKNOWN_4 = 4,
+    SV_BADGE_VALUE_UNKNOWN_5 = 5,
+    SV_BADGE_VALUE_UNKNOWN_6 = 6,
+    SV_BADGE_VALUE_TRAVEL = 7,         // BsSvMgr::SaveStep::Step_BackInOwnTown (Traveler)
+    SV_BADGE_VALUE_HOST = 8,           // the visits received (Host)
+    SV_BADGE_VALUE_PLANTING = 9,       // fgobj::PlaceAction::PlaceResult (Gardener)
+    SV_BADGE_VALUE_UNKNOWN_10 = 10,
+    SV_BADGE_VALUE_UNKNOWN_11 = 11,
+    SV_BADGE_VALUE_UNKNOWN_12 = 12,
+    SV_BADGE_VALUE_UNKNOWN_13 = 13,
+    SV_BADGE_VALUE_WEEDS = 14,         // fgobj::PlaceAction::PlaceResult (Weed Hunter)
+    SV_BADGE_VALUE_UNKNOWN_15 = 15,
+    SV_BADGE_VALUE_UNKNOWN_16 = 16,
+    SV_BADGE_VALUE_UNKNOWN_17 = 17,
+    SV_BADGE_VALUE_UNKNOWN_18 = 18,
+    SV_BADGE_VALUE_UNKNOWN_19 = 19,
+    SV_BADGE_VALUE_UNKNOWN_20 = 20,
+    SV_BADGE_VALUE_UNKNOWN_21 = 21,
+    SV_BADGE_VALUE_VILLAGER_FAVOR = 22, // AcNpcNml::TalkRcpt (Samaritan)
+    SV_BADGE_VALUE_UNKNOWN_23 = 23,
+    SV_BADGE_VALUE_NUM = 24,
+};
+// adds count to a badge value of the current player (SvBadgeValue; name is ours)
+void AddBadgeValue(s32 badge, s32 count); // 0x0024BD74
 void Func1266A0(); // 0x001266A0
 void Func30C948(); // 0x0030C948
 void Func27E778(s32 a, s32 b); // 0x0027E778
@@ -58,13 +113,8 @@ void Func5D0334(); // 0x005D0334
 // (called by the steps of the saves of the network game; names after the addresses)
 struct SvPlayerOutfit;
 class SvFgName;
-const SvFgName* Func71B3B8(const SvPlayerOutfit* outfit); // 0x0071B3B8 (the tops of an outfit if of type 3, else SvFgName::s_Empty)
 void Func27B1EC(SvPlayerOutfit* outfit); // 0x0027B1EC
 void Func27B1F4(SvPlayerOutfit* outfit, const SvFgName* item); // 0x0027B1F4
-void Func5C344C(const SvFgName* item); // 0x005C344C
-void Func5C73D0(); // 0x005C73D0
-void Func5C4BA4(); // 0x005C4BA4
-void Func5C6F6C(); // 0x005C6F6C
 // (the exhibition steps: an object of the exhibition (pointer at 0x00953630) is set up; the callbacks of its save)
 extern void* g_pUnknown953630;
 void Func2E1DE4(void* object); // 0x002E1DE4

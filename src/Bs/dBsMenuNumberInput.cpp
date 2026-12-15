@@ -245,7 +245,7 @@ void BsMenuNumberInput::SetupKind()
         break;
     case ComTitle::KIND_BELLS_2: {
         // at most the bells of the wallet
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
         // (the argument of a removed debug output)
         Func30CEDC();
         const s32 limit = Func70BFB0();

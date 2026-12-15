@@ -127,7 +127,7 @@ public:
     // the talk keeps the camera in MODE_HOUSE and MODE_REDECORATE
     void vf_0x90(u8 message) override; // 0x00210860 slot 0x90
     // a goal of the follower (a: a const nn::math::VEC3*; only in STATE_WAIT)
-    s32 vf_0xC8(u32 a, u32 b) override; // 0x00210BB0 slot 0xC8
+    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind) override; // 0x00210BB0 slot 0xC8
     void vf_0x114() override; // 0x00210BF4 slot 0x114
     // the state after a talk
     void vf_0x11C() override; // 0x00210AC4 slot 0x11C

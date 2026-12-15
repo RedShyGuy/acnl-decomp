@@ -1,5 +1,6 @@
 #include "Ac/dAcObjectBase.h"
 #include "Ac/dAcInsectCommon.h"
+#include "Bs/dBsInsectFieldMgrExtern.h"
 
 // ctor address unknown
 AcInsectCommon::AcInsectCommon()
@@ -16,9 +17,10 @@ bool AcInsectCommon::CanCalc() const
 {
 }
 
-// 0x007191BC slot 0x44 | virtual slot, introduced by AcObjectBase
-void AcInsectCommon::vf_0x44()
+// 0x007191BC slot 0x44 (name is ours)
+SvFgName AcInsectCommon::GetItem() const
 {
+    return MakeInsectItem(m_InsectId, m_ItemUnique);
 }
 
 // 0x002D5F2C slot 0x50 | virtual slot, introduced by AcObjectBase
@@ -42,7 +44,7 @@ void AcInsectCommon::vf_0x84()
 }
 
 // 0x0011C12F slot 0x8C | slot vf_0x00 of ChangeRentalBase
-void AcInsectCommon::vf_0x8C()
+u32 AcInsectCommon::vf_0x8C()
 {
 }
 

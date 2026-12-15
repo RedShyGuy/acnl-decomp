@@ -1,6 +1,7 @@
 // Saharah (AcNpcSpRollan): the ARM part; the steps of the initialization are in dAcNpcSpRollanThumb.cpp, the talk in
 // dAcNpcSpRollan_TalkRecept.cpp.
 #include "Ac/dAcNpcSpRollan.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -179,7 +180,7 @@ bool AcNpcSpRollan::EndInitialize()
             if (Func2FC0D0()[FLAG_REDECORATE]) {
                 // the house shakes, then the redecoration (MODE_REDECORATE)
                 SoundMgr::SPrepareSoundInFreeHandle(STRM_BGM_FLD_CML);
-                demo::Func5C3998();
+                Func5C3998();
                 m_pRecept->m_TalkCtrl.m_IsCameraKept = true;
                 m_pRecept->m_TalkCtrl.m_IsCameraKeptAtEnd = false;
                 Func5C933C();
@@ -248,12 +249,12 @@ void AcNpcSpRollan::vf_0x90(u8 /* message */)
 }
 
 // 0x00210BB0
-s32 AcNpcSpRollan::vf_0xC8(u32 a, u32 /* b */)
+s32 AcNpcSpRollan::SetFollowGoal(const nn::math::VEC3* goal, u32 /* doorKind */)
 {
     if (m_State != STATE_WAIT) {
         return 0;
     }
-    m_Follower.SetGoal(reinterpret_cast<const nn::math::VEC3*>(a));
+    m_Follower.SetGoal(goal);
     return 1;
 }
 

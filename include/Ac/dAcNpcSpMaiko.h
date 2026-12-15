@@ -95,8 +95,7 @@ public:
     oml::framework::Result UpdateFinalize() override; // 0x001098BD slot 0x88
     // the messages 3 and 5: the talk ends (after STATE_TALK with SequenceAfterTalk)
     void vf_0x90(u8 message) override; // 0x001F250C slot 0x90
-    // a goal of the follower (a: a const nn::math::VEC3*; BsNpcMgr::PassToGuardOwner)
-    s32 vf_0xC8(u32 a, u32 b) override; // 0x001F2C28 slot 0xC8
+    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind) override; // 0x001F2C28 slot 0xC8
     void vf_0x114() override; // 0x001F3830 slot 0x114
     // the state after a talk
     void vf_0x11C() override; // 0x001F28C8 slot 0x11C
@@ -135,7 +134,7 @@ public:
     void UpdateStateUnknown21(); // 0x001F2FC4
     void UpdateStateTrainTurn(); // 0x001F3030
     void UpdateStateStationUnknown9(); // 0x001F30AC
-    // the talk check of STATE_TALK (m_pTalkCheck): the player is moved next to her (Func5C1BEC), she plays NODOOR_OUT_1
+    // the talk check of STATE_TALK (m_pTalkCheck): the player is moved next to her (PlayerStartApproachDoorEx), she plays NODOOR_OUT_1
     // and then follows (true: done)
     bool SequenceAfterTalk(); // 0x001F30B0
     void BeginStateUnknown5(); // 0x001F31A4

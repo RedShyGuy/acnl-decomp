@@ -1,6 +1,7 @@
 #include "Bs/dBsPlayerMgr.h"
 
 #include <cstring>
+#include "Player/dBoatSeats.h"
 #include "Bs/dBsPlayerMgrExtern.h"
 #include "Bs/dBsSvMgr.h"
 #include "Other/dHeapInit.h"
@@ -98,14 +99,14 @@ oml::framework::Result BsPlayerMgr::UpdateInitialize()
 bool BsPlayerMgr::StartInitialize()
 {
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
-        std::memset(Func5C1A20(), 0xFF, 4);
+        std::memset(PlayerGetBoatSeats(), 0xFF, sizeof(BoatSeats));
     }
     if (stage::GetPrevious() == stage::NAME_TOUR_DESK || stage::GetPrevious() == stage::NAME_PREPARE_TOUR) {
         if (stage::IsKind(stage::KIND_TOUR, stage::GetCurrent())) {
             GiveTourItems();
         }
     }
-    Func5C72A8();
+    PlayerClearHeightValues();
     CreateBankHeap();
     return true;
 }
@@ -145,8 +146,8 @@ void BsPlayerMgr::PlaceOtherPlayers()
             continue;
         }
         const PlayerState* state = PlayerGetState(player);
-        nn::math::VEC3 position(static_cast<f32>(state->positionX) * 0.25f, 0.0f,
-                                static_cast<f32>(state->positionZ) * 0.25f);
+        nn::math::VEC3 position(static_cast<f32>(state->position.x) * 0.25f, 0.0f,
+                                static_cast<f32>(state->position.z) * 0.25f);
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
         math::Angle16Vec3 rotation;
         rotation.x.value = 0;
@@ -167,7 +168,7 @@ void BsPlayerMgr::GiveTourItems()
 {
     TourData* tour = TourData::s_pInstance;
     if (tour != NULL) {
-        const bool isShovel = GetTourType(tour->m_Tour) == 3 && Func76FB7C(&tour->m_Seed) == 8;
+        const bool isShovel = GetTourType(tour->m_Tour) == isfactory::TOUR_TYPE_INSECT_CATCHING && Func76FB7C(&tour->m_Seed) == 8;
         SvFgName item(*tour->Func76F580());
         for (u32 i = 0; i < 4; i++) {
             SvPlayer* player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(i & 0xFF));
@@ -175,17 +176,17 @@ void BsPlayerMgr::GiveTourItems()
                 continue;
             }
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-            if (IsRentalItem(Func71B3B8(outfit))) {
+            if (IsRentalItem(outfit->GetTopWear())) {
                 Func27B1EC(outfit);
             }
-            if (IsRentalItem(Func71B394(outfit))) {
+            if (IsRentalItem(outfit->GetHeldItem())) {
                 outfit->heldItem = SvFgName::s_Empty;
             }
-            const u32 kind = Func76BB44(&item);
-            if (kind == 3) {
-                SvFgName worn(*Func71B3B8(outfit));
-                if (worn.GetKind() == 8) {
-                    if (item.GetKind() != 8) {
+            const item::ClothesPart part = GetItemClothesPart(&item);
+            if (part == item::CLOTHES_PART_TOPS) {
+                SvFgName worn(*outfit->GetTopWear());
+                if (worn.GetKind() == item::KIND_TOPS_WET_SUIT) {
+                    if (item.GetKind() != item::KIND_TOPS_WET_SUIT) {
                         Func27B1EC(outfit);
                         Func2BFDE0(&player->inventory, &worn, 0, 1);
                         Func27B1F4(outfit, &item);
@@ -193,7 +194,7 @@ void BsPlayerMgr::GiveTourItems()
                 } else {
                     Func27B1F4(outfit, &item);
                 }
-            } else if (kind == 7) {
+            } else if (part == item::CLOTHES_PART_TOOL) {
                 outfit->heldItem = item;
             } else {
                 outfit->heldItem = SvFgName::s_Empty;
@@ -229,7 +230,7 @@ oml::framework::Result BsPlayerMgr::Calc()
     if ((netgame::g_FrameCounter & 0x1FF) == 0) {
         Func5C78E8();
     }
-    Func5C99E4(g_UnknownAAFD58);
+    g_PlayerWork.stage.beanLandList.Update();
     return oml::framework::RESULT_SUCCESS;
 }
 

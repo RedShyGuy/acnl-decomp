@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "Exchange/dExchangeModelBank.h"
 #include "Item/dResLoader.h"
+#include "Item/item_Api.h"
 #include "Sv/dSvPlayer.h"
 
 // The bank of the tops of the player (class name from the RTTI; the member names are ours): per slot the model file
@@ -13,10 +14,10 @@
 // vtable 0x008F06F4 (vptr 0x008F06FC), offset_to_top -1200, 3 entries
 class PlayerTopsBank
     : public ::ExchangeModelBank<32891u, BankVramConfig<2800u, 2u, 8800u, 2u, false>,
-                                 ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD>, item::ResLoader, 2u, true>
+                                 ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY>, item::ResLoader, 2u, true>
 {
 public:
-    typedef ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD> Keyword;
+    typedef ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY> Keyword;
 
     PlayerTopsBank(); // 0x00273B58
     virtual ~PlayerTopsBank(); // 0x00273E0C slot 0x00
@@ -34,11 +35,11 @@ private:
     // (inline) the item that is loaded for keyword
     void GetItem(SvFgName* item) const
     {
-        if (Func76BB44(item) != 3) {
+        if (GetItemClothesPart(item) != item::CLOTHES_PART_TOPS) {
             if (m_pAppearance == NULL || m_pAppearance->playerOutfit.unk_0x20 != 0) {
-                *item = SvFgName(static_cast<SvFgName::ID>(0x2493));
+                *item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_MALE_VEST_UNUSED));
             } else {
-                *item = SvFgName(static_cast<SvFgName::ID>(0x2494));
+                *item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_FEMALE_VEST_UNUSED));
             }
         }
     }

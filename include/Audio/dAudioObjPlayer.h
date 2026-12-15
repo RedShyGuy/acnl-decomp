@@ -10,6 +10,9 @@ class AudioObjPlayer
 public:
     void Start(const nn::math::VEC3* world); // 0x00250190
     void Walk(f32 speed, u32 walkSound, u32 groundValue); // 0x002501C8
+    // (armlink made them nops that fall into the functions of m_Obj)
+    void Jump(u32 walkSound, u32 groundValue); // 0x002783D8
+    void Land(u32 walkSound, u32 groundValue); // 0x00278410
     void SetIsIgnoreMaster(bool isIgnoreMaster); // 0x00250200
     AudioObjPlayer(); // 0x002508F0
     // a sound that goes on while it is held in every frame / a sound that starts (SoundObj<4>, the results are dropped)

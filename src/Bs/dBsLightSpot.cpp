@@ -1,4 +1,5 @@
 #include "Bs/dBsLightSpot.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Other/dWorldCurve.h"
 #include "field/dFdInfo.h"
@@ -45,8 +46,8 @@ oml::framework::Result BsLightSpot::Calc()
     m_Position.x = 0.0f;
     m_Position.y = FdInfo::UNIT_WORLD_SIZE_XF;
     m_Position.z = FdInfo::UNIT_WORLD_SIZE_XF;
-    ssys::ma::RotateY(&m_Position, angle);
-    const nn::math::VEC3* player = Func5C2308(4, true);
+    ssys::ma::RotateY(&m_Position, {static_cast<u16>(angle)});
+    const nn::math::VEC3* player = PlayerGetMapPosition(4, true);
     if (player != NULL) {
         m_Position.x += player->x;
         m_Position.y += player->y;

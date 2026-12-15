@@ -32,7 +32,6 @@ bool Func331AE4(u8* out, const SvFgName* item, s32 index); // 0x00331AE4
 
 bool Func76F030(const void* arg); // 0x0076F030
 bool Func11A7F6(void* npc, u8 saveNo); // 0x0011A7F6 (Thumb)
-SvFgName Func5C1368(); // 0x005C1368
 
 // (positions, defined in dAcNpcNml.cpp)
 extern nn::math::VEC3_ g_Unknown986380;

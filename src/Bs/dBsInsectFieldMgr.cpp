@@ -1,4 +1,5 @@
 #include "Bs/dBsInsectFieldMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcInsectFieldBase.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
 #include "Bs/dBsInsectFieldMgrExtern.h"
@@ -331,7 +332,7 @@ void BsInsectFieldMgr::UpdateAnts()
 {
     if (s_AntState == ANT_STATE_NONE || netgame::IsMultiPlayer() ||
         stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) ||
-        demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) == NULL) {
+        PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) == NULL) {
         return;
     }
     const u8 weather = s_Weather;
@@ -873,7 +874,7 @@ u8 BsInsectFieldMgr::PickInsect()
     SvPlayer* player = SvGetCurrentPlayer();
     // (at Festivale sometimes a feather)
     if (!stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) &&
-        demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL && player != NULL &&
+        PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false) != NULL && player != NULL &&
         player->playerFlags.finishedFirstDay && !player->playerFlags.unk_0x2B_7 &&
         event::IsActive(event::EVENT_ID_FESTIVALE)) {
         u32 count = 0;

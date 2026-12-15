@@ -23,12 +23,13 @@ public:
     virtual ~AcInsectCommon(); // 0x0024FA60 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0024FA20 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual bool CanCalc() const; // 0x0024F7F4 slot 0x20 | slot vf_0x20 of oml::framework::Process
-    virtual void vf_0x44(); // 0x007191BC slot 0x44 | virtual slot, introduced by AcObjectBase
+    SvFgName GetItem() const override; // 0x007191BC slot 0x44
     virtual void vf_0x50(); // 0x002D5F2C slot 0x50 | virtual slot, introduced by AcObjectBase
     virtual void vf_0x58(); // 0x0024F8CC slot 0x58 | virtual slot, introduced by AcObjectBase
     virtual void vf_0x5C(); // 0x0024F95C slot 0x5C | virtual slot, introduced by AcObjectBase
     virtual void vf_0x84(); // 0x007191D0 slot 0x84 | virtual slot, introduced by AcObjectBase
-    virtual void vf_0x8C(); // 0x0011C12F slot 0x8C | slot vf_0x00 of ChangeRentalBase
+    // (InsectCatcher::Catch takes no insect for which it is 1, 3 or 4; meaning unknown)
+    virtual u32 vf_0x8C(); // 0x0011C12F slot 0x8C | slot vf_0x00 of ChangeRentalBase
     virtual void vf_0x90(); // 0x007191B4 slot 0x90 | virtual slot, introduced by AcInsectCommon
     virtual void vf_0x94(); // 0x007191C8 slot 0x94 | virtual slot, introduced by AcInsectCommon
     virtual void vf_0x98(); // 0x0011C12F slot 0x98 | slot vf_0x00 of ChangeRentalBase
@@ -36,7 +37,7 @@ public:
 
     // (the members that BsInsectFieldMgr reads; the layout follows with the code of the insects, names are ours)
     u32 _unk48[(0xC4 - 0x48) / 4]; // (words: GCC would put bytes into the tail padding of the base, ARMCC does not)
-    u8 _unkC4[2];
+    u16 m_ItemUnique;              // 0xC4 SvFgName::SetUnique of the item (0: a random one, see MakeInsectItem)
     u8 m_State;                    // 0xC6 (2: active; BsInsectFieldMgr lets only active insects flee)
     u8 _unkC7[2];
     u8 m_InsectId;                 // 0xC9 item::InsectID

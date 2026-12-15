@@ -1,4 +1,5 @@
 #include "Bs/dBsNameWindow.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsCommonDialog.h"
 #include "weather/weather_Api.h"
@@ -749,7 +750,7 @@ s32 IFlowRecept::Branch41(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 1;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
-        if (IsMiiMask(Func71B33C(&player->playerAppearance.playerOutfit))) {
+        if (IsMiiMask(player->playerAppearance.playerOutfit.GetHat())) {
             value = 0;
         }
     }
@@ -1321,7 +1322,7 @@ bool IFlowRecept::LoadFlow(FlowFile* file, const sead::SafeStringBase<char>& nam
 s32 IFlowRecept::Branch32(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func5C3750());
+    return SelectCase(index, PlayerIsOwnSaveValid());
 }
 
 // 0x005DBE18 (name is ours)
@@ -1428,7 +1429,7 @@ s32 IFlowRecept::Branch34(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch54(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
-    return SelectCase(index, (g_Byte0xAAEAD4 & 0x20) != 0);
+    return SelectCase(index, (g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_5) != 0);
 }
 
 // 0x005DC088 (name is ours)
@@ -1593,7 +1594,7 @@ s32 IFlowRecept::Branch53(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 1;
-    if (Func5C7BDC() != NULL && Func717120() == 1) {
+    if (PlayerGetOwnHouse2() != NULL && Func717120() == 1) {
         value = 0;
     }
     *index = value;
@@ -1718,7 +1719,7 @@ s32 IFlowRecept::Branch40(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 1;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
-        u32 kind = Func713768(&player->playerAppearance);
+        u32 kind = GetValidHairStyle(&player->playerAppearance);
         if (kind - 17 <= 16) {
             if (param == kind - 17) {
                 value = 0;
@@ -1862,7 +1863,7 @@ s32 IFlowRecept::Branch36(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    if (Func5C7BDC() != NULL) {
+    if (PlayerGetOwnHouse2() != NULL) {
         u32 result = Func717120();
         if (result < 10) {
             value = result;
@@ -1987,7 +1988,7 @@ s32 IFlowRecept::EventMenu3(libms::Flow* flow, const libms::FlowNodeEvent& node)
             if (BsMenuMgr::s_Result == 0) {
                 return RESULT_DONE;
             }
-            if (demo::PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false) == NULL) {
+            if (PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false) == NULL) {
                 break;
             }
             DemoActor* actor = demo::GetTalkActor();
@@ -2013,7 +2014,7 @@ s32 IFlowRecept::EventMenu3(libms::Flow* flow, const libms::FlowNodeEvent& node)
             BsMenuMgr::OpenEdit(BsMenuMgr::s_Unknown950DB0, Func150288()->value);
             m_EventState++;
         } else if (param == 13) {
-            if (demo::PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false) == NULL) {
+            if (PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false) == NULL) {
                 break;
             }
             DemoActor* actor = demo::GetTalkActor();
@@ -2062,7 +2063,7 @@ void IFlowRecept::SetPocketItemAndNotify(const SvFgName* item, u32 b)
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, item, b, 1);
-        Func5C8CC4();
+        PlayerUpdateCensusPicturesReceived();
     }
 }
 
@@ -2239,7 +2240,7 @@ s32 IFlowRecept::Branch37(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    if (Func5C7BDC() != NULL && Func717120() != 2) {
+    if (PlayerGetOwnHouse2() != NULL && Func717120() != 2) {
         value = 1;
     }
     *index = value;
@@ -2251,7 +2252,7 @@ s32 IFlowRecept::Branch38(u32* index, const libms::FlowNodeBranch& node)
 {
     node.GetCaseNum();
     u32 value = 0;
-    void* object = Func5C7BDC();
+    void* object = PlayerGetOwnHouse2();
     if (object != NULL) {
         if (Func717120() == 9) {
             for (u32 i = 0; i < 6; i++) {

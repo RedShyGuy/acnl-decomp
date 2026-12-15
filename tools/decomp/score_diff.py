@@ -24,6 +24,7 @@ def load(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'gcc'))
+    ap.add_argument('--jobs', help='passed on to check.py')
     a = ap.parse_args()
     out_dir = os.path.join(a.build_dir, 'check')
     os.makedirs(out_dir, exist_ok=True)
@@ -31,7 +32,8 @@ def main():
     if os.path.exists(cur):
         shutil.copy(cur, prev)
     text = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'decomp', 'check.py'),
-                           '--build-dir', a.build_dir, '--all', '--show', '100000'],
+                           '--build-dir', a.build_dir, '--all', '--show', '100000']
+                          + (['--jobs', a.jobs] if a.jobs else []),
                           capture_output=True, text=True, cwd=ROOT).stdout
     open(cur, 'w', encoding='utf-8').write(text)
     print(next((l for l in text.splitlines() if l.startswith('fuzzy:')), 'fuzzy: no result'))

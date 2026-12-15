@@ -236,7 +236,7 @@ s32 AcNpcSpTourDesk::TalkRecept::OnBranch(u32* index, const libms::FlowNodeBranc
             if (*index == 0) {
                 break;
             }
-            const SvFgName* item = Func71B394(&player->playerAppearance.playerOutfit);
+            const SvFgName* item = player->playerAppearance.playerOutfit.GetHeldItem();
             if (!item->IsEmpty() && !IsRentalItem(item) && !Func30F704(item)) {
                 *index = 0;
             }

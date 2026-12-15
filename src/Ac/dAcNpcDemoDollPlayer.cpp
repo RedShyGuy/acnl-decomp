@@ -20,7 +20,7 @@ bool AcNpcDemoDollPlayer::EndInitialize()
     m_Action.m_MoveSpeeds[1] = 3.0f;
     m_Action.m_MoveSpeeds[2] = 4.0f;
     // the foot marks and the steps of the shoes
-    const SvFgName* shoes = Func71B3DC(&m_Model.m_Outfit);
+    const SvFgName* shoes = m_Model.m_Outfit.GetShoes();
     const bool hasShoes = shoes->IsUsual();
     const s32 footstep = shoes->IsUsual() ? item::GetShoesFootstep(*shoes) : 0;
     m_FootMarkKind = hasShoes;

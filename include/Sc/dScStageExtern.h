@@ -33,7 +33,6 @@ void Func1E8AAC(); // 0x001E8AAC
 void Func52E1B8(u32 mode); // 0x0052E1B8 (0 normal, 1 Downtown, 2 exhibition, 3 island demo, 4 LobbyIsland)
 void Func4DF0D0(); // 0x004DF0D0 (village, auto camps and the Reset Centre; not in multiplayer)
 void Func4E9C78(); // 0x004E9C78 (outdoor stages)
-void Func5C0664(); // 0x005C0664
 void Func4EA450(); // 0x004EA450 (title)
 void Func25D018(); // 0x0025D018 (title)
 
@@ -60,9 +59,22 @@ void Func52E654(); // 0x0052E654
 void Func4DEC78(); // 0x004DEC78
 void Func1E6488(); // 0x001E6488
 
-// a buffer that Calc clears every frame
+// a bit for each unit of the 112x112 units of the field, cleared by Calc every frame (AcPlayer::UpdateRodFall marks
+// the unit of the object at its float)
 struct UnknownAAEAF4
 {
+    // sets the bit of unit (x, z) and the flag (name is ours)
+    void SetUnit(s32 x, s32 z)
+    {
+        if (static_cast<u32>(x) < 112 && static_cast<u32>(z) < 112) {
+            const u32 index = z * 112 + x;
+            if (index < sizeof(data) * 8) {
+                data[index >> 3] |= 1 << (index & 7);
+                flag = 1;
+            }
+        }
+    }
+
     u8 data[0x620];
     u8 flag; // 0x620
 };

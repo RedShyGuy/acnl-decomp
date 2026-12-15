@@ -29,6 +29,14 @@ public:
         RAIN_AREA_OUTDOOR = 1,
         RAIN_AREA_INDOOR = 2,  // muffled
     };
+    // the ambient sound of the island (m_TourKind; the rows of s_TourSoundIds)
+    enum TourKind
+    {
+        TOUR_KIND_LOBBY = 0,  // the stages of the island (KIND_ISLAND)
+        TOUR_KIND_GAME = 1,   // the tour stages (KIND_TOUR)
+        TOUR_KIND_NONE = 2,
+        TOUR_KIND_NUM = 2,    // the kinds with sounds
+    };
     // the rain level of the weather at which the sounds are full (the original calls functions that armlink replaced
     // by these values)
     enum
@@ -101,7 +109,7 @@ public:
 
     static const s32 s_OutdoorFadeFrames[2];
     static const RainSound s_RainSounds[2];
-    static const u32 s_TourSoundIds[2][2];
+    static const u32 s_TourSoundIds[TOUR_KIND_NUM][2];
 
     s32 m_RainState;                  // 0x0C RainState
     s32 m_PrevRainState;              // 0x10
@@ -121,7 +129,7 @@ public:
     LevelRange m_HeavyRainRange;      // 0x70
     SoundFader m_OutdoorFader;        // 0x7C
     bool m_IsRainPending;             // 0x90 the rain starts when the boat arrives
-    s32 m_TourKind;                   // 0x94 0 lobby, 1 tour, 2 none
+    s32 m_TourKind;                   // 0x94 TourKind
     SoundFader m_TourFaders[2];       // 0x98 day, night
     s32 m_PositionX;                  // 0xC0
     s32 m_PositionY;                  // 0xC4

@@ -12,7 +12,7 @@ const SoundEnvMgr::RainSound SoundEnvMgr::s_RainSounds[2] = {
     {{0.6f, 0.8f}, {1.6f, 1.6f}, {5, 5}, {0.88f, 0.6f}},  // SE_ENV_RAIN_HEAVY
 };
 // 0x0083B8DC
-const u32 SoundEnvMgr::s_TourSoundIds[2][2] = {
+const u32 SoundEnvMgr::s_TourSoundIds[TOUR_KIND_NUM][2] = {
     {SE_ENV_TOUR_LOBBY_DAY, SE_ENV_TOUR_LOBBY_NIGHT},
     {SE_ENV_TOUR_GAME_DAY, SE_ENV_TOUR_GAME_NIGHT},
 };
@@ -21,7 +21,7 @@ const u32 SoundEnvMgr::s_TourSoundIds[2][2] = {
 SoundEnvMgr::SoundEnvMgr()
     : m_RainState(RAIN_NONE), m_PrevRainState(RAIN_NONE), m_IsStopped(true), m_RainArea(RAIN_AREA_NONE),
       m_IsStation(0), m_RainLevel(0), m_IsRainFading(false), m_IsHeavyRainFading(false), m_IsRainPending(false),
-      m_TourKind(2), m_PositionX(-1), m_PositionY(-1)
+      m_TourKind(TOUR_KIND_NONE), m_PositionX(-1), m_PositionY(-1)
 {
     m_RainRange.from = 0;
     m_RainRange.to = 0;
@@ -367,16 +367,16 @@ void SoundEnvMgr::StartStage()
         break;
     }
     if (stage::IsKind(stage::KIND_ISLAND, current)) {
-        StartLoop(s_TourSoundIds[0][mgr->IsNight()], 0);
-        m_TourKind = 0;
+        StartLoop(s_TourSoundIds[TOUR_KIND_LOBBY][mgr->IsNight()], 0);
+        m_TourKind = TOUR_KIND_LOBBY;
         return;
     }
     if (stage::IsKind(stage::KIND_TOUR, current)) {
         if (m_RainState == RAIN_START || m_RainState == RAIN_RAIN || m_RainState == RAIN_HEAVY) {
             return;
         }
-        StartLoop(s_TourSoundIds[1][mgr->IsNight()], 0);
-        m_TourKind = 1;
+        StartLoop(s_TourSoundIds[TOUR_KIND_GAME][mgr->IsNight()], 0);
+        m_TourKind = TOUR_KIND_GAME;
         return;
     }
     if (!stage::IsKind(stage::KIND_PLAYER_HOUSE, current) && !stage::IsKind(stage::KIND_NPC_HOUSE, current)) {
@@ -441,7 +441,7 @@ void SoundEnvMgr::SetLoopParam(f32 distance, f32 pan)
 // 0x001D9418
 void SoundEnvMgr::UpdateTour()
 {
-    if (m_IsStopped || m_TourKind != 0) {
+    if (m_IsStopped || m_TourKind != TOUR_KIND_LOBBY) {
         return;
     }
     SoundMgr* mgr = SoundMgr::s_pInstance;
@@ -583,7 +583,7 @@ void SoundEnvMgr::Stop()
         for (s32 i = 0; i < 2; i++) {
             m_LoopHandles[i].Stop(0);
         }
-        m_TourKind = 2;
+        m_TourKind = TOUR_KIND_NONE;
     }
     m_IsRainFading = false;
     m_RainFader.SoundFader::Reset(0.0f);

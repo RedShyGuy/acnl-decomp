@@ -60,7 +60,7 @@ inline bool CanReleaseBees()
     if (netgame::IsMultiPlayer()) {
         return false;
     }
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL || !player->playerFlags.finishedFirstDay) {
         return false;
     }
@@ -104,7 +104,7 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
 // a pick-up with full pockets waits for a confirmation (not for a pattern)
 inline PlaceType GetPickUpType(const SvFgName& item, PlaceType type)
 {
-    if (!item.IsPattern() && g_UnkAAFF18.pPlayer->inventory.FindEmptySlot() < 0) {
+    if (!item.IsPattern() && g_PlayerWork.own.pPlayer->inventory.FindEmptySlot() < 0) {
         if (type == PLACE_TYPE_PICK_UP) {
             return PLACE_TYPE_PICK_UP_FULL;
         }
@@ -125,7 +125,7 @@ const u32 SPECIAL_STUMP_CHANCE = 5;
 // 0x005990AC | libgarden [tier A]
 bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerCheck check, bool placeInFront)
 {
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return false;
     }
@@ -238,7 +238,7 @@ s32 RequestCut(const SvFgName* fg, s32 x, s32 z)
                     type = PLACE_TYPE_CUT_TREE;
                 }
             }
-            AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+            AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
             bool fallDirection = player == NULL ? false : static_cast<s16>(static_cast<Actor*>(player)->m_Rotation.y.value) > 0;
             s32 handle = RequestPlace(type, *fg, after, SvFgName::s_Empty, x, z, 0, fallDirection, shake, isFelled, counter);
             if (isFelled) {
@@ -261,13 +261,13 @@ s32 RequestDig(const SvFgName* fg, s32 x, s32 z)
     PlaceType type;
     if (fg->IsEmpty()) {
         // an empty unit: a hole in the ground, nothing on the stone ground
-        switch (Func300B7C(x, z, false)) {
-        case 0:
-        case 1:
+        switch (GetGroundKind(x, z, false)) {
+        case GROUND_KIND_SOIL:
+        case GROUND_KIND_SAND:
             type = PLACE_TYPE_DIG_HOLE;
             after = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_HOLE));
             break;
-        case 2:
+        case GROUND_KIND_UNKNOWN_2:
             type = PLACE_TYPE_NONE;
             break;
         default:
@@ -298,7 +298,7 @@ s32 RequestDig(const SvFgName* fg, s32 x, s32 z)
             }
         }
     }
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     switch (type) {
     case PLACE_TYPE_NONE:
         type = PLACE_TYPE_HIT_ITEM;
@@ -323,7 +323,7 @@ s32 RequestDig(const SvFgName* fg, s32 x, s32 z)
         break;
     }
     case PLACE_TYPE_UNKNOWN_16:
-        if (!Func5C3750()) {
+        if (!PlayerIsOwnSaveValid()) {
             type = PLACE_TYPE_UNKNOWN_18;
         } else if (Func71E954(player->letters) < 0) {
             type = PLACE_TYPE_UNKNOWN_17;
@@ -414,7 +414,7 @@ s32 RequestPickUpOutdoor(s32 x, s32 z)
     if (fg->IsName(SvFgName::NAME_LUCKY_CLOVERS_00C9) || fg->GetKind() == item::KIND_MUSH_FTR) {
         type = PLACE_TYPE_PICK_UP_SPECIAL;
     } else if (fg->GetKind() == item::KIND_LOST_QUEST) {
-        type = Func5C3750() ? PLACE_TYPE_PICK_UP_SPECIAL : PLACE_TYPE_PICK_UP_SPECIAL_RELEASE;
+        type = PlayerIsOwnSaveValid() ? PLACE_TYPE_PICK_UP_SPECIAL : PLACE_TYPE_PICK_UP_SPECIAL_RELEASE;
     } else {
         const u8 fgKind = fg->GetFgKind();
         if (fgKind == SvFgName::FG_KIND_WEED || fgKind == SvFgName::FG_KIND_WILTED_FLOWER || fg->IsName(SvFgName::NAME_CLOVERS_WEED)) {
@@ -500,10 +500,10 @@ s32 RequestThrowSwap(const SvFgName* item)
 // 0x0059A58C (name is ours)
 bool FindHoleAroundPlayer(s32* x, s32* z)
 {
-    if (Func71B394(&g_UnkAAFF18.pPlayer->playerAppearance.playerOutfit)->GetKind() != item::KIND_SHOVEL) {
+    if (g_PlayerWork.own.pPlayer->playerAppearance.playerOutfit.GetHeldItem()->GetKind() != item::KIND_SHOVEL) {
         return false;
     }
-    AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return false;
     }
@@ -848,7 +848,7 @@ s32 RequestUnitAction(s32 x, s32 z, UnitAction action)
         if (shake == TREE_SHAKE_TYPE_BEES) {
             type = PLACE_TYPE_SHAKE_TREE_BEES;
         }
-        AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+        AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         bool fallDirection = player == NULL ? false : static_cast<s16>(static_cast<Actor*>(player)->m_Rotation.y.value) > 0;
         return RequestPlace(type, *fg, item, SvFgName::s_Empty, x, z, 0, fallDirection, shake, false, 0);
     }
@@ -985,8 +985,8 @@ bool GetStumpOfTree(SvFgName* item)
 {
     const item::ParamFgEntry* param = item::GetParamFgEntry(*item);
     SvFgName stump(static_cast<SvFgName::ID>(static_cast<u32>(param->unk_0x0) < item::FG_NUM ? param->unk_0x0 : 0));
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
-    if (player == NULL || !Func71B394(&player->playerAppearance.playerOutfit)->IsName(SvFgName::NAME_SILVER_AXE)) {
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
+    if (player == NULL || !player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SILVER_AXE)) {
         if (GetRandom(100) >= SPECIAL_STUMP_CHANCE) {
             *item = stump;
             return true;

@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusVillageDowntown.h"
+#include "Player/dPlayerApi.h"
 #include "weather/weather_Api.h"
 #include "Audio/bgm/dBgmClock.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
@@ -101,7 +102,7 @@ void audio::bgm::StageOpusVillageDowntown::UpdateLowMix()
     if (stage::GetCurrent() != stage::NAME_VILLAGE) {
         isLow = 0;
     } else {
-        const nn::math::VEC3* pos = Func5C37B0(4, true);
+        const nn::math::VEC3* pos = PlayerGetActorPosition(4, true);
         if (pos == NULL) {
             isLow = 0;
         } else if (pos->y < 64.0f) {
@@ -186,7 +187,7 @@ void audio::bgm::StageOpusVillageDowntown::UpdateSideMixes()
     if (stage::GetCurrent() != stage::NAME_DOWNTOWN) {
         return;
     }
-    const nn::math::VEC3* pos = Func5C37B0(4, false);
+    const nn::math::VEC3* pos = PlayerGetActorPosition(4, false);
     if (pos == NULL) {
         return;
     }

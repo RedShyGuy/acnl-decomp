@@ -73,14 +73,6 @@ f32 Func27DEF8(u8 kind); // 0x0027DEF8
 void Func1EAAFC(AcFsFdShadow* fish, u8 player); // 0x001EAAFC
 // the alpha of a model
 void Func2FD6A8(g3d::Model* model, u8 alpha); // 0x002FD6A8
-// the position of the player (position may be NULL); false: no such player
-bool Func5C1760(nn::math::VEC3* position, u8 player); // 0x005C1760
-// the model of the player (AcPlayer + 0x1B4; NULL: no actor)
-class HumanModel* Func5C1A2C(u8 player); // 0x005C1A2C
-// the position and the angle of the player; false: none
-bool Func5C87AC(nn::math::VEC3* position, math::Angle16* angle, u8 player, bool flag); // 0x005C87AC
-// a speed of the game (the constant of Func651E54/Func651E90 times 4.0; the fish manager discards it)
-f32 Func6508A0(); // 0x006508A0
 // the bounds of the field
 void Func6F97EC(nn::math::VEC3* min, nn::math::VEC3* max); // 0x006F97EC
 
@@ -89,8 +81,3 @@ extern f32 g_WaterItemStartMinZ;
 extern f32 g_WaterItemStartMaxZ;
 extern f32 g_WaterItemStartMaxX;
 
-namespace fgobj {
-// the size of a unit of the field
-extern const f32 s_AreaUnitSizeX;
-extern const f32 s_AreaUnitSizeZ;
-} // namespace fgobj

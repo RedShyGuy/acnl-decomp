@@ -10,6 +10,8 @@
 namespace item {
 enum Kind : u8;
 enum ModelID : u8;
+enum ParamKind : u8;
+enum ClothesPart : u8;
 } // namespace item
 namespace script {
 template <u32 N>
@@ -74,7 +76,20 @@ public:
     explicit SvFgName(SvFgName::ID); // 0x002FCC14 | libgarden [tier A]
     SvFgName(const SvFgName& other); // 0x002FC9C4
     SvFgName& operator=(const SvFgName& other); // 0x002FC978
+    // the item as one word (name in the low, flags in the high half) and back: the action data of the players keep
+    // items as words (names are ours; a load / store of the word in the original)
+    u32 GetWord() const
+    {
+        u32 word;
+        __builtin_memcpy(&word, this, sizeof(word));
+        return word;
+    }
+    void SetWord(u32 word) { __builtin_memcpy(static_cast<void*>(this), &word, sizeof(word)); }
 
+    // the item (without the flag 0x8000) is NAME_DIVING_MASK or NAME_SPACE_HELMET (name is ours)
+    bool IsDivingMaskOrSpaceHelmet() const; // 0x0076A5CC
+    // the item (without the flag 0x8000) is NAME_GOGGLES or NAME_SNORKEL_MASK (name is ours)
+    bool IsGogglesOrSnorkelMask() const; // 0x0076A89C
     bool IsEmpty() const; // 0x002FCB84 | libgarden [tier A]
     bool IsUsual() const; // 0x002FCBA0 | libgarden [tier A]
     // the kind of the item (KIND_END without parameters)
@@ -206,8 +221,9 @@ public:
     // the wall versions of the custom designs (pattern wall canvas, the seven ..._WALL clothes) become the normal ones
     // (pattern easel, the clothes); true if the item changed
     bool ConvertCustomDesignFromWall(); // 0x006BC114
-    // items with the parameter byte 0xF of 16: the item bits count up (the new value, 0 for other items)
-    s32 Func6BC23C(); // 0x006BC23C
+    // a drink (item::PARAM_KIND_DRINK): the sips taken (the item bits) count up; the new value, 0 for other items
+    // (name is ours)
+    s32 AddDrinkSip(); // 0x006BC23C
     // KIND_PAPER: the count (item bits + 1) goes down by one; the new count, 0 for other items
     s32 DecreasePaperCount(); // 0x006BC2BC
     // KIND_MT_FRUIT / KIND_GOOD_MT_FRUIT: the count (item bits + 1) goes down by one (always false)
@@ -248,7 +264,7 @@ public:
     bool Func76D2A4(u8* isPlayer, u32* player, u32* slot) const; // 0x0076D2A4
     // the name is NAME_PATTERN
     bool IsPattern() const; // 0x00769C44
-    // the stumps and further field objects (with checkRock also FG_KIND_ROCK; not when Func76F6E8 of the object 0x0095D6F0 is 8)
+    // the stumps and further field objects (with checkRock also FG_KIND_ROCK; not when TourData::GetCurrentTourType is TOUR_TYPE_MINING)
     bool Func769DE0(bool checkRock) const; // 0x00769DE0
     // bit 14 of the flags (the low bit of the orientation inside): a flower was watered (fgobj::WaterFlowers sets it;
     // names are ours) / it is set / the FgKind is a flower (IsFlower) or FG_KIND_WILTED_FLOWER
@@ -274,6 +290,14 @@ public:
     bool IsGrownTree() const; // 0x002FE930
     // the FgKind is FG_KIND_BUSH
     bool IsBush() const; // 0x0076A8C0
+    // a grown tree (IsGrownTree) of a size (ParamFgEntry::size) of at least 1 (see fgobj::IsGrownTreeOfSize2)
+    bool IsGrownTreeOfSize1() const; // 0x007692D0 (name is ours)
+    // an axe that breaks (UseBreakableAxe) with its uses at 8: it breaks at the next swing
+    bool IsWornOutAxe() const; // 0x0076BCF4 (name is ours)
+    // an item of item::KIND_INSECT, KIND_FISH or KIND_DIVE_FISH
+    bool IsInsectOrFish() const; // 0x0076D548 (name is ours)
+    // NAME_WEED_A..D (the wrapping bit 0x8000 ignored; name is ours)
+    bool IsWeed() const; // 0x0076D580
     // (names are ours) the FgKind is a flower (as IsFlowerFgKind) / a fruit tree with ripe fruit (fruit growth 0) / the fruit
     // of a fruit tree (false for other items or a fruit that is not a usual item) / an apple, orange, pear, peach or cherry
     // tree with a perfect fruit at the place index (0..2) or a perfect tree / bit 15 of the flags is set (buried outside)
@@ -324,18 +348,25 @@ bool Func76BA20(const SvFgName* a, const SvFgName* b); // 0x0076BA20
 bool Func76BBF0(const SvFgName* item); // 0x0076BBF0
 // whether the item is the Mii Mask (NAME_MII_MASK; name is ours)
 bool IsMiiMask(const SvFgName* item); // 0x0076D45C
-// a kind of the item from its parameters (0 for none; PlayerHeadBank: the headwear kinds 41 the model variant b, 43 no
-// head model, 44/45 the bald model with ears, 46/47 the bald model)
-s32 Func311840(const SvFgName* item); // 0x00311840
-// (game code, names after the addresses) the part of the clothes the item belongs to: 1 hat, 2 accessory, 3 tops,
-// 4 bottom, 5 socks, 6 shoes, 7 a tool (ItemDragWindow::Equip), 0 none
-u32 Func76BB44(const SvFgName* item); // 0x0076BB44
+// the Mii of a Mii mask (the item bits; 0 for other items; name is ours)
+u32 GetMiiMaskMii(const SvFgName* item); // 0x0076BE38
+// the kind of the item within its item kind (ParamItemEntry::paramKind; PARAM_KIND_NONE without parameters or for a
+// value from item::PARAM_KIND_NUM on; name is ours)
+item::ParamKind GetItemParamKind(const SvFgName* item); // 0x00311840
+// the part of the outfit the item is worn as (item::ClothesPart; name is ours)
+item::ClothesPart GetItemClothesPart(const SvFgName* item); // 0x0076BB44
 // tests of the item that the item window makes before it is put on or used (meaning unknown)
 bool Func303238(const SvFgName* item); // 0x00303238
+// whether the item is neither a dress (item::PARAM_KIND_DRESS_*) nor bottoms (PANTS/SHORTS/SKIRT); a dress put on as
+// a costume takes off the bottoms (name is ours)
+bool IsNotDressOrBottoms(const SvFgName* item); // 0x00303184
 bool Func30BB68(const SvFgName* item); // 0x0030BB68
 bool Func30F704(const SvFgName* item); // 0x0030F704
 bool Func76B29C(const SvFgName* item); // 0x0076B29C
 bool Func76B4D8(const SvFgName* item); // 0x0076B4D8
+// the low two bits of ParamItemEntry::inventoryActionFlags (3 gives 0; 2 without an entry; meaning unknown,
+// PlayerModel::Func70F240 tests it for 0)
+u32 Func302F58(const SvFgName* item); // 0x00302F58
 bool Func76B814(const SvFgName* item); // 0x0076B814
 bool Func76BD8C(const SvFgName* item); // 0x0076BD8C
 bool Func76BEB0(const SvFgName* item); // 0x0076BEB0

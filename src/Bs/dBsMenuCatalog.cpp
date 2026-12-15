@@ -204,7 +204,7 @@ void BsMenuCatalog::Order()
                 GetCensus()->AddBellsSpent(price);
                 arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_PLACED;
                 s_Param.isOrdered = true;
-                spent = price - Func3055C8(item);
+                spent = price - GetItemPrice(item);
             } else {
                 arg.labels[0] = SYS_2D_UI_CATALOG_SHOWCASE_LIMIT;
                 arg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;

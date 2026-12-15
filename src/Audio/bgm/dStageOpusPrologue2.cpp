@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusPrologue2.h"
+#include "Player/dPlayerApi.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -13,7 +14,7 @@
 // 0x005883B0
 void audio::bgm::StageOpusPrologue2::Initialize()
 {
-    m_IsArrival = Func5C58C0() == 1;
+    m_IsArrival = PlayerGetArrivalType() == PLAYER_ARRIVAL_UNKNOWN_1;
     SvPlayer* player = g_pSvCurrentPlayer;
     m_IsNamedArrival = m_IsArrival & player->playerFlags.playerSetNameAndTownName;
     if (m_IsNamedArrival) {

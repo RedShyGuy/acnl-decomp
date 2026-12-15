@@ -32,8 +32,18 @@ struct SvMyDesign {
     };
     ASSERT_SIZE(PartRegion, 0x18);
 
-    // patternType
+    // patternType (0..5: the clothes, after ACNL_Research; PlayerMakeDesignClothes)
+    static const u8 PATTERN_TYPE_LONG_SLEEVE_DRESS = 0;
+    static const u8 PATTERN_TYPE_SHORT_SLEEVE_DRESS = 1;
+    static const u8 PATTERN_TYPE_SLEEVELESS_DRESS = 2;
+    static const u8 PATTERN_TYPE_LONG_SLEEVE_SHIRT = 3;
+    static const u8 PATTERN_TYPE_SHORT_SLEEVE_SHIRT = 4;
+    static const u8 PATTERN_TYPE_SLEEVELESS_SHIRT = 5;
+    static const u8 PATTERN_TYPE_HORNED_HAT = 6; // (PlayerWearDesignHat: SvFgName::NAME_CUSTOM_DESIGN_HORNED_HAT)
+    static const u8 PATTERN_TYPE_KNIT_HAT = 7;   // (PlayerWearDesignHat: SvFgName::NAME_CUSTOM_DESIGN_KNIT_HAT)
     static const u8 PATTERN_TYPE_SPECIAL = 8; // (the shape of s_SpecialMask)
+    // (PlayerWearDesign*/PlayerMakeDesignClothes: none of the fixed types, the type comes from the design)
+    static const u8 PATTERN_TYPE_FROM_DESIGN = 12;
     static const u8 PATTERN_TYPE_NORMAL = 9;  // (the type of a new design)
     // mainColors: no second color
     static const u8 MAIN_COLOR_NONE = 12;
@@ -103,6 +113,8 @@ struct SvMyDesign {
     u16 GetPixelValue(u32 index) const; // 0x0070C82C
     // the kind of the design: a hat (6, 7, else 11) / clothes (0..5, else 10) / clothes or a hat (below 9)
     u8 GetHatType() const; // 0x0070C85C
+    // GetHatType of a design that is no hat (PlayerWearDesignHat: SvFgName::NAME_CUSTOM_DESIGN_FEMALE_HAT)
+    static const u8 HAT_TYPE_OTHER = 11;
     u8 GetClothesType() const; // 0x0070C870
     bool IsWearable() const; // 0x0070C880
     // the creator is the current player
@@ -202,9 +214,6 @@ u16 FindDesignId(const SvMyDesign* design); // 0x006AB738
 void UpdateDesignTextures(SvMyDesign* design); // 0x006ABB88
 // (a nop entry that falls into UpdateDesignTextures)
 void UpdateDesignTexturesEntry(SvMyDesign* design); // 0x006ABB84
-// (game code that is not decompiled yet; called with the slot after a design of the current player was saved; name is
-// ours)
-void Func5C4398(s32 slot); // 0x005C4398
 // (only kind 0) the design index of player sub changed
 void OnDesignChanged(u16 id, bool isChanged); // 0x006ABA70
 // the pixel x, y (y: row of parts * 32 + row) of the textures of the item loaders that show design

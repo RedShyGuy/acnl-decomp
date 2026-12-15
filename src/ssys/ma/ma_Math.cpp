@@ -44,6 +44,12 @@ inline void MakeRotateY(nn::math::MTX34* mtx, s16 angle)
     mtx->m[2][3] = 0.0f;
 }
 
+inline math::Angle16 ToAngle(s16 angle)
+{
+    const math::Angle16 result = {static_cast<u16>(angle)};
+    return result;
+}
+
 inline void MakeRotateZ(nn::math::MTX34* mtx, s16 angle)
 {
     f32 c = nn::math::CosIdx(angle);
@@ -70,78 +76,78 @@ void ClearAngle(s16* angle)
 }
 
 // 0x00567F64 (name is ours)
-void RotateX(nn::math::MTX34* mtx, s16 angle)
+void RotateX(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    if (angle == 0) {
+    if (static_cast<s16>(angle.value) == 0) {
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateX(&rotation, angle);
+    MakeRotateX(&rotation, angle.value);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x00567FF8 (name is ours)
-void SetRotateX(nn::math::MTX34* mtx, s16 angle)
+void SetRotateX(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateX(mtx, angle);
+    MakeRotateX(mtx, angle.value);
 }
 
 // 0x00568068 (name is ours)
-void RotateY(nn::math::MTX34* mtx, s16 angle)
+void RotateY(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    if (angle == 0) {
+    if (static_cast<s16>(angle.value) == 0) {
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateY(&rotation, angle);
+    MakeRotateY(&rotation, angle.value);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x005680FC (name is ours)
-void SetRotateY(nn::math::MTX34* mtx, s16 angle)
+void SetRotateY(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateY(mtx, angle);
+    MakeRotateY(mtx, angle.value);
 }
 
 // 0x0056816C (name is ours)
 void RotateYXZ(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 {
-    RotateY(mtx, y);
-    RotateX(mtx, x);
-    RotateZ(mtx, z);
+    RotateY(mtx, ToAngle(y));
+    RotateX(mtx, ToAngle(x));
+    RotateZ(mtx, ToAngle(z));
 }
 
 // 0x005681A0 (name is ours)
-void RotateZ(nn::math::MTX34* mtx, s16 angle)
+void RotateZ(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    if (angle == 0) {
+    if (static_cast<s16>(angle.value) == 0) {
         return;
     }
     nn::math::MTX34 rotation;
-    MakeRotateZ(&rotation, angle);
+    MakeRotateZ(&rotation, angle.value);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, rotation);
 }
 
 // 0x00568234 (name is ours)
-void SetRotateZ(nn::math::MTX34* mtx, s16 angle)
+void SetRotateZ(nn::math::MTX34* mtx, math::Angle16 angle)
 {
-    MakeRotateZ(mtx, angle);
+    MakeRotateZ(mtx, angle.value);
 }
 
 // 0x005682A4 (name is ours)
 void SetRotateZYX(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 {
     MakeRotateZ(mtx, z);
-    RotateY(mtx, y);
-    RotateX(mtx, x);
+    RotateY(mtx, ToAngle(y));
+    RotateX(mtx, ToAngle(x));
 }
 
 // 0x00568334 (name is ours)
 void SetRotateYXZ(nn::math::MTX34* mtx, s16 x, s16 y, s16 z)
 {
     MakeRotateY(mtx, y);
-    RotateX(mtx, x);
-    RotateZ(mtx, z);
+    RotateX(mtx, ToAngle(x));
+    RotateZ(mtx, ToAngle(z));
 }
 
 // 0x005683C4 (name is ours)
@@ -241,10 +247,10 @@ bool Normalize(nn::math::VEC3* v)
 }
 
 // 0x0056ACBC (name is ours)
-void RotateX(nn::math::VEC3* v, s16 angle)
+void RotateX(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
+    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
+    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
     f32 y = v->y;
     f32 z = v->z;
     v->y = c * y - s * z;
@@ -252,10 +258,10 @@ void RotateX(nn::math::VEC3* v, s16 angle)
 }
 
 // 0x0056AD0C (name is ours)
-void RotateY(nn::math::VEC3* v, s16 angle)
+void RotateY(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
+    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
+    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
     f32 x = v->x;
     f32 z = v->z;
     v->x = c * x + s * z;
@@ -263,10 +269,10 @@ void RotateY(nn::math::VEC3* v, s16 angle)
 }
 
 // 0x0056AD5C (name is ours)
-void RotateZ(nn::math::VEC3* v, s16 angle)
+void RotateZ(nn::math::VEC3* v, math::Angle16 angle)
 {
-    f32 c = nn::math::CosIdx(angle);
-    f32 s = nn::math::SinIdx(angle);
+    f32 c = nn::math::CosIdx(static_cast<s16>(angle.value));
+    f32 s = nn::math::SinIdx(static_cast<s16>(angle.value));
     f32 x = v->x;
     f32 y = v->y;
     v->x = c * x - s * y;

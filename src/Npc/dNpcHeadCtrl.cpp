@@ -180,7 +180,7 @@ void NpcHeadCtrl::UpdateNone()
 // 0x001CD820 (name is ours)
 void NpcHeadCtrl::UpdateMyPlayer()
 {
-    const nn::math::VEC3* position = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     const nn::math::VEC3* headPosition = Func5C22E4(netgame::PLAYER_NO_MY_NO, false);
     if (position == NULL || headPosition == NULL) {
         return;
@@ -208,7 +208,7 @@ void NpcHeadCtrl::UpdateMyPlayer()
 void NpcHeadCtrl::UpdatePlayer()
 {
     const u8 player = GetTop()->player;
-    const nn::math::VEC3* position = Func5C37B0(player, true);
+    const nn::math::VEC3* position = PlayerGetActorPosition(player, true);
     const nn::math::VEC3* headPosition = Func5C22E4(static_cast<netgame::PlayerNo>(player), false);
     if (position == NULL || headPosition == NULL) {
         return;

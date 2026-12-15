@@ -37,9 +37,6 @@
 #include "stage/stage_Extern.h"
 
 namespace {
-// the value of GetAttribute95E83FAt for no flow
-const u8 FLOW_NONE = 8;
-
 // (inline) the ResAnim of the material animation 0 of a graphics file, or of its visibility animation 0
 inline nw::anim::res::ResAnim GetTextureAnim(const item::ResLoader* loader)
 {
@@ -164,7 +161,7 @@ void ToolBank::ApplyBoneRotate()
         return;
     }
     SvFgName item(m_Keywords[GetCurrentSlot()].m_Name);
-    if (Func311840(&item) != TOOL_KIND_PINWHEEL) {
+    if (GetItemParamKind(&item) != item::PARAM_KIND_PINWHEEL) {
         return;
     }
     nw::gfx::SkeletalModel* gfxModel = model->GetSkeletalModel();
@@ -188,7 +185,7 @@ void ToolBank::ApplyBoneRotate()
     const f32 translateZ = matrix.m[2][3];
     nn::math::MTX34 rotate;
     sead::Matrix34CalcCtr<f32>::makeIdentity(rotate);
-    ssys::ma::RotateX(&rotate, static_cast<s16>(m_BoneRotateX.value));
+    ssys::ma::RotateX(&rotate, m_BoneRotateX);
     sead::Matrix34CalcCtr<f32>::multiply(matrix, rotate, matrix);
     nn::math::ARMv6::MTX34CopyAsm(&transform->m_TransformMatrix, &matrix);
     transform->m_TransformMatrix.m[0][3] = translateX;
@@ -231,7 +228,7 @@ bool ToolBank::LoadResource(const Keyword& keyword, u32 slot)
     if (!keyword.m_Name.IsUsual()) {
         return false;
     }
-    if (Func76BB44(&keyword.m_Name) != 7) {
+    if (GetItemClothesPart(&keyword.m_Name) != item::CLOTHES_PART_TOOL) {
         return false;
     }
     sead::Heap* heap = GetAllocator(slot)->m_pHeap;
@@ -425,7 +422,7 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     g3d::SkeletalModel* model = &m_Models[slot];
     item::ResLoader* loader = GetLoader(slot, 0);
     ssys::ma::HeapAllocator* allocator = GetAllocator(slot);
-    const s32 kind = Func311840(&keyword.m_Name);
+    const item::ParamKind kind = GetItemParamKind(&keyword.m_Name);
     loader->Read(0x10000, 0x30000, 0x20000);
     loader->SetHeaps(GetVramAHeap(slot), GetVramBHeap(slot), NULL);
     loader->InitializeCgfx(allocator, Func536700(), true);
@@ -439,7 +436,7 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
                        true, 1)) {
         return false;
     }
-    if (kind == TOOL_KIND_FISHING_ROD) {
+    if (kind == item::PARAM_KIND_FISHING_ROD) {
         m_FloatPosition.x = 0.0f;
         m_FloatPosition.y = 0.0f;
         m_FloatPosition.z = 0.0f;
@@ -447,7 +444,7 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
                                         allocator, allocator, 0, true, 1)) {
             return false;
         }
-    } else if (kind == TOOL_KIND_SLINGSHOT) {
+    } else if (kind == item::PARAM_KIND_SLINGSHOT) {
         for (u32 i = 0; i < 3; i++) {
             if (!m_SubModels[slot].m_Models[i].Create(
                     nw::gfx::res::ResSceneObject(loader->GetGraphicsFile().GetModels(1)), allocator, allocator, 0, true,
@@ -471,7 +468,7 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     g3d::MaterialAnim* itemMaterial = &m_ItemMaterialAnims[slot];
     f32 frame = 0.0f;
     switch (kind) {
-    case TOOL_KIND_AXE:
+    case item::PARAM_KIND_AXE:
         if (Func76D69C(&keyword.m_Name)) {
             const nw::gfx::res::ResGraphicsFile file = loader->GetGraphicsFile();
             if (file.GetVisibilityAnimsCount() != 0) {
@@ -483,36 +480,36 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
             }
         }
         break;
-    case TOOL_KIND_FISHING_ROD:
+    case item::PARAM_KIND_FISHING_ROD:
         BuildMorphAnim(morph, model, HumanAnimName::TF_POLE_WAIT_1, allocator, 1, 1.0f);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_NET:
+    case item::PARAM_KIND_NET:
         BuildMorphAnim(morph, model, HumanAnimName::TF_NET_WAIT_1, allocator, 1, 1.0f);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_SHOVEL:
+    case item::PARAM_KIND_SHOVEL:
         BuildMorphAnim(morph, model, HumanAnimName::TF_NPC_SCOOP_WAIT_1, allocator, 0, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_DANDELION_PUFFS:
+    case item::PARAM_KIND_DANDELION_PUFFS:
         BuildMorphAnim(morph, model, HumanAnimName::TF_DANDELION_1_SCALE_1, allocator, 0, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_UMBRELLA:
+    case item::PARAM_KIND_UMBRELLA:
         BuildMorphAnim(morph, model, HumanAnimName::TF_UMB_OPEN_1, allocator, 0, frame);
         morph->SetFrame(GetAnimFrameSize(HumanAnimName::TF_UMB_OPEN_1) - 1.0f);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_TOY_HAMMER:
+    case item::PARAM_KIND_TOY_HAMMER:
         BuildMorphAnim(morph, model, HumanAnimName::TS_HUMMER_SWING_1, allocator, 0, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_SLINGSHOT:
+    case item::PARAM_KIND_SLINGSHOT:
         BuildMorphAnim(morph, model, HumanAnimName::TF_SLING_WAIT_1, allocator, 0, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_SPARKLER: {
+    case item::PARAM_KIND_SPARKLER: {
         const HumanAnimEntry* entry = Func770970(&g_HumanAnimTable, HumanAnimName::TF_FIRE_SETOFF_2);
         morph->Build(model, entry->anim0, allocator, 0);
         morph->SetPlayMode(0);
@@ -524,19 +521,19 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
         model->SetMaterialAnim(material, 0);
         break;
     }
-    case TOOL_KIND_BALLOON:
+    case item::PARAM_KIND_BALLOON:
         m_pBalloonStrings[slot] = BalloonString::Create(allocator->m_pHeap);
         break;
-    case TOOL_KIND_MEGAPHONE:
+    case item::PARAM_KIND_MEGAPHONE:
         BuildMorphAnim(morph, model, HumanAnimName::TF_MEGAPHONE_TALK_1, allocator, 1, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_DRINK:
+    case item::PARAM_KIND_DRINK:
         BuildMorphAnim(morph, model, HumanAnimName::TS_TAKEOUTCOFFEE_TUMBLE_1, allocator, 0, frame);
         morph->SetFrame(frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_PINWHEEL:
+    case item::PARAM_KIND_PINWHEEL:
         BuildMorphAnim(morph, model, HumanAnimName::TF_WINDMILL_WAIT_1, allocator, 1, 1.0f);
         model->SetSkeletalAnim(morph);
         itemMaterial->Build(model, GetTextureAnim(loader), allocator, false);
@@ -547,16 +544,16 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
         model->EvaluateAnims();
         m_IsBoneRotated = true;
         break;
-    case TOOL_KIND_TWEETER:
+    case item::PARAM_KIND_TWEETER:
         BuildMorphAnim(morph, model, HumanAnimName::TF_BLOWOUTS_1, allocator, 0, frame);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_BAG:
+    case item::PARAM_KIND_BAG:
         BuildMorphAnim(morph, model, HumanAnimName::TS_SANTA_BAG_EQUIP_1, allocator, 0, frame);
         morph->SetFrame(GetAnimFrameSize(HumanAnimName::TS_SANTA_BAG_EQUIP_1) - 1.0f);
         model->SetSkeletalAnim(morph);
         break;
-    case TOOL_KIND_FRYING_PAN:
+    case item::PARAM_KIND_FRYING_PAN:
         BuildMorphAnim(morph, model, HumanAnimName::TF_SKILLET_WAIT_1, allocator, 1, 1.0f);
         model->SetSkeletalAnim(morph);
         break;
@@ -599,7 +596,7 @@ void ToolBank::UpdateWindmill(const nn::math::VEC3* from, const nn::math::VEC3* 
             ssys::ma::GetAngleDistance(static_cast<s16>(direction.value), static_cast<s16>(angle->value));
         if (angleDistance <= 0x2000) {
             m_WindmillTargetSpeed =
-                (1.0f - static_cast<f32>(angleDistance) * (1.0f / 8192.0f)) * (distance / Func651E54());
+                (1.0f - static_cast<f32>(angleDistance) * (1.0f / 8192.0f)) * (distance / AcPlayer::GetStepSoundMaxSpeedEntry());
         }
     }
     if ((m_WindmillSpeed >= 0.0f && m_WindmillTargetSpeed > m_WindmillSpeed) ||
@@ -634,8 +631,8 @@ void ToolBank::UpdateFrames()
 void ToolBank::GetRodTipPosition(nn::math::VEC3* out, const nn::math::MTX34* matrix)
 {
     nn::math::MTX34 tip(*matrix);
-    ssys::ma::RotateZ(&tip, -15359);
-    ssys::ma::RotateX(&tip, -10239);
+    ssys::ma::RotateZ(&tip, {static_cast<u16>(-15359)});
+    ssys::ma::RotateX(&tip, {static_cast<u16>(-10239)});
     const nn::math::MTX34 offset(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -7.0f, 0.0f, 0.0f, 1.0f, 3.5f);
     sead::Matrix34CalcCtr<f32>::multiply(tip, tip, offset);
     const nn::math::VEC3 position(tip.m[0][3], tip.m[1][3], tip.m[2][3]);
@@ -678,7 +675,7 @@ void ToolBank::ChangeFloatState(u32 state, const Actor* actor, const nn::math::M
 bool ToolBank::Finalize(const Keyword& keyword, u32 slot)
 {
     // (the result is not used)
-    Func311840(&keyword.m_Name);
+    GetItemParamKind(&keyword.m_Name);
     m_MorphAnims[slot].Finalize();
     m_VisibilityAnims[slot].Finalize();
     m_MaterialAnims[slot].Finalize();
@@ -828,23 +825,23 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
     if (item.IsEmpty()) {
         return false;
     }
-    const s32 kind = Func311840(&item);
+    const item::ParamKind kind = GetItemParamKind(&item);
     const HumanAnimInfo* info = Func6E6268(humanAnimId);
     u16 id;
     switch (kind) {
-    case TOOL_KIND_FISHING_ROD:
+    case item::PARAM_KIND_FISHING_ROD:
         id = info->toolAnimFishingRod;
         if (id >= HumanAnimName::COUNT || id == 0) {
             return false;
         }
         return PlayAnim(id, playMode, isKeep, frame, speed, morphFrames);
-    case TOOL_KIND_NET:
+    case item::PARAM_KIND_NET:
         id = info->toolAnimNet;
         if (id >= HumanAnimName::COUNT || id == 0) {
             return false;
         }
         return PlayAnim(id, playMode, isKeep, frame, speed, morphFrames);
-    case TOOL_KIND_SHOVEL:
+    case item::PARAM_KIND_SHOVEL:
         if (m_Unknown7E4 == 2) {
             return false;
         }
@@ -853,7 +850,7 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
             return false;
         }
         return PlayAnim(id, playMode, isKeep, frame, speed, morphFrames);
-    case TOOL_KIND_DANDELION_PUFFS:
+    case item::PARAM_KIND_DANDELION_PUFFS:
         if (humanAnimId == HumanAnimName::HANDTOOL_FLY_1) {
             SetAnimFrame(0.0f);
             SetAnimSpeed(1.0f);
@@ -862,7 +859,7 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
             SetAnimSpeed(0.0f);
         }
         return false;
-    case TOOL_KIND_UMBRELLA: {
+    case item::PARAM_KIND_UMBRELLA: {
         if (humanAnimId == HumanAnimName::UMB_OPEN_1) {
             return PlayAnim(HumanAnimName::TF_UMB_OPEN_1, playMode, false, frame, speed, morphFrames);
         }
@@ -877,27 +874,27 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
         return PlayAnim(HumanAnimName::TF_UMB_OPEN_1, 0, false,
                         GetAnimFrameSize(HumanAnimName::TF_UMB_OPEN_1) - 1.0f, 0.0f, 0.0f);
     }
-    case TOOL_KIND_TOY_HAMMER:
+    case item::PARAM_KIND_TOY_HAMMER:
         id = info->toolAnimToyHammer;
         if (id < HumanAnimName::COUNT && id != 0) {
             return PlayAnim(id, 0, isKeep, frame, speed, morphFrames);
         }
         return PlayAnim(HumanAnimName::TS_HUMMER_SWING_1, 0, isKeep,
                         GetAnimFrameSize(HumanAnimName::TS_HUMMER_SWING_1) - 1.0f, 0.0f, morphFrames);
-    case TOOL_KIND_SLINGSHOT:
+    case item::PARAM_KIND_SLINGSHOT:
         id = info->toolAnimSlingshot;
         if (id >= HumanAnimName::COUNT || id == 0) {
             return false;
         }
         return PlayAnim(id, playMode, isKeep, frame, speed, morphFrames);
-    case TOOL_KIND_SPARKLER:
+    case item::PARAM_KIND_SPARKLER:
         if (humanAnimId == HumanAnimName::FIRE_SETOFF_1) {
             return PlayAnim(HumanAnimName::TF_FIRE_SETOFF_2, 0, false, 0.0f, speed, 0.0f);
         }
         SetAnimFrame(0.0f);
         SetAnimSpeed(0.0f);
         return false;
-    case TOOL_KIND_MEGAPHONE:
+    case item::PARAM_KIND_MEGAPHONE:
         if (humanAnimId == HumanAnimName::MEGAPHONE_TALK_1) {
             SetAnimSpeed(1.0f);
         } else {
@@ -905,18 +902,18 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
             SetAnimSpeed(0.0f);
         }
         return false;
-    case TOOL_KIND_PINWHEEL:
+    case item::PARAM_KIND_PINWHEEL:
         if (humanAnimId == HumanAnimName::HANDTOOL_FLY_1) {
             return PlayAnim(HumanAnimName::TF_WINDMILL_TURN_1, 0, true, 0.0f, 1.0f, 2.0f);
         }
         return PlayAnim(HumanAnimName::TF_WINDMILL_WAIT_1, 1, true, 0.0f, 1.0f, 10.0f);
-    case TOOL_KIND_TWEETER:
+    case item::PARAM_KIND_TWEETER:
         if (humanAnimId == HumanAnimName::HANDTOOL_BLOW_1) {
             SetAnimFrame(0.0f);
             SetAnimSpeed(1.0f);
         }
         return false;
-    case TOOL_KIND_BAG:
+    case item::PARAM_KIND_BAG:
         if (humanAnimId == 20 || humanAnimId == 19) {
             PlayAnim(HumanAnimName::TS_SANTA_BAG_EQUIP_1, 0, false,
                      GetAnimFrameSize(HumanAnimName::TS_SANTA_BAG_EQUIP_1) - 1.0f, -1.0f, 0.0f);
@@ -929,7 +926,7 @@ bool ToolBank::PlayToolAnim(u16 humanAnimId, s32 playMode, bool isKeep, f32 fram
             }
         }
         return false;
-    case TOOL_KIND_FRYING_PAN:
+    case item::PARAM_KIND_FRYING_PAN:
         if (m_Unknown7E4 == 1) {
             id = info->toolAnimFryingPan1;
             if (id >= HumanAnimName::COUNT) {
@@ -966,7 +963,7 @@ void ToolBank::SetAnimPlayMode(s32 playMode)
 // 0x006C1A08 slot 0x14 (name after libgarden)
 s32 ToolBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 {
-    if (!keyword.m_Name.IsUsual() || Func76BB44(&keyword.m_Name) != 7) {
+    if (!keyword.m_Name.IsUsual() || GetItemClothesPart(&keyword.m_Name) != item::CLOTHES_PART_TOOL) {
         return 2;
     }
     sead::Heap* heap = GetAllocator(slot)->m_pHeap;
@@ -1147,7 +1144,7 @@ void ToolBank::UpdateFloatHooked(const Actor* actor, const nn::math::MTX34* matr
     }
     const math::Angle16 angle = Actor::CalcAngleY(&m_HookedStart, &m_HookedTarget);
     nn::math::VEC3 offset(0.0f, 0.0f, m_HookedDistance);
-    ssys::ma::RotateY(&offset, static_cast<s16>(angle.value));
+    ssys::ma::RotateY(&offset, angle);
     m_FloatPosition = nn::math::VEC3(m_HookedStart.x + offset.x, m_HookedStart.y + offset.y,
                                      m_HookedStart.z + offset.z);
     if (FdInfo::IsPart95E93ENonZero(m_FloatPosition, FIELD_NAME_CURRENT)) {
@@ -1183,7 +1180,7 @@ bool ToolBank::GetScoopPosition(nn::math::VEC3* out, const HumanModel* model)
 bool ToolBank::ReleaseBalloon(const math::Angle16* direction)
 {
     SvFgName item(m_Keywords[GetCurrentSlot()].m_Name);
-    if (Func311840(&item) != TOOL_KIND_BALLOON) {
+    if (GetItemParamKind(&item) != item::PARAM_KIND_BALLOON) {
         return false;
     }
     BalloonString* balloon = m_pBalloonStrings[GetCurrentSlot()];
@@ -1235,7 +1232,7 @@ void ToolBank::UpdateFloatSink(const Actor* actor, const nn::math::MTX34* matrix
 {
     CountDown(&m_SinkFrames);
     const u8 flow = GetAttribute95E83FAt(m_FloatPosition, FIELD_NAME_CURRENT);
-    if (flow != FLOW_NONE) {
+    if (flow != FIELD_FLOW_NONE) {
         const u16 angle = flow << 13;
         const f32 sin = nn::math::SinIdx(angle);
         const f32 cos = nn::math::CosIdx(angle);
@@ -1336,7 +1333,7 @@ void ToolBank::UpdateFloatFall(const Actor* actor, const nn::math::MTX34* matrix
     if (m_PlayerNo < 4) {
         AcPlayer* player = PlayerGetActor(static_cast<netgame::PlayerNo>(m_PlayerNo & 0xFF), false);
         if (player != NULL) {
-            player->Func67867C(&m_FloatPosition);
+            player->SetUnknown870Kind10(&m_FloatPosition);
         }
     }
 }
@@ -1365,7 +1362,7 @@ void ToolBank::ExitFloatHold(u32 nextState)
 void ToolBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
 {
     SvFgName item(m_Keywords[GetCurrentSlot()].m_Name);
-    if (Func311840(&item) != TOOL_KIND_BALLOON) {
+    if (GetItemParamKind(&item) != item::PARAM_KIND_BALLOON) {
         Func3286CC(this, parent, bone);
         return;
     }
@@ -1483,7 +1480,7 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
         m_IsDrifting = true;
     } else {
         const u8 flow = GetAttribute95E83FAt(m_FloatPosition, FIELD_NAME_CURRENT);
-        if (flow != FLOW_NONE) {
+        if (flow != FIELD_FLOW_NONE) {
             const u16 angle = flow << 13;
             const f32 sin = nn::math::SinIdx(angle);
             const f32 cos = nn::math::CosIdx(angle);
@@ -1506,16 +1503,16 @@ void ToolBank::UpdateFloatFloat(const Actor* actor, const nn::math::MTX34* matri
     }
     if (m_IsDrifting) {
         const u8 flow = GetAttribute95E83FAt(m_FloatPosition, FIELD_NAME_CURRENT);
-        if (flow != FLOW_NONE) {
+        if (flow != FIELD_FLOW_NONE) {
             const s16 angle = static_cast<s16>(flow << 13);
-            if (m_DriftAttribute == FLOW_NONE) {
+            if (m_DriftAttribute == FIELD_FLOW_NONE) {
                 m_DriftAngle.value = angle;
             }
             m_DriftAttribute = flow;
             ssys::ma::ChaseDivide(reinterpret_cast<s16*>(&m_DriftAngle.value), angle, 9, 0x1000, 0x100);
             if (m_DriftFrames == 0 || --m_DriftFrames == 0) {
                 nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
-                ssys::ma::RotateY(&direction, static_cast<s16>(m_DriftAngle.value));
+                ssys::ma::RotateY(&direction, m_DriftAngle);
                 nn::math::VEC3 position = m_FloatPosition;
                 position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
                 if (m_DriftEffect.GetEmitterSet() != NULL) {
@@ -1633,7 +1630,7 @@ void ToolBank::ExitFloatPullOut(u32 nextState)
 // 0x006C38B0 (name is ours)
 void ToolBank::EnterFloatFall(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    m_FloatSpeedY = Func5D50D8(m_FloatPosition.y, m_FloatTarget.y, s_FloatGravity, s_FloatFallFrames);
+    m_FloatSpeedY = CalcThrowSpeedY(m_FloatPosition.y, m_FloatTarget.y, s_FloatGravity, s_FloatFallFrames);
     m_FloatFallFrames = s_FloatFallFrames;
     if (m_LandEffect.GetEmitterSet() != NULL) {
         m_LandEffect.Release();
@@ -1668,7 +1665,7 @@ void ToolBank::EnterFloatReel(const Actor* actor, const nn::math::MTX34* matrix)
 void ToolBank::EnterFloatFloat(const Actor* actor, const nn::math::MTX34* matrix)
 {
     m_IsDrifting = false;
-    m_DriftAttribute = FLOW_NONE;
+    m_DriftAttribute = FIELD_FLOW_NONE;
     m_DriftAngle.value = 0;
     m_DriftFrames = 7;
 }
@@ -1683,11 +1680,11 @@ void ToolBank::EnterFloatPullOut(const Actor* actor, const nn::math::MTX34* matr
     } else {
         offset = nn::math::VEC3(-9.57147884f, 27.2388f, 1.53687406f);
     }
-    ssys::ma::RotateY(&offset, static_cast<s16>(actor->m_Rotation.y.value));
+    ssys::ma::RotateY(&offset, actor->m_Rotation.y);
     m_PullOutTarget = nn::math::VEC3(actor->m_Position.x + offset.x, actor->m_Position.y + offset.y,
                                     actor->m_Position.z + offset.z);
     m_PullOutStart = m_FloatPosition;
-    m_PullOutSpeedY = Func5D50D8(m_FloatPosition.y, m_PullOutTarget.y, s_FloatGravity, frames);
+    m_PullOutSpeedY = CalcThrowSpeedY(m_FloatPosition.y, m_PullOutTarget.y, s_FloatGravity, frames);
     m_PullOutFrames = frames;
     nn::math::VEC3 position = m_FloatPosition;
     position.y = FdInfo::GetSurfaceHeightEx(position, FIELD_NAME_CURRENT);
@@ -1735,7 +1732,7 @@ void ToolBank::EnterFloatCast(const Actor* actor, const nn::math::MTX34* matrix)
 {
     nn::math::VEC3 offset(m_FloatPosition.x - actor->m_Position.x, m_FloatPosition.y - actor->m_Position.y,
                           m_FloatPosition.z - actor->m_Position.z);
-    ssys::ma::RotateY(&offset, static_cast<s16>(-actor->m_Rotation.y.value));
+    ssys::ma::RotateY(&offset, {static_cast<u16>(-actor->m_Rotation.y.value)});
     m_FloatCastOffset = offset;
     GetRodTipPosition(&m_FloatCastStart, matrix);
     m_FloatPosition = m_FloatCastStart;
@@ -1797,6 +1794,53 @@ ToolBank::~ToolBank()
     // (only the members and the bases are destroyed)
 }
 
+// 0x0076F124 (name is ours)
+bool ToolBank::IsAnimFinished()
+{
+    g3d::MorphSkeletalAnim* morph = GetMorphAnim();
+    if (morph != NULL && morph->m_pAnimObject != NULL && !morph->IsFinished()) {
+        return false;
+    }
+    g3d::MaterialAnim* material = GetMaterialAnim();
+    if (material != NULL && material->m_pAnimObject != NULL && !material->IsFinished()) {
+        return false;
+    }
+    return true;
+}
+
+// 0x0076F2AC (name is ours)
+f32 ToolBank::GetAnimFrame()
+{
+    g3d::MorphSkeletalAnim* morph = GetMorphAnim();
+    if (morph != NULL && morph->m_pAnimObject != NULL) {
+        return morph->GetFrame();
+    }
+    return 0.0f;
+}
+
+// 0x0076F340 (name is ours)
+bool ToolBank::IsAnimFramePassed(f32 frame)
+{
+    g3d::MorphSkeletalAnim* morph = GetMorphAnim();
+    if (morph != NULL && morph->m_pAnimObject != NULL) {
+        return morph->IsFramePassed(frame);
+    }
+    return false;
+}
+
+// 0x0076F218 (name is ours)
+bool ToolBank::GetBoneMatrix(nn::math::MTX34* out, s32 bone) const
+{
+    if (bone < 0) {
+        return false;
+    }
+    const g3d::SkeletalModel* model = GetShownModel();
+    if (model == NULL || !model->GetBoneWorldMatrix(out, bone)) {
+        return false;
+    }
+    return true;
+}
+
 // 0x0076F254 (name is ours)
 bool ToolBank::GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) const
 {
@@ -1827,6 +1871,28 @@ bool ToolBank::TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* posit
     return true;
 }
 
+// 0x0076F398 (name is ours)
+bool ToolBank::TransformByBone(nn::math::VEC3* out, const char* bone, const nn::math::VEC3* position, bool isCurved) const
+{
+    const g3d::SkeletalModel* model = GetShownModel();
+    if (model == NULL) {
+        return false;
+    }
+    const s32 index = model->GetBoneIndex(bone);
+    if (index < 0) {
+        return false;
+    }
+    nn::math::MTX34 matrix;
+    if (!GetBoneMatrix(&matrix, index)) {
+        return false;
+    }
+    sead::Vector3CalcCtr<f32>::mul(*out, matrix, *position);
+    if (isCurved) {
+        Func52EA98(out, out);
+    }
+    return true;
+}
+
 // 0x0076F454 (name is ours)
 bool ToolBank::IsBalloonReleased() const
 {
@@ -1844,13 +1910,30 @@ bool ToolBank::IsBalloonGone() const
 // 0x0076F4B8 (name is ours)
 bool ToolBank::HasKindFlag() const
 {
-    const u8* entry = static_cast<const u8*>(Func536114(&m_Keywords[GetCurrentSlot()].m_Name));
-    return entry != NULL && (entry[13] & 4) != 0;
+    const item::OutfitParam* param = item::GetOutfitParam(&m_Keywords[GetCurrentSlot()].m_Name);
+    return param != NULL && (param->flags & 4) != 0;
+}
+
+// 0x0076F4F0 (name is ours)
+bool ToolBank::GetModelPosition(nn::math::VEC3* out, bool isCurved) const
+{
+    const g3d::SkeletalModel* model = GetShownModel();
+    if (model == NULL) {
+        return false;
+    }
+    const nn::math::MTX34& matrix = model->GetLocalTransform().m_TransformMatrix;
+    out->x = matrix.m[0][3];
+    out->y = matrix.m[1][3];
+    out->z = matrix.m[2][3];
+    if (isCurved) {
+        Func52EA98(out, out);
+    }
+    return true;
 }
 
 // 0x0076F540 (name is ours)
 bool ToolBank::IsBalloon() const
 {
     SvFgName item(m_Keywords[GetCurrentSlot()].m_Name);
-    return Func311840(&item) == TOOL_KIND_BALLOON;
+    return GetItemParamKind(&item) == item::PARAM_KIND_BALLOON;
 }

@@ -68,7 +68,7 @@ void ChangeStockItem::UpdateIcon(s32 index)
 // 0x0071B904 slot 0x34
 const SvFgName* ChangeStockItem::GetItem(s32 index)
 {
-    return Func76FEE0(g_UnkAAFF18.pPlayer->dressers, m_Holder, m_Pages[m_Holder] - 1, GetSlot(index));
+    return Func76FEE0(g_PlayerWork.own.pPlayer->dressers, m_Holder, m_Pages[m_Holder] - 1, GetSlot(index));
 }
 
 // 0x00297C2C slot 0x38

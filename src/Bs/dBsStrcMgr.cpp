@@ -335,7 +335,7 @@ oml::framework::Result BsStrcMgr::Calc()
             }
         }
     }
-    m_Unknown6B5D = g_UnknownAAFF90.unk204 > 0.0f;
+    m_Unknown6B5D = g_PlayerWork.unk_0x2AA04 > 0.0f;
     return oml::framework::RESULT_SUCCESS;
 }
 
@@ -1193,7 +1193,7 @@ bool BsStrcMgr::Func6DCC34()
     if (items != NULL && GetGardenPlus()->data.townData.shops.campgroundCampingCar[1] == SvFgName::NAME_LYCHEE) {
         return false;
     }
-    const u8* player = reinterpret_cast<const u8*>(g_UnkAAFF18.pPlayer);
+    const u8* player = reinterpret_cast<const u8*>(g_PlayerWork.own.pPlayer);
     if (player == NULL) {
         return false;
     }

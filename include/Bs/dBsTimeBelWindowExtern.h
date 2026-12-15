@@ -10,7 +10,5 @@
 s32 Func114B08(); // 0x00114B09
 // the number of the game coins of the player (BsTimeBelWindow::MONEY_KIND_GAME_COINS)
 u32 Func6C9D58(); // 0x006C9D58
-// the actor of the player is there and not in two actions (176, 182) (the clock is hidden otherwise)
-bool Func5C3F4C(); // 0x005C3F4C
 // the date of the hide-and-seek of the save data (GardenPlus + 0x40690; the flag: meaning unknown)
 nn::fnd::DateTimeParameters Func757AF4(const void* data, bool flag); // 0x00757AF4

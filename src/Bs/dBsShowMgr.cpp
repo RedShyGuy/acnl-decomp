@@ -1,4 +1,5 @@
 #include "Bs/dBsShowMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcObjectShow.h"
 #include "Ac/dAcPlayer.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
@@ -272,7 +273,7 @@ void BsShowMgr::ShowInHand(const SvFgName* item, const nn::math::VEC3* position,
         nn::math::VEC3 playerPosition(0.0f, 0.0f, 0.0f);
         math::Angle16 playerAngle;
         playerAngle.value = 0;
-        if (Func5C87AC(&playerPosition, &playerAngle, player, true)) {
+        if (PlayerGetPositionAndAngle(&playerPosition, &playerAngle, player, true)) {
             angle = playerAngle;
         }
     }
@@ -291,7 +292,7 @@ void BsShowMgr::ShowInHand(const SvFgName* item, const nn::math::VEC3* position,
     showScale.z = param->scale;
     nn::math::VEC3 offset(param->offset.x, param->offset.y, param->offset.z);
     if (static_cast<s16>(angle.value) != 0) {
-        ssys::ma::RotateY(&offset, static_cast<s16>(angle.value));
+        ssys::ma::RotateY(&offset, angle);
     }
     showPosition.x += offset.x;
     showPosition.y += offset.y;
@@ -671,7 +672,7 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
             AcInsectFieldBase* insect = FindInsect(packet.serial);
             if (insect != NULL) {
                 nn::math::VEC3 position(0.0f, 0.0f, 0.0f);
-                HumanModel* model = Func5C1A2C(sender);
+                HumanModel* model = PlayerGetHumanModel(sender);
                 if (model != NULL) {
                     model->GetBonePosition(&position, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);
                 }

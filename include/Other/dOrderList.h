@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "List/dInstSelect.h"
 #include "script/dWordFix.h"
+#include "Sv/dSvFgNameExtern.h"
 
 // The items of a model house that can be ordered (names are ours): BsFtrMgr::EndInitialize collects them from the
 // field of the model house (walls and carpets as their item kinds), OrderList shows them. The global belongs to the
@@ -28,8 +29,6 @@ void ClearOrderItems(); // 0x00694048
 void* Func6FB8CC(); // 0x006FB8CC
 // (game code) a value of the parameters of an item (OrderList::vf_0x28 tests it for 178)
 u8 Func769264(const SvFgName* name); // 0x00769264
-// (game code) a number of the parameters of an item (OrderList::vf_0x2C returns it * 1.2)
-s32 Func3055C8(const SvFgName* name); // 0x003055C8
 
 // The list of the items of g_OrderItems: wallpapers, carpets and the other items, each group sorted by the sort
 // table; the selected one is shown by the FtrPreview. Only the class name is from the RTTI; all other

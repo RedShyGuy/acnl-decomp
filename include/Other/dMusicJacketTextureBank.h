@@ -11,10 +11,10 @@
 // vtable 0x008F6BBC (vptr 0x008F6BC4), offset_to_top 0, 8 entries
 class MusicJacketTextureBank
     : public ::ExchangeResBank<16768u, BankVramConfig<0u, 0u, 0u, 0u, false>,
-                               ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD>, item::ResLoader, 1u, false>
+                               ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY>, item::ResLoader, 1u, false>
 {
 public:
-    typedef ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD> Keyword;
+    typedef ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY> Keyword;
 
     MusicJacketTextureBank(); // 0x00331874
     virtual ~MusicJacketTextureBank(); // 0x00331AB0 slot 0x00

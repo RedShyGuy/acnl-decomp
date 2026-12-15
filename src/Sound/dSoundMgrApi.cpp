@@ -1,4 +1,5 @@
 #include "Sound/dSoundMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
@@ -1533,7 +1534,7 @@ void SoundMgr::SQueueSpeechChar(u16 c, s32 level)
 // 0x0058E000
 void SoundMgr::SOnGameLoaded()
 {
-    netgame::Func5C69C4();
+    PlayerRestoreInventory0();
     time::LoadOffset();
     SUpdateTownMelody();
 }

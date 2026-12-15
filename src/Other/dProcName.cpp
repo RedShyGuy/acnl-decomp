@@ -43,6 +43,8 @@ extern const ProcName PROC_BS_TOUR_MGR = static_cast<ProcName>(102);
 extern const ProcName PROC_BS_BG_SE_MGR = static_cast<ProcName>(103);
 // 0x00887F00
 extern const ProcName PROC_BS_EVENT_MGR = static_cast<ProcName>(104);
+// 0x00887F02
+extern const ProcName PROC_AC_PLAYER = static_cast<ProcName>(105);
 // 0x00887F04
 extern const ProcName PROC_BS_PLAYER_MGR = static_cast<ProcName>(106);
 // 0x00887F06

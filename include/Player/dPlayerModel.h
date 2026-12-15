@@ -94,8 +94,17 @@ public:
     bool PlayToolAnim(const SvFgName* item, bool armsOnly, bool force, f32 duration, bool restart, bool clearRightArm,
                       bool stopArmAnim); // 0x001CFF80
     void StopToolAnim(f32 duration); // 0x001D0AD8
-    // the tool bank of the held item (NULL: none; the original embeds it, the copy lies in the shared code)
-    ToolBank* GetToolBank(); // 0x0070F180
+    // the tool bank of the held item (NULL: none; the original always embeds it)
+    inline ToolBank* GetToolBank();
+    // whether the current slot of the tool bank shows the held item of the outfit (Func76BA20; name is ours)
+    bool IsHeldItemShown(); // 0x0070F180
+    // the item of the current slot of the tool bank (SvFgName::s_Empty when it is not a usual item)
+    const SvFgName* GetToolItem(); // 0x0070F0E4
+    // the item of the current slot of the cap bank (SvFgName::s_Empty when it is not a usual item)
+    const SvFgName* GetCapItem(); // 0x0070F050
+    // (an inline function of the original with a copy in the shared code; name after the address) the animation id is
+    // 0x123 or the held item is of kind 20
+    bool Func70F210(u16 id); // 0x0070F210
     // an animation of the tool bank itself (see ToolBank::PlayAnim)
     bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
     // the speed / the frame / the play mode of slot idx (slot 0 also for the tool when its kind entry has the flag)
@@ -135,6 +144,10 @@ public:
     f32 FadeBrightness(f32 target, s32 frames); // 0x001D264C
     // the outfit / the hair of the head keyword (from the game object of the player)
     void SetOutfit(const SvPlayerOutfit* outfit); // 0x001D3884
+    // (AcPlayer::GetWalkAnim: 0 the dash animation NML_DASH_1_G, 1 NML_DASH_1) Func302F58 of the tops when they pass
+    // Func76B4D8, else of the bottoms (Func71AEF8; 1 when they are not item::KIND_BOTTOMS); isMale is not read
+    // (name after the address)
+    u32 Func70F240(bool isMale) const; // 0x0070F240
     void SetHair(u8 style, s32 color); // 0x001D3448
     // the base bone of the animation is turned by the pitch of the model (m_Rotation.x); m_BaseMtx keeps it unturned
     void ApplyBodyPitch(); // 0x001D2B74
@@ -206,7 +219,12 @@ ASSERT_OFFSET(PlayerModel, m_HeadKeyword, 0x224);
 ASSERT_OFFSET(PlayerModel, m_RootCtrl, 0x244);
 ASSERT_SIZE(PlayerModel, 0x270);
 
+#include "Bs/dBsPlayerMgr.h"
+
+inline ToolBank* PlayerModel::GetToolBank()
+{
+    return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_ToolHandle);
+}
+
 // (game code that falls into the functions of PlayerModel: the PlayerModel at +0x1B4 of a game object of the player)
 bool Func1CF470(void* owner, u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF470
-// the brightness of the player model at +0x1B4 by Func1AC174 of the position at +0x14 of the game object
-void Func1D2270(void* owner); // 0x001D2270

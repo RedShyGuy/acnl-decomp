@@ -37,11 +37,6 @@ oml::framework::Result AcObjectBase::Draw()
 {
 }
 
-// 0x0011C12F slot 0x44 | slot vf_0x00 of ChangeRentalBase
-void AcObjectBase::vf_0x44()
-{
-}
-
 // 0x0011C12F slot 0x48 | slot vf_0x00 of ChangeRentalBase
 void AcObjectBase::vf_0x48()
 {

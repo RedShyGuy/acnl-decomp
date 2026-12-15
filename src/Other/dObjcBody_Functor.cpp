@@ -1,7 +1,2 @@
+// ObjcBody::Functor has only inline functions (see Other/dObjcBody_Functor.h).
 #include "Other/dObjcBody_Functor.h"
-
-// ctor address unknown
-ObjcBody::Functor::Functor()
-{
-}
-

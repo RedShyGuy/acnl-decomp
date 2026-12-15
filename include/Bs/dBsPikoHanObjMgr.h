@@ -49,7 +49,8 @@ public:
     void OnHit(u8 player); // 0x0028D934
     // the phase changes on the stage control (the others only follow the received times)
     DECOMP_NOINLINE void UpdateState(); // 0x0028D9B8
-    void Func28DB24(); // 0x0028DB24
+    // the object of the tour is in the cylinder (ModuleTour; name is ours)
+    bool IsHit(const nn::math::VEC3* center, u32 unknown, f32 radius); // 0x0028DB24
     // the frames of the elapsed time go to the counter and to the object
     DECOMP_NOINLINE void UpdateTime(); // 0x0028DB2C
     // a received time (PACKET_PIKO_HAN_TIME)

@@ -1,4 +1,5 @@
 #include "Bs/dBsMyDesignEditModel.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsStrcMgr.h"
@@ -132,7 +133,7 @@ bool BsMyDesignEditModel::EndInitialize()
     g3d::ResourceLoader* cone = &m_ModelLoaders[MODE_CAP_CONE];
     cone->InitializeCgfx(allocator, NULL, true);
     cone->InitializeCgfx(allocator, shared, true);
-    cone->InitializeCgfx(allocator, Func5C22D8(), true);
+    cone->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
     m_StandLoader.InitializeCgfx(allocator, cone, true);
     const s32 bone = m_StandModel.GetBoneIndex("set");
     if (static_cast<u32>(bone) >= 128) {
@@ -152,7 +153,7 @@ bool BsMyDesignEditModel::EndInitialize()
         g3d::ResourceLoader* horn = &m_ModelLoaders[MODE_CAP_HORN];
         horn->InitializeCgfx(allocator, NULL, true);
         horn->InitializeCgfx(allocator, shared, true);
-        horn->InitializeCgfx(allocator, Func5C22D8(), true);
+        horn->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
         m_Models[MODE_CAP_HORN].Create(nw::gfx::res::ResSceneObject(horn->GetGraphicsFile().GetModels(0)), allocator,
                                        allocator, 0, true, 1);
         SetClothTexture(horn, placeholder);
@@ -160,7 +161,7 @@ bool BsMyDesignEditModel::EndInitialize()
         g3d::ResourceLoader* sphere = &m_ModelLoaders[MODE_CAP_SPHERE];
         sphere->InitializeCgfx(allocator, NULL, true);
         sphere->InitializeCgfx(allocator, shared, true);
-        sphere->InitializeCgfx(allocator, Func5C22D8(), true);
+        sphere->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
         g3d::SetLightSetIndex(GetModel(sphere), LIGHT_SET_INDEX);
         m_Models[MODE_CAP_SPHERE].Create(nw::gfx::res::ResSceneObject(sphere->GetGraphicsFile().GetModels(0)),
                                          allocator, allocator, 0, true, 1);
@@ -464,8 +465,8 @@ oml::framework::Result BsMyDesignEditModel::Draw()
         sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, 1.0f - delta, 1.0f + delta, 1.0f - delta);
     }
     if (m_Mode != MODE_SIGNBOARD && m_Mode != MODE_EASEL) {
-        ssys::ma::RotateX(matrix, static_cast<s16>(s_Tilt * 182));
-        ssys::ma::RotateY(matrix, m_Angle);
+        ssys::ma::RotateX(matrix, {static_cast<u16>(s_Tilt * 182)});
+        ssys::ma::RotateY(matrix, {static_cast<u16>(m_Angle)});
         // the caps sit on the stand
         if (m_Mode == MODE_CAP_CONE || m_Mode == MODE_CAP_HORN || m_Mode == MODE_CAP_SPHERE) {
             m_StandModel.SetMatrix(*matrix);

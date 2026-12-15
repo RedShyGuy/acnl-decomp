@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignSelect.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsFtrMgrExtern.h"
@@ -40,7 +41,7 @@ const s32 ICON_TEXTURE_SIZE = 32;
 // the designs of the current player
 DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
 {
-    return g_UnkAAFF18.pPlayer->patterns;
+    return g_PlayerWork.own.pPlayer->patterns;
 }
 } // namespace
 
@@ -158,8 +159,8 @@ void BsMenuMyDesignSelect::UpdateDisabled()
             continue;
         }
         const SvMyDesign* design = m_Nodes[i].m_pDesign;
-        if (design == Func5C5AA0(SvGetPlayerSaveNo()) || design == Func5C4F70(SvGetPlayerSaveNo()) ||
-            design == Func5C5A0C(SvGetPlayerSaveNo())) {
+        if (design == PlayerGetTopWearDesign(SvGetPlayerSaveNo()) || design == PlayerGetHatDesign(SvGetPlayerSaveNo()) ||
+            design == PlayerGetHeldItemDesign(SvGetPlayerSaveNo())) {
             m_Nodes[i].ApplyAnim(true);
         }
     }
@@ -266,7 +267,7 @@ void BsMenuMyDesignSelect::Trans_Main()
 // 0x00319C50 マイデザインを脱ぐ
 void BsMenuMyDesignSelect::State_Undress()
 {
-    if (!Func5C33C0()) {
+    if (!PlayerIsChangingOutfit()) {
         Change(&BsMenuMyDesignSelect::State_Out);
     }
 }
@@ -274,9 +275,9 @@ void BsMenuMyDesignSelect::State_Undress()
 // 0x00319C7C マイデザインを脱ぐ
 void BsMenuMyDesignSelect::Trans_Undress()
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL) {
-        Func5C4398(Func7133A0(player->patterns, static_cast<u8>(m_Selected)));
+        PlayerTakeOffDesign(Func7133A0(player->patterns, static_cast<u8>(m_Selected)));
     }
     m_IsBusy = true;
 }
@@ -393,7 +394,7 @@ oml::framework::Result BsMenuMyDesignSelect::Finalize()
     if (m_Buttons.m_Control.GetDecidedIndex() != Control2Button::BUTTON_RIGHT) {
         BsMenuMgr::s_Result = 0;
     } else {
-        BsMenuMgr::s_Unknown950DB0 = Func7133A0(g_UnkAAFF18.pPlayer->patterns, static_cast<u8>(m_Selected));
+        BsMenuMgr::s_Unknown950DB0 = Func7133A0(g_PlayerWork.own.pPlayer->patterns, static_cast<u8>(m_Selected));
         BsMenuMgr::s_Result = 1;
     }
     return oml::framework::RESULT_SUCCESS;

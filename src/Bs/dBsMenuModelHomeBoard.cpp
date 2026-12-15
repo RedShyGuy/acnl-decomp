@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuModelHomeBoard.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsHandCursor.h"

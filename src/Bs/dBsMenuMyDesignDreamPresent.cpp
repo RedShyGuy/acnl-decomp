@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignDreamPresent.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuBg.h"
 #include "Bs/dBsFtrMgrExtern.h"
@@ -286,7 +287,7 @@ void BsMenuMyDesignDreamPresent::Trans_PresentOut()
     ButtonActionControl* buttons = &m_Buttons.m_Control;
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         // the design of the slot comes off if the player wears it
-        Func5C4398(Func7133A0(g_UnkAAFF18.pPlayer->patterns, static_cast<u8>(m_SelectedSlot)));
+        PlayerTakeOffDesign(Func7133A0(g_PlayerWork.own.pPlayer->patterns, static_cast<u8>(m_SelectedSlot)));
     }
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         ButtonActionControl::DisableHandCursor();
@@ -507,9 +508,9 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
     s_DesignNum = 0;
     AddDesign(&GetGardenData()->townData.townFlag);
     for (u32 i = 0; i < TOWN_PLAYER_NUM; i++) {
-        AddDesign(Func5C5AA0(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
-        AddDesign(Func5C4F70(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
-        AddDesign(Func5C5A0C(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
+        AddDesign(PlayerGetTopWearDesign(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
+        AddDesign(PlayerGetHatDesign(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
+        AddDesign(PlayerGetHeldItemDesign(static_cast<PlayerSaveNumber>(static_cast<u8>(i))));
     }
     SvDesignStand* stands = GetGardenPlus()->data.strcData.stands;
     for (u32 i = 0; i < DESIGN_STAND_NUM; i++) {
@@ -668,7 +669,7 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Initialize()
             MyDesignDragIconNode* node = &m_SlotNodes[i];
             node->Setup(i, &m_Reader);
             node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-            SvMyDesign* designs = g_UnkAAFF18.pPlayer->patterns;
+            SvMyDesign* designs = g_PlayerWork.own.pPlayer->patterns;
             node->m_pDesign = Func713388(designs, Func7133A0(designs, static_cast<u8>(i)));
             node->Refresh();
             node->MyDesignDragIconNode::SetSounds(false);

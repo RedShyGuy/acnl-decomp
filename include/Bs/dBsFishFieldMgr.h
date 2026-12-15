@@ -289,7 +289,7 @@ public:
     g3d::ResourceLoader m_JellyfishResource;     // 0x11D8 Fish/fsh_kurage.bcres
     JellyfishBank m_JellyfishBank;               // 0x12E0 "JellyfishResource"
     u8 m_Unknown12F4;                            // 0x12F4
-    u8 m_Unknown12F5;                            // 0x12F5 cleared while Func5C2410 of the player is not set
+    u8 m_Unknown12F5;                            // 0x12F5 cleared while the own player is not swimming
     u8 m_RiverListSeason;                        // 0x12F6 Func61640C of m_RiverList (CanSpawn in the dream town)
     u8 m_SeaListSeason;                          // 0x12F7
     u8 m_DiveListSeason;                         // 0x12F8

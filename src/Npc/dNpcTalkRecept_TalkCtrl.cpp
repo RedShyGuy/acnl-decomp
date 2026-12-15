@@ -1,4 +1,5 @@
 #include "Ac/dAcNpc.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Camera/camera_Api.h"
@@ -107,7 +108,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::TalkCtrl::FindLookTarget(AcNpc** npc, D
         break;
     }
     case LOOK_TARGET_PLAYER:
-        *actor = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+        *actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         break;
     }
     return *actor != NULL;
@@ -376,7 +377,7 @@ void NpcTalkRecept::TalkCtrl::Update()
         if (m_pOwner->m_pNpc->IsFlag(AcNpc::FLAG_UNKNOWN_5)) {
             m_pOwner->m_TalkCtrl.PrepareInline(true);
         } else {
-            DemoActor* player = demo::PlayerGetActorEntry(m_pOwner->m_TalkPlayer, false);
+            DemoActor* player = PlayerGetActorEntry(m_pOwner->m_TalkPlayer, false);
             m_pOwner->m_TalkCtrl.PrepareTurnInline(player, g_Unknown9547E2);
         }
         m_pOwner->vf_0xFC();

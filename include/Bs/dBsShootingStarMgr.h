@@ -48,6 +48,8 @@ public:
     void UpdateStar(s32 index); // 0x002C9C40
     // a flying star gets the big effects and burns (the wish of the player; 0x006828A0); false if there is none
     bool StartBigStar(); // 0x002C9E34
+    // a star is flying (its timer or its normal effect; AcPlayer::TryStartPressAction: STAR_PRAY; name is ours)
+    bool IsStarFlying(); // 0x0071F928
 
     static BsShootingStarMgr* s_pInstance;
     static Param s_Param;

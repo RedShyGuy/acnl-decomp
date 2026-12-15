@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuReaction.h"
+#include "Player/dPlayerApi.h"
 
 #include <new>
 
@@ -156,7 +157,7 @@ void BsMenuReaction::UpdateEnabled()
         }
         return;
     }
-    if (Func5C4954() != m_IsEnabled) {
+    if (PlayerCanUseReaction() != m_IsEnabled) {
         if (m_IsEnabled == true) {
             m_Control.Cancel();
         }
@@ -174,7 +175,7 @@ void BsMenuReaction::UpdateEnabled()
             m_Control.UnselectActive();
         }
     }
-    if (Func5C777C() != m_IsGroupAnimRewound) {
+    if (PlayerIsBusyForReaction() != m_IsGroupAnimRewound) {
         m_IsGroupAnimRewound = !m_IsGroupAnimRewound;
         for (s32 i = 0; i < REACTION_NUM; i++) {
             m_Nodes[i].SetGroupAnimation(m_IsGroupAnimRewound);
@@ -392,7 +393,7 @@ void BsMenuReaction::State_Main()
             m_PageButton = -1;
             m_IconGroup.m_IsEnabled = true;
             m_IsReacting = false;
-        } else if (Func5C4954()) {
+        } else if (PlayerCanUseReaction()) {
             BsMenuTab::s_Flags &= ~BsMenuTab::FLAG_NO_DEMO_CHECK;
             m_PageRepeat = PAGE_REPEAT_DELAY;
             m_PageButton = -1;
@@ -443,9 +444,9 @@ bool BsMenuReaction::React(s32 index)
             m_pCameraButtons->Func14FFB0(true);
         }
         m_NameIndex = index;
-    } else if (Func5C4954()) {
+    } else if (PlayerCanUseReaction()) {
         BsMenuTab::s_Flags |= BsMenuTab::FLAG_NO_DEMO_CHECK;
-        result = Func5C4030(player->emotes.emoticons[index], 1, 0, 0, 0);
+        result = PlayerDoEmoticon(player->emotes.emoticons[index], 1, 0, 0, 0);
     }
     return result;
 }

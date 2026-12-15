@@ -1,5 +1,6 @@
 // The talk of Lyle (AcNpcSpHonma::TalkRecept).
 #include "Ac/dAcNpcSpHonma.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpHonmaExtern.h"
 #include "Item/item_Api.h"
 #include "netgame/netgame_Api.h"
@@ -558,7 +559,7 @@ StrSpNpcHonmaHraLabel AcNpcSpHonma::TalkRecept::GetRoomWord(u32 room)
     case SV_ROOM_MAIN: {
         // the main room of a house without side rooms is "the first-floor room"
         word = STR_SPNPC_HONMA_HRA_FIRST_FLOOR_ROOM;
-        SvPlayerHouse* house = Func5C58D0();
+        SvPlayerHouse* house = PlayerGetOwnHouse();
         if (house != NULL &&
             (house->GetRoomSize(SV_ROOM_RIGHT) != ROOM_SIZE_NONE ||
              house->GetRoomSize(SV_ROOM_LEFT) != ROOM_SIZE_NONE ||
@@ -956,7 +957,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 }
                 break;
             case BONUS_KIND_DEDUCTION_FLOOR: {
-                SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+                SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                 if (house != NULL) {
                     if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR;
@@ -968,7 +969,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 break;
             }
             case BONUS_KIND_DEDUCTION_WALL: {
-                SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+                SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                 if (house != NULL) {
                     if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
                         m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL;
@@ -1058,7 +1059,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 break;
             case NECESSITIES_STEP_DEDUCTION: {
                 if (hha->houseUnk9 == BONUS_KIND_DEDUCTION_FLOOR) {
-                    SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+                    SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                     if (house != NULL) {
                         if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_FLOOR;
@@ -1068,7 +1069,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                         }
                     }
                 } else {
-                    SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+                    SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                     if (house != NULL) {
                         if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
                             m_Message = NPC_HONMA_COMMENTARY_DEDUCTION_WALL;
@@ -1361,7 +1362,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         return seq->StartMessage(file, m_Message);
     }
     case EVENT_EXHIBITION_GOLD_ORDER: {
-        SvPlayerHouse* house = Func5C58D0();
+        SvPlayerHouse* house = PlayerGetOwnHouse();
         if (house == NULL || m_GoldItem.IsEmpty()) {
             return RESULT_DONE;
         }
@@ -1446,7 +1447,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
         break;
     }
     case BRANCH_COMMENTARY_SMALL_HOUSE: {
-        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
         *index = house == NULL || house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE ? 1 : 0;
         break;
     }
@@ -1642,7 +1643,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchExhibition(u32* index, u32 param)
         break;
     }
     case BRANCH_EXHIBITION_ALL_GOLD: {
-        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
         if (house == NULL) {
             return RESULT_NONE;
         }
@@ -1675,7 +1676,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchExhibition(u32* index, u32 param)
         break;
     }
     case BRANCH_EXHIBITION_EXTERIOR_SAME: {
-        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
         if (house == NULL) {
             *index = 0;
             return RESULT_NONE;
@@ -1750,7 +1751,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchExhibition(u32* index, u32 param)
         break;
     }
     case BRANCH_EXHIBITION_GOLD_ON_HOUSE: {
-        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(Func5C7BDC());
+        SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
         if (house == NULL || m_GoldItem.IsEmpty()) {
             break;
         }

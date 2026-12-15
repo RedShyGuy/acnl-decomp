@@ -8,6 +8,7 @@
 #include "Sv/dSvMail.h"
 #include "netgame/dGameFunctions.h"
 #include "Sv/dSvPlayer.h"
+#include "Other/dToolBankExtern.h"
 #include "script/dScriptExtern.h"
 #include "script/dWordFix.h"
 #include "time/time_Api.h"
@@ -791,7 +792,7 @@ s32 item::GetIndex(const SvFgName& item)
     if (entry == NULL) {
         return -1;
     }
-    const u8 kind = entry->kind < KIND_END ? entry->kind : KIND_DEFAULT;
+    const u8 kind = entry->kind < KIND_END ? entry->kind : static_cast<u8>(KIND_DEFAULT);
     return (item.id & ~0x8000) - Func5360A8(kind)->first;
 }
 
@@ -1283,6 +1284,12 @@ bool SvFgName::UseBreakableAxe()
     return GetBreakableAxeUses(this) >= 8;
 }
 
+// 0x0076BCF4 (name is ours)
+bool SvFgName::IsWornOutAxe() const
+{
+    return IsBreakableAxe(this) && GetBreakableAxeUses(this) >= 8;
+}
+
 // 0x006BB828
 void SvFgName::Func6BB828(u16 value)
 {
@@ -1554,16 +1561,16 @@ bool SvFgName::ConvertCustomDesignFromWall()
     return false;
 }
 
-// 0x006BC23C
-s32 SvFgName::Func6BC23C()
+// 0x006BC23C (name is ours)
+s32 SvFgName::AddDrinkSip()
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
-    if (entry == NULL || entry->unk_0xF[0] >= 50 || entry->unk_0xF[0] != 16) {
+    if (entry == NULL || entry->paramKind >= item::PARAM_KIND_NUM || entry->paramKind != item::PARAM_KIND_DRINK) {
         return 0;
     }
     entry = item::GetParamItemEntry(*this);
     u32 value = 0;
-    if (entry != NULL && entry->unk_0xF[0] < 50 && entry->unk_0xF[0] == 16) {
+    if (entry != NULL && entry->paramKind < item::PARAM_KIND_NUM && entry->paramKind == item::PARAM_KIND_DRINK) {
         value = GetUniqueBits(this);
     }
     value++;
@@ -1655,12 +1662,12 @@ SvFgName SvFgName::Func6BC580(u32 amount, bool roundUp, u32* rest)
     *rest = 0;
     if (roundUp) {
         money = SvFgName(static_cast<ID>(NAME_99_000_BELLS));
-        if (static_cast<u32>(Func3055C8(&money)) < amount) {
+        if (static_cast<u32>(GetItemPrice(&money)) < amount) {
             return s_Empty;
         }
         for (s32 name = NAME_100_BELLS; name <= NAME_99_000_BELLS; name++) {
             money = SvFgName(static_cast<ID>(name));
-            const u32 price = Func3055C8(&money);
+            const u32 price = GetItemPrice(&money);
             if (amount <= price) {
                 *rest = price - amount;
                 return money;
@@ -1668,12 +1675,12 @@ SvFgName SvFgName::Func6BC580(u32 amount, bool roundUp, u32* rest)
         }
     } else {
         money = SvFgName(static_cast<ID>(NAME_100_BELLS));
-        if (static_cast<u32>(Func3055C8(&money)) > amount) {
+        if (static_cast<u32>(GetItemPrice(&money)) > amount) {
             return s_Empty;
         }
         for (s32 name = NAME_99_000_BELLS; name >= NAME_100_BELLS; name--) {
             money = SvFgName(static_cast<ID>(name));
-            const u32 price = Func3055C8(&money);
+            const u32 price = GetItemPrice(&money);
             if (amount >= price) {
                 *rest = amount - price;
                 return money;
@@ -1924,6 +1931,48 @@ u16 SvFgName::GetIconId() const
     return entry->iconID;
 }
 
+// 0x007692D0 (name is ours)
+bool SvFgName::IsGrownTreeOfSize1() const
+{
+    if ((id & ~0x8000) > FG_LAST) {
+        return false;
+    }
+    const item::ParamFgEntry* param = item::GetParamFgEntry(*this);
+    if (param == NULL) {
+        return false;
+    }
+    const u8 fgKind = param->fgKind < FG_KIND_INVALID ? param->fgKind : 0;
+    return IsGrownTreeFgKind(fgKind) && param->size >= 1;
+}
+
+// 0x0076D548 (name is ours)
+bool SvFgName::IsInsectOrFish() const
+{
+    const item::Kind kind = GetKind();
+    return kind == item::KIND_INSECT || kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH;
+}
+
+// 0x0076D580 (name is ours)
+bool SvFgName::IsWeed() const
+{
+    const u32 masked = id & ~0x8000;
+    return masked == NAME_WEED_A || masked == NAME_WEED_B || masked == NAME_WEED_C || masked == NAME_WEED_D;
+}
+
+// 0x0076A5CC (name is ours)
+bool SvFgName::IsDivingMaskOrSpaceHelmet() const
+{
+    const u16 value = id & ~0x8000;
+    return value == NAME_DIVING_MASK || value == NAME_SPACE_HELMET;
+}
+
+// 0x0076A89C (name is ours)
+bool SvFgName::IsGogglesOrSnorkelMask() const
+{
+    const u16 value = id & ~0x8000;
+    return value == NAME_GOGGLES || value == NAME_SNORKEL_MASK;
+}
+
 // 0x0076A8C0 (name is ours)
 bool SvFgName::IsBush() const
 {
@@ -1986,4 +2035,30 @@ bool SvFgName::IsFlowerFgKind(u8 fgKind)
     return fgKind == FG_KIND_TULIP || fgKind == FG_KIND_PANSY || fgKind == FG_KIND_COSMOS || fgKind == FG_KIND_ROSE ||
            fgKind == FG_KIND_LILY || fgKind == FG_KIND_VIOLET || fgKind == FG_KIND_CARNATION || fgKind == FG_KIND_GOLD_ROSE ||
            fgKind == FG_KIND_JACOBS_LADDER || fgKind == FG_KIND_DANDELION;
+}
+
+// --- inline functions of the item headers with copies in the shared code ---
+
+// 0x0076BE10 (name is ours)
+u32 GetAxeDamage(const SvFgName* item)
+{
+    return GetBreakableAxeUses(item);
+}
+
+// 0x0076BE38 (name is ours)
+u32 GetMiiMaskMii(const SvFgName* item)
+{
+    return GetPlainName(item) == SvFgName::NAME_MII_MASK ? GetUniqueBits(item) : 0;
+}
+
+// 0x0076D3EC (name is ours)
+u32 GetFortuneCookieIndex(const SvFgName* item)
+{
+    return item->GetKind() == item::KIND_FORTUNE_COOKIE ? GetUniqueBits(item) : 0;
+}
+
+// 0x0076D424 (name is ours)
+u32 GetFortuneTsunekichiIndex(const SvFgName* item)
+{
+    return item->GetKind() == item::KIND_FORTUNE_TSUNEKICHI ? GetUniqueBits(item) : 0;
 }

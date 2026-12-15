@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignKeep.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuBg.h"
 #include "Bs/dBsMenuMgr.h"
@@ -42,7 +43,7 @@ const s32 ICON_TEXTURE_SIZE = 32;
 // the designs of the current player
 DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
 {
-    return g_UnkAAFF18.pPlayer->patterns;
+    return g_PlayerWork.own.pPlayer->patterns;
 }
 
 // (inline) design is put at a node index: a stored slot or a design of the player
@@ -407,7 +408,7 @@ void BsMenuMyDesignKeep::Action_Swap()
 // 0x002DC278 マイデザイン脱衣
 void BsMenuMyDesignKeep::State_Undress()
 {
-    if (Func5C33C0() || !m_Choice.CallIsIdle()) {
+    if (PlayerIsChangingOutfit() || !m_Choice.CallIsIdle()) {
         return;
     }
     const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
@@ -426,15 +427,15 @@ void BsMenuMyDesignKeep::Trans_Undress()
         if (IsPlayerIndex(control->GetDropTargetIndex()) != IsPlayerIndex(control->GetCurrentIndex())) {
             SvMyDesign* designs = GetDesigns();
             if (IsPlayerIndex(control->GetDropTargetIndex())) {
-                Func5C4398(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
+                PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
             } else {
-                Func5C4398(Func7133A0(designs, static_cast<u8>(control->GetCurrentIndex())));
+                PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetCurrentIndex())));
             }
         }
     } else if (m_Choice.CallGetCursor() == DROP_COPY) {
         if (IsPlayerIndex(control->GetDropTargetIndex())) {
             SvMyDesign* designs = GetDesigns();
-            Func5C4398(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
+            PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
         }
     }
     m_Choice.Unhold();
@@ -481,7 +482,7 @@ oml::framework::Result BsMenuMyDesignKeep::Initialize()
     // the creators of the stored designs get the current town
     svholder::MyDesign* storage = SvGetMyDesign();
     storage->Func76FF2C();
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     SvPersonalId id;
     Func30F66C(player, &id);
     for (u32 holder = 0; holder < svholder::MyDesign::HOLDER_NUM; holder++) {
@@ -638,7 +639,7 @@ SvMyDesign* BsMenuMyDesignKeep::GetDesign(s32 index)
         return m_Stock.GetDesign(index);
     }
     if (IsPlayerIndex(index)) {
-        SvMyDesign* designs = g_UnkAAFF18.pPlayer->patterns;
+        SvMyDesign* designs = g_PlayerWork.own.pPlayer->patterns;
         return Func713388(designs, Func7133A0(designs, static_cast<u8>(index)));
     }
     // 0x00993724 (guard 0x00951000)

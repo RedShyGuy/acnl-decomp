@@ -312,10 +312,11 @@ public:
     static bool OpenAreaResult(); // 0x006D3C34
     static bool OpenAreaSelect(); // 0x006D3C68
     static bool OpenTourSelect(); // 0x006D3E5C
-    static bool OpenItemChange0(const SvFgName* item); // 0x006D3D34
-    static bool OpenItemChange1(const SvFgName* item); // 0x006D3CA8
-    static bool OpenItemChange2(const SvFgName* item); // 0x006D4038
-    static bool OpenItemChange3(const SvFgName* item, const u32* position); // 0x006D3CDC
+    static bool OpenItemChange0(SvFgName item); // 0x006D3D34
+    static bool OpenItemChange1(SvFgName item); // 0x006D3CA8
+    static bool OpenItemChange2(SvFgName item); // 0x006D4038
+    // (position: the VEC3 of the release, copied as words)
+    static bool OpenItemChange3(SvFgName item, const u32* position); // 0x006D3CDC
     static bool OpenNextFriendChat(); // 0x006D3D68
     static bool OpenNextFriendChatLog(); // 0x006D42E0
     static bool OpenNextBestFriendList(); // 0x006D4394

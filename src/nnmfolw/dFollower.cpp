@@ -1,4 +1,5 @@
 #include "nnmfolw/dFollower.h"
+#include "Player/dPlayerApi.h"
 #include "nnmfolw/dFollowerAStarForeachCB.h"
 #include "nnmfolw/dFollowerRoadSearchAgent.h"
 #include "Ac/dAcNpc.h"
@@ -93,16 +94,16 @@ namespace nnmfolw {
 f32 Follower::s_ArriveDistance = FdInfo::UNIT_WORLD_SIZE_HALF_XF * 0.9f;
 // 0x009538F8
 Follower::Param Follower::s_Params[KIND_NUM + 1] = {
-    {Func651E90(), Func6508A0(), Func651E54(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
-     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, Func651E54() * 1.1f},
-    {Func651E90(), Func6508A0(), Func651E54(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
-     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, Func651E54() * 1.1f},
-    {Func651E90(), Func6508A0(), Func651E54(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
-     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, Func651E54() * 1.1f},
-    {Func651E90(), Func6508A0(), Func651E54(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
-     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, Func651E54() * 1.1f},
-    {Func651E90(), Func6508A0(), Func651E54(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
-     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, Func651E54() * 1.1f},
+    {AcPlayer::Func651E94Entry(), AcPlayer::Func6508A4Entry(), AcPlayer::GetStepSoundMaxSpeedEntry(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
+     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, AcPlayer::GetStepSoundMaxSpeedEntry() * 1.1f},
+    {AcPlayer::Func651E94Entry(), AcPlayer::Func6508A4Entry(), AcPlayer::GetStepSoundMaxSpeedEntry(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
+     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, AcPlayer::GetStepSoundMaxSpeedEntry() * 1.1f},
+    {AcPlayer::Func651E94Entry(), AcPlayer::Func6508A4Entry(), AcPlayer::GetStepSoundMaxSpeedEntry(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
+     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, AcPlayer::GetStepSoundMaxSpeedEntry() * 1.1f},
+    {AcPlayer::Func651E94Entry(), AcPlayer::Func6508A4Entry(), AcPlayer::GetStepSoundMaxSpeedEntry(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
+     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, AcPlayer::GetStepSoundMaxSpeedEntry() * 1.1f},
+    {AcPlayer::Func651E94Entry(), AcPlayer::Func6508A4Entry(), AcPlayer::GetStepSoundMaxSpeedEntry(), 1.25f, 0.8f, FdInfo::UNIT_WORLD_SIZE_XF * 1.6f,
+     FdInfo::UNIT_WORLD_SIZE_XF * 2.5f, FdInfo::UNIT_WORLD_SIZE_XF * 4.0f, AcPlayer::GetStepSoundMaxSpeedEntry() * 1.1f},
 };
 // 0x00866374
 const f32 Follower::ENTER_STEP_FRAMES[4] = {5.0f, 12.0f, 18.0f, 26.0f};
@@ -150,13 +151,13 @@ bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to)
         }
         nn::math::VEC3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, 0x4000);
+        ssys::ma::RotateY(&side, {static_cast<u16>(0x4000)});
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return false;
         }
-        ssys::ma::RotateY(&side, static_cast<s16>(0x8000));
+        ssys::ma::RotateY(&side, {static_cast<u16>(0x8000)});
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
@@ -203,13 +204,13 @@ bool FindStraightWayEnd(nn::math::VEC3* out, const nn::math::VEC3* from, const n
         }
         nn::math::VEC3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, 0x4000);
+        ssys::ma::RotateY(&side, {static_cast<u16>(0x4000)});
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return isFound;
         }
-        ssys::ma::RotateY(&side, static_cast<s16>(0x8000));
+        ssys::ma::RotateY(&side, {static_cast<u16>(0x8000)});
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
@@ -475,8 +476,8 @@ void Follower::UpdateGoToGoal()
             break;
         }
         const f32 frame = model->GetAnimFrame(HumanModel::ANIM_SLOT_BODY);
-        const f32 start = static_cast<f32>(g_Unknown8879D8[0]);
-        const f32 end = static_cast<f32>(g_Unknown8879D8[1]);
+        const f32 start = static_cast<f32>(PLAYER_DOOR_ENTER_FRAMES_1[0]);
+        const f32 end = static_cast<f32>(PLAYER_DOOR_ENTER_FRAMES_1[1]);
         f32 brightness = 0.0f;
         if (frame < start) {
             brightness = 1.0f;
@@ -521,7 +522,7 @@ bool Follower::Update()
 // 0x0026B4A0
 bool Follower::Follow(bool canSearch)
 {
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return false;
     }
@@ -546,9 +547,9 @@ bool Follower::Follow(bool canSearch)
     }
     const f32 maxSpeed = m_Param.maxSpeed;
     const f32 farDistance = m_Param.farDistance;
-    Func651E54();
-    Func6508A0();
-    const f32 slowSpeed = Func651E90();
+    AcPlayer::GetStepSoundMaxSpeedEntry();
+    AcPlayer::Func6508A4Entry();
+    const f32 slowSpeed = AcPlayer::Func651E94Entry();
     f32 rate = (distance - m_Param.nearDistance) / (farDistance - m_Param.nearDistance);
     if (rate < 0.0f) {
         rate = 0.0f;
@@ -584,7 +585,7 @@ void Follower::UpdateTurn()
         m_State = STATE_WAIT;
         return;
     }
-    const s16 angle = m_pNpc->GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
+    const s16 angle = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
     action->SetStartAngle(&angle);
 }
 
@@ -599,11 +600,11 @@ void Follower::UpdateWait()
         m_State = STATE_FOLLOW;
         return;
     }
-    const math::Angle16 angle = m_pNpc->GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
+    const math::Angle16 angle = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false));
     if (ssys::ma::GetAngleDistance(m_pNpc->m_Rotation.y.value, angle.value) > 0x4000) {
         NpcAction* turnAction = &m_pNpc->m_Action;
         const s16 turnStep = g_Unknown9547E2 * 2;
-        const s16 target = m_pNpc->GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
+        const s16 target = m_pNpc->GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value;
         turnAction->RequestState4(0, &target, &turnStep, 0, g_Unknown8816A4);
         m_State = STATE_TURN;
         return;

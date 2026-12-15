@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcSpShop.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpShopExtern.h"
 #include "Ac/dAcNpcSpShop_ShopNpcTalkRecept.h"
@@ -83,7 +84,7 @@ bool AcNpcSpShop::EndInitialize()
 // 0x001BF120
 bool AcNpcSpShop::Func1BF120(f32 nearDistance, f32 farDistance)
 {
-    if (Func5C37B0(netgame::PLAYER_NO_MY_NO, true) == NULL) {
+    if (PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true) == NULL) {
         return false;
     }
     const f32 distance = GetDistanceToPlayer(netgame::PLAYER_NO_MY_NO, NULL, true);
@@ -135,7 +136,7 @@ bool AcNpcSpShop::Func1BF350()
     if (!stage::GetTransitionMgr()->HasHandle(m_TransitionHandle)) {
         return false;
     }
-    const nn::math::VEC3* position = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (position == NULL) {
         return false;
     }
@@ -165,7 +166,7 @@ nn::math::VEC3 AcNpcSpShop::GetWalkTarget(bool isNewSearch)
     if (FdInfo::GetCurrentField() == NULL) {
         return m_Position;
     }
-    const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
     if (player == NULL) {
         return m_Position;
     }
@@ -234,7 +235,7 @@ bool AcNpcSpShop::vf_0x178()
     s32 x;
     s32 z;
     u32 price;
-    if (vf_0x174(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), &item, &x, &z, &price)) {
+    if (vf_0x174(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false), &item, &x, &z, &price)) {
         GetShopRecept()->SetItem(&item, x, z, price);
         if (GetShopRecept()->m_ItemIndex >= 0) {
             return true;
@@ -277,23 +278,23 @@ bool AcNpcSpShop::vf_0x164()
 bool AcNpcSpShop::vf_0x18C()
 {
     if (!m_1DD4 &&
-        ssys::ma::GetAngleDistance(m_Rotation.y.value, GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value) >
+        ssys::ma::GetAngleDistance(m_Rotation.y.value, GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value) >
             0x4000) {
         return true;
     }
     if (!m_1DD4) {
         return false;
     }
-    if (ssys::ma::GetAngleDistance(m_Rotation.y.value, GetAngleTo(demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value) <=
+    if (ssys::ma::GetAngleDistance(m_Rotation.y.value, GetAngleTo(PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false)).value) <=
         0) {
         return false;
     }
-    if (Func5C481C(netgame::PLAYER_NO_MY_NO, true) == NULL) {
+    if (PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true) == NULL) {
         return true;
     }
     s32 x = 0;
     s32 z = 0;
-    FdInfo::ToUnit(x, z, static_cast<Actor*>(Func5C481C(netgame::PLAYER_NO_MY_NO, true))->m_Position);
+    FdInfo::ToUnit(x, z, static_cast<Actor*>(PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true))->m_Position);
     if (IsOutsideArea(x)) {
         return false;
     }
@@ -387,7 +388,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
     // from the unit in front of an item to the item
     switch (Func5652BC(unitX, unitZ)) {
     case UNIT_KIND_COUNTER:
-        if (!Func5C3750()) {
+        if (!PlayerIsOwnSaveValid()) {
             return false;
         }
         break;

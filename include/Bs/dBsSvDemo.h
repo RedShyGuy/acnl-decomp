@@ -103,4 +103,3 @@ ASSERT_SIZE(BsSvDemo, 0xC0);
 // (its word +0x44 has the bit 0x20: no save here) and a test on the actor of the player (PlayerGetActor, byte +0x1A9)
 // the record of the villager with the index in the town (NULL: index >= 10)
 NpcNmlRecord* Func2FE4A0(s32 index); // 0x002FE4A0
-bool Func5C505C(netgame::PlayerNo player); // 0x005C505C

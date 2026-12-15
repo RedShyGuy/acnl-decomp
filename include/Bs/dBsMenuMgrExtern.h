@@ -28,6 +28,9 @@ extern void* g_pModuleIndoor8E30C;
 // (a data import of static.crs: a pointer variable of ModuleIndoor.cro at +0x08E300, read by BsMenuRoomMgr::State_Wait:
 // NULL when the menu of the RV is gone; name is ours)
 extern void* g_pModuleIndoor8E300;
+// (a data import of static.crs: three animations (HumanAnimName) of ModuleIndoor.cro at +0x061EFC, read by
+// AcPlayer::PlayModuleIndoorAnim; name is ours)
+extern const u16 g_ModuleIndoorAnims61EFC[3];
 
 // the archives of the lasting menus are loaded (BsMenuMgr::AreArchivesLoaded)
 bool Func6E7090(); // 0x006E7090
@@ -63,12 +66,6 @@ extern sead::IDelegate* g_pUnknown950D98;
 // (a second delegate of the same kind: BsMenuMain invokes it before the save and waits until it is NULL again; Resetti
 // sets AcNpcSpResetsan::m_SaveDelegate)
 extern sead::IDelegate* g_pUnknown950D9C;
-// (two player flags of the save data are clear)
-bool Func5C382C(); // 0x005C382C
-// (a check of the player, 0x005C5B4C with 7; the house editor of the room menu may be used)
-bool Func5C3820(); // 0x005C3820
-// (on the player actor after the return dialog of the random match)
-void Func5C7A70(); // 0x005C7A70
 // (on a villager: its id is below 399, its personality below 8 and both town ids of its SvNpcRef are set)
 bool Func2FE4C0(const SvNpc* npc); // 0x002FE4C0
 // (BsMenuSetupTime, kind FUTURE_DATE) the chosen date is kept (copied to 0x00AB06A4)

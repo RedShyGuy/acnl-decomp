@@ -45,7 +45,7 @@ public:
 
     // (inline; copies for the game) the world matrix / the position of a bone without the parent of the model (false
     // for a negative index)
-    DECOMP_EMIT_COPY bool GetBoneWorldMatrix(nn::math::MTX34* out, s32 boneIdx) const; // 0x007466FC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool GetBoneWorldMatrix(nn::math::MTX34* out, s32 boneIdx) const; // 0x007466FC
     DECOMP_EMIT_COPY bool GetBoneWorldPosition(nn::math::VEC3* out, s32 boneIdx) const; // 0x00746890
     // the world transform of a bone (no check of the index)
     DECOMP_EMIT_COPY const nw::gfx::CalculatedTransform* GetBoneWorldTransform(s32 boneIdx) const; // 0x00746BC8

@@ -1,4 +1,5 @@
 #include "Other/dTryLockPlayerSyncSpeak.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsMenuMgrExtern.h"
 #include "Bs/dBsSvMgr.h"
 #include "demo/demo_Extern.h"
@@ -22,7 +23,7 @@ bool TryLockPlayerSyncSpeak::Check(u32 /* player */, u32 stage)
     } else {
         isBusy = false;
     }
-    AcPlayer* actor = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+    AcPlayer* actor = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (stage::GetCurrent() == stage && !isBusy && actor != NULL && Func566AD0()) {
         return true;
     }

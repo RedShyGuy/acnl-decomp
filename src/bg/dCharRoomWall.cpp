@@ -104,7 +104,7 @@ void CharRoomWall::Part::Initialize(const u32* direction, g3d::ResourceLoader* r
         matrix.m[2][1] = 0.0f;
         matrix.m[2][2] = 1.0f;
         matrix.m[2][3] = m_Position.z;
-        ssys::ma::RotateY(&matrix, m_Angle);
+        ssys::ma::RotateY(&matrix, {static_cast<u16>(m_Angle)});
         m_Model.SetMatrix(matrix);
         m_Model.Update();
     }

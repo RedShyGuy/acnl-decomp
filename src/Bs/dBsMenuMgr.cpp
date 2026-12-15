@@ -403,7 +403,8 @@ bool BsMenuMgr::CanOpenMenuThink()
     if (player == NULL) {
         return false;
     }
-    if ((player->m_Unknown0x8C7 & 0x20) != 0 || (player->m_Unknown0x8C7 & 1) != 0) {
+    if ((player->m_State.flags2.m_Bits & (1 << PlayerState::FLAG2_SLEEPING)) != 0 ||
+        (player->m_State.flags2.m_Bits & (1 << PlayerState::FLAG2_SITTING)) != 0) {
         return false;
     }
     const PlayerActionInfo* info = player->GetActionInfo();
@@ -467,14 +468,14 @@ void BsMenuMgr::UpdateMap()
             return;
         }
         if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
-            SvPlayer* player = g_UnkAAFF18.pPlayer;
+            SvPlayer* player = g_PlayerWork.own.pPlayer;
             if (m_Unknown0x3A) {
                 if (m_pBsMenuMap == NULL && !m_Unknown0x3C && m_pRoomMgr == NULL) {
                     s_Unknown950D25 = 1;
                     m_Unknown0x3C = true;
                     s_Unknown950D34 = 0;
                 }
-            } else if ((player->playerMii.unk_0x70[0] & 0x10) == 0) {
+            } else if ((player->playerMii.data.unk_0x70[0] & 0x10) == 0) {
                 s_Unknown950D25 = 2;
             } else {
                 m_Unknown0x3A = true;
@@ -1026,21 +1027,21 @@ bool BsMenuMgr::OpenAreaSelect()
 }
 
 // 0x006D3CA8
-bool BsMenuMgr::OpenItemChange1(const SvFgName* item)
+bool BsMenuMgr::OpenItemChange1(SvFgName item)
 {
     const bool result = CreateMenuProcess(MENU_ITEM_CHANGE_THROW_SWAP, 0);
     if (result) {
-        s_Item = *item;
+        s_Item = item;
     }
     return result;
 }
 
 // 0x006D3CDC
-bool BsMenuMgr::OpenItemChange3(const SvFgName* item, const u32* position)
+bool BsMenuMgr::OpenItemChange3(SvFgName item, const u32* position)
 {
     const bool result = CreateMenuProcess(MENU_ITEM_CHANGE_THROW_2, 0);
     if (result) {
-        s_Item = *item;
+        s_Item = item;
         s_ReleasePosition[0] = position[0];
         s_ReleasePosition[1] = position[1];
         s_ReleasePosition[2] = position[2];
@@ -1049,11 +1050,11 @@ bool BsMenuMgr::OpenItemChange3(const SvFgName* item, const u32* position)
 }
 
 // 0x006D3D34
-bool BsMenuMgr::OpenItemChange0(const SvFgName* item)
+bool BsMenuMgr::OpenItemChange0(SvFgName item)
 {
     const bool result = CreateMenuProcess(MENU_ITEM_CHANGE_PENDING, 0);
     if (result) {
-        s_Item = *item;
+        s_Item = item;
     }
     return result;
 }
@@ -1209,11 +1210,11 @@ void BsMenuMgr::ResetMenus()
 }
 
 // 0x006D4038
-bool BsMenuMgr::OpenItemChange2(const SvFgName* item)
+bool BsMenuMgr::OpenItemChange2(SvFgName item)
 {
     const bool result = CreateMenuProcess(MENU_ITEM_CHANGE_THROW, 0);
     if (result) {
-        s_Item = *item;
+        s_Item = item;
     }
     return result;
 }

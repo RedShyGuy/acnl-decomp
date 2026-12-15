@@ -1,4 +1,5 @@
 #include "fgobj/dObjectPresent.h"
+#include "Player/dPlayerApi.h"
 #include "Other/dSeadParticle.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Sound/dSoundLabel.h"
@@ -92,7 +93,7 @@ s32 fgobj::ObjectPresent::Execute()
             break;
         case STATE_BOUNCE:
             PlayLandSound(false);
-            Func67D0F8();
+            PlayerIdleAfterSlingshotShoot();
             return EXECUTE_FINISHED;
         case STATE_FALL_TO_NEIGHBOUR:
             SetVelocityToTarget(BOUNCE_FRAMES, 1.0f);
@@ -102,12 +103,12 @@ s32 fgobj::ObjectPresent::Execute()
             m_Z = -1;
             m_X = -1;
             PlayLandSound(false);
-            Func5C8834();
+            PlayerStartShockedAfterShot();
             return EXECUTE_FINISHED;
         case STATE_FALL_INTO_WATER:
             m_Z = -1;
             m_X = -1;
-            Func5C8834();
+            PlayerStartShockedAfterShot();
             StartSplashEffect();
             SoundMgr::SPlaySharedSound(SE_OBJ_CMN_SPLASH_DOWN_M, &m_Position, this, false);
             return EXECUTE_FINISHED;

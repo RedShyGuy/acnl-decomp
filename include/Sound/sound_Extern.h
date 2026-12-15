@@ -17,7 +17,6 @@ f32 Func4DC39C(s32 kind, f32 x, f32 x0, f32 x1, f32 y0, f32 y1, f32 curve); // 0
 // the lights of the club follow the music (only in the stage of the club)
 void Func4E7AAC(s32 mode, s32 arg); // 0x004E7AAC
 // the voice of the player: true BOY (pitch 1.1), false GAL (pitch 1.05) (a byte of the player data at 0xAAFF18)
-bool Func5C116C(); // 0x005C116C
 // a world position relative to the camera (BsCamera::m_ViewMtx; zero without a camera)
 void Func1E5E50(nn::math::VEC3* out, const nn::math::VEC3* world); // 0x001E5E50
 // a music object of the game at 0x950320 (the requests of kind 13 of the BGM scheduler start and stop it)
@@ -35,9 +34,6 @@ bool Func309C6C(u8 id, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 // another event of the game that is going on (event::EventId)
 u8 Func30BA74(); // 0x0030BA74
 // the player can be seen (flags of the player actor and of 0xAAEAD4)
-u8 Func5C68C8(); // 0x005C68C8
-// the position of the player actor (NULL without one; PlayerGetActor + 0x14)
-const nn::math::VEC3* Func5C37B0(u8 player, bool flag); // 0x005C37B0
 // two kinds of the field at the position (StageOpusVillageDowntown compares them with 1/5 and 4)
 void Func307340(s32* kindX, s32* kindZ, const nn::math::VEC3* pos); // 0x00307340
 // a state of the game for StageOpusDream (bool)
@@ -45,7 +41,6 @@ bool Func6A6640(); // 0x006A6640
 // a state of the game for StageOpusShowroom (bool)
 bool Func4E212C(); // 0x004E212C
 // a state of the game for StageOpusPrologue2 (1: the first arrival?)
-s32 Func5C58C0(); // 0x005C58C0
 // a table of the game at 0xA8449C: +4 points to 399 entries of 88 bytes, one for each villager, with its clothes at +0, an item at +4
 // (StageOpusPavilion) and the key of the room layout at +0x56 (FieldFactory, ishutfact2; like SvNpc+0x24F0)
 struct UnknownA8449CEntry

@@ -38,14 +38,14 @@ ASSERT_SIZE(OutfitAccessor, 0x8);
 // a wet suit as tops: no bottom and no socks
 inline bool IsWetSuitTops(const SvPlayerOutfit* outfit)
 {
-    const SvFgName* tops = Func76BB44(&outfit->topWear) == 3 ? &outfit->topWear : &SvFgName::s_Empty;
+    const SvFgName* tops = GetItemClothesPart(&outfit->topWear) == item::CLOTHES_PART_TOPS ? &outfit->topWear : &SvFgName::s_Empty;
     return tops->GetKind() == item::KIND_TOPS_WET_SUIT;
 }
 
 inline const SvFgName* OutfitAccessor::GetBottom() const
 {
     if (m_pOutfit != NULL) {
-        if (!IsWetSuitTops(m_pOutfit) && Func76BB44(&m_pOutfit->bottomWear) == 4) {
+        if (!IsWetSuitTops(m_pOutfit) && GetItemClothesPart(&m_pOutfit->bottomWear) == item::CLOTHES_PART_BOTTOMS) {
             return &m_pOutfit->bottomWear;
         }
         return &SvFgName::s_Empty;
@@ -59,7 +59,7 @@ inline const SvFgName* OutfitAccessor::GetBottom() const
 inline const SvFgName* OutfitAccessor::GetHat() const
 {
     if (m_pOutfit != NULL) {
-        if (IsMiiMask(&m_pOutfit->hat) || Func76BB44(&m_pOutfit->hat) == 1) {
+        if (IsMiiMask(&m_pOutfit->hat) || GetItemClothesPart(&m_pOutfit->hat) == item::CLOTHES_PART_HAT) {
             return &m_pOutfit->hat;
         }
         return &SvFgName::s_Empty;
@@ -73,7 +73,7 @@ inline const SvFgName* OutfitAccessor::GetHat() const
 inline const SvFgName* OutfitAccessor::GetAccessory() const
 {
     if (m_pOutfit != NULL) {
-        if (Func76BB44(&m_pOutfit->accessory) == 2) {
+        if (GetItemClothesPart(&m_pOutfit->accessory) == item::CLOTHES_PART_ACCESSORY) {
             return &m_pOutfit->accessory;
         }
         return &SvFgName::s_Empty;
@@ -95,7 +95,7 @@ inline const SvFgName* OutfitAccessor::GetHeldItem() const
 inline const SvFgName* OutfitAccessor::GetTops() const
 {
     if (m_pOutfit != NULL) {
-        if (Func76BB44(&m_pOutfit->topWear) == 3) {
+        if (GetItemClothesPart(&m_pOutfit->topWear) == item::CLOTHES_PART_TOPS) {
             return &m_pOutfit->topWear;
         }
         return &SvFgName::s_Empty;
@@ -109,7 +109,7 @@ inline const SvFgName* OutfitAccessor::GetTops() const
 inline const SvFgName* OutfitAccessor::GetShoes() const
 {
     if (m_pOutfit != NULL) {
-        if (Func76BB44(&m_pOutfit->shoes) == 6) {
+        if (GetItemClothesPart(&m_pOutfit->shoes) == item::CLOTHES_PART_SHOES) {
             return &m_pOutfit->shoes;
         }
         return &SvFgName::s_Empty;
@@ -123,7 +123,7 @@ inline const SvFgName* OutfitAccessor::GetShoes() const
 inline const SvFgName* OutfitAccessor::GetSocks() const
 {
     if (m_pOutfit != NULL) {
-        if (!IsWetSuitTops(m_pOutfit) && Func76BB44(&m_pOutfit->socks) == 5) {
+        if (!IsWetSuitTops(m_pOutfit) && GetItemClothesPart(&m_pOutfit->socks) == item::CLOTHES_PART_SOCKS) {
             return &m_pOutfit->socks;
         }
         return &SvFgName::s_Empty;

@@ -62,12 +62,6 @@ bool Func189C00(Order* order); // 0x00189C00
 bool Func189CC4(Order* order); // 0x00189CC4
 bool Func189CD4(Order* order); // 0x00189CD4
 bool Func189CF4(Order* order); // 0x00189CF4
-bool Func5C1534(Order* order); // 0x005C1534
 
-// PlayerGetActor with a removed call in front (falls into it)
-AcPlayer* PlayerGetActorEntry(netgame::PlayerNo player, bool flag); // 0x005C3E9C
-void Func5C3998(); // 0x005C3998
-bool Func5C32D8(); // 0x005C32D8
-void Func5C2CC0(); // 0x005C2CC0
 u32 Func241598(); // 0x00241598
 } // namespace demo

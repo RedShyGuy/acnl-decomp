@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
+#include "Player/dBoatSeats.h"
 
 namespace sead {
 class Heap;
@@ -58,9 +59,13 @@ void TourDeskSetTalkRequest(u32 player, bool on); // 0x00283200
 void TourDeskClearChoice(); // 0x00283234
 // everything ends (also the requests)
 void TourDeskReset(); // 0x00283328
+// (a larger object of the game; only the seats are known, Func3043F4 resets it)
+struct UnknownA83000
+{
+    BoatSeats boatSeats; // 0x0
+};
 extern void* g_pUnknown954238;
 extern volatile u8 g_PlayerFlags;
-extern u8 g_UnknownA83000[];
-extern u8 g_UnknownAAFF14;
+extern UnknownA83000 g_UnknownA83000;
 extern u8 g_EnteringPlayer;
 } // namespace netgame

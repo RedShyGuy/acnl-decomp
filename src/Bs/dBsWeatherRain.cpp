@@ -334,7 +334,7 @@ void BsWeatherRain::DrawDrops(nw::gfx::MeshRenderer* /*renderer*/)
             mtx.m[2][1] = 0.0f;
             mtx.m[2][2] = 1.0f;
             mtx.m[2][3] = curved.z;
-            ssys::ma::RotateX(&mtx, static_cast<s16>(angle.value));
+            ssys::ma::RotateX(&mtx, angle);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
             nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &mtx,

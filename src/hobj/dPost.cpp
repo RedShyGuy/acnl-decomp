@@ -1,4 +1,5 @@
 #include "hobj/dPost.h"
+#include "Player/dPlayerApi.h"
 #include "weather/weather_Api.h"
 
 #include "Other/dHeapInit.h"
@@ -52,7 +53,7 @@ void Post::Build(const nn::math::VEC3* world)
     m_Anim.SetSpeed(isPlaying ? 1.0f : 0.0f);
     m_Sound.Start(world);
     m_LidSound.Start(world);
-    if (Func5C3750()) {
+    if (PlayerIsOwnSaveValid()) {
         m_LidSound.SetIsIgnoreMaster(true);
     } else {
         m_LidSound.SetIsIgnoreMaster(false);

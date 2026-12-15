@@ -47,7 +47,7 @@ const u32 PERSONALITY_TOWN_TITLE = 7;
 // (inline) the petition of a villager of the current player
 DECOMP_ALWAYS_INLINE u8* GetPetition()
 {
-    return reinterpret_cast<u8*>(g_UnkAAFF18.pPlayer) + PLAYER_PETITION;
+    return reinterpret_cast<u8*>(g_PlayerWork.own.pPlayer) + PLAYER_PETITION;
 }
 } // namespace
 
@@ -162,7 +162,7 @@ void BsMenuSignList::SetupLiveVenuePetition()
     script::WordFix<75> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     script::WordFix<9> town;
-    MakeTownName(&town, &g_UnkAAFF18.pPlayer->playerInfo.townData);
+    MakeTownName(&town, &g_PlayerWork.own.pPlayer->playerInfo.townData);
     script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(town, 0);
     script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", SYS_2D_UI_SIGN_LIVE_VENUE, 0);
     script::UiMgr::s_pInstance->End();

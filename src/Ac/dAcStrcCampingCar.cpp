@@ -132,9 +132,10 @@ void AcStrcCampingCar::vf_0x84()
 {
 }
 
-// 0x00758AAC slot 0x88 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x88()
+// 0x00758AAC slot 0x88 | (introduced by AcStrc)
+bool AcStrcCampingCar::vf_0x88()
 {
+    return false;
 }
 
 // 0x005BF3F0 slot 0x8C | virtual slot, introduced by AcStrcCampingCar
@@ -142,9 +143,10 @@ void AcStrcCampingCar::vf_0x8C()
 {
 }
 
-// 0x00758AA4 slot 0x90 | virtual slot, introduced by AcStrcCampingCar
-void AcStrcCampingCar::vf_0x90()
+// 0x00758AA4 slot 0x90 | (introduced by AcStrc)
+bool AcStrcCampingCar::vf_0x90()
 {
+    return false;
 }
 
 // 0x005BF3F4 slot 0x94 | virtual slot, introduced by AcStrcCampingCar

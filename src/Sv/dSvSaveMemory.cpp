@@ -228,7 +228,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     event::Update(&date, false, false);
     netgame::Func582F4C();
     netgame::Func30048C(1, 1);
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     Func2FC8A4(GetGardenDataInline()->townData.shops.nooksHomeItems, &player->unk_0x8F0A);
     SvGetCurrentPlayer()->unk_0x8F0A = SvFgName::s_Empty;
     SoundMgr::SUpdateTownMelody();

@@ -46,8 +46,8 @@ template <typename T>
 inline void NpcAmbCamModelBase<T>::SetMtx(const nn::math::MTX34* mtx)
 {
     nn::math::MTX34 rotation;
-    ssys::ma::SetRotateX(&rotation, m_AmbRotation.x.value);
-    ssys::ma::RotateY(&rotation, m_AmbRotation.y.value);
+    ssys::ma::SetRotateX(&rotation, m_AmbRotation.x);
+    ssys::ma::RotateY(&rotation, m_AmbRotation.y);
     rotation.m[0][3] = mtx->m[0][3];
     rotation.m[1][3] = mtx->m[1][3];
     rotation.m[2][3] = mtx->m[2][3];

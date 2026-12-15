@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
+#include "isfactory/dTourType.h"
 
 namespace sead {
 class Heap;
@@ -25,10 +26,16 @@ public:
     // the fossils of one hut
     static const u32 HUT_FOSSIL_NUM = 4;
 
-    // the kind of game of the current tour (-1 without a tour; name after the address until it is decompiled)
-    s8 Func76F6E8() const; // 0x0076F6E8
+    // the tours of the table of tours (m_Tour; a larger tour has the type TOUR_TYPE_HIDE_AND_SEEK)
+    static const s8 TOUR_NUM = 64;
+    // IsCurrentTour: any tour of the type
+    static const s32 TOUR_ANY = TOUR_NUM;
+
+    // the type of the current tour (TOUR_TYPE_NONE off the tour stages, TOUR_TYPE_HIDE_AND_SEEK for an invalid one;
+    // name is ours)
+    isfactory::TourType GetCurrentTourType() const; // 0x0076F6E8
     // whether the list of 8 items of the tour type (a table 0x0095D704 of 12 lists) has an item (this is not used)
-    bool Func76F678(s8 tourType) const; // 0x0076F678
+    bool Func76F678(isfactory::TourType tourType) const; // 0x0076F678
 
     // the item of the tour that the players get when the tour starts (BsPlayerMgr::GiveTourItems)
     const SvFgName* Func76F580() const; // 0x0076F580
@@ -42,6 +49,9 @@ public:
     // (game code, name after the address) an item of a player in the part from m_Seed on (+0x8C + player * 20 + index * 2;
     // the scavenger hunt has three)
     static SvFgName Func76FC98(const u32* part, u32 player, s32 index); // 0x0076FC98
+    // (game code, name after the address) a test of an item that depends on the kind of game of the tour (own tests for
+    // the kinds 1, 2, 3 and 10, else by whether m_TourItem is empty); from m_Seed on like Func76FC98
+    static bool Func76F828(const u32* part, const SvFgName* item); // 0x0076F828
 
     // (the SingletonDisposer_ clears it; name is ours)
     static TourData* s_pInstance;

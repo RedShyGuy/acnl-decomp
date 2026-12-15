@@ -48,7 +48,7 @@ u32 OrderList::vf_0x2C()
     if (m_Selected == -1) {
         return 0;
     }
-    return static_cast<u32>(Func3055C8(&m_Items[m_Selected]) * 1.2f);
+    return static_cast<u32>(GetItemPrice(&m_Items[m_Selected]) * 1.2f);
 }
 
 // 0x006EF410 slot 0x34

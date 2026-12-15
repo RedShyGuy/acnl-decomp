@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMapBase.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuMgr.h"
@@ -484,7 +485,7 @@ void BsMenuMapBase::UpdatePlayerIcon()
         return;
     }
     // 0x00950C54 (guard 0x00950C50)
-    static const nn::math::VEC3* s_pPlayerPosition = Func5C37B0(4, true);
+    static const nn::math::VEC3* s_pPlayerPosition = PlayerGetActorPosition(4, true);
     const nn::math::VEC3* world = s_pPlayerPosition;
     if (world == NULL) {
         return;
@@ -621,7 +622,7 @@ void BsMenuMapBase::SelectMarkerIcon()
 // 0x00221B18 (name is ours)
 const script::IWord* BsMenuMapBase::GetTourText(u32 index)
 {
-    const s8 tour = GetTourType(TourData::s_pInstance->m_Tour);
+    const isfactory::TourType tour = GetTourType(TourData::s_pInstance->m_Tour);
     if (tour == isfactory::TOUR_TYPE_HIDE_AND_SEEK) {
         index = 8;
     } else if (tour == isfactory::TOUR_TYPE_BORROWING_RACE) {

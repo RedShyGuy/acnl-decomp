@@ -1,4 +1,5 @@
 #include "script/dTalkSystem.h"
+#include "Player/dPlayerApi.h"
 #include "script/dWordRes.h"
 #include "Bs/dBsDemoCancelMgr.h"
 #include "Bs/dBsScene.h"
@@ -122,8 +123,8 @@ void TalkSystem::SetRecept(ITalkRecept* recept)
             (actor->m_Index == PROC_AC_NPC_SP_SHOP_ISLAND || actor->m_Index == PROC_AC_NPC_SP_KAPPEIS_KID_ONE)) {
             return;
         }
-        if (BsDemoCancelMgr::s_pInstance->m_State == 0) {
-            BsDemoCancelMgr::s_pInstance->m_State = 1;
+        if (BsDemoCancelMgr::s_pInstance->m_State == BsDemoCancelMgr::STATE_NONE) {
+            BsDemoCancelMgr::s_pInstance->m_State = BsDemoCancelMgr::STATE_TALK;
         }
     }
 }
@@ -460,7 +461,7 @@ void TalkSystem::UpdateChoice()
         s32 cursor = m_pChoice->GetCursor();
         Jump(item->m_Value, NULL, NULL, 3);
         if (static_cast<u32>(item->m_Sound) < 47) {
-            isReacting = Func5C8F30(item->m_Sound, 0);
+            isReacting = PlayerStartEmoticon(item->m_Sound, 0);
         }
         m_pRecept->OnChoice(item, cursor);
         if (!isReacting) {

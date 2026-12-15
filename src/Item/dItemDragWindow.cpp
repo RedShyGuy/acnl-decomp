@@ -1,4 +1,5 @@
 #include "Item/dItemDragWindow.h"
+#include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 
 #include "Bs/dBsMenuMgr.h"
@@ -108,7 +109,7 @@ void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
         word->Copy(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_PRESENT)).GetName(NULL));
         return;
     case SvPlayerInventory::ITEM_APPEARANCE_MAIL: {
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL) {
             SvPlayerUnk8D84* present = &player->unk_0x8D84;
             if (present->unk_0x6C.IsEmpty() ||
@@ -148,14 +149,14 @@ void ItemDragWindow::SetupChara()
     m_pCharaPane->AppendChild(m_CharaLayout.GetRootPane());
     m_pBellPane = m_Layout.FindPane("N_bell");
     m_pBellText = m_Layout.FindTextBox("T_bell_00");
-    m_ShownBells = g_UnkAAFF18.pPlayer->pocketMoney.Get();
+    m_ShownBells = g_PlayerWork.own.pPlayer->pocketMoney.Get();
     m_Bells = m_ShownBells;
     {
         script::NumberFormat format;
         format.Format(&m_BellWord, m_ShownBells, BELL_DIGITS);
         m_pBellText->SetString(reinterpret_cast<const wchar_t*>(m_BellBuffer), 0);
     }
-    m_CharaPoseAnim.Initialize(Func5C116C() ? "item_scrn_chara_boy.bclan" : "item_scrn_chara_girl.bclan", &m_Reader);
+    m_CharaPoseAnim.Initialize(PlayerIsMale() ? "item_scrn_chara_boy.bclan" : "item_scrn_chara_girl.bclan", &m_Reader);
     UpdateCharaPose();
     m_CharaSet00Anim.Initialize("item_scrn_chara_set_00.bclan", &m_Reader);
     m_CharaSet01Anim.Initialize("item_scrn_chara_set_01.bclan", &m_Reader);
@@ -187,7 +188,7 @@ void ItemDragWindow::RequestLetterIn()
 // 0x0026D9F4 (name is ours)
 void ItemDragWindow::UpdateBells()
 {
-    const s32 bells = g_UnkAAFF18.pPlayer->pocketMoney.Get();
+    const s32 bells = g_PlayerWork.own.pPlayer->pocketMoney.Get();
     if (m_Bells != bells) {
         m_Bells = bells;
         s32 difference = bells - m_ShownBells;
@@ -262,11 +263,11 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
 {
     SvFgName item(*SvGetCurrentPlayer()->inventory.GetItem(slot));
     item.GetKind(); // (the result is not used)
-    const s32 itemKind = Func311840(&item);
-    const u32 part = Func76BB44(&item);
+    const item::ParamKind itemKind = GetItemParamKind(&item);
+    const item::ClothesPart part = GetItemClothesPart(&item);
     SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
     switch (part) {
-    case 7:
+    case item::CLOTHES_PART_TOOL:
         // a tool
         if (!Func76BA8C(&item)) {
             return false;
@@ -275,14 +276,14 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
             Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
         }
         if (outfit->m_pOutfit != NULL) {
-            Func5C263C(&item, 0, 0);
-            Func5C1118(g_UnknownAB0154, slot);
+            PlayerStartChangeTool(&item, 0);
+            PlayerSetPocketSlot(&g_PlayerWork.pocketSlot, slot);
             Change(&ItemDragWindow::State_IconChange);
             UpdateIcon(slot);
             return true;
         }
         break;
-    case 2: {
+    case item::CLOTHES_PART_ACCESSORY: {
         // the accessory (a hat that does not go with it comes off)
         const SvFgName* accessory = outfit->GetAccessory();
         const SvFgName* hat = outfit->GetHat();
@@ -303,9 +304,9 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         }
         if (outfit->m_pOutfit != NULL) {
             if (isHatOff) {
-                Func5C5310(&newHat, &item, 0);
+                PlayerChangeHatAndAccessory(&newHat, &item, 0);
             } else {
-                Func5C25DC(&item, 0);
+                PlayerChangeAccessory(&item, 0);
             }
         } else {
             outfit->SetHat(newHat);
@@ -313,7 +314,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         }
         break;
     }
-    case 1: {
+    case item::CLOTHES_PART_HAT: {
         // the hat (an accessory that does not go with it comes off)
         const SvFgName* hat = outfit->GetHat();
         const SvFgName* accessory = outfit->GetAccessory();
@@ -356,9 +357,9 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         }
         if (outfit->m_pOutfit != NULL) {
             if (isAccessoryOff) {
-                Func5C5310(&item, &newAccessory, 0);
+                PlayerChangeHatAndAccessory(&item, &newAccessory, 0);
             } else {
-                Func5C1EF8(&item, 0);
+                PlayerChangeHat(&item, 0);
             }
         } else {
             outfit->SetHat(item);
@@ -366,15 +367,15 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         }
         break;
     }
-    case 3:
+    case item::CLOTHES_PART_TOPS:
         // the tops (a bottom that does not go with them comes off)
-        if (itemKind == 30) {
+        if (itemKind == item::PARAM_KIND_WET_SUIT) {
             const SvFgName* tops = outfit->GetTops();
             if (tops->GetKind() != item::KIND_TOPS_WET_SUIT || !Func2BFF98(inventory, slot, tops, 0, 1)) {
                 Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
             }
             if (outfit->m_pOutfit != NULL) {
-                Func5C2684(&item, 0);
+                PlayerChangeTopWear(&item, 0);
             } else {
                 outfit->SetTops(item);
             }
@@ -421,9 +422,9 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         apply:
             if (outfit->m_pOutfit != NULL) {
                 if (isBottomOff) {
-                    Func5C74F0(&item, &newBottom, 0);
+                    PlayerStartChangeTopAndBottom(&item, &newBottom, 0);
                 } else {
-                    Func5C2684(&item, 0);
+                    PlayerChangeTopWear(&item, 0);
                 }
             } else {
                 outfit->SetTops(item);
@@ -431,7 +432,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
             }
         }
         break;
-    case 4: {
+    case item::CLOTHES_PART_BOTTOMS: {
         // the bottom (tops of one piece come off)
         const SvFgName* tops = outfit->GetTops();
         if (Func76B4D8(tops)) {
@@ -439,7 +440,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
                 Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
             }
             if (outfit->m_pOutfit != NULL) {
-                Func5C74F0(&SvFgName::s_Empty, &item, 0);
+                PlayerStartChangeTopAndBottom(&SvFgName::s_Empty, &item, 0);
                 break;
             }
             outfit->SetTops(SvFgName::s_Empty);
@@ -448,36 +449,36 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
                 Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
             }
             if (outfit->m_pOutfit != NULL) {
-                Func5C3910(&item, 0);
+                PlayerChangeBottomWear(&item, 0);
                 break;
             }
         }
         outfit->SetBottom(item);
         break;
     }
-    case 5:
+    case item::CLOTHES_PART_SOCKS:
         // the socks
         if (!Func2BFF98(inventory, slot, outfit->GetSocks(), 0, 1)) {
             Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
         }
         if (outfit->m_pOutfit != NULL) {
-            Func5C2C58(&item, 0);
+            PlayerChangeSocks(&item, 0);
         } else {
             outfit->SetSocks(item);
         }
         break;
-    case 6:
+    case item::CLOTHES_PART_SHOES:
         // the shoes
         if (!Func2BFF98(inventory, slot, outfit->GetShoes(), 0, 1)) {
             Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
         }
         if (outfit->m_pOutfit != NULL) {
-            Func5C2BF0(&item, 0);
+            PlayerChangeShoes(&item, 0);
         } else {
             outfit->SetShoes(item);
         }
         break;
-    case 0:
+    case item::CLOTHES_PART_NONE:
         return false;
     default:
         break;
@@ -551,7 +552,7 @@ void ItemDragWindow::UpdateCharaPose()
 {
     // the frame of the pose after the held tool
     f32 frame = 0.0f;
-    switch (Func71B394(&g_UnkAAFF18.pPlayer->playerAppearance.playerOutfit)->GetKind()) {
+    switch (g_PlayerWork.own.pPlayer->playerAppearance.playerOutfit.GetHeldItem()->GetKind()) {
     case item::KIND_WATERING_CAN:
         frame = 5.0f;
         break;
@@ -681,7 +682,7 @@ void ItemDragWindow::Trans_ItemWinOut()
 // 0x0026EE7C icon change
 void ItemDragWindow::State_IconChange()
 {
-    if (Func5C7320()) {
+    if (PlayerIsChangeToolDone()) {
         Change(&ItemDragWindow::State_IconChange1);
     }
 }
@@ -977,14 +978,14 @@ bool ItemDragWindow::CanEquip(const SvFgName* item, OutfitAccessor* outfit)
     if (item->IsEmpty()) {
         return false;
     }
-    const u32 part = Func76BB44(item);
+    const item::ClothesPart part = GetItemClothesPart(item);
     const item::Kind kind = item->GetKind();
     SvGetCurrentPlayer(); // (the result is not used)
     const item::Kind topsKind = outfit->GetTops()->GetKind();
-    if (part == 0) {
+    if (part == item::CLOTHES_PART_NONE) {
         return false;
     }
-    if (part == 7) {
+    if (part == item::CLOTHES_PART_TOOL) {
         if (!Func76BA8C(item)) {
             return false;
         }
@@ -994,7 +995,8 @@ bool ItemDragWindow::CanEquip(const SvFgName* item, OutfitAccessor* outfit)
         if (kind == item::KIND_TOPS_WET_SUIT) {
             return true;
         }
-        if (part == 3 || part == 4 || part == 5) {
+        if (part == item::CLOTHES_PART_TOPS || part == item::CLOTHES_PART_BOTTOMS ||
+            part == item::CLOTHES_PART_SOCKS) {
             return false;
         }
     }

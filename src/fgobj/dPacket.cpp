@@ -140,7 +140,7 @@ void AddPlantingInitiative(s32 index)
             Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::GreenThumb, 1);
         }
     } else if (request.fg2.IsName(SvFgName::NAME_COCONUT) || request.fg2.IsName(SvFgName::NAME_BANANA)) {
-        if (Func300B7C(request.pos.x, request.pos.y, true) == 1) {
+        if (GetGroundKind(request.pos.x, request.pos.y, true) == GROUND_KIND_SAND) {
             Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::TropicalGarden, 1);
         }
     }

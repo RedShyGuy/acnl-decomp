@@ -1,4 +1,5 @@
 #include "Camera/camera_Api.h"
+#include "Player/dPlayerApi.h"
 #include "netgame/dGameFunctions.h"
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Extern.h"
@@ -451,7 +452,7 @@ void SetSettingAtTownPlaza()
     if (game != NULL) {
         nn::math::VEC3 p;
         netgame::GetStructurePosition(&p, STRUCTURE_TOWN_PLAZA);
-        const nn::math::VEC3* player = Func5C37B0(4, true);
+        const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
         if (player != NULL) {
             p.z = player->z;
         }

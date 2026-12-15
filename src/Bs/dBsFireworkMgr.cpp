@@ -1,4 +1,5 @@
 #include "Bs/dBsFireworkMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsCamera.h"
 #include "Bs/dBsFireworkMgrHioNode.h"
 #include "Bs/dBsLightExtern.h"
@@ -139,7 +140,7 @@ bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, cons
     nn::math::VEC3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, world).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(&matrix, tilt);
+    ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
     return SeadParticle::StartMatrix(handle, particleId, &matrix, SeadParticle::GROUP_FIREWORKS);
 }
 
@@ -344,7 +345,7 @@ void BsFireworkMgr::FireDesign(s32 index)
         const SvMyDesign* myDesign = Func713388(svPlayer->patterns, design);
         Func1E6898(SvFgName::Func6BBA4C(myDesign->mainColors & 0xF) & 0xFF, FLASH_FRAMES, 40, 90);
     }
-    if (Func5C3750() && !GetGardenData()->townData.townFlags.unk_0xE_1) {
+    if (PlayerIsOwnSaveValid() && !GetGardenData()->townData.townFlags.unk_0xE_1) {
         for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
             if (Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, i)) {
                 GetCensus()->AddFireworkDesignsGivenToIsabelleForSlot(Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, i), 1);
@@ -352,7 +353,7 @@ void BsFireworkMgr::FireDesign(s32 index)
         }
         GetGardenData()->townData.townFlags.unk_0xE_1 = true;
     }
-    if (Func5C3750()) {
+    if (PlayerIsOwnSaveValid()) {
         SvPlayer* owner = GetGardenData()->players.Get(player & 0xFF);
         if (owner != NULL && owner->playerInfo.IsValid()) {
             Func24BA04(&owner->initiative, SvInitiative::PyrotechnicPro, 1);
@@ -671,7 +672,7 @@ oml::framework::Result BsFireworkMgr::Calc()
             nn::math::VEC3 curved;
             const s16 tilt = GetWorldCurvePosition(&curved, position).value;
             nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-            ssys::ma::RotateX(&matrix, tilt);
+            ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
             m_Effects[i].SetMatrixRT(&matrix);
         }
         if (m_Timers[i] > 0) {

@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "Object/dObjectResource.h"
 #include "Other/dActor.h"
+#include "Sv/dSvFgName.h"
 
 // RTTI 12AcObjectBase @ 0x008CB3C0
 // vtable 0x0083EF90 (vptr 0x0083EF98), offset_to_top 0, 35 entries
@@ -32,7 +33,8 @@ public:
     virtual oml::framework::Result Calc(); // 0x001F537C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual bool CanDraw() const; // 0x001F53EC slot 0x2C | slot vf_0x2C of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x001F50A0 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    virtual void vf_0x44(); // 0x0011C12F slot 0x44 | slot vf_0x00 of ChangeRentalBase
+    // the item of the object (names are ours)
+    virtual SvFgName GetItem() const = 0; // slot 0x44
     virtual void vf_0x48(); // 0x0011C12F slot 0x48 | slot vf_0x00 of ChangeRentalBase
     virtual void vf_0x4C(); // 0x001F4298 slot 0x4C | virtual slot, introduced by AcObjectBase
     virtual void vf_0x50(); // 0x001F43DC slot 0x50 | virtual slot, introduced by AcObjectBase

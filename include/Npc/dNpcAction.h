@@ -342,12 +342,20 @@ struct NpcMoveSpeeds
     u32 _C[3];
 };
 extern NpcMoveSpeeds g_UnknownA843E4[4];
-// the first and the last frame of the animation in which a NPC (and the player) goes into the dark of a door
-// (state 25) and comes out of it (state 26; rodata of another file, also read by AcPlayer; names after the addresses)
-extern const u32 g_Unknown8879C8[2];
-extern const u32 g_Unknown8879D0[2];
-// the frames of the animation in which a NPC goes into a building without a door (HumanAnimName::NODOOR_IN_1: from
-// the first it fades out, at the second it is gone; rodata of another file, also read by 0x6829B0)
-extern const u32 g_Unknown8879D8[2];
-// (a callback of the particles of the beans of the state 23; game code, not decompiled yet)
-void Func683E48(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x00683E48
+// the first and the last frame of the animation in which a player goes into the dark of a door of a kind (the
+// brightness falls from 1 to 0) and comes out of it (it rises from 0 to 1; rodata of the player, read by
+// GetDoorEnterFrames/GetDoorExitFrames; kind 3 is also the default of the entrance, kind 1 that of the exit; names are
+// ours). The NPCs read kind 0 (NpcAction states 25/26) and the entrance of kind 1 (a building without a door,
+// HumanAnimName::NODOOR_IN_1; also 0x6829B0).
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_0[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_0[2];
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_1[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_1[2];
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_2[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_2[2];
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_3[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_3[2];
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_4[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_4[2];
+extern const u32 PLAYER_DOOR_ENTER_FRAMES_5[2];
+extern const u32 PLAYER_DOOR_EXIT_FRAMES_5[2];

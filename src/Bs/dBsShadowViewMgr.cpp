@@ -269,7 +269,7 @@ void BsShadowViewMgr::CreateMeshes()
 void BsShadowViewMgr::MakeShadowMatrix(nn::math::MTX34* matrix, const Instance* instance, bool isLightDirection)
 {
     if (!(isLightDirection & !stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()))) {
-        ssys::ma::RotateY(matrix, instance->rotateY);
+        ssys::ma::RotateY(matrix, {static_cast<u16>(instance->rotateY)});
         sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, instance->scaleX, 1.0f, instance->scaleZ);
         return;
     }
@@ -287,12 +287,12 @@ void BsShadowViewMgr::MakeShadowMatrix(nn::math::MTX34* matrix, const Instance* 
         }
         const nn::math::MTX34 shift(1.0f, 0.0f, 0.0f, shiftX, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, shiftZ);
         sead::Matrix34CalcCtr<f32>::multiply(*matrix, *matrix, shift);
-        ssys::ma::RotateY(matrix, instance->rotateY);
+        ssys::ma::RotateY(matrix, {static_cast<u16>(instance->rotateY)});
         sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, instance->scaleX, 1.0f, instance->scaleZ);
         return;
     }
     // stretched away from the light
-    ssys::ma::RotateY(matrix, g_ShadowLightRotateY);
+    ssys::ma::RotateY(matrix, {static_cast<u16>(g_ShadowLightRotateY)});
     const f32 length = instance->scaleZ * instance->length * g_ShadowLightLength;
     const nn::math::MTX34 shift(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, length);
     sead::Matrix34CalcCtr<f32>::multiply(*matrix, *matrix, shift);

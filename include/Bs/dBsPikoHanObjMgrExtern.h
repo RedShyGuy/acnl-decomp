@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/math/math_Vector3.h"
 
 class AcPikoHanObj;
 
@@ -10,7 +11,7 @@ void Func150070(AcPikoHanObj* obj, u8 player); // 0x00150070 (ModuleTour +0x0073
 void Func150078(AcPikoHanObj* obj); // 0x00150078 (ModuleTour +0x001968) the start of phase 2
 void Func150080(AcPikoHanObj* obj); // 0x00150080 (ModuleTour +0x001A1C) the start of phase 4
 void Func150088(AcPikoHanObj* obj); // 0x00150088 (ModuleTour +0x001934) back to phase 0
-void Func150090(AcPikoHanObj* obj); // 0x00150090 (ModuleTour +0x0016FC)
+bool Func150090(AcPikoHanObj* obj, const nn::math::VEC3* center, u32 unknown, f32 radius); // 0x00150090 (ModuleTour +0x0016FC)
 void Func150098(AcPikoHanObj* obj, s32 frames, s32 mode, s32 value, s32 offset); // 0x00150098 (ModuleTour +0x001C74)
 
 struct PikoHanObjFields

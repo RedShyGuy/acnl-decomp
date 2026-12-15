@@ -6,6 +6,7 @@
 
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
+#include "Item/item_Api.h"
 
 struct SvPlayerInventory {
     // how an item in the inventory looks (names after libgarden)
@@ -29,6 +30,8 @@ struct SvPlayerInventory {
     void Clear(); // 0x00323444 (name is ours)
     // the first slot that is empty (-1: none; name is ours)
     s32 FindEmptySlot() const; // 0x00724E68
+    // a slot holds an item of the kind with the appearance (name is ours)
+    bool ContainsKind(item::Kind kind, ItemAppearance appearance) const; // 0x00724DF4
     // a test of the pockets for item that depends on the tour (TourData; meaning unknown)
     bool Func72503C(SvFgName item) const; // 0x0072503C
     // (game code, not decompiled yet; names are ours) the items and appearances of two slots change places / the

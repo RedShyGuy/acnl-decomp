@@ -43,7 +43,7 @@ DECOMP_ALWAYS_INLINE void StartAnnouncement(BsEventMgr* mgr)
 // the player of the game has finished the first day
 DECOMP_ALWAYS_INLINE bool HasFinishedFirstDay()
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     return player != NULL && player->playerFlags.finishedFirstDay;
 }
 

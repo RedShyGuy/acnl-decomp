@@ -1,5 +1,6 @@
 #include "Ac/dAcObjectBase.h"
 #include "Ac/dAcFishCommon.h"
+#include "Bs/dBsFishFieldMgrExtern.h"
 
 // ctor address unknown
 AcFishCommon::AcFishCommon()
@@ -11,9 +12,10 @@ AcFishCommon::~AcFishCommon()
 {
 }
 
-// 0x00712548 slot 0x44 | virtual slot, introduced by AcObjectBase
-void AcFishCommon::vf_0x44()
+// 0x00712548 slot 0x44 (name is ours)
+SvFgName AcFishCommon::GetItem() const
 {
+    return Func616DB8(m_FishId, m_ItemUnique);
 }
 
 // 0x001E928C slot 0x58 | virtual slot, introduced by AcObjectBase

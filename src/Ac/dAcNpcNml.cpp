@@ -1,6 +1,7 @@
 // The villagers (AcNpcNml): the ARM part; the steps of the initialization are in dAcNpcNmlThumb.cpp, the talk in
 // dAcNpcNml_TalkRcpt.cpp.
 #include "Ac/dAcNpcNml.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcNmlExtern.h"
 #include "Bs/dBsSvMgr.h"
@@ -192,7 +193,7 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
             m_pRecord->bits1E = (m_pRecord->bits1E & ~0xF) | (count & 0xF);
         }
     }
-    Func6F0C80(11, 1);
+    Func6F0C80(SV_ACTIVITY_VILLAGER_TALK, 1);
     SvNpc* npc = m_pSvNpc;
     if (npc == NULL) {
         return;
@@ -209,11 +210,11 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
     if (netgame::IsHost()) {
         if (!data->unk_0xBD_7) {
             data->unk_0xBD_7 = true;
-            Func24BA04(&player->initiative, 87, 1);
+            Func24BA04(&player->initiative, SvInitiative::SmallTalk, 1);
         }
         if (!data->unk_0xBE_0) {
             data->unk_0xBE_0 = true;
-            Func24BA04(&player->initiative, 101, 1);
+            Func24BA04(&player->initiative, SvInitiative::SmallTalk2, 1);
         }
     }
 skipHost:
@@ -345,7 +346,7 @@ bool AcNpcNml::Func632648(const SvPlayerOutfit* outfit)
     if (outfit == NULL || !Func309C6C(16, time::GetCurrentDate())) {
         return false;
     }
-    const SvFgName* item = Func71B33C(outfit);
+    const SvFgName* item = outfit->GetHat();
     const SvFgName red(static_cast<SvFgName::ID>(SvFgName::NAME_RED_OGRE_MASK));
     if (Func2FE704(item, &red)) {
         return true;
@@ -619,7 +620,7 @@ bool AcNpcNml::FeelingCtrl::CanShow()
     if (m_IsBlocked || netgame::IsMultiplePlayer() || netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return false;
     }
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL) {
         // the villager of the house of the stage (in its house the feeling is always shown)
         const s32 villager = Func31336C(stage::GetCurrent());
@@ -886,8 +887,8 @@ bool AcNpcNml::vf_0x48(DemoActor* actor)
     if (m_IsTalkBlocked) {
         return false;
     }
-    if (reinterpret_cast<DemoActor*>(demo::PlayerGetActorEntry(netgame::PLAYER_NO_INVALID, false)) == actor) {
-        const SvFgName item = Func5C1368();
+    if (reinterpret_cast<DemoActor*>(PlayerGetActorEntry(netgame::PLAYER_NO_INVALID, false)) == actor) {
+        const SvFgName item = PlayerGetHeldTool();
         if (item.GetKind() == item::KIND_HAMMER) {
             return false;
         }

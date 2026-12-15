@@ -105,7 +105,7 @@ public:
     // one character as a single sound (the voice of the player)
     void PlayChar(u32 c, f32 pan); // 0x002E7A50
     void PlayLongChar(u32 c, f32 pan); // 0x002E7BA4
-    // a sound of the voice of the player: BOY or GAL by Func5C116C
+    // a sound of the voice of the player: BOY or GAL by PlayerIsMale
     void PlaySingle(u32 soundId, f32 pan); // 0x002E7A7C
     // stops the voice sound if one plays (name is ours)
     void StopVoice(); // 0x002E7C18

@@ -126,7 +126,7 @@ void AddressSelectWindow::ChangePage()
 // 0x002ED1A4 (name is ours)
 void AddressSelectWindow::BuildEntries()
 {
-    SvPlayer* me = g_UnkAAFF18.pPlayer;
+    SvPlayer* me = g_PlayerWork.own.pPlayer;
     SvGardenData* garden = &GetGardenPlus()->data;
     SvPlayerData* players = &garden->players;
     const u32 playerNum = players->CountValid();

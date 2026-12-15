@@ -8,6 +8,7 @@
 #include "event/event_Api.h"
 #include "time/time_Api.h"
 #include "Bs/dBsStrcMgr.h"
+#include "Player/dPlayerApi.h"
 
 namespace audio {
 namespace bgm {
@@ -149,11 +150,13 @@ void audio::bgm::StartSub()
 }
 
 // 0x0058A268
-void audio::bgm::CheckSubEnd()
+bool audio::bgm::CheckSubEnd()
 {
-    if (!GetRequestMgr()->Has(26, 0)) {
+    const bool isEnded = !GetRequestMgr()->Has(26, 0);
+    if (isEnded) {
         s_SubState.isActive = 0;
     }
+    return isEnded;
 }
 
 // 0x0058A298

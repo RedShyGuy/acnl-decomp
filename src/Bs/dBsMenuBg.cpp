@@ -142,8 +142,8 @@ void BsMenuBg::UpdateStageFrame()
                stage::IsKind(stage::KIND_TOUR, stage::GetCurrent()) ||
                stage::GetCurrent() == stage::NAME_SEA_DEPARTURE || stage::GetCurrent() == stage::NAME_SEA_RETURN) {
         frame = 9.0f;
-    } else if (stage::GetCurrent() == stage::NAME_PHOTO_BOX && g_UnkAAFF18.pPlayer != NULL &&
-               g_UnkAAFF18.pPlayer->emotes.HasAny()) {
+    } else if (stage::GetCurrent() == stage::NAME_PHOTO_BOX && g_PlayerWork.own.pPlayer != NULL &&
+               g_PlayerWork.own.pPlayer->emotes.HasAny()) {
         frame = 5.0f;
     } else {
         frame = 0.0f;

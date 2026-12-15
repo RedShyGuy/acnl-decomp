@@ -1,9 +1,12 @@
 #include "Sv/dSvPlayer.h"
+#include "Player/dPlayerApi.h"
 
 #include <cstring>
 
 #include "Bs/dBsSvMgr.h"
 #include "Item/item_Api.h"
+#include "Player/player_Extern.h"
+#include "Other/dCatalogList.h"
 #include "script/dPhrase.h"
 #include "script/dScriptExtern.h"
 #include "Sv/dSvApi.h"
@@ -13,6 +16,27 @@
 #include "Sv/dSvProcExtern.h"
 #include "field/dFdInfo.h"
 
+
+// 0x0088FF58
+extern const u32 SV_HAIR_COLOR_NUM = 16;
+// 0x0088FF5C
+extern const u32 SV_EYE_COLOR_NUM = 6;
+
+// 0x0020D43C (name is ours)
+void SvPlayerFeatures::SetHairColor(u32 color)
+{
+    if (color < 16) {
+        hairColor = color;
+    }
+}
+
+// 0x0020D430 (name is ours)
+void SvPlayerFeatures::SetEyeColor(u32 color)
+{
+    if (color < 6) {
+        eyeColor = color;
+    }
+}
 
 // The globals of the file (names are ours). The static initializer computes g_Unknown95D2E8, builds s_MailItem and
 // registers its destructor (GCC builds both constantly).
@@ -58,10 +82,10 @@ void SvPlayer::AddPlaytime(s64 time)
     } else {
         playtime = 0x7FFFFFFFFFFFFFFFll;
     }
-    Func6F0C80(16, static_cast<s32>(time / 60));
+    Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, static_cast<s32>(time / 60));
     s_PlaytimeSeconds += static_cast<u32>(time % 60);
     if (s_PlaytimeSeconds >= 60) {
-        Func6F0C80(16, 1);
+        Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, 1);
         s_PlaytimeSeconds -= 60;
     }
 }
@@ -176,8 +200,8 @@ void SvPlayer::Func6BDBCC(u32 index)
 s32 SvPlayer::SellPocketsToBank()
 {
     s32 total = 0;
-    if (!IsRentalItem(Func71B394(&playerAppearance.playerOutfit))) {
-        const s32 value = Func76A018(Func71B394(&playerAppearance.playerOutfit));
+    if (!IsRentalItem(playerAppearance.playerOutfit.GetHeldItem())) {
+        const s32 value = Func76A018(playerAppearance.playerOutfit.GetHeldItem());
         if (value > 0) {
             bankAmount.Add(value, 999999999);
             total = value;
@@ -534,7 +558,7 @@ void SvPlayer::Func6BE93C()
     playerFlags.hasBeeSting = 0;
     if (playerFlags.unk_0x20_3) {
         if (playerFlags.unk_0x18_3) {
-            if (!Func5C304C(this)) {
+            if (!PlayerSendStarMail(this)) {
                 goto skip;
             }
             playerFlags.unk_0x18_3 = 0;
@@ -542,7 +566,7 @@ void SvPlayer::Func6BE93C()
         playerFlags.unk_0x20_3 = 0;
     }
 skip:
-    if (playerFlags.unk_0x26_7 && Func5C6AF4(this)) {
+    if (playerFlags.unk_0x26_7 && PlayerSendAnniversaryMail(this)) {
         playerFlags.unk_0x26_7 = 0;
     }
 }
@@ -598,4 +622,114 @@ void SvPlayer::Func6BE9F4(u32 a, u32 b, u8 c)
 SvPlayer::SvPlayer()
 {
     // (only the base and the members are constructed)
+}
+
+// 0x0071B33C (name is ours)
+const SvFgName* SvPlayerOutfit::GetHat() const
+{
+    if (IsMiiMask(&hat) || GetItemClothesPart(&hat) == item::CLOTHES_PART_HAT) {
+        return &hat;
+    }
+    return &SvFgName::s_Empty;
+}
+
+// 0x0071B370 (name is ours)
+const SvFgName* SvPlayerOutfit::GetAccessory() const
+{
+    return GetItemClothesPart(&accessory) == item::CLOTHES_PART_ACCESSORY ? &accessory : &SvFgName::s_Empty;
+}
+
+// 0x0071B3B8 (name is ours)
+const SvFgName* SvPlayerOutfit::GetTopWear() const
+{
+    return GetItemClothesPart(&topWear) == item::CLOTHES_PART_TOPS ? &topWear : &SvFgName::s_Empty;
+}
+
+// 0x0071B0C8 (name is ours)
+const SvFgName* SvPlayerOutfit::GetUnderTopWear() const
+{
+    return GetItemClothesPart(&underTopWear) == item::CLOTHES_PART_TOPS ? &underTopWear : &SvFgName::s_Empty;
+}
+
+// 0x0071B208 (name is ours)
+const SvFgName* SvPlayerOutfit::GetBottomWear() const
+{
+    return GetItemClothesPart(&bottomWear) == item::CLOTHES_PART_BOTTOMS ? &bottomWear : &SvFgName::s_Empty;
+}
+
+// 0x0071B1E4 (name is ours)
+const SvFgName* SvPlayerOutfit::GetSocks() const
+{
+    return GetItemClothesPart(&socks) == item::CLOTHES_PART_SOCKS ? &socks : &SvFgName::s_Empty;
+}
+
+// 0x0071B3DC (name is ours)
+const SvFgName* SvPlayerOutfit::GetShoes() const
+{
+    return GetItemClothesPart(&shoes) == item::CLOTHES_PART_SHOES ? &shoes : &SvFgName::s_Empty;
+}
+
+// 0x0071B394 (name is ours)
+const SvFgName* SvPlayerOutfit::GetHeldItem() const
+{
+    return Func30BB68(&heldItem) ? &heldItem : &SvFgName::s_Empty;
+}
+
+// 0x005838A0 (name is ours)
+SvPlayerMii::SvPlayerMii()
+{
+    hasMii = 0;
+}
+
+// 0x00713768 (name is ours)
+u8 GetValidHairStyle(const SvPlayerAppearance* appearance)
+{
+    const u32 HAIR_STYLE_NUM = 34;
+    return appearance->playerFeatures.hairStyle < HAIR_STYLE_NUM ? appearance->playerFeatures.hairStyle : 0;
+}
+
+// 0x00713778 (name is ours)
+u8 GetValidEyeColor(const SvPlayerAppearance* appearance)
+{
+    return appearance->playerFeatures.eyeColor < 6 ? appearance->playerFeatures.eyeColor : 0;
+}
+
+// 0x00713788 (name is ours)
+u8 GetValidHairColor(const SvPlayerAppearance* appearance)
+{
+    return appearance->playerFeatures.hairColor < 16 ? appearance->playerFeatures.hairColor : 0;
+}
+
+// 0x00770E84 (name is ours)
+u32 SvPlayerUnlockedItems::CountOfKind(u8 kind, bool isMarkedOnly) const
+{
+    const ItemNameRange* range = Func5360A8(kind);
+    const u32 first = range->first;
+    const u32 last = range->last;
+    const SvFgName firstItem(static_cast<SvFgName::ID>(first));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(firstItem);
+    if (entry == NULL) {
+        return 0;
+    }
+    u32 count = 0;
+    for (u32 name = first; name <= last; name++, entry++) {
+        if (isMarkedOnly && (entry->unk_0x1B[1] & 0x10) == 0) {
+            continue;
+        }
+        const SvFgName item(static_cast<SvFgName::ID>(name));
+        const s32 index = item.GetIndex();
+        if (index >= 0 && static_cast<u32>(index >> 5) < 0xBA && ((bits[index >> 5] >> (index & 31)) & 1) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// 0x00702310 (name is ours)
+void UpdateCaughtInsectSize(const SvFgName& insect)
+{
+    SvPlayer* player = SvGetCurrentPlayer();
+    if (player != NULL && insect.GetKind() == item::KIND_INSECT) {
+        player->UpdateCreatureSize(insect);
+    }
 }

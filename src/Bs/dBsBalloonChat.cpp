@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsBalloonChat.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Ac/dAcNpc.h"
@@ -96,8 +97,6 @@ const u32 OUTDOOR_STAGE_KINDS = stage::KIND_WORLD_CURVE | stage::KIND_OUTDOOR | 
 const u32 ISLAND_STAGE_KINDS = stage::KIND_WORLD_CURVE | stage::KIND_OUTDOOR | stage::KIND_KOTOBUKI | stage::KIND_ISLAND;
 // NetGameMgr::Mgr8B8::Player::flags: the player is a best friend already
 const u8 PLAYER_FLAG_DONE = 1 << 3;
-// the type of the tour with the larger limit of the sign "Off" (isfactory::TourType)
-const s32 TOUR_TYPE_10 = 10;
 
 // the states of netgame for the balloons of the players
 const u8 s_ChatStateIds[4] = {0x8C, 0x8D, 0x8E, 0x8F};
@@ -509,8 +508,8 @@ void BsBalloonChat::Balloon::Update()
         m_pPane->SetScale(nn::math::VEC2(MAX_SCALE_RATE, MAX_SCALE_RATE));
         break;
     default:
-        if (Func5C339C(m_Speaker & 0xFF)) {
-            speaker = Func5C2308(m_Speaker & 0xFF, true);
+        if (PlayerIsShown(m_Speaker & 0xFF)) {
+            speaker = PlayerGetMapPosition(m_Speaker & 0xFF, true);
         } else {
             s32 player = m_Speaker;
             if (player == 0) {
@@ -539,7 +538,7 @@ void BsBalloonChat::Balloon::Update()
             } else if (speaker->z >= place.z) {
                 place.z = speaker->z;
             }
-            place.y = FdInfo::GetHeightOrBgHeight(place, static_cast<FieldName>(0)) + SPEAKER_HEIGHT;
+            place.y = FdInfo::GetHeightOrBgHeight(place, FIELD_NAME_CURRENT) + SPEAKER_HEIGHT;
         } else {
             place.x = speaker->x;
             place.y = speaker->y;
@@ -931,10 +930,10 @@ void BsBalloonChat::UpdateItem()
 {
     if (g_BalloonItemFromPocket) {
         // the first item of the pockets
-        if (g_UnkAAFF18.pPlayer == NULL) {
+        if (g_PlayerWork.own.pPlayer == NULL) {
             return;
         }
-        const SvFgName item(*g_UnkAAFF18.pPlayer->inventory.GetItem(0, NULL));
+        const SvFgName item(*g_PlayerWork.own.pPlayer->inventory.GetItem(0, NULL));
         if (m_ItemFunc != NULL) {
             if (g_BalloonItem.IsEmpty() || m_Balloons[0].m_IsActive ||
                 demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
@@ -1380,10 +1379,10 @@ void BsBalloonChat::OffSign::Setup()
 void BsBalloonChat::OffSign::Update()
 {
     m_Flags &= ~FLAG_IN_VIEW;
-    if (!(m_Flags & FLAG_OFF) || IsHidden() || !Func5C339C(m_Player)) {
+    if (!(m_Flags & FLAG_OFF) || IsHidden() || !PlayerIsShown(m_Player)) {
         return;
     }
-    const nn::math::VEC3* player = Func5C2308(m_Player, true);
+    const nn::math::VEC3* player = PlayerGetMapPosition(m_Player, true);
     m_Flags |= FLAG_IN_VIEW;
     // (the result is not used)
     netgame::GetMyPlayerNo();
@@ -1398,9 +1397,9 @@ void BsBalloonChat::OffSign::Update()
         const f32 eye = camera->m_pCamera->m_Eye.z;
         if (stage::IsKind(static_cast<stage::Kind>(ISLAND_STAGE_KINDS), stage::GetCurrent())) {
             limit = 510.0f;
-        } else if (TourData::s_pInstance != NULL && GetTourType(TourData::s_pInstance->m_Tour) >= 0 &&
-                   GetTourType(TourData::s_pInstance->m_Tour) < 12 &&
-                   GetTourType(TourData::s_pInstance->m_Tour) == TOUR_TYPE_10) {
+        } else if (TourData::s_pInstance != NULL && GetTourType(TourData::s_pInstance->m_Tour) >= isfactory::TOUR_TYPE_HIDE_AND_SEEK &&
+                   GetTourType(TourData::s_pInstance->m_Tour) < isfactory::TOUR_TYPE_NUM &&
+                   GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_DIVING) {
             limit = 510.0f;
         }
         if (player->z + limit < eye) {
@@ -1489,7 +1488,7 @@ void BsBalloonChat::UpdateItemOut()
 // 0x00217EC0 (name is ours)
 void BsBalloonChat::MoveItemBalloon()
 {
-    const nn::math::VEC3* player = Func5C2308(netgame::PLAYER_NO_MY_NO, true);
+    const nn::math::VEC3* player = PlayerGetMapPosition(netgame::PLAYER_NO_MY_NO, true);
     const BsCamera* camera = BsCamera::s_pInstance;
     if (player == NULL || camera == NULL) {
         return;

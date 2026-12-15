@@ -65,6 +65,7 @@ public:
     static const u8 EFFECT_STOP_ALL = 36;
     static const u8 EFFECT_NONE = 37;
     static const u8 EMOTICON_NUM = 65;
+    static const u8 EMOTICON_UNKNOWN_30 = 30; // (AcPlayer::UpdateEmoticonFrame sets ACTION_FLAG_UNKNOWN_30 after 7 frames)
 
     // a part of an effect: a model effect or a particle at a position (44 bytes)
     struct Part

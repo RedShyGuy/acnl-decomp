@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuRoomLightSwitch.h"
+#include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 
 #include "bg/bg_Extern.h"

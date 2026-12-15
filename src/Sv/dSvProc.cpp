@@ -1,4 +1,5 @@
 #include "Sv/dSvProc.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 
 #include "Other/dProcThread.h"
@@ -174,7 +175,7 @@ DECOMP_ALWAYS_INLINE void ApplyTown()
 
 DECOMP_ALWAYS_INLINE void ApplyFirstDay()
 {
-    SvPlayerHouse* house = Func5C58D0();
+    SvPlayerHouse* house = PlayerGetOwnHouse();
     if (house != NULL) {
         house->GetCockroachData()->Clear();
     }
@@ -186,8 +187,8 @@ DECOMP_ALWAYS_INLINE void ApplyKind7()
 {
     Func6A6EE0();
     Func2422F0();
-    Func5C06A4();
-    netgame::Func3043F4(netgame::g_UnknownA83000);
+    PlayerResetAll();
+    netgame::Func3043F4(&netgame::g_UnknownA83000);
     UpdateTownRegion();
     ResetGameState();
     Func537AD8();
@@ -246,8 +247,8 @@ void SvApplyTitleDemoTown()
     Func27C884(&GetGardenData()->townData.townMap, 0);
     Func6A6EE0();
     Func2422F0();
-    Func5C06A4();
-    netgame::Func3043F4(netgame::g_UnknownA83000);
+    PlayerResetAll();
+    netgame::Func3043F4(&netgame::g_UnknownA83000);
     UpdateTownRegion();
     // "タイトルデモ" (title demo; the image of the array lies behind the table of the apply
     // functions, 0x008902F8)
@@ -411,7 +412,7 @@ void SvApplyGameStart()
         if (player == NULL || !player->playerInfo.IsValid()) {
             continue;
         }
-        void* house = Func5C2320(player);
+        SvPlayerHouse* house = PlayerGetHouse(player);
         if (house == NULL || Func76E7C0(player)) {
             continue;
         }
@@ -433,7 +434,7 @@ void SvApplyGameStart()
     Func116D0C();
     Func6ABAE4();
     Func4E8EF0();
-    netgame::g_UnknownAAFF14 &= ~4;
+    g_PlayerWork.unkFlags.Clear(PlayerWork::UNK_FLAG_2);
     Func51D910();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {

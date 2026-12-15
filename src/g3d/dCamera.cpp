@@ -19,9 +19,9 @@ void g3d::Camera::SetTarget(const nn::math::VEC3& target, s16 upRotateX, s16 upR
     m_pViewData->targetPosition.y = target.y;
     m_pViewData->targetPosition.z = target.z;
     nn::math::VEC3 up(0.0f, 1.0f, 0.0f);
-    ssys::ma::RotateX(&up, upRotateX);
-    ssys::ma::RotateY(&up, upRotateY);
-    ssys::ma::RotateX(&up, upRotateX2);
+    ssys::ma::RotateX(&up, {static_cast<u16>(upRotateX)});
+    ssys::ma::RotateY(&up, {static_cast<u16>(upRotateY)});
+    ssys::ma::RotateX(&up, {static_cast<u16>(upRotateX2)});
     m_pViewData->upwardVector = up;
 }
 

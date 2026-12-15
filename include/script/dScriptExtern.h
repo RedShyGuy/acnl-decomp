@@ -90,19 +90,20 @@ struct SvPlayerOutfit;
 struct SvPlayerAppearance;
 struct SvPlayerInventory;
 // the speech sound of a character (TalkSeq/TalkRuby)
-// the player reacts to a choice (value: ChoiceItem::m_Sound < 47); false: no reaction (game code, name is ours)
-bool Func5C8F30(u8 value, u32 arg); // 0x005C8F30
 // the hat of the outfit if it is the Mii Mask or of the item type 1, otherwise SvFgName::s_Empty
-const SvFgName* Func71B33C(const SvPlayerOutfit* outfit); // 0x0071B33C
 bool Func76A518(const SvFgName* item); // 0x0076A518
 // the share of the unlocked items of a kind in percent (0..100)
 u32 Func770F68(const u32* unlockedItems, u32 kind); // 0x00770F68
 bool Func713404(SvPlayer* player); // 0x00713404
 s32 Func240734(u32 value); // 0x00240734
-s32 Func713768(const SvPlayerAppearance* appearance); // 0x00713768
 s32 Func713798(const SvPlayerAppearance* appearance); // 0x00713798
 u32 Func768FF8(const SvFgName* item); // 0x00768FF8
-void* Func5C7BDC(); // 0x005C7BDC
+// (inline functions of the item code with copies in the shared code; names are ours)
+bool IsFortuneCookie(const SvFgName* item); // 0x0076A620
+bool IsEgg(const SvFgName* item); // 0x0076932C
+bool IsFortuneTsunekichi(const SvFgName* item); // 0x0076B71C
+u32 GetFortuneCookieIndex(const SvFgName* item); // 0x0076D3EC
+u32 GetFortuneTsunekichiIndex(const SvFgName* item); // 0x0076D424
 s32 Func717120(); // 0x00717120
 u32 Func71E70C(const SvPlayerInventory* inventory); // 0x0071E70C
 u32 Func72519C(const SvPlayerInventory* inventory); // 0x0072519C
@@ -110,8 +111,10 @@ s32 Func76E230(SvMuseum* museum); // 0x0076E230
 s32 Func76E4C8(SvMuseum* museum); // 0x0076E4C8
 s32 Func76E44C(SvMuseum* museum); // 0x0076E44C
 s32 Func76E5CC(SvMuseum* museum); // 0x0076E5CC
-const SvFgName* Func71B394(const SvPlayerOutfit* outfit); // 0x0071B394
 bool Func76BA8C(const SvFgName* item); // 0x0076BA8C
+// (bit 4 of byte 1 of the second item parameters; the tool in the hand goes into the pockets when the tools are
+// swapped, else it is dropped; meaning unknown)
+bool Func769CE4(const SvFgName* item); // 0x00769CE4
 
 // (FlowSystem) clears the second byte of the flags 0x00954B34 of the file of ObjTalkRecept before a flow starts
 void Func23CCB4(); // 0x0023CCB4
@@ -149,7 +152,6 @@ extern u8 g_ModuleStandIndex;
 
 extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
-extern u8 g_Byte0xAAEAD4;
 
 const s32* Func1BB904(); // 0x001BB904
 void Func1E0818(u32 value); // 0x001E0818
@@ -167,7 +169,7 @@ bool Func23CBF0(); // 0x0023CBF0
 void Func23CC08(u32 value); // 0x0023CC08
 void Func2BBDE8(void* flags, u32 index, bool value); // 0x002BBDE8
 // item into the pockets (SvPlayerInventory::AddItem with appearance)
-void Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearance, u32 c); // 0x002BFDE0
+bool Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearance, u32 c); // 0x002BFDE0
 bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b); // 0x002BFF98
 void Func2C00A8(SvPlayerInventory* inventory, u32 value); // 0x002C00A8
 void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
@@ -175,8 +177,6 @@ void* Func300928(u8* data, s32 entry); // 0x00300928 (Thumb)
 bool Func305240(void* entry); // 0x00305240
 bool Func3107F4(const SvFgName* item); // 0x003107F4
 bool Func350D40(); // 0x00350D40
-bool Func5C3750(); // 0x005C3750
-void Func5C8CC4(); // 0x005C8CC4
 s32 Func606170(void* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
 bool Func710100(); // 0x00710100
 void* Func7171D4(void* object, u8 index); // 0x007171D4

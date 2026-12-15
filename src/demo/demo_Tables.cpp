@@ -1,5 +1,6 @@
 // the table of the kinds of orders (in its own file: GCC would fold it into the functions)
 #include "demo/demo_Api.h"
+#include "Player/dPlayerApi.h"
 #include "demo/demo_Extern.h"
 
 namespace demo {
@@ -14,7 +15,7 @@ extern const OrderFunctions s_OrderFunctions[ORDER_ID_NUM] = {
     {Func16DDB0, Func16CB28, Func168E10, Func167F10}, // CREDITS
     {Func165B58, Func165734, Func189B4C, Func1894B8}, // PLAYER_THINK
     {Func16C9E0, Func169B80, Func16635C, Func166270}, // ISLAND_FORCE_LEAVE_THINK
-    {Func168DD4, Func16636C, Func165688, Func5C1534}, // ORDER_9
+    {Func168DD4, Func16636C, Func165688, PlayerEndDemoActionEntry}, // ORDER_9
     {Func165BBC, Func165744, Func189B64, Func1894C4}, // SAVE
     {Func166288, Func165ECC, Func189CC4, Func189BF4}, // ORDER_11
     {Func169B54, Func168EFC, Func165C90, Func165B1C}, // NETGAME_LOCK

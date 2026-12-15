@@ -463,7 +463,7 @@ void CameraGame::WallFader::Wall::Update(const nw::math::Frustum* frustum, const
 void CameraGame::BeginStateUnknown5()
 {
     m_IsFadeDown = true;
-    if (Func5C389C()) {
+    if (PlayerIsSignboardWait()) {
         SetSetting(camera::GetSetting(27), m_NextTransition);
     } else if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
         SetSetting(camera::GetSetting(84), m_NextTransition);
@@ -541,12 +541,12 @@ void CameraGame::BeginStateUnknown3()
     m_IsFadeDown = true;
     Setting setting;
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        if (Func5C2410(4)) {
+        if (PlayerIsSwimming(netgame::PLAYER_NO_MAX)) {
             setting = *camera::GetSetting(21);
         } else if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
             setting = *camera::GetSetting(92);
         } else {
-            LerpCameraSetting(camera::GetSetting(19), camera::GetSetting(20), &setting, g_UnknownAAFF90.unk208);
+            LerpCameraSetting(camera::GetSetting(19), camera::GetSetting(20), &setting, g_PlayerWork.unk_0x2AA08);
         }
     } else {
         GetSetting(&setting, 32, NULL);
@@ -891,7 +891,7 @@ void CameraGame::CalcFollowSetting(const nn::math::VEC3* p, Setting* out, nn::ma
         GetSetting(&far, m_pZoomSettings[1], rotation);
         a = &near;
         b = &far;
-        ssys::ma::RotateY(&d, static_cast<s16>(-(rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex))));
+        ssys::ma::RotateY(&d, {static_cast<u16>(-(rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex)))});
     }
     f32 radius = std::fabs(d.z);
     d.z *= 1.5f;
@@ -952,7 +952,7 @@ s32 CameraGame::CalcVillageSetting(Setting* out)
         *out = *camera::GetSetting(94);
         return 94;
     }
-    LerpCameraSetting(camera::GetSetting(0), camera::GetSetting(12), out, g_UnknownAAFF90.unk208);
+    LerpCameraSetting(camera::GetSetting(0), camera::GetSetting(12), out, g_PlayerWork.unk_0x2AA08);
     return 0;
 }
 
@@ -1234,7 +1234,7 @@ void CameraGame::UpdateStateUnknown12()
 {
     nn::math::VEC3 p = m_To.position;
     GetPlayerTarget(&p);
-    const nn::math::VEC3* object = Func5C2944(4, true);
+    const nn::math::VEC3* object = PlayerGetFloatPosition(netgame::PLAYER_NO_MAX, true);
     f32 y = m_To.position.y;
     const nn::math::VEC3* player = PlayerGetPositionForCamera();
     if (player != NULL) {
@@ -1286,7 +1286,7 @@ s16 CameraGame::CalcRotationOffset(const nn::math::VEC3* p)
     }
     s16 rotation = GetIndexAngle(m_RotationIndex);
     nn::math::VEC3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
-    ssys::ma::RotateY(&d, static_cast<s16>(-rotation));
+    ssys::ma::RotateY(&d, {static_cast<u16>(-rotation)});
     if (d.z >= 0.0f) {
         m_FocusAngle = math::GetAngleY(p, &m_FocusTarget).value;
     } else {
@@ -1312,7 +1312,7 @@ f32 CameraGame::GetDistanceTo(const nn::math::VEC3* position)
     }
     nn::math::VEC3 d(position->x - player->x, position->y - (player->y + 32.0f), position->z - player->z);
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-        ssys::ma::RotateY(&d, static_cast<s16>(-GetIndexAngle(m_RotationIndex)));
+        ssys::ma::RotateY(&d, {static_cast<u16>(-GetIndexAngle(m_RotationIndex))});
     }
     f32 z = d.z * 1.5f;
     return std::sqrt(d.x * d.x + d.y * d.y + z * z);
@@ -1763,11 +1763,11 @@ void CameraGame::FocusOnImmediate(const nn::math::VEC3* position)
 // 0x001A5BE4 (name is ours)
 void CameraGame::UpdateStateCampPan()
 {
-    if (!m_IsCampStarted && !Func5C2B6C(4)) {
+    if (!m_IsCampStarted && !PlayerIsExitConnectionWalk(netgame::PLAYER_NO_MAX)) {
         return;
     }
     m_IsCampStarted = true;
-    if (!Func5C2B6C(4)) {
+    if (!PlayerIsExitConnectionWalk(netgame::PLAYER_NO_MAX)) {
         return;
     }
     nn::math::VEC3 position = m_To.position;
@@ -2303,7 +2303,7 @@ CameraGame::CameraGame()
         if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent())) {
             m_FloorY = Func6FB64C();
         } else {
-            const nn::math::VEC3* position = Func5C2308(4, true);
+            const nn::math::VEC3* position = PlayerGetMapPosition(4, true);
             if (position != NULL) {
                 m_FloorY = position->y;
             }
@@ -2422,9 +2422,9 @@ CameraGame::CameraGame()
     bool isVillage = false;
     GetPlayerTarget(&m_To.position);
     stage::Name current = stage::GetCurrent();
-    if (Func5C58C0() != 0) {
+    if (PlayerGetArrivalType() != PLAYER_ARRIVAL_NONE) {
         m_SettingPosition = m_To.position;
-        m_SettingIndex = Func5C58C0() == 2 ? 59 : 52;
+        m_SettingIndex = PlayerGetArrivalType() == PLAYER_ARRIVAL_DOWNTOWN ? 59 : 52;
         m_NextState = STATE_SETTING_AT;
         m_NextTransition = -1;
     } else if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetPrevious()) && current == stage::NAME_VILLAGE &&
@@ -2510,8 +2510,8 @@ CameraGame::CameraGame()
     m_Transition = -1;
     m_IsManualLocked = false;
 
-    if (Func5C58C0() != 0) {
-        if (Func5C58C0() == 2) {
+    if (PlayerGetArrivalType() != PLAYER_ARRIVAL_NONE) {
+        if (PlayerGetArrivalType() == PLAYER_ARRIVAL_DOWNTOWN) {
             m_NextState = m_ReturnState;
             m_NextTransition = 8;
         } else {
@@ -2593,7 +2593,7 @@ bool CameraGame::IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size) 
     if (m_IsDepthTestOn) {
         nn::math::VEC3 d = *position - m_DepthLine;
         if (m_DepthRotation != 0) {
-            ssys::ma::RotateY(&d, m_DepthRotation);
+            ssys::ma::RotateY(&d, {static_cast<u16>(m_DepthRotation)});
         }
         if (d.z - size > s_DepthMargin) {
             return true;

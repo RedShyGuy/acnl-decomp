@@ -27,25 +27,24 @@ bool Func7529D0(const void* entry); // 0x007529D0
 f32 Func4EA670(s32 x, s32 z); // 0x004EA670
 // the light set of the models of the items on the current stage (0: none)
 s32 Func1E8920(); // 0x001E8920
-// the kind of ground of the unit x, z (1: sand; the attributes of the units around are compared)
-s32 Func300B7C(s32 x, s32 z, bool unknown); // 0x00300B7C
+// the kinds of ground of GetGroundKind (names are ours, after the hole particles HOLESOIL/HOLESAND)
+enum GroundKind : s32
+{
+    GROUND_KIND_SOIL = 0,
+    GROUND_KIND_SAND = 1,
+    GROUND_KIND_UNKNOWN_2 = 2, // nothing can be dug (fgobj RequestDig: PLACE_TYPE_NONE; UpdateScoopReady: the shovel bounces
+                               // off unless the ground around is lower)
+    GROUND_KIND_UNKNOWN_3 = 3, // (UpdateScoopReady: the shovel bounces off when the ground around is a unit higher)
+};
+// the kind of ground of the unit x, z (the attributes of the units around are compared; name is ours)
+GroundKind GetGroundKind(s32 x, s32 z, bool unknown); // 0x00300B7C
 // functions with the actor of this player (PlayerGetActor(4)) when a balloon present has landed (on the ground / in the
-// water; meaning unknown)
-void Func67D0F8(); // 0x0067D0F8
-void Func5C8834(); // 0x005C8834
-// a function of the game at the position where an ObjectHoneycomb has landed (after BsInsectFieldMgr::CreateBees; meaning
-// unknown, it works with the actor of this player)
-void Func5C61E4(const nn::math::VEC3* position); // 0x005C61E4
+// water; meaning unknown; PlayerIdleAfterSlingshotShoot is in Player/dPlayerApi.h)
 // the field object item at the unit x, z of layer on stage (the field code; name after the address)
 void Func168E20(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item); // 0x00168E20
-// a count of the game after Func6F0C80 / Func24BD74 (meaning unknown; it works on the garden data)
+// a count of the game after Func6F0C80 / AddBadgeValue (meaning unknown; it works on the garden data)
 void Func2A83B0(); // 0x002A83B0
-// the position of a carried item of the player (meaning unknown; false without it)
-bool Func5C3D1C(nn::math::VEC3* out, netgame::PlayerNo player); // 0x005C3D1C
 // the sound object of the actor of the player (+0x5EC; NULL without the actor; name after the address)
-AudioObjPlayer* Func5C119C(netgame::PlayerNo player); // 0x005C119C
-// after the player buried item at x, z (isOrdered: demo::CheckOrder(demo::PLAYER_THINK)); meaning unknown
-void Func5C3B70(s32 x, s32 z, bool isOrdered, const SvFgName* item); // 0x005C3B70
 // after a pulled weed or a dug hole at x, z (isHole: the hole of a dig; meaning unknown)
 void Func1758B0(const void* action, s32 x, s32 z, bool isHole); // 0x001758B0
 // a chance for the player after a pulled weed (meaning unknown)
@@ -64,6 +63,8 @@ struct SvPlayerInitiative;
 void Func24BA04(SvPlayerInitiative* initiative, s32 id, s32 count); // 0x0024BA04
 // whether the unit x, z can be reached from position (the item of a shaken tree falls only there; meaning unknown)
 bool Func614B90(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B90
+// (a nop entry that falls into Func614B90)
+bool Func614B8C(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B8C
 // items of a group are added to set (the item of a shaken item tree: group 5 with the values 1, 5, 8 or 9 by
 // g_Unk954F88; meaning of the arguments unknown)
 struct SvFgNameSet;
@@ -73,7 +74,7 @@ extern u8 g_Unk954F88;
 // the special state of the town for the items of trees and coin stones (g_Unk954F88; meaning unknown)
 inline bool IsTownState(u8 value)
 {
-    return netgame::GetNetgameType() != netgame::TYPE_DREAM && g_UnkAAFF18.pPlayer != NULL && g_Unk954F88 == value;
+    return netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL && g_Unk954F88 == value;
 }
 // the effects of a trampled flower fg at the unit x, z (isTrampled: it is removed; meaning unknown)
 void Func1703C0(const SvFgName* fg, s32 x, s32 z, bool isTrampled); // 0x001703C0
@@ -120,8 +121,6 @@ bool Func150238(void* module, f32* scale, s32 id); // 0x00150238
 // the last three byte pairs of a BytePairPacket in the town data from SvTownData::savedTime (pairs at +0x10, number
 // +0x16, index of the last +0x17; meaning unknown)
 void Func52B188(void* object, u8 a, u8 b); // 0x0052B188
-// the actor of the player (PlayerGetActor) when two of its flags at +0x66 are set, else NULL (meaning unknown)
-void* Func5C481C(netgame::PlayerNo player, bool flag); // 0x005C481C
 // the columns of the season table 0x0095314C (23 season parts of ten columns; names are ours, after the callers)
 enum SeasonColumn
 {
@@ -145,6 +144,8 @@ enum SeasonGround
 // the current date; the field objects take the index of their effects from it
 s32 Func1E642C(u8 part, s32 column); // 0x001E642C
 s32 Func1E6444(s32 column); // 0x001E6444
+// a color of the table 0x0085F50C (index, column from Func1E6444; out 1..3: blue, green, red like Func1E63B0)
+void Func1E89A0(u8* out, s32 index, s32 column); // 0x001E89A0
 
 namespace fgobj {
 class ObjectBase;

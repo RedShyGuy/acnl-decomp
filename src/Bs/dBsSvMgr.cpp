@@ -187,7 +187,7 @@ void SvCountVisit()
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         player->playerFlags.unk_0xC_7 = 1;
-        Func24BD74(8, 1);
+        AddBadgeValue(SV_BADGE_VALUE_HOST, 1);
     }
 }
 

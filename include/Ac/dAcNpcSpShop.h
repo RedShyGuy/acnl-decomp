@@ -25,7 +25,7 @@ public:
         UNIT_KIND_HOME_3 = 3,             // the home unit of the remake shop when Func713984 does not hold
         UNIT_KIND_HOME_4 = 4,             // the home unit of PROC_AC_NPC_SP_SHOP_MAMEKICHI in Retail
         UNIT_KIND_HOME_MULTIPLAYER = 5,   // the home unit in the net game
-        UNIT_KIND_COUNTER = 41,           // the item on the counter (Func5C3750 must hold)
+        UNIT_KIND_COUNTER = 41,           // the item on the counter (PlayerIsOwnSaveValid must hold)
         UNIT_KIND_FRONT_FORWARD = 47,     // in front of an item: the item is one unit further in z (not at the TourDesk)
         UNIT_KIND_FRONT_FORWARD_LEFT = 48, // in front of an item: one unit to the left and further (not at the TourDesk)
         UNIT_KIND_FRONT_BACK = 49,        // in front of an item at the TourDesk: one unit back in z

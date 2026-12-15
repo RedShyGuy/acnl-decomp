@@ -1,4 +1,5 @@
 #include "Human/dHumanModel.h"
+#include "Player/dPlayerApi.h"
 #include "Other/dSeadParticle.h"
 #include "Particle/dParticleId.h"
 
@@ -181,7 +182,7 @@ inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, nn::m
                                   f32 distance, u16 rotateY)
 {
     nn::math::MTX34 rotate;
-    ssys::ma::SetRotateX(&rotate, tilt);
+    ssys::ma::SetRotateX(&rotate, {static_cast<u16>(tilt)});
     const f32 s = nn::math::SinIdx(tilt);
     const f32 c = nn::math::CosIdx(tilt);
     nn::math::VEC3 offset;
@@ -189,7 +190,7 @@ inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, nn::m
     offset.y = (c - 1.0f) * distance;
     offset.z = distance * s;
     sead::Vector3CalcCtr<f32>::add(*translation, *translation, offset);
-    ssys::ma::RotateY(translation, -rotateY);
+    ssys::ma::RotateY(translation, {static_cast<u16>(-rotateY)});
     nn::math::MTX34 local = transform->m_TransformMatrix;
     sead::Matrix34CalcCtr<f32>::multiply(rotate, local, rotate);
     rotate.m[0][3] = translation->x;
@@ -209,10 +210,10 @@ void HumanModel::RootCtrl::ApplyWorldCurve(HumanModel* model, const nn::math::MT
         return;
     }
     nn::math::VEC3 root = m_RootTranslation;
-    ssys::ma::RotateY(&root, model->m_Rotation.y.value);
+    ssys::ma::RotateY(&root, model->m_Rotation.y);
     const s16 rootTilt = Func52E760(&root);
     nn::math::VEC3 base = m_BaseTranslation;
-    ssys::ma::RotateY(&base, model->m_Rotation.y.value);
+    ssys::ma::RotateY(&base, model->m_Rotation.y);
     const s16 baseTilt = Func52E760(&base);
     if (rootTilt == 0 && baseTilt == 0) {
         return;
@@ -238,7 +239,7 @@ void HumanModel::RootCtrl::AddTranslation(HumanModel* model, nn::math::VEC3* pos
     }
     nn::math::VEC3 translation;
     sead::Vector3CalcCtr<f32>::add(translation, m_BaseTranslation, m_RootTranslation);
-    ssys::ma::RotateY(&translation, model->m_Rotation.y.value);
+    ssys::ma::RotateY(&translation, model->m_Rotation.y);
     position->x += translation.x;
     position->z += translation.z;
     if (!reset) {
@@ -285,14 +286,14 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         if (position->y <= STATION_PLATFORM_HEIGHT) {
             return 1.0f;
         }
-        return Func5D505C(position->y, FdInfo::UNIT_WORLD_SIZE_HALF_ZF + STATION_PLATFORM_HEIGHT,
+        return CalcClampedRatio(position->y, FdInfo::UNIT_WORLD_SIZE_HALF_ZF + STATION_PLATFORM_HEIGHT,
                           STATION_PLATFORM_HEIGHT);
     }
     if (BsCamera::s_pInstance == NULL) {
         return 0.0f;
     }
     f32 height = STATION_PLATFORM_HEIGHT;
-    const nn::math::VEC3* player = Func5C37B0(4, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
     if (player != NULL) {
         height = player->y;
         if (height > STATION_PLATFORM_HEIGHT) {
@@ -300,7 +301,7 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         }
     }
     if (height > position->y) {
-        return Func5D505C(height - position->y, s_HeightRange, 0.0f);
+        return CalcClampedRatio(height - position->y, s_HeightRange, 0.0f);
     }
     if (BsStrcMgr::s_InitState != BsStrcMgr::INIT_STATE_READY || BsStrcMgr::s_pInstance == NULL) {
         return 1.0f;
@@ -318,7 +319,7 @@ f32 Func1ABA38(const nn::math::VEC3* position)
         if (std::fabs(dz) > s_BridgeRangeFar) {
             continue;
         }
-        return Func5D505C(std::sqrt(dx * dx + dz * dz), s_BridgeRangeNear, s_BridgeRangeFar);
+        return CalcClampedRatio(std::sqrt(dx * dx + dz * dz), s_BridgeRangeNear, s_BridgeRangeFar);
     }
     return 1.0f;
 }
@@ -468,11 +469,11 @@ f32 Func1AC174(const nn::math::VEC3* position)
         return Func1E72C4();
     }
     if (z < s_StationRangeZ1) {
-        const f32 factor = Func5D505C(z, s_StationRangeZ0, s_StationRangeZ1);
+        const f32 factor = CalcClampedRatio(z, s_StationRangeZ0, s_StationRangeZ1);
         const f32 value = Func1E72C4();
         return value + factor * (Func1E65C8() - Func1E72C4());
     }
-    const f32 factor = Func5D505C(z, s_StationRangeZ1, s_StationRangeZ2);
+    const f32 factor = CalcClampedRatio(z, s_StationRangeZ1, s_StationRangeZ2);
     const f32 value = Func1E65C8();
     return value + factor * (Func1E72C4() - Func1E65C8());
 }
@@ -698,8 +699,8 @@ void HumanModel::HeadCtrl::Update()
     nn::math::MTX34 world = transform->m_TransformMatrix;
     nn::math::MTX34 rotate;
     sead::Matrix34CalcCtr<f32>::makeIdentity(rotate);
-    ssys::ma::SetRotateX(&rotate, m_Yaw);
-    ssys::ma::RotateY(&rotate, m_Pitch);
+    ssys::ma::SetRotateX(&rotate, {static_cast<u16>(m_Yaw)});
+    ssys::ma::RotateY(&rotate, {static_cast<u16>(m_Pitch)});
     sead::Matrix34CalcCtr<f32>::multiply(world, rotate, world);
     transform->m_TransformMatrix = world;
     transform->m_TransformMatrix.m[0][3] = x;
@@ -759,8 +760,8 @@ void HumanModel::SetTransform(const nn::math::VEC3* position, const math::Angle1
     mtx.m[2][1] = 0.0f;
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = curved.z;
-    ssys::ma::RotateX(&mtx, m_Tilt);
-    ssys::ma::RotateY(&mtx, rotation->y.value);
+    ssys::ma::RotateX(&mtx, {static_cast<u16>(m_Tilt)});
+    ssys::ma::RotateY(&mtx, rotation->y);
     SetMtx(&mtx);
 }
 

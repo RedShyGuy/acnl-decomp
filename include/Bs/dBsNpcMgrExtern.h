@@ -30,7 +30,6 @@ void Func5D4C4C(); // 0x005D4C4C
 void Func24FAA4(); // 0x0024FAA4
 // the resource files of other managers that the accessories are set up against
 g3d::ResourceLoader* Func536700(); // 0x00536700
-g3d::ResourceLoader* Func5C22D8(); // 0x005C22D8
 // the path of the accessory resources of a kind (Thumb)
 const char* Func10BB30(u8 kind); // 0x0010BB30 (Thumb)
 // the date matches the day value of the accessory table (meaning unknown)
@@ -194,8 +193,6 @@ bool Func716C78(const SvPlayerBadges* badges); // 0x00716C78
 void Func6FBF80(FieldRect* rect); // 0x006FBF80
 // the block where Isabelle plants the tree
 void Func6FB2BC(s32* x, s32* z); // 0x006FB2BC
-// after Isabelle is placed at the station
-void Func5C933C(); // 0x005C933C
 // (Thumb) the structure in front of which Resetti stands
 u8 Func106314(); // 0x00106314 (Thumb)
 // two constants of another file (Isabelle's offset at the tree)
@@ -369,3 +366,7 @@ bool Func826F84(HouseGhostSearch* search, s32* x, s32* z); // 0x00826F84
 struct SvPlayer;
 void Func29CF18(u32* value, SvPlayer* player); // 0x0029CF18
 void Func29CF30(stage::NpcInfo* info, const u32* value); // 0x0029CF30
+// (AcPlayer::ApplySvAutocampHonk, in ModuleAutoCamp) the NPCs of BsNpcMgr react to the honk of the camping car (the
+// first goes over the NPCs, the second over the NPC of the camping car, AcNpcAutoCampOut; names after the addresses)
+void Func1502E0(); // 0x001502E0 (ModuleAutoCamp +0x004B04)
+void Func1502E8(const s32* unknown); // 0x001502E8 (ModuleAutoCamp +0x00841C)

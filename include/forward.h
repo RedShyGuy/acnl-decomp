@@ -1179,7 +1179,7 @@ template <typename T0> class ObjectState;
 template <typename T0> class UtlBase;
 
 namespace PlayerAction { 
-    struct Name { u32 _unknown; }; // placeholder, real type unknown
+    enum Name : u8; // Player/dPlayerAction.h
 }
 
 namespace ambcam { 

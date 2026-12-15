@@ -68,4 +68,3 @@ public:
 };
 
 // game code that is not decompiled yet (name after the address)
-bool Func5C37C4(); // 0x005C37C4

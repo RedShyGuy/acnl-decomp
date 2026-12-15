@@ -378,7 +378,7 @@ extern const char* g_NpcNmlRequestFlows[11];
 struct NpcNmlRoomValues
 {
     s32 unk_0x0; // 0x00 (0: a room of the own house of the player, 1: the house of the villager, 2: another one, 3: none)
-    s32 unk_0x4; // 0x04 (Func5C2850)
+    s32 unk_0x4; // 0x04 (PlayerGetActorNum)
     u8 unk_0x8;  // 0x08 (1: a villager visits the villager in its house)
 };
 extern NpcNmlRoomValues g_NpcNmlRoomValues;
@@ -428,7 +428,6 @@ void Func5BC320(SvPlayerUnk8DFA* data); // 0x005BC320
 u32 Func757CD0(SvNpcDataUnk1764E* data); // 0x00757CD0
 void Func30C5E4(SvNpcDataUnk1764E* data); // 0x0030C5E4
 s32 Func7580A0(SvPlayerUnk8E08* data); // 0x007580A0
-s32 Func5C2850(); // 0x005C2850
 // the time capsule of the player (NULL: none; one of the two entries of the player with unk_0x8 >= 33)
 SvNpcDataUnk1744CUnk0* Func5BBD14(SvNpcDataUnk1744C* capsules, SvPlayer* player); // 0x005BBD14
 // the time capsule index (player * 2 + slot; >= 8: the array itself)

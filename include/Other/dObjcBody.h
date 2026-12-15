@@ -20,27 +20,17 @@ public:
     virtual ~ObjcBody(); // 0x006AD594 slot 0x00
     // 0x006AD584 (deleting dtor)
 
-    // the shape and the groups, the actor and two values
+    // the shape and the groups, a value, the actor and the functor (AcPlayer: the functor of its tool)
     void Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unknown3C, Actor* actor,
-                    u32 unknown38); // 0x006AD4E8
+                    Functor* functor); // 0x006AD4E8
     void SetUnknown34(u32 value); // 0x006AD3B8
     // the bounds become empty
     void ResetBounds(); // 0x006AD3C0
     // into the world of the BsObjCheckMgr for this frame
     void Update(); // 0x006AD428
     // the push of the other bodies in this frame (no contact: zero; one: m_BoundsMax; else the sum of the bounds; an
-    // inline function of the original, its copy lies in the shared code; name is ours)
-    DECOMP_EMIT_COPY nn::math::VEC3 GetPush() const // 0x00767C14
-    {
-        if (m_Unknown2C == 0) {
-            return nn::math::VEC3(0.0f, 0.0f, 0.0f);
-        }
-        if (m_Unknown2C == 1) {
-            return m_BoundsMax;
-        }
-        return nn::math::VEC3(m_BoundsMin.x + m_BoundsMax.x, m_BoundsMin.y + m_BoundsMax.y,
-                              m_BoundsMin.z + m_BoundsMax.z);
-    }
+    // inline function of the original, its copy lies in the shared code and is always called; name is ours)
+    DECOMP_NOINLINE inline nn::math::VEC3 GetPush() const; // 0x00767C14
 
     // whether one of the bits of mask is set in m_Unknown30 (a copy in the shared code of the original; name is ours)
     bool IsUnknown30(u32 mask) const; // 0x00767C84
@@ -51,7 +41,18 @@ public:
     u32 m_Unknown2C;            // 0x2C (cleared with the bounds)
     u32 m_Unknown30;            // 0x30
     u32 m_Unknown34;            // 0x34
-    u32 m_Unknown38;            // 0x38
+    Functor* m_pFunctor;        // 0x38 (AcPlayer: its ToolFunctor)
     u32 m_Unknown3C;            // 0x3C
 };
 ASSERT_SIZE(ObjcBody, 0x40);
+
+inline nn::math::VEC3 ObjcBody::GetPush() const
+{
+    if (m_Unknown2C == 0) {
+        return nn::math::VEC3(0.0f, 0.0f, 0.0f);
+    }
+    if (m_Unknown2C == 1) {
+        return m_BoundsMax;
+    }
+    return nn::math::VEC3(m_BoundsMin.x + m_BoundsMax.x, m_BoundsMin.y + m_BoundsMax.y, m_BoundsMin.z + m_BoundsMax.z);
+}

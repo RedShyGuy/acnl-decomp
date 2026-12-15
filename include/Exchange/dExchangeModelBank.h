@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Player/dPlayerApi.h"
 #include "Exchange/dExchangeModelBankBase.h"
 #include "Exchange/dExchangeResBank.h"
 #include "Bank/bank_Extern.h"
@@ -43,7 +44,7 @@ public:
         model->Read(0x10000, 0x30000, 0x20000);
         model->SetHeaps(this->GetVramAHeap(slot), this->GetVramBHeap(slot), NULL);
         textures->InitializeCgfx(allocator, NULL, true);
-        model->InitializeCgfx(allocator, Func5C22D8(), true);
+        model->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
         model->InitializeCgfx(allocator, Func536700(), true);
         model->InitializeCgfx(allocator, textures, true);
         model->InitializeCgfx(allocator, NULL, true);

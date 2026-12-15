@@ -99,7 +99,7 @@ bool TransitionMgr::Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 fad
     }
     m_HandleCount = 0;
     m_Handles[HANDLE_MAX - 1] = -1;
-    g_PlayerStartInfo.Reset();
+    g_PlayerWork.own.startInfo.Reset();
     return true;
 }
 
@@ -431,7 +431,7 @@ bool TransitionMgr::TransitionWithStartPositions(Name stage, u32 hostAction, u32
     if (!TransitionTo(stage, &own.position, &rotation, action, typeA, faderA, typeB, faderB)) {
         return false;
     }
-    g_PlayerStartInfo.Set(stage, startHostAction, startGuestAction, positions[0], positions[1], positions[2],
+    g_PlayerWork.own.startInfo.Set(stage, startHostAction, startGuestAction, positions[0], positions[1], positions[2],
                           positions[3]);
     return true;
 }
@@ -453,10 +453,10 @@ bool TransitionMgr::TransitionFromTourHut(u8 typeA, u8 faderA, u8 typeB, u8 fade
         return false;
     }
     Name target;
-    s8 type = GetTourType(TourData::s_pInstance->m_Tour);
-    if (type == 11) {
+    const isfactory::TourType type = GetTourType(TourData::s_pInstance->m_Tour);
+    if (type == isfactory::TOUR_TYPE_BORROWING_RACE) {
         target = NAME_ISLAND_BORROWING_RACE;
-    } else if (type == 9) {
+    } else if (type == isfactory::TOUR_TYPE_FOSSIL_DIG) {
         target = NAME_ISLAND_FOSSIL_DIG;
     } else {
         return false;

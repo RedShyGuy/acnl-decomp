@@ -99,7 +99,7 @@ public:
     void Func605AF4(); // 0x00605AF4
     // the NPC turns to the own player
     void TurnToPlayer(); // 0x00605B38
-    // a request to the own player with the angle from it to the NPC (Func5C1C68; meaning unknown)
+    // a request to the own player with the angle from it to the NPC (PlayerStartWaitNpc)
     void Func605B94(); // 0x00605B94
     // BsNpcMgr::s_State.unk00 and s_Unknown95115C are set when they are free (false: they are not; the NPC is not used)
     bool SetNpcMgrState(u8 stage, const stage::NpcEntry* entry); // 0x00605BEC

@@ -1,7 +1,9 @@
 // The talk of Saharah (AcNpcSpRollan::TalkRecept).
 #include "Ac/dAcNpcSpRollan.h"
+#include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Ac/dAcNpcSpRollanExtern.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Camera/camera_Api.h"
 #include "fgobj/fgobj_Extern.h"
@@ -40,10 +42,10 @@ const s32 WALK_FRAMES = 90;
 // the angle 0xC000 (to the left)
 const s16 ANGLE_LEFT = static_cast<s16>(0xC000);
 
-// the angle of the player actor of the own player (Func5C481C: not NULL)
+// the angle of the player actor of the own player (PlayerGetReadyActor: not NULL)
 inline s16 GetPlayerActorAngle()
 {
-    return static_cast<Actor*>(Func5C481C(netgame::PLAYER_NO_MY_NO, true))->m_Rotation.y.value;
+    return static_cast<Actor*>(PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true))->m_Rotation.y.value;
 }
 
 // an item on the unit x, z of the room where the player cannot stand (Func4E9A60)
@@ -92,7 +94,7 @@ void AcNpcSpRollan::TalkRecept::vf_0x104()
         break;
     }
     }
-    const SvRoom* room = static_cast<const SvRoom*>(Func30521C(Func5C7BDC(), 0));
+    const SvRoom* room = static_cast<const SvRoom*>(Func30521C(PlayerGetOwnHouse2(), 0));
     m_IsWallpaperUnknown = Func30F704(room->GetWallpaper());
     m_IsFlooringUnknown = Func30F704(room->GetFlooring());
     m_Timer = 0;
@@ -168,19 +170,19 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 target.x -= FdInfo::UNIT_WORLD_SIZE_HALF_XF;
                 target.z += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
                 m_PlayerAngle = math::Angle16::Atan2(target.x - position.x, target.z - position.z).value;
-                Func5C1BEC(&position, 0, false, 0, netgame::PLAYER_NO_MY_NO);
+                PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
                 npc->m_Action.RequestState1(0, &target, &g_Unknown9547DC, 0, NpcAction::ARRIVE_DISTANCES[0]);
                 NextEventState();
                 break;
             }
             case 1:
-                if (!Func5C1A44(netgame::PLAYER_NO_MY_NO) && Func5C481C(netgame::PLAYER_NO_MY_NO, true) != NULL &&
+                if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true) != NULL &&
                     GetPlayerActorAngle() !=
                         m_PlayerAngle) {
-                    const s16 angle = m_PlayerAngle;
-                    Func5C1C68(&angle, false, 9, 0, 0);
+                    const math::Angle16 angle = {static_cast<u16>(m_PlayerAngle)};
+                    PlayerStartWaitNpc(&angle, false, 9, 0, 0);
                 }
-                if (!Func5C1A44(netgame::PLAYER_NO_MY_NO) && npc->m_Action.m_IsInterruptible) {
+                if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && npc->m_Action.m_IsInterruptible) {
                     NextEventState();
                 }
                 break;
@@ -243,13 +245,13 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             case 0: {
                 // the player stands in front of the house and the music starts
                 nn::math::VEC3 position(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
-                Func5C1BEC(&position, 0, false, 0, netgame::PLAYER_NO_MY_NO);
+                PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
                 SoundMgr::SStartHeldSound(STRM_BGM_FLD_CML, 0.0f);
                 NextEventState();
                 break;
             }
             case 1:
-                if (!Func5C1A44(netgame::PLAYER_NO_MY_NO)) {
+                if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO)) {
                     NextEventState();
                 }
                 break;
@@ -258,7 +260,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 NextEventState();
                 break;
             case 3:
-                if (!Func5C1AAC(netgame::PLAYER_NO_MY_NO)) {
+                if (!PlayerIsWaitNpc(netgame::PLAYER_NO_MY_NO)) {
                     NextEventState();
                 }
                 break;
@@ -298,9 +300,9 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 }
                 break;
             case 10: {
-                nn::math::VEC3 position = *Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+                nn::math::VEC3 position = *PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
                 position.x += FdInfo::UNIT_WORLD_SIZE_XF;
-                Func5C1BEC(&position, 0, false, 0, netgame::PLAYER_NO_MY_NO);
+                PlayerStartApproachDoorEx(&position, NULL, false, AcPlayer::WALK_KIND_DEFAULT, netgame::PLAYER_NO_MY_NO);
                 npc->m_Action.RequestState26(0, HumanAnimName::DOOR_OUT_1);
                 NextEventState();
                 break;
@@ -309,11 +311,11 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 if (npc->m_Action.m_IsInterruptible) {
                     NextEventState();
                 }
-                const s16 angle =
-                    math::Angle16::Atan2(-FdInfo::UNIT_WORLD_SIZE_XF, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF).value;
-                if (!Func5C1A44(netgame::PLAYER_NO_MY_NO) && Func5C481C(netgame::PLAYER_NO_MY_NO, true) != NULL &&
-                    GetPlayerActorAngle() != angle) {
-                    Func5C1C68(&angle, false, 9, 0, 0);
+                const math::Angle16 angle =
+                    math::Angle16::Atan2(-FdInfo::UNIT_WORLD_SIZE_XF, -FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
+                if (!PlayerIsApproachDoor(netgame::PLAYER_NO_MY_NO) && PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true) != NULL &&
+                    GetPlayerActorAngle() != static_cast<s16>(angle.value)) {
+                    PlayerStartWaitNpc(&angle, false, 9, 0, 0);
                 }
                 break;
             }
@@ -367,8 +369,8 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 nn::math::VEC3 target(house.x, house.y, house.z + FdInfo::UNIT_WORLD_SIZE_XF * 2.0f);
                 const s16 angle = 0;
                 npc->m_Action.RequestState5(0, &target, &angle, &g_Unknown9547E2, 0, NpcAction::ARRIVE_DISTANCES[0]);
-                const s16 playerAngle = ANGLE_LEFT;
-                Func5C1C68(&playerAngle, false, 9, 0, 0);
+                const math::Angle16 playerAngle = {static_cast<u16>(ANGLE_LEFT)};
+                PlayerStartWaitNpc(&playerAngle, false, 9, 0, 0);
                 m_Timer = WALK_FRAMES;
                 NextEventState();
                 break;
@@ -522,7 +524,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x144(u32* index, u32 param)
 // 0x002100CC
 void AcNpcSpRollan::TalkRecept::Redecorate()
 {
-    SvRoom* room = static_cast<SvRoom*>(Func3180E4(Func5C58D0(), 0));
+    SvRoom* room = static_cast<SvRoom*>(Func3180E4(PlayerGetOwnHouse(), 0));
     if (!Func30F704(room->GetWallpaper())) {
         // the old wallpaper goes into the pocket
         SetPocketItemAndNotify(room->GetWallpaper(), 0);
@@ -537,7 +539,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
     // the chance of her own wallpaper and carpet (GROUP_SAHARAH) in percent
     s32 chance = (Func700CE8(netgame::PLAYER_NO_MY_NO)[1] + Func700CE8(netgame::PLAYER_NO_MY_NO)[2]) / 10 + 30;
     // (IsTownState with one test of the conditions)
-    const bool hasTownState = netgame::GetNetgameType() != netgame::TYPE_DREAM && g_UnkAAFF18.pPlayer != NULL;
+    const bool hasTownState = netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL;
     if (hasTownState && g_Unk954F88 == 6) {
         chance += 50;
     } else if (hasTownState && g_Unk954F88 == 7) {
@@ -559,7 +561,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         SvFgNameSet set;
         Func2FECF8(&set, SvFgCategory::Wallpaper, wallpaperGroup, 0);
         for (u8 i = 0; i < 6; i++) {
-            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(Func5C58D0(), i));
+            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
             if (other->flags.roomSize >= 2 && !other->GetWallpaper()->IsEmpty()) {
                 RemoveFgName(&set, other->GetWallpaper());
             }
@@ -573,7 +575,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         SvFgNameSet set;
         Func2FECF8(&set, SvFgCategory::Carpets, flooringGroup, 0);
         for (u8 i = 0; i < 6; i++) {
-            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(Func5C58D0(), i));
+            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
             if (other->flags.roomSize >= 2 && !other->GetFlooring()->IsEmpty()) {
                 RemoveFgName(&set, other->GetFlooring());
             }

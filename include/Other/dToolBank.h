@@ -36,33 +36,7 @@ public:
                                 ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_EMPTY>, item::ResLoader, 2u, false>
         ModelBank;
 
-    // the kinds of the tools (Func311840 of the item: byte 0x0F of the item parameters; the items of a kind after romfs
-    // Item/Param/Item.bin, the animations of HumanAnimName in brackets)
-    enum ToolKind
-    {
-        TOOL_KIND_AXE = 2,             // the axes (a visibility animation: the damage of the axe, GetVisibilityFrame)
-        TOOL_KIND_FISHING_ROD = 3,     // the fishing rods (TF_POLE_*; model 1 of the file is the float)
-        TOOL_KIND_NET = 4,             // the nets (TF_NET_*)
-        TOOL_KIND_SHOVEL = 5,          // the shovels (TF_NPC_SCOOP_*)
-        TOOL_KIND_WATERING_CAN = 6,    // the watering cans (nothing of their own here)
-        TOOL_KIND_DANDELION_PUFFS = 7, // (TF_DANDELION_*)
-        TOOL_KIND_UMBRELLA = 8,        // the umbrellas and parasols (TF_UMB_*)
-        TOOL_KIND_TOY_HAMMER = 9,      // (TS_HUMMER_*)
-        TOOL_KIND_SLINGSHOT = 10,      // the slingshots (TF_SLING_*; three more models: the shots)
-        TOOL_KIND_SPARKLER = 11,       // sparkler, roman candle (TF_FIRE_*)
-        TOOL_KIND_PARTY_POPPER = 12,
-        TOOL_KIND_BUBBLE_WAND = 13,
-        TOOL_KIND_BALLOON = 14,        // the balloons (a BalloonString)
-        TOOL_KIND_MEGAPHONE = 15,      // (TF_MEGAPHONE_*)
-        TOOL_KIND_DRINK = 16,          // coffee, fizzy apple juice (TS_TAKEOUTCOFFEE_*)
-        TOOL_KIND_PINWHEEL = 17,       // the pinwheels (TF_WINDMILL_*; bone 1 turns, a material frame per color)
-        TOOL_KIND_BEANS = 18,
-        TOOL_KIND_ICE_CREAM = 19,      // good-luck roll, soft serves, ice creams
-        TOOL_KIND_TWEETER = 20,        // (TF_BLOWOUTS_*)
-        TOOL_KIND_BAG = 21,            // Santa bag, mystery bag (TS_SANTA_BAG_*)
-        TOOL_KIND_WAND = 22,           // the glow wands, flower fairy wand, Kiki and Lala wand
-        TOOL_KIND_FRYING_PAN = 23,     // (TF_SKILLET_*)
-    };
+    // (the kinds of the tools are item::ParamKind PARAM_KIND_AXE .. PARAM_KIND_FRYING_PAN)
 
     // the states of the float of the fishing rod (m_FloatState; the functions of a state are in s_FloatStates)
     enum FloatState
@@ -252,16 +226,29 @@ public:
     // (copies of inline functions of the header for the game; called by PlayerModel)
     // the world position of bone of the shown model (isCurved: in the curved world; false: no bone or model)
     bool GetBonePosition(nn::math::VEC3* out, s32 bone, bool isCurved) const; // 0x0076F254
+    // the world matrix of bone of the shown model (false: no bone or model)
+    DECOMP_NOINLINE bool GetBoneMatrix(nn::math::MTX34* out, s32 bone) const; // 0x0076F218
     // position in the space of the shown model (isCurved: in the curved world; false: no model)
     bool TransformByModel(nn::math::VEC3* out, const nn::math::VEC3* position, bool isCurved) const; // 0x0076F2F4
+    // position in the space of the bone named bone of the shown model (isCurved: in the curved world; false: no model or
+    // bone) (name is ours)
+    bool TransformByBone(nn::math::VEC3* out, const char* bone, const nn::math::VEC3* position, bool isCurved) const; // 0x0076F398
     // the string of the balloon of the shown slot is released / it is released and gone or there is none
     bool IsBalloonReleased() const; // 0x0076F454
     bool IsBalloonGone() const; // 0x0076F474
-    // (bit 2 of byte 0x0D of the kind entry of the item of the shown slot, see Func536114: PlayerModel passes speed, frame
+    // (bit 2 of the flags of the item::OutfitParam of the item of the shown slot: PlayerModel passes speed, frame
     // and play mode of slot 0 to the tool only then; meaning unknown)
     bool HasKindFlag() const; // 0x0076F4B8
-    // the item of the shown slot is a balloon (TOOL_KIND_BALLOON)
+    // the item of the shown slot is a balloon (item::PARAM_KIND_BALLOON)
     bool IsBalloon() const; // 0x0076F540
+    // the morph and the material animation of the shown slot ended (or there is none) (name is ours)
+    bool IsAnimFinished(); // 0x0076F124
+    // the frame of the morph animation of the shown slot (0.0f without one) (name is ours)
+    f32 GetAnimFrame(); // 0x0076F2AC
+    // the morph animation of the shown slot passed the frame in this step (false without one) (name is ours)
+    bool IsAnimFramePassed(f32 frame); // 0x0076F340
+    // the position of the shown model (isCurved: in the curved world; false: no model) (name is ours)
+    bool GetModelPosition(nn::math::VEC3* out, bool isCurved) const; // 0x0076F4F0
     // (inline) the animations of the shown slot (NULL without a shown model)
     g3d::MorphSkeletalAnim* GetMorphAnim()
     {
@@ -283,17 +270,17 @@ public:
     g3d::VisibilityAnim m_VisibilityAnims[2];           // 0x4D4
     g3d::MaterialAnim m_MaterialAnims[2];               // 0x504 the material animation of the tool animation
     g3d::MaterialAnim m_ItemMaterialAnims[2];           // 0x544 a frame per item (the pinwheel: item::GetIndex)
-    BalloonString* m_pBalloonStrings[2];                // 0x584 (TOOL_KIND_BALLOON)
+    BalloonString* m_pBalloonStrings[2];                // 0x584 (item::PARAM_KIND_BALLOON)
     u32 m_PlayerNo;                                     // 0x58C (4: none)
     bool m_IsMyPlayer;                                  // 0x590 m_PlayerNo is the player of this machine
-    SubModels m_SubModels[2];                           // 0x594 (TOOL_KIND_SLINGSHOT)
+    SubModels m_SubModels[2];                           // 0x594 (item::PARAM_KIND_SLINGSHOT)
     f32 m_WindmillTargetSpeed;                          // 0x5DC
     f32 m_WindmillSpeed;                                // 0x5E0
     math::Angle16 m_BoneRotateX;                        // 0x5E4 the angle of bone 1 of the pinwheel
     bool m_IsBoneRotated;                               // 0x5E6
     bool m_IsBoneTransformSaved;                        // 0x5E7
     nw::gfx::CalculatedTransform m_SavedBoneTransform;  // 0x5E8 the local transform of bone 1 without the angle
-    g3d::Model m_FloatModels[2];                        // 0x628 (TOOL_KIND_FISHING_ROD: model 1 of the file)
+    g3d::Model m_FloatModels[2];                        // 0x628 (item::PARAM_KIND_FISHING_ROD: model 1 of the file)
     u8 m_FloatState;                                    // 0x640 FloatState
     nn::math::VEC3 m_FloatPosition;                     // 0x644
     nn::math::VEC3 m_FloatTarget;                       // 0x650 (y: the surface height there)

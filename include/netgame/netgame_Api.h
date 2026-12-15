@@ -33,6 +33,8 @@ DECOMP_NOINLINE bool IsMultiPlayer(); // 0x00300838 | libgarden
 DECOMP_NOINLINE Type GetNetgameType(); // 0x00305ED8 | libgarden
 DECOMP_NOINLINE bool IsHost(); // 0x0030B824 | libgarden
 bool IsMyPlayerHost(); // 0x00625544
+// clears the state of the player (name is ours)
+void ClearPlayerStates(PlayerNo player); // 0x00627454
 // the save number of the player of this console in the network game (name is ours)
 u8 GetSaveNo(); // 0x0062644C
 DECOMP_NOINLINE PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
@@ -46,6 +48,10 @@ void EnqueuePacket(u8 type, PlayerNo target, const void* data = NULL, size_t siz
 // others) / the state id (names are ours)
 void UpdateState(u32 id, const void* value, bool shouldSend); // 0x00625C04 (name is ours)
 void* GetState(u32 id); // 0x006273D0 (name is ours)
+// the state ids of each player: the state (the first 13 bytes of a PlayerState) and the data of its action
+extern const u8 s_PlayerStates[4];
+extern const u8 s_PlayerStatePackets[4];
+extern const u8 s_PlayerActionStates[4];
 u8 GetMask(PlayerNo player); // 0x00625750 | libgarden
 bool ExistsPlayer(PlayerNo player); // 0x006259D8 | libgarden
 void SetNetGameType(Type type); // 0x00625B88 | libgarden

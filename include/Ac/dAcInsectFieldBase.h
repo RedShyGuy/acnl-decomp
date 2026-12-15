@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Ac/dAcInsectCommon.h"
+#include "Ac/dAcInsectCatcher.h"
 #include "nn/math/math_Vector3.h"
 
 // RTTI 17AcInsectFieldBase @ 0x008CC418
@@ -56,10 +57,15 @@ public:
     virtual void vf_0xD8(); // 0x002C3A98 slot 0xD8 | virtual slot, introduced by AcInsectFieldBase
     virtual void vf_0xDC(); // 0x002C3A94 slot 0xDC | virtual slot, introduced by AcInsectFieldBase
 
+    struct Link;
+
     // (the members that BsInsectFieldMgr reads; names are ours)
     u8 m_Serial;                   // 0x18C the serial of BsInsectFieldMgr::ListInsectEntry
     u8 _unk18D[3];
-    u8 _unk190[0x1C8 - 0x190];
+    u8 _unk190[0x1B0 - 0x190];
+    Link* m_pLinks;                // 0x1B0 the links that the insect entered (EnterLink)
+    InsectCatcher* m_pCatcher;     // 0x1B4 the catcher that holds the insect (InsectCatcher::Catch)
+    u8 _unk1B8[0x1C8 - 0x1B8];
     u8 m_ShowState;                // 0x1C8 (BsShowMgr: 2 while it is shown, 1 and 3 other steps; meanings unknown)
     u8 m_Unknown1C9;               // 0x1C9 (BsShowMgr clears it with m_ShowState)
     u8 _unk1CA[2];
@@ -70,11 +76,11 @@ public:
     // (BsShowMgr keeps one per player)
     struct Link
     {
-        DECOMP_NOINLINE Link() : pInsect(NULL), unknown4(0) {} // 0x002C40BC
+        DECOMP_NOINLINE Link() : pInsect(NULL), pNext(NULL) {} // 0x002C40BC
         DECOMP_NOINLINE ~Link(); // 0x002C40CC
 
         AcInsectFieldBase* pInsect; // 0x0
-        u32 unknown4;               // 0x4
+        Link* pNext;                // 0x4 the next link of the insect
     };
     void LeaveLink(Link* link); // 0x002C35A0
     void EnterLink(Link* link); // 0x002C3324

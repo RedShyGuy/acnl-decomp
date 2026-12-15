@@ -9,8 +9,6 @@ SvSaveMemory g_SvSaveMemory;
 u8 g_SvIsSaveMemoryValid;
 // 0x0095CFA1
 u8 g_SvIsSaveMemoryLocked;
-// 0x00A85790
-SvNetPlayerList g_SvNetPlayerList;
 // 0x00AB014C
 SvPlayer* g_pSvCurrentPlayer;
 
@@ -70,7 +68,7 @@ DECOMP_NOINLINE SvPlayer* SvGetPlayer(PlayerSaveNumber save)
     if (SvIsNetPlayerSaveNo(save)) {
         u32 slot = SvGetNetPlayerSlot(save);
         if (slot < 4) {
-            return &g_SvNetPlayerList.players.players[slot];
+            return &g_PlayerWork.netPlayerList.players.players[slot];
         }
     }
     return NULL;
@@ -80,8 +78,14 @@ DECOMP_NOINLINE SvPlayer* SvGetPlayer(PlayerSaveNumber save)
 PlayerSaveNumber SvGetPlayerSaveNo(netgame::PlayerNo player)
 {
     u32 no = player < 4 ? player & 3 : netgame::GetMyPlayerNo();
-    PlayerSaveNumber save = g_SvNetPlayerList.saveNumbers[no & 3];
+    PlayerSaveNumber save = g_PlayerWork.netPlayerList.saveNumbers[no & 3];
     return SvIsAnyPlayerSaveNo(save) ? save : PLAYER_SAVE_NUMBER_INVALID;
+}
+
+// 0x002FEB28 (name is ours)
+SvPlayer* SvGetNetPlayerEntry(netgame::PlayerNo player)
+{
+    return SvGetNetPlayer(player);
 }
 
 // 0x002FEB2C | libgarden [tier A]
@@ -149,7 +153,7 @@ svholder::MyDesign* SvGetMyDesignAlways()
 // 0x005C7ED8 (name is ours)
 u32 SvGetCurrentTownSlot()
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         return 0;
     }

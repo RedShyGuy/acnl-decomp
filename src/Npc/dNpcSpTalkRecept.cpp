@@ -1,4 +1,5 @@
 #include "Npc/dNpcSpTalkRecept.h"
+#include "Player/dPlayerApi.h"
 #include "libms/FlowNodeBranch.h"
 #include "libms/FlowNodeEvent.h"
 #include "Ac/dAcNpc.h"
@@ -99,11 +100,11 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         result = vf_0x168(index, node.GetParam());
         break;
     case BRANCH_CAN_BUILD: {
-        Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         const u8 structure = m_Structure;
         s32 x;
         s32 z;
-        const nn::math::VEC3* position = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (position == NULL) {
             break;
         }
@@ -121,9 +122,9 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         break;
     }
     case BRANCH_BUILD_REASON: {
-        Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         const u8 structure = m_Structure;
-        const nn::math::VEC3* position = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        const nn::math::VEC3* position = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (position == NULL) {
             break;
         }

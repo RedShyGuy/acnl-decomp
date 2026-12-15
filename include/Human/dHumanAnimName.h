@@ -245,6 +245,7 @@ struct HumanAnimName
         TUMBLE_UP_A_1 = 233,
         TUMBLE_UP_B_1 = 234,
         TUMBLE_UP_C_1 = 235,
+        ANIM_EC = 236, // (name is ours) AcPlayer::UpdateTumble: getting up with a item::PARAM_KIND_BAG
         BARBER_SET_1 = 237,
         BARBER_CUT_1 = 238,
         BARBER_EYE_1 = 239,

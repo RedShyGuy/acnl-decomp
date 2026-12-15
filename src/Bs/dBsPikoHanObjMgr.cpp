@@ -1,4 +1,5 @@
 #include "Bs/dBsPikoHanObjMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsPikoHanObjMgrExtern.h"
 #include "netgame/dGameFunctions.h"
@@ -131,9 +132,9 @@ void BsPikoHanObjMgr::UpdateState()
 }
 
 // 0x0028DB24
-void BsPikoHanObjMgr::Func28DB24()
+bool BsPikoHanObjMgr::IsHit(const nn::math::VEC3* center, u32 unknown, f32 radius)
 {
-    Func150090(m_pPikoHanObj);
+    return Func150090(m_pPikoHanObj, center, unknown, radius);
 }
 
 // 0x0028DB2C
@@ -274,7 +275,7 @@ oml::framework::Result BsPikoHanObjMgr::Initialize()
         netgame::Func6C45A8(&position);
         position.z += FdInfo::UNIT_WORLD_SIZE_ZF;
     } else {
-        const nn::math::VEC3* player = Func5C37B0(netgame::PLAYER_NO_MY_NO, true);
+        const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
         if (player != NULL) {
             position.x = player->x;
             position.y = player->y;

@@ -1,6 +1,7 @@
 // Mr. Resetti (AcNpcSpResetsan): the ARM part; the steps of the initialization are in dAcNpcSpResetsanThumb.cpp, the
 // talk in dAcNpcSpResetsan_TalkRecept.cpp.
 #include "Ac/dAcNpcSpResetsan.h"
+#include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpResetsanExtern.h"
 #include "Ac/dAcNpcSpResetsanInline.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -202,7 +203,7 @@ void AcNpcSpResetsan::Appear()
 {
     m_Flags.Set(FLAG_DRAW, true);
     if (!m_IsPlayerSelect) {
-        const nn::math::VEC3* player = Func5C37B0(4, true);
+        const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
         if (player != NULL) {
             if (player->x - m_HousePosition.x > 0.0f) {
                 m_Position.x = m_HousePosition.x - FdInfo::UNIT_WORLD_SIZE_XF;
@@ -399,7 +400,7 @@ void AcNpcSpResetsan::BeginStateWait()
 // 0x00281C68
 void AcNpcSpResetsan::UpdateStateWait()
 {
-    const nn::math::VEC3* player = Func5C37B0(4, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return;
     }

@@ -1,5 +1,7 @@
 #include "Ac/dAcInsectCommon.h"
 #include "Ac/dAcInsectFieldBase.h"
+#include "Bs/dBsShowMgr.h"
+#include "netgame/netgame_Api.h"
 
 // ctor address unknown
 AcInsectFieldBase::AcInsectFieldBase()
@@ -159,6 +161,54 @@ void AcInsectFieldBase::vf_0xD8()
 // 0x002C3A94 slot 0xDC | virtual slot, introduced by AcInsectFieldBase
 void AcInsectFieldBase::vf_0xDC()
 {
+}
+
+// 0x002C2F40 (name is ours)
+SvFgName InsectCatcher::GetItem() const
+{
+    if (pInsect != NULL) {
+        return pInsect->GetItem();
+    }
+    return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
+}
+
+// 0x002C2F64 (name is ours)
+void InsectCatcher::Catch(AcInsectFieldBase* insect, bool checkState)
+{
+    if (insect == NULL) {
+        return;
+    }
+    if (checkState) {
+        const u32 state = insect->vf_0x8C();
+        if (state == 1 || state == 3 || state == 4) {
+            return;
+        }
+    }
+    if (pInsect != NULL || insect->m_pCatcher != NULL) {
+        return;
+    }
+    insect->m_pCatcher = this;
+    pInsect = insect;
+    if (insect->m_ShowState == 0) {
+        insect->m_ShowState = 1;
+        insect->m_Unknown1C9 = 0;
+        insect->vf_0xAC();
+    }
+    if (!netgame::IsMultiPlayer()) {
+        insect->m_ShowState = 2;
+        insect->m_Unknown1C9 = 0;
+        insect->vf_0xAC();
+    }
+    BsShowMgr::RequestInsect(1, insect->m_Serial);
+}
+
+// 0x002C3030 (name is ours)
+u8 InsectCatcher::GetShowStep() const
+{
+    if (pInsect == NULL || pInsect->m_IsStopped) {
+        return BsShowMgr::InsectPacket::STEP_REFUSE;
+    }
+    return BsShowMgr::GetInsectStep(1, pInsect->m_Serial);
 }
 
 // 0x002C40CC (name is ours)

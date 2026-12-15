@@ -323,7 +323,7 @@ oml::framework::Result BsMenuLetterStock::Initialize()
         svholder::Mail* storage = SvGetMail();
         if (storage->Func76FE30()) {
             // the stored letters get the data of the current player
-            SvPlayer* player = g_UnkAAFF18.pPlayer;
+            SvPlayer* player = g_PlayerWork.own.pPlayer;
             for (u32 holder = 0; holder < HOLDER_NUM; holder++) {
                 for (u32 page = 0; page < PAGE_NUM; page++) {
                     for (u32 slot = 0; slot < SLOT_NUM; slot++) {

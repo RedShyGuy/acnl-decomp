@@ -144,7 +144,7 @@ void SvPrepareSaveAmiibo()
 void SvPrepareSavePlayer()
 {
     const PlayerSaveNumber saveNo = SvGetPlayerSaveNo();
-    g_UnkAAFF18.pPlayer->UpdateChecksums(saveNo);
+    g_PlayerWork.own.pPlayer->UpdateChecksums(saveNo);
 }
 
 // 0x001D3C34 (name is ours)

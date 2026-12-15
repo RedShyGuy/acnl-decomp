@@ -21,7 +21,7 @@ enum SysErrorLabel : u16
     SYS_ERROR_CARPET_COMPANY = 10,  // "You can't change the carpet while company is over!"
     SYS_ERROR_WALLPAPER_COMPANY = 11,  // "You can't change wallpaper while you have company present!"
     SYS_ERROR_PLACE_COMPANY = 12,  // "You can't set things out in your room while you have comp..."
-    SYS_ERROR_UNKNOWN_13 = 13,
+    SYS_ERROR_ROOM_COMPANY = 13,  // "You can't move things around while you have company over!"
     SYS_ERROR_FURNITURE_FULL = 14,  // "You can't put out any more furniture here!"
     SYS_ERROR_NO_ROOM = 15,  // "You can't put anything else out here! There's no more room!"
     SYS_ERROR_NO_DESIGN_SPACE = 16,  // "You can't put a design around here!"

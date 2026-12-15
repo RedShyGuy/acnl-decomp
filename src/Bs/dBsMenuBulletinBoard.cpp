@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuBulletinBoard.h"
+#include "Player/dPlayerApi.h"
 
 #include <new>
 
@@ -257,7 +258,7 @@ void BsMenuBulletinBoard::Trans_Scroll()
 // 0x002EF784 (name is ours)
 void BsMenuBulletinBoard::UpdateShownMessage()
 {
-    if (Func5C3750() && m_LastShown >= 0 && m_LastShown != m_Current) {
+    if (PlayerIsOwnSaveValid() && m_LastShown >= 0 && m_LastShown != m_Current) {
         GetBoard()->GetMessage(m_LastShown)->Func118788(m_SaveNo);
     }
     m_IsPaperMoving = 0;
@@ -282,7 +283,7 @@ void BsMenuBulletinBoard::ShowMessage(SvBulletinBoardMessage* message, bool isSe
             m_pTexts1[i]->SetText(m_Message1.GetLine(s_LineOrder[i]));
             m_pTexts1[i]->CommitText();
         }
-        isNew = Func5C3750() && !GetBoard()->GetMessage(m_Current)->Func11B554(m_SaveNo);
+        isNew = PlayerIsOwnSaveValid() && !GetBoard()->GetMessage(m_Current)->Func11B554(m_SaveNo);
         SetFlagVisible(m_PaperLayout.FindPane("P_mrk_new_01"), isNew);
     } else {
         m_Message0.Format(message, m_TextBoxes0, m_Current + 1, m_MessageNum, false);
@@ -290,7 +291,7 @@ void BsMenuBulletinBoard::ShowMessage(SvBulletinBoardMessage* message, bool isSe
             m_pTexts0[i]->SetText(m_Message0.GetLine(s_LineOrder[i]));
             m_pTexts0[i]->CommitText();
         }
-        isNew = Func5C3750() && !GetBoard()->GetMessage(m_Current)->Func11B554(m_SaveNo);
+        isNew = PlayerIsOwnSaveValid() && !GetBoard()->GetMessage(m_Current)->Func11B554(m_SaveNo);
         SetFlagVisible(m_PaperLayout.FindPane("P_mrk_new_00"), isNew);
     }
     const u8 position = message->Func11B582() ? 1 : 0;
@@ -397,7 +398,7 @@ void BsMenuBulletinBoard::Trans_WindowOut()
     m_Control.SetFlags(ButtonActionControl::DISABLED);
     m_ScrollBar.SetFrozen(true);
     m_Current = m_MessageNum;
-    if (Func5C3750() && m_LastShown >= 0 && m_LastShown != m_Current) {
+    if (PlayerIsOwnSaveValid() && m_LastShown >= 0 && m_LastShown != m_Current) {
         GetBoard()->GetMessage(m_LastShown)->Func118788(m_SaveNo);
     }
 }
@@ -506,7 +507,7 @@ void BsMenuBulletinBoard::Refresh()
     }
     m_BottomLayout.BindAnimation(&m_ButtonNgAnim, m_BottomLayout.FindGroup(g_BoardButtonGroupNames[0]), false);
     f32 frame = 1.0f;
-    if (!Func5C3750() || m_MessageNum <= 0) {
+    if (!PlayerIsOwnSaveValid() || m_MessageNum <= 0) {
         // nothing to erase
         frame = 0.0f;
         m_Nodes[0].m_IsActive = false;

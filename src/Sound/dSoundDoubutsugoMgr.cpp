@@ -1,4 +1,5 @@
 #include "Sound/dSoundDoubutsugoMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Other/dRegion.h"
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
@@ -392,7 +393,7 @@ void SoundDoubutsugoMgr::PlaySingle(u32 soundId, f32 pan)
             soundId = SE_DOU_BOY_032_TU;
             volume = 0.5f;
         }
-        if (Func5C116C()) {
+        if (PlayerIsMale()) {
             pitch = 1.1f;
         } else {
             pitch = 1.05f;

@@ -22,7 +22,6 @@ struct SvTownId;
 // the steps that every apply function runs after the data was taken over (the order of the original)
 void Func6A6EE0(); // 0x006A6EE0
 void Func2422F0(); // 0x002422F0
-void Func5C06A4(); // 0x005C06A4
 void Func5D1080(); // 0x005D1080
 void Func28554C(); // 0x0028554C
 void Func226DA0(); // 0x00226DA0
@@ -34,7 +33,6 @@ void Func4E8EF0(); // 0x004E8EF0
 void Func51D910(); // 0x0051D910
 void Func10CCA8(SvNpc* npcs); // 0x0010CCA8 (Thumb)
 // the house of the own player (NULL: none)
-SvPlayerHouse* Func5C58D0(); // 0x005C58D0
 void Func1DEE04(); // 0x001DEE04
 void Func304D04(); // 0x00304D04
 void Func20DE60(s64* time); // 0x0020DE60
@@ -50,7 +48,6 @@ void Func537AD8(); // 0x00537AD8
 void Func537EF8(); // 0x00537EF8
 void Func27E6F8(); // 0x0027E6F8
 void Func27AB50(SvPlayerData* players); // 0x0027AB50
-void* Func5C2320(SvPlayer* player); // 0x005C2320
 bool Func76E7C0(SvPlayer* player); // 0x0076E7C0
 void* Func3180E4(void* object, u8 index); // 0x003180E4
 void Func5D07C0(); // 0x005D07C0

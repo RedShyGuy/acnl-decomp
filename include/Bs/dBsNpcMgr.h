@@ -40,6 +40,8 @@ public:
         u32 GetSize() const { return last - first; }
         bool IsFull() const { return GetSize() >= capacity; }
         void Clear() { last = first; }
+        // the element at index (NULL / 0 outside; name is ours)
+        T At(u32 index) const { return index < GetSize() ? first[index] : T(); }
         // (no test of the capacity)
         void PushBackFast(const T& value)
         {
@@ -297,8 +299,8 @@ public:
     static void Func69B33C(u32 dx, u32 dz); // 0x0069B33C
     // the first NPC of the kind: its slot 0xF0 (0: none)
     s32 PassToNpcOfKindF0(u8 kind); // 0x0069B3F4
-    // the slot 0xC8 of the owner of the guards (offline; 0: none)
-    s32 PassToGuardOwner(u32 a, u32 b); // 0x0069B44C
+    // AcNpc::SetFollowGoal of the owner of the guards (offline; 0: none)
+    s32 PassToGuardOwner(const nn::math::VEC3* goal, u32 doorKind); // 0x0069B44C
     // the free units of the floor of the room (height 0; g_RoomFloor, one bit per unit) and their bounds
     static void BuildRoomFloor(); // 0x0069B49C
     // "END" is appended to the word list, its line breaks become ends of strings and s_AsrWordListSize its size

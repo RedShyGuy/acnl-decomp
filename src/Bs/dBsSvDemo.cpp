@@ -1,4 +1,5 @@
 #include "Bs/dBsSvDemo.h"
+#include "Player/dPlayerApi.h"
 
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsSvMgr.h"
@@ -37,7 +38,7 @@ void BsSvDemo::State_Wait()
         return;
     }
     s32 number;
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL && !player->playerFlags.finishedFirstDay) {
         number = 17;
     } else {
@@ -59,7 +60,7 @@ void BsSvDemo::State_Wait()
     } else if (netgame::IsMultiPlayer() && netgame::IsMultiplePlayer()) {
         if (!netgame::IsHost()) {
             Change(&BsSvDemo::State_WaitQuestion);
-        } else if (Func5C505C(netgame::PLAYER_NO_MY_NO)) {
+        } else if (PlayerIsSittingInBoat(netgame::PLAYER_NO_MY_NO)) {
             Change(&BsSvDemo::State_CannotSave5);
         } else {
             Change(&BsSvDemo::State_WaitNet);

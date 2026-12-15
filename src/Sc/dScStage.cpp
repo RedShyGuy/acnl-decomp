@@ -1,4 +1,5 @@
 #include <cstring>
+#include "Player/dPlayerApi.h"
 
 #include "Sc/dScStage.h"
 #include "weather/weather_Api.h"
@@ -190,7 +191,7 @@ bool ScStage::StartInitialize()
     // the fruit of the town to the players (when the current one has none, or in the village or the station)
     if (!netgame::IsMultiplePlayer() && netgame::GetNetgameType() != netgame::TYPE_DREAM) {
         const SvFgName* fruit = &GetGardenData()->townData.townFruit;
-        if (fruit->IsUsual() && Func5C3750()) {
+        if (fruit->IsUsual() && PlayerIsOwnSaveValid()) {
             SvPlayer* current = SvGetCurrentPlayer();
             if (current != NULL &&
                 (!current->townFruit.item.IsUsual() || stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
@@ -317,9 +318,9 @@ bool ScStage::StartInitialize()
         // (the result is not used)
         m_FtrSoundBanks.Initialize(heap, stage::GetFurnitureCapacity(current), "FtrSoundObject");
     }
-    Func5C0664();
+    PlayerResetStageWork();
     if (stage::GetCurrent() == stage::NAME_TITLE) {
-        Func5C06A4();
+        PlayerResetAll();
         Func4EA450();
         Func25D018();
     }
@@ -445,7 +446,7 @@ oml::framework::Result ScStage::UpdateInitialize()
 bool ScStage::EndInitialize()
 {
     stage::ClearOffset();
-    if (!netgame::IsMultiPlayer() && Func5C3750() &&
+    if (!netgame::IsMultiPlayer() && PlayerIsOwnSaveValid() &&
         !stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent())) {
         SvTownShops* camp = GetCampgroundOfData();
         if (camp != NULL && Func1B6350(camp->campgroundCampingCar[1])) {
@@ -460,7 +461,7 @@ bool ScStage::EndInitialize()
             case 0x200B:
             case 0x200D:
             case 0x200E:
-                if (g_UnkAAFF18.pPlayer != NULL) {
+                if (g_PlayerWork.own.pPlayer != NULL) {
                     camp->unk_0x17A38[2] = !Func1B5CEC(&npcId);
                 }
                 break;
@@ -476,7 +477,7 @@ bool ScStage::EndInitialize()
     // the initiative of the players of the fishing tourney
     // on the day of the fireworks show the players in unk_0x1C7A8 get the initiative
     if (!stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent()) &&
-        Func309C6C(event::EVENT_ID_FIREWORKS_SHOW, time::GetCurrentDate()) && Func5C3750()) {
+        Func309C6C(event::EVENT_ID_FIREWORKS_SHOW, time::GetCurrentDate()) && PlayerIsOwnSaveValid()) {
         for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
             if (!Func725CB4(&GetGardenPlus()->data.townData.unk_0x1C7A8, i)) {
                 continue;

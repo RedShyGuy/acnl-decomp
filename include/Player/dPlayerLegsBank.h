@@ -14,10 +14,10 @@ struct SvPlayerAppearance;
 // vtable 0x008F06AC (vptr 0x008F06B4), offset_to_top -1200, 3 entries
 class PlayerLegsBank
     : public ::ExchangeModelBank<17879u, BankVramConfig<700u, 2u, 3600u, 2u, false>,
-                                 ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD>, item::ResLoader, 2u, true>
+                                 ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY>, item::ResLoader, 2u, true>
 {
 public:
-    typedef ExchangeBankKeywordMyDesignFgNameEx<(SvFgName::Name)0x7FFD> Keyword;
+    typedef ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_BANK_KEYWORD_EMPTY> Keyword;
 
     PlayerLegsBank(); // 0x00272ED0
     virtual ~PlayerLegsBank(); // 0x00273184 slot 0x00

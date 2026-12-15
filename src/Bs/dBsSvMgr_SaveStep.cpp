@@ -1,4 +1,5 @@
 #include "Bs/dBsCockroachMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsSvMgr_SaveStep.h"
 
@@ -42,10 +43,10 @@
 
 inline void BsSvMgr::SaveStep::UpdatePlayersForSave()
 {
-    Func5C344C(&SvFgName::s_Empty);
-    Func5C73D0();
-    netgame::Func5C401C();
-    netgame::Func5C69C4();
+    PlayerReplaceHeldItems1(&SvFgName::s_Empty);
+    PlayerStoreInventory1();
+    PlayerRestoreHeldItems0();
+    PlayerRestoreInventory0();
 }
 
 // 0x0060B8C4
@@ -449,7 +450,7 @@ void BsSvMgr::SaveStep::Step_LoadDone()
     }
     const netgame::PlayerNo myNo = netgame::GetMyPlayerNo();
     const u8 saveNo = s_SaveNo;
-    netgame::SetPlayerActive(myNo, netgame::GetSaveNo(), NULL);
+    PlayerSetSaveNo(myNo, netgame::GetSaveNo(), NULL);
     SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(saveNo));
     SvCopyPlayer(SvGetCurrentPlayer(), player);
     SvRestoreAfterNetVisit(SvGetSaveMemoryChecked());
@@ -572,7 +573,7 @@ void BsSvMgr::SaveStep::Step_InitializeBeforeNetError()
 {
     const PlayerSaveNumber saveNo = SvGetPlayerSaveNo();
     Func10C760();
-    netgame::SetPlayerActive(0, saveNo, NULL);
+    PlayerSetSaveNo(0, saveNo, NULL);
     Next();
 }
 
@@ -654,8 +655,8 @@ void BsSvMgr::SaveStep::Step_BackInOwnTown()
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         player->playerFlags.unk_0xC_6 = 1;
-        Func6F0C80(12, 1);
-        Func24BD74(7, 1);
+        Func6F0C80(SV_ACTIVITY_BACK_IN_OWN_TOWN, 1);
+        AddBadgeValue(SV_BADGE_VALUE_TRAVEL, 1);
     }
     VisitorLocalInfo::s_pInstance->Func2C2B28();
     Next();
@@ -914,7 +915,7 @@ void BsSvMgr::SaveStep::Step_CountVisits()
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         player->playerFlags.unk_0xC_7 = 1;
-        Func24BD74(8, 1);
+        AddBadgeValue(SV_BADGE_VALUE_HOST, 1);
     }
     BsTimeBelWindow::ClearPlayersOfPacket();
     Next();
@@ -1282,12 +1283,12 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveTour()
                 GetCensus()->UpdateAbdBalance(second);
                 GetCensus()->AddBellsEarned(first);
             }
-            netgame::Func5C6688();
+            PlayerRemoveRentalItems();
         } else {
             SvPlayer* player = SvGetCurrentPlayer();
             if (player != NULL) {
                 SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-                if (IsRentalItem(Func71B3B8(outfit))) {
+                if (IsRentalItem(outfit->GetTopWear())) {
                     Func27B1EC(outfit);
                     s_Unknown9516CF = 1;
                 }
@@ -1331,7 +1332,7 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveRandomMatch()
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
             SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
-            if (IsRentalItem(Func71B3B8(outfit))) {
+            if (IsRentalItem(outfit->GetTopWear())) {
                 Func27B1EC(outfit);
                 s_Unknown9516CF = 1;
             }
@@ -1348,10 +1349,10 @@ void BsSvMgr::SaveStep::Step_InitializeNetSaveRandomMatch()
 // 0x0060B4A0 (name is ours, "プレーヤー状態回復")
 void BsSvMgr::SaveStep::Step_RestorePlayerState()
 {
-    netgame::Func5C4D04(&SvFgName::s_Empty);
-    netgame::Func5C7050();
-    Func5C4BA4();
-    Func5C6F6C();
+    PlayerReplaceHeldItems0(&SvFgName::s_Empty);
+    PlayerStoreInventory0();
+    PlayerRestoreHeldItems1();
+    PlayerRestoreInventory1();
     if (s_Unknown9516CF) {
         SvPlayer* player = SvGetCurrentPlayer();
         if (player != NULL) {
@@ -1374,7 +1375,7 @@ void BsSvMgr::SaveStep::Step_StartSaveAllNet()
             GetCensus()->UpdateAbdBalance(second);
             GetCensus()->AddBellsEarned(first);
         }
-        netgame::Func5C6688();
+        PlayerRemoveRentalItems();
         UpdatePlayersForSave();
     }
     m_Request.Reset();

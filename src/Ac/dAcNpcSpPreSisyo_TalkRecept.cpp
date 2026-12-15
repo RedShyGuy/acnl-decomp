@@ -54,7 +54,7 @@ s32 AcNpcSpPreSisyo::TalkRecept::vf_0x140(u16 /* param0 */, u16 /* param1 */)
 // 0x0027ED00
 s32 AcNpcSpPreSisyo::TalkRecept::vf_0x144(u32* index, u32 param)
 {
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     *index = 1;
     if (param != BRANCH_PARAM) {
         return 0;

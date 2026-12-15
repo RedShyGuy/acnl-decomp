@@ -193,7 +193,7 @@ enum SvPlayerFlagId : u16 {
     PLAYER_FLAG_UNK_0x1F_5 = 180,
     PLAYER_FLAG_BEST_FRIEND_LIST_EXPLAINED = 181,
     PLAYER_FLAG_UNK_0x1F_7 = 182,
-    PLAYER_FLAG_UNK_0x20_0 = 183,
+    PLAYER_FLAG_HAS_DUG_UP_FOSSIL = 183, // AcPlayer::UpdateDigOutItem: the first fossil has its own message
     PLAYER_FLAG_UNK_0x20_1 = 184,
     PLAYER_FLAG_UNK_0x20_2 = 185,
     PLAYER_FLAG_UNK_0x20_3 = 186,
@@ -505,7 +505,7 @@ struct SvPlayerFlags {
     /* 0x001F.5 */ u8 unk_0x1F_5 : 1;
     /* 0x001F.6 */ u8 bestFriendListExplained : 1; // the intro of the best friend list was shown
     /* 0x001F.7 */ u8 unk_0x1F_7 : 1;
-    /* 0x0020.0 */ u8 unk_0x20_0 : 1;
+    /* 0x0020.0 */ u8 hasDugUpFossil : 1; // the message of the first fossil was shown (UpdateDigOutItem)
     /* 0x0020.1 */ u8 unk_0x20_1 : 1; // lyle talked to you at your house for becoming VIP
     /* 0x0020.2 */ u8 unk_0x20_2 : 1; // maybe after first day??
     /* 0x0020.3 */ u8 unk_0x20_3 : 1;

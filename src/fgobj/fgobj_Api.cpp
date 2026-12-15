@@ -1,4 +1,5 @@
 #include "Audio/dAudioObjPlayer.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsTourMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "Other/dSeadParticle.h"
@@ -254,8 +255,6 @@ const f32 FALL_START_HEIGHT = 45.0f;
 const f32 FALL_START_X = 24.0f;
 // the height above the player from which an item is thrown
 const f32 THROW_START_HEIGHT = 20.0f;
-// the tour games whose results count planted flowers (OnPlanted; meaning of the values unknown)
-const s8 TOUR_GAME_PLANT_SCORE = 1;
 // the coin stone: its frames, the most hits, the chance of a lucky stone with the silver shovel, the weights of the ores
 const s16 COIN_STONE_FRAMES = 270;
 const u8 COIN_STONE_MAX_HITS = 8;
@@ -264,19 +263,9 @@ const u32 LUCKY_WEIGHT_TOTAL = 110;
 // the height from which the items of rocks fall, the count of a coin stone (meaning of the value unknown)
 const f32 DROP_START_HEIGHT = 10.0f;
 const s32 COUNT_COIN_STONE = 31;
-// the tour game whose results count ores (Start; meaning of the value unknown)
-const s8 TOUR_GAME_ORE = 8;
-// the counts of a pulled weed (meaning of the values unknown) and the most weeds of the player counter
-const s32 CENSUS_PULLED_WEED = 10;
-const s32 COUNT_PULLED_WEED = 14;
+// the most weeds of the player counter
 const u32 PULLED_WEED_MAX = 30;
 const s32 PULLED_WEED_PACKET_KIND = 4;
-// the census count of a cut tree (meaning of the value unknown)
-const s32 CENSUS_CUT_TREE = 5;
-// the census counts and the counts of Func24BD74 for planting (meaning of the values unknown)
-const s32 CENSUS_PLANTED_SAPLING = 4;
-const s32 CENSUS_PLANTED_FLOWER = 3;
-const s32 COUNT_PLANTED = 9;
 
 } // namespace
 
@@ -361,12 +350,12 @@ void fgobj::PlaceAction::OnPlanted(const SvFgName* planted)
         return;
     }
     if (SvFgName::IsSaplingFgKind(planted->GetFgKind())) {
-        Func6F0C80(CENSUS_PLANTED_SAPLING, 1);
-        Func24BD74(COUNT_PLANTED, 1);
+        Func6F0C80(SV_ACTIVITY_SAPLING_PLANTED, 1);
+        AddBadgeValue(SV_BADGE_VALUE_PLANTING, 1);
         Func2A83B0();
         return;
     }
-    if (TourData::s_pInstance->Func76F6E8() == TOUR_GAME_PLANT_SCORE &&
+    if (TourData::s_pInstance->GetCurrentTourType() == isfactory::TOUR_TYPE_FLOWER_PICKING &&
         FdInfo::GetAttribute(pos.x, pos.y, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_SOIL_AC &&
         BsTourMgr::GetState() != BsTourMgr::STATE_NONE) {
         TourResult* tourResult = TourResult::s_pInstance;
@@ -374,12 +363,12 @@ void fgobj::PlaceAction::OnPlanted(const SvFgName* planted)
             tourResult->ChangeScore(player, 1, *planted);
         }
     }
-    if (TourData::s_pInstance->Func76F6E8() == TOUR_GAME_PLANT_SCORE) {
+    if (TourData::s_pInstance->GetCurrentTourType() == isfactory::TOUR_TYPE_FLOWER_PICKING) {
         return;
     }
     if (fg2.GetKind() == item::KIND_SEED || (fg2.IsName(SvFgName::NAME_FLOWER_SEED_SPRITE) && !param.fallDirection)) {
-        Func6F0C80(CENSUS_PLANTED_FLOWER, 1);
-        Func24BD74(COUNT_PLANTED, 1);
+        Func6F0C80(SV_ACTIVITY_FLOWER_PLANTED, 1);
+        AddBadgeValue(SV_BADGE_VALUE_PLANTING, 1);
         Func2A83B0();
     }
 }
@@ -403,19 +392,19 @@ void fgobj::PlaceAction::Update()
         f32 scale;
         if (param.fallDirection) {
             scale = 1.0f;
-            if (!Func5C3D1C(&from, player)) {
+            if (!PlayerGetHandItemPosition(&from, player)) {
                 return;
             }
         } else {
             scale = 0.0f;
-            AcPlayer* actor = demo::PlayerGetActorEntry(player, false);
+            AcPlayer* actor = PlayerGetActorEntry(player, false);
             if (actor == NULL) {
                 return;
             }
             from = actor->m_Position;
             from.y += THROW_START_HEIGHT;
         }
-        AudioObjPlayer* object = Func5C119C(player);
+        AudioObjPlayer* object = PlayerGetAudioObj(player);
         if (object != NULL) {
             object->StartSound(SE_ACT_ITEM_CMN_THROW_OUT);
         }
@@ -423,7 +412,7 @@ void fgobj::PlaceAction::Update()
             return;
         }
         if (netgame::GetMyPlayerNo() == player) {
-            Func5C3B70(pos.x, pos.y, demo::CheckOrder(demo::PLAYER_THINK, false), &fg2);
+            PlayerStartBuryItem(pos.x, pos.y, demo::CheckOrder(demo::PLAYER_THINK, false), &fg2);
         }
         break;
     }
@@ -433,19 +422,19 @@ void fgobj::PlaceAction::Update()
         f32 scale;
         if (param.fallDirection) {
             scale = 1.0f;
-            if (!Func5C3D1C(&from, player)) {
+            if (!PlayerGetHandItemPosition(&from, player)) {
                 return;
             }
         } else {
             scale = 0.0f;
-            AcPlayer* actor = demo::PlayerGetActorEntry(player, false);
+            AcPlayer* actor = PlayerGetActorEntry(player, false);
             if (actor == NULL) {
                 return;
             }
             from = actor->m_Position;
             from.y += THROW_START_HEIGHT;
         }
-        AudioObjPlayer* object = Func5C119C(player);
+        AudioObjPlayer* object = PlayerGetAudioObj(player);
         if (object != NULL) {
             object->StartSound(SE_ACT_ITEM_CMN_THROW_OUT);
         }
@@ -459,7 +448,7 @@ void fgobj::PlaceAction::Update()
         break;
     }
     case PLACE_TYPE_PLANT: {
-        AudioObjPlayer* object = Func5C119C(player);
+        AudioObjPlayer* object = PlayerGetAudioObj(player);
         if (object != NULL) {
             object->StartSound(SE_OBJ_PLANT_CMN_GROW);
         }
@@ -470,7 +459,7 @@ void fgobj::PlaceAction::Update()
         break;
     }
     case PLACE_TYPE_DISPLAY: {
-        AudioObjPlayer* object = Func5C119C(player);
+        AudioObjPlayer* object = PlayerGetAudioObj(player);
         if (object != NULL) {
             object->StartSound(SE_ACT_MYDESIGN_S_CHANGE);
         }
@@ -490,7 +479,7 @@ void fgobj::PlaceAction::Start()
 {
     bool isBush = true;
     if (netgame::GetMyPlayerNo() == player && (placeType == PLACE_TYPE_PICK_UP || placeType == PLACE_TYPE_PICK_UP_FULL) &&
-        TourData::s_pInstance != NULL && TourData::s_pInstance->Func76F6E8() == TOUR_GAME_ORE) {
+        TourData::s_pInstance != NULL && TourData::s_pInstance->GetCurrentTourType() == isfactory::TOUR_TYPE_MINING) {
         u32 kind = replace.GetKind();
         if (kind == item::KIND_ORE || kind == item::KIND_RUDE_ORE) {
             TourResult::s_pInstance->Func70D7AC(&replace);
@@ -513,10 +502,10 @@ void fgobj::PlaceAction::Start()
         if (netgame::GetMyPlayerNo() != player) {
             break;
         }
-        Func6F0C80(CENSUS_PULLED_WEED, 1);
-        Func24BD74(COUNT_PULLED_WEED, 1);
+        Func6F0C80(SV_ACTIVITY_WEED_PULLED, 1);
+        AddBadgeValue(SV_BADGE_VALUE_WEEDS, 1);
         Func2A83B0();
-        if (Func5C3750() && replace.GetFgKind() == SvFgName::FG_KIND_WEED) {
+        if (PlayerIsOwnSaveValid() && replace.GetFgKind() == SvFgName::FG_KIND_WEED) {
             SvPlayer* current = SvGetCurrentPlayer();
             if (current != NULL) {
                 Func20C6E0(current);
@@ -675,7 +664,7 @@ bool fgobj::PlaceAction::StartSwing(bool isCut)
             after = fg1;
             kind = param.fallDirection ? ObjectSwing::KIND_CUT_RIGHT : ObjectSwing::KIND_CUT_LEFT;
             if (netgame::GetMyPlayerNo() == player) {
-                Func6F0C80(CENSUS_CUT_TREE, 1);
+                Func6F0C80(SV_ACTIVITY_TREE_CUT, 1);
             }
             s_LastCutUnitX = pos.x;
             s_LastCutUnitZ = pos.y;
@@ -733,7 +722,7 @@ bool fgobj::PlaceAction::HitCoinStone()
                 name = i < 6 ? s_LuckyStoneItems[i] : static_cast<u16>(SvFgName::NAME_GOLD_NUGGET);
             } else {
                 s32 level = 1;
-                if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_UnkAAFF18.pPlayer != NULL) {
+                if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
                     if (g_Unk954F88 == 0) {
                         level = 2;
                     } else if (g_Unk954F88 == 1) {
@@ -801,8 +790,8 @@ bool HitCoinStone(s32 x, s32 z)
 {
     if (!s_CoinStone.isStarted) {
         s_CoinStone.isStarted = true;
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
-        if (player != NULL && Func71B394(&player->playerAppearance.playerOutfit)->IsName(SvFgName::NAME_SILVER_SHOVEL) &&
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
+        if (player != NULL && player->playerAppearance.playerOutfit.GetHeldItem()->IsName(SvFgName::NAME_SILVER_SHOVEL) &&
             !(GetRandomF(100.0f) > LUCKY_STONE_PERCENT)) {
             s_CoinStone.isLucky = true;
         } else {
@@ -908,7 +897,7 @@ void AddPlaceAction(PlaceType type, netgame::PlayerNo player, const SvFgName& re
     action.state = PlaceAction::STATE_PENDING;
     bool isHere = stage::GetCurrent() == action.stage;
     isHere &= Proc::Exists();
-    if (Func5C481C(action.player, true) != 0 && isHere) {
+    if (PlayerGetReadyActor(action.player, true) != 0 && isHere) {
         action.Update();
         return;
     }
@@ -1123,7 +1112,7 @@ bool PlaceHoneycomb(const SvFgName& item, s32 x, s32 z, u8 fallDirection, bool i
 void GetAngleFromPlayer(math::Angle16* out, const SvFgName& item, s32 x, s32 z, netgame::PlayerNo player)
 {
     math::Angle16 angle;
-    AcPlayer* actor = demo::PlayerGetActorEntry(player, false);
+    AcPlayer* actor = PlayerGetActorEntry(player, false);
     if (actor == NULL) {
         angle.value = 0;
     } else {

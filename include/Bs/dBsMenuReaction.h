@@ -49,7 +49,7 @@ public:
     static BsMenuReaction* s_pInstance;
 
 private:
-    // the icons follow whether the reactions can be used now (Func5C4954) and the state of the player (Func5C777C)
+    // the icons follow whether the reactions can be used now (PlayerCanUseReaction) and the state of the player (PlayerIsBusyForReaction)
     void UpdateEnabled(); // 0x0025D3B4
     // the name window of the touched (or, on the amiibo Camera stage, chosen) reaction
     void UpdateName(); // 0x0025E0E8

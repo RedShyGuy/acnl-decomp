@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "Player/dPlayerApi.h"
 #include "Npc/dNpcFeeling.h"
 #include "weather/weather_Api.h"
 #include "script/dStrMgr.h"
@@ -440,7 +441,7 @@ bool BsNpcMgr::LoadAccessory(u8 kind)
     m_AccessoryLoader.InitializeCgfx(&m_AccessoryAllocator, NULL, true);
     m_AccessoryLoader.InitializeCgfx(&m_AccessoryAllocator, &m_CmnLoader, true);
     m_AccessoryLoader.InitializeCgfx(&m_AccessoryAllocator, Func536700(), true);
-    m_AccessoryLoader.InitializeCgfx(&m_AccessoryAllocator, Func5C22D8(), true);
+    m_AccessoryLoader.InitializeCgfx(&m_AccessoryAllocator, PlayerGetLutLoader(), true);
     const u32 num = m_AccessoryLoader.GetGraphicsFile().ptr()->models.count;
     for (u32 i = 0; i < num; i++) {
         g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(
@@ -1291,7 +1292,7 @@ bool BsNpcMgr::CreateWalkingVillagers()
         }
         // the chosen villager stands on a random unit of a random block away from the structure 4 (meaning unknown)
         if (m_UnknownF11C == index) {
-            const nn::math::VEC3* structure = Func5C37B0(4, true);
+            const nn::math::VEC3* structure = PlayerGetActorPosition(4, true);
             Field* field = stage::GetField(FIELD_NAME_TOWN);
             if (structure != NULL && field != NULL) {
                 s32 avoidX;
@@ -1889,7 +1890,7 @@ s32 BsNpcMgr::PassToNpcOfKindF0(u8 kind)
 }
 
 // 0x0069B44C
-s32 BsNpcMgr::PassToGuardOwner(u32 a, u32 b)
+s32 BsNpcMgr::PassToGuardOwner(const nn::math::VEC3* goal, u32 doorKind)
 {
     if (netgame::IsMultiplePlayer()) {
         return 0;
@@ -1897,7 +1898,7 @@ s32 BsNpcMgr::PassToGuardOwner(u32 a, u32 b)
     if (m_GuardOwner == NULL) {
         return 0;
     }
-    return m_GuardOwner->vf_0xC8(a, b);
+    return m_GuardOwner->SetFollowGoal(goal, doorKind);
 }
 
 // 0x0069B49C
@@ -2099,7 +2100,7 @@ bool BsNpcMgr::Func69B99C()
 bool BsNpcMgr::Func69BA70()
 {
     // the structure 4 lies in the rectangle of units of Func6FBF80 (12 around)
-    const nn::math::VEC3* structure = Func5C37B0(4, true);
+    const nn::math::VEC3* structure = PlayerGetActorPosition(4, true);
     if (structure == NULL) {
         return false;
     }
@@ -3369,7 +3370,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
         rotation.x.value = 0;
         rotation.y.value = 0x2000;
         rotation.z.value = 0;
-        const nn::math::VEC3* target = Func5C37B0(4, true);
+        const nn::math::VEC3* target = PlayerGetActorPosition(4, true);
         if (target != NULL) {
             rotation.y = Actor::CalcAngleY(&position, target);
         }
@@ -3454,7 +3455,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
             rotation.x.value = 0;
             rotation.y.value = 0xEAAB;
             rotation.z.value = 0;
-            const nn::math::VEC3* target = Func5C37B0(4, true);
+            const nn::math::VEC3* target = PlayerGetActorPosition(4, true);
             if (target != NULL) {
                 rotation.y = Actor::CalcAngleY(&position, target);
             }
@@ -3477,7 +3478,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
 // 0x006A082C
 bool BsNpcMgr::IsPlayerInUnknownRects()
 {
-    const nn::math::VEC3* player = Func5C37B0(4, true);
+    const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
     if (player == NULL) {
         return false;
     }
@@ -3612,7 +3613,7 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
     BitSet32 states;
     states.Init(24, false);
     Func30A270(&states, 2);
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         Func51DD94(&states);
     }
@@ -3738,7 +3739,7 @@ void BsNpcMgr::Func6A10D8(BitSet32* set)
     switch (stage::GetCurrent()) {
     case stage::NAME_DOWNTOWN: {
         state = 7;
-        SvPlayer* player = g_UnkAAFF18.pPlayer;
+        SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
             return;
         }
@@ -3932,7 +3933,7 @@ void BsNpcMgr::Func6A19A4(BitSet32* set)
     if (!Func51D0CC()) {
         return;
     }
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         return;
     }
@@ -4041,7 +4042,7 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
     BitSet32 states;
     states.Init(24, false);
     Func30A270(&states, 2);
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL || !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         Func51DD94(&states);
     }
@@ -4245,7 +4246,7 @@ bool BsNpcMgr::CreateCafeGuest()
     if (netgame::IsMultiPlayer()) {
         return true;
     }
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL && !(reinterpret_cast<const u8*>(player)[0x5701] & 2)) {
         return true;
     }
@@ -4436,7 +4437,7 @@ bool BsNpcMgr::CreateVillageNpcs()
         }
     } else if (s_State.unk0C) {
         // in front of the town hall (AcNpcSpSecretaryPWorks)
-        Func5C37B0(4, true);
+        PlayerGetActorPosition(4, true);
         nn::math::VEC3 position;
         GetStructurePosition(&position, GetTownHallStructure());
         position.z += FdInfo::UNIT_WORLD_SIZE_XF * 1.5f;

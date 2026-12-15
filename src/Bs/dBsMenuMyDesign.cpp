@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesign.h"
+#include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 
 #include "Bs/dBsCharRoomViewMgr.h"
@@ -45,6 +46,7 @@
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvMyDesign.h"
 #include "Sv/dSvPlayer.h"
+#include "Item/item_Api.h"
 
 namespace {
 // the actions of the choices (the data of the choices of BuildChoices; index into s_Actions)
@@ -99,18 +101,11 @@ enum DropAction
     DROP_QUIT = 2,
 };
 
-// the part of the clothes of an item (Func76BB44)
-const u32 CLOTHES_PART_HAT = 1;
-const u32 CLOTHES_PART_TOPS = 3;
-// the kind of the headwear that hides the Mii (Func311840 of the tops)
-const s32 TOPS_KIND_MII_MASK = 30;
 // the pattern types (SvMyDesign +0x69) that are not hung on a wall
 const u8 PATTERN_TYPE_NO_WALL_FIRST = 6;
 const u8 PATTERN_TYPE_NO_WALL_END = 9;
 // what the Mii mask puts on (Func5C1F58)
 const u32 MII_MASK_VALUE = 100;
-// the outfit flag of the hat and the clothes of a design (Func5C5E60, Func5C69CC)
-const u32 WEAR_VALUE = 12;
 // the command cache of the layout
 const u32 CMD_CACHE_SIZE = 0x6000;
 // the heap of the icon textures
@@ -124,7 +119,7 @@ const s32 BUTTON_CURSOR_TIMER = 11;
 // the designs of the current player
 DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
 {
-    return g_UnkAAFF18.pPlayer->patterns;
+    return g_PlayerWork.own.pPlayer->patterns;
 }
 
 } // namespace
@@ -251,16 +246,16 @@ void BsMenuMyDesign::Action_Redesign()
 // 0x002573C4 Mii装備
 void BsMenuMyDesign::State_MiiEquip()
 {
-    if (!Func5C1B30(4)) {
+    if (!PlayerIsThink(4)) {
         Change(&BsMenuMyDesign::State_Main);
         return;
     }
     SvPlayer* player = SvGetCurrentPlayer();
-    if (!player->hasMii) {
+    if (!player->playerMii.hasMii) {
         return;
     }
-    const SvFgName* hat = Func71B33C(&player->playerAppearance.playerOutfit);
-    const SvFgName* accessory = Func71B370(&player->playerAppearance.playerOutfit);
+    const SvFgName* hat = player->playerAppearance.playerOutfit.GetHat();
+    const SvFgName* accessory = player->playerAppearance.playerOutfit.GetAccessory();
     const item::Kind kind = hat->GetKind();
     SvPlayerInventory* inventory = &player->inventory;
     if (!(hat->IsEmpty() | kind)) {
@@ -268,7 +263,7 @@ void BsMenuMyDesign::State_MiiEquip()
         camera::StartState2B();
         SetFlagVisible(m_pMiiLogo, false);
         SetFlagVisible(m_pMiiPicture, true);
-        Func5C1EF8(&SvFgName::s_Empty, 0);
+        PlayerChangeHat(&SvFgName::s_Empty, 0);
         Change(&BsMenuMyDesign::State_MiiEquipWait);
         return;
     }
@@ -300,7 +295,7 @@ void BsMenuMyDesign::State_MiiEquip()
         Func2BFDE0(inventory, accessory, 0, 1);
     }
     camera::StartState2B();
-    Func5C1F58(MII_MASK_VALUE);
+    PlayerPutOnMiiMask(MII_MASK_VALUE);
     SetFlagVisible(m_pMiiLogo, true);
     SetFlagVisible(m_pMiiPicture, false);
     Change(&BsMenuMyDesign::State_MiiEquipWait);
@@ -351,19 +346,19 @@ void BsMenuMyDesign::Action_Wear()
         return;
     }
     // a pro design: its clothes item is worn
-    const SvFgName item = Func5C855C(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
-    const u32 part = Func76BB44(&item);
+    const SvFgName item = PlayerMakeDesignItem(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
+    const item::ClothesPart part = GetItemClothesPart(&item);
     SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     SvPlayerInventory* inventory = &player->inventory;
     u32 freeNum;
-    if (part == CLOTHES_PART_TOPS) {
-        const SvFgName* tops = Func71B3B8(outfit);
+    if (part == item::CLOTHES_PART_TOPS) {
+        const SvFgName* tops = outfit->GetTopWear();
         if (!tops->IsEmpty() && Func76BD8C(tops) && !Func30F704(tops)) {
             goto replace;
         }
         freeNum = Func72519C(inventory);
-    } else if (part == CLOTHES_PART_HAT) {
-        const SvFgName* hat = Func71B33C(outfit);
+    } else if (part == item::CLOTHES_PART_HAT) {
+        const SvFgName* hat = outfit->GetHat();
         if (!hat->IsEmpty() && Func76BD8C(hat) && !Func30F704(hat)) {
             goto replace;
         }
@@ -382,8 +377,8 @@ replace:
     }
 wear:
     bool isBottomOff = false;
-    if (part == CLOTHES_PART_TOPS) {
-        const SvFgName* tops = Func71B3B8(outfit);
+    if (part == item::CLOTHES_PART_TOPS) {
+        const SvFgName* tops = outfit->GetTopWear();
         const SvFgName* bottom = Func71AEF8(outfit);
         if (Func76A68C(tops) || tops->IsEmpty()) {
             if (Func76B4D8(&item)) {
@@ -408,12 +403,12 @@ wear:
         } else if (Func76B4D8(tops) && Func76A68C(&item)) {
             isBottomOff = true;
         }
-        Func2BFDE0(inventory, Func71B3B8(outfit), 0, 1);
-    } else if (part == CLOTHES_PART_HAT) {
-        Func2BFDE0(inventory, Func71B33C(outfit), 0, 1);
+        Func2BFDE0(inventory, outfit->GetTopWear(), 0, 1);
+    } else if (part == item::CLOTHES_PART_HAT) {
+        Func2BFDE0(inventory, outfit->GetHat(), 0, 1);
     }
     camera::StartState2B();
-    Func5C8034(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
+    PlayerWearDesign(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -654,7 +649,7 @@ bool BsMenuMyDesign::BuildWearChoices()
 // 0x00258694 プレイヤーマイデザイン脱衣
 void BsMenuMyDesign::State_Undress()
 {
-    if (!Func5C33C0()) {
+    if (!PlayerIsChangingOutfit()) {
         const script::ChoiceItem* item = m_Choice.CallGetChosenItem();
         m_Choice.CallGetCursor();
         (this->*s_DropActions[item->m_Data])();
@@ -680,7 +675,7 @@ void BsMenuMyDesign::Trans_Undress()
 {
     if (m_Choice.CallGetCursor() == DROP_COPY) {
         // the design that is overwritten comes off
-        Func5C4398(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetDropTargetIndex())));
+        PlayerTakeOffDesign(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetDropTargetIndex())));
     }
 }
 
@@ -763,9 +758,9 @@ void BsMenuMyDesign::Action_WearHat()
     SvMyDesign* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func2BFDE0(&player->inventory, Func71B33C(&player->playerAppearance.playerOutfit), 0, 1);
+        Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHat(), 0, 1);
     }
-    Func5C5E60(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), WEAR_VALUE);
+    PlayerWearDesignHat(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -793,12 +788,12 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
     const SvMyDesign* design = Func713388(designs, Func7133A0(designs, static_cast<u8>(slot)));
     DesignWords words(design);
     OutfitAccessor accessor(&player->playerAppearance.playerOutfit);
-    const bool isMiiMask = Func311840(accessor.GetTops()) == TOPS_KIND_MII_MASK;
+    const bool isWetSuit = GetItemParamKind(accessor.GetTops()) == item::PARAM_KIND_WET_SUIT;
     const bool isPro = design->IsWearable();
     bool isTops = false;
     if (isPro) {
-        const SvFgName item = Func5C855C(Func7133A0(designs, static_cast<u8>(slot)));
-        isTops = Func76BB44(&item) == CLOTHES_PART_TOPS;
+        const SvFgName item = PlayerMakeDesignItem(Func7133A0(designs, static_cast<u8>(slot)));
+        isTops = GetItemClothesPart(&item) == item::CLOTHES_PART_TOPS;
     }
     script::ChoiceStandardItem* choice = &m_Choice;
     if (BsMenuMgr::Get()->m_HandMode != 0) {
@@ -812,7 +807,7 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
     const char file[12] = "SYS_2D_UI";
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
-    if (!design->IsSpecial() && !((isPro & isTops) & isMiiMask)) {
+    if (!design->IsSpecial() && !((isPro & isTops) & isWetSuit)) {
         choices[0].SetLabel(file, SYS_2D_UI_WEAR_DESIGN, 0, 0, ACTION_WEAR, script::ChoiceItem::KIND_SELECT_ITEM);
         choice->m_Window.m_KeepCursorMask |= 1;
         num = 1;
@@ -834,7 +829,7 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
                               script::ChoiceItem::KIND_SELECT_ITEM);
         choice->m_Window.m_KeepCursorMask |= 1 << num;
         num++;
-    } else if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && Func5C3750()) {
+    } else if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) && PlayerIsOwnSaveValid()) {
         choices[num].SetLabel(file, SYS_2D_UI_DISPLAY_ON_GROUND, 0, 0, ACTION_DISPLAY_ON_GROUND,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
@@ -862,7 +857,7 @@ bool BsMenuMyDesign::BuildChoices(s32 slot)
 // 0x0025917C Mii装備待機
 void BsMenuMyDesign::State_MiiEquipWait()
 {
-    if (!Func5C33C0()) {
+    if (!PlayerIsChangingOutfit()) {
         Change(&BsMenuMyDesign::State_Main);
     }
 }
@@ -1052,13 +1047,13 @@ void BsMenuMyDesign::State_Wear2()
     bool isReplaced = false;
     switch (m_SubChoice.CallGetChosenItem()->m_Data) {
     case WEAR_CLOTHES:
-        isReplaced = !Func71B3B8(outfit)->IsEmpty() && Func76BD8C(Func71B3B8(outfit));
+        isReplaced = !outfit->GetTopWear()->IsEmpty() && Func76BD8C(outfit->GetTopWear());
         break;
     case WEAR_HAT:
-        isReplaced = !Func71B33C(outfit)->IsEmpty() && Func76BD8C(Func71B33C(outfit));
+        isReplaced = !outfit->GetHat()->IsEmpty() && Func76BD8C(outfit->GetHat());
         break;
     case WEAR_UMBRELLA:
-        isReplaced = !Func71B394(outfit)->IsEmpty() && Func76BD8C(Func71B394(outfit));
+        isReplaced = !outfit->GetHeldItem()->IsEmpty() && Func76BD8C(outfit->GetHeldItem());
         break;
     default:
         break;
@@ -1228,9 +1223,9 @@ void BsMenuMyDesign::Action_WearClothes()
     SvMyDesign* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func2BFDE0(&player->inventory, Func71B3B8(&player->playerAppearance.playerOutfit), 0, 1);
+        Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
     }
-    Func5C69CC(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), WEAR_VALUE);
+    PlayerWearDesignClothes(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1266,7 +1261,7 @@ void BsMenuMyDesign::State_SelectWait()
 // 0x0025A0A4 けすために脱ぐ
 void BsMenuMyDesign::State_UndressForErase()
 {
-    if (Func5C33C0()) {
+    if (PlayerIsChangingOutfit()) {
         return;
     }
     DragIconControl* control = &m_Control;
@@ -1287,7 +1282,7 @@ void BsMenuMyDesign::Trans_SelectWait()
 // 0x0025A140 けすために脱ぐ
 void BsMenuMyDesign::Trans_UndressForErase()
 {
-    Func5C4398(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetSelectedIndex())));
+    PlayerTakeOffDesign(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetSelectedIndex())));
 }
 
 // 0x0025A178 (name is ours)
@@ -1307,9 +1302,9 @@ void BsMenuMyDesign::Action_WearUmbrella()
     SvMyDesign* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func2BFDE0(&player->inventory, Func71B394(&player->playerAppearance.playerOutfit), 0, 1);
+        Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHeldItem(), 0, 1);
     }
-    Func5C7D28(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
+    PlayerTakeDesignUmbrella(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -1648,7 +1643,7 @@ oml::framework::Result BsMenuMyDesign::Finalize()
 void BsMenuMyDesign::SetupFigure()
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    const bool hasMii = player->hasMii != 0;
+    const bool hasMii = player->playerMii.hasMii != 0;
     nw::gfx::res::ResImageTexture::DynamicDescription description;
     description.height = FIGURE_TEXTURE_SIZE;
     description.width = FIGURE_TEXTURE_SIZE;
@@ -1685,7 +1680,7 @@ void BsMenuMyDesign::SetupFigure()
         material->GetTexMapAry()[0] = texMap;
         material->SetCacheDirty();
         m_HasNoMii = false;
-        const SvFgName* hat = Func71B33C(&player->playerAppearance.playerOutfit);
+        const SvFgName* hat = player->playerAppearance.playerOutfit.GetHat();
         if (hat->IsEmpty() || hat->GetKind() != item::KIND_MII) {
             SetFlagVisible(m_pMiiLogo, false);
         } else {

@@ -234,12 +234,12 @@ void BsReturnSaveMgr::UpdateLoad()
 oml::framework::Result BsReturnSaveMgr::Initialize()
 {
     DataStore::createInstance(NULL);
-    SvPlayer* player = g_UnkAAFF18.pPlayer;
+    SvPlayer* player = g_PlayerWork.own.pPlayer;
     for (u32 i = 0; i < 10; i++) {
         m_Patterns[i].Assign(&player->patterns[i]);
     }
     std::memcpy(m_PatternOrder, player->patternOrder, sizeof(m_PatternOrder));
-    m_PlayerUnk8F99 = g_UnkAAFF18.pPlayer->unk_0x8F99;
+    m_PlayerUnk8F99 = g_PlayerWork.own.pPlayer->unk_0x8F99;
     const SvStorageDataUnk14CB4* storage = GetStorage(&GetGardenPlus()->sharedData);
     m_StorageUnk214 = storage->unk_0x214;
     std::memcpy(m_StorageUnk208, storage->unk_0x208, sizeof(m_StorageUnk208));
@@ -262,7 +262,7 @@ oml::framework::Result BsReturnSaveMgr::Finalize()
         return oml::framework::RESULT_SUCCESS;
     }
     Func1EDB70();
-    netgame::Func3043F4(netgame::g_UnknownA83000);
+    netgame::Func3043F4(&netgame::g_UnknownA83000);
     Func2C2CF4(VisitorLocalInfo::s_pInstance);
     BsTimeBelWindow::EndWeedingEvent();
     DataStore::deleteInstance();

@@ -36,9 +36,9 @@ public:
     virtual void vf_0x7C(); // 0x002A9A6C slot 0x7C | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0x80(); // 0x002A9A5C slot 0x80 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0x84(); // 0x007B2C88 slot 0x84 | virtual slot, introduced by AcStrcCampingCar
-    virtual void vf_0x88(); // 0x00758AAC slot 0x88 | virtual slot, introduced by AcStrcCampingCar
+    bool vf_0x88() override; // 0x00758AAC slot 0x88 | (introduced by AcStrc)
     virtual void vf_0x8C(); // 0x005BF3F0 slot 0x8C | virtual slot, introduced by AcStrcCampingCar
-    virtual void vf_0x90(); // 0x00758AA4 slot 0x90 | virtual slot, introduced by AcStrcCampingCar
+    bool vf_0x90() override; // 0x00758AA4 slot 0x90 | (introduced by AcStrc)
     virtual void vf_0x94(); // 0x005BF3F4 slot 0x94 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0x98(); // 0x005BF3E4 slot 0x98 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xA4(); // 0x005BF400 slot 0xA4 | virtual slot, introduced by AcStrcCampingCar
@@ -54,6 +54,9 @@ public:
     virtual void vf_0xCC(); // 0x002A9DB4 slot 0xCC | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xD0(); // 0x007B2C88 slot 0xD0 | virtual slot, introduced by AcStrcCampingCar
     virtual void vf_0xD4(); // 0x007B2C88 slot 0xD4 | virtual slot, introduced by AcStrcCampingCar
+    // (AcPlayer::ApplySvAutocampHonk tests UTL_FLAG_INITIALIZED first) when initialized and the byte at 0x59C is 0: the
+    // word at 0x660 = unknown, then 0x2A99B4 with 1 (layout of the class not written yet; name is ours)
+    void StartHonk(u32 unknown); // 0x002A9860
     bool StartInitialize() override; // 0x002A9698 slot 0xD8
     oml::framework::Result UpdateInitialize() override; // 0x002A93E8 slot 0xDC
     bool EndInitialize() override; // 0x002A8B70 slot 0xE0

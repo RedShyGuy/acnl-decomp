@@ -46,13 +46,13 @@ void ObjcBody::Update()
 }
 
 // 0x006AD4E8 (name is ours)
-void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unknown3C, Actor* actor, u32 unknown38)
+void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unknown3C, Actor* actor, Functor* functor)
 {
     Set(shape, group, mask);
     m_Unknown3C = unknown3C;
     m_pActor = actor;
     m_Unknown2C = 0;
-    m_Unknown38 = unknown38;
+    m_pFunctor = functor;
     m_BoundsMin.x = FLT_MAX;
     m_BoundsMin.z = FLT_MAX;
     m_BoundsMin.y = 0.0f;
@@ -63,7 +63,7 @@ void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unkn
 }
 
 // 0x006AD550 (name is ours)
-ObjcBody::ObjcBody() : m_pActor(NULL), m_Unknown2C(0), m_Unknown30(0), m_Unknown34(0), m_Unknown38(0), m_Unknown3C(0)
+ObjcBody::ObjcBody() : m_pActor(NULL), m_Unknown2C(0), m_Unknown30(0), m_Unknown34(0), m_pFunctor(NULL), m_Unknown3C(0)
 {
 }
 

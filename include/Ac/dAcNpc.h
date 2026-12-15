@@ -205,7 +205,9 @@ public:
     virtual bool OnBuild(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x00578534 slot 0xBC
     virtual bool OnPreview(s32 x0, s32 z0, s32 x1, s32 z1, u8 flag); // 0x00578DAC slot 0xC0
     virtual bool OnPreviewEnd(); // 0x005795EC slot 0xC4
-    virtual s32 vf_0xC8(u32 a, u32 b); // 0x00579338 slot 0xC8
+    // (BsNpcMgr::PassToGuardOwner, AcPlayer::BeginDoorEnter) the player enters the door at goal: a follower follows
+    // there (1: it does; name is ours)
+    virtual s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x00579338 slot 0xC8
     virtual void OnFallToPitfall(); // 0x00579D0C slot 0xCC
     virtual void OnStrugglePitfall(); // 0x0057A03C slot 0xD0
     virtual void OnMoveOutPitfall(); // 0x00579EC8 slot 0xD4

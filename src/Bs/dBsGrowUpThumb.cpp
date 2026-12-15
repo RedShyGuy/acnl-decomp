@@ -1,4 +1,5 @@
 #include "Bs/dBsGrowUp.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsGrowUpExtern.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -260,7 +261,7 @@ void BsGrowUp::UpdateField()
     }
     if (field == FIELD_NAME_TOWN) {
         // (not while the player stands on a block of some kinds)
-        AcPlayer* player = demo::PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
+        AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
         if (player == NULL) {
             m_IsFieldUpdate = false;
             return;

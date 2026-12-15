@@ -1,4 +1,5 @@
 #include "Player/dPlayerLegsBank.h"
+#include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
 #include "Bs/dBsPlayerMgr.h"
 
@@ -41,17 +42,17 @@ bool PlayerLegsBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     model->SetHeaps(GetVramAHeap(slot), GetVramBHeap(slot), NULL);
     if (m_pAppearance != NULL) {
         PlayerModel::SetModelColors(static_cast<const nw::gfx::res::ResModelData*>(model->GetGraphicsFile().GetModels(0)),
-                   Func713788(m_pAppearance), Func713778(m_pAppearance), &keyword.m_UnknownC, 16);
+                   GetValidHairColor(m_pAppearance), GetValidEyeColor(m_pAppearance), &keyword.m_UnknownC, 16);
     }
     if (isSocks) {
         textures->InitializeCgfx(allocator, NULL, true);
     }
-    model->InitializeCgfx(allocator, Func5C22D8(), true);
+    model->InitializeCgfx(allocator, PlayerGetLutLoader(), true);
     model->InitializeCgfx(allocator, Func536700(), true);
     if (isSocks) {
         model->InitializeCgfx(allocator, textures, true);
     } else {
-        model->InitializeCgfx(allocator, Func5C6794(), true);
+        model->InitializeCgfx(allocator, PlayerGetLegsTexLoader(), true);
     }
     model->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model->GetGraphicsFile().GetModels(0)),
@@ -129,6 +130,6 @@ bool PlayerLegsBank::SetColors(const ExchangeBankKeywordUnknown3* colors)
     }
     const nw::gfx::res::ResModelData* model =
         static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0));
-    PlayerModel::SetModelColors(model, Func713788(m_pAppearance), Func713778(m_pAppearance), colors, 16);
+    PlayerModel::SetModelColors(model, GetValidHairColor(m_pAppearance), GetValidEyeColor(m_pAppearance), colors, 16);
     return true;
 }

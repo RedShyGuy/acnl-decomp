@@ -118,6 +118,7 @@ extern const ProcName PROC_BS_CHAR_ROOM_VIEW_MGR;
 extern const ProcName PROC_BS_TOUR_MGR;
 extern const ProcName PROC_BS_BG_SE_MGR;
 extern const ProcName PROC_BS_EVENT_MGR;
+extern const ProcName PROC_AC_PLAYER;
 extern const ProcName PROC_BS_PLAYER_MGR;
 extern const ProcName PROC_BS_INDOOR_DOOR_SE;
 extern const ProcName PROC_BS_STRC_MGR;

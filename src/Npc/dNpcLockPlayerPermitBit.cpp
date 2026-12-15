@@ -1,4 +1,5 @@
 #include "Npc/dNpcLockPlayerPermitBit.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Npc/dNpcLockPlayerPermitBit_SingletonDisposer_.h"
 #include "Other/dTryLockPlayerSyncSpeak.h"

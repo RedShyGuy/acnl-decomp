@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuTab.h"
+#include "Player/dPlayerApi.h"
 
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Bs/dBsCommonDialog.h"
@@ -1134,7 +1135,7 @@ void BsMenuTab::Trans_SwitchMenu()
     BsMenuBg::s_pInstance->ChangeBg(m_CurrentTab);
     m_InSoundPlayed = false;
     if (BsDemoCancelMgr::s_pInstance != NULL) {
-        BsDemoCancelMgr::s_pInstance->m_State = 1;
+        BsDemoCancelMgr::s_pInstance->m_State = BsDemoCancelMgr::STATE_TALK;
     }
 }
 

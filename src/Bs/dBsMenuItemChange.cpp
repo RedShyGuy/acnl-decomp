@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuItemChange.h"
+#include "Player/dPlayerApi.h"
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuBg.h"
@@ -31,7 +32,7 @@ namespace {
 const u8 HAND_GRAB_TIMER = 12;
 // the sound of the talk window of the warnings
 const u8 TALK_OPEN_SOUND = 2;
-// the player whose actor Func5C2410 tests
+// the player PlayerIsSwimming tests
 const u32 PLAYER_SELF = 4;
 } // namespace
 
@@ -390,11 +391,11 @@ void BsMenuItemChange::Action_Release()
     switch (item->GetKind()) {
     case item::KIND_FISH:
     case item::KIND_DIVE_FISH:
-        isReleased = Func5C2DAC(item, &m_ReleasePosition, false);
+        isReleased = PlayerStartThrowInsectfish(item, &m_ReleasePosition, false);
         break;
     case item::KIND_INSECT:
     case item::KIND_SNOW_CRYSTAL:
-        isReleased = Func5C3B2C(item, false);
+        isReleased = PlayerStartReleaseInsect(item, false);
         break;
     default:
         isReleased = false;
@@ -515,7 +516,7 @@ oml::framework::Result BsMenuItemChange::Initialize()
     if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_2) {
         memcpy(&m_ReleasePosition, BsMenuMgr::s_ReleasePosition, sizeof(m_ReleasePosition));
         m_CanRelease = true;
-    } else if (Func5C3BEC(&m_ReleasePosition)) {
+    } else if (PlayerFindReleaseWater(&m_ReleasePosition)) {
         m_CanRelease = true;
     }
     SetupDisabledSlots();
@@ -582,16 +583,16 @@ void BsMenuItemChange::SetupDisabledSlots()
             if (item->IsEmpty()) {
                 isDisabled = false;
             } else if (m_ItemWindow.Func26FE64(item)) {
-                isDisabled = Func5C2410(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(PLAYER_SELF);
             } else if (m_ItemWindow.Func76B74C(slot)) {
-                isDisabled = Func5C2410(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(PLAYER_SELF);
             } else if (m_ItemWindow.IsFishOutdoors(item) && m_CanRelease) {
                 isDisabled = false;
             } else if (m_ItemWindow.IsInsectOutdoors(item)) {
-                isDisabled = Func5C2410(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(PLAYER_SELF);
             } else if (!item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
                        item->GetKind() == item::KIND_SNOW_CRYSTAL) {
-                isDisabled = Func5C2410(PLAYER_SELF);
+                isDisabled = PlayerIsSwimming(PLAYER_SELF);
             }
             if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP && !item->IsEmpty() &&
                 stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && (Func76D49C(item) || Func769190(item))) {

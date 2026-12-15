@@ -22,9 +22,6 @@ u16 GetFtrProcName(u32 kind); // 0x005367BC (name is ours)
 u16 GetFtrProcNameOfEntry(const item::ParamItemEntry* entry); // 0x0074922C (name is ours; inline copy)
 // (the object of Func4EA6D0) all its furniture actors are on the screen? (meaning unknown)
 bool Func746234(void* object); // 0x00746234
-// the actor of the player of the index (meaning of the flag unknown)
-const nn::math::VEC3* Func5C2308(u32 player, bool flag); // 0x005C2308
-bool Func5C1B04(u32 player); // 0x005C1B04
 // queries of a furniture actor (inline copies of AcFtr; meanings unknown): it takes part in the search of the TV /
 // it is a TV and its channel / it is a theremin and the place of its sound / its position
 bool Func7510AC(void* actor); // 0x007510AC
@@ -49,10 +46,11 @@ u8 Func752A3C(void* actor); // 0x00752A3C
 SvFgName* Func752074(void* actor); // 0x00752074
 // a flag of the object 0x009539E4 (the search of the furniture is off)
 bool Func4E2B6C(); // 0x004E2B6C
-// the unit in front of position looking at angle
-void Func5C3200(s32* x, s32* z, const nn::math::VEC3* position, math::Angle16 angle); // 0x005C3200
 // (the object of Func4E1338) the field object at a unit (NULL: none) / at a position
 void* Func4EA0B0(void* object, s32 x, s32 z, u32 unknown); // 0x004EA0B0
+// (through the import thunk of static.crs) the unit x, z has a furniture that the player switches with
+// FTR_SWITCH_HIGH (AcPlayer::FindFtrSwitchHigh; meaning unknown)
+bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
 // queries of a furniture actor (meanings unknown): it can be searched (Func7510D0) / it is not searched (Func751EEC) /
 // a kind (4: as on the upper layer; Func752D50)
 bool Func7510D0(void* actor); // 0x007510D0
@@ -72,8 +70,8 @@ struct MoveTest
     void Reset(); // 0x006153A4
     // the default mask of the test
     static u32 GetDefaultMask(); // 0x00615238
-    // a body of radius moves from from to to
-    void Test(const nn::math::VEC3* to, const nn::math::VEC3* from, u32 unknown, f32 radius, u32 unknown2, u32 mask,
+    // a body of radius moves from from to to (actor: the moving actor, NULL for none)
+    void Test(const nn::math::VEC3* to, const nn::math::VEC3* from, void* actor, f32 radius, u32 unknown2, u32 mask,
               u32 unknown3); // 0x0061553C
     // the test hit something of mask
     bool IsHit(u32 mask) const; // 0x0075EC1C
@@ -100,12 +98,17 @@ const u8* Func5360C8(const SvFgName* item); // 0x005360C8
 u8 Func7493C4(const item::ParamItemEntry* entry); // 0x007493C4
 // the furniture of the item hangs on the wall
 bool Func7491EC(const item::ParamItemEntry* entry); // 0x007491EC
+// the furniture of the item is a seat (ParamItemEntry::ftr: the desks, chairs, sofas, stools and cushions, not the
+// space captain's seat; name is ours)
+bool IsSeatFurniture(const item::ParamItemEntry* entry); // 0x00749194
 // the bounds of the room (the units of the walls: minimum x/z, maximum x/z)
 void Func2854A0(s32* minX, s32* minZ, s32* maxX, s32* maxZ); // 0x002854A0
 // the item of a unit of a field (game code; meanings of the values unknown)
 const SvFgName* Func4E1374(s32 x, s32 z, u32 unknown, Field* field, u32 unknown2); // 0x004E1374
 // a query of a furniture actor (meaning unknown)
 bool Func7518B0(void* actor); // 0x007518B0
+// a test of the stage and the object 0x009539E4 before moving furniture (meaning unknown)
+bool Func4E15F0(); // 0x004E15F0
 // a flag of the object 0x009539E4 (meaning unknown)
 bool Func4E7890(); // 0x004E7890
 // functions of the furniture actors (AcFtr, not decompiled yet; meanings unknown)

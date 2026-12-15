@@ -31,6 +31,10 @@ const BsInsectFieldMgr::SpawnEntry* Func701AA8(const nn::fnd::DateTimeParameters
 u8 Func7014C4(const nn::fnd::DateTimeParameters* date); // 0x007014C4
 // the three ids of the spawn table of today into list (meaning unknown)
 void Func702450(u8* list); // 0x00702450
+// the item of insect with the unique value (0: a random size after the insect table 0x869890) (name is ours)
+SvFgName MakeInsectItem(u8 insect, u16 unique); // 0x007021E4
+// MakeInsectItem(item::INSECT_ID_FLEA, 0) (it falls into it; name is ours)
+SvFgName MakeFleaItem(); // 0x007021D8
 
 // the places of new insects: a position and rotation for the insect id; false: none
 extern bool (*const g_InsectPlaceFuncs[item::INSECT_ID_NUM])(nn::math::VEC3* position, math::Angle16Vec3* rotation,

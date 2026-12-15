@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/math/math_MTX34.h"
 #include "nn/math/math_Vector3.h"
+#include "math/dAngle16.h"
 
 // the math helpers of ssys::ma: rotations of matrices and vectors by 16-bit angles (0x10000 = a full turn), values that
 // move towards a target step by step (all names are ours; the binary has no symbols for them)
@@ -11,14 +12,15 @@ namespace ma {
 // (sets a 16-bit angle to 0)
 void ClearAngle(s16* angle); // 0x00567F58
 
+// the single rotations take the angle as math::Angle16 by value (the callers store it on the stack: strh/ldr)
 // mtx = mtx * rotation (nothing for angle 0)
-void RotateX(nn::math::MTX34* mtx, s16 angle); // 0x00567F64
-void RotateY(nn::math::MTX34* mtx, s16 angle); // 0x00568068
-void RotateZ(nn::math::MTX34* mtx, s16 angle); // 0x005681A0
+DECOMP_NOINLINE void RotateX(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00567F64
+DECOMP_NOINLINE void RotateY(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00568068
+DECOMP_NOINLINE void RotateZ(nn::math::MTX34* mtx, math::Angle16 angle); // 0x005681A0
 // mtx = rotation
-void SetRotateX(nn::math::MTX34* mtx, s16 angle); // 0x00567FF8
-void SetRotateY(nn::math::MTX34* mtx, s16 angle); // 0x005680FC
-void SetRotateZ(nn::math::MTX34* mtx, s16 angle); // 0x00568234
+void SetRotateX(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00567FF8
+void SetRotateY(nn::math::MTX34* mtx, math::Angle16 angle); // 0x005680FC
+void SetRotateZ(nn::math::MTX34* mtx, math::Angle16 angle); // 0x00568234
 // the three rotations in the order of the name
 void RotateYXZ(nn::math::MTX34* mtx, s16 x, s16 y, s16 z); // 0x0056816C
 void SetRotateZYX(nn::math::MTX34* mtx, s16 x, s16 y, s16 z); // 0x005682A4
@@ -29,9 +31,9 @@ void Orthonormalize(nn::math::MTX34* mtx, s32 axis0, s32 axis1); // 0x005683C4
 // false if v is (almost) zero
 bool Normalize(nn::math::VEC3* v); // 0x0056AC60
 void NormalizeIfPossible(nn::math::VEC3* v); // 0x0056AE60
-void RotateX(nn::math::VEC3* v, s16 angle); // 0x0056ACBC
-void RotateY(nn::math::VEC3* v, s16 angle); // 0x0056AD0C
-void RotateZ(nn::math::VEC3* v, s16 angle); // 0x0056AD5C
+void RotateX(nn::math::VEC3* v, math::Angle16 angle); // 0x0056ACBC
+void RotateY(nn::math::VEC3* v, math::Angle16 angle); // 0x0056AD0C
+void RotateZ(nn::math::VEC3* v, math::Angle16 angle); // 0x0056AD5C
 void CopyVec3(nn::math::VEC3* dst, const nn::math::VEC3* src); // 0x0056AEB4
 void AssignVec3(nn::math::VEC3* dst, const nn::math::VEC3* src); // 0x0056AEC0
 // divides by the largest component if it is above 1

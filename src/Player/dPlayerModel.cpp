@@ -1,4 +1,5 @@
 #include "Player/dPlayerModel.h"
+#include "Player/dPlayerApi.h"
 
 #include <cstddef>
 #include "Bank/bank_Extern.h"
@@ -145,10 +146,27 @@ inline PlayerCapBank* PlayerModel::GetCapBank()
     return BsPlayerMgr::GetBankTables()->m_Cap.GetBank(&m_CapHandle);
 }
 
-// 0x0070F180 (name is ours; the original embeds it, the copy lies in the shared code)
-ToolBank* PlayerModel::GetToolBank()
+// 0x0070F050 (name is ours)
+const SvFgName* PlayerModel::GetCapItem()
 {
-    return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_ToolHandle);
+    PlayerCapBank* bank = GetCapBank();
+    const SvFgName* item = &bank->m_Keywords[bank->GetCurrentSlot()].m_Name;
+    return item->IsUsual() ? item : &SvFgName::s_Empty;
+}
+
+// 0x0070F0E4 (name is ours)
+const SvFgName* PlayerModel::GetToolItem()
+{
+    ToolBank* bank = GetToolBank();
+    const SvFgName* item = &bank->m_Keywords[bank->GetCurrentSlot()].m_Name;
+    return item->IsUsual() ? item : &SvFgName::s_Empty;
+}
+
+// 0x0070F180 (name is ours)
+bool PlayerModel::IsHeldItemShown()
+{
+    ToolBank* bank = GetToolBank();
+    return Func76BA20(&bank->m_Keywords[bank->GetCurrentSlot()].m_Name, m_Outfit.GetHeldItem());
 }
 
 inline HumanResTextureAnimBank* PlayerModel::GetEyeBank(BankHandle* handle)
@@ -197,8 +215,8 @@ bool PlayerModel::PlayAnimWithTool(u16 id, u32 playMode, u8 flags, f32 frame, f3
 {
     bool changed;
     bool result = PlayBodyAnim(id, playMode, flags, frame, speed, duration, &changed, morphType);
-    SvFgName item(*Func71B394(&m_Outfit));
-    if (id == HumanAnimName::SIGNBOARD_WAIT_1 && Func71B394(&m_Outfit)->GetKind() == item::KIND_HAMMER) {
+    SvFgName item(*m_Outfit.GetHeldItem());
+    if (id == HumanAnimName::SIGNBOARD_WAIT_1 && m_Outfit.GetHeldItem()->GetKind() == item::KIND_HAMMER) {
         StopToolAnim(8.0f);
     } else {
         PlayToolAnim(&item, false, false, toolDuration, false, false, false);
@@ -340,7 +358,7 @@ bool PlayerModel::Setup(const SvPlayerAppearance* appearance, bool isMale, bool 
     m_pAppearance = appearance;
     m_Tan = Func713798(appearance);
     m_Outfit = appearance->playerOutfit;
-    m_HeadKeyword.Set(Func713768(appearance), Func713788(appearance), Func713778(appearance), *Func71B33C(&m_Outfit),
+    m_HeadKeyword.Set(GetValidHairStyle(appearance), GetValidHairColor(appearance), GetValidEyeColor(appearance), *m_Outfit.GetHat(),
                       isFaceB);
     tables->m_Body.Alloc(&m_BodyHandle);
     tables->m_EyeTextureAnim.Alloc(&m_EyeHandleA);
@@ -497,7 +515,7 @@ bool PlayerModel::Build()
         return false;
     }
     ssys::ma::HeapAllocator* allocator = &body->m_Allocators[0];
-    void* res = Func5C2938()->m_GraphicsFile.GetModels(0);
+    void* res = PlayerGetBodyResource()->m_GraphicsFile.GetModels(0);
     if (!m_Model.Create(nw::gfx::res::ResSceneObject(res), allocator, allocator, 0, true, 1)) {
         return false;
     }
@@ -644,19 +662,19 @@ bool PlayerModel::ExchangeParts()
 
     // the cap, the head and the accessory: all loaded first, then one shown per frame
     PlayerCapBank* cap = GetCapBank();
-    const PlayerCapBankKeyword capKeyword(*Func71B33C(&m_Outfit), designs, skinColor, m_HeadKeyword.hairColor);
+    const PlayerCapBankKeyword capKeyword(*m_Outfit.GetHat(), designs, skinColor, m_HeadKeyword.hairColor);
     IsMiiMask(&capKeyword.m_Name); // (the result is not used)
     s32 result = cap->Exchange(capKeyword, false);
     bool isReady = result == EXCHANGE_SAME || result == EXCHANGE_LOADED;
     PlayerHeadBank* head = GetHeadBank();
     {
-        const PlayerHeadBankKeyword headKeyword(m_HeadKeyword, *Func71B33C(&m_Outfit), skinColor);
+        const PlayerHeadBankKeyword headKeyword(m_HeadKeyword, *m_Outfit.GetHat(), skinColor);
         result = head->Exchange(headKeyword, false);
         isReady &= result == EXCHANGE_SAME || result == EXCHANGE_LOADED;
     }
     PlayerAcceBank* acce = GetAcceBank();
     {
-        const PlayerAcceBank::Keyword acceKeyword(*Func71B370(&m_Outfit));
+        const PlayerAcceBank::Keyword acceKeyword(*m_Outfit.GetAccessory());
         result = acce->Exchange(acceKeyword, false);
         isReady &= result == EXCHANGE_SAME || result == EXCHANGE_LOADED;
     }
@@ -667,7 +685,7 @@ bool PlayerModel::ExchangeParts()
             isChanged = true;
         }
         {
-            const PlayerHeadBankKeyword headKeyword(m_HeadKeyword, *Func71B33C(&m_Outfit), skinColor);
+            const PlayerHeadBankKeyword headKeyword(m_HeadKeyword, *m_Outfit.GetHat(), skinColor);
             if (head->Exchange(headKeyword, true) == EXCHANGE_SHOWN) {
                 head->SetBoneMatrix(&m_Model, headBone);
                 isChanged = true;
@@ -676,7 +694,7 @@ bool PlayerModel::ExchangeParts()
         if (isChanged) {
             isReady = false;
         } else {
-            const PlayerAcceBank::Keyword acceKeyword(*Func71B370(&m_Outfit));
+            const PlayerAcceBank::Keyword acceKeyword(*m_Outfit.GetAccessory());
             if (acce->Exchange(acceKeyword, true) == EXCHANGE_SHOWN) {
                 Func3286CC(acce, &m_Model, headBone);
             }
@@ -686,7 +704,7 @@ bool PlayerModel::ExchangeParts()
     // the tool and the clothes
     ToolBank* tool = GetToolBank();
     {
-        const ToolBank::Keyword toolKeyword(*Func71B394(&m_Outfit), designs);
+        const ToolBank::Keyword toolKeyword(*m_Outfit.GetHeldItem(), designs);
         result = tool->Exchange(toolKeyword);
         if (result == EXCHANGE_SHOWN) {
             tool->SetBoneMatrix(&m_Model, handBone);
@@ -704,7 +722,7 @@ bool PlayerModel::ExchangeParts()
     }
     PlayerTopsBank* tops = GetTopsBank();
     {
-        const PlayerTopsBank::Keyword topsKeyword(*Func71B3B8(&m_Outfit), designs, skinColor);
+        const PlayerTopsBank::Keyword topsKeyword(*m_Outfit.GetTopWear(), designs, skinColor);
         result = tops->Exchange(topsKeyword);
         if (result == EXCHANGE_SHOWN) {
             Func328778(tops, &m_Model);
@@ -722,7 +740,7 @@ bool PlayerModel::ExchangeParts()
     }
     PlayerShoesBank* shoes = GetShoesBank();
     {
-        const PlayerShoesBank::Keyword shoesKeyword(*Func71B3DC(&m_Outfit));
+        const PlayerShoesBank::Keyword shoesKeyword(*m_Outfit.GetShoes());
         result = shoes->Exchange(shoesKeyword);
         if (result == EXCHANGE_SHOWN) {
             Func328778(shoes, &m_Model);
@@ -731,14 +749,6 @@ bool PlayerModel::ExchangeParts()
     }
     SetSkinColors();
     return isReady;
-}
-
-// 0x001D2270
-void Func1D2270(void* owner)
-{
-    u8* object = static_cast<u8*>(owner);
-    reinterpret_cast<PlayerModel*>(object + 0x1B4)
-        ->SetBrightness(Func1AC174(reinterpret_cast<const nn::math::VEC3*>(object + 0x14)));
 }
 
 // 0x001D228C
@@ -799,7 +809,7 @@ void PlayerModel::ApplyBodyPitch()
     mtx = transform->m_TransformMatrix;
     nn::math::MTX34 rotate;
     sead::Matrix34CalcCtr<f32>::makeIdentity(rotate);
-    ssys::ma::RotateX(&rotate, m_Rotation.x.value);
+    ssys::ma::RotateX(&rotate, m_Rotation.x);
     sead::Matrix34CalcCtr<f32>::multiply(mtx, rotate, mtx);
     nn::math::ARMv6::MTX34CopyAsm(&transform->m_TransformMatrix, &mtx);
     transform->m_TransformMatrix.m[0][3] = x;
@@ -997,4 +1007,17 @@ HumanFaceAnimControl* PlayerModel::GetFaceCtrl()
 bool PlayerModel::vf_0x28()
 {
     return true;
+}
+
+// 0x0070F240
+u32 PlayerModel::Func70F240(bool isMale) const
+{
+    (void)isMale;
+    if (Func76B4D8(m_Outfit.GetTopWear())) {
+        return Func302F58(m_Outfit.GetTopWear()) != 0 ? 1 : 0;
+    }
+    if (Func71AEF8(&m_Outfit)->GetKind() != item::KIND_BOTTOMS) {
+        return 1;
+    }
+    return Func302F58(Func71AEF8(&m_Outfit)) != 0 ? 1 : 0;
 }

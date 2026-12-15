@@ -1,5 +1,6 @@
 #include "Npc/dNpcAction.h"
 #include "Ac/dAcNpc.h"
+#include "Ac/dAcPlayer.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Bs/dBsStrcMgr.h"
 #include "Bs/dBsStrcMgrExtern.h"
@@ -373,9 +374,9 @@ bool NpcAction::MoveToPackedPosition(const u8* packed)
     m_Target = target;
     m_TargetAngle = static_cast<s16>(angle);
     m_TurnStep = g_Unknown9547DC;
-    const f32 runSpeed = Func651E54();
+    const f32 runSpeed = AcPlayer::GetStepSoundMaxSpeedEntry();
     const f32 range = FdInfo::UNIT_WORLD_SIZE_XF * 4.0f;
-    const f32 walkSpeed = Func651E90();
+    const f32 walkSpeed = AcPlayer::Func651E94Entry();
     f32 rate = distance / range;
     if (rate < 0.0f) {
         rate = 0.0f;
@@ -896,8 +897,8 @@ void NpcAction::UpdateState26()
     }
     // (the NPC comes out of the dark of the door)
     const f32 frame = anim->GetFrame();
-    const f32 start = static_cast<f32>(g_Unknown8879D0[0]);
-    const f32 end = static_cast<f32>(g_Unknown8879D0[1]);
+    const f32 start = static_cast<f32>(PLAYER_DOOR_EXIT_FRAMES_0[0]);
+    const f32 end = static_cast<f32>(PLAYER_DOOR_EXIT_FRAMES_0[1]);
     f32 brightness = 1.0f;
     if (frame < start) {
         brightness = 0.0f;
@@ -965,8 +966,8 @@ void NpcAction::UpdateState25()
     }
     // (the NPC goes into the dark of the door)
     const f32 frame = anim->GetFrame();
-    const f32 start = static_cast<f32>(g_Unknown8879C8[0]);
-    const f32 end = static_cast<f32>(g_Unknown8879C8[1]);
+    const f32 start = static_cast<f32>(PLAYER_DOOR_ENTER_FRAMES_0[0]);
+    const f32 end = static_cast<f32>(PLAYER_DOOR_ENTER_FRAMES_0[1]);
     f32 brightness = 0.0f;
     if (frame < start) {
         brightness = 1.0f;
@@ -1031,7 +1032,7 @@ void NpcAction::UpdateMoveAnim()
         if (!(speed > fastSpeed)) {
             return;
         }
-        rate = speed / Func651E54();
+        rate = speed / AcPlayer::GetStepSoundMaxSpeedEntry();
         if (rate > m_MoveSpeeds[3]) {
             rate = m_MoveSpeeds[3];
         }
@@ -1171,7 +1172,7 @@ void NpcAction::UpdateState24()
     if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, EAT_PARTICLE_FRAME)) {
         nn::math::MTX34 mtx;
         if (model->GetBoneMatrix(&mtx, model->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
-            ssys::ma::RotateY(&mtx, static_cast<s16>(0x8000));
+            ssys::ma::RotateY(&mtx, {static_cast<u16>(0x8000)});
             SeadParticle::StartMatrix(PARTICLE_CGU_PLY_MENU_EAT, &mtx, 0);
         }
     }
@@ -1516,7 +1517,7 @@ void NpcAction::StartMoveAnim()
         if (!(speed > fastSpeed)) {
             return;
         }
-        rate = speed / Func651E54();
+        rate = speed / AcPlayer::GetStepSoundMaxSpeedEntry();
         if (rate > m_MoveSpeeds[3]) {
             rate = m_MoveSpeeds[3];
         }
@@ -1581,7 +1582,7 @@ void NpcAction::FollowNetPosition(const u8* net)
         m_Target = m_StartArgs.target;
         m_TurnStep = m_StartArgs.turnStep;
         const f32 accel = m_StartArgs.moveParam.accel;
-        const f32 runSpeed = Func651E54();
+        const f32 runSpeed = AcPlayer::GetStepSoundMaxSpeedEntry();
         const f32 behind = std::sqrt(npcDistanceSq) - std::sqrt(targetDistanceSq);
         const f32 near = FdInfo::UNIT_WORLD_SIZE_XF * 0.5f;
         f32 rate;
@@ -1613,8 +1614,8 @@ void NpcAction::FollowNetPosition(const u8* net)
     m_Target = target;
     m_TargetAngle = static_cast<s16>(net[3] << 8);
     m_TurnStep = g_Unknown9547DC;
-    const f32 runSpeed = Func651E54();
-    const f32 walkSpeed = Func651E90();
+    const f32 runSpeed = AcPlayer::GetStepSoundMaxSpeedEntry();
+    const f32 walkSpeed = AcPlayer::Func651E94Entry();
     f32 rate = distance / range;
     if (rate < 0.0f) {
         rate = 0.0f;
@@ -1659,7 +1660,7 @@ bool NpcAction::BeginState23()
         SeadParticleHandle* particle = &m_Particle;
         if (SeadParticle::Start(particle, PARTICLE_CGU_ITM_BEAN_THROW, &position, &rotation, &VEC3_ONE, true, 0)) {
             particle->SetTransform(&position, &rotation, true);
-            particle->SetPtclCallback(Func683E48, -1);
+            particle->SetPtclCallback(AcPlayer::BeanCallback, -1);
             m_pNpc->m_Unk = 0;
             particle->SetUserData(m_pNpc);
         }
@@ -1746,7 +1747,7 @@ void NpcAction::UpdateMoveAnim2()
         if (!(speed > fastSpeed)) {
             return;
         }
-        rate = speed / Func651E54();
+        rate = speed / AcPlayer::GetStepSoundMaxSpeedEntry();
         const f32* params = reinterpret_cast<const f32*>(m_pUnknown2C + 0x122C);
         if (rate > params[4]) {
             rate = params[4];
@@ -1997,7 +1998,7 @@ bool NpcAction::BeginState18()
         hasTool = Func30BB68(GetShownTool(npcModel));
     } else if (playerModel != NULL) {
         playerModel->StopToolAnim(m_StartArgs.morphFrames);
-        hasTool = Func30BB68(Func71B394(&playerModel->m_Outfit));
+        hasTool = Func30BB68(playerModel->m_Outfit.GetHeldItem());
     }
     if (hasTool) {
         // (the old tool is put away first; an umbrella is closed)
@@ -2005,7 +2006,7 @@ bool NpcAction::BeginState18()
         bool isUmbrella = false;
         if (npcModel != NULL && GetShownTool(npcModel)->GetKind() == item::KIND_UMBRELLA) {
             isUmbrella = true;
-        } else if (playerModel != NULL && Func71B394(&playerModel->m_Outfit)->GetKind() == item::KIND_UMBRELLA) {
+        } else if (playerModel != NULL && playerModel->m_Outfit.GetHeldItem()->GetKind() == item::KIND_UMBRELLA) {
             isUmbrella = true;
         }
         if (isUmbrella) {

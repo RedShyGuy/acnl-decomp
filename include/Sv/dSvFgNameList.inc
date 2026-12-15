@@ -394,6 +394,10 @@ NAME_DREAM_SUITE_BED_INVISIBLE = 0x206C,
 NAME_DREAM_SUITE_COUCH_INVISIBLE = 0x206D,
 NAME_UNKNOWN_BIG_BED_INVISIBLE = 0x206E,
 NAME_MUSEUM_CUSHION_CHAIR_INVISIBLE = 0x206F,
+// not in the item list: seats of the town that start the credits (AcPlayer::IsOnCreditsSeat; names are ours)
+NAME_UNKNOWN_SEAT_2070_INVISIBLE = 0x2070,
+NAME_UNKNOWN_SEAT_2071_INVISIBLE = 0x2071,
+NAME_UNKNOWN_SEAT_2072_INVISIBLE = 0x2072,
 NAME_RV_RADIO_INVISIBLE = 0x2073,
 NAME_DJ_KK_TABLE = 0x2074,
 NAME_1X1_MUSEUM_ITEM_PODIUM_FOSSILS = 0x2075,
@@ -2084,6 +2088,9 @@ NAME_ORANGE_WET_SUIT = 0x26F2,
 NAME_RED_WET_SUIT = 0x26F3,
 NAME_WHITE_WET_SUIT = 0x26F4,
 NAME_BLUE_WET_SUIT = 0x26F5,
+// (not in the item list) the bottoms model of a player without bottoms, male and female (PlayerBottomsBank)
+NAME_NO_BOTTOMS_MALE = 0x26F6,
+NAME_NO_BOTTOMS_FEMALE = 0x26F7,
 
 // Trousers
 NAME_JUNGLE_CAMO_SHORTS = 0x26F8,
@@ -6289,6 +6296,10 @@ NAME_SNOWMAN_SLOT_3 = 0x7FFB,
 
 // Room Reserved Space
 NAME_MULTISPACE_FURNITURE = 0x7FFC,
+
+// (not in the item list) the empty keyword of the banks of the clothes (ExchangeBankKeywordFgNameEx; the RTTI shows
+// it as (SvFgName::Name)32765)
+NAME_BANK_KEYWORD_EMPTY = 0x7FFD,
 
 // 
 NAME_EMPTY = 0x7FFE,

@@ -1,4 +1,5 @@
 #include "script/dTalkSeq.h"
+#include "Player/dPlayerApi.h"
 #include "weather/weather_Api.h"
 #include "script/dChoiceStandardWin.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -23,6 +24,7 @@
 #include "script/dTalkWin.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
+#include "Item/item_Api.h"
 
 namespace script {
 // 0x005FC7F0
@@ -1303,7 +1305,7 @@ void TalkSeq::Tag10_2(const Tag* tag)
     u16 labels[10];
     GetTagArgs(tag, labels, 10);
     s32 index = 0;
-    if (Func5C7BDC()) {
+    if (PlayerGetOwnHouse2()) {
         index = Func717120();
         if (static_cast<u32>(index) >= 10 || index < 0) {
             index = 0;
@@ -1551,7 +1553,7 @@ void TalkSeq::Tag10_19(const Tag* tag)
     GetTagArgs(tag, labels, 2);
     u32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && player->playerInfo.IsValid() && !IsMiiMask(Func71B33C(&player->playerAppearance.playerOutfit))) {
+    if (player != NULL && player->playerInfo.IsValid() && !IsMiiMask(player->playerAppearance.playerOutfit.GetHat())) {
         index = 1;
     }
     Branch(labels[index]);
@@ -1593,7 +1595,7 @@ void TalkSeq::Tag10_22(const Tag* tag)
     u32 index = 1;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
-        const SvFgName* item = Func71B394(&player->playerAppearance.playerOutfit);
+        const SvFgName* item = player->playerAppearance.playerOutfit.GetHeldItem();
         if (Func76BA8C(item)) {
             item::Kind itemKind = item->GetKind();
             if (kind < 14) {
@@ -1604,7 +1606,7 @@ void TalkSeq::Tag10_22(const Tag* tag)
                             index = 0;
                         }
                     } else if (kind == 4) {
-                        if (Func311840(item) == 8) {
+                        if (GetItemParamKind(item) == item::PARAM_KIND_UMBRELLA) {
                             index = 0;
                         }
                     }
@@ -1636,8 +1638,8 @@ void TalkSeq::Tag10_24(const Tag* tag)
     u32 index = 3;
     SvPlayer* player = SvGetCurrentPlayer();
     bool isValue = value < 17;
-    if (player != NULL && player->playerInfo.IsValid() && isValue && Func76A518(Func71B33C(&player->playerAppearance.playerOutfit))) {
-        s32 current = Func713768(&player->playerAppearance);
+    if (player != NULL && player->playerInfo.IsValid() && isValue && Func76A518(player->playerAppearance.playerOutfit.GetHat())) {
+        s32 current = GetValidHairStyle(&player->playerAppearance);
         if (mode == 0) {
             if (static_cast<s32>(value) == current) {
                 index = 2;

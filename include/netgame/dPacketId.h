@@ -35,6 +35,12 @@ enum PacketId : u8
     PACKET_LOCK_DONE = 29,
     PACKET_ENTRY_FINISHED_HOST = 30,    // JoinMgr
     PACKET_ENTRY_FINISHED_GUEST = 31,
+    PACKET_PLAYER_STATE_0 = 51,         // the state of player 0..3 (PlayerSendState, s_PlayerStatePackets)
+    PACKET_PLAYER_STATE_1 = 52,
+    PACKET_PLAYER_STATE_2 = 53,
+    PACKET_PLAYER_STATE_3 = 54,
+    PACKET_PLAYER_MII = 55,             // the Mii of a player (PlayerSendMii, SvPlayerMii)
+    PACKET_BOAT_SEAT = 56,              // a seat on the boat of Kapp'n (BoatSeatPacket)
     PACKET_DEMO = 57,                   // the requests of the demos between the players (demo)
     PACKET_SHOW = 61,                   // a fish or insect shown by a player (BsShowMgr::ShowPacket)
     PACKET_COCKROACH_GONE = 62,         // a cockroach of a room is gone (BsCockroachMgr::RemoveCockroach)
