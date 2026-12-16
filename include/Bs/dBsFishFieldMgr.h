@@ -70,12 +70,12 @@ public:
         }
 
         u64 id : 7;       // item::FishID (FISH_ID_INVALID: none)
-        u64 state : 4;    // AcFishFieldBase::vf_0xB4 of the fish
+        u64 state : 4;    // AcFsFdShadow::StateId (GetInitialState when the fish is created)
         u64 posX : 10;    // the position / 4
         u64 posZ : 10;
         u64 owner : 3;    // netgame::PlayerNo or OWNER_STAGE
         u64 serial : 8;   // ListFishEntry::m_Serial
-        u64 _unk42 : 4;
+        u64 direction : 4;
         u64 isPending : 1; // the change of the owner is not confirmed yet
         u64 _unk47 : 1;
     };
@@ -223,10 +223,10 @@ public:
     DECOMP_NOINLINE void UpdateFish(); // 0x00253FC0
     static u8 GetWaterItemNum(); // 0x00254180
     // the unit (blockX, blockZ, unitX, unitZ) is in deep water
-    static bool IsDiveUnit(const s32* unit); // 0x0025419C
+    static bool IsDiveUnit(const s32* units, u8 id, u8 category); // 0x0025419C
     DECOMP_NOINLINE void UpdateWaterItemSound(u32 index); // 0x002541F8
     DECOMP_NOINLINE void ResetJellyfishTimer(); // 0x002543CC
-    bool IsAnyFishVfA8(); // 0x002544C0
+    bool IsAnyFishAtFloat(); // 0x002544C0
     DECOMP_NOINLINE bool CreateFish(item::FishID id, const nn::math::VEC3& position, const math::Angle16Vec3& rotation); // 0x0025450C | libgarden
     DECOMP_NOINLINE void SetupJellyfish(); // 0x00254808
     DECOMP_NOINLINE void CreateFishFromNetStates(); // 0x00254994
@@ -242,6 +242,8 @@ public:
     static bool IsFishOfToday(const SvFgName& item); // 0x00255ED8
     AcFsFdShadow* GetFish(u32 index); // 0x00255F08
     NetFishState* GetNetState(u32 index); // 0x00255F24 | libgarden
+    // the net state of index shared with netgame (only the first MAX_ENTRY)
+    void ShareNetState(s32 index); // 0x00719214
 
     // a shadow file of the fish and its size
     struct ShadowFile

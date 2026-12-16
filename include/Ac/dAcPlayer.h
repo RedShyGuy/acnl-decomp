@@ -1022,9 +1022,9 @@ public:
     static const nn::math::VEC3* GetShowItemOffset(); // 0x00681CEC
     // the running ripple of swimming moves to the head on the water surface, its interval follows the speed (name is ours)
     void UpdateSwimRipple(); // 0x006657D0
-    // the object at the float of the rod answers slot 0x9C with true: UpdateRodWait starts ROD_FALL instead of ROD_OUT
-    // (never in the game, see UpdateRodFall; name is ours)
-    bool IsRodFallRequested(); // 0x00665600
+    // the fish at the float of the rod is hooked (AcFishFieldBase::Hook: it bites): UpdateRodWait starts ROD_FALL
+    // instead of ROD_OUT (name is ours)
+    bool TryHookFish(); // 0x00665600
     // the two halves of StartFanfareComplete as functions of their own (names are ours)
     void RequestFanfareComplete(bool fadeHornet); // 0x006658C0
     void SetFanfareCompleteDelay(); // 0x00665928
@@ -1261,7 +1261,7 @@ public:
     // keeps the exit in m_ExitIndex; true: started (name is ours)
     DECOMP_NOIPA bool TryStartExit(bool isForced); // 0x0068E730
     // (the position of BsShowMgr::GetShownPosition) m_Unknown870 kind 9 at position and the bits of the 3x3 units
-    // around it in g_UnknownAAEAF4 (name is ours)
+    // around it in g_PlayerWork.stage.unitMarks[0] (name is ours)
     void MarkShownPosition(const nn::math::VEC3* position); // 0x00673F74
     bool ShowItemName(const SvFgName* item, s32 x, s32 z); // 0x0066551C
     // hides the name of ShowItemName (true: it was shown)
@@ -3002,7 +3002,7 @@ public:
     void UpdateRodWait(); // 0x00664080
     void EndRodWait(PlayerAction::Name next, PlayerState* state); // 0x00669A50
     static void ApplySvRodWait(netgame::PlayerNo player, const PlayerState* state); // 0x0068B4E8
-    // ROD_FALL (179; unused in the game, see UpdateRodFall)
+    // ROD_FALL (179; the fight with a hooked fish, see UpdateRodFall)
     void BeginRodFall(const PlayerState* state); // 0x00660F38
     void UpdateRodFall(); // 0x00656C4C
     void EndRodFall(PlayerAction::Name next, PlayerState* state); // 0x006598DC
@@ -3340,8 +3340,8 @@ public:
     DECOMP_NOINLINE inline bool IsFloatHeld(); // 0x00764878
     // the position of the object at the float, without one the position of the player
     DECOMP_NOINLINE inline nn::math::VEC3 GetFloatTargetPosition(); // 0x00764FCC
-    // slot 0xA0 of the object at the float (true without tool bank)
-    DECOMP_NOINLINE inline bool Func766B30(); // 0x00766B30
+    // the fish at the float is landed (AcFishFieldBase::Land; true without tool bank; name is ours)
+    DECOMP_NOINLINE inline bool TryLandFish(); // 0x00766B30
     // the position of the effect bone of the tool (isFound: there is one; without the position of the right hand)
     DECOMP_NOINLINE inline nn::math::VEC3 GetToolEffectPosition(bool* isFound); // 0x00763218
     // gives the model the outfit, hair and eyes of the appearance again (name is ours)
@@ -3496,6 +3496,10 @@ public:
     struct Unknown870
     {
         void Clear(); // 0x005C1D78
+        // the position unknownC / unknown10 on the ground of the current field (copies in the shared area; InsectFear)
+        nn::math::VEC3 GetPosition() const; // 0x00758B50
+        // its unit
+        void GetUnit(s32& x, s32& z) const; // 0x00758B88
 
         u8 unknown0;   // 0x0 (11 when clear)
         u32 unknown4;  // 0x4
@@ -4031,3 +4035,6 @@ inline nn::math::VEC3 AcPlayer::GetCameraPosition() const
     }
     return s_CameraPosition;
 }
+
+// AcPlayer::m_Unknown870 of the player (NULL without an actor or while it is clear; in dPlayerApi.cpp)
+AcPlayer::Unknown870* PlayerGetUnknown870(u8 player); // 0x005C378C

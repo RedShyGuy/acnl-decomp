@@ -240,7 +240,5 @@ void Func20C5B4(SvMyDesign* designs, u32 a, u32 b); // 0x0020C5B4
 bool Func20C4E0(SvMyDesign* designs, u32 index, const SvMyDesign* src); // 0x0020C4E0
 void Func20C524(SvMyDesign* designs); // 0x0020C524
 bool Func7133CC(const SvMyDesign* designs); // 0x007133CC
-// (OnDesignChanged: the design index of player sub changed)
-void Func24F5CC(u32 sub, u32 index, bool isValidPlayer); // 0x0024F5CC
 void Func4E638C(u32 sub, u32 index, bool isLocal); // 0x004E638C
 void Func4E514C(const u8* bits); // 0x004E514C

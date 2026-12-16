@@ -56,7 +56,10 @@ struct SvMuseum {
     DECOMP_NOINLINE bool IsDonated(const SvFgName& item) const; // 0x0076D8A8
     // the date of the donation of an item (year in the low half, then month and day; game code, not decompiled yet)
     u32 GetDonationDate(const SvFgName& item) const; // 0x0076DD84
-    DECOMP_NOINLINE static bool HasPlace(u8 kind, u32 index); // 0x0076E730
+    // (a member: the original gets the kind and index in r1/r2; this is not used)
+    DECOMP_NOINLINE bool HasPlace(u8 kind, u32 index) const; // 0x0076E730
+    // whether the item of a kind and index is donated (false without a place in the museum)
+    DECOMP_NOINLINE bool IsDonated(u8 kind, u32 index) const; // 0x0076D824
     DECOMP_NOINLINE bool IsFishComplete() const; // 0x0076D8D4
     DECOMP_NOINLINE bool IsArtComplete() const; // 0x0076E150
 

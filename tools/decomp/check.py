@@ -1039,6 +1039,31 @@ def make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables=None):
             return variable_address(section_names[parts[2]], value + addend)
         return None
 
+    def strip_local_scope(dn):
+        """(is a function's static, dn without the function): "a::f(int (*)(int))::s_x" -> "a::s_x"""
+        i = 0
+        while True:
+            j = dn.find('(', i)
+            if j < 0:
+                return False, dn
+            depth = 0
+            k = j
+            while k < len(dn):
+                if dn[k] == '(':
+                    depth += 1
+                elif dn[k] == ')':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            end = k + 1
+            if dn.startswith(' const', end):
+                end += len(' const')
+            start = dn.rfind('::', 0, j)
+            if k < len(dn) and dn.startswith('::', end) and start >= 0 and ':' not in dn[start + 2:j]:
+                return True, dn[:start] + dn[end:]
+            i = j + 1
+
     def variable_address(dn, addend):
         """address of the source variable dn (+ addend), or None"""
         guard = dn.startswith('guard variable for ')
@@ -1046,9 +1071,9 @@ def make_fuzzy_pair(mem, db, starts, names, by_source, by_name, variables=None):
             dn = dn[len('guard variable for '):]
         # "(anonymous namespace)" is not a parameter list
         dn = dn.replace('(anonymous namespace)', '@anon')
-        # a function's static: "a::f()::s_x" -> "a::s_x" (the comment is inside the function)
-        local = re.search(r'::[^:()]*\([^()]*\)(?: const)?::', dn) is not None
-        dn = re.sub(r'::[^:()]*\([^()]*\)(?: const)?::', '::', dn)
+        # a function's static: "a::f()::s_x" -> "a::s_x" (the comment is inside the function; the parameters can
+        # hold parentheses themselves: function pointers)
+        local, dn = strip_local_scope(dn)
         if '(' in dn:
             return None
         candidates = [dn]

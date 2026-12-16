@@ -89,13 +89,55 @@ public:
 
 struct PlayerStageWork
 {
-    // a buffer of the stage (meaning unknown; cleared with its count)
-    struct Buffer
+    // a bit for each unit of the 112 x 112 units of the field and a flag that one was set (name is ours). The fish
+    // shadows flee from marked units (AcFsFdShadow::PreMove).
+    //   [0] shown items, beans in the water, swaying field objects and the floats of the players (ScStage::Calc clears it)
+    //   [1] the beans and swaying field objects of the player (BsSeadParticleMgr::Calc clears it)
+    //   [2] the fountain fireworks while they burn (fgobj::Proc::Calc clears it)
+    struct UnitMarks
     {
-        Buffer() : count(0) { memset(data, 0, sizeof(data)); }
+        static const u32 SIZE = 112;
 
-        u8 data[0x620]; // 0x000
-        u8 count;       // 0x620
+        UnitMarks() : isSet(false) { memset(bits, 0, sizeof(bits)); }
+
+        // (inline) the bit of the unit x, z (nothing outside; the form of the player code and ScStage)
+        void SetUnit(s32 x, s32 z)
+        {
+            if (static_cast<u32>(x) < SIZE && static_cast<u32>(z) < SIZE) {
+                const u32 index = z * SIZE + x;
+                if (index < sizeof(bits) * 8) {
+                    bits[index >> 3] |= 1 << (index & 7);
+                    isSet = true;
+                }
+            }
+        }
+
+        // (inline) the same in the form of the fountain fireworks
+        void Set(s32 x, s32 z)
+        {
+            u32 index = (static_cast<u32>(x) < SIZE && static_cast<u32>(z) < SIZE) ? x + z * SIZE : SIZE * SIZE;
+            if (index < SIZE * SIZE) {
+                bits[index >> 3] |= 1 << (index & 7);
+                isSet = true;
+            }
+        }
+
+        // (inline) the bit of the unit x, z is set (AcFsFdShadow::PreMove)
+        bool IsMarked(s32 x, s32 z) const
+        {
+            const u32 index = (static_cast<u32>(x) < SIZE && static_cast<u32>(z) < SIZE) ? z * SIZE + x : SIZE * SIZE;
+            return index < SIZE * SIZE && (bits[index >> 3] & (1 << (index & 7))) != 0;
+        }
+
+        // (inline) all bits and the flag are cleared
+        void Clear()
+        {
+            memset(bits, 0, sizeof(bits));
+            isSet = false;
+        }
+
+        u8 bits[SIZE * SIZE / 8]; // 0x000
+        bool isSet;               // 0x620
     };
 
     // (the original constructs the buffers and the list, then resets all)
@@ -103,15 +145,31 @@ struct PlayerStageWork
 
     DECOMP_NOINLINE void Reset(); // 0x005C9B60
 
+    // (inline) one of the unit marks is set
+    bool IsAnyUnitMarkSet() const { return (unitMarks[0].isSet | unitMarks[1].isSet | unitMarks[2].isSet) != 0; }
+    // (inline) the unit x, z is marked in one of the unit marks (AcFsFdShadow, InsectFear)
+    bool IsUnitMarked(s32 x, s32 z) const
+    {
+        if (!IsAnyUnitMarkSet()) {
+            return false;
+        }
+        for (u32 i = 0; i < 3; i++) {
+            if (unitMarks[i].IsMarked(x, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // (the original does not construct it)
     PlayerAnnouncement announcement; // 0x0000
     PlayerStageUnknown18* unk_0x18;  // 0x0018
-    Buffer buffers[3];               // 0x001C
+    UnitMarks unitMarks[3];          // 0x001C
     u8 pad_0x127F;                   // 0x127F
     BeanLandList beanLandList;       // 0x1280
     nn::math::VEC3_ unk_0x1430;      // 0x1430 VEC3_ZERO after a reset
 };
-ASSERT_SIZE(PlayerStageWork::Buffer, 0x621);
+ASSERT_SIZE(PlayerStageWork::UnitMarks, 0x621);
 ASSERT_OFFSET(PlayerStageWork, beanLandList, 0x1280);
 ASSERT_SIZE(PlayerStageWork, 0x143C);
 

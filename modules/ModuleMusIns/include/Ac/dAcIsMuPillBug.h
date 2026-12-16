@@ -14,4 +14,6 @@ class AcIsMuPillBug : public ::AcInsectMuseumBase, public ::ResourceGetSklMat, p
 public:
     AcIsMuPillBug(); // ctor address unknown
     virtual ~AcIsMuPillBug(); // ModuleMusIns.cro +0x006F50 slot 0x00
+    // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x0069D8, the table gets it from the import table of static.crs)
 };

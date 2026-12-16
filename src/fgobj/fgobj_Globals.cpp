@@ -96,9 +96,3 @@ extern const f32 s_ScatterOffsets[4][4][2] = {
 // (owner unknown, see fgobj_Extern.h)
 // 0x00954F88
 u8 g_Unk954F88 = 10;
-// (owner unknown, see fgobj_Extern.h)
-// 0x00AAF115
-UnitBitsAAF736 g_UnitBitsAAF115;
-// (owner unknown, see fgobj_Extern.h)
-// 0x00AAF736
-UnitBitsAAF736 g_UnitBitsAAF736;

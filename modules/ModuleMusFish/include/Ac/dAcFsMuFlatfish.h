@@ -13,4 +13,6 @@ class AcFsMuFlatfish : public ::AcFishMuseumSea, public ::ObjectState<AcFsMuFlat
 public:
     AcFsMuFlatfish(); // ctor address unknown
     virtual ~AcFsMuFlatfish(); // ModuleMusFish.cro +0x0103B4 slot 0x00
+    // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x009D48, the table gets it from the import table of static.crs)
 };

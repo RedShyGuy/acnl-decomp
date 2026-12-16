@@ -9,8 +9,6 @@
 // meaning is unknown, else ours).
 
 namespace math {
-// the angle about y of the direction from from to to (Atan2 of the differences in x and z)
-Angle16 GetAngleY(const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x00566534
 // moves value towards target by the distance * scale (at most maxStep, at least minStep per component); the distance
 // that is left
 f32 ChaseScale(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566150

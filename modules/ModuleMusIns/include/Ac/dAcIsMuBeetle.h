@@ -14,4 +14,6 @@ class AcIsMuBeetle : public ::AcInsectMuseumBase, public ::ResourceLoadAsyncSkel
 public:
     AcIsMuBeetle(); // ctor address unknown
     virtual ~AcIsMuBeetle(); // ModuleMusIns.cro +0x003778 slot 0x00
+    // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x002590, the table gets it from the import table of static.crs)
 };

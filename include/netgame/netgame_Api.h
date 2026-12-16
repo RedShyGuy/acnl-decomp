@@ -30,6 +30,8 @@ enum Type : u8
 
 bool IsMultiplePlayer(); // 0x002FC990 | libgarden
 DECOMP_NOINLINE bool IsMultiPlayer(); // 0x00300838 | libgarden
+// a second entry into IsMultiPlayer (only a nop in front of it; name is ours)
+bool IsMultiPlayerEntry(); // 0x00300834
 DECOMP_NOINLINE Type GetNetgameType(); // 0x00305ED8 | libgarden
 DECOMP_NOINLINE bool IsHost(); // 0x0030B824 | libgarden
 bool IsMyPlayerHost(); // 0x00625544
@@ -41,6 +43,8 @@ DECOMP_NOINLINE PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
 bool InitNet(); // 0x00617BE8 | libgarden
 bool IsStageControl(); // 0x0061B278 | libgarden
 bool IsStageControl(stage::Name stage); // 0x0061B260 (name after libgarden)
+// a second entry into IsStageControl (only a nop in front of it; name is ours)
+bool IsStageControlEntry(); // 0x0061B274
 bool RequestOpenGateRandomMatch(GateMgr::Flag flag); // 0x0061B2E8 | libgarden
 bool StageTransitionTourResult(); // 0x0061F204 | libgarden
 bool RequestCloseGateRandomMatch(GateMgr::Flag flag); // 0x00620840 | libgarden

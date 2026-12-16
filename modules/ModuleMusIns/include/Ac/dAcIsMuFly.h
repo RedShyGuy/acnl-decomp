@@ -14,4 +14,6 @@ class AcIsMuFly : public ::AcInsectMuseumBase, public ::ResourceLoadAsyncSkeleta
 public:
     AcIsMuFly(); // ctor address unknown
     virtual ~AcIsMuFly(); // ModuleMusIns.cro +0x011978 slot 0x00
+    // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x011530, the table gets it from the import table of static.crs)
 };

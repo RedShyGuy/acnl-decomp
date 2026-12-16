@@ -14,4 +14,8 @@ class AcIsFdMoth : public ::AcInsectFieldFly, public ::ResourceGetSklVis, public
 public:
     AcIsFdMoth(); // ctor address unknown
     virtual ~AcIsFdMoth(); // ModuleOutdoor.cro +0x0055E8 slot 0x00
+    // the place of a new insect (g_InsectPlaceFuncs); false: none
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x004A50, the table gets it from the import table of static.crs)
+    // the place of an insect from the net states (g_InsectNetPlaceFuncs)
+    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x005380, the table gets it from the import table of static.crs)
 };

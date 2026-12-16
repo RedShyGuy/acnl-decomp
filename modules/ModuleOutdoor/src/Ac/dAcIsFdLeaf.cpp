@@ -2,9 +2,11 @@
 #include "Object/dObjectState.h"
 #include "Ac/dAcInsectFieldRestless.h"
 #include "Ac/dAcIsFdLeaf.h"
+#include "Bs/dBsInsectFieldMgrExtern.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x00426C
 AcIsFdLeaf::AcIsFdLeaf()
+    : AcInsectFieldRestless(&Func702088), m_TurnStep(0), m_Unknown258(false), m_IsBlocked(false)
 {
 }
 

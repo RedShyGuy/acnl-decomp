@@ -1,6 +1,7 @@
 #include "Bs/dBsSeadParticleMgr.h"
 #include "Bs/dBsSeadParticleMgrHioNode.h"
 #include "fgobj/fgobj_Extern.h"
+#include "Player/dPlayerWork.h"
 #include "Other/dHeapInit.h"
 #include "Other/dSeadParticleHandle.h"
 #include "sead/seadExpHeap.h"
@@ -61,7 +62,7 @@ oml::framework::Result BsSeadParticleMgr::Initialize()
 // 0x002C9834 (name is ours)
 oml::framework::Result BsSeadParticleMgr::Calc()
 {
-    g_UnitBitsAAF115.Clear();
+    g_PlayerWork.stage.unitMarks[1].Clear();
     SeadParticleHandle::UpdateAll();
     return oml::framework::RESULT_SUCCESS;
 }

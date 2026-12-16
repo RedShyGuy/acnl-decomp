@@ -1749,15 +1749,14 @@ DECOMP_ALWAYS_INLINE void MarkFloatTarget(AcPlayer* player, ToolBank* bank)
     bank->SetHookedTarget(&position);
     s32 x, z;
     FdInfo::ToUnit(x, z, position);
-    g_UnknownAAEAF4.SetUnit(x, z);
+    g_PlayerWork.stage.unitMarks[0].SetUnit(x, z);
 }
 
 } // namespace
 
 // 0x00656C4C
-// (ROD_FALL never happens in the game: UpdateRodWait 0x66419C starts it instead of ROD_OUT only when the object at the
-// float answers slot 0x9C with true (IsRodFallRequested), and AcFishFieldBase::vf_0x9C 0x27DE80, which the fish shadows use,
-// always returns false)
+// (ROD_FALL is the fight with a hooked fish: UpdateRodWait starts it instead of ROD_OUT when the fish at the float bites
+// and is hooked (TryHookFish, AcFsFdShadow::Hook); it ends with ROD_CATCH when the fish is landed (TryLandFish))
 void AcPlayer::UpdateRodFall()
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -1772,8 +1771,8 @@ void AcPlayer::UpdateRodFall()
             return;
         }
         MarkFloatTarget(this, bank);
-        if (Func766B30()) {
-            SvFgName item = Func71B56C(&bank->m_FloatHandle.m_Value);
+        if (TryLandFish()) {
+            SvFgName item = bank->m_FloatHandle.GetItem();
             PlayerState* state = GetScratchState();
             ActionRodCatch* data = state->GetActionData<ActionRodCatch>();
             data->position.Set(bank->m_FloatPosition);
@@ -2379,8 +2378,8 @@ void AcPlayer::OnBeanFallIntoWater(Actor* actor, const nn::math::VEC3* position,
     }
     s32 x, z;
     FdInfo::ToUnit(x, z, *position);
-    g_UnknownAAEAF4.SetUnit(x, z);
-    g_UnitBitsAAF115.Set(x, z);
+    g_PlayerWork.stage.unitMarks[0].SetUnit(x, z);
+    g_PlayerWork.stage.unitMarks[1].Set(x, z);
 }
 
 // 0x00657DBC (name is ours)
@@ -2820,7 +2819,7 @@ void AcPlayer::MarkShownPosition(const nn::math::VEC3* position)
     FdInfo::ToUnit(x, z, *position);
     for (s32 dz = -1; dz <= 1; dz++) {
         for (s32 dx = -1; dx <= 1; dx++) {
-            g_UnknownAAEAF4.SetUnit(x + dx, z + dz);
+            g_PlayerWork.stage.unitMarks[0].SetUnit(x + dx, z + dz);
         }
     }
 }
@@ -4733,8 +4732,8 @@ void AcPlayer::SwayFgAtUnitOf(const nn::math::VEC3* position, bool isMarked)
     FdInfo::ToCenterWorldWithUnitHeight(&center, x, z);
     fgobj::SwayFgAtPosition(&center);
     if (isMarked) {
-        g_UnknownAAEAF4.SetUnit(x, z);
-        g_UnitBitsAAF115.Set(x, z);
+        g_PlayerWork.stage.unitMarks[0].SetUnit(x, z);
+        g_PlayerWork.stage.unitMarks[1].Set(x, z);
     }
 }
 
@@ -4745,8 +4744,8 @@ void AcPlayer::SwayFgAtUnit(s32 x, s32 z, bool isMarked)
     FdInfo::ToCenterWorldWithUnitHeight(&center, x, z);
     fgobj::SwayFgAtPosition(&center);
     if (isMarked) {
-        g_UnknownAAEAF4.SetUnit(x, z);
-        g_UnitBitsAAF115.Set(x, z);
+        g_PlayerWork.stage.unitMarks[0].SetUnit(x, z);
+        g_PlayerWork.stage.unitMarks[1].Set(x, z);
     }
 }
 
@@ -4927,10 +4926,10 @@ bool AcPlayer::IsUnderWater(const nn::math::VEC3* position)
 }
 
 // 0x00665600 (name is ours)
-bool AcPlayer::IsRodFallRequested()
+bool AcPlayer::TryHookFish()
 {
     ToolBank* bank = m_Model.GetToolBank();
-    if (bank != NULL && bank->m_FloatHandle.m_Value != 0 && Func27E220(&bank->m_FloatHandle)) {
+    if (bank != NULL && bank->m_FloatHandle.m_pFish != NULL && bank->m_FloatHandle.Hook()) {
         return true;
     }
     return false;
@@ -6011,8 +6010,8 @@ void AcPlayer::SwayFgAtPosition(const nn::math::VEC3* position, bool isMarked)
     FdInfo::ToUnit(x, z, *position);
     fgobj::SwayFgAt(x, z);
     if (isMarked) {
-        g_UnknownAAEAF4.SetUnit(x, z);
-        g_UnitBitsAAF115.Set(x, z);
+        g_PlayerWork.stage.unitMarks[0].SetUnit(x, z);
+        g_PlayerWork.stage.unitMarks[1].Set(x, z);
     }
 }
 
@@ -8992,7 +8991,7 @@ void AcPlayer::UpdateRodWait()
             }
             if (!isHooked) {
                 StartRodOutImpl(&bank->m_FloatPosition, ActionRodOut::NEXT_NONE);
-            } else if (IsRodFallRequested()) {
+            } else if (TryHookFish()) {
                 PlayerState* state = GetScratchState();
                 state->GetActionData<ActionPosition>()->Set(bank->m_FloatPosition);
                 DoAction(PlayerAction::ROD_FALL, state, false);

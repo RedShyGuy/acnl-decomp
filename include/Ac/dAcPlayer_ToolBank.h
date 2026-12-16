@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Ac/dAcFishFieldBase.h"
 #include "Ac/dAcPlayer.h"
 #include "Other/dToolBank.h"
 #include "Other/dToolBankExtern.h"
@@ -10,7 +11,7 @@
 
 inline bool AcPlayer::IsFloatHooked()
 {
-    return m_Model.GetToolBank()->m_FloatHandle.m_Value != 0;
+    return m_Model.GetToolBank()->m_FloatHandle.m_pFish != NULL;
 }
 
 inline bool AcPlayer::IsFloatHeld()
@@ -22,7 +23,7 @@ inline nn::math::VEC3 AcPlayer::GetFloatTargetPosition()
 {
     ToolBank* bank = m_Model.GetToolBank();
     if (bank != NULL) {
-        const Actor* actor = reinterpret_cast<const Actor*>(bank->m_FloatHandle.m_Value);
+        const Actor* actor = bank->m_FloatHandle.m_pFish;
         if (actor != NULL) {
             return nn::math::VEC3(actor->m_Position);
         }
@@ -48,11 +49,11 @@ inline nn::math::VEC3 AcPlayer::GetToolEffectPosition(bool* isFound)
     return result;
 }
 
-inline bool AcPlayer::Func766B30()
+inline bool AcPlayer::TryLandFish()
 {
     ToolBank* bank = m_Model.GetToolBank();
     if (bank == NULL) {
         return true;
     }
-    return Func71B534(&bank->m_FloatHandle.m_Value);
+    return bank->m_FloatHandle.Land();
 }

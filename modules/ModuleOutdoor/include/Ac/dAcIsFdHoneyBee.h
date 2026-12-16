@@ -14,4 +14,8 @@ class AcIsFdHoneyBee : public ::AcInsectFieldFly, public ::ResourceGetSklVis, pu
 public:
     AcIsFdHoneyBee(); // ctor address unknown
     virtual ~AcIsFdHoneyBee(); // ModuleOutdoor.cro +0x01FD64 slot 0x00
+    // the place of a new insect (g_InsectPlaceFuncs); false: none
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x01EAE8, the table gets it from the import table of static.crs)
+    // the place of an insect from the net states (g_InsectNetPlaceFuncs)
+    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x01FADC, the table gets it from the import table of static.crs)
 };

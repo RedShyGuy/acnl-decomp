@@ -5,6 +5,8 @@
 #include "script/dWordFix.h"
 #include "Sv/dSvFgNameExtern.h"
 
+struct SvPlayer;
+
 // The items of a model house that can be ordered (names are ours): BsFtrMgr::EndInitialize collects them from the
 // field of the model house (walls and carpets as their item kinds), OrderList shows them. The global belongs to the
 // file of BsFtrMgr (dBsFtrMgr.cpp).
@@ -25,8 +27,10 @@ ASSERT_SIZE(OrderItemList, 0x204);
 extern OrderItemList g_OrderItems;
 // the list is emptied (in the file of BsFtrMgr; EndInitialize inlines it; name is ours)
 void ClearOrderItems(); // 0x00694048
-// (game code) the design argument of item::GetName for the names of OrderList
-void* Func6FB8CC(); // 0x006FB8CC
+// (game code) a player by the current stage (a player of SvGardenData +0x20, chosen by the stage of a house; NULL
+// elsewhere): the design argument of item::GetName for the names of OrderList, the owner of the mannequins
+// (AcFtrMannequin::GetMannequin)
+SvPlayer* Func6FB8CC(); // 0x006FB8CC
 // (game code) a value of the parameters of an item (OrderList::vf_0x28 tests it for 178)
 u8 Func769264(const SvFgName* name); // 0x00769264
 

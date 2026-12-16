@@ -2,9 +2,13 @@
 #include "Object/dObjectState.h"
 #include "Ac/dAcInsectFieldRestless.h"
 #include "Ac/dAcIsFdScorpion.h"
+#include "Bs/dBsInsectFieldMgrExtern.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x0220FC
 AcIsFdScorpion::AcIsFdScorpion()
+    : AcInsectFieldRestless(&Func702088), m_Frames234(0), m_FrameLimit238(0), m_Frames23C(0), m_FrameLimit240(0),
+      m_Frames244(0), m_FrameLimit248(0), m_Frames24C(0), m_FrameLimit250(0), m_Unknown25A(), m_Unknown25C(0),
+      m_Unknown260(0), m_Unknown261(0), m_Unknown262(0)
 {
 }
 
@@ -12,4 +16,3 @@ AcIsFdScorpion::AcIsFdScorpion()
 AcIsFdScorpion::~AcIsFdScorpion()
 {
 }
-

@@ -4,6 +4,7 @@
 #include "Sound/dSoundMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Extern.h"
+#include "Player/dPlayerWork.h"
 #include "Particle/dParticleId.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
@@ -56,7 +57,7 @@ s32 fgobj::ObjectHanabi::Execute()
     s32 z = m_Z;
     for (s32 dz = -1; dz <= 1; dz++) {
         for (s32 dx = -1; dx <= 1; dx++) {
-            g_UnitBitsAAF736.Set(x + dx, z + dz);
+            g_PlayerWork.stage.unitMarks[2].Set(x + dx, z + dz);
         }
     }
     if (m_Frame > 0) {

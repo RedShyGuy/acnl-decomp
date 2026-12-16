@@ -133,7 +133,7 @@ enum NpcObjCommonLabel : u16
     NPC_OBJ_COMMON_UNKNOWN_136 = 136,
     NPC_OBJ_COMMON_UNKNOWN_137 = 137,
     NPC_OBJ_COMMON_UNKNOWN_138 = 138,
-    NPC_OBJ_COMMON_UNKNOWN_140 = 140,
+    NPC_OBJ_COMMON_MUSEUM_PLATE_NO_DONATION = 140,  // "Thank you for helping our museum grow."
     NPC_OBJ_COMMON_MUSEUM_PLATE_DONOR = 141,  // "[<tag><tag>] <tag> <tag>, <tag> Donation by <tag><tag>"
     NPC_OBJ_COMMON_MUSEUM_PLATE_ANONYMOUS = 142,  // "[<tag><tag>] <tag> <tag>, <tag> Anonymous Donation"
     NPC_OBJ_COMMON_UNKNOWN_143 = 143,

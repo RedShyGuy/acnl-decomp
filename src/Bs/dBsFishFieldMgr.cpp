@@ -53,14 +53,6 @@ const BsFishFieldMgr::ShadowFile BsFishFieldMgr::s_ShadowFiles[2] = {
 // 0x009B5ED8
 ProcName g_FishProcNames[item::FISH_ID_NUM + 1];
 
-// the area in front of the player in which a sea creature starts its time (UpdateWaterItems; never written)
-// 0x0094EE70
-f32 g_WaterItemStartMinZ = 0.0f;
-// 0x0094EE74
-f32 g_WaterItemStartMaxZ = 0.0f;
-// 0x0094EE78
-f32 g_WaterItemStartMaxX = 0.0f;
-
 // the frames between two fish / two sea creatures (index: on a tour)
 // 0x009502A8
 s32 s_FishSpawnIntervals[2] = {150, 75};
@@ -121,12 +113,23 @@ DECOMP_ALWAYS_INLINE void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::ma
 }
 
 // the net state shared with netgame (only the first MAX_ENTRY)
-DECOMP_ALWAYS_INLINE void ShareNetState(BsFishFieldMgr* mgr, s32 index)
+DECOMP_ALWAYS_INLINE void ShareNetStateOf(BsFishFieldMgr* mgr, s32 index)
 {
     if (index < static_cast<s32>(BsFishFieldMgr::MAX_ENTRY)) {
         netgame::UpdateState(s_FishNetStateIds[index], &mgr->m_NetStates[index], true);
     }
 }
+
+} // namespace
+
+// (a copy in the shared code; the functions of this file embed ShareNetState)
+// 0x00719214 (name is ours)
+void BsFishFieldMgr::ShareNetState(s32 index)
+{
+    ::ShareNetStateOf(this, index);
+}
+
+namespace {
 
 // the owner of a net state
 DECOMP_ALWAYS_INLINE u32 GetOwner(const BsFishFieldMgr::NetFishState& state)
@@ -319,10 +322,10 @@ void BsFishFieldMgr::TakeOwnershipOfNetState(u32 index)
     NetFishState& state = m_NetStates[index];
     state.owner = netgame::GetMyPlayerNo();
     state.isPending = false;
-    ShareNetState(this, index);
+    ShareNetStateOf(this, index);
     AcFsFdShadow* fish = m_ListFish[index].actor;
     if (fish != NULL) {
-        fish->vf_0xAC();
+        fish->TakeOver();
     }
 }
 
@@ -336,9 +339,9 @@ void BsFishFieldMgr::FinishRelease(u32 index, u8 value)
     AcFsFdShadow* fish = m_ListFish[index].actor;
     state.owner = OWNER_STAGE;
     state.isPending = false;
-    ShareNetState(this, index);
+    ShareNetStateOf(this, index);
     if (fish != NULL) {
-        fish->vf_0xB0(value);
+        fish->GiveBack(value);
     }
 }
 
@@ -424,7 +427,7 @@ void BsFishFieldMgr::RequestOwnership(netgame::PlayerNo player, u32 index)
     NetFishState& state = m_NetStates[index];
     if (netgame::GetMyPlayerNo() == player) {
         state.owner = netgame::GetMyPlayerNo();
-        ShareNetState(this, index);
+        ShareNetStateOf(this, index);
         return;
     }
     BsFishFieldMgr::OwnershipPacket packet;
@@ -435,7 +438,7 @@ void BsFishFieldMgr::RequestOwnership(netgame::PlayerNo player, u32 index)
     packet.type = BsFishFieldMgr::OwnershipPacket::TYPE_REQUEST_CONFIRM;
     netgame::EnqueuePacket(netgame::PACKET_FISH_OWNERSHIP, player, &packet, sizeof(packet));
     state.isPending = true;
-    ShareNetState(this, index);
+    ShareNetStateOf(this, index);
 }
 
 // 0x002528F4
@@ -453,7 +456,7 @@ void BsFishFieldMgr::ReleaseNetState(u32 index)
     packet.player = netgame::GetMyPlayerNo();
     if (netgame::IsStageControl()) {
         state.owner = OWNER_STAGE;
-        ShareNetState(this, index);
+        ShareNetStateOf(this, index);
         return;
     }
     packet.type = BsFishFieldMgr::OwnershipPacket::TYPE_RELEASE;
@@ -463,7 +466,7 @@ void BsFishFieldMgr::ReleaseNetState(u32 index)
         netgame::EnqueuePacket(netgame::PACKET_FISH_OWNERSHIP, netgame::PLAYER_NO_HOST, &packet, sizeof(packet));
     }
     state.isPending = true;
-    ShareNetState(this, index);
+    ShareNetStateOf(this, index);
 }
 
 // 0x00252A08
@@ -799,8 +802,8 @@ void BsFishFieldMgr::UpdateWaterItems()
                 const nn::math::VEC3* player = PlayerGetActorPosition(netgame::PLAYER_NO_MY_NO, true);
                 if (player != NULL) {
                     const f32 dz = water.pos.z - player->z;
-                    if (dz > g_WaterItemStartMinZ && dz < g_WaterItemStartMaxZ &&
-                        fabsf(water.pos.x - player->x) < g_WaterItemStartMaxX) {
+                    if (dz > AcObjectBase::s_ViewAreaMinZ && dz < AcObjectBase::s_ViewAreaMaxZ &&
+                        fabsf(water.pos.x - player->x) < AcObjectBase::s_ViewAreaMaxX) {
                         water.timer = static_cast<s32>(static_cast<f32>(g_FishParams[water.fishId].seconds) * 30.0f);
                     }
                 }
@@ -972,7 +975,7 @@ void BsFishFieldMgr::UpdateFish()
         }
         for (ListFishEntry* entry = m_pNewest; entry != NULL; entry = entry->next) {
             if (entry->actor != NULL) {
-                Func1EAAFC(entry->actor, player);
+                entry->actor->FleeFromPlayer(player);
             }
         }
     }
@@ -982,7 +985,7 @@ void BsFishFieldMgr::UpdateFish()
     // (the free entries have no fish)
     for (ListFishEntry* entry = m_pFree; entry != NULL; entry = entry->next) {
         m_NetStates[entry->index].id = item::FISH_ID_INVALID;
-        ShareNetState(this, entry->index);
+        ShareNetStateOf(this, entry->index);
     }
 }
 
@@ -996,13 +999,13 @@ u8 BsFishFieldMgr::GetWaterItemNum()
 }
 
 // 0x0025419C
-bool BsFishFieldMgr::IsDiveUnit(const s32* unit)
+bool BsFishFieldMgr::IsDiveUnit(const s32* units, u8, u8)
 {
     if (s_pInstance == NULL) {
         return false;
     }
     nn::math::VEC3 position;
-    FdInfo::ToCenterWorld(&position, unit[0], unit[1], unit[2], unit[3]);
+    FdInfo::ToCenterWorld(&position, units[0], units[1], units[2], units[3]);
     position.y = 0.0f;
     return s_pInstance->IsDiveArea(&position);
 }
@@ -1070,10 +1073,10 @@ void BsFishFieldMgr::ResetJellyfishTimer()
 }
 
 // 0x002544C0
-bool BsFishFieldMgr::IsAnyFishVfA8()
+bool BsFishFieldMgr::IsAnyFishAtFloat()
 {
     for (ListFishEntry* entry = m_pNewest; entry != NULL; entry = entry->next) {
-        if (entry->actor != NULL && entry->actor->vf_0xA8()) {
+        if (entry->actor != NULL && entry->actor->IsAtFloat()) {
             return true;
         }
     }
@@ -1106,7 +1109,7 @@ bool BsFishFieldMgr::CreateFish(item::FishID id, const nn::math::VEC3& position,
         }
     } while (isUsed);
     entry->serial = m_Serial;
-    const u32 arg = Func1F491C(id, entry->serial, entry->index, 0, 0);
+    const u32 arg = AcObjectBase::MakeCreateArg(id, entry->serial, entry->index, 0, 0);
     entry->alloc.m_pHeap->freeAll();
     {
         sead::ScopedCurrentHeapSetter setter(entry->alloc.m_pHeap);
@@ -1116,12 +1119,12 @@ bool BsFishFieldMgr::CreateFish(item::FishID id, const nn::math::VEC3& position,
     if (entry->actor != NULL) {
         m_NetStates[m_pFree->index].id = id;
         m_NetStates[m_pFree->index].serial = entry->serial;
-        m_NetStates[m_pFree->index].state = entry->actor->vf_0xB4();
+        m_NetStates[m_pFree->index].state = entry->actor->GetInitialState();
         m_NetStates[m_pFree->index].owner = OWNER_STAGE;
         m_NetStates[m_pFree->index].posX = static_cast<u32>(position.x) >> 2;
         m_NetStates[m_pFree->index].posZ = static_cast<u32>(position.z) >> 2;
         m_NetStates[m_pFree->index].isPending = false;
-        ShareNetState(this, m_pFree->index);
+        ShareNetStateOf(this, m_pFree->index);
     }
     m_pFree = entry->next;
     entry->next = m_pNewest;
@@ -1197,7 +1200,7 @@ void BsFishFieldMgr::CreateFishFromNetStates()
         rotation.z.value = 0;
         const u8 id = state.id;
         found->serial = static_cast<u8>(state.serial);
-        const u32 arg = Func1F491C(id, found->serial, found->index, 0, 0);
+        const u32 arg = AcObjectBase::MakeCreateArg(id, found->serial, found->index, 0, 0);
         g_FishPlaceFuncs2[id](&position, &rotation, id);
         found->alloc.m_pHeap->freeAll();
         sead::ScopedCurrentHeapSetter setter(found->alloc.m_pHeap);
@@ -1209,7 +1212,7 @@ void BsFishFieldMgr::CreateFishFromNetStates()
 void BsFishFieldMgr::StartWaterItem(u8 id, u32 index)
 {
     s32 unit[4];
-    if (!Func1F493C(unit, IsDiveUnit, id, 10)) {
+    if (!AcObjectBase::FindDiveUnit(unit, IsDiveUnit, id, 10)) {
         return;
     }
     nn::math::VEC3 position;
@@ -1249,7 +1252,7 @@ void BsFishFieldMgr::StartWaterItem(u8 id, u32 index)
     water.unitZ = unitZ;
     water.state = WaterItem::STATE_APPEAR;
     water.moveType = g_FishParams[water.fishId].moveType;
-    const f32 scale = Func27DEF8(Func1E9678(id));
+    const f32 scale = AcFishFieldBase::GetShadowLength(AcFishCommon::GetShadowSize(id));
     water.model.SetScale(nn::math::VEC3(scale, scale, scale));
     ResourceGetSkeletal::SetSeaShadowAlpha(&water.model, 255);
     nn::math::MTX34 matrix;

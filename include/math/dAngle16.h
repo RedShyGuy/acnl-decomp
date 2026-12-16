@@ -2,6 +2,12 @@
 
 #include "decomp.h"
 
+namespace nn {
+namespace math {
+struct VEC3_;
+}
+} // namespace nn
+
 namespace math {
 class Angle16
 {
@@ -28,6 +34,9 @@ extern const f32 RAD_TO_DEG;
 
 // the angle of Angle16::Atan2 in radians (name is ours)
 f32 Atan2Rad(f32 y, f32 x); // 0x00566758
+
+// the angle about y of the direction from from to to (Atan2 of the differences in x and z; name is ours)
+Angle16 GetAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to); // 0x00566534
 
 // a rotation as three angles (name is ours; an aggregate: the stage definitions are arrays of it)
 struct Angle16Vec3

@@ -13,6 +13,8 @@ class AcFsMuSeaConger : public ::AcFishMuseumBase, public ::ObjectState<AcFsMuSe
 public:
     AcFsMuSeaConger(); // ctor address unknown
     virtual ~AcFsMuSeaConger(); // ModuleMusFish.cro +0x00B280 slot 0x00
+    // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x00AD10, the table gets it from the import table of static.crs)
     virtual oml::framework::Result Finalize(); // ModuleMusFish.cro +0x00B178 slot 0x18
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x00A984 slot 0x20
 };

@@ -12,6 +12,7 @@
 #include "Other/dTicketList.h"
 #include "Other/dUlcdFramework.h"
 #include "Sc/dScStageExtern.h"
+#include "Player/dPlayerWork.h"
 #include "Sound/sound_Extern.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvFgBlock.h"
@@ -155,8 +156,8 @@ oml::framework::Result ScStage::Calc()
     }
     Func52E654();
     Func4DEC78();
-    std::memset(g_UnknownAAEAF4.data, 0, sizeof(g_UnknownAAEAF4.data));
-    g_UnknownAAEAF4.flag = 0;
+    std::memset(g_PlayerWork.stage.unitMarks[0].bits, 0, sizeof(g_PlayerWork.stage.unitMarks[0].bits));
+    g_PlayerWork.stage.unitMarks[0].isSet = false;
     g_StageFrameCounter++;
     time::Update();
     if (m_IsGameStage) {

@@ -30,7 +30,7 @@ bool Func309C6C(u8 id, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 u8 Func30BA74(); // 0x0030BA74
 // the player can be seen (flags of the player actor and of 0xAAEAD4)
 // two kinds of the field at the position (StageOpusVillageDowntown compares them with 1/5 and 4)
-void Func307340(s32* kindX, s32* kindZ, const nn::math::VEC3* pos); // 0x00307340
+void Func307340(s32* kindX, s32* kindZ, const nn::math::VEC3_* pos); // 0x00307340
 // a state of the game for StageOpusDream (bool)
 bool Func6A6640(); // 0x006A6640
 // a state of the game for StageOpusShowroom (bool)

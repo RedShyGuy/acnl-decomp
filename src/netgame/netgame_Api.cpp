@@ -57,6 +57,13 @@ bool IsMultiPlayer()
     return NetGameMgr::s_pInstance->IsMultiPlayer();
 }
 
+// a second entry into IsMultiPlayer (only a nop in front of it)
+// 0x00300834 (name is ours)
+bool IsMultiPlayerEntry()
+{
+    return IsMultiPlayer();
+}
+
 // 0x00305ED8 | libgarden
 Type GetNetgameType()
 {

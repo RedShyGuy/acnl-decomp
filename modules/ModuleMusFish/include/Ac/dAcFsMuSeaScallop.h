@@ -13,5 +13,7 @@ class AcFsMuSeaScallop : public ::AcFishMuseumBase, public ::ObjectState<AcFsMuS
 public:
     AcFsMuSeaScallop(); // ctor address unknown
     virtual ~AcFsMuSeaScallop(); // ModuleMusFish.cro +0x00F4FC slot 0x00
+    // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x0151A4, the table gets it from the import table of static.crs)
     virtual bool CanCalc() const; // ModuleMusFish.cro +0x014F98 slot 0x20
 };

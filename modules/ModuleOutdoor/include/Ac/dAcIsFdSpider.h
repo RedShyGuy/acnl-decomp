@@ -14,5 +14,12 @@ class AcIsFdSpider : public ::AcInsectFieldBase, public ::ResourceGetSklVis, pub
 public:
     AcIsFdSpider(); // ctor address unknown
     virtual ~AcIsFdSpider(); // ModuleOutdoor.cro +0x012450 slot 0x00
+    // the place of a new insect (g_InsectPlaceFuncs); false: none
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x011950, the table gets it from the import table of static.crs)
+    // the place of an insect from the net states (g_InsectNetPlaceFuncs; in the main program)
+    static void PlaceFromNet(nn::math::VEC3*, math::Angle16Vec3*, u8) // 0x001EDAD8
+    {
+        // empty (in the original too)
+    }
     virtual oml::framework::Result Draw(); // ModuleOutdoor.cro +0x0121E4 slot 0x30
 };

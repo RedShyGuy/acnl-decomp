@@ -168,6 +168,22 @@ void AcPlayer::Unknown870::Clear()
     unknownC = 0.0f;
 }
 
+// 0x00758B50 (name is ours)
+nn::math::VEC3 AcPlayer::Unknown870::GetPosition() const
+{
+    nn::math::VEC3 position(unknownC, 0.0f, unknown10);
+    position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
+    return position;
+}
+
+// 0x00758B88 (name is ours)
+void AcPlayer::Unknown870::GetUnit(s32& x, s32& z) const
+{
+    nn::math::VEC3 position(unknownC, 0.0f, unknown10);
+    position.y = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
+    FdInfo::ToUnit(x, z, position);
+}
+
 // 0x0068EC58
 AcPlayer::AcPlayer()
     : m_ActionFlags(), m_AddedMixes(), m_StruggleLeft(300), m_StruggleCooldown(0), m_CurrentAction(0), m_PreviousAction(0),

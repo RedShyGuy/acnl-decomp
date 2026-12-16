@@ -59,23 +59,3 @@ void Func52E654(); // 0x0052E654
 void Func4DEC78(); // 0x004DEC78
 void Func1E6488(); // 0x001E6488
 
-// a bit for each unit of the 112x112 units of the field, cleared by Calc every frame (AcPlayer::UpdateRodFall marks
-// the unit of the object at its float)
-struct UnknownAAEAF4
-{
-    // sets the bit of unit (x, z) and the flag (name is ours)
-    void SetUnit(s32 x, s32 z)
-    {
-        if (static_cast<u32>(x) < 112 && static_cast<u32>(z) < 112) {
-            const u32 index = z * 112 + x;
-            if (index < sizeof(data) * 8) {
-                data[index >> 3] |= 1 << (index & 7);
-                flag = 1;
-            }
-        }
-    }
-
-    u8 data[0x620];
-    u8 flag; // 0x620
-};
-extern UnknownAAEAF4 g_UnknownAAEAF4;

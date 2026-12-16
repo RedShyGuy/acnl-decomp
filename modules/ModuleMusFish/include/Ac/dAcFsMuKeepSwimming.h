@@ -13,4 +13,6 @@ class AcFsMuKeepSwimming : public ::AcFishMuseumBase, public ::ObjectState<AcFsM
 public:
     AcFsMuKeepSwimming(); // ctor address unknown
     virtual ~AcFsMuKeepSwimming(); // ModuleMusFish.cro +0x01677C slot 0x00
+    // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x0164A4, the table gets it from the import table of static.crs)
 };

@@ -3,8 +3,9 @@
 #include "Ac/dAcInsectFieldSwim.h"
 #include "Ac/dAcIsFdWaterBeetle.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x0528F0
 AcIsFdWaterBeetle::AcIsFdWaterBeetle()
+    : m_Frames(0), m_FrameLimit(0), m_Unknown240(false), m_Unknown244(0.0f)
 {
 }
 

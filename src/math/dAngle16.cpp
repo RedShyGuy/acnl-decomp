@@ -1,4 +1,5 @@
 #include "math/dAngle16.h"
+#include "nn/math/math_Vector3.h"
 #include <cmath>
 #include <cstring>
 
@@ -155,6 +156,12 @@ math::Angle16 math::Angle16::Atan2(float y, float x)
 f32 math::Atan2Rad(f32 y, f32 x)
 {
     return static_cast<f32>(static_cast<s16>(math::Angle16::Atan2(y, x).value)) * 9.5873806e-05f;
+}
+
+// 0x00566534 (name is ours)
+math::Angle16 math::GetAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to)
+{
+    return Angle16::Atan2(to->x - from->x, to->z - from->z);
 }
 
 #include "stage/stage_Extern.h"

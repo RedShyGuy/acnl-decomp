@@ -8,7 +8,7 @@ const s32 VARIABLE_MOVING = 13;
 } // namespace
 
 // 0x002E92B4
-SoundObjInsectFish::SoundObjInsectFish() : m_Kind(0), _60(1.0f), m_IsMoving(false)
+SoundObjInsectFish::SoundObjInsectFish() : m_Kind(0), m_SizeScale(1.0f), m_IsMoving(false)
 {
     m_Priority = 6;
 }
@@ -18,6 +18,19 @@ SoundObjInsectFish::SoundObjInsectFish() : m_Kind(0), _60(1.0f), m_IsMoving(fals
 SoundObjInsectFish::~SoundObjInsectFish()
 {
     // (only the base is destroyed)
+}
+
+// 0x002E8A84 (name is ours)
+void SoundObjInsectFish::Start(const nn::math::VEC3* world, const nn::math::VEC3* relative, u16 kind, f32 sizeScale)
+{
+    if (m_IsActive) {
+        return;
+    }
+    // (the distance curve of the insects and fish)
+    m_Type = 4;
+    SoundObjBase::Start(world, relative);
+    m_Kind = kind;
+    m_SizeScale = sizeScale;
 }
 
 // 0x002E8AC4

@@ -33,5 +33,8 @@ s32 Func2C0284(SvPlayerInventory* inventory, u32 bells); // 0x002C0284
 void Func24C24C(SvPlayerSpecialMail* mail); // 0x0024C24C
 // the outfit of a mannequin is put on
 void Func27B318(SvPlayerOutfit* outfit, SvMannequin* mannequin, bool flag); // 0x0027B318
+// the mannequin of the index (an index out of range gives the first; the checked array access of ARMCC as an own copy)
 SvMannequin* Func2A775C(SvMannequin* mannequins, u32 index); // 0x002A775C
+// (another copy of the same code, AcFtrMannequin::GetMannequin)
+SvMannequin* Func71CDDC(SvMannequin* mannequins, u32 index); // 0x0071CDDC
 void Func4E893C(const SvFgName* item); // 0x004E893C

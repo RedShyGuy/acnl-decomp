@@ -1,6 +1,7 @@
 #include "Sv/dSvMyDesign.h"
 
 #include <cstring>
+#include "Ac/dAcFtrMannequin.h"
 #include "Item/dResLoader.h"
 #include "Other/dTextureImage.h"
 #include "Sv/dSvApi.h"
@@ -211,9 +212,9 @@ void OnDesignChanged(u16 id, bool isFromNetwork)
     }
     netgame::GetDefaultSaveNo(4); // (the result is not used)
     if (SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(sub))) {
-        Func24F5CC(sub, index, true);
+        AcFtrMannequin::RemoveDesign(sub, index, true);
     } else {
-        Func24F5CC(sub, index, false);
+        AcFtrMannequin::RemoveDesign(sub, index, false);
     }
     Func4E638C(sub, index, !isFromNetwork);
 }

@@ -14,4 +14,6 @@ class AcIsMuStump : public ::AcInsectMuseumBase, public ::ResourceLoadAsyncSkele
 public:
     AcIsMuStump(); // ctor address unknown
     virtual ~AcIsMuStump(); // ModuleMusIns.cro +0x001C30 slot 0x00
+    // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x001970, the table gets it from the import table of static.crs)
 };

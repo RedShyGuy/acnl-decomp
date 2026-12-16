@@ -81,8 +81,6 @@ const u16 ANT_CHECK_FRAMES = 150;
 const u8 FLEE_FRAMES = 10;
 // the frames of the timer of an actor
 const s32 ACTOR_TIMER_FRAMES = 300;
-// AcInsectCommon::m_State of an active insect
-const u8 INSECT_STATE_ACTIVE = 2;
 
 // the weather is rain / snow
 DECOMP_ALWAYS_INLINE bool IsRainWeather(u32 weather)
@@ -121,14 +119,14 @@ DECOMP_ALWAYS_INLINE void StopInsectsForWeather(BsInsectFieldMgr* mgr)
     BsInsectFieldMgr::s_Weather = weather::GetCurrentWeather();
     for (BsInsectFieldMgr::ListInsectEntry* entry = mgr->m_pNewest; entry != NULL; entry = entry->next) {
         AcInsectFieldBase* insect = entry->actor;
-        if (insect != NULL && insect->m_State == INSECT_STATE_ACTIVE && !mgr->IsAllowedInWeather(insect->m_InsectId)) {
-            entry->actor->vf_0xA8();
+        if (insect != NULL && insect->m_InitState == AcObjectBase::INIT_STATE_DONE && !mgr->IsAllowedInWeather(insect->m_InsectId)) {
+            entry->actor->GoAway();
         }
     }
     if (IsRainWeather(BsInsectFieldMgr::s_Weather)) {
         AcInsectFieldBase* ants = mgr->m_ListInsects2[1].actor;
         if (ants != NULL) {
-            ants->vf_0xA8();
+            ants->GoAway();
         }
     }
 }
@@ -180,7 +178,7 @@ bool BsInsectFieldMgr::CreateAnts(const nn::math::VEC3* position)
     }
     ListInsectEntry* entry = &s_pInstance->m_ListInsects2[1];
     entry->serial = s_pInstance->MakeSerial();
-    const u32 arg = Func1F491C(item::INSECT_ID_ANT, entry->serial, entry->index, 0, 0);
+    const u32 arg = AcObjectBase::MakeCreateArg(item::INSECT_ID_ANT, entry->serial, entry->index, 0, 0);
     entry->alloc.m_pHeap->freeAll();
     sead::ScopedCurrentHeapSetter setter(entry->alloc.m_pHeap);
     entry->actor = static_cast<AcInsectFieldBase*>(
@@ -196,7 +194,7 @@ bool BsInsectFieldMgr::CreateFly(const nn::math::VEC3* position)
     }
     s32 unit[2];
     FdInfo::ToUnit(unit[0], unit[1], *position);
-    if (Func1F4F58(unit, item::INSECT_ID_FLY, true)) {
+    if (AcObjectBase::IsUnitInView(unit, item::INSECT_ID_FLY, true)) {
         return false;
     }
     if (SpawnInsect(item::INSECT_ID_FLY, position)) {
@@ -297,7 +295,7 @@ bool BsInsectFieldMgr::CreateBees(const nn::math::VEC3* position)
     }
     ListInsectEntry* entry = &s_pInstance->m_ListInsects2[0];
     entry->serial = s_pInstance->MakeSerial();
-    const u32 arg = Func1F491C(item::INSECT_ID_BEE, entry->serial, entry->index, 0, 0);
+    const u32 arg = AcObjectBase::MakeCreateArg(item::INSECT_ID_BEE, entry->serial, entry->index, 0, 0);
     entry->alloc.m_pHeap->freeAll();
     sead::ScopedCurrentHeapSetter setter(entry->alloc.m_pHeap);
     entry->actor = static_cast<AcInsectFieldBase*>(
@@ -347,13 +345,13 @@ void BsInsectFieldMgr::UpdateAnts()
         m_AntTimer = 0;
         bool hasFly = false;
         // (flies come too, unless a Rafflesia has them)
-        bool (*isFlyFood)(const SvFgName* item) = NULL;
+        AcObjectBase::InsectUnitTest isFlyFood = NULL;
         if (!s_HasRafflesia && m_pFree != NULL && !IsSnowWeather(weather) && netgame::Func2FF63C(100) <= 80) {
             isFlyFood = IsFlyFood;
         }
         s32 antUnit[2];
         s32 flyUnit[2];
-        if (!Func1F4C90(antUnit, flyUnit, &hasFly, IsAntFood, isFlyFood, item::INSECT_ID_ANT, item::INSECT_ID_FLY)) {
+        if (!AcObjectBase::FindFoodUnits(antUnit, flyUnit, &hasFly, IsAntFood, isFlyFood, item::INSECT_ID_ANT, item::INSECT_ID_FLY)) {
             s_AntState = ANT_STATE_NONE;
         } else {
             s_AntUnit[0] = antUnit[0];
@@ -369,7 +367,7 @@ void BsInsectFieldMgr::UpdateAnts()
     }
     case ANT_STATE_FOUND: {
         s32 unit[2] = {s_AntUnit[0], s_AntUnit[1]};
-        if (Func1F4F58(unit, item::INSECT_ID_ANT, true)) {
+        if (AcObjectBase::IsUnitInView(unit, item::INSECT_ID_ANT, true)) {
             return;
         }
         if (++m_AntTimer <= ANT_CHECK_FRAMES) {
@@ -384,7 +382,7 @@ void BsInsectFieldMgr::UpdateAnts()
         s32 unitZ;
         FdInfo::ToBlockAndLocalUnit(blockX, blockZ, unitX, unitZ, s_AntUnit[0], s_AntUnit[1]);
         const SvFgName* item = field->GetFg(blockX, blockZ, unitX, unitZ, 0);
-        if (item != NULL && IsAntFood(item)) {
+        if (item != NULL && IsAntFood(item, NULL, 0)) {
             nn::math::VEC3 position;
             FdInfo::ToCenterWorld(&position, s_AntUnit[0], s_AntUnit[1]);
             if (CreateAnts(&position)) {
@@ -401,7 +399,7 @@ void BsInsectFieldMgr::UpdateAnts()
 }
 
 // 0x002AB52C
-bool BsInsectFieldMgr::IsAntFood(const SvFgName* item)
+bool BsInsectFieldMgr::IsAntFood(const SvFgName* item, const s32*, u8)
 {
     const u32 kind = item->GetKind();
     if (kind == item::KIND_BAD_KABU || kind == item::KIND_CANDY || kind == item::KIND_LOLLIPOP ||
@@ -414,7 +412,7 @@ bool BsInsectFieldMgr::IsAntFood(const SvFgName* item)
 }
 
 // 0x002AB56C
-bool BsInsectFieldMgr::IsFlyFood(const SvFgName* item)
+bool BsInsectFieldMgr::IsFlyFood(const SvFgName* item, const s32*, u8)
 {
     const u32 kind = item->GetKind();
     if (kind == item::KIND_BAD_KABU || kind == item::KIND_DUST) {
@@ -786,7 +784,7 @@ bool BsInsectFieldMgr::FindSnowballForDungBeetle(nn::math::VEC3* position)
         const nn::math::VEC3 at = snowball->m_Position;
         s32 unit[2];
         FdInfo::ToUnit(unit[0], unit[1], at);
-        if (!Func1F4F58(unit, item::INSECT_ID_DUNG_BEETLE, true)) {
+        if (!AcObjectBase::IsUnitInView(unit, item::INSECT_ID_DUNG_BEETLE, true)) {
             m_IsSnowballUsed[i] = true;
             *position = at;
             m_DungBeetleSnowball = i;
@@ -863,7 +861,7 @@ void BsInsectFieldMgr::CreateInsectFromNetState(u32 index)
         return;
     }
     found->serial = static_cast<u8>(state.serial);
-    const u32 arg = Func1F491C(id, found->serial, index, 0, 0);
+    const u32 arg = AcObjectBase::MakeCreateArg(id, found->serial, index, 0, 0);
     g_InsectNetPlaceFuncs[id](&position, &rotation, id);
     CreateActor(this, found, id, arg, &position, &rotation);
 }
@@ -941,8 +939,8 @@ void BsInsectFieldMgr::UpdateEventStops()
                 const u8 id = insect->m_InsectId;
                 if ((id == item::INSECT_ID_MOSQUITO || id == item::INSECT_ID_TARANTULA ||
                      id == item::INSECT_ID_SCORPION) &&
-                    insect->m_State == INSECT_STATE_ACTIVE) {
-                    insect->vf_0xA8();
+                    insect->m_InitState == AcObjectBase::INIT_STATE_DONE) {
+                    insect->GoAway();
                 }
             }
         }
@@ -955,8 +953,8 @@ void BsInsectFieldMgr::UpdateEventStops()
                 insect->Stop();
             } else if (g_Byte0x951153 | static_cast<s8>(g_Byte0x951155)) {
                 if (!demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false) && i == 0 &&
-                    insect->m_State == INSECT_STATE_ACTIVE) {
-                    insect->vf_0xA8();
+                    insect->m_InitState == AcObjectBase::INIT_STATE_DONE) {
+                    insect->GoAway();
                 }
             }
         }
@@ -980,7 +978,7 @@ void BsInsectFieldMgr::SyncNetStates()
         const NetInsectState& state = m_NetInsectStates[i];
         if (insect != NULL) {
             if (state.id == item::INSECT_ID_INVALID && static_cast<u8>(state.serial) == insect->m_Serial &&
-                insect->vf_0xB8()) {
+                insect->IsRemovedWithNetState()) {
                 insect->Stop();
             }
             if (state.id != insect->m_InsectId || static_cast<u8>(state.serial) != insect->m_Serial) {
@@ -1029,18 +1027,18 @@ void BsInsectFieldMgr::CreateInsect(item::InsectID id, const nn::math::VEC3& pos
 {
     ListInsectEntry* entry = m_pFree;
     entry->serial = MakeSerial();
-    const u32 arg = Func1F491C(id, entry->serial, entry->index, 0, 0);
+    const u32 arg = AcObjectBase::MakeCreateArg(id, entry->serial, entry->index, 0, 0);
     CreateActor(this, entry, id, arg, &position, &rotation);
     if (entry->actor != NULL) {
         const s32 index = m_pFree->index;
         NetInsectState& state = m_NetInsectStates[index];
         state.id = id;
         state.serial = entry->serial;
-        state.state = entry->actor->vf_0xB4();
+        state.state = entry->actor->GetNetStateValue();
         state.owner = netgame::GetMyPlayerNo();
         state.posX = static_cast<u32>(position.x) >> 2;
         state.posZ = static_cast<u32>(position.z) >> 2;
-        state._unk44 = 0;
+        state.isShown = 0;
         ShareNetStateOf(this, index);
     }
     m_pFree = entry->next;
@@ -1092,13 +1090,13 @@ void BsInsectFieldMgr::UpdateFlee()
         }
         for (ListInsectEntry* entry = m_pNewest; entry != NULL; entry = entry->next) {
             AcInsectFieldBase* insect = entry->actor;
-            if (insect == NULL || insect->m_State != INSECT_STATE_ACTIVE) {
+            if (insect == NULL || insect->m_InitState != AcObjectBase::INIT_STATE_DONE) {
                 continue;
             }
             const f32 dx = insect->m_Position.x - position.x;
             const f32 dz = insect->m_Position.z - position.z;
             if (dx * dx + dz * dz < insect->m_Radius * insect->m_Radius) {
-                insect->vf_0xB0(&position, player);
+                insect->OnPlayerNear(&position, player);
             }
         }
     }

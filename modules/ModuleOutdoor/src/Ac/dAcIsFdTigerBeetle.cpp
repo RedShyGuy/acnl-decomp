@@ -3,9 +3,17 @@
 #include "Ac/dAcInsectFieldRestless.h"
 #include "Ac/dAcIsFdTigerBeetle.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x051D00
 AcIsFdTigerBeetle::AcIsFdTigerBeetle()
+    : AcInsectFieldRestless(&AcIsFdTigerBeetle::TestUnit), m_Unknown234(), m_Unknown23C(), m_Unknown244(),
+      m_Unknown258(1.0f), m_Unknown25C(0), m_Unknown25D(1)
 {
+}
+
+// ModuleOutdoor.cro +0x050C5C
+bool AcIsFdTigerBeetle::TestUnit(s32 x, s32 z, f32 height)
+{
+    return false;
 }
 
 // ModuleOutdoor.cro +0x051DC8 slot 0x00

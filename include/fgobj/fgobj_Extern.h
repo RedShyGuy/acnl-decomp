@@ -154,33 +154,3 @@ void Func150200(fgobj::ObjectBase* object); // 0x00150200 (ModuleFtr.cro +0x01D1
 void Func150208(s16 handle); // 0x00150208 (ModuleFtr.cro +0x01C450)
 s16 Func150210(fgobj::ObjectBase* object); // 0x00150210 (ModuleFtr.cro +0x01C400)
 
-
-// a bit for each unit of a field of 112 x 112 units and a flag that one was set (owner and meaning unknown: the fountain
-// fireworks set the units around them while they burn; read by AcFsFdShadow::vf_0x60 and fgobj::Proc::Calc)
-struct UnitBitsAAF736
-{
-    static const u32 SIZE = 112;
-
-    // (inline) the bit of the unit x, z (nothing outside)
-    void Set(s32 x, s32 z)
-    {
-        u32 index = (static_cast<u32>(x) < SIZE && static_cast<u32>(z) < SIZE) ? x + z * SIZE : SIZE * SIZE;
-        if (index < SIZE * SIZE) {
-            bits[index >> 3] |= 1 << (index & 7);
-            isSet = true;
-        }
-    }
-
-    // (inline) all bits and the flag are cleared (fgobj::Proc::Calc)
-    void Clear()
-    {
-        std::memset(bits, 0, sizeof(bits));
-        isSet = false;
-    }
-
-    u8 bits[SIZE * SIZE / 8];   // 0x000
-    bool isSet;                 // 0x620
-};
-extern UnitBitsAAF736 g_UnitBitsAAF736;
-// a second one right before it (owner unknown; BsSeadParticleMgr::Calc clears it every frame)
-extern UnitBitsAAF736 g_UnitBitsAAF115;

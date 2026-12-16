@@ -58,6 +58,8 @@ void RotateY(nn::math::VEC3_* v, math::Angle16 angle); // 0x0056AD0C
 // a random value in [0, 1) (name is ours)
 f32 GetRandomF01(); // 0x005666E8
 f32 GetRandomF(f32 max); // 0x005666F8
+// steps value towards target in x and z by scale of the distance, at most maxStep (y stays; name is ours)
+void ChaseXZ(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep); // 0x00566550
 void SetupField(); // 0x006A6AFC
 void DestroyField(); // 0x006A7424
 void ResetStageList(); // 0x006E4FE0

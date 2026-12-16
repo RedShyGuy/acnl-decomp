@@ -27,6 +27,7 @@
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/gfx/res/gfx_ResMaterial.h"
 #include "nw/gfx/res/gfx_ResModel.h"
+#include "Bs/dBsFishFieldMgrExtern.h"
 #include "Particle/dParticleId.h"
 #include "sead/seadHeap.h"
 #include "sead/seadMathCalcCommon.h"
@@ -254,6 +255,109 @@ bool ToolBank::LoadResource(const Keyword& keyword, u32 slot)
 void ToolBank::SetHookedTarget(const nn::math::VEC3* position)
 {
     m_HookedTarget = *position;
+}
+
+// (a function of the player bank code next to PlayerBottomsBank)
+// 0x002D0EEC (name is ours)
+ToolBank* ToolBank::GetOfPlayer(netgame::PlayerNo player)
+{
+    AcPlayer* actor = PlayerGetActorCopy(player, false);
+    if (actor == NULL) {
+        return NULL;
+    }
+    return actor->m_Model.GetToolBank();
+}
+
+// 0x002D0F64 (name is ours)
+ToolBank::FishHandle* ToolBank::GetFloatHandleOfPlayer(const netgame::PlayerNo& player)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank == NULL) {
+        return NULL;
+    }
+    return &bank->m_FloatHandle;
+}
+
+// 0x00720354 (name is ours)
+u32 ToolBank::GetRodKindOfPlayer(const netgame::PlayerNo& player)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank == NULL) {
+        return 0;
+    }
+    const u16 id = GetFgNameId(&bank->m_Keywords[bank->GetCurrentSlot()].m_Name);
+    if (id == SvFgName::NAME_SILVER_ROD) {
+        return 1;
+    }
+    if (id == SvFgName::NAME_GOLDEN_ROD) {
+        return 2;
+    }
+    return 0;
+}
+
+// 0x0072039C (name is ours)
+bool ToolBank::BiteFloatOfPlayer(const netgame::PlayerNo& player)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank == NULL) {
+        return false;
+    }
+    AcPlayer* actor = PlayerGetActorCopy(player, false);
+    if (actor == NULL) {
+        return false;
+    }
+    nn::math::MTX34 matrix;
+    actor->m_Model.GetBoneMatrix(&matrix, actor->m_Model.m_BoneIndices[HumanModel::BONE_R_HAND], false);
+    bank->BiteFloat(actor, &matrix);
+    return true;
+}
+
+// 0x00720408 (name is ours)
+void ToolBank::SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const nn::math::VEC3* position)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank != NULL) {
+        bank->SetHookedTarget(position);
+    }
+}
+
+// 0x00720430 (name is ours)
+void ToolBank::PlayFloatSplashOfPlayer(const netgame::PlayerNo& player)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank != NULL) {
+        bank->PlayFloatSplash();
+    }
+}
+
+// 0x00720450 (name is ours)
+bool ToolBank::GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank == NULL) {
+        return false;
+    }
+    if (out != NULL) {
+        *out = bank->m_FloatPosition;
+    }
+    return true;
+}
+
+// 0x00720490 (name is ours)
+bool ToolBank::GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out)
+{
+    ToolBank* bank = GetOfPlayer(player);
+    if (bank == NULL) {
+        return false;
+    }
+    if (out != NULL) {
+        *out = bank->m_FloatPosition;
+    }
+    FishHandle* handle = GetFloatHandleOfPlayer(player);
+    if (handle != NULL && handle->m_pFish != NULL) {
+        return false;
+    }
+    return bank->m_FloatState == FLOAT_STATE_FLOAT;
 }
 
 // 0x006BF644 (name is ours)
@@ -666,7 +770,7 @@ void ToolBank::ChangeFloatState(u32 state, const Actor* actor, const nn::math::M
     if (state < FLOAT_STATE_NUM) {
         const FloatStateInfo& info = s_FloatStates[state];
         if (info.isClearHandle) {
-            m_FloatHandle.m_Value = 0;
+            m_FloatHandle.m_pFish = NULL;
         }
         (this->*info.enter)(actor, matrix);
     }
@@ -1254,7 +1358,7 @@ void ToolBank::UpdateFloatSink(const Actor* actor, const nn::math::MTX34* matrix
 // 0x006C2854 (name is ours)
 void ToolBank::UpdateFloatBite(const Actor* actor, const nn::math::MTX34* matrix)
 {
-    if (m_FloatHandle.m_Value != 0) {
+    if (m_FloatHandle.m_pFish != NULL) {
         if (FdInfo::IsPart95E93ENonZero(m_FloatPosition, FIELD_NAME_CURRENT)) {
             ssys::ma::Chase(&m_FloatPosition.y, FdInfo::GetSurfaceHeightEx(m_FloatPosition, FIELD_NAME_CURRENT) - 3.5f, 2.0f);
         }
@@ -1407,7 +1511,7 @@ void ToolBank::PullOutFloat(const Actor* actor, const nn::math::MTX34* matrix, u
     m_PullOutAnimId = humanAnimId;
     ChangeFloatState(FLOAT_STATE_PULL_OUT, actor, matrix);
     if (isReleaseHandle) {
-        Func27E23C(&m_FloatHandle.m_Value, 0);
+        m_FloatHandle.Set(NULL);
     }
 }
 
@@ -1434,16 +1538,16 @@ void ToolBank::EnterFloatHooked(const Actor* actor, const nn::math::MTX34* matri
     m_HookedTarget = m_FloatPosition;
     m_HookedMaxDistance = 2.5f;
     m_HookedDistance = 0.0f;
-    if (m_FloatHandle.m_Value != 0) {
-        switch (Func71B550(&m_FloatHandle.m_Value)) {
-        case 2:
-        case 3:
-        case 6:
+    if (m_FloatHandle.m_pFish != NULL) {
+        switch (m_FloatHandle.GetShadowSize()) {
+        case FISH_SHADOW_MEDIUM:
+        case FISH_SHADOW_LARGE:
+        case FISH_SHADOW_NARROW:
             m_HookedMaxDistance = 3.5f;
             break;
-        case 4:
-        case 5:
-        case 7:
+        case FISH_SHADOW_VERY_LARGE:
+        case FISH_SHADOW_HUGE:
+        case FISH_SHADOW_FIN:
             m_HookedMaxDistance = 5.5f;
             break;
         }
@@ -1622,7 +1726,7 @@ void ToolBank::ExitFloatFloat(u32 nextState)
 // 0x006C3868 (name is ours)
 void ToolBank::ExitFloatPullOut(u32 nextState)
 {
-    m_FloatHandle.m_Value = 0;
+    m_FloatHandle.m_pFish = NULL;
     if (m_PullOutEffect.GetEmitterSet() != NULL) {
         m_PullOutEffect.Release();
     }

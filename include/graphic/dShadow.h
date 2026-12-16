@@ -37,3 +37,8 @@ struct Shadow
 };
 ASSERT_SIZE(Shadow, 0x8C);
 } // namespace graphic
+
+// a blob shadow of the pool for this frame (opacity clamped to 0..1; the other arguments as in Shadow::Set; nothing
+// when the pool is empty; name is ours)
+void DrawShadow(const nn::math::VEC3* position, s16 curveAngle, bool unknown, u8 kind, s16 unknown2, f32 size,
+                f32 size2, f32 offset, f32 opacity); // 0x006EFEEC

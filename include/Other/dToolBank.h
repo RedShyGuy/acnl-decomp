@@ -69,13 +69,22 @@ public:
         bool isClearHandle;       // 0x19 m_FloatHandle is cleared when the state starts
     };
 
-    // a handle of a game object (cleared by the destructor)
-    struct ObjectHandle
+    // the fish at the float (cleared by the destructor; names are ours)
+    struct FishHandle
     {
-        ObjectHandle() : m_Value(0) {}
-        ~ObjectHandle() { m_Value = 0; }
+        FishHandle() : m_pFish(NULL) {}
+        ~FishHandle() { m_pFish = NULL; }
 
-        u32 m_Value; // 0x0 (0: none)
+        // slot 0x9C / 0xA0 of the fish (false without one)
+        bool Hook() const; // 0x0027E220
+        bool Land() const; // 0x0071B534
+        // the FishShadowSize of the fish (FISH_SHADOW_MEDIUM without one)
+        u8 GetShadowSize() const; // 0x0071B550
+        // the item of the fish (slot 0xA4; SvFgName::s_Empty without one)
+        SvFgName GetItem() const; // 0x0071B56C
+        void Set(AcFishFieldBase* fish); // 0x0027E23C
+
+        AcFishFieldBase* m_pFish; // 0x0 (NULL: none)
     };
 
     // three more models of a slot (the slingshot; a struct of its own: ARMCC builds the array with its constructor)
@@ -160,12 +169,26 @@ public:
     void ReelFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position); // 0x006C2D84
     void FloatFloat(const Actor* actor, const nn::math::MTX34* matrix, const nn::math::VEC3* position); // 0x006C2DB8
     // the float is pulled out of the water with the human animation (POLE_PUTBACK_1 / POLE_GET_1; isReleaseHandle: for
-    // POLE_PUTBACK_1, the handle is passed to Func27E23C)
+    // POLE_PUTBACK_1, the handle is cleared)
     void PullOutFloat(const Actor* actor, const nn::math::MTX34* matrix, u16 humanAnimId, bool isReleaseHandle); // 0x006C2DEC
     void SetWindmillTargetSpeed(f32 speed); // 0x006C3C68
     // the player number of the owner (and whether it is the player of this machine)
     void SetPlayerNo(u32 playerNo); // 0x006C3E18
 
+    // the tool bank of the player (NULL: no player or no tool) / its float handle (names are ours)
+    static ToolBank* GetOfPlayer(netgame::PlayerNo player); // 0x002D0EEC
+    static FishHandle* GetFloatHandleOfPlayer(const netgame::PlayerNo& player); // 0x002D0F64
+    // the float of a player for the fish (AcFsFdShadow; copies of inline functions, names are ours): the rod of the
+    // player (AcFishFieldBase::RodKind: 1 NAME_SILVER_ROD, 2 NAME_GOLDEN_ROD, else 0), the float bitten by the fish
+    // (BiteFloat with the right hand of the player; false without the player), the target of the hooked fish, the
+    // splash of the float, its position (out may be NULL; false without the tool bank) and the same, true only when the
+    // float floats on the water and holds no fish
+    static u32 GetRodKindOfPlayer(const netgame::PlayerNo& player); // 0x00720354
+    static bool BiteFloatOfPlayer(const netgame::PlayerNo& player); // 0x0072039C
+    static void SetHookedTargetOfPlayer(const netgame::PlayerNo& player, const nn::math::VEC3* position); // 0x00720408
+    static void PlayFloatSplashOfPlayer(const netgame::PlayerNo& player); // 0x00720430
+    static bool GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720450
+    static bool GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720490
     // the kind of the field item at position (0: none, 1: kinds 0/2 of Func24066C, 2: other kinds)
     static s32 GetFieldItemKind(const nn::math::VEC3* position); // 0x006BF644
     // the position in front of the hand of model (always true)
@@ -286,8 +309,7 @@ public:
     nn::math::VEC3 m_FloatTarget;                       // 0x650 (y: the surface height there)
     math::Angle16Vec3 m_FloatRotation;                  // 0x65C
     math::Angle16Vec3 m_FloatTargetRotation;            // 0x662 (only x is used)
-    ObjectHandle m_FloatHandle;                         // 0x668 (an object of the game at the float, probably the fish:
-                                                        // Func71B550 gives the size class 2..7 for FLOAT_STATE_HOOKED)
+    FishHandle m_FloatHandle;                           // 0x668 the fish at the float
     nn::math::VEC3 m_FloatCastOffset;                   // 0x66C the offset of the float to the actor when cast
     f32 m_FloatShadowScale;                             // 0x678
     nn::math::MTX34 m_RodMatrix;                        // 0x67C the matrix of the tip of the rod (UpdateFloat)

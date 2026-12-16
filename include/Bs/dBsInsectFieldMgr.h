@@ -92,13 +92,13 @@ public:
         }
 
         u64 id : 7;       // item::InsectID (INSECT_ID_INVALID: none)
-        u64 state : 4;    // AcInsectFieldBase::vf_0xB4 of the insect
+        u64 state : 4;    // AcInsectFieldBase::GetNetStateValue of the insect
         u64 posX : 10;    // the position / 4
         u64 posZ : 10;
         u64 owner : 3;    // netgame::PlayerNo or OWNER_STAGE
         u64 serial : 8;   // ListInsectEntry::serial
         u64 _unk42 : 2;
-        u64 _unk44 : 1;   // (cleared by CreateInsect; meaning unknown)
+        u64 isShown : 1;  // a player shows the insect (BsShowMgr; cleared by CreateInsect)
         u64 _unk45 : 3;
     };
 #pragma pack(pop)
@@ -144,7 +144,13 @@ public:
     {
         u8 _unk00[0x10];
         const char* path;   // 0x10 the model file
-        u8 _unk14[0x4D - 0x14];
+        u8 _unk14[0x28 - 0x14];
+        f32 shadowSize;     // 0x28 (AcObjectBase::m_ShadowSize)
+        f32 viewRadius;     // 0x2C of the view sphere of a new insect (AcObjectBase::FindInsectUnit, IsUnitInView)
+        s32 fearRadius;     // 0x30 the radius of InsectFear (AcInsectCommon::m_Radius)
+        s32 calmLevel;      // 0x34 InsectFear::m_CalmLevel
+        s32 scaredLevel;    // 0x38 InsectFear::m_ScaredLevel
+        u8 _unk3C[0x4D - 0x3C];
         u8 isPermanent;     // 0x4D in a permanent entry (the bees, the ants)
         u8 _unk4E[0x50 - 0x4E];
     };
@@ -179,8 +185,9 @@ public:
     ListInsectEntry* GetPermanentEntry(u8 id); // 0x002AB114
     DECOMP_NOINLINE void UpdateAnts(); // 0x002AB2B4
     // the item is food for ants / for flies (not buried)
-    static bool IsAntFood(const SvFgName* item); // 0x002AB52C
-    static bool IsFlyFood(const SvFgName* item); // 0x002AB56C
+    // (the tests of AcObjectBase::FindFoodUnits; the units and the id are not read)
+    static bool IsAntFood(const SvFgName* item, const s32* units, u8 id); // 0x002AB52C
+    static bool IsFlyFood(const SvFgName* item, const s32* units, u8 id); // 0x002AB56C
     // the insect may spawn (in the dream town: only insects the player has caught or that are among the three listed)
     DECOMP_NOINLINE bool CanSpawn(u8 id); // 0x002AB5A0
     // the ants start to search for food (a thrown food item; fgobj::ObjectThrow)

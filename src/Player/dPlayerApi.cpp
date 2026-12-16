@@ -5330,8 +5330,8 @@ void PlayerStageWork::Reset()
     announcement = PlayerAnnouncement();
     unk_0x18 = NULL;
     for (u32 i = 0; i < 3; i++) {
-        memset(buffers[i].data, 0, sizeof(buffers[i].data));
-        buffers[i].count = 0;
+        memset(unitMarks[i].bits, 0, sizeof(unitMarks[i].bits));
+        unitMarks[i].isSet = false;
     }
     for (u32 i = 0; i < BeanLandList::NUM; i++) {
         beanLandList.positions[i] = nn::math::VEC3(0.0f, 0.0f, 0.0f);

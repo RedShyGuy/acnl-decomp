@@ -15,9 +15,6 @@ class PtclInstance;
 
 // Game functions that ToolBank calls (all names are ours, FuncXXXXXX after the address while the purpose is unknown).
 
-// (fish code, not decompiled) slot 0x9C of the object of a handle (false without one; AcFishFieldBase: always false)
-bool Func27E220(const void* handle); // 0x0027E220
-
 // the field item at a unit (field: 1 in the known calls); the low byte of unknown8 is the kind of the item (>= 252:
 // none)
 struct FieldItemInfo
@@ -47,13 +44,6 @@ void Func6EFAF4(const nn::math::VEC3* position, u32 unknown1, u32 unknown2, u32 
 bool Func6F9D80(const nn::math::VEC3* position, f32 radius); // 0x006F9D80
 // an entry of the field object of Func4E1338 at position (NULL: none)
 const void* Func4EA078(void* object, const nn::math::VEC3* position, u32 unknown); // 0x004EA078
-// the kind of the object of a handle (2..7)
-s32 Func71B550(const u32* handle); // 0x0071B550
-// (inline functions of the original with a copy in the shared code) slot 0xA0 of the object of a handle (false: none)
-bool Func71B534(const u32* handle); // 0x0071B534
-// slot 0xA4 of the object of a handle: an item (SvFgName::s_Empty: none)
-SvFgName Func71B56C(const u32* handle); // 0x0071B56C
-void Func27E23C(u32* handle, u32 unknown); // 0x0027E23C
 // the particle callback of the tool effects
 void Func6889B4(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x006889B4
 // two flags of the game (index 0/1) that the tools switch on and off (Func4DEF14 sets, Func4DF040 clears)

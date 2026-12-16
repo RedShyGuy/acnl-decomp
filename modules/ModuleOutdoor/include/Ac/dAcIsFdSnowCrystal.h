@@ -14,4 +14,8 @@ class AcIsFdSnowCrystal : public ::AcInsectFieldFly, public ::ResourceGetSklVis,
 public:
     AcIsFdSnowCrystal(); // ctor address unknown
     virtual ~AcIsFdSnowCrystal(); // ModuleOutdoor.cro +0x050AE4 slot 0x00
+    // the place of a new insect (g_InsectPlaceFuncs); false: none
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x0501A0, the table gets it from the import table of static.crs)
+    // the place of an insect from the net states (g_InsectNetPlaceFuncs)
+    static void PlaceFromNet(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleOutdoor +0x0508B0, the table gets it from the import table of static.crs)
 };

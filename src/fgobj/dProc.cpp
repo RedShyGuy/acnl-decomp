@@ -3,6 +3,7 @@
 #include "fgobj/dProc.h"
 #include "fgobj/dObjectBase.h"
 #include "fgobj/fgobj_Globals.h"
+#include "Player/dPlayerWork.h"
 #include <cstring>
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Extern.h"
@@ -1353,7 +1354,7 @@ oml::framework::Result fgobj::Proc::Finalize()
 // 0x0059EAA4 slot 0x24 | slot vf_0x24 of oml::framework::Process
 oml::framework::Result fgobj::Proc::Calc()
 {
-    g_UnitBitsAAF736.Clear();
+    g_PlayerWork.stage.unitMarks[2].Clear();
     m_DrawLists[0].Clear();
     m_DrawLists[1].Clear();
     UpdatePlaceActions();

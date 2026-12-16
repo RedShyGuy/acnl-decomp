@@ -3,8 +3,8 @@
 #include "Ac/dAcInsectFieldSwim.h"
 #include "Ac/dAcIsFdWaterStrider.h"
 
-// ctor address unknown
-AcIsFdWaterStrider::AcIsFdWaterStrider()
+// ModuleOutdoor.cro +0x0577E4
+AcIsFdWaterStrider::AcIsFdWaterStrider() : m_Frames(0), m_FrameLimit(0)
 {
 }
 

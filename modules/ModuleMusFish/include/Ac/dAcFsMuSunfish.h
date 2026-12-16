@@ -13,4 +13,6 @@ class AcFsMuSunfish : public ::AcFishMuseumBase, public ::ObjectState<AcFsMuSunf
 public:
     AcFsMuSunfish(); // ctor address unknown
     virtual ~AcFsMuSunfish(); // ModuleMusFish.cro +0x007798 slot 0x00
+    // the place of the fish in the museum (g_FishMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusFish +0x0074C4, the table gets it from the import table of static.crs)
 };

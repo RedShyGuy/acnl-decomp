@@ -72,6 +72,15 @@ u32 Func6CBA48(); // 0x006CBA48
 void Func6F9A68(Field* field, g3d::ResourceLoader* loader); // 0x006F9A68
 // the kind of an acre (the table 0x0094FA78 of 361 bytes)
 u8 Func6060E8(u16 acre); // 0x006060E8
+// the acre of the block (x, z) of the field suits fish of a category (FishParam::category; AcObjectBase::FindFishUnit:
+// 0, 1, 2, 3, 4 and 5..7 = the sea; they test the kinds of the acre from Func6060E8/Func6060F8 against tables, the
+// meanings of the categories are unknown)
+bool Func6D0004(s32 blockX, s32 blockZ, FieldName field); // 0x006D0004
+bool Func6CFF9C(s32 blockX, s32 blockZ, FieldName field); // 0x006CFF9C
+bool Func6D010C(s32 blockX, s32 blockZ, FieldName field); // 0x006D010C
+bool Func6CFF40(s32 blockX, s32 blockZ, FieldName field); // 0x006CFF40
+bool Func6D00C8(s32 blockX, s32 blockZ, FieldName field); // 0x006D00C8
+bool Func6CFE10(s32 blockX, s32 blockZ, FieldName field); // 0x006CFE10
 
 // (the tours of the island) the level of the tour (0..2) of the tour data from TourData::m_Seed on (it reads the tour at
 // +0xC)

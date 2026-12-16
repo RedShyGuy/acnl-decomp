@@ -193,7 +193,7 @@ void BsMenuExplainPlate::Trans_Explain()
 {
     script::Mgr::s_pInstance->m_pTalk->SetRecept(this);
     SvMuseum* museum = &GetGardenPlus()->data.townData.museum;
-    const SvFgName item = Func2C4B10(m_SelectedIndex);
+    const SvFgName item = AcInsectFishPlate::GetItem(m_SelectedIndex);
     const u32 date = museum->GetDonationDate(item);
     m_ItemKind = item.GetKind();
     m_ItemIndex = item::GetIndex(item);
@@ -252,7 +252,7 @@ void BsMenuExplainPlate::UpdatePlates()
         const s32 skip = m_Scroll - ROW_NUM;
         shown = 0;
         while (shown < skip) {
-            if (!Func2C4B10(index).IsEmpty()) {
+            if (!AcInsectFishPlate::GetItem(index).IsEmpty()) {
                 shown++;
             }
             index++;
@@ -261,7 +261,7 @@ void BsMenuExplainPlate::UpdatePlates()
         shown = m_Scroll - ROW_NUM;
     }
     while (static_cast<u32>(shown) < m_ItemNum) {
-        const SvFgName item = Func2C4B10(index);
+        const SvFgName item = AcInsectFishPlate::GetItem(index);
         if (!item.IsEmpty()) {
             const script::WordFix<33> name = item.GetName(NULL);
             ExplainPlateBase* plate = m_pPlates[slot];
@@ -699,10 +699,10 @@ oml::framework::Result BsMenuExplainPlate::Initialize()
     // the items of the list
     m_Scroll = 0;
     m_ItemNum = 0;
-    const s32 num = Func2C4AA4();
+    const s32 num = AcInsectFishPlate::GetItemNum();
     if (num != -1) {
         for (s32 i = 0; i < num; i++) {
-            if (!Func2C4B10(i).IsEmpty()) {
+            if (!AcInsectFishPlate::GetItem(i).IsEmpty()) {
                 m_ItemNum++;
             }
         }

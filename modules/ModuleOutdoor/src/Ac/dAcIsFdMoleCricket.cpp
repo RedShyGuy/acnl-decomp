@@ -3,9 +3,17 @@
 #include "Ac/dAcInsectFieldRestless.h"
 #include "Ac/dAcIsFdMoleCricket.h"
 
-// ctor address unknown
+// ModuleOutdoor.cro +0x04FD10
 AcIsFdMoleCricket::AcIsFdMoleCricket()
+    : AcInsectFieldRestless(&AcIsFdMoleCricket::TestUnit), m_Unknown234(), m_Unknown23C(), m_Unknown244(),
+      m_Unknown24C(), m_Unknown254(1.0f), m_Unknown258(0), m_Unknown25A(1), m_Unknown25B(0)
 {
+}
+
+// ModuleOutdoor.cro +0x04ED0C
+bool AcIsFdMoleCricket::TestUnit(s32 x, s32 z, f32 height)
+{
+    return false;
 }
 
 // ModuleOutdoor.cro +0x04FDF0 slot 0x00

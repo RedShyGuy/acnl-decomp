@@ -14,4 +14,6 @@ class AcIsMuAnt : public ::AcInsectMuseumBase, public ::ResourceGetMaterial, pub
 public:
     AcIsMuAnt(); // ctor address unknown
     virtual ~AcIsMuAnt(); // ModuleMusIns.cro +0x011200 slot 0x00
+    // the place of the insect in the museum (g_InsectMuseumPlaceFuncs)
+    static bool Place(nn::math::VEC3* position, math::Angle16Vec3* rotation, u8 id); // (in ModuleMusIns +0x010EF0, the table gets it from the import table of static.crs)
 };

@@ -23,10 +23,11 @@
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvPlayer.h"
 
-// the parts of Insect/InsectFieldParameter.bin (set by BsShowMgr::Initialize, read by the insects; names after the offsets,
-// meanings unknown)
+// the escape of the insects of the field (Insect/InsectFieldParameter.bin at 0x888)
 // 0x0094E774
-const u8* g_pInsectFieldParam888;
+const InsectEscapeParam* g_pInsectEscapeParam;
+// the other parts of Insect/InsectFieldParameter.bin (set by BsShowMgr::Initialize, read by the insects; names after the
+// offsets, meanings unknown)
 // 0x0094E788
 const u8* g_pInsectFieldParam1B8;
 // 0x0094E78C
@@ -97,12 +98,6 @@ const f32 SHOW_SIZE_FACTOR_SCALE = 69.0f;
 const f32 SHOW_SIZE_BASE = 40.0f;
 const f32 SHOW_SIZE_RANGE = 20.0f;
 
-// AcInsectFieldBase::m_ShowState (meanings of 1 and 3 unknown)
-const u8 SHOW_STATE_NONE = 0;
-const u8 SHOW_STATE_1 = 1;
-const u8 SHOW_STATE_SHOWN = 2;
-const u8 SHOW_STATE_3 = 3;
-
 // the show parameters of a fish or insect (other ids: the first)
 DECOMP_ALWAYS_INLINE const BsShowMgr::ShowParam* GetShowParam(u32 id)
 {
@@ -140,7 +135,7 @@ DECOMP_ALWAYS_INLINE AcInsectFieldBase* FindFreeInsect(u8 serial)
         BsInsectFieldMgr::ListInsectEntry* entry = BsInsectFieldMgr::s_pInstance->FindEntryBySerial(serial);
         if (entry != NULL) {
             AcInsectFieldBase* actor = entry->actor;
-            if (actor == NULL || actor->m_ShowState == SHOW_STATE_SHOWN) {
+            if (actor == NULL || actor->m_State == AcInsectFieldBase::STATE_SHOWN) {
                 return NULL;
             }
             insect = actor;
@@ -320,7 +315,7 @@ bool BsShowMgr::Release(const SvFgName* item, const nn::math::VEC3* position, u3
                 InsectPacket* packet = &s_pInstance->m_Packet;
                 AcInsectFieldBase* insect = s_pInstance->m_Links[player].pInsect;
                 if (insect != NULL) {
-                    insect->Func2C3D24(position);
+                    insect->HoldAt(position);
                 }
                 if (netgame::IsMultiPlayer()) {
                     if (netgame::GetMyPlayerNo() == player) {
@@ -591,9 +586,9 @@ void BsShowMgr::RequestShowInsect(InsectPacket* packet, u8 serial)
 // 0x006DAB80
 void BsShowMgr::AcceptShowInsect(AcInsectFieldBase* insect, InsectPacket* packet)
 {
-    insect->m_ShowState = SHOW_STATE_SHOWN;
-    insect->m_Unknown1C9 = 0;
-    insect->vf_0xAC();
+    insect->m_State = AcInsectFieldBase::STATE_SHOWN;
+    insect->m_IsCatchable = false;
+    insect->OnStateChanged();
     SetStep(this, packet, InsectPacket::STEP_ACCEPT);
     netgame::EnqueuePacket(netgame::PACKET_SHOW_INSECT, netgame::PLAYER_NO_TARGET_ALL, packet, sizeof(*packet));
     // (the net state of the insect is marked and shared)
@@ -602,7 +597,7 @@ void BsShowMgr::AcceptShowInsect(AcInsectFieldBase* insect, InsectPacket* packet
     const s32 index = entry != NULL ? entry->index : -1;
     BsInsectFieldMgr::NetInsectState* state = &insectMgr->m_NetInsectStates[index];
     if (state != NULL) {
-        state->_unk44 = 1;
+        state->isShown = 1;
     }
     insectMgr->ShareNetState(index);
 }
@@ -628,9 +623,9 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
         if (BsInsectFieldMgr::s_pInstance != NULL) {
             AcInsectFieldBase* insect = FindInsect(packet.serial);
             if (insect != NULL) {
-                insect->m_ShowState = SHOW_STATE_SHOWN;
-                insect->m_Unknown1C9 = 0;
-                insect->vf_0xAC();
+                insect->m_State = AcInsectFieldBase::STATE_SHOWN;
+                insect->m_IsCatchable = false;
+                insect->OnStateChanged();
                 LinkInsect(this, insect, packet.player);
             }
         }
@@ -646,7 +641,7 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
             if (BsInsectFieldMgr::s_pInstance != NULL) {
                 AcInsectFieldBase* insect = FindInsect(packet.serial);
                 if (insect != NULL) {
-                    insect->Func2C3F20();
+                    insect->ReleaseCatcher();
                 }
             }
         }
@@ -661,8 +656,8 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
             } else {
                 AcInsectFieldBase* insect = FindInsect(packet.serial);
                 if (insect != NULL) {
-                    insect->m_ShowState = SHOW_STATE_3;
-                    insect->m_Unknown1C9 = 0;
+                    insect->m_State = AcInsectFieldBase::STATE_LEAVING;
+                    insect->m_IsCatchable = false;
                 }
             }
         }
@@ -676,16 +671,16 @@ void BsShowMgr::OnInsectPacket(u8 sender, const InsectPacket* data)
                 if (model != NULL) {
                     model->GetBonePosition(&position, model->m_BoneIndices[HumanModel::BONE_L_HAND], true);
                 }
-                insect->Func2C3D24(&position);
+                insect->HoldAt(&position);
             }
         }
         return;
     case InsectPacket::STEP_UNKNOWN_6:
         if (BsInsectFieldMgr::s_pInstance != NULL) {
             AcInsectFieldBase* insect = FindInsect(packet.serial);
-            if (insect != NULL && insect->m_ShowState == SHOW_STATE_NONE && insect->m_Unknown1CC == 0) {
-                insect->m_ShowState = SHOW_STATE_1;
-                insect->m_Unknown1C9 = 0;
+            if (insect != NULL && insect->m_State == AcInsectFieldBase::STATE_FREE && !insect->m_IsHeld) {
+                insect->m_State = AcInsectFieldBase::STATE_SHOW_REQUESTED;
+                insect->m_IsCatchable = false;
             }
         }
         return;
@@ -733,7 +728,7 @@ oml::framework::Result BsShowMgr::Initialize()
         g_pInsectFieldParam1FC = data + 0x1FC;
         g_pInsectFieldParam040 = data + 0x40;
         g_pInsectFieldParam4B0 = data + 0x4B0;
-        g_pInsectFieldParam888 = data + 0x888;
+        g_pInsectEscapeParam = reinterpret_cast<const InsectEscapeParam*>(data + 0x888);
     }
     s_pInsectFdParam = insectParam;
     m_pBook = new (m_Allocator.m_pHeap, 4) BookParameterAccess;
@@ -805,6 +800,6 @@ BsShowMgr::InsectFdParamAccess::~InsectFdParamAccess()
     g_pInsectFieldParam1FC = NULL;
     g_pInsectFieldParam040 = NULL;
     g_pInsectFieldParam4B0 = NULL;
-    g_pInsectFieldParam888 = NULL;
+    g_pInsectEscapeParam = NULL;
     ::operator delete(m_pData); // (the global one, not that of Process)
 }

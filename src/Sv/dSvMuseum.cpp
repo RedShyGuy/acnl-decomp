@@ -218,8 +218,21 @@ bool SvMuseum::IsDonated(const SvFgName& item) const
     return GetDonor(item) != 0;
 }
 
+// 0x0076D824 (name is ours)
+bool SvMuseum::IsDonated(u8 kind, u32 index) const
+{
+    if (!HasPlace(kind, index)) {
+        return false;
+    }
+    const s32 first = GetFirstPlace(kind);
+    if (first < 0) {
+        return false;
+    }
+    return donations[first + index] != 0;
+}
+
 // 0x0076E730 (name is ours)
-bool SvMuseum::HasPlace(u8 kind, u32 index)
+bool SvMuseum::HasPlace(u8 kind, u32 index) const
 {
     switch (kind) {
     case item::KIND_FOSSIL:

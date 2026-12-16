@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Ac/dAcInsectFishPlate.h"
 #include "Button/dButtonActionControl.h"
 #include "Button/dButtonActionNode.h"
 #include "Other/dComButton1Lyt.h"
@@ -19,11 +20,6 @@ namespace lyt {
 class Pane;
 } // namespace lyt
 } // namespace nw
-
-// (game code; names after the addresses) the number of the entries of the plate list of the current room (-1: none;
-// the object 0x0094E77C) and the item of an entry
-s32 Func2C4AA4(); // 0x002C4AA4
-SvFgName Func2C4B10(s32 index); // 0x002C4B10
 
 // The explanation plates of the museum (Layout/plate/plate.arc; MENU_EXPLAIN_PLATE_FISH / _INSECT): the fish or insects
 // of the current room on plates of three rows (three items per row, the middle row has buttons), scrolled by a row with
