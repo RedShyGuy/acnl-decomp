@@ -83,16 +83,6 @@ enum Direction
     DIRECTION_DOWN = 3,
     DIRECTION_NUM = 4,
 };
-// the ids of the flow nodes
-enum EventId
-{
-    EVENT_MESSAGE = 7,          // (the messages after a game)
-    EVENT_MONEY = 19,
-    EVENT_MEDALS = 21,
-    EVENT_SET_FLAG = 68,
-    EVENT_CLEAR_FLAG = 69,
-    EVENT_QUEST_SOUND = 96,
-};
 enum BranchId
 {
     BRANCH_GAME_96 = 96,

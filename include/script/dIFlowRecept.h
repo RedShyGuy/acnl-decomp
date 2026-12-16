@@ -49,6 +49,17 @@ public:
         RESULT_WAIT = 2,  // the node is handled again in the next frame
     };
 
+    // the ids of the event nodes (names after what the recepts do with them; the others are still numbers)
+    enum EventId
+    {
+        EVENT_MESSAGE = 7,      // (NpcTalkRecept: the messages after a game)
+        EVENT_MONEY = 19,       // the money window: parameter 0 shows it, otherwise it is hidden
+        EVENT_MEDALS = 21,      // (NpcTalkRecept)
+        EVENT_SET_FLAG = 68,    // (NpcTalkRecept)
+        EVENT_CLEAR_FLAG = 69,  // (NpcTalkRecept)
+        EVENT_QUEST_SOUND = 96, // (NpcTalkRecept)
+    };
+
     explicit IFlowRecept(ITalkRecept* pTalkRecept); // 0x005DDD00
     virtual ~IFlowRecept(); // 0x005DDD54 slot 0x00
     // 0x005DDD44 slot 0x04 (deleting dtor)

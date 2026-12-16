@@ -93,7 +93,7 @@ public:
         FLAG_BLOCK_HANDLE = 0x400000,       // m_BlockHandle is set (UpdateBlockHandle)
         FLAG_MODULE_SCALE = 0x2000000,      // indoors: the scale comes from a module (Func150238; Proc::Calc)
         FLAG_SKIP_VISIBLE = 0x4000000,      // IsVisible returns false once
-        FLAG_BLOCK_UNK = 0x8000000,         // Func7529D0 of the entry of m_BlockHandle
+        FLAG_BLOCK_CHAIR = 0x8000000,       // the furniture of m_BlockHandle is a chair (AcFtr::IsChair)
     };
 
     // the bits of the sort key above the three bytes z, model and material (SetSortKey)

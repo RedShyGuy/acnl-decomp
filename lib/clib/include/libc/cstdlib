@@ -7,6 +7,7 @@
 
 namespace std {
 using ::abort;
+using ::abs;
 using ::atoi;
 using ::bsearch;
 using ::free;

@@ -22,16 +22,6 @@ u16 GetFtrProcName(u32 kind); // 0x005367BC (name is ours)
 u16 GetFtrProcNameOfEntry(const item::ParamItemEntry* entry); // 0x0074922C (name is ours; inline copy)
 // (the object of Func4EA6D0) all its furniture actors are on the screen? (meaning unknown)
 bool Func746234(void* object); // 0x00746234
-// queries of a furniture actor (inline copies of AcFtr; meanings unknown): it takes part in the search of the TV /
-// it is a TV and its channel / it is a theremin and the place of its sound / its position
-bool Func7510AC(void* actor); // 0x007510AC
-bool Func752824(void* actor); // 0x00752824
-u8 Func752840(void* actor); // 0x00752840
-bool Func7510B8(void* actor); // 0x007510B8
-void Func75242C(void* actor, nn::math::VEC3* position, u32 value); // 0x0075242C
-const nn::math::VEC3* Func7519D4(void* actor); // 0x007519D4
-// the frame of the music of the furniture actor (meaning unknown)
-f32 Func5711E4(void* actor); // 0x005711E4
 struct SvRoomActiveLayers;
 struct SvRoomActiveFlags;
 // the active flags of the room of the stage (NULL: none) / a layer (0, 1) of them is copied from source
@@ -41,9 +31,6 @@ void Func5831B8(SvRoomActiveLayers* layers, const SvRoomActiveFlags* source, u32
 // Func76910C for items with a ParamItemEntry and a furniture actor of their own
 bool Func76C828(const SvFgName* item); // 0x0076C828
 bool Func76910C(const SvFgName* item); // 0x0076910C
-// queries of a furniture actor (inline copies of AcFtr; meanings unknown): a kind 0/1 (2 and more: 0) / its item
-u8 Func752A3C(void* actor); // 0x00752A3C
-SvFgName* Func752074(void* actor); // 0x00752074
 // a flag of the object 0x009539E4 (the search of the furniture is off)
 bool Func4E2B6C(); // 0x004E2B6C
 // (the object of Func4E1338) the field object at a unit (NULL: none) / at a position
@@ -51,11 +38,6 @@ void* Func4EA0B0(void* object, s32 x, s32 z, u32 unknown); // 0x004EA0B0
 // (through the import thunk of static.crs) the unit x, z has a furniture that the player switches with
 // FTR_SWITCH_HIGH (AcPlayer::FindFtrSwitchHigh; meaning unknown)
 bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
-// queries of a furniture actor (meanings unknown): it can be searched (Func7510D0) / it is not searched (Func751EEC) /
-// a kind (4: as on the upper layer; Func752D50)
-bool Func7510D0(void* actor); // 0x007510D0
-bool Func751EEC(void* actor); // 0x00751EEC
-u8 Func752D50(void* actor); // 0x00752D50
 // (the object of Func4EA6D0) the index of the furniture actor
 s32 Func746284(void* object, void* actor); // 0x00746284
 // the unit two in front can be reached from position (center: the center of the unit)
@@ -105,23 +87,10 @@ bool IsSeatFurniture(const item::ParamItemEntry* entry); // 0x00749194
 void Func2854A0(s32* minX, s32* minZ, s32* maxX, s32* maxZ); // 0x002854A0
 // the item of a unit of a field (game code; meanings of the values unknown)
 const SvFgName* Func4E1374(s32 x, s32 z, u32 unknown, Field* field, u32 unknown2); // 0x004E1374
-// a query of a furniture actor (meaning unknown)
-bool Func7518B0(void* actor); // 0x007518B0
 // a test of the stage and the object 0x009539E4 before moving furniture (meaning unknown)
 bool Func4E15F0(); // 0x004E15F0
 // a flag of the object 0x009539E4 (meaning unknown)
 bool Func4E7890(); // 0x004E7890
-// functions of the furniture actors (AcFtr, not decompiled yet; meanings unknown)
-bool Func7529D0(void* actor); // 0x007529D0
-bool Func75285C(void* actor); // 0x0075285C
-u8 Func75288C(void* actor); // 0x0075288C (the kind: 30 AcFtrCloth, 31 AcFtrStand)
-void Func56F190(void* actor, u32 state); // 0x0056F190
-void Func575054(void* actor, u32 value); // 0x00575054
-void Func57298C(void* actor); // 0x0057298C
-void Func572FD4(void* actor); // 0x00572FD4
-void Func574AF4(void* actor); // 0x00574AF4
-void Func574C50(void* actor); // 0x00574C50
-void Func752298(void* actor, s32* a, s32* b, u32 unknown, s16* c); // 0x00752298
 // the functions of AcFtrCloth (kind 30) and AcFtrStand (kind 31) in ModuleFtr, reached through the import thunks of
 // static.crs (meanings unknown)
 void* Func150308(void* actor); // 0x00150308 (ModuleFtr +0x0026A8)

@@ -6,6 +6,7 @@
 #include "nn/math/math_Vector2.h"
 #include "nn/math/math_Vector3.h"
 
+struct SvPlayer;
 struct SvRoom;
 namespace camera {
 class Mgr;
@@ -58,5 +59,7 @@ bool Func1E8400(u32 stage); // 0x001E8400
 u8 Func1E839C(); // 0x001E839C
 // the room of a house stage (the rooms of the player houses and of the museum exhibitions; NULL for other stages)
 SvRoom* Func6FA758(u32 stage); // 0x006FA758
+// the player of a player house stage (AcFtrAudio: the songs the player has)
+SvPlayer* Func6F91F4(u32 stage); // 0x006F91F4
 // the index of the house of a field name (table 0x0095377C)
 s32 Func6FB278(u32 fieldName); // 0x006FB278

@@ -1,12 +1,11 @@
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
+#include "Bs/dBsFtrMgr.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Api.h"
 
 // the music object of the game (a global of the game)
-// 0x00950320
-Unknown950320* g_p950320;
 
 namespace audio {
 namespace bgm {
@@ -265,16 +264,16 @@ void audio::bgm::Player::StartMusicObj(u32 arg, u32 id)
     if (arg == 0) {
         m_State = STATE_WAITING;
     }
-    if (g_p950320 != NULL) {
-        Func694AC8(g_p950320, static_cast<u8>(id));
+    if (BsFtrMgr::s_pInstance != NULL) {
+        BsFtrMgr::s_pInstance->LoadMusic(static_cast<u8>(id));
     }
 }
 
 // 0x0058B6D0
 void audio::bgm::Player::StopMusicObj(u32 arg, u32 id)
 {
-    if (g_p950320 != NULL) {
-        Func694770(g_p950320);
+    if (BsFtrMgr::s_pInstance != NULL) {
+        BsFtrMgr::s_pInstance->StopMusic(arg);
     }
 }
 

@@ -40,6 +40,7 @@ u8 GetSaveNo(); // 0x0062644C
 DECOMP_NOINLINE PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
 bool InitNet(); // 0x00617BE8 | libgarden
 bool IsStageControl(); // 0x0061B278 | libgarden
+bool IsStageControl(stage::Name stage); // 0x0061B260 (name after libgarden)
 bool RequestOpenGateRandomMatch(GateMgr::Flag flag); // 0x0061B2E8 | libgarden
 bool StageTransitionTourResult(); // 0x0061F204 | libgarden
 bool RequestCloseGateRandomMatch(GateMgr::Flag flag); // 0x00620840 | libgarden

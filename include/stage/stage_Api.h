@@ -223,6 +223,7 @@ enum Kind : u32
     KIND_MINI_GAME = 1 << 27,
     KIND_AUTO_CAMP = 1 << 28,      // AutoCampL, AutoCampR
     KIND_RV_CAR_ENVIRONMENT = 1 << 29,
+    KIND_UNKNOWN_30 = 1u << 30, // no stage has it (AcFtr tests it with VILLAGE/DOWNTOWN and others)
 };
 
 // a field of the field table (libgarden: FieldName; the type is global, field/dFieldTypes.h)

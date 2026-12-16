@@ -1755,10 +1755,9 @@ public:
     // PlayerAnnouncement; value goes to m_Unknown146C; name is ours)
     bool StartAnnouncement(u8 file, u8 message, u16 anim, u32 isLoop, const SvFgName* item, u32 extraFrames,
                            u32 isTurnToCamera, u32 cameraState, u32 waitFrames, u32 value); // 0x0067F9C0
-    // (inline copies; they call the game code 0x004E4614 / 0x004E4A94 with a temporary object of 16 bytes) the test of
-    // the side of the bed at position (behind the sleeping player) for the input 2 / 4 of FTR_BED_SLEEP: 0 the player
-    // cannot get out there (FTR_BED_FAIL), 2 turn over (FTR_BED_TURN_PREPARE), 3 get up (FTR_BED_STANDUP_PREPARE)
-    // (names after the addresses)
+    // (inline copies; they call the game code 0x004E4614 / 0x004E4A94 with a temporary object of 16 bytes, which calls
+    // AcFtrBed::CheckGetOut) the test of the side of the bed at position (behind the sleeping player) for the input
+    // 2 / 4 of FTR_BED_SLEEP: AcFtrBed::GetOutResult (names after the addresses)
     s32 Func76638C(const nn::math::VEC3* position, math::Angle16 angle); // 0x0076638C
     s32 Func766564(const nn::math::VEC3* position, math::Angle16 angle); // 0x00766564
     // (inline copies) the test of the place to the left / right of the seat at position (StandupCheck; the player
@@ -1957,13 +1956,16 @@ public:
     // ours)
     void StartDiveEndAtSpot(bool isAtSpot, bool unknown8, f32 unknown4); // 0x0066AF58
     // (the own player, ACTION_FLAG_IS_INDOOR) MOVE_FTR at the furniture of the entry of g_Unknown9C9FD4 (isCheckOnly:
-    // only whether it would start); while m_Unknown5AC[1] runs OnMovedFtr instead (name is ours)
+    // only whether it would start; called on the A button from TryStartPressAction); while m_Unknown5AC[1] runs (the
+    // first frames of the wait) OnPressFtr instead (name is ours)
     bool TryStartMoveFtr(bool isCheckOnly); // 0x0066B02C
     // (inline functions of the original with copies in the shared code; names are ours) the own player has an entry in
-    // g_Unknown9C9FD4; the furniture of it (Func4E1A58) was moved; a moved Magic Lamp tells Wisp (the NPC "gst")
+    // g_Unknown9C9FD4; A was pressed at the furniture of it: Func4E1A58 switches the furniture in front (AcFtr::Switch,
+    // m_IsOn) and returns it; switching the Magic Lamp (NAME_MAGIC_LAMP) tells Wisp (the NPC "gst"), who then appears
+    // (ModuleIndoor; the lamp is AcFtr::FTR_KIND_YUTARO_LAMP by Item.bin; ModuleIndoor imports OnPressFtr as well)
     DECOMP_EMIT_COPY inline bool IsMovingFtr() const; // 0x00764804
-    DECOMP_EMIT_COPY inline void OnMovedFtr(); // 0x00763E78
-    DECOMP_NOINLINE inline void OnMagicLampMoved(void* ftr); // 0x007664C4
+    DECOMP_EMIT_COPY inline void OnPressFtr(); // 0x00763E78
+    DECOMP_NOINLINE inline void OnPressMagicLamp(void* ftr); // 0x007664C4
     // (the own player, the end of the message of a caught insect, fish or sea creature) once no message runs: with
     // free pockets PUT_AWAY into the pockets (NEXT_SWIM while swimming, else NEXT_WAIT); with full pockets and isNoRoom
     // THROW_INSECTFISH; with full pockets after the choice of the message (m_Choice, -1: none yet) PUT_AWAY to

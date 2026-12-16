@@ -146,13 +146,13 @@ oml::framework::Result BsFtrMgr::Calc()
     }
     // the music of the furniture
     if (IsMusicStage()) {
-        void* actor = NULL;
+        AcFtr* actor = NULL;
         if (m_MusicFtrIndex >= 0) {
-            actor = Func4E9C14(Func4EA6D0(), m_MusicFtrIndex);
+            actor = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_MusicFtrIndex));
         }
         if (actor != NULL) {
-            const f32 frame = Func5711E4(actor);
-            m_MusicAudio.Update(Func7519D4(actor), frame);
+            const f32 frame = actor->GetAnimFrame();
+            m_MusicAudio.Update(actor->GetCenterPosition(), frame);
         } else {
             m_MusicAudio.Update(&VEC3_ZERO, 0.0f);
         }
@@ -680,7 +680,7 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const n
     if (layer == 0 && !IsUnitReachable(playerX, playerZ, x, z)) {
         return -1;
     }
-    if (actor != NULL && Func7510D0(actor)) {
+    if (actor != NULL && actor->IsWallItem()) {
         // (furniture with a front: only from the front, the player looking at it)
         const u32 facing = GetQuarterOfAngle(&actor->m_Rotation.y.value);
         const u32 looking = (GetQuarterOfAngle(&angle.value) + 2) & 3;
@@ -715,15 +715,15 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const n
     if (step == 4 && !Func17C5C0(x, z, &center, position)) {
         return -1;
     }
-    if (actor != NULL && (actor->vf_0x90() || mode != 0) && !Func751EEC(actor)) {
+    if (actor != NULL && (actor->IsIdle() || mode != 0) && !actor->HasItemOnTop()) {
         // a furniture actor
-        Func75242C(actor, &center, 0);
-        out->item = *Func752074(actor);
+        actor->GetWorldPosition(&center, AcFtr::WORLD_POSITION_MODE_DRAW);
+        out->item = *actor->GetItem();
         out->baseItem = Func6BB164(actor);
         out->unk18 = layer;
         if (step == 4) {
             out->unk19 = 2;
-        } else if (Func752D50(actor) == 4 || layer == 1) {
+        } else if (actor->GetFtrType() == AcFtr::FTR_TYPE_UNKNOWN_4 || layer == 1) {
             out->unk19 = 1;
         } else {
             out->unk19 = 0;
@@ -778,7 +778,7 @@ void BsFtrMgr::UpdateTalk()
     }
     s_TalkItem = s_TalkOtherItem = SvFgName::s_Empty;
     SearchResult result;
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }
@@ -788,7 +788,7 @@ void BsFtrMgr::UpdateTalk()
         s_TalkOtherItem = result.baseItem;
         DemoActor* object = static_cast<DemoActor*>(const_cast<void*>(Func4EA078(Func4E1338(), &result.position, 0)));
         if (object != NULL) {
-            s_TalkItem = *Func752074(object);
+            s_TalkItem = *static_cast<AcFtr*>(object)->GetItem();
             demo::MakeOrderDefaultTalk(object);
         }
         return;
@@ -796,19 +796,19 @@ void BsFtrMgr::UpdateTalk()
     if (index < 0) {
         return;
     }
-    DemoActor* actor = static_cast<DemoActor*>(Func4E9C14(Func4EA6D0(), index));
+    AcFtr* actor = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), index));
     if (actor == NULL) {
         return;
     }
-    const u8 kind = Func752A3C(actor);
+    const u8 kind = actor->GetLayer();
     if (kind == 1) {
-        s_TalkOtherItem = *Func752074(actor);
-        void* object = const_cast<void*>(Func4EA078(Func4E1338(), &result.position, 0));
+        s_TalkOtherItem = *actor->GetItem();
+        AcFtr* object = static_cast<AcFtr*>(const_cast<void*>(Func4EA078(Func4E1338(), &result.position, 0)));
         if (object != NULL) {
-            s_TalkItem = *Func752074(object);
+            s_TalkItem = *object->GetItem();
         }
     } else if (kind == 0) {
-        s_TalkItem = *Func752074(actor);
+        s_TalkItem = *actor->GetItem();
     }
     demo::MakeOrderDefaultTalk(actor);
 }
@@ -816,7 +816,7 @@ void BsFtrMgr::UpdateTalk()
 // 0x00691CE8
 s32 BsFtrMgr::SearchFtrOfPlayer(SearchResult* out, u8 mode)
 {
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return -1;
     }
@@ -825,62 +825,65 @@ s32 BsFtrMgr::SearchFtrOfPlayer(SearchResult* out, u8 mode)
 }
 
 namespace {
-// the states of the furniture actors with Func7529D0 that Func691D34/Func692088 change (meanings unknown)
-inline bool IsChangingState(u8 state)
+// the sound kinds of the chairs that Func691D34/Func692088 change to SoundObjFurniture::KIND_CHAIR_FOOL with flag
+inline bool IsChangingState(u16 kind)
 {
-    return state == 182 || state == 184 || state == 189 || state == 191 || state == 192 || state == 195 ||
-           state == 196 || state == 197 || state == 198;
+    return kind == SoundObjFurniture::KIND_CHAIR_CMN_182 || kind == SoundObjFurniture::KIND_CHAIR_SOFA_184 ||
+           kind == SoundObjFurniture::KIND_CHAIR_CMN_189 || kind == SoundObjFurniture::KIND_BALLOON_CHAIR ||
+           kind == SoundObjFurniture::KIND_DMB_CHAIR || kind == SoundObjFurniture::KIND_CHAIR_BASKET ||
+           kind == SoundObjFurniture::KIND_CHAIR_NEO || kind == SoundObjFurniture::KIND_CHAIR_CUSHION ||
+           kind == SoundObjFurniture::KIND_HUNGCHAIR;
 }
 } // namespace
 
 // 0x00691D34
 void BsFtrMgr::Func691D34(const nn::math::VEC3* position, bool flag, u32 value)
 {
-    void* actor = const_cast<void*>(Func4EA078(Func4E1338(), position, 0));
+    AcFtr* actor = static_cast<AcFtr*>(const_cast<void*>(Func4EA078(Func4E1338(), position, 0)));
     if (actor == NULL) {
         return;
     }
-    if (Func7529D0(actor)) {
-        if (IsChangingState(Func752840(actor))) {
+    if (actor->IsChair()) {
+        if (IsChangingState(actor->GetFtrSoundKind())) {
             if (flag) {
-                Func56F190(actor, 186);
+                actor->SetAudioKind(SoundObjFurniture::KIND_CHAIR_FOOL);
             } else {
-                Func56F190(actor, Func752840(actor));
+                actor->SetAudioKind(actor->GetFtrSoundKind());
             }
         }
-    } else if (Func75285C(actor) && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
-               !Func752074(actor)->IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
-        Func575054(actor, value);
-        Func574AF4(actor);
+    } else if (actor->IsBed() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
+               !actor->GetItem()->IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
+        actor->SetAudioIgnoreMaster(value);
+        actor->PlayHammockIn();
         return;
     }
-    Func575054(actor, value);
-    Func57298C(actor);
+    actor->SetAudioIgnoreMaster(value);
+    actor->TurnOnAudio();
 }
 
 // 0x00692088
 void BsFtrMgr::Func692088(const nn::math::VEC3* position, bool flag, u32 value)
 {
-    void* actor = const_cast<void*>(Func4EA078(Func4E1338(), position, 0));
+    AcFtr* actor = static_cast<AcFtr*>(const_cast<void*>(Func4EA078(Func4E1338(), position, 0)));
     if (actor == NULL) {
         return;
     }
-    if (Func7529D0(actor)) {
-        if (IsChangingState(Func752840(actor))) {
+    if (actor->IsChair()) {
+        if (IsChangingState(actor->GetFtrSoundKind())) {
             if (flag) {
-                Func56F190(actor, 186);
+                actor->SetAudioKind(SoundObjFurniture::KIND_CHAIR_FOOL);
             } else {
-                Func56F190(actor, Func752840(actor));
+                actor->SetAudioKind(actor->GetFtrSoundKind());
             }
         }
-    } else if (Func75285C(actor) && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
-               !Func752074(actor)->IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
-        Func575054(actor, value);
-        Func574C50(actor);
+    } else if (actor->IsBed() && stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
+               !actor->GetItem()->IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
+        actor->SetAudioIgnoreMaster(value);
+        actor->PlayHammockOut();
         return;
     }
-    Func575054(actor, value);
-    Func572FD4(actor);
+    actor->SetAudioIgnoreMaster(value);
+    actor->TurnOffAudio();
 }
 
 // 0x00692010
@@ -911,9 +914,9 @@ u32 GetQuarterOfAngle(const u16* angle)
 // 0x0069222C
 s32 BsFtrMgr::FindPlaceOfPlayer(CreateFtrArg* out, const SvFgName* item, u32 unused)
 {
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     return FindPlace(out, item, static_cast<const nn::math::VEC3*>(&player->m_Position),
                      player->m_Rotation.y, unused);
@@ -942,11 +945,11 @@ g3d::ResourceLoader* BsFtrMgr::GetTvReceptorLoader()
 void* BsFtrMgr::Func6922E0(void* actor)
 {
     if (actor != NULL) {
-        const u8 kind = Func75288C(actor);
-        if (kind == 30) {
+        const u8 kind = static_cast<AcFtr*>(actor)->GetFtrKind();
+        if (kind == AcFtr::FTR_KIND_CLOTH) {
             return Func150308(actor);
         }
-        if (kind == 31) {
+        if (kind == AcFtr::FTR_KIND_STAND) {
             return Func150310(actor);
         }
     }
@@ -1001,15 +1004,18 @@ FtrPreview::~FtrPreview()
 // 0x0069260C
 u32 BsFtrMgr::SearchPointOfPlayer(PointResult* out, bool once)
 {
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
-        return 0;
+        return SEARCH_POINT_NONE;
     }
     return SearchPoint(out, static_cast<const nn::math::VEC3*>(&player->m_Position),
                        player->m_Rotation.y, once);
 }
 
 // the steps of SearchPoint (indices into the directions of SearchFtr)
+// 0x00847CB0
+const f32 BsFtrMgr::THROW_TARGET_HEIGHT = 20.0f;
+
 // 0x00847CB4
 extern const u8 s_FtrPointSteps[3] = {0, 2, 3};
 
@@ -1047,14 +1053,14 @@ u32 BsFtrMgr::SearchPoint(PointResult* out, const nn::math::VEC3* position, math
                 AcFtr* actor = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), x, z, 0));
                 s32 fromX, fromZ;
                 FdInfo::ToUnit(fromX, fromZ, from);
-                if (IsUnitReachable(fromX, fromZ, x, z) && actor != NULL && actor->vf_0x90()) {
+                if (IsUnitReachable(fromX, fromZ, x, z) && actor != NULL && actor->IsIdle()) {
                     out->item = Func6BB164(actor);
                     s32 a, b;
-                    s16 c = 0;
-                    Func752298(actor, &a, &b, 0, &c);
+                    const math::Angle16 angle = {0};
+                    actor->GetPlacedUnit(&a, &b, NULL, &angle);
                     out->unk4 = a;
                     out->unk8 = b;
-                    return Func751EEC(actor) ? 1 : 2;
+                    return actor->HasItemOnTop() ? SEARCH_POINT_ITEM_ON_TOP : SEARCH_POINT_FOUND;
                 }
             }
         }
@@ -1062,18 +1068,18 @@ u32 BsFtrMgr::SearchPoint(PointResult* out, const nn::math::VEC3* position, math
             break;
         }
     }
-    return 0;
+    return SEARCH_POINT_NONE;
 }
 
 // 0x00692BEC
 void* BsFtrMgr::Func692BEC(void* actor)
 {
     if (actor != NULL) {
-        const u8 kind = Func75288C(actor);
-        if (kind == 30) {
+        const u8 kind = static_cast<AcFtr*>(actor)->GetFtrKind();
+        if (kind == AcFtr::FTR_KIND_CLOTH) {
             return Func150318(actor);
         }
-        if (kind == 31) {
+        if (kind == AcFtr::FTR_KIND_STAND) {
             return Func150320(actor);
         }
     }
@@ -1109,16 +1115,16 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
     (void)unused;
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry == NULL || !Func749394(entry)) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     if (!Func746234(Func4EA6D0())) {
-        return 1;
+        return PLACE_RESULT_NO_FURNITURE_SPACE;
     }
     if (!Func4E7890() && !stage::IsCampingCar(stage::GetCurrent())) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     if (Func303BD4(item) && stage::IsTent(stage::GetCurrent())) {
-        return 2;
+        return PLACE_RESULT_TENT_WALL;
     }
     // the shape of the item: 0/1 one unit (1: turned toward the player), 2 four units, 3 six units, 4 three units
     u32 shape = entry->shape & 15;
@@ -1165,7 +1171,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
         units3[i][1] = static_cast<s32>(v.z);
     }
     const u32 facing = (direction + 2) & 3;
-    s32 result = 4;
+    s32 result = PLACE_RESULT_NO_ROOM;
     for (u32 step = 0; step < 5; step++) {
         for (s32 layer = 1; layer >= 0; layer--) {
             if (step == 4 && layer == 0) {
@@ -1227,24 +1233,24 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
                     if (!Func303BD4(item)) {
                         result = check;
                     } else if (layer == 0) {
-                        if (check == 3) {
+                        if (check == PLACE_RESULT_CANNOT_HANG) {
                             wallNotFront++;
                             continue;
                         }
-                        if (check == 5) {
+                        if (check == PLACE_RESULT_WALL_FULL) {
                             wallMissing++;
                             continue;
                         }
                     }
-                    if (check == 0) {
-                        return 0;
+                    if (check == PLACE_RESULT_OK) {
+                        return PLACE_RESULT_OK;
                     }
                 }
             }
         }
     }
     if (Func303BD4(item) && (wallMissing | wallNotFront) != 0) {
-        return wallNotFront > wallMissing ? 3 : 5;
+        return wallNotFront > wallMissing ? PLACE_RESULT_CANNOT_HANG : PLACE_RESULT_WALL_FULL;
     }
     return result;
 }
@@ -1269,10 +1275,10 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     const u8* roomParam = Func5360C8(item);
     if (entry == NULL) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && roomParam == NULL) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     const u8 type = Func7493C4(entry);
     bool isAtPlayer = false;
@@ -1300,19 +1306,19 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
             // on a wall: the unit in front of the wall, free, the item turned like the wall
             const u8 attribute = GetAttribute95EC3BAt(unitX, unitZ, FIELD_NAME_CURRENT);
             if (hasPlayer && unitX == playerX && unitZ == playerZ) {
-                return 5;
+                return PLACE_RESULT_WALL_FULL;
             }
             if (fg == NULL || !fg->IsEmpty()) {
-                return 5;
+                return PLACE_RESULT_WALL_FULL;
             }
             if (attribute == 0) {
-                return 3;
+                return PLACE_RESULT_CANNOT_HANG;
             }
             if (attribute >= 5) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             if (Func7493C4(entry) == 5 && !FdInfo::Is95EC3BWithout7C_FB(unitX, unitZ, FIELD_NAME_CURRENT)) {
-                return 5;
+                return PLACE_RESULT_WALL_FULL;
             }
             u32 wall = 3;
             if (attribute == 3) {
@@ -1323,33 +1329,33 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 wall = 2;
             }
             if (wall != rotation) {
-                return 5;
+                return PLACE_RESULT_WALL_FULL;
             }
             if (hasPlayer) {
                 if (facing != wall) {
-                    return 3;
+                    return PLACE_RESULT_CANNOT_HANG;
                 }
                 const s32 dx = playerX - unitX;
                 const s32 dz = playerZ - unitZ;
                 switch (wall) {
                 case 0:
                     if (dz <= 0) {
-                        return 3;
+                        return PLACE_RESULT_CANNOT_HANG;
                     }
                     break;
                 case 1:
                     if (dx <= 0) {
-                        return 3;
+                        return PLACE_RESULT_CANNOT_HANG;
                     }
                     break;
                 case 2:
                     if (dz >= 0) {
-                        return 3;
+                        return PLACE_RESULT_CANNOT_HANG;
                     }
                     break;
                 case 3:
                     if (dx >= 0) {
-                        return 3;
+                        return PLACE_RESULT_CANNOT_HANG;
                     }
                     break;
                 }
@@ -1374,7 +1380,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 FdInfo::ToUnit(frontX, frontZ, frontPosition);
                 SvFgName frontItem(*Func4E1374(frontX, frontZ, 0, FdInfo::GetCurrentField(), 0));
                 if (Func30B658(&frontItem) && Func303C2C(&frontItem)) {
-                    return 5;
+                    return PLACE_RESULT_WALL_FULL;
                 }
                 s32 minX, minZ, maxX, maxZ;
                 Func2854A0(&minX, &minZ, &maxX, &maxZ);
@@ -1396,21 +1402,21 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                     }
                     cornerZ = (minZ == unitZ) ? minZ - 1 : maxZ + 1;
                 }
-                void* corner = Func4EA0B0(Func4E1338(), cornerX, cornerZ, 0);
-                if (corner != NULL && Func7510D0(corner) && !Func7518B0(corner)) {
-                    return 5;
+                AcFtr* corner = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), cornerX, cornerZ, 0));
+                if (corner != NULL && corner->IsWallItem() && !corner->IsRoomParamFlag2()) {
+                    return PLACE_RESULT_WALL_FULL;
                 }
             }
         } else {
             // on the floor: a free unit (not the one of the player)
             if (hasPlayer && !isAtPlayer && unitX == playerX && unitZ == playerZ) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             if (fg == NULL || !fg->IsEmpty()) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             if (!Func3000F0(unitX, unitZ, 0)) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             if (entry->unk_0x1B[1] & 4) {
                 // (next to the walls: no furniture in front of the unit along the walls)
@@ -1424,18 +1430,18 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                     } else if (maxZ == unitZ) {
                         besideZ = unitZ + 1;
                     }
-                    void* beside = Func4EA0B0(Func4E1338(), besideX, besideZ, 0);
-                    if (beside != NULL && Func7510D0(beside) && !Func7518B0(beside)) {
-                        return 4;
+                    AcFtr* beside = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), besideX, besideZ, 0));
+                    if (beside != NULL && beside->IsWallItem() && !beside->IsRoomParamFlag2()) {
+                        return PLACE_RESULT_NO_ROOM;
                     }
                     if (minX == unitX) {
                         besideX = unitX - 1;
                     } else if (maxX == unitX) {
                         besideX = unitX + 1;
                     }
-                    beside = Func4EA0B0(Func4E1338(), besideX, unitZ, 0);
-                    if (beside != NULL && Func7510D0(beside) && !Func7518B0(beside)) {
-                        return 4;
+                    beside = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), besideX, unitZ, 0));
+                    if (beside != NULL && beside->IsWallItem() && !beside->IsRoomParamFlag2()) {
+                        return PLACE_RESULT_NO_ROOM;
                     }
                 }
             }
@@ -1444,24 +1450,24 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
             // on top of furniture that carries items (all units on the same furniture)
             AcFtr* base = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), unitX, unitZ, 0));
             if (base == NULL) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             if (type != 2 && type != 3) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
-            if (!base->vf_0x90()) {
-                return 4;
+            if (!base->IsIdle()) {
+                return PLACE_RESULT_NO_ROOM;
             }
-            if (Func752D50(base) != 1) {
-                return 4;
+            if (base->GetFtrType() != AcFtr::FTR_TYPE_UNKNOWN_1) {
+                return PLACE_RESULT_NO_ROOM;
             }
-            const s32 baseGroup = *reinterpret_cast<const s32*>(reinterpret_cast<const u8*>(base) + 0x304);
+            const s32 baseGroup = base->m_FtrIndex;
             if (group >= 0 && baseGroup != group) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
             group = baseGroup;
             if (hasPlayer && step == 4 && !Func17C5C0(unitX, unitZ, &center, &playerCenter)) {
-                return 4;
+                return PLACE_RESULT_NO_ROOM;
             }
         }
     }
@@ -1471,7 +1477,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
         placeType = CreateFtrArg::PLACE_TYPE_UNKNOWN;
     }
     *out = CreateFtrArg(*item, x, z, rotation, layer, placeType);
-    return 0;
+    return PLACE_RESULT_OK;
 }
 
 // 0x00693E34
@@ -1531,14 +1537,14 @@ bool BsFtrMgr::IsUnitFree(s32 x, s32 z)
 // 0x00694080
 s32 BsFtrMgr::FindPlaceOfMyDesign(CreateFtrArg* out, u32 item, u32 design, u32 unused, bool isWall)
 {
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     SvFgName probe(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
     if (player == NULL || !Func304E74(&probe, design)) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     const SvMyDesign* data = static_cast<const SvMyDesign*>(Func76AD48(&probe));
     if (data == NULL) {
-        return 4;
+        return PLACE_RESULT_NO_ROOM;
     }
     u32 id = item;
     if (data->IsWearable()) {
@@ -1610,6 +1616,12 @@ s32 BsFtrMgr::FindPlaceOfMyDesignCanvas(CreateFtrArg* out, u32 design, bool isWa
 {
     return FindPlaceOfMyDesign(out, isWallCanvas ? SvFgName::NAME_PATTERN_WALL_CANVAS : SvFgName::NAME_PATTERN_EASEL,
                                design, 1, false);
+}
+
+// 0x0032DCF4
+void BsFtrMgr::SetMusicIgnoreMaster(bool isIgnoreMaster)
+{
+    m_MusicAudio.SetIsIgnoreMaster(isIgnoreMaster);
 }
 
 // 0x00694770
@@ -1741,13 +1753,13 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
     f32 nearestSquare = 0.0f;
     nn::math::VEC3 theremin;
     for (u32 i = 0; i < num; i++) {
-        void* actor = Func4E9C14(Func4EA6D0(), i);
-        if (actor == NULL || !Func7510AC(actor)) {
+        AcFtr* actor = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), i));
+        if (actor == NULL || !actor->IsOn()) {
             continue;
         }
-        if (Func752824(actor)) {
+        if (actor->IsTv()) {
             // the TV nearest to the player (on the ground)
-            const nn::math::VEC3* position = Func7519D4(actor);
+            const nn::math::VEC3* position = actor->GetCenterPosition();
             if (!(std::fabs(tv.x * tv.x + tv.y * tv.y + tv.z * tv.z) <= FLT_EPSILON)) {
                 const f32 current = std::sqrt(GetDistanceSquareXZ(player, tv));
                 const f32 next = std::sqrt(GetDistanceSquareXZ(player, *position));
@@ -1756,11 +1768,11 @@ void BsFtrMgr::FindNearestTvAndTheremin(nn::math::VEC3* tvPosition, u8* channel,
                 }
             }
             tv = *position;
-            tvChannel = Func752840(actor);
-        } else if (Func7510B8(actor)) {
+            tvChannel = actor->GetFtrSoundKind();
+        } else if (actor->IsTheremin()) {
             // the theremin nearest to any player
             nn::math::VEC3 position;
-            Func75242C(actor, &position, 0);
+            actor->GetWorldPosition(&position, AcFtr::WORLD_POSITION_MODE_DRAW);
             if (netgame::IsMultiPlayer()) {
                 for (u32 p = 0; p < 4; p++) {
                     const nn::math::VEC3* other = PlayerGetMapPosition(p, true);
@@ -1803,7 +1815,7 @@ void BsFtrMgr::ThrowItem(const SvFgName& item, const nn::math::VEC3& target)
 // 0x00694594
 void BsFtrMgr::StartFlyingItem(FlyingItem* items, const SvFgName& item, const nn::math::VEC3& target)
 {
-    AcPlayer* player = PlayerGetActorEntry(static_cast<netgame::PlayerNo>(4), false);
+    AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (player == NULL) {
         return;
     }

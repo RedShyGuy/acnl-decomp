@@ -552,7 +552,7 @@ void fgobj::Proc::AddToDrawLists(ObjectBase* first)
         }
         DrawList& list = (object->m_Flags & ObjectBase::FLAG_UNK_20000) ? m_DrawLists[1] : m_DrawLists[0];
         list.PushBack(&object->m_DrawNode);
-        if ((object->m_Flags & ObjectBase::FLAG_BLOCK_HANDLE) && (object->m_Flags & ObjectBase::FLAG_BLOCK_UNK)) {
+        if ((object->m_Flags & ObjectBase::FLAG_BLOCK_HANDLE) && (object->m_Flags & ObjectBase::FLAG_BLOCK_CHAIR)) {
             continue;
         }
         if (!(object->m_Flags & ObjectBase::FLAG_HAS_SHADOW)) {
@@ -811,7 +811,7 @@ inline void AddToDrawList(Proc* proc, ObjectBase* object)
 {
     DrawList& list = (object->m_Flags & ObjectBase::FLAG_UNK_20000) ? proc->m_DrawLists[1] : proc->m_DrawLists[0];
     list.PushBack(&object->m_DrawNode);
-    if ((object->m_Flags & ObjectBase::FLAG_BLOCK_HANDLE) && (object->m_Flags & ObjectBase::FLAG_BLOCK_UNK)) {
+    if ((object->m_Flags & ObjectBase::FLAG_BLOCK_HANDLE) && (object->m_Flags & ObjectBase::FLAG_BLOCK_CHAIR)) {
         return;
     }
     if (!(object->m_Flags & ObjectBase::FLAG_HAS_SHADOW)) {

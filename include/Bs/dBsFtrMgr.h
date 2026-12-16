@@ -110,6 +110,8 @@ public:
     static Actor* CreateFtrActor(const CreateFtrArg& arg); // 0x00690F8C | libgarden [tier A]
     // an item flies from the player to target (nothing without a manager)
     static void ThrowItem(const SvFgName& item, const nn::math::VEC3& target); // 0x00691CC0
+    // the height above the place of a thrown item that the player looks at (AcFtr::BeginAppear)
+    static const f32 THROW_TARGET_HEIGHT;
     void StartFlyingItem(FlyingItem* items, const SvFgName& item, const nn::math::VEC3& target); // 0x00694594
 
     // the nearest TV (its position and channel) and the nearest theremin to the players (position, distance and index of
@@ -148,6 +150,24 @@ public:
     // SearchFtr for the player (-1 without a player)
     static s32 SearchFtrOfPlayer(SearchResult* out, u8 mode); // 0x00691CE8
 
+    // the results of SearchPoint
+    enum SearchPointResult
+    {
+        SEARCH_POINT_NONE = 0,
+        SEARCH_POINT_ITEM_ON_TOP = 1, // found, with an item on top (AcFtr::HasItemOnTop)
+        SEARCH_POINT_FOUND = 2,
+    };
+    // the results of CheckPlace and the FindPlace functions (named after the messages the menus show for them)
+    enum PlaceResult
+    {
+        PLACE_RESULT_OK = 0,                 // out is filled
+        PLACE_RESULT_NO_FURNITURE_SPACE = 1, // no furniture actor can be added (SYS_ERROR_FURNITURE_FULL)
+        PLACE_RESULT_TENT_WALL = 2,          // a wall item in a tent (SYS_ERROR_HANG_TENT)
+        PLACE_RESULT_CANNOT_HANG = 3,        // wall items: the player is not in front of the wall (SYS_ERROR_CANNOT_HANG)
+        PLACE_RESULT_NO_ROOM = 4,            // not possible there (SYS_ERROR_NO_ROOM)
+        PLACE_RESULT_WALL_FULL = 5,          // the wall or the unit is not free (SYS_ERROR_WALL_FULL)
+    };
+
     // the result of SearchPoint: the item of the furniture and a point of it (meanings unknown; names are ours)
     struct PointResult
     {
@@ -155,23 +175,22 @@ public:
         s32 unk4;      // 0x4
         s32 unk8;      // 0x8
     };
-    // the furniture in front of position that can be used (Func752298 gives the point; once: only the unit in front;
-    // 0: none, 1/2: found, 2 if Func751EEC is false)
+    // the furniture in front of position that can be used (AcFtr::GetPlacedUnit gives the point; once: only the unit
+    // in front; SearchPointResult)
     static u32 SearchPoint(PointResult* out, const nn::math::VEC3* position, math::Angle16 angle, bool once); // 0x006929C0
     // (ModuleIndoor) SearchPoint for the player (nothing without a player)
     static u32 SearchPointOfPlayer(PointResult* out, bool once); // 0x0069260C
 
     // where an item can stand at the unit x, z with rotation on layer, the player at playerX, playerZ looking in
-    // direction (step: the index of the search order): 0 and out is filled, else the reason (3: the player is not in
-    // front of the wall, 4: not possible there, 5: the wall or the unit is not free)
+    // direction (step: the index of the search order): PLACE_RESULT_OK and out is filled, else the reason
+    // (PLACE_RESULT_CANNOT_HANG, PLACE_RESULT_NO_ROOM or PLACE_RESULT_WALL_FULL)
     static s32 CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvFgName* item, u8 layer, s32 playerX,
                           s32 playerZ, u32 direction, u32 step); // 0x006935D4
     // a place for the item in front of position looking at angle (the units like SearchFtr, all units of its shape and
-    // four rotations; 0: out is filled, 1: no furniture actor can be added, 2: not in a tent, 3/5: wall items: the
-    // reason of most of the walls, 4: nowhere)
+    // four rotations; PlaceResult; wall items: the reason of most of the walls)
     static s32 FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math::VEC3* position, math::Angle16 angle,
                          u32 unused); // 0x00692FDC
-    // FindPlace in front of the player (4 without a player)
+    // FindPlace in front of the player (PLACE_RESULT_NO_ROOM without a player)
     static s32 FindPlaceOfPlayer(CreateFtrArg* out, const SvFgName* item, u32 unused); // 0x0069222C
     // FindPlace in front of the player for a custom design: the item of the shape of the design (clothes and hats; the
     // wall versions with isWall), else item
@@ -179,8 +198,8 @@ public:
     // the same for a pattern wall canvas or a pattern easel
     static s32 FindPlaceOfMyDesignCanvas(CreateFtrArg* out, u32 design, bool isWallCanvas); // 0x0069453C
 
-    // the furniture actor at position gets a value and changes its state (player actions; meanings unknown; flag: a
-    // fixed state 186 for the actors with Func7529D0)
+    // the furniture at position is turned on / off (a bed outdoors: its hammock animation) with value as
+    // AcFtr::SetAudioIgnoreMaster (player actions; flag: some chairs get the sound kind KIND_CHAIR_FOOL, else their own)
     static void Func691D34(const nn::math::VEC3* position, bool flag, u32 value); // 0x00691D34
     static void Func692088(const nn::math::VEC3* position, bool flag, u32 value); // 0x00692088
     // (ModuleShop) the furniture actors of kind 30/31 (AcFtrCloth/AcFtrStand of ModuleFtr; meanings unknown)
@@ -203,6 +222,18 @@ public:
     // the music of the furniture stops / loads the song (in the stages with music; songs below the number of songs)
     void StopMusic(s32 fadeFrames); // 0x00694770
     void LoadMusic(u32 song); // 0x00694AC8
+    // the master volume does not apply to the music of the furniture (while the music menu is open; falls into
+    // AudioObjFurnitureAudio::SetIsIgnoreMaster)
+    DECOMP_NOINLINE void SetMusicIgnoreMaster(bool isIgnoreMaster); // 0x0032DCF4
+    // no furniture plays music (inline in the original)
+    void ResetMusic()
+    {
+        m_MusicFtrIndex = -1;
+        m_SongIndex = -1;
+        m_Unknown860 = false;
+        m_MusicStartTime[0] = 0;
+        m_MusicStartTime[1] = 0;
+    }
 
     // the common model of the furniture with the animations of pushing and pulling: one furniture actor at a time
     // moves its model along the bone of the animation (names are ours)

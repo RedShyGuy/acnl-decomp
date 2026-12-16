@@ -1,4 +1,5 @@
 #include "Other/dToolBank.h"
+#include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
 
 #include <cfloat>
@@ -1047,7 +1048,7 @@ f32 ToolBank::GetGroundHeight(const nn::math::VEC3* position)
     }
     const void* entry = Func4EA078(Func4E1338(), position, 0);
     if (entry != NULL) {
-        const f32 add = Func7529D0(entry) ? 13.0f : 32.0f;
+        const f32 add = static_cast<AcFtr*>(const_cast<void*>(entry))->IsChair() ? 13.0f : 32.0f;
         if (result < height + add) {
             result = height + add;
         }

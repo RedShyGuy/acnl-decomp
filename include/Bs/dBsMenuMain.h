@@ -24,6 +24,8 @@ public:
 
     // the flags are cleared and the menu waits for a selection (called by BsMenuMgr::Reset)
     void Reset(); // 0x001A0E74
+    // (inline) no menu is open (the state Wait; ObjTalkRecept::Update)
+    bool IsWaiting() const { return state::Mode<BsMenuMain>::GetState() == &BsMenuMain::State_Wait; }
 
 private:
     // the filter of a demo (in while a demo runs or BsMenuMgr wants it, out afterwards) and the top tabs of the tab bar

@@ -13,6 +13,17 @@ public:
     enum
     {
         KIND_NUM = 409,
+        // the kinds that BsFtrMgr changes (named after their sit sounds SE_FUR_*_SIT; the others are not named yet)
+        KIND_CHAIR_CMN_182 = 182,
+        KIND_CHAIR_SOFA_184 = 184,
+        KIND_CHAIR_FOOL = 186,
+        KIND_CHAIR_CMN_189 = 189,
+        KIND_BALLOON_CHAIR = 191,
+        KIND_DMB_CHAIR = 192,
+        KIND_CHAIR_BASKET = 195,
+        KIND_CHAIR_NEO = 196,
+        KIND_CHAIR_CUSHION = 197,
+        KIND_HUNGCHAIR = 198,
         CUE_SET_NUM = 15,
         CUE_NUM = 10,
     };

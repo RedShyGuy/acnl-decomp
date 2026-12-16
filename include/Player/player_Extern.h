@@ -105,12 +105,23 @@ bool IsDoorAnim(u16 anim); // 0x006E6244
 // (an object of two entries at 0x9C9FD4, written by the code at 0x4E1xxx; names are ours)
 struct Unknown9C9FD4Entry
 {
-    s32 id;                        // 0x00 (-1: none)
-    u8 kind;                       // 0x04 (4 after Func4E1CF0)
+    // kind (from the side of the seat the player sits down from in AcFtrChair::UpdateSitDown: KIND_FRONT ->
+    // ActionFtrChairSitdown::SIDE_FRONT, KIND_LEFT -> SIDE_LEFT, KIND_RIGHT -> SIDE_RIGHT)
+    enum Kind : u8
+    {
+        KIND_FRONT = 0,
+        KIND_LEFT = 1,
+        KIND_UNKNOWN_2 = 2, // (a seat of IsChair22 takes it like KIND_FRONT)
+        KIND_RIGHT = 3,
+        KIND_NONE = 4,      // (Func4E1CF0)
+    };
+
+    s32 id;                        // 0x00 (-1: none; the index of the furniture actor in the table 0x009C8A14)
+    u8 kind;                       // 0x04 Kind
     u8 _5[3];
     f32 unknown8[6];               // 0x08
     nn::math::VEC3_ position;      // 0x20
-    f32 unknown2C[3];              // 0x2C
+    nn::math::VEC3_ unknown2C;     // 0x2C (AcFtrBed: the place the player lies down at)
     u16 angle;                     // 0x38
     u8 _3A[2];
     f32 unknown3C;                 // 0x3C
@@ -120,17 +131,23 @@ struct Unknown9C9FD4
     Unknown9C9FD4Entry entries[2]; // 0x00
 };
 extern Unknown9C9FD4 g_Unknown9C9FD4;
+class AcFtr;
+// (an inline copy) the entry of the furniture actor ftr (its index in the table 0x009C8A14 of the stage; NULL: none;
+// name after the address)
+Unknown9C9FD4Entry* Func746100(Unknown9C9FD4* object, AcFtr* ftr); // 0x00746100
 // the entries become empty
 void Func4E1CF0(Unknown9C9FD4* object); // 0x004E1CF0
 const Unknown9C9FD4Entry* Func4E1DF0(Unknown9C9FD4* object, u32 unknown); // 0x004E1DF0
-// (meaning unknown) a test of the entries; the furniture actor of the entries (NULL: none)
+// the furniture actor of an entry (1, then 0) is of AcFtr::FTR_KIND_INSTRUMENT
 bool Func4E1B74(Unknown9C9FD4* object); // 0x004E1B74
 // a test of the stage (not stage::KIND_OUTDOOR_OTHER), of the object 0x009539E4 and of bit 5 of 0x00AAEAD4 (meaning
 // unknown; the player sits down on field objects only with it)
 bool Func4E1518(); // 0x004E1518
+// the first furniture actor of the entries (1, then 0) that can be switched is switched (AcFtr::Switch) and returned
+// (NULL: none)
 void* Func4E1A58(Unknown9C9FD4* object); // 0x004E1A58
 class AcNpc;
-// (the import thunk of ModuleIndoor; meaning unknown) Wisp hears of the moved Magic Lamp ftr
+// (the import thunk of ModuleIndoor; meaning unknown) Wisp hears that the Magic Lamp ftr was switched
 void Func150460(AcNpc* npc, void* ftr); // 0x00150460 (ModuleIndoor +0x016EEC)
 bool Func18E4D0(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle, f32 inputMagnitude); // 0x0018E4D0
 // HumanAnimName::MENU_THINK_2 with isSecond, else MENU_THINK_1 (name is ours)

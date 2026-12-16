@@ -66,16 +66,6 @@ enum TimerAction
     TIMER_ACTION_15 = 3,
     TIMER_ACTION_CANCEL = 4,
 };
-// BsFtrMgr::FindPlaceOfPlayer
-enum FindPlaceResult
-{
-    FIND_PLACE_OK = 0,
-    FIND_PLACE_NO_FURNITURE_SPACE = 1,
-    FIND_PLACE_TENT_WALL = 2,
-    FIND_PLACE_CANNOT_HANG = 3,
-    FIND_PLACE_NO_ROOM = 4,
-    FIND_PLACE_WALL_FULL = 5,
-};
 // the kind of BsMenuMgr::OpenLetterMgr
 const u8 LETTER_MGR_KIND = 69;
 // the bags of bells: the id of n hundreds / thousands is base + n
@@ -2676,7 +2666,7 @@ void BsMenuItem::PlaceFurniture(const SvFgName* item)
     BsFtrMgr::CreateFtrArg arg;
     SvFgName copy(furniture);
     switch (BsFtrMgr::FindPlaceOfPlayer(&arg, &copy, 1)) {
-    case FIND_PLACE_OK:
+    case BsFtrMgr::PLACE_RESULT_OK:
         camera::EndState();
         Func4E893C(&furniture);
         BsFtrMgr::CreateFtrActor(arg);
@@ -2686,23 +2676,23 @@ void BsMenuItem::PlaceFurniture(const SvFgName* item)
         Change(&BsMenuItem::State_Main);
         BsNpcMgr::Func117AD8();
         break;
-    case FIND_PLACE_NO_FURNITURE_SPACE:
+    case BsFtrMgr::PLACE_RESULT_NO_FURNITURE_SPACE:
         m_Message = SYS_ERROR_FURNITURE_FULL;
         Change(&BsMenuItem::State_Warning);
         break;
-    case FIND_PLACE_TENT_WALL:
+    case BsFtrMgr::PLACE_RESULT_TENT_WALL:
         m_Message = SYS_ERROR_HANG_TENT;
         Change(&BsMenuItem::State_Warning);
         break;
-    case FIND_PLACE_CANNOT_HANG:
+    case BsFtrMgr::PLACE_RESULT_CANNOT_HANG:
         m_Message = SYS_ERROR_CANNOT_HANG;
         Change(&BsMenuItem::State_Warning);
         break;
-    case FIND_PLACE_NO_ROOM:
+    case BsFtrMgr::PLACE_RESULT_NO_ROOM:
         m_Message = SYS_ERROR_NO_ROOM;
         Change(&BsMenuItem::State_Warning);
         break;
-    case FIND_PLACE_WALL_FULL:
+    case BsFtrMgr::PLACE_RESULT_WALL_FULL:
         m_Message = SYS_ERROR_WALL_FULL;
         Change(&BsMenuItem::State_Warning);
         break;

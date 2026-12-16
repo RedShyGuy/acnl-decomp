@@ -21,8 +21,6 @@ void* Func4EA6D0(); // 0x004EA6D0
 s32 Func7464A0(void* object, s32 x, s32 z, u32 layer); // 0x007464A0
 // the entry index of the object of Func4EA6D0 (NULL if out of range)
 void* Func4E9C14(void* object, s32 index); // 0x004E9C14
-// the u16 at +0xC of the entry is the value 0x008880A2
-bool Func7529D0(const void* entry); // 0x007529D0
 // a height at the unit x, z: of an entry of the object 0x009C8AD4 there, else the height of the unit (FdInfo)
 f32 Func4EA670(s32 x, s32 z); // 0x004EA670
 // the light set of the models of the items on the current stage (0: none)

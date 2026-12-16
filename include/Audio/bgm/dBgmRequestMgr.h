@@ -22,7 +22,7 @@ enum Kind
     KIND_UNKNOWN_10 = 10,  // (FieldMusic, RequestMgr)
     KIND_OBJ_SONG = 11,    // SPlayObjSong / SStopObjSong
     KIND_SHOP_CLOSE = 12,  // STRM_BGM_IND_KODANUKI_CLOSE (StageOpusShopBase)
-    KIND_MUSIC_OBJ = 13,   // the music object of the game 0x950320
+    KIND_MUSIC_OBJ = 13,   // the music of the furniture (BsFtrMgr)
     KIND_SHOP = 15,        // the music of a shop (StageOpusShopBase)
     KIND_SUB_FADED = 17,   // after the sub music (FadeSubToMix17)
     KIND_CARNIVAL = 21,    // EvOpusCarnival

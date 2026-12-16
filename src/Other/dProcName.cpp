@@ -111,6 +111,104 @@ extern const ProcName PROC_AC_ROBJ_RESET_MACHINE = static_cast<ProcName>(184);
 extern const ProcName PROC_AC_ROBJ_LIVE_CHAIR = static_cast<ProcName>(185);
 // 0x0088808C
 extern const ProcName PROC_AC_ROBJ_PLAYER_SELECT = static_cast<ProcName>(186);
+// 0x0088808E
+extern const ProcName PROC_AC_FTR = static_cast<ProcName>(187);
+// 0x00888090
+extern const ProcName PROC_AC_FTR_LOOP = static_cast<ProcName>(188);
+// 0x00888092
+extern const ProcName PROC_AC_FTR_TRIGGER = static_cast<ProcName>(189);
+// 0x00888094
+extern const ProcName PROC_AC_FTR_LOOP_TRIGGER = static_cast<ProcName>(190);
+// 0x00888096
+extern const ProcName PROC_AC_FTR_SWITCH = static_cast<ProcName>(191);
+// 0x00888098
+extern const ProcName PROC_AC_FTR_SWITCH_2 = static_cast<ProcName>(192);
+// 0x0088809A
+extern const ProcName PROC_AC_FTR_FLIP = static_cast<ProcName>(193);
+// 0x0088809C
+extern const ProcName PROC_AC_FTR_2_WAY = static_cast<ProcName>(194);
+// 0x0088809E
+extern const ProcName PROC_AC_FTR_FLIP_SWITCH = static_cast<ProcName>(195);
+// 0x008880A0
+extern const ProcName PROC_AC_FTR_FIRE_WATER = static_cast<ProcName>(196);
+// 0x008880A2
+extern const ProcName PROC_AC_FTR_CHAIR = static_cast<ProcName>(197);
+// 0x008880A4
+extern const ProcName PROC_AC_FTR_BED = static_cast<ProcName>(198);
+// 0x008880A6
+extern const ProcName PROC_AC_FTR_CHEST = static_cast<ProcName>(199);
+// 0x008880A8
+extern const ProcName PROC_AC_FTR_AUDIO = static_cast<ProcName>(200);
+// 0x008880AA
+extern const ProcName PROC_AC_FTR_TV = static_cast<ProcName>(201);
+// 0x008880AC
+extern const ProcName PROC_AC_FTR_TV_FLIP = static_cast<ProcName>(202);
+// 0x008880AE
+extern const ProcName PROC_AC_FTR_HANIWA = static_cast<ProcName>(203);
+// 0x008880B0
+extern const ProcName PROC_AC_FTR_KILLER = static_cast<ProcName>(204);
+// 0x008880B2
+extern const ProcName PROC_AC_FTR_CLOTH = static_cast<ProcName>(205);
+// 0x008880B4
+extern const ProcName PROC_AC_FTR_MY_DESIGN_OBJECT = static_cast<ProcName>(206);
+// 0x008880B6
+extern const ProcName PROC_AC_FTR_INSTRUMENT = static_cast<ProcName>(207);
+// 0x008880B8
+extern const ProcName PROC_AC_FTR_UMBRELLA = static_cast<ProcName>(208);
+// 0x008880BA
+extern const ProcName PROC_AC_FTR_ONLY_CATALOG = static_cast<ProcName>(209);
+// 0x008880BC
+extern const ProcName PROC_AC_FTR_STAND = static_cast<ProcName>(210);
+// 0x008880BE
+extern const ProcName PROC_AC_FTR_PIG_BANK = static_cast<ProcName>(211);
+// 0x008880C0
+extern const ProcName PROC_AC_FTR_CLOCK = static_cast<ProcName>(212);
+// 0x008880C2
+extern const ProcName PROC_AC_FTR_CLOCK_DIGITAL = static_cast<ProcName>(213);
+// 0x008880C4
+extern const ProcName PROC_AC_FTR_PUSHCART = static_cast<ProcName>(214);
+// 0x008880C6
+extern const ProcName PROC_AC_FTR_COMPASS = static_cast<ProcName>(215);
+// 0x008880C8
+extern const ProcName PROC_AC_FTR_METRONOME = static_cast<ProcName>(216);
+// 0x008880CA
+extern const ProcName PROC_AC_FTR_MONITOR = static_cast<ProcName>(217);
+// 0x008880CC
+extern const ProcName PROC_AC_FTR_CHIRP = static_cast<ProcName>(218);
+// 0x008880CE
+extern const ProcName PROC_AC_FTR_TELEPHONE = static_cast<ProcName>(219);
+// 0x008880D0
+extern const ProcName PROC_AC_FTR_ATM = static_cast<ProcName>(220);
+// 0x008880D2
+extern const ProcName PROC_AC_FTR_BARLEY = static_cast<ProcName>(221);
+// 0x008880D4
+extern const ProcName PROC_AC_FTR_ROLLER = static_cast<ProcName>(222);
+// 0x008880D6
+extern const ProcName PROC_AC_FTR_REMAKE_ORGEL = static_cast<ProcName>(223);
+// 0x008880D8
+extern const ProcName PROC_AC_FTR_THEREMIN = static_cast<ProcName>(224);
+// 0x008880DA
+extern const ProcName PROC_AC_FTR_BROMIDE = static_cast<ProcName>(225);
+// 0x008880DC
+extern const ProcName PROC_AC_FTR_MUSIC_JACKET = static_cast<ProcName>(226);
+// 0x008880DE
+extern const ProcName PROC_AC_FTR_TRASH_BOX = static_cast<ProcName>(227);
+// 0x008880E0
+extern const ProcName PROC_AC_FTR_HOUSE_PARTS = static_cast<ProcName>(228);
+// 0x008880E2
+extern const ProcName PROC_AC_FTR_MANNEQUIN = static_cast<ProcName>(229);
+// 0x008880E4
+extern const ProcName PROC_AC_FTR_MINI_GAME_3DS = static_cast<ProcName>(230);
+// 0x008880E6
+extern const ProcName PROC_AC_FTR_MINI_GAME_WII_U = static_cast<ProcName>(231);
+// 0x008880E8
+extern const ProcName PROC_AC_FTR_MANUAL_BOOK = static_cast<ProcName>(232);
+// 0x008880EA
+extern const ProcName PROC_AC_FTR_YUTARO_LAMP = static_cast<ProcName>(233);
+// 0x008880EC
+extern const ProcName PROC_AC_FTR_TROPHY = static_cast<ProcName>(234);
+// 0x008880EE
+extern const ProcName PROC_AC_FTR_GOSSIP_STONE = static_cast<ProcName>(235);
 // 0x008880F0
 extern const ProcName PROC_AC_OBJ_WALL_HANG_BACK = static_cast<ProcName>(236);
 // 0x008880F2

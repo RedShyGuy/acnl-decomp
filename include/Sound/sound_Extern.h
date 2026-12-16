@@ -19,11 +19,6 @@ void Func4E7AAC(s32 mode, s32 arg); // 0x004E7AAC
 // the voice of the player: true BOY (pitch 1.1), false GAL (pitch 1.05) (a byte of the player data at 0xAAFF18)
 // a world position relative to the camera (BsCamera::m_ViewMtx; zero without a camera)
 void Func1E5E50(nn::math::VEC3* out, const nn::math::VEC3* world); // 0x001E5E50
-// a music object of the game at 0x950320 (the requests of kind 13 of the BGM scheduler start and stop it)
-struct Unknown950320;
-extern Unknown950320* g_p950320;
-void Func694AC8(Unknown950320* obj, u8 id); // 0x00694AC8
-void Func694770(Unknown950320* obj); // 0x00694770
 // the 16 notes of a tune packed into 8 bytes
 struct SoundMelody;
 void UnpackMelody(const u8* packed, SoundMelody* melody); // 0x0076D700

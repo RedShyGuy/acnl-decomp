@@ -1131,7 +1131,7 @@ void BsMenuMyDesign::Action_DisplayInRoom()
     const u8 index = Func7133A0(SvGetCurrentPlayer()->patterns, static_cast<u8>(m_Control.GetPressedIndex()));
     BsFtrMgr::CreateFtrArg arg;
     switch (BsFtrMgr::FindPlaceOfMyDesignCanvas(&arg, index, false)) {
-    case 0: {
+    case BsFtrMgr::PLACE_RESULT_OK: {
         SvMyDesign* designs = GetDesigns();
         if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             // a pro design: shown on a mannequin
@@ -1173,23 +1173,23 @@ void BsMenuMyDesign::Action_PlaceOnWall()
     const u8 index = Func7133A0(SvGetCurrentPlayer()->patterns, static_cast<u8>(m_Control.GetPressedIndex()));
     BsFtrMgr::CreateFtrArg arg;
     switch (BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_PATTERN_WALL_CANVAS, index, 1, true)) {
-    case 3:
+    case BsFtrMgr::PLACE_RESULT_CANNOT_HANG:
         m_Message = SYS_ERROR_CANNOT_HANG;
         Change(&BsMenuMyDesign::State_Warning);
         break;
-    case 2:
+    case BsFtrMgr::PLACE_RESULT_TENT_WALL:
         m_Message = SYS_ERROR_DESIGN_HANG_TENT;
         Change(&BsMenuMyDesign::State_Warning);
         break;
-    case 5:
+    case BsFtrMgr::PLACE_RESULT_WALL_FULL:
         m_Message = SYS_ERROR_NO_HANG_SPACE;
         Change(&BsMenuMyDesign::State_Warning);
         break;
-    case 1:
+    case BsFtrMgr::PLACE_RESULT_NO_FURNITURE_SPACE:
         m_Message = SYS_ERROR_FURNITURE_FULL;
         Change(&BsMenuMyDesign::State_Warning);
         break;
-    case 0: {
+    case BsFtrMgr::PLACE_RESULT_OK: {
         SvMyDesign* designs = GetDesigns();
         if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             // a pro design: shown on the wall

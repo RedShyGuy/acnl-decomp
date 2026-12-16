@@ -1,4 +1,6 @@
 #include "Ac/dAcPlayer.h"
+#include "Ac/dAcFtr.h"
+#include "Ac/dAcFtrBed.h"
 #include "field/field_Extern.h"
 #include "Other/dRegion.h"
 #include "Other/dCatalogList.h"
@@ -3120,25 +3122,25 @@ void AcPlayer::UpdateFtrBedSleep()
     const math::Angle16 angle = m_Rotation.y;
     if (input == 2) {
         switch (Func76638C(&behind, angle)) {
-        case 0:
+        case AcFtrBed::GET_OUT_FAIL:
             StartFtrBedFail(1);
             break;
-        case 2:
+        case AcFtrBed::GET_OUT_TURN_OVER:
             StartFtrBedPrepare(PlayerAction::FTR_BED_TURN_PREPARE, &position, angle, 1);
             break;
-        case 3:
+        case AcFtrBed::GET_OUT_STAND_UP:
             StartFtrBedPrepare(PlayerAction::FTR_BED_STANDUP_PREPARE, &position, angle, 1);
             break;
         }
     } else if (input == 4) {
         switch (Func766564(&behind, angle)) {
-        case 0:
+        case AcFtrBed::GET_OUT_FAIL:
             StartFtrBedFail(0);
             break;
-        case 2:
+        case AcFtrBed::GET_OUT_TURN_OVER:
             StartFtrBedPrepare(PlayerAction::FTR_BED_TURN_PREPARE, &position, angle, 0);
             break;
-        case 3:
+        case AcFtrBed::GET_OUT_STAND_UP:
             StartFtrBedPrepare(PlayerAction::FTR_BED_STANDUP_PREPARE, &position, angle, 0);
             break;
         }
@@ -3625,11 +3627,11 @@ bool AcPlayer::CanMoveFtrFromSeat()
     CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
     const void* object = Func4EA078(Func4E1338(), &front, 1);
-    if (object != NULL && !Func7518B0(const_cast<void*>(object)) && !Func7510D0(const_cast<void*>(object))) {
+    if (object != NULL && !static_cast<AcFtr*>(const_cast<void*>(object))->IsRoomParamFlag2() && !static_cast<AcFtr*>(const_cast<void*>(object))->IsWallItem()) {
         return true;
     }
     object = Func4EA078(Func4E1338(), &front, 0);
-    if (object != NULL && !Func7518B0(const_cast<void*>(object)) && !Func7510D0(const_cast<void*>(object))) {
+    if (object != NULL && !static_cast<AcFtr*>(const_cast<void*>(object))->IsRoomParamFlag2() && !static_cast<AcFtr*>(const_cast<void*>(object))->IsWallItem()) {
         return true;
     }
     return false;
@@ -4269,7 +4271,7 @@ void AcPlayer::UpdateDoorExit()
                     } else if (time::GetCurrentSeason() == time::SEASON_SUMMER && IsWeatherClearOrLightClouds() &&
                                (topsKind == item::PARAM_KIND_DRESS_LONG_SLEEVES ||
                                 topsKind == item::PARAM_KIND_TOPS_LONG_SLEEVES)) {
-                        if (DoEmoticonAction(EMOTICON_UNKNOWN_34, 3, 0, 0, 0, 0, 0, 0)) {
+                        if (DoEmoticonAction(EMOTICON_HOT, 3, 0, 0, 0, 0, 0, 0)) {
                             return;
                         }
                     }
@@ -5482,12 +5484,12 @@ inline bool AcPlayer::IsMovingFtr() const
 }
 
 // 0x007664C4 (name is ours)
-inline void AcPlayer::OnMagicLampMoved(void* ftr)
+inline void AcPlayer::OnPressMagicLamp(void* ftr)
 {
     if (ftr == NULL) {
         return;
     }
-    const SvFgName item(*Func752074(ftr));
+    const SvFgName item(*static_cast<AcFtr*>(ftr)->GetItem());
     if (GetFgNameId(&item) == SvFgName::NAME_MAGIC_LAMP && BsNpcMgr::s_pInstance != NULL) {
         AcNpc* npc = BsNpcMgr::s_pInstance->FindNpcByModel("gst");
         if (npc != NULL) {
@@ -5497,12 +5499,12 @@ inline void AcPlayer::OnMagicLampMoved(void* ftr)
 }
 
 // 0x00763E78 (name is ours)
-inline void AcPlayer::OnMovedFtr()
+inline void AcPlayer::OnPressFtr()
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         void* ftr = Func4E1A58(&g_Unknown9C9FD4);
         if (ftr != NULL) {
-            OnMagicLampMoved(ftr);
+            OnPressMagicLamp(ftr);
         }
     }
 }
@@ -5516,7 +5518,7 @@ bool AcPlayer::TryStartMoveFtr(bool isCheckOnly)
     }
     if (m_Unknown5AC[1] != 0) {
         if (Func4E1B74(&g_Unknown9C9FD4)) {
-            OnMovedFtr();
+            OnPressFtr();
         }
         return false;
     }
@@ -9310,7 +9312,7 @@ f32 AcPlayer::GetHighestGroundAround(s32 x, s32 z, bool isOther, f32 base) const
     // 0x0094EF70 (guard 0x0094EF6C)
     static const f32 s_GroundDistance = FdInfo::UNIT_WORLD_SIZE_ZF * 0.25f;
     // 0x00986724 (guard 0x0094EF68)
-    static const nn::math::VEC3 s_Offsets[4] = {
+    static const nn::math::VEC3 s_GroundOffsets[4] = {
         nn::math::VEC3(s_GroundDistance, 0.0f, 0.0f),
         nn::math::VEC3(-s_GroundDistance, 0.0f, 0.0f),
         nn::math::VEC3(0.0f, 0.0f, s_GroundDistance),
@@ -9322,7 +9324,7 @@ f32 AcPlayer::GetHighestGroundAround(s32 x, s32 z, bool isOther, f32 base) const
     halfway.y = FdInfo::GetHeight(halfway, FIELD_NAME_CURRENT);
     const nn::math::VEC3 points[2] = {center, halfway};
     for (u32 i = 0; i < 2; i++) {
-        for (const nn::math::VEC3* offset = s_Offsets; offset < s_Offsets + 4; offset++) {
+        for (const nn::math::VEC3* offset = s_GroundOffsets; offset < s_GroundOffsets + 4; offset++) {
             const nn::math::VEC3 point(points[i].x + offset->x, points[i].y + offset->y, points[i].z + offset->z);
             const f32 height = isOther ? FdInfo::Func6C8C4C(point, FIELD_NAME_CURRENT)
                                        : FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
@@ -18863,11 +18865,12 @@ void AcPlayer::UpdateSuperMushroom()
     m_SuperMushroomFrame++;
 }
 
+// (1.35 is 0x3FACCCCC in the original, one below the nearest float 1.35f)
 // 0x008445F4
-const f32 AcPlayer::s_SuperMushroomScales[11] = {1.0f,  1.0f,  1.08f, 1.35f, 1.8f, 1.8f,
-                                                 1.8f,  1.35f, 1.08f, 1.0f,  1.0f};
+const f32 AcPlayer::s_SuperMushroomScales[11] = {1.0f, 1.0f, 1.08f, 0x1.599998p+0f, 1.8f, 1.8f,
+                                                 1.8f, 0x1.599998p+0f, 1.08f, 1.0f, 1.0f};
 // 0x00843BE0
-const u8 AcPlayer::s_SuperMushroomEmoticons[3] = {EMOTICON_CURIOSITY, EMOTICON_UNKNOWN_35, EMOTICON_SUNNINESS};
+const u8 AcPlayer::s_SuperMushroomEmoticons[3] = {EMOTICON_CURIOSITY, EMOTICON_GRIN, EMOTICON_SUNNINESS};
 
 // 0x00681B78
 void AcPlayer::EndFtrBedTurnPrepare(PlayerAction::Name, PlayerState*)

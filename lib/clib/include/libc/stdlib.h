@@ -18,6 +18,8 @@ int atoi(const char* string);
 long strtol(const char* string, char** end, int base);
 unsigned long strtoul(const char* string, char** end, int base);
 unsigned long long strtoull(const char* string, char** end, int base);
+// (ARMCC computes abs inline; the library function is not in the program)
+int abs(int value);
 long long llabs(long long value);
 void qsort(void* base, size_t count, size_t size, int (*compare)(const void*, const void*));
 void* bsearch(const void* key, const void* base, size_t count, size_t size, int (*compare)(const void*, const void*));

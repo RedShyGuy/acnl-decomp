@@ -3,6 +3,9 @@
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
 #include "Player/dBoatSeats.h"
+#include "stage/stage_Api.h"
+
+class SvFgName;
 
 namespace sead {
 class Heap;
@@ -59,11 +62,45 @@ void TourDeskSetTalkRequest(u32 player, bool on); // 0x00283200
 void TourDeskClearChoice(); // 0x00283234
 // everything ends (also the requests)
 void TourDeskReset(); // 0x00283328
-// (a larger object of the game; only the seats are known, Func3043F4 resets it)
+// the music of a room with a stereo (AcFtrAudio; names are ours): the song that plays since startTime, the next one
+// and the playlist of the songs of the owner (songs: indices of the KIND_MUSIC items, -1: none)
+struct RoomMusic
+{
+    static const u32 PLAYLIST_NUM = 8;
+
+    // the song starts at time (not a song: -1)
+    void SetSong(u64 time, const SvFgName* song); // 0x004EA588
+    // (inline copies of the original)
+    // the playlist / the next playlist has no song
+    DECOMP_NOINLINE bool IsPlaylistEmpty() const; // 0x00746548
+    DECOMP_NOINLINE bool IsNextPlaylistEmpty() const; // 0x00746580
+    // the index of song in the playlist (-1: the song of the record; result -1: none)
+    DECOMP_NOINLINE s32 FindSong(s32 song) const; // 0x007465B8
+    // a song of the playlist (isPlaylist) or of the next playlist (-1: none)
+    DECOMP_NOINLINE s32 GetSong(u32 index, bool isPlaylist) const; // 0x00746600
+
+    u64 startTime __attribute__((packed, aligned(4))); // 0x00 the session time the song started at
+    s8 song;                      // 0x08
+    s8 nextSong;                  // 0x09
+    s8 playlist[PLAYLIST_NUM];        // 0x0A
+    s8 nextPlaylist[PLAYLIST_NUM];    // 0x12
+    u8 _1A[6];
+};
+ASSERT_SIZE(RoomMusic, 0x20);
+// the music of the room of a stage (the rooms of the player houses, the museum showrooms, the NPC houses and the
+// two campers; NULL: none; 0x00203B10 is the nop entry of 0x00203B14)
+RoomMusic* GetRoomMusic(stage::Name stage); // 0x00203B10
+
+// (a larger object of the game; Func3043F4 resets it)
 struct UnknownA83000
 {
-    BoatSeats boatSeats; // 0x0
+    static const u32 ROOM_MUSIC_NUM = 40;
+
+    BoatSeats boatSeats;                       // 0x000
+    u8 _4[0x2E4];
+    RoomMusic roomMusic[ROOM_MUSIC_NUM];       // 0x2E8 24 player house rooms, 4 showrooms, 10 NPC houses, 2 campers
 };
+ASSERT_OFFSET(UnknownA83000, roomMusic, 0x2E8);
 extern void* g_pUnknown954238;
 extern volatile u8 g_PlayerFlags;
 extern UnknownA83000 g_UnknownA83000;

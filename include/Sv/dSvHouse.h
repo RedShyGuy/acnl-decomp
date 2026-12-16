@@ -7,6 +7,7 @@
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvFgName.h"
+#include "Item/item_Api.h"
 
 // If furniture is "active", meaning if the lamp is turned on, if the tv is turned on, etc.
 // By default every spot in the room is active
@@ -94,14 +95,17 @@ struct SvRoom {
     /* 0x02F2 */ SvFgName wallpaper;
     /* 0x02F6 */ SvFgName flooring;
     /* 0x02FA */ SvFgName playingSong;
-    /* 0x02FE */ SvFgName unk_0x2FE;
+    /* 0x02FE */ SvFgName nextSong; // the song after playingSong (AcFtrAudio)
 
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
+    // the songs of the stereo (not a song: empty)
+    void SetSongs(const SvFgName& playing, const SvFgName& next); // 0x002D5684
     // (inline copies; names are ours; the original calls them for each use)
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
+    DECOMP_NOINLINE DECOMP_NOIPA bool HasNextSong() const { return nextSong.GetKind() == item::KIND_MUSIC; } // 0x00720FE0
 };
 ASSERT_SIZE(SvRoom, 0x302);
 

@@ -1,4 +1,5 @@
 #include "fgobj/dObjectBase.h"
+#include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
 #include "Bs/dBsCamera.h"
 #include "Other/dSeadParticleHandle.h"
@@ -443,14 +444,14 @@ void fgobj::ObjectBase::UpdateBlockHandle(bool enable)
         m_BlockHandle = Func7464A0(Func4E1338(), m_X, m_Z, 0);
         const void* entry = Func4E9C14(Func4EA6D0(), m_BlockHandle);
         if (entry != NULL) {
-            if (Func7529D0(entry)) {
-                m_Flags |= FLAG_BLOCK_UNK;
+            if (static_cast<AcFtr*>(const_cast<void*>(entry))->IsChair()) {
+                m_Flags |= FLAG_BLOCK_CHAIR;
             } else {
-                m_Flags &= ~FLAG_BLOCK_UNK;
+                m_Flags &= ~FLAG_BLOCK_CHAIR;
             }
         }
     } else {
-        m_Flags &= ~(FLAG_BLOCK_HANDLE | FLAG_BLOCK_UNK);
+        m_Flags &= ~(FLAG_BLOCK_HANDLE | FLAG_BLOCK_CHAIR);
         m_BlockHandle = -1;
     }
 }
