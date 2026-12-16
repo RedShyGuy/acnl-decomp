@@ -24,7 +24,8 @@ public:
     s32 GetMyScore() const; // 0x0070CE60
     s32 GetTotalScore() const; // 0x0070D6AC
     // (on a Fossil Finder's Tour, in a stage of a hut) marks the hut (byte 0x34 + (stage - 129) / 2) once when
-    // Func4E4B98 of the stage holds and sends packet 69 to all (name after the address until it is decompiled)
+    // ftr::IsFtrSameAsPreviousStage of the stage holds and sends packet 69 to all (name after the address until it is
+    // decompiled)
     void Func1B814C(); // 0x001B814C
     // (on a Fossil Finder's Tour, in a stage of a hut) once for a hut marked by Func1B814C (byte 0x38 + (stage - 129) / 2):
     // ChangeScore(own player, 1, SvFgName::s_Empty) (name after the address until it is decompiled)

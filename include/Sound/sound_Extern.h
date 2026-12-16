@@ -14,8 +14,6 @@ void Func321FD4(); // 0x00321FD4
 s32 Func1668A0(); // 0x001668A0
 // a curve from (x0, y0) to (x1, y1)
 f32 Func4DC39C(s32 kind, f32 x, f32 x0, f32 x1, f32 y0, f32 y1, f32 curve); // 0x004DC39C
-// the lights of the club follow the music (only in the stage of the club)
-void Func4E7AAC(s32 mode, s32 arg); // 0x004E7AAC
 // the voice of the player: true BOY (pitch 1.1), false GAL (pitch 1.05) (a byte of the player data at 0xAAFF18)
 // a world position relative to the camera (BsCamera::m_ViewMtx; zero without a camera)
 void Func1E5E50(nn::math::VEC3* out, const nn::math::VEC3* world); // 0x001E5E50
@@ -33,8 +31,6 @@ u8 Func30BA74(); // 0x0030BA74
 void Func307340(s32* kindX, s32* kindZ, const nn::math::VEC3_* pos); // 0x00307340
 // a state of the game for StageOpusDream (bool)
 bool Func6A6640(); // 0x006A6640
-// a state of the game for StageOpusShowroom (bool)
-bool Func4E212C(); // 0x004E212C
 // a state of the game for StageOpusPrologue2 (1: the first arrival?)
 // a table of the game at 0xA8449C: +4 points to 399 entries of 88 bytes, one for each villager, with its clothes at +0, an item at +4
 // (StageOpusPavilion) and the key of the room layout at +0x56 (FieldFactory, ishutfact2; like SvNpc+0x24F0)

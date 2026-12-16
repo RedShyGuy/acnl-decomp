@@ -1,4 +1,5 @@
 #include "Sound/dSoundDJPlayer.h"
+#include "ftr/dFtrApi.h"
 #include "Sound/dSoundDJPlayer_SingletonDisposer_.h"
 #include "Sound/dSoundHaniwaMgr.h"
 #include "Sound/dSoundKKInfo.h"
@@ -710,7 +711,7 @@ s16 SoundDJPlayer::Update()
         lightMode = m_PartRemaining > 0.4f ? 0 : 1;
     }
     if (m_LightMode != lightMode) {
-        Func4E7AAC(lightMode, 1);
+        ftr::SetClubHaniwaLightsOn(lightMode != 0, true);
         SoundHaniwaMgr* haniwa = SoundHaniwaMgr::s_pInstance;
         u32 count = haniwa->GetDancingCount();
         if (lightMode != 0) {

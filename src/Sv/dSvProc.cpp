@@ -1,4 +1,5 @@
 #include "Sv/dSvProc.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 
@@ -213,7 +214,7 @@ void SvApplyBeforeGrowup()
     ResetGameState();
     Func114D18(0);
     Func6ABAE4();
-    Func4E8EF0();
+    ftr::RefreshPocketDesigns();
     Func51D910();
     g_SvProc.FinishApply();
     Func10CCA8(GetNpcs());
@@ -433,7 +434,7 @@ void SvApplyGameStart()
     }
     Func116D0C();
     Func6ABAE4();
-    Func4E8EF0();
+    ftr::RefreshPocketDesigns();
     g_PlayerWork.unkFlags.Clear(PlayerWork::UNK_FLAG_2);
     Func51D910();
     SvPlayer* player = SvGetCurrentPlayer();

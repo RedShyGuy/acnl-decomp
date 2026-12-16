@@ -591,7 +591,7 @@ void AcInsectFieldBase::vf_0xA0()
 }
 
 // 0x00521750 slot 0xA4
-void AcInsectFieldBase::vf_0xA4()
+void AcInsectFieldBase::vf_0xA4(g3d::ResourceLoader*)
 {
     Stop();
 }

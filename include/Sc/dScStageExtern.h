@@ -32,8 +32,6 @@ void Func319770(s32 x, s32 z, u8 layer, u32 value, u32 stage); // 0x00319770
 void Func1E8AAC(); // 0x001E8AAC
 void Func52E1B8(u32 mode); // 0x0052E1B8 (0 normal, 1 Downtown, 2 exhibition, 3 island demo, 4 LobbyIsland)
 void Func4DF0D0(); // 0x004DF0D0 (village, auto camps and the Reset Centre; not in multiplayer)
-void Func4E9C78(); // 0x004E9C78 (outdoor stages)
-void Func4EA450(); // 0x004EA450 (title)
 void Func25D018(); // 0x0025D018 (title)
 
 // LoadSceneResources
@@ -41,7 +39,6 @@ void Func25D018(); // 0x0025D018 (title)
 bool Func1C24D8(void* saveProcess, sead::Heap* heap); // 0x001C24D8
 
 // EndFinalize
-void Func4E188C(); // 0x004E188C
 void Func1E83DC(); // 0x001E83DC
 void Func1E8A48(); // 0x001E8A48
 void Func133CB8(script::StrMgr* strMgr); // 0x00133CB8 (the scene group of the strings is freed)

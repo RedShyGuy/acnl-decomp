@@ -1,4 +1,5 @@
 #include "Ac/dAcFtr.h"
+#include "ftr/dFtrApi.h"
 
 #include "Ac/dAcFtrExtern.h"
 #include "Ac/dAcPlayer.h"
@@ -95,7 +96,7 @@ DECOMP_ALWAYS_INLINE u8 GetLayerOf(const AcFtr* ftr)
 // the turn of the furniture (on a parent: the turn of the parent and the turn against it; inline in the original)
 DECOMP_ALWAYS_INLINE u16 GetAngleOf(const AcFtr* ftr)
 {
-    const AcFtr* parent = static_cast<const AcFtr*>(Func4E9C14(Func4EA6D0(), ftr->m_ParentLink.index));
+    const AcFtr* parent = static_cast<const AcFtr*>(ftr::GetFtrActors()->Get(ftr->m_ParentLink.index));
     if (parent == NULL) {
         return ftr->m_Rotation.y.value;
     }
@@ -521,7 +522,7 @@ bool AcFtr::StartInitialize()
         m_Scale.y = scale;
         m_Scale.z = scale;
     } else {
-        m_FtrIndex = Func4E9AEC(Func4EA6D0(), this);
+        m_FtrIndex = ftr::GetFtrActors()->Add(this);
     }
     const u8 placeType = m_CreateArg.placeType;
     bool isOn = true;
@@ -665,7 +666,7 @@ u32 AcFtr::GetUnitInfo(const nn::math::VEC3* offset, const math::Angle16* angle)
     if (stage::IsKind(stage::KIND_VILLAGE, stage) || stage::IsKind(stage::KIND_DOWNTOWN, stage) ||
         stage::IsKind(stage::KIND_UNKNOWN_30, stage) || stage::IsKind(stage::KIND_CLUB, stage) ||
         stage::IsKind(stage::KIND_AUTO_CAMP, stage)) {
-        return (Func746284(Func4EA6D0(), this) & 0x1FF) | (stage << 9);
+        return (ftr::GetFtrActors()->GetIndex(this) & 0x1FF) | (stage << 9);
     }
     if (m_CreateArg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
         return 49 | (stage << 9) | 0x20000;
@@ -833,7 +834,7 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
     if (m_State != STATE_IDLE || m_IsLocked) {
         return false;
     }
-    if (!Func4E1708()) {
+    if (!ftr::CanArrange()) {
         return false;
     }
     if (GetLayer() != LAYER_ON_FTR) {
@@ -845,7 +846,7 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, m_Position);
-    const s32 area = Func7464A0(Func4E1338(), x, z, 0);
+    const s32 area = ftr::GetUnitMap()->GetIndex(x, z, 0);
     if (area < 0) {
         return false;
     }
@@ -861,12 +862,12 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
     for (u32 i = 0; i < rotated.num; i++) {
         const s32 unitX = rotated.units[i].x;
         const s32 unitZ = rotated.units[i].z;
-        if (Func7464A0(Func4E1338(), unitX, unitZ, 0) != area) {
+        if (ftr::GetUnitMap()->GetIndex(unitX, unitZ, 0) != area) {
             goto fail;
         }
         const s32 halfX = halfway.units[i].x;
         const s32 halfZ = halfway.units[i].z;
-        if (Func7464A0(Func4E1338(), halfX, halfZ, 0) != area) {
+        if (ftr::GetUnitMap()->GetIndex(halfX, halfZ, 0) != area) {
             goto fail;
         }
         const SvFgName* fg = field->GetFg(halfX, halfZ, 1);
@@ -874,7 +875,7 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
             goto fail;
         }
         if (m_pEntry == NULL || (m_pEntry->unk_0x1B[1] & 4)) {
-            if (Func4E82DC(halfX, halfZ)) {
+            if (ftr::IsNextToWallItem(halfX, halfZ)) {
                 goto fail;
             }
         }
@@ -900,14 +901,14 @@ void AcFtr::AddToParent()
         return;
     }
     BsFtrMgr::CreateFtrArg arg(m_CreateArg);
-    AcFtr* below = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), arg.x, arg.y, 0));
+    AcFtr* below = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(arg.x, arg.y, 0));
     if (below == NULL || below->GetLayer() != LAYER_FLOOR) {
         return;
     }
-    if (Func746284(Func4EA6D0(), below) != m_ParentLink.index) {
+    if (ftr::GetFtrActors()->GetIndex(below) != m_ParentLink.index) {
         return;
     }
-    const s32 self = Func746284(Func4EA6D0(), this);
+    const s32 self = ftr::GetFtrActors()->GetIndex(this);
     Children& children = below->m_Children;
     for (s32* p = children.indices; p < children.indices + Children::CHILD_NUM; p++) {
         if (*p == self) {
@@ -919,7 +920,7 @@ void AcFtr::AddToParent()
     }
     for (s32* p = children.indices; p < children.indices + Children::CHILD_NUM; p++) {
         if (*p < 0) {
-            *p = Func746284(Func4EA6D0(), this);
+            *p = ftr::GetFtrActors()->GetIndex(this);
             children.num++;
             return;
         }
@@ -937,14 +938,14 @@ void AcFtr::RemoveFromParent()
     s32 z;
     const math::Angle16 angle = {0};
     GetPlacedUnit(&x, &z, NULL, &angle);
-    AcFtr* below = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), x, z, 0));
+    AcFtr* below = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(x, z, 0));
     if (below == NULL || below->GetLayer() != LAYER_FLOOR) {
         return;
     }
-    if (Func746284(Func4EA6D0(), below) != m_ParentLink.index) {
+    if (ftr::GetFtrActors()->GetIndex(below) != m_ParentLink.index) {
         return;
     }
-    const s32 self = Func746284(Func4EA6D0(), this);
+    const s32 self = ftr::GetFtrActors()->GetIndex(this);
     Children& children = below->m_Children;
     for (s32* p = children.indices; p < children.indices + Children::CHILD_NUM; p++) {
         if (*p == self) {
@@ -981,7 +982,7 @@ destroyModel:
         goto light;
     }
 unregister:
-    Func4E9BA4(Func4EA6D0(), this);
+    ftr::GetFtrActors()->Remove(this);
 light:
     if (IsLightOn() && (BsFtrMgr::IsHouseStage() || stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent())) &&
         (m_IsOn || GetLightKind() == 3)) {
@@ -1015,7 +1016,7 @@ void AcFtr::UpdateRotation()
             if (CanCarry()) {
                 for (u32 i = 0; i < m_UnitList.num; i++) {
                     AcFtr* ftr = static_cast<AcFtr*>(
-                        Func4EA0B0(Func4E1338(), m_UnitList.units[i].x, m_UnitList.units[i].z, 1));
+                        ftr::GetUnitMap()->GetActor(m_UnitList.units[i].x, m_UnitList.units[i].z, 1));
                     if (ftr != NULL) {
                         ftr->OnRotateEnd();
                     }
@@ -1031,7 +1032,7 @@ void AcFtr::UpdateRotation()
         const math::Angle16 zero = {0};
         GetUnits(&list, NULL, &zero, NULL);
         for (u32 i = 0; i < list.num; i++) {
-            AcFtr* ftr = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), list.units[i].x, list.units[i].z, 1));
+            AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
                 ftr->OnRotate(isLeft);
             }
@@ -1050,7 +1051,7 @@ void AcFtr::UpdateRotation()
         const math::Angle16 zero = {0};
         GetUnits(&list, NULL, &zero, NULL);
         for (u32 i = 0; i < list.num; i++) {
-            AcFtr* ftr = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), list.units[i].x, list.units[i].z, 1));
+            AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
                 ftr->m_UnitZ = -1;
                 ftr->m_UnitX = -1;
@@ -1144,7 +1145,7 @@ bool AcFtr::UpdateAnims(u32 mask, f32 speed)
 }
 
 // 0x005713D0
-bool AcFtr::SetStateSold()
+bool AcFtr::SetStateSold(u32)
 {
     // (falls into SetState)
     return SetState(STATE_SOLD);
@@ -1299,7 +1300,7 @@ oml::framework::Result AcFtr::UpdateFinalize()
     if (GetLayer() != LAYER_ON_FTR) {
         if (++m_FinalizeFrames <= 60) {
             for (u32 i = 0; i < Children::CHILD_NUM; i++) {
-                if (Func4E9C14(Func4EA6D0(), m_Children.indices[i & 3]) != NULL) {
+                if (ftr::GetFtrActors()->Get(m_Children.indices[i & 3]) != NULL) {
                     return oml::framework::RESULT_RETRY;
                 }
             }
@@ -1348,7 +1349,7 @@ bool AcFtr::StartFinalize()
                 const OrgelSpot* spot = Func203C18(stage);
                 if (spot != NULL && isPlaced && x == spot->x && z == spot->z) {
                     const OrgelData none = {0, 0, 0.0f};
-                    Func4E7560(stage, false, none, 0, 0, netgame::IsMultiPlayer());
+                    ftr::SetOrgelSpot(stage, false, none, 0, 0, netgame::IsMultiPlayer());
                 }
             }
             if (stage::IsKind(stage::KIND_NPC_HOUSE, stage) ||
@@ -1379,7 +1380,7 @@ bool AcFtr::StartFinalize()
                     }
                     field->PlaceItem(SvFgName(SvFgName::NAME_RETAIL_SOLD_OUT_SIGN), x, z, 0);
                 }
-            } else if (m_pEntry != NULL && Func7491EC(m_pEntry) && !Func4E5F70(stage)) {
+            } else if (m_pEntry != NULL && Func7491EC(m_pEntry) && !ftr::IsFtrSaleStage(stage)) {
                 field->PlaceItem(SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL), x, z, 0);
             } else {
                 if (stage::IsKind(stage::KIND_AUTO_CAMP, stage) && Func76D5CC(&m_CreateArg.item)) {
@@ -1414,7 +1415,7 @@ void AcFtr::UpdateMove()
         const math::Angle16 zero = {0};
         GetUnits(&list, NULL, &zero, NULL);
         for (u32 i = 0; i < list.num; i++) {
-            AcFtr* ftr = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), list.units[i].x, list.units[i].z, 1));
+            AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(list.units[i].x, list.units[i].z, 1));
             if (ftr != NULL) {
                 ftr->m_UnitZ = -1;
                 ftr->m_UnitX = -1;
@@ -1586,7 +1587,7 @@ bool AcFtr::BeginPull()
             s32 z;
             const math::Angle16 zero2 = {0};
             GetPlacedUnit(&x, &z, NULL, &zero2);
-            Func4E7560(stage, true, spot->data, x, z, true);
+            ftr::SetOrgelSpot(stage, true, spot->data, x, z, true);
         }
     }
     return true;
@@ -1629,7 +1630,7 @@ bool AcFtr::BeginPush()
             s32 z;
             const math::Angle16 zero2 = {0};
             GetPlacedUnit(&x, &z, NULL, &zero2);
-            Func4E7560(stage, true, spot->data, x, z, true);
+            ftr::SetOrgelSpot(stage, true, spot->data, x, z, true);
         }
     }
     return true;
@@ -1645,7 +1646,7 @@ bool AcFtr::BeginIdle()
     }
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
         for (u32 i = 0; i < Children::CHILD_NUM; i++) {
-            void* child = Func4E9C14(Func4EA6D0(), m_Children.indices[i & 3]);
+            void* child = ftr::GetFtrActors()->Get(m_Children.indices[i & 3]);
             if (child != NULL) {
                 Func1501E8(child, true);
             }
@@ -1671,8 +1672,8 @@ bool AcFtr::AttachToParent()
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, m_Position);
-    AcFtr* parent = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), x, z, 0));
-    const s32 index = Func746284(Func4EA6D0(), parent);
+    AcFtr* parent = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(x, z, 0));
+    const s32 index = ftr::GetFtrActors()->GetIndex(parent);
     if (parent == NULL || index == -1) {
         return false;
     }
@@ -1754,7 +1755,7 @@ bool AcFtr::BeginAppear()
     m_BgScale = 1.0f / 3.0f;
     GetWorldPosition(&m_AppearPosition, 0);
     if (m_pEntry == NULL || !Func7491EC(m_pEntry)) {
-        m_AppearPosition.y = (m_CreateArg.layer != 0) ? Func4EA5FC(&m_AppearPosition) : m_Position.y;
+        m_AppearPosition.y = (m_CreateArg.layer != 0) ? ftr::GetTopHeightAt(&m_AppearPosition) : m_Position.y;
         m_AppearPosition.y -= 3.0f;
     }
     // the player looks at the place the item flies to
@@ -1858,9 +1859,9 @@ bool AcFtr::TurnOffAudio()
 void AcFtr::DetachFromParent()
 {
     if (m_ParentLink.index != -1) {
-        AcFtr* parent = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_ParentLink.index));
-        if (parent != NULL && parent->GetLayer() == LAYER_FLOOR && Func746284(Func4EA6D0(), parent) == m_ParentLink.index) {
-            const s32 self = Func746284(Func4EA6D0(), this);
+        AcFtr* parent = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_ParentLink.index));
+        if (parent != NULL && parent->GetLayer() == LAYER_FLOOR && ftr::GetFtrActors()->GetIndex(parent) == m_ParentLink.index) {
+            const s32 self = ftr::GetFtrActors()->GetIndex(this);
             Children& children = parent->m_Children;
             for (u32 i = 0; i < Children::CHILD_NUM; i++) {
                 if (children.indices[i] == self) {
@@ -1879,7 +1880,7 @@ void AcFtr::DetachFromParent()
 // 0x0057310C
 void AcFtr::ShowHangup()
 {
-    if (!Func4E5F70(stage::GetCurrent())) {
+    if (!ftr::IsFtrSaleStage(stage::GetCurrent())) {
         return;
     }
     // 0x009853B8 (guard 0x0094E6F0)
@@ -2167,7 +2168,7 @@ void AcFtr::InitHangupPosition()
     m_HangupPosition.y = 0.0f;
     m_HangupPosition.z = 0.0f;
     const stage::Name stage = stage::GetCurrent();
-    if (m_pEntry == NULL || !Func7491EC(m_pEntry) || !Func4E5F70(stage)) {
+    if (m_pEntry == NULL || !Func7491EC(m_pEntry) || !ftr::IsFtrSaleStage(stage)) {
         return;
     }
     m_HangupPosition = m_Position;
@@ -2565,7 +2566,7 @@ void AcFtr::CalcPosition(nn::math::VEC3* out)
     }
     FdInfo::ToCenterWorld(out, arg.x, arg.y);
     if (m_Layer < 2 && m_Layer != 0) {
-        out->y = Func4EA670(arg.x, arg.y);
+        out->y = ftr::GetTopHeightAt(arg.x, arg.y);
     } else {
         if ((m_pEntry != NULL && Func7491EC(m_pEntry)) ||
             arg.placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
@@ -2907,13 +2908,13 @@ void AcFtr::OnTouch(const nn::math::VEC3* direction, void* object, u32 /*flags*/
     }
     u16 relative = angle - m_Rotation.y.value;
     if (m_Layer < 2 && m_Layer == 1) {
-        const AcFtr* below = static_cast<const AcFtr*>(Func4EA078(Func4E1338(), &center, 0));
+        const AcFtr* below = static_cast<const AcFtr*>(ftr::GetUnitMap()->GetActorAt(&center, 0));
         if (below != NULL) {
             relative = angle - below->m_Rotation.y.value - m_ParentLink.angle;
         }
     }
     const u32 quarter = GetQuarterOfAngle(&relative);
-    Func4E1BF8(&g_Unknown9C9FD4, Func746284(Func4EA6D0(), this), quarter, &playerPosition, static_cast<const nn::math::VEC3*>(&player->m_Position),
+    ftr::g_Touch.Set(ftr::GetFtrActors()->GetIndex(this), quarter, &playerPosition, static_cast<const nn::math::VEC3*>(&player->m_Position),
                &movedTarget, &moved, back, radius);
 }
 
@@ -3069,9 +3070,9 @@ void AcFtr::UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 a
     for (u32 i = 0; i < list.num; i++) {
         const FtrUnitList::Unit& unit = list.units[i];
         if (i == 0 && m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2) {
-            Func4E5FAC(stage::GetCurrent(), unit.x, unit.z, layer, m_IsOn, &item, flag);
+            ftr::PlaceFtrItem(stage::GetCurrent(), unit.x, unit.z, layer, m_IsOn, &item, flag);
         }
-        Func4E9DC0(Func4E1338(), this, unit.x, unit.z, layer);
+        ftr::GetUnitMap()->Take(this, unit.x, unit.z, layer);
     }
     if (updateIndex) {
         const u32 info = GetUnitInfo(offset, &angle);
@@ -3150,9 +3151,9 @@ oml::framework::Result AcFtr::Calc()
         UpdateLight();
         if (m_Children.num != 0 && (m_Layer >= 2 || m_Layer == 0)) {
             // the furniture on top is calculated after this one
-            const s32 self = Func746284(Func4EA6D0(), this);
+            const s32 self = ftr::GetFtrActors()->GetIndex(this);
             for (u32 i = 0; i < Children::CHILD_NUM; i++) {
-                AcFtr* child = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_Children.indices[i & 3]));
+                AcFtr* child = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_Children.indices[i & 3]));
                 if (child != NULL && child->m_Layer < 2 && child->m_Layer == 1 && child->m_ParentLink.index == self &&
                     !(child->m_Flags & FLAG_NOTIFIED) && (child->m_Flags & FLAG_INITIALIZED)) {
                     child->Calc();
@@ -3169,7 +3170,7 @@ void AcFtr::MoveBy(const nn::math::VEC3* offset, math::Angle16 angle, bool updat
 {
     if (CanCarry()) {
         for (u32 i = 0; i < Children::CHILD_NUM; i++) {
-            void* child = Func4E9C14(Func4EA6D0(), m_Children.indices[i & 3]);
+            void* child = ftr::GetFtrActors()->Get(m_Children.indices[i & 3]);
             if (child != NULL) {
                 Func1501E8(child, true);
             }
@@ -3186,7 +3187,7 @@ void AcFtr::MoveBy(const nn::math::VEC3* offset, math::Angle16 angle, bool updat
     UpdateUnits(true, offset, angle, true);
     if (CanCarry()) {
         for (u32 i = 0; i < Children::CHILD_NUM; i++) {
-            AcFtr* child = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_Children.indices[i & 3]));
+            AcFtr* child = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_Children.indices[i & 3]));
             if (child != NULL) {
                 child->UpdateUnits(true, offset, angle, true);
                 if (updateCache && child->m_UnitX == -1 && child->m_UnitZ == -1 && child->m_State == STATE_IDLE) {
@@ -3228,7 +3229,7 @@ void AcFtr::RegisterBg()
     const nn::math::VEC3 center(m_Mtx.m[0][3], m_Mtx.m[1][3], m_Mtx.m[2][3]);
     nn::math::VEC3 size;
     GetSize(&size);
-    size.y = Func4E1734();
+    size.y = ftr::GetFtrBoxHeight();
     bgcheck::MoveBg::Set(center, size, m_Rotation.y, 8, 0x7FFFFFFF, reinterpret_cast<u32>(this), m_BgScale);
 }
 
@@ -3240,7 +3241,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
     if (field == NULL || player == NULL || m_State != STATE_IDLE || m_IsLocked) {
         return false;
     }
-    if (!Func4E1708()) {
+    if (!ftr::CanArrange()) {
         return false;
     }
     if (GetLayer() == LAYER_ON_FTR && GetShape() == SHAPE_1X1) {
@@ -3256,7 +3257,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
         GetUnits(&current, NULL, &zero, NULL);
         for (u32 i = 0; i < current.num; i++) {
             AcFtr* ftr =
-                static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), current.units[i].x, current.units[i].z, 1));
+                static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(current.units[i].x, current.units[i].z, 1));
             if (ftr != NULL && ftr->m_State != STATE_IDLE) {
                 return false;
             }
@@ -3331,7 +3332,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
                     }
                 }
                 if (m_pEntry == NULL || (m_pEntry->unk_0x1B[1] & 4)) {
-                    if (Func4E82DC(halfX, halfZ)) {
+                    if (ftr::IsNextToWallItem(halfX, halfZ)) {
                         goto fail;
                     }
                 }
@@ -3345,7 +3346,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
                     goto fail;
                 }
                 if (m_pEntry == NULL || (m_pEntry->unk_0x1B[1] & 4)) {
-                    if (Func4E82DC(x, z)) {
+                    if (ftr::IsNextToWallItem(x, z)) {
                         goto fail;
                     }
                 }
@@ -3359,7 +3360,7 @@ bool AcFtr::CanPlaceAt(const nn::math::VEC3* offset, const math::Angle16* angle,
                     s32 unitX;
                     s32 unitZ;
                     FdInfo::ToUnit(unitX, unitZ, q);
-                    AcFtr* at = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), unitX, unitZ, 0));
+                    AcFtr* at = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(unitX, unitZ, 0));
                     const f32 dh = FdInfo::GetUnitHeight(q, FIELD_NAME_CURRENT) -
                                    FdInfo::GetUnitHeight(point, FIELD_NAME_CURRENT);
                     if ((m_Flags & FLAG_UNKNOWN_12) &&
@@ -3418,13 +3419,13 @@ void AcFtr::RemoveUnits(bool flag, bool alsoLayer1)
         if (m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2) {
             const SvFgName* fg = field->GetFg(x, z, layer);
             if (fg != NULL && Func76B044(fg)) {
-                Func4E75FC(stage::GetCurrent(), x, z, layer, m_IsOn, fg, alsoLayer1, flag);
+                ftr::RemoveFtrItem(stage::GetCurrent(), x, z, layer, m_IsOn, fg, alsoLayer1, flag);
             }
         }
-        void* object = Func4E1338();
-        Func4E9F1C(object, this, x, z, layer);
-        if (alsoLayer1 && layer == 0 && Func7464A0(object, x, z, 1) != -1) {
-            Func4E9F1C(object, this, x, z, 1);
+        ftr::UnitMap* map = ftr::GetUnitMap();
+        map->Leave(this, x, z, layer);
+        if (alsoLayer1 && layer == 0 && map->GetIndex(x, z, 1) != -1) {
+            map->Leave(this, x, z, 1);
         }
     }
 }
@@ -3509,7 +3510,7 @@ void AcFtr::Slots::Release(AcFtr* ftr)
         if (slot.objectIndex >= 0) {
             fgobj::Func59D290(x, z, slot.objectIndex);
         }
-        Func4E78BC(stage::GetCurrent(), &slot.item, x, z, true);
+        ftr::PlaceItemOnFtr(stage::GetCurrent(), &slot.item, x, z, true);
     }
     Clear();
 }
@@ -3819,7 +3820,7 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
             MakeTranslation(&translation, nn::math::VEC3(FdInfo::UNIT_WORLD_SIZE_HALF_ZF, 0.0f, 0.0f));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
         }
-        if (m_pEntry != NULL && Func7491EC(m_pEntry) && Func4E5F70(stage)) {
+        if (m_pEntry != NULL && Func7491EC(m_pEntry) && ftr::IsFtrSaleStage(stage)) {
             nn::math::MTX34 translation;
             MakeTranslation(&translation, nn::math::VEC3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
             sead::Matrix34CalcCtr<f32>::multiply(*out, *out, translation);
@@ -3838,7 +3839,7 @@ void AcFtr::GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, co
     if (m_pEntry == NULL || !Func7491EC(m_pEntry)) {
         return;
     }
-    if (Func4E5F70(stage)) {
+    if (ftr::IsFtrSaleStage(stage)) {
         // hung on the wall of a shop
         nn::math::MTX34 translation;
         MakeTranslation(&translation, nn::math::VEC3(0.0f, m_HangupPosition.y + HANGUP_HEIGHT, 0.0f));
@@ -4296,7 +4297,7 @@ f32 AcFtr::MaterialDayNightList::GetValue()
 // 0x00752900 slot 0xC8
 bool AcFtr::IsVisible()
 {
-    AcFtr* parent = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_ParentLink.index));
+    AcFtr* parent = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_ParentLink.index));
     if (parent != NULL && !parent->IsVisible()) {
         return false;
     }
@@ -4370,7 +4371,7 @@ void AcFtr::GetMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const 
 {
     if (m_ParentLink.index != -1) {
         // on top of other furniture: in the space of the parent
-        AcFtr* parent = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_ParentLink.index));
+        AcFtr* parent = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_ParentLink.index));
         if (parent == NULL) {
             return;
         }

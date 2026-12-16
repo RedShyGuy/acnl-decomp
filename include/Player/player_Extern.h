@@ -102,50 +102,6 @@ bool IsRunAnim(u16 anim); // 0x006E62C4
 bool IsDoorAnim(u16 anim); // 0x006E6244
 // (the snowballs, g_SnowBalls) a snowball the player walks into rolls with it: position, angleY and speed of the
 // player become those of the pushing (not decompiled yet; name after the address)
-// (an object of two entries at 0x9C9FD4, written by the code at 0x4E1xxx; names are ours)
-struct Unknown9C9FD4Entry
-{
-    // kind (from the side of the seat the player sits down from in AcFtrChair::UpdateSitDown: KIND_FRONT ->
-    // ActionFtrChairSitdown::SIDE_FRONT, KIND_LEFT -> SIDE_LEFT, KIND_RIGHT -> SIDE_RIGHT)
-    enum Kind : u8
-    {
-        KIND_FRONT = 0,
-        KIND_LEFT = 1,
-        KIND_UNKNOWN_2 = 2, // (a seat of IsChair22 takes it like KIND_FRONT)
-        KIND_RIGHT = 3,
-        KIND_NONE = 4,      // (Func4E1CF0)
-    };
-
-    s32 id;                        // 0x00 (-1: none; the index of the furniture actor in the table 0x009C8A14)
-    u8 kind;                       // 0x04 Kind
-    u8 _5[3];
-    f32 unknown8[6];               // 0x08
-    nn::math::VEC3_ position;      // 0x20
-    nn::math::VEC3_ unknown2C;     // 0x2C (AcFtrBed: the place the player lies down at)
-    u16 angle;                     // 0x38
-    u8 _3A[2];
-    f32 unknown3C;                 // 0x3C
-};
-struct Unknown9C9FD4
-{
-    Unknown9C9FD4Entry entries[2]; // 0x00
-};
-extern Unknown9C9FD4 g_Unknown9C9FD4;
-class AcFtr;
-// (an inline copy) the entry of the furniture actor ftr (its index in the table 0x009C8A14 of the stage; NULL: none;
-// name after the address)
-Unknown9C9FD4Entry* Func746100(Unknown9C9FD4* object, AcFtr* ftr); // 0x00746100
-// the entries become empty
-void Func4E1CF0(Unknown9C9FD4* object); // 0x004E1CF0
-const Unknown9C9FD4Entry* Func4E1DF0(Unknown9C9FD4* object, u32 unknown); // 0x004E1DF0
-// the furniture actor of an entry (1, then 0) is of AcFtr::FTR_KIND_INSTRUMENT
-bool Func4E1B74(Unknown9C9FD4* object); // 0x004E1B74
-// a test of the stage (not stage::KIND_OUTDOOR_OTHER), of the object 0x009539E4 and of bit 5 of 0x00AAEAD4 (meaning
-// unknown; the player sits down on field objects only with it)
-bool Func4E1518(); // 0x004E1518
-// the first furniture actor of the entries (1, then 0) that can be switched is switched (AcFtr::Switch) and returned
-// (NULL: none)
-void* Func4E1A58(Unknown9C9FD4* object); // 0x004E1A58
 class AcNpc;
 // (the import thunk of ModuleIndoor; meaning unknown) Wisp hears that the Magic Lamp ftr was switched
 void Func150460(AcNpc* npc, void* ftr); // 0x00150460 (ModuleIndoor +0x016EEC)
@@ -154,14 +110,6 @@ bool Func18E4D0(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, mat
 u32 GetMenuThinkAnim(bool isSecond); // 0x006E59C0
 // (PutIntoPockets on a tour: by the kind of the tour; meaning unknown)
 bool Func1B7CA8(const SvFgName* item); // 0x001B7CA8
-// (game code of the block 0x004E4xxx; name after the address) called each frame of FTR_BED_SLEEP with
-// ACTION_FLAG_IS_INDOOR: the position and whether the player is controlled go to 0x004E7A34
-void Func4E7A20(const class AcPlayer* player); // 0x004E7A20
-// EndFtrBedStandup of a controlled player (game code, a nop entry before 0x004E3C90; meaning unknown)
-void Func4E3C8C(const class AcPlayer* player); // 0x004E3C8C
-// EndFtrChairStandup of a controlled player (game code, a nop entry before 0x004E4718, the same body as
-// 0x004E3C90 with another flag; meaning unknown)
-void Func4E4714(const class AcPlayer* player); // 0x004E4714
 // (an inline copy; game code) the player has items in the pockets (or in the hand, 0x0071B394) that are not kept
 // (the messages SYS_PLAYER_SIT_DOWN_*: they are traded in for Bells; meaning of 0x00769644 unknown)
 bool Func76EA58(const struct SvPlayer* player); // 0x0076EA58
@@ -193,39 +141,6 @@ void Func114A90(s32 x, s32 z); // 0x00114A90 (Thumb)
 void Func1502D0(AcNpc* npc); // 0x001502D0 (ModuleDowntownEx +0x000748)
 // (AcPlayer::CountSeaCreatureCatch outside of the diving tours with ACTION_FLAG_UNKNOWN_53; meaning unknown)
 void Func1502F8(); // 0x001502F8 (ModuleOutdoor +0x0331C8)
-
-// the state byte at the start of the object 0x009539E4: the answer to lying down / getting up / sitting down / standing
-// up (Func4E2104 and its copies; names are ours after what the player does)
-enum SeatPermission : u8
-{
-    SEAT_PERMISSION_WAIT = 0,    // the player waits
-    SEAT_PERMISSION_ALLOWED = 1, // the player lies down / gets up / sits down / stands up
-    SEAT_PERMISSION_DENIED = 2,  // the player gives up (sitting down: rests, StartIdleOrRetrieveTool) or stays (in bed / seated)
-};
-// (game code, nop entries with the same body as Func4E2104) for sitting down / standing up from a seat
-SeatPermission Func4E3C78(const class AcPlayer* player); // 0x004E3C78
-SeatPermission Func4E3DF0(const class AcPlayer* player); // 0x004E3DF0
-// (game code, a nop entry before 0x004E4770) BeginFtrChairStandupWait indoors with the place to stand up to
-void Func4E5140(const class AcPlayer* player, const nn::math::VEC3* position); // 0x004E5140
-// (game code, a nop entry; the argument is not used; name after the address) the state byte of the object 0x009539E4
-SeatPermission Func4E2104(const void* unused); // 0x004E2104
-// (game code, a nop entry; name after the address) another copy of Func4E2104 (UpdateFtrBedTurnPrepare)
-SeatPermission Func4E2118(const void* unused); // 0x004E2118
-// (game code, a nop entry; name after the address) a second copy of Func4E2104
-SeatPermission Func4E2B58(const void* unused); // 0x004E2B58
-// (game code, name after the address) the request for the bed at position: clears the state byte of the object
-// 0x009539E4 and asks the host (packet 88 in a game with others)
-void Func4E4770(const nn::math::VEC3* position); // 0x004E4770
-// (game code, name after the address) with the position of player and whether it is controlled (falls into the
-// function 0x004E81C0 in the original)
-void Func4E81AC(const AcPlayer* player); // 0x004E81AC
-// the tests of the place to stand up to from a seat (game code; AcPlayer::StandupCheck): in front of the seat /
-// at position to the left / to the right
-s32 Func4E5B2C(const AcPlayer* player, const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5B2C
-s32 Func4E5910(const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5910
-s32 Func4E5BF8(const nn::math::VEC3* position, math::Angle16 angle); // 0x004E5BF8
-// the item of the field at position in the town (the empty item elsewhere or without one)
-SvFgName Func4E6888(const nn::math::VEC3* position); // 0x004E6888
 // the extra distance of the player from the front of a seat when sitting down from the side (0 at the auto camp, 7
 // outdoors, else PLAYER_CONST_887CB8; name is ours)
 f32 GetSitdownOffset(); // 0x006E61F4
@@ -249,17 +164,7 @@ s32 GetMicAsrResultIfActive(); // 0x004DF174
 bool StartMicUser(u32 user); // 0x004DF1A4
 // (game code) stops the user (0..1) of the microphone (name is ours)
 void StopMicUser(u32 user); // 0x004DF2AC
-// a nop that falls into Func4E4770
-void Func4E4770Entry(const nn::math::VEC3* position); // 0x004E476C
-// (game code, name after the address) calls Func4E4770 with position (the first argument is not used)
-void Func4E3F98(const void* unused, const nn::math::VEC3* position); // 0x004E3F98
-// (game code, name after the address) a second copy of Func4E3F98
-void Func4E3CE4(const void* unused, const nn::math::VEC3* position); // 0x004E3CE4
-// (game code, name after the address) a third copy of Func4E3F98 (without the removed call)
-void Func7666CC(const void* unused, const nn::math::VEC3* position); // 0x007666CC
 // (a caught bug or fish outside the tours) calls a function of a module for each entry of the list 0x009863B0
 void Func24FAB8(); // 0x0024FAB8
 // the byte +0xA of the item data (Func536854) is one of a set of values (below 155)
 bool Func769060(const SvFgName* item); // 0x00769060
-// the address of a halfword of another file (0x009539E8; PlayerResetStageWork clears it)
-u16* Func4E1750(); // 0x004E1750

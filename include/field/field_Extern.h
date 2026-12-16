@@ -98,8 +98,7 @@ u8 Func76A388(const SvFgName* item); // 0x0076A388
 // an item is added to the set / one of the set at random (the random number scaled to the items in it)
 void Func302F80(SvFgNameSet* set, const SvFgName* item); // 0x00302F80
 SvFgName Func1AD2E0(SvFgNameSet* set, u32 random); // 0x001AD2E0
-// the angle of a direction 0..3 (0, 0x4000, 0x8000, 0xC000) / the orientation of an item (0..3) for an angle
-u16 Func6947A0(u8 direction); // 0x006947A0
+// the orientation of an item (0..3) for an angle
 u32 GetQuarterOfAngle(const u16* angle); // 0x00692070 (in the file of BsFtrMgr; name is ours)
 // the angle of a quarter (0..3; others: 0)
 u16 GetAngleOfQuarter(u32 quarter); // 0x006947A0 (in the file of BsFtrMgr; name is ours)

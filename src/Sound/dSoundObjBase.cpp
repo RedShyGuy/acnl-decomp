@@ -266,6 +266,12 @@ bool SoundObjBase::UpdateChanged()
     return false;
 }
 
+// 0x0020B26C
+void SoundObjBase::SetType11Entry()
+{
+    SetTypeEntry11();
+}
+
 // 0x0020B270
 void SoundObjBase::SetTypeEntry11()
 {

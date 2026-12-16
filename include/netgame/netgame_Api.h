@@ -58,6 +58,8 @@ extern const u8 s_PlayerStates[4];
 extern const u8 s_PlayerStatePackets[4];
 extern const u8 s_PlayerActionStates[4];
 u8 GetMask(PlayerNo player); // 0x00625750 | libgarden
+// the latency of player (AvatarMgr::GetLatency)
+u32 GetLatency(PlayerNo player);
 bool ExistsPlayer(PlayerNo player); // 0x006259D8 | libgarden
 void SetNetGameType(Type type); // 0x00625B88 | libgarden
 DECOMP_NOINLINE u8 GetPlayerCount(); // 0x00626168 | libgarden

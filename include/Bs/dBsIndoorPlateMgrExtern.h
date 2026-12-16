@@ -4,16 +4,6 @@
 #include "math/dAngle16.h"
 #include "nn/math/math_Vector3.h"
 
-// the members of AcSimpleTalkBase that BsIndoorPlateMgr sets on its signs (the class is not decompiled yet; names are ours)
-struct SimpleTalkFields
-{
-    u8 _unk000[0x6C];
-    u8 flags6C;        // 0x6C BsIndoorPlateMgr sets bit 1 and clears bit 2
-    u8 _unk06D[3];
-    f32 talkRange;     // 0x70 the unit size * 1.5 (DemoActor::m_ReachDistanceSq gets its square)
-    u16 unknown74;     // 0x74 0x2000
-};
-
 // a locator of the room model of ModuleIndoor (names are ours): its position and rotation
 struct IndoorLocator
 {

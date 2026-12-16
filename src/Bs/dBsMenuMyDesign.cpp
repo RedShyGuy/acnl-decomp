@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesign.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Camera/camera_Api.h"
 
@@ -1193,7 +1194,7 @@ void BsMenuMyDesign::Action_PlaceOnWall()
         SvMyDesign* designs = GetDesigns();
         if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             // a pro design: shown on the wall
-            Func4E893C(&arg.item);
+            ftr::AddWallClothesInitiative(&arg.item);
             designs = GetDesigns();
             BsFtrMgr::CreateFtrArg proArg;
             BsFtrMgr::FindPlaceOfMyDesign(&proArg, SvFgName::NAME_IKADA_TROPHY,
@@ -1420,7 +1421,7 @@ void BsMenuMyDesign::Action_WallClothes()
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL,
                                   Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
-    Func4E893C(&arg.item);
+    ftr::AddWallClothesInitiative(&arg.item);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }

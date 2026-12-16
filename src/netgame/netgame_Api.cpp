@@ -1,4 +1,5 @@
 #include "netgame/netgame_Api.h"
+#include "ftr/dFtrApi.h"
 #include "netgame/dPacketId.h"
 #include "Player/dPlayerWork.h"
 
@@ -702,7 +703,7 @@ void OnPlayerLeaveFinished(PlayerNo player, const MachineBitTable* others)
     ClearPlayerStates(player);
     Func30804C();
     NpcNetPacketMgr::s_pInstance->ResetAll();
-    Func4E83C0(player, 0);
+    ftr::ClearSeatRequest(player, 0);
     if (others->GetCount() == 0) {
         Func2C2644(NpcNetShareInfo::s_pInstance);
     }
@@ -716,7 +717,7 @@ void OnSessionEnd(PlayerNo /* player */, const MachineBitTable* /* others */)
     Func582F4C();
     Func30048C(1, 1);
     for (u32 i = 0; i < PLAYER_NO_MAX; i++) {
-        Func4E83C0(i, 0);
+        ftr::ClearSeatRequest(i, 0);
     }
     Func3043F4(&g_UnknownA83000);
     NpcNetShareInfo::s_pInstance->Reset();

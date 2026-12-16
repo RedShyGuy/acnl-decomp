@@ -23,7 +23,8 @@ struct StrcDayNight
     // the target (night: 1) is set (fade: in steps of 0.2 per call of Update, else at once; meanings of the flags unknown)
     bool Set(bool isNight, bool fade, bool flag); // 0x006AA388
     void Reset(bool isNight); // 0x006AA444
-    void Update(); // 0x006AA558
+    // true while the value changes (the users then set the colors again)
+    bool Update(); // 0x006AA558
 
     u8 m_State;     // 0x00
     u8 _01[3];

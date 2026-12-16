@@ -42,8 +42,6 @@ void Func6EFAF4(const nn::math::VEC3* position, u32 unknown1, u32 unknown2, u32 
                 f32 unknown4, f32 alpha, f32 unknown5); // 0x006EFAF4
 // whether position is inside something of the field within radius
 bool Func6F9D80(const nn::math::VEC3* position, f32 radius); // 0x006F9D80
-// an entry of the field object of Func4E1338 at position (NULL: none)
-const void* Func4EA078(void* object, const nn::math::VEC3* position, u32 unknown); // 0x004EA078
 // the particle callback of the tool effects
 void Func6889B4(sead::ptcl::EmitterInstance* emitter, sead::ptcl::PtclInstance* ptcl); // 0x006889B4
 // two flags of the game (index 0/1) that the tools switch on and off (Func4DEF14 sets, Func4DF040 clears)

@@ -1,4 +1,5 @@
 #include "Ac/dAcNpc.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcHandle.h"
 #include "Ac/dAcPlayer.h"
@@ -2152,7 +2153,7 @@ bool AcNpc::Func75329C()
     if (!HasAttributeFlag01At(m_UnitX, m_UnitZ, FIELD_NAME_CURRENT)) {
         return true;
     }
-    return Func4E9A60(m_UnitX, m_UnitZ, 1);
+    return ftr::IsUnitBlocked(m_UnitX, m_UnitZ, 1);
 }
 
 // 0x007532E4 (name is ours)

@@ -143,8 +143,9 @@ public:
     struct InsectParam
     {
         u8 _unk00[0x10];
-        const char* path;   // 0x10 the model file
-        u8 _unk14[0x28 - 0x14];
+        const char* path;   // 0x10 the model file ("Insect/ins_<name>.bcres")
+        const char* path2;  // 0x14 a second model file ("Insect/m_ins_<name>.bcres"; AcObjectShow::Calc)
+        u8 _unk18[0x28 - 0x18];
         f32 shadowSize;     // 0x28 (AcObjectBase::m_ShadowSize)
         f32 viewRadius;     // 0x2C of the view sphere of a new insect (AcObjectBase::FindInsectUnit, IsUnitInView)
         s32 fearRadius;     // 0x30 the radius of InsectFear (AcInsectCommon::m_Radius)

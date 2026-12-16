@@ -1,7 +1,7 @@
 {
   "report_version": 2,
   "game_version": "0004000000086300",
-  "source_fingerprint": "cb4828ee0f4a350cc1c1964a750f94bd2a4ddf71424523142b38f110ac4bc9ed",
-  "report_sha256": "f50ecd34fc08a14948fc43d86ff484b578c50c30400627f08deb5894baa981f9",
+  "source_fingerprint": "45929cf1044ed31bed6d78d9b234b109249ef1abe777f597ec08f36669192744",
+  "report_sha256": "c140b8a5aa34dbdaabf4fb7224f5984e0f8b1f07db79fade8af61134b422e191",
   "note": "Fuzzy scores are ACNL's compiler-independent structural similarity scores (check.py), mapped to objdiff's fuzzy_match_percent. Only grade=equivalent or byte status=match counts as matched."
 }

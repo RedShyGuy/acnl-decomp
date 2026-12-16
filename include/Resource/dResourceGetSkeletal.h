@@ -58,6 +58,8 @@ public:
 
     // the skeletal animation of the kind (nothing for the current kind or a missing animation)
     void SetAnim(u32 kind); // 0x002FDEA8
+    // the same, and the speed of the skeletal animation (also when the kind does not change)
+    void SetAnim(u32 kind, f32 speed); // 0x002FD440
     void SetAnimFrame(f32 frame); // 0x002FDF2C
     void SetAnimSpeed(f32 speed); // 0x002FDF44
     // the alpha of the constant color 1 of the material "m_main" (and of "hire") of the model (isOriginal: of the

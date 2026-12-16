@@ -68,6 +68,8 @@ struct RoomMusic
 {
     static const u32 PLAYLIST_NUM = 8;
 
+    // no song, empty playlists
+    RoomMusic(); // 0x004EA5B8
     // the song starts at time (not a song: -1)
     void SetSong(u64 time, const SvFgName* song); // 0x004EA588
     // (inline copies of the original)

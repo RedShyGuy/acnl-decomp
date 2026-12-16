@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "ftr/dFtrApi.h"
 #include "weather/weather_Api.h"
 #include "Camera/camera_Api.h"
 
@@ -1478,7 +1479,7 @@ void BsStrcMgr::RemoveStrcAt(s32 index)
 // 0x006E0960
 bool IsAloneInRoom()
 {
-    if (Func4E2B6C() || Func4E2B7C()) {
+    if (ftr::IsFtrDisabled() || ftr::IsArrangeDisabled()) {
         return false;
     }
     if (BsNpcMgr::s_pInstance != NULL) {

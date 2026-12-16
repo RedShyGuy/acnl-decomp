@@ -15,10 +15,11 @@ public:
     // the frames the player has to walk against the bed before it lies down
     static const u16 LIE_DOWN_WAIT_FRAMES = 10;
 
-    // the result of CheckGetOut (the values of AcPlayer::Func76638C / Func766564)
+    // the result of CheckGetOut (the values of AcPlayer::CheckBedSideRight / CheckBedSideLeft)
     enum GetOutResult
     {
         GET_OUT_FAIL = 0,     // the player cannot get out there (FTR_BED_FAIL)
+        GET_OUT_NONE = 1,     // (ftr::CheckBedGetOutRight/Left) no bed at the position
         GET_OUT_TURN_OVER = 2, // the bed (or a bed next to it) goes on there (FTR_BED_TURN_PREPARE)
         GET_OUT_STAND_UP = 3,  // the place is free (FTR_BED_STANDUP_PREPARE)
     };

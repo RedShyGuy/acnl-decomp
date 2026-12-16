@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -4443,7 +4444,7 @@ s32 AcNpcNml::TalkRcpt::EventQ05Give(libms::Flow* flow, const libms::FlowNodeEve
             SetEventState(2);
             if (!request->unk_0x10.IsEmpty()) {
                 // the item that lay there is taken away
-                Func4E8238(m_Work.q05.x, m_Work.q05.z, slot >= 12);
+                ftr::SellFtrAt(m_Work.q05.x, m_Work.q05.z, slot >= 12);
                 SetItemWord(&request->unk_0x10, 2);
                 m_Work.q05.unk_0x6 = 1;
             } else {
@@ -4464,11 +4465,11 @@ s32 AcNpcNml::TalkRcpt::EventQ05Give(libms::Flow* flow, const libms::FlowNodeEve
                 break;
             }
             const bool layer = m_Work.q05.slot >= 12;
-            if (Func4E1344(m_Work.q05.x, m_Work.q05.z, layer)) {
+            if (ftr::HasActorAt(m_Work.q05.x, m_Work.q05.z, layer)) {
                 if (m_Work.q05.unk_0x6 != 0) {
                     break;
                 }
-            } else if (!Func4E2A94(&player->unk_0x8D6C.unk_0xC, m_Work.q05.x, m_Work.q05.z, m_Work.q05.kind, layer,
+            } else if (!ftr::PlaceFtr(&player->unk_0x8D6C.unk_0xC, m_Work.q05.x, m_Work.q05.z, m_Work.q05.kind, layer,
                                    0, 0)) {
                 break;
             }
@@ -6407,7 +6408,7 @@ bool AcNpcNml::TalkRcpt::Func63D4F4(u32 index)
         } else {
             kind = PLACE_KIND_NONE;
         }
-        if (!Func4E4104(&player->unk_0x8D6C.unk_0xC, item->x, item->z, kind)) {
+        if (!ftr::CanPlaceInNpcHouse(&player->unk_0x8D6C.unk_0xC, item->x, item->z, kind)) {
             return false;
         }
         m_Work.place.x = item->x;

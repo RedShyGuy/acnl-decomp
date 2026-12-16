@@ -1,4 +1,5 @@
 #include "fgobj/dObjectBase.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
 #include "Bs/dBsCamera.h"
@@ -351,7 +352,7 @@ void fgobj::ObjectBase::Initialize(const void* model, s32 x, s32 z, bool useObje
     FdInfo::ToCenterWorldWithUnitHeight(&m_UnitPosition, x, z);
     m_Position = m_UnitPosition;
     if (useObjectHeight) {
-        m_Position.y = Func4EA670(x, z);
+        m_Position.y = ftr::GetTopHeightAt(x, z);
     }
     const stage::Name current = stage::GetCurrent();
     if (current == STAGE_ITEMS_SHIFTED || stage::IsKind(stage::KIND_AUTO_CAMP, current)) {
@@ -380,7 +381,7 @@ void fgobj::ObjectBase::SetPosition(s32 x, s32 z, bool useObjectHeight)
     FdInfo::ToCenterWorldWithUnitHeight(&m_UnitPosition, x, z);
     m_Position = m_UnitPosition;
     if (useObjectHeight) {
-        m_Position.y = Func4EA670(x, z);
+        m_Position.y = ftr::GetTopHeightAt(x, z);
         UpdateBlockHandle(true);
     } else {
         UpdateBlockHandle(false);
@@ -441,8 +442,8 @@ void fgobj::ObjectBase::UpdateBlockHandle(bool enable)
 {
     if (enable) {
         m_Flags |= FLAG_BLOCK_HANDLE;
-        m_BlockHandle = Func7464A0(Func4E1338(), m_X, m_Z, 0);
-        const void* entry = Func4E9C14(Func4EA6D0(), m_BlockHandle);
+        m_BlockHandle = ftr::GetUnitMap()->GetIndex(m_X, m_Z, 0);
+        const void* entry = ftr::GetFtrActors()->Get(m_BlockHandle);
         if (entry != NULL) {
             if (static_cast<AcFtr*>(const_cast<void*>(entry))->IsChair()) {
                 m_Flags |= FLAG_BLOCK_CHAIR;

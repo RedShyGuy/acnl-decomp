@@ -218,7 +218,7 @@ void StartPlaceActionAtEntry(const void* unused, s32 x, s32 z); // 0x0059826C
 void StartPlaceActionAt(s32 x, s32 z); // 0x00598278
 // item is put at the unit x, z of layer on the current stage
 void PlaceItemOnCurrentStage(s32 x, s32 z, u8 layer, const SvFgName& item); // 0x005982C0
-// the layer at which an item can be put at the unit x, z (0: the ground, 1: Func4E3D48; false: none)
+// the layer at which an item can be put at the unit x, z (0: the ground, 1: ftr::CanPutOnFtrAt; false: none)
 bool GetPlaceableLayer(s32 x, s32 z, u8* layer); // 0x005982F4
 // item is planted at the unit x, z without a request (an action of PLACE_TYPE_UNKNOWN_23)
 void PlantDirect(const SvFgName* item, s32 x, s32 z); // 0x005985D8

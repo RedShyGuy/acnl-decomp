@@ -377,7 +377,7 @@ struct SvShopZakka {
     // / one day passes (the values go down, a renewal is started) / the daily update with a flag / the notices are
     // posted on the bulletin board
     void AddBellsSpent(u32 value); // 0x001E5238
-    void BuyItem(u32 stage, u32 index, s32 x, s32 z, s32 unknown); // 0x001E5280
+    void BuyItem(u32 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001E5280
     void Upgrade(u8 level); // 0x001E545C
     void UpdateUpgrade(s32 days); // 0x001E57AC
     void UpdateDay(s32 days); // 0x001E5A28

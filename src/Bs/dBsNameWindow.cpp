@@ -37,9 +37,6 @@ const s32 ACCEPT_MODE_BIRTHDAY = 3;
 const s32 ACCEPT_MODE_DREAM_ADDRESS = 4;
 // the size of the names in the save data
 const u32 PLAYER_NAME_SIZE = 9;
-const u32 EXHIBIT_NAME_SIZE = 17;
-// the exhibition rooms of the museum in the save data (like BsNpcMgr)
-const u32 EXHIBIT_OFFSET = 0x6AE38;
 // BsMenuMgr::s_Result
 const u8 RESULT_CANCEL = 0;
 const u8 RESULT_OK = 1;
@@ -55,8 +52,9 @@ DECOMP_ALWAYS_INLINE void CopyExhibitName()
 {
     const u32 room = g_Unknown94EFB4;
     script::WordPtr word(const_cast<char16*>(GetText()), sys::g_KeyboardParam.maxLength + 1);
-    const s8* data = Func76DE58(reinterpret_cast<u8*>(GetGardenData()) + EXHIBIT_OFFSET, static_cast<u8>(room));
-    const script::WordCPtrSv name(Func70CCE8(data), EXHIBIT_NAME_SIZE);
+    const SvMuseum& museum = GetGardenData()->townData.museum;
+    const SvMuseumExhibit* exhibit = museum.GetExhibit(static_cast<u8>(room));
+    const script::WordCPtrSv name(exhibit->GetTitle(), SvMuseumExhibit::TITLE_LENGTH);
     static_cast<script::IWord&>(word).Copy(name);
 }
 

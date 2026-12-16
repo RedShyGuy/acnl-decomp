@@ -434,7 +434,6 @@ public:
     // (BsMenuItemSelect with several items) called with the number of chosen items: a SYS_2D_UI label of the message why
     // they cannot be given (SYS_2D_UI_NUM: they can); cleared by the menu (name is ours)
     static s32 (*s_pMultiSelectCheck)(s32 itemNum);
-    static s32 s_Unknown950DA0;
     // the results of the number input (BsMenuNumberInput): the price of KIND_BELLS and the dream address
     static u32 s_InputNumber;
     static u64 s_InputAddress;

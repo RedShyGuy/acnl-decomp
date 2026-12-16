@@ -41,7 +41,7 @@ void escape::BsEscapeStageFishEvent::CanCalc() const
 {
 }
 
-// 0x007B2C88 slot 0x24 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x24: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x24()
 {
 }
@@ -56,7 +56,7 @@ void escape::BsEscapeStageFishEvent::CanDraw() const
 {
 }
 
-// 0x007B2C88 slot 0x30 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x30: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x30()
 {
 }
@@ -71,42 +71,42 @@ void escape::BsEscapeStageFishEvent::OnNotify()
 {
 }
 
-// 0x007B2C88 slot 0x40 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x40: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x40()
 {
 }
 
-// 0x007B2C88 slot 0x44 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x44: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x44()
 {
 }
 
-// 0x007B2C88 slot 0x48 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x48: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x48()
 {
 }
 
-// 0x007B2C88 slot 0x4C | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x4C: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x4C()
 {
 }
 
-// 0x007B2C88 slot 0x50 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x50: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x50()
 {
 }
 
-// 0x007B2C88 slot 0x54 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x54: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x54()
 {
 }
 
-// 0x007B2C88 slot 0x58 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x58: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x58()
 {
 }
 
-// 0x007B2C88 slot 0x5C | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x5C: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x5C()
 {
 }
@@ -146,17 +146,17 @@ void escape::BsEscapeStageFishEvent::vf_0x78()
 {
 }
 
-// 0x007B2C88 slot 0x7C | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x7C: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x7C()
 {
 }
 
-// 0x007B2C88 slot 0x80 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x80: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x80()
 {
 }
 
-// 0x007B2C88 slot 0x84 | virtual slot, introduced by AcStrcCampingCar
+// (slot 0x84: a function of the module; code.bin has the unresolved-import stub 0x007B2C88 there until it is loaded)
 void escape::BsEscapeStageFishEvent::vf_0x84()
 {
 }

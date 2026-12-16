@@ -15,8 +15,7 @@ bool PlayerCapBank::LoadResource(const Keyword& keyword, u32 slot)
     }
     item::ResLoader* design = GetLoader(slot, 1);
     if (Func76BA5C(&keyword.m_Name)) {
-        SvFgName designItem;
-        Func76C8E0(&designItem, &keyword.m_Name);
+        SvFgName designItem = keyword.m_Name.ToCustomShirt();
         if (!designItem.IsEmpty()) {
             const void* data = keyword.GetDesignData();
             if (data != NULL && design->Load(&designItem, heap, 10, 1, data, false, 0)) {
@@ -74,8 +73,7 @@ s32 PlayerCapBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
     bool isLoaded = model->Func536B74(&keyword.m_Name, heap, 0, 0, NULL, 1, 0);
     item::ResLoader* design = GetLoader(slot, 1);
     if (Func76BA5C(&keyword.m_Name)) {
-        SvFgName designItem;
-        Func76C8E0(&designItem, &keyword.m_Name);
+        SvFgName designItem = keyword.m_Name.ToCustomShirt();
         if (!designItem.IsEmpty()) {
             const void* data = keyword.GetDesignData();
             if (data != NULL) {

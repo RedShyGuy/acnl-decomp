@@ -8,6 +8,9 @@
 #include "nn/math/math_Vector3.h"
 
 class SvFgName;
+namespace g3d {
+class ResourceLoader;
+}
 
 // the parameters of the escape of the insects of the field (Insect/InsectFieldParameter.bin at 0x888, set by
 // BsShowMgr::Initialize; names are ours)
@@ -90,8 +93,9 @@ public:
     void CleanupInsect() override; // 0x002C3284 slot 0x9C
     // (Stop; meaning of the slot unknown)
     virtual void vf_0xA0(); // 0x002C4114 slot 0xA0
-    // (Stop: a nop that falls into it; meaning of the slot unknown)
-    virtual void vf_0xA4(); // 0x00521750 slot 0xA4
+    // (AcObjectShow::CreateInsect passes its resource loader (the model of the released insect) to the new insect; the
+    // base ignores it and stops: a nop that falls into Stop; the overrides of the modules are not known yet)
+    virtual void vf_0xA4(g3d::ResourceLoader* loader); // 0x00521750 slot 0xA4
     // the insect goes away (BsInsectFieldMgr: weather it does not like, events; HoldAt; only the modules do something)
     virtual void GoAway(); // 0x002C2F3C slot 0xA8
     // m_State changed (BsShowMgr, InsectCatcher::Catch)

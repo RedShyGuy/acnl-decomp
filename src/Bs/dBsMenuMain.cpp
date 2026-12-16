@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMain.h"
+#include "ftr/dFtrApi.h"
 #include "Camera/camera_Api.h"
 
 #include "Bs/dBsCommonDialog.h"
@@ -513,7 +514,7 @@ void BsMenuMain::Trans_FurnitureArrangeMessageIn()
     const bool isGateClosed =
         netgame::NetGameMgr::s_pInstance->m_GateMgr.IsClosed(netgame::GateMgr::FLAG_TRAIN_STATION);
     if (stage::IsOwnHouseRoom(stage::GetCurrent())) {
-        if (netgame::IsMultiplePlayer() || Func4E2B7C()) {
+        if (netgame::IsMultiplePlayer() || ftr::IsArrangeDisabled()) {
             request.index = SYS_2D_DIALOG_TEXT_FURNITURE_VISITOR;
         } else {
             request.index = isGateClosed ? SYS_2D_DIALOG_TEXT_FURNITURE_ONLINE : SYS_2D_DIALOG_TEXT_FURNITURE_GATE_OPEN;

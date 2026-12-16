@@ -1,4 +1,5 @@
 #include "Bs/dBsRoot.h"
+#include "ftr/dFtrApi.h"
 #include "Bs/dBsSceneExtern.h"
 #include "Other/dProcMgr.h"
 
@@ -34,7 +35,7 @@ oml::framework::Result BsRoot::Finalize()
 // 0x005BFFA4 slot 0x24
 oml::framework::Result BsRoot::Calc()
 {
-    Func4E2CC4(&g_Unknown9CA054);
+    ftr::g_NetWaits.Update();
     return oml::framework::RESULT_SUCCESS;
 }
 

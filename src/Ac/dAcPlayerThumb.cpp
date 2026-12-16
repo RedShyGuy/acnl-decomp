@@ -1,6 +1,7 @@
 // The Thumb part of AcPlayer (the result of the initialization, the loading of the model and the steps of the
 // finalization).
 #include "Ac/dAcPlayer.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Player/player_Extern.h"
 #include "Other/dToolBankExtern.h"
@@ -49,10 +50,10 @@ bool AcPlayer::StartFinalize()
         const stage::ReturnPoint* ret = &stage::GetTransitionMgr()->m_Return;
         const bool isLeaving = ret->stage == stage::NAME_NONE || !ret->isFromPlayer;
         if (m_State.flags2.Test(PlayerState::FLAG2_SITTING) && isLeaving) {
-            Func4E4714(this);
+            ftr::ReleaseSeat2(this);
         }
         if (m_State.flags2.Test(PlayerState::FLAG2_SLEEPING) && isLeaving) {
-            Func4E3C8C(this);
+            ftr::ReleaseSeat(this);
         }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_31)) {

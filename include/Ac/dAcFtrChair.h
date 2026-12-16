@@ -28,7 +28,7 @@ public:
     // (PlayerStartFtrChairSitdownPrepare)
     void UpdateSitDown(); // 0x0018C9EC
 
-    // the kind of the entry of g_Unknown9C9FD4 for each side of AcPlayer::ActionFtrChairSitdown::Side (UpdateSitDown
+    // the side of the entry of ftr::g_Touch for each side of AcPlayer::ActionFtrChairSitdown::Side (UpdateSitDown
     // without a kind of chair of its own)
     static const u8 s_EntryKindOfSide[3];
 

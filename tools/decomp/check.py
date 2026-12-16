@@ -397,7 +397,14 @@ def source_addresses():
                     STATIC_INITS[rel] = int(m.group(1), 16) & ~1
                     continue
                 if m:
-                    if 'thunk' in st:
+                    if re.search(r'\((?:folded|import thunk)\)', st):
+                        # armlink folded the code with another function at this address: the address is
+                        # used for the calls of the function, its body is compared only once (there);
+                        # "(import thunk)": a function of a CRO module that code.bin calls through its
+                        # static.crs import thunk at this address (the body is module code, not compared)
+                        pending, sig = int(m.group(1), 16) & ~1, ''
+                        pending_folded = True
+                    elif 'thunk' in st:
                         # the this-adjusting thunk of a secondary base ("(thunk)", for a destructor
                         # also "(deleting thunk)"); like the deleting destructor, before or after
                         # with two secondary bases the line names the this-adjustment ("(thunk 92)")
@@ -411,11 +418,6 @@ def source_addresses():
                         pending_copies.append(int(m.group(1), 16) & ~1)
                         if pending is None:
                             pending, sig = -1, ''
-                    elif re.search(r'\(folded\)', st):
-                        # armlink folded the code with another function at this address: the address is
-                        # used for the calls of the function, its body is compared only once (there)
-                        pending, sig = int(m.group(1), 16) & ~1, ''
-                        pending_folded = True
                     elif 'deleting' in st:
                         # GCC's D0 variant; the line of the complete destructor may come before or after
                         pending_del, sig = int(m.group(1), 16) & ~1, ''

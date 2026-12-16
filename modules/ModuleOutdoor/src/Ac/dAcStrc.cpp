@@ -1,7 +1,10 @@
 #include "Other/dDemoActor.h"
 #include "Ac/dAcStrc.h"
 
-// ctor address unknown
+// (the module is not decompiled yet: the bodies are stubs; the inline slots of the header have their module copies at
+// the addresses noted there)
+
+// ModuleOutdoor.cro +0x04B970
 AcStrc::AcStrc()
 {
 }
@@ -11,11 +14,20 @@ AcStrc::~AcStrc()
 {
 }
 
-// ModuleOutdoor.cro +0x07E770 slot 0x78
-bool AcStrc::vf_0x78()
+// ModuleOutdoor.cro +0x07E778 slot 0x48
+bool AcStrc::vf_0x48(DemoActor*)
 {
 }
 
+// ModuleOutdoor.cro +0x060658 slot 0x50
+void AcStrc::vf_0x50(u8, netgame::PlayerNo)
+{
+}
+
+// ModuleOutdoor.cro +0x07E678 slot 0x58
+const nn::math::VEC3_* AcStrc::vf_0x58()
+{
+}
 
 // ModuleOutdoor.cro +0x05FF78 slot 0x7C
 void AcStrc::vf_0x7C(u32, u32)
@@ -23,7 +35,7 @@ void AcStrc::vf_0x7C(u32, u32)
 }
 
 // ModuleOutdoor.cro +0x05FF6C slot 0x80
-void AcStrc::vf_0x80()
+bool AcStrc::vf_0x80()
 {
 }
 
@@ -32,33 +44,38 @@ void AcStrc::vf_0x84()
 {
 }
 
-// ModuleOutdoor.cro +0x07E688 slot 0x88
-bool AcStrc::vf_0x88()
-{
-}
-
-// ModuleOutdoor.cro +0x05FEE8 slot 0x8C
-void AcStrc::vf_0x8C()
-{
-}
-
-// ModuleOutdoor.cro +0x07E680 slot 0x90
-bool AcStrc::vf_0x90()
-{
-}
-
-// ModuleOutdoor.cro +0x05FF84 slot 0x94
-void AcStrc::vf_0x94()
-{
-}
-
-// ModuleOutdoor.cro +0x05FAF8 slot 0x98
-void AcStrc::vf_0x98()
-{
-}
-
-// ModuleOutdoor.cro +0x05FAF0
+// ModuleOutdoor.cro +0x05FAF0 slot 0x9C
 void AcStrc::vf_0x9C(void*)
 {
     // empty (in the original too)
+}
+
+// ModuleOutdoor.cro +0x07E7AC slot 0xA0
+bool AcStrc::vf_0xA0()
+{
+}
+
+// ModuleOutdoor.cro +0x06064C slot 0xC4
+bool AcStrc::vf_0xC4()
+{
+}
+
+// ModuleOutdoor.cro +0x05FF88 slot 0xC8
+void AcStrc::vf_0xC8(InfoC8*)
+{
+}
+
+// ModuleOutdoor.cro +0x05FFD4 slot 0xCC
+void AcStrc::vf_0xCC(InfoCC*)
+{
+}
+
+// ModuleOutdoor.cro +0x05FF74 slot 0xD0
+void AcStrc::vf_0xD0()
+{
+}
+
+// ModuleOutdoor.cro +0x05FF7C slot 0xD4
+void AcStrc::vf_0xD4()
+{
 }

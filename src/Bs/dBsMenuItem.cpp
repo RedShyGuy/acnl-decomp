@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcPlayer_ActionPosition.h"
 #include "Bs/dBsMenuItem.h"
@@ -2668,7 +2669,7 @@ void BsMenuItem::PlaceFurniture(const SvFgName* item)
     switch (BsFtrMgr::FindPlaceOfPlayer(&arg, &copy, 1)) {
     case BsFtrMgr::PLACE_RESULT_OK:
         camera::EndState();
-        Func4E893C(&furniture);
+        ftr::AddWallClothesInitiative(&furniture);
         BsFtrMgr::CreateFtrActor(arg);
         Func2BFF98(inventory, m_Slot, &SvFgName::s_Empty, 0, 1);
         m_ItemWindow.UpdateIcon(m_Slot);

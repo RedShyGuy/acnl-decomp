@@ -2,6 +2,7 @@
 // throwing, planting, burying, displaying a pattern, shaking, cutting, digging) and changes that are made directly
 // (the name of the file and all names but GetShake are ours).
 #include "Bs/dBsInsectFieldMgr.h"
+#include "ftr/dFtrApi.h"
 #include "fgobj/dPlace.h"
 #include "fgobj/fgobj_Api.h"
 #include "fgobj/fgobj_Exe.h"
@@ -152,7 +153,7 @@ bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerC
         // indoors first on something in front of the player
         s32 unitX = s_PlaceUnitOffsets[0][order[1]] + playerX;
         s32 unitZ = s_PlaceUnitOffsets[1][order[1]] + playerZ;
-        if (Func4E3D48(unitX, unitZ)) {
+        if (ftr::CanPutOnFtrAt(unitX, unitZ)) {
             x = unitX;
             z = unitZ;
             layer = 1;
@@ -177,7 +178,7 @@ bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerC
         if (!stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
             continue;
         }
-        if (Func4E3D48(unitX, unitZ)) {
+        if (ftr::CanPutOnFtrAt(unitX, unitZ)) {
             x = unitX;
             z = unitZ;
             layer = 1;
@@ -198,7 +199,7 @@ bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerC
             } else {
                 continue;
             }
-            if (!Func4E3D48(frontX, frontZ)) {
+            if (!ftr::CanPutOnFtrAt(frontX, frontZ)) {
                 continue;
             }
             x = frontX;
@@ -1101,7 +1102,7 @@ bool GetPlaceableLayer(s32 x, s32 z, u8* layer)
         *layer = 0;
         return true;
     }
-    if (Func4E3D48(x, z)) {
+    if (ftr::CanPutOnFtrAt(x, z)) {
         *layer = 1;
         return true;
     }

@@ -53,7 +53,6 @@ void Func32D4E0(); // 0x0032D4E0
 bool Func350BA8(); // 0x00350BA8
 bool Func350D40(); // 0x00350D40
 bool Func7100A4(); // 0x007100A4
-void Func4E83C0(u32 player, u32 param); // 0x004E83C0
 void Func51DD6C(void* info, u32 no); // 0x0051DD6C
 void OnPlayerLeft(PlayerNo player); // 0x0051DE9C
 void CloseSession(); // 0x0051E178

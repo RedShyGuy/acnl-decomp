@@ -111,7 +111,7 @@ void AtmWindow::Apply()
         if (PlayerIsOwnSaveValid()) {
             // (the argument of a removed debug output)
             Func30CEDC();
-            if (Func70BFB0() != 0) {
+            if (GetNextPwpRemainingBells() != 0) {
                 Func24BA04(&player->initiative, SvInitiative::PublicWorks, m_Input);
             } else {
                 Func24BA04(&player->initiative, SvInitiative::PublicWorks, Func29BE48(SvInitiative::PublicWorks)[3]);
@@ -183,7 +183,7 @@ void AtmWindow::UpdateNumbers()
     case KIND_DONATION: {
         // (the argument of a removed debug output)
         Func30CEDC();
-        const s32 remainder = Func70BFB0() - m_Input;
+        const s32 remainder = GetNextPwpRemainingBells() - m_Input;
         first.Func312CD4(m_Value, NUMBER_ARG_1, NUMBER_ARG_2, arg3);
         result.Func312CD4(remainder, NUMBER_ARG_1, NUMBER_ARG_2, arg3);
         break;
@@ -358,7 +358,7 @@ void AtmWindow::SetupTexts()
     case KIND_DONATION:
         // (the argument of a removed debug output)
         Func30CEDC();
-        m_Value = Func70BFB0();
+        m_Value = GetNextPwpRemainingBells();
         m_Max = m_Wallet;
         if (m_Wallet > m_Value) {
             m_Max = m_Value;

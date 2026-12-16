@@ -1,4 +1,5 @@
 #include "Ac/dAcFtr.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcFtrAudio.h"
 #include "Ac/dAcFtrExtern.h"
 #include <cstring>
@@ -209,7 +210,7 @@ bool AcFtrAudio::BeginSubNone()
 bool AcFtrAudio::OnCalc()
 {
     if (m_IsClearRequested) {
-        Func4E955C(this, MUSIC_STATE_CLEAR, net::Net::s_Instance.GetSessionTime(), &SvFgName::s_Empty,
+        ftr::StartRoomMusic(this, MUSIC_STATE_CLEAR, net::Net::s_Instance.GetSessionTime(), &SvFgName::s_Empty,
                    &SvFgName::s_Empty, true);
         m_IsClearRequested = false;
     }
@@ -350,8 +351,8 @@ bool AcFtrAudio::BeginNextPlay()
 {
     const stage::Name stage = stage::GetCurrent();
     if (IsMusicControl(stage)) {
-        Func4E83DC(stage, net::Net::s_Instance.GetSessionTime());
-        Func4E8CC0(stage, m_Song, m_NextSong);
+        ftr::SetRoomMusicTime(stage, net::Net::s_Instance.GetSessionTime());
+        ftr::UpdateRoomSongs(stage, m_Song, m_NextSong);
     }
     netgame::RoomMusic* record = netgame::GetRoomMusic(stage);
     if (IsMusicControl(stage) && record != NULL) {
@@ -369,8 +370,8 @@ bool AcFtrAudio::BeginNextPlay()
             for (u32 i = 0; i < netgame::RoomMusic::PLAYLIST_NUM; i++) {
                 playlist[i] = record->GetSong(i, false);
             }
-            Func4E9188(playlist, stage, true);
-            Func4E9188(next, stage, false);
+            ftr::SetRoomPlaylist(playlist, stage, true);
+            ftr::SetRoomPlaylist(next, stage, false);
         }
     }
     return true;
@@ -468,7 +469,7 @@ void AcFtrAudio::StartMusicOfStage()
             if (s_RequestedMusic.GetKind() != item::KIND_MUSIC) {
                 SvFgName song(static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(item::KIND_MUSIC, m_Song)));
                 if (IsMusicControl()) {
-                    if (Func4E955C(this, MUSIC_STATE_ON, time, &song, &SvFgName::s_Empty, true)) {
+                    if (ftr::StartRoomMusic(this, MUSIC_STATE_ON, time, &song, &SvFgName::s_Empty, true)) {
                         s_RequestedMusic = song;
                     }
                 } else if (SetMusicState(MUSIC_STATE_ON, START_TIME_NONE)) {
@@ -483,14 +484,14 @@ void AcFtrAudio::StartMusicOfStage()
             if (s_RequestedMusic.GetKind() != item::KIND_MUSIC &&
                 GetFgNameId(GetItem()) == SvFgName::NAME_RV_RADIO_INVISIBLE && m_Song != -1) {
                 if (IsMusicControl()) {
-                    if (Func4E955C(this, MUSIC_STATE_ON, time, &song, &SvFgName::s_Empty, true)) {
+                    if (ftr::StartRoomMusic(this, MUSIC_STATE_ON, time, &song, &SvFgName::s_Empty, true)) {
                         s_RequestedMusic = song;
                     }
                 } else if (SetMusicState(MUSIC_STATE_ON, START_TIME_NONE)) {
                     s_RequestedMusic = song;
                 }
             } else if (IsMusicControl()) {
-                Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+                ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
             } else {
                 SetMusicState(MUSIC_STATE_OFF, START_TIME_NONE);
             }
@@ -503,10 +504,10 @@ void AcFtrAudio::StartMusicOfStage()
             }
             SvFgName song(room->playingSong);
             if (song.GetKind() != item::KIND_MUSIC) {
-                Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+                ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
             } else if (IsMusicControl()) {
                 SvFgName next(room->nextSong);
-                Func4E955C(this, MUSIC_STATE_ON, time, &song, &next, true);
+                ftr::StartRoomMusic(this, MUSIC_STATE_ON, time, &song, &next, true);
             } else {
                 SetMusicState(MUSIC_STATE_ON, START_TIME_NONE);
             }
@@ -514,7 +515,7 @@ void AcFtrAudio::StartMusicOfStage()
         }
     }
     if (IsMusicControl()) {
-        Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+        ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
     } else {
         SetMusicState(MUSIC_STATE_OFF, START_TIME_NONE);
     }
@@ -602,7 +603,7 @@ bool AcFtrAudio::BeginSyncPlay()
 {
     if (netgame::IsMultiPlayer() && netgame::IsStageControl()) {
         const u64 time = net::Net::s_Instance.GetSessionTime();
-        Func4E83DC(stage::GetCurrent(), time);
+        ftr::SetRoomMusicTime(stage::GetCurrent(), time);
     }
     const u8 kind = GetFtrKind();
     if (kind == FTR_KIND_AUDIO_39) {
@@ -628,7 +629,7 @@ bool AcFtrAudio::BeginNext()
         if (IsMusicControl(stage) && record->IsNextPlaylistEmpty()) {
             s32 songs[netgame::RoomMusic::PLAYLIST_NUM];
             BuildPlaylist(songs, stage);
-            Func4E9188(songs, stage, false);
+            ftr::SetRoomPlaylist(songs, stage, false);
         }
     }
     return true;
@@ -735,7 +736,7 @@ bool AcFtrAudio::BeginPlay()
         for (u32 i = 2; i < count; i++) {
             songs[i] = item::GetIndex(picks[i - 2]);
         }
-        Func4E9188(songs, stage, true);
+        ftr::SetRoomPlaylist(songs, stage, true);
     }
     PlayOnAnims(this);
     return true;
@@ -785,7 +786,7 @@ bool AcFtrAudio::SetupAudio()
     }
     if (stage::IsHutOfBorrowingRace(stage)) {
         SetLightOn(false, false);
-        Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+        ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
         return true;
     }
     if (placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY) {
@@ -806,7 +807,7 @@ bool AcFtrAudio::SetupAudio()
                 next = SvFgName::MakeOfKind(item::KIND_MUSIC, following);
             }
         }
-        Func4E955C(this, MUSIC_STATE_OFF, time, &song, &next, true);
+        ftr::StartRoomMusic(this, MUSIC_STATE_OFF, time, &song, &next, true);
         return true;
     }
     if (IsOn() && placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DEFAULT &&
@@ -815,7 +816,7 @@ bool AcFtrAudio::SetupAudio()
         if (room != NULL) {
             SvFgName song(room->playingSong);
             if (song.GetKind() != item::KIND_MUSIC) {
-                Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+                ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
             }
         }
         return true;
@@ -838,7 +839,7 @@ bool AcFtrAudio::SetupAudio()
     } else if (stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage) &&
                GetFgNameId(GetItem()) != SvFgName::NAME_RV_RADIO_INVISIBLE) {
         SetLightOn(false, false);
-        Func4E955C(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
+        ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
     }
     return true;
 }
@@ -1013,7 +1014,7 @@ void AcFtrAudio::PlayMusic(u32 song, u64 time, s32 nextSong)
     }
     BsFtrMgr* mgr = BsFtrMgr::s_pInstance;
     if (mgr != NULL) {
-        mgr->m_MusicFtrIndex = Func746284(Func4EA6D0(), this);
+        mgr->m_MusicFtrIndex = ftr::GetFtrActors()->GetIndex(this);
         mgr->m_SongIndex = song;
         mgr->m_MusicStartTime[0] = static_cast<u32>(time);
         mgr->m_MusicStartTime[1] = static_cast<u32>(time >> 32);

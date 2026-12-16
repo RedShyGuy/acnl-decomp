@@ -808,8 +808,8 @@ bool BsNpcMgr::HasYutaroLamp()
         }
     }
     for (s32 i = 0; i < 4; i++) {
-        const s8* owner = Func76DE58(reinterpret_cast<u8*>(GetGardenPlus()) + 0x80 + 0x6AE38, static_cast<u8>(i));
-        if (*owner != SvGetPlayerSaveNo()) {
+        const SvMuseum& museum = GetGardenPlus()->data.townData.museum;
+        if (museum.GetExhibit(static_cast<u8>(i))->playerIndex != SvGetPlayerSaveNo()) {
             continue;
         }
         Field* field = stage::GetField(static_cast<FieldName>(static_cast<u8>(i + 26)));

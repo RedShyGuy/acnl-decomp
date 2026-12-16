@@ -1,4 +1,5 @@
 #include "Audio/dAudioObjPlayer.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTourMgr.h"
 #include "fgobj/fgobj_Api.h"
@@ -1032,7 +1033,7 @@ void GetObjectPosition(nn::math::VEC3* out, const SvFgName& item, s32 x, s32 z, 
 {
     FdInfo::ToCenterWorldWithUnitHeight(out, x, z);
     if (useObjectHeight) {
-        out->y = Func4EA670(x, z);
+        out->y = ftr::GetTopHeightAt(x, z);
     }
     const stage::Name current = stage::GetCurrent();
     if (current == stage::NAME_RECYCLE_SHOP || stage::IsKind(stage::KIND_AUTO_CAMP, current)) {

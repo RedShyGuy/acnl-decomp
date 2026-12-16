@@ -20,8 +20,6 @@ bool Func749394(const item::ParamItemEntry* entry); // 0x00749394
 // the process class of the furniture actor kind (table 0x00A194E4; the default for 0 or kind >= 86)
 u16 GetFtrProcName(u32 kind); // 0x005367BC (name is ours)
 u16 GetFtrProcNameOfEntry(const item::ParamItemEntry* entry); // 0x0074922C (name is ours; inline copy)
-// (the object of Func4EA6D0) all its furniture actors are on the screen? (meaning unknown)
-bool Func746234(void* object); // 0x00746234
 struct SvRoomActiveLayers;
 struct SvRoomActiveFlags;
 // the active flags of the room of the stage (NULL: none) / a layer (0, 1) of them is copied from source
@@ -31,15 +29,9 @@ void Func5831B8(SvRoomActiveLayers* layers, const SvRoomActiveFlags* source, u32
 // Func76910C for items with a ParamItemEntry and a furniture actor of their own
 bool Func76C828(const SvFgName* item); // 0x0076C828
 bool Func76910C(const SvFgName* item); // 0x0076910C
-// a flag of the object 0x009539E4 (the search of the furniture is off)
-bool Func4E2B6C(); // 0x004E2B6C
-// (the object of Func4E1338) the field object at a unit (NULL: none) / at a position
-void* Func4EA0B0(void* object, s32 x, s32 z, u32 unknown); // 0x004EA0B0
 // (through the import thunk of static.crs) the unit x, z has a furniture that the player switches with
 // FTR_SWITCH_HIGH (AcPlayer::FindFtrSwitchHigh; meaning unknown)
 bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
-// (the object of Func4EA6D0) the index of the furniture actor
-s32 Func746284(void* object, void* actor); // 0x00746284
 // the unit two in front can be reached from position (center: the center of the unit)
 bool Func17C5C0(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
 namespace bgcheck {
@@ -85,12 +77,6 @@ bool Func7491EC(const item::ParamItemEntry* entry); // 0x007491EC
 bool IsSeatFurniture(const item::ParamItemEntry* entry); // 0x00749194
 // the bounds of the room (the units of the walls: minimum x/z, maximum x/z)
 void Func2854A0(s32* minX, s32* minZ, s32* maxX, s32* maxZ); // 0x002854A0
-// the item of a unit of a field (game code; meanings of the values unknown)
-const SvFgName* Func4E1374(s32 x, s32 z, u32 unknown, Field* field, u32 unknown2); // 0x004E1374
-// a test of the stage and the object 0x009539E4 before moving furniture (meaning unknown)
-bool Func4E15F0(); // 0x004E15F0
-// a flag of the object 0x009539E4 (meaning unknown)
-bool Func4E7890(); // 0x004E7890
 // the functions of AcFtrCloth (kind 30) and AcFtrStand (kind 31) in ModuleFtr, reached through the import thunks of
 // static.crs (meanings unknown)
 void* Func150308(void* actor); // 0x00150308 (ModuleFtr +0x0026A8)
@@ -103,5 +89,3 @@ bool Func76D474(const SvFgName* item); // 0x0076D474
 bool Func304E74(SvFgName* item, u32 design); // 0x00304E74
 // the data of the custom design of the item (byte 105: the kind of the design; NULL: none)
 const void* Func76AD48(const SvFgName* item); // 0x0076AD48
-// the stage allows talking to furniture (meaning unknown)
-bool Func4E79CC(u32 stage); // 0x004E79CC

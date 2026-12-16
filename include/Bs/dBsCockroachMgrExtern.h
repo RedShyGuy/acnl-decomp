@@ -20,5 +20,3 @@ struct CockroachFields
 };
 
 // (game code, not decompiled yet; names are ours)
-// a height of the unit x, z of the field (BsCockroachMgr: where it equals FdInfo::GetUnitHeight, the unit is floor)
-f32 Func4E4EF8(s32 x, s32 z, FieldName field); // 0x004E4EF8

@@ -33,10 +33,6 @@ struct ResModelData;
 const char* Func1768C8(const SvFgName* item); // 0x001768C8
 // whether an item can carry a My Design (for the tops)
 bool Func76BA5C(const SvFgName* item); // 0x0076BA5C
-// the design item of an item (out: the item; empty: none)
-void Func76C8E0(SvFgName* out, const SvFgName* item); // 0x0076C8E0
-// a number of an item (PlayerTopsBank takes it modulo 10 as the index of the design)
-u32 Func76CAE0(const SvFgName* item); // 0x0076CAE0
 // the design index of an owner (the value at +4 of the My Design keyword)
 const void* Func7133B4(const void* owner, u32 index); // 0x007133B4
 

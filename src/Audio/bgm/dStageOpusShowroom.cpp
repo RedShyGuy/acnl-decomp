@@ -1,4 +1,5 @@
 #include "Audio/bgm/dStageOpusShowroom.h"
+#include "ftr/dFtrApi.h"
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Sound/sound_Extern.h"
 
@@ -31,19 +32,19 @@ void audio::bgm::StageOpusShowroom::Update()
         return;
     }
     if (GetRequestMgr()->Has(14, 0)) {
-        if (!m_IsFading && !Func4E212C()) {
+        if (!m_IsFading && !ftr::IsAnyAudioOn()) {
             GetRequestMgr()->SetFade(14, 0, 0, 0, 36);
             m_IsFading = 1;
             return;
         }
-        if (!Func4E212C()) {
+        if (!ftr::IsAnyAudioOn()) {
             return;
         }
         GetRequestMgr()->SetFade(14, 0, 0, 0, -1);
         m_IsFading = 0;
         return;
     }
-    if (!Func4E212C()) {
+    if (!ftr::IsAnyAudioOn()) {
         return;
     }
     RequestMgr::Times times = {0, -1, 0};

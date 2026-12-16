@@ -1,18 +1,94 @@
-#include "state/dMode.h"
 #include "Photo/dPhotoBoxFrame.h"
+#include "ssys/ma/lyt/dLayoutMgr.h"
 
-// ctor address unknown
-PhotoBoxFrame::PhotoBoxFrame()
+namespace {
+// the command cache of the layout
+const u32 CMD_CACHE_SIZE = 0x2000;
+// the camera z of the layout with the 3D effect
+const f32 STEREO_DISTANCE = 10.0f;
+} // namespace
+
+// 0x00954F2C
+const char* PhotoBoxFrame::s_CountGroups[PhotoBoxFrame::COUNT_NUM] = {"G_count_00", "G_count_01", "G_count_02"};
+
+// 0x0023D088
+// 0x0023D058 (deleting dtor)
+PhotoBoxFrame::~PhotoBoxFrame()
 {
+    // (only the members are destroyed)
 }
 
-// 0x0023D088 slot 0x00 | virtual slot, introduced by PhotoBoxFrame
-void PhotoBoxFrame::vf_0x00()
+inline void PhotoBoxFrame::SetCountFrame(u32 index, f32 frame)
 {
+    m_Layout.BindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[index]), false);
+    m_Anim.SetFrame(frame);
+    m_Layout.Animate();
+    m_Layout.UnbindAnimation(&m_Anim, m_Layout.FindGroup(s_CountGroups[index]), false);
 }
 
-// 0x0023D058 slot 0x04 | virtual slot, introduced by PhotoBoxFrame
-void PhotoBoxFrame::vf_0x04()
+// 0x0023CCEC (name is ours)
+void PhotoBoxFrame::CountDown()
 {
+    const u8 count = m_Count - 1;
+    if (count <= COUNT_NUM - 1) {
+        m_Count = count;
+        SetCountFrame(m_Count, 1.0f);
+    }
 }
 
+// 0x0023CD80 (name is ours)
+void PhotoBoxFrame::StartCount()
+{
+    for (u32 i = 0; i < COUNT_NUM; i++) {
+        SetCountFrame(i, 0.0f);
+    }
+    m_Count = COUNT_NUM;
+}
+
+// 0x0023CE1C (name is ours)
+void PhotoBoxFrame::Register()
+{
+    ssys::ma::lyt::LayoutMgr::Get()->Register(&m_Layout, false);
+}
+
+// 0x0023CE38 (name is ours)
+bool PhotoBoxFrame::Initialize()
+{
+    if (!m_ResAccReader.ReadArc("Layout/photoBox/photo_box.arc")) {
+        return false;
+    }
+    m_Layout.m_pArcReader = &m_ResAccReader;
+    m_Layout.Build("photo_box_00.bclyt", NULL, CMD_CACHE_SIZE);
+    m_Anim.Initialize("photo_box_00_count.bclan", &m_ResAccReader);
+    m_Layout.m_IsStereo = true;
+    m_Layout.m_StereoDistance = STEREO_DISTANCE;
+    m_Layout.Animate();
+    for (u32 i = 0; i < COUNT_NUM; i++) {
+        SetCountFrame(i, 1.0f);
+    }
+    m_Count = COUNT_NUM;
+    return true;
+}
+
+// 0x0023CF84 (name is ours)
+void PhotoBoxFrame::Finalize()
+{
+    m_Layout.UnbindAllAnimation();
+    m_ResAccReader.Clear();
+}
+
+// 0x0023CFA0 (name is ours)
+void PhotoBoxFrame::Calc()
+{
+    m_Layout.Animate();
+    m_Layout.UpdateParallax();
+}
+
+// 0x0023CFBC (name is ours)
+void PhotoBoxFrame::ResetCount()
+{
+    for (u32 i = 0; i < COUNT_NUM; i++) {
+        SetCountFrame(i, 1.0f);
+    }
+    m_Count = COUNT_NUM;
+}

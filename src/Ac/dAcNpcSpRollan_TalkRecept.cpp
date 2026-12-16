@@ -1,5 +1,6 @@
 // The talk of Saharah (AcNpcSpRollan::TalkRecept).
 #include "Ac/dAcNpcSpRollan.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Ac/dAcNpcSpRollanExtern.h"
@@ -48,10 +49,10 @@ inline s16 GetPlayerActorAngle()
     return static_cast<Actor*>(PlayerGetReadyActor(netgame::PLAYER_NO_MY_NO, true))->m_Rotation.y.value;
 }
 
-// an item on the unit x, z of the room where the player cannot stand (Func4E9A60)
+// an item on the unit x, z of the room where the player cannot stand (ftr::IsUnitBlocked)
 inline bool IsBlockedUnit(const Field* field, s32 x, s32 z)
 {
-    return field->GetFg(x, z, 0) != NULL && !field->GetFg(x, z, 0)->IsEmpty() && Func4E9A60(x, z, 1);
+    return field->GetFg(x, z, 0) != NULL && !field->GetFg(x, z, 0)->IsEmpty() && ftr::IsUnitBlocked(x, z, 1);
 }
 } // namespace
 

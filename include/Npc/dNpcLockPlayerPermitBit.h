@@ -102,5 +102,3 @@ ASSERT_SIZE(NpcLockPlayerPermitBit, 0x18);
 // (netgame, not decompiled yet) the sub-packet 0 / 35 of PACKET_UNKNOWN_65 to target
 void Func7D1E5C(netgame::PlayerNo target, const NpcLockPlayerPermitBit::LockPacket* packet); // 0x007D1E5C
 void Func7D2264(netgame::PlayerNo target, const u8* value); // 0x007D2264
-// (netgame, not decompiled yet) a value of player (NetGameMgr +0xB0; a delay?)
-u32 Func6259C0(netgame::PlayerNo player); // 0x006259C0

@@ -128,7 +128,7 @@ public:
     void Setup(const SvFgName& item, s32 x, s32 z, bool useObjectHeight); // 0x00591208
     // the model of an item (IsUsual) at the unit x, z
     void SetupItem(s32 x, s32 z, bool useObjectHeight); // 0x00590040
-    // creates the model and puts the object on the unit (useObjectHeight: the height from Func4EA670)
+    // creates the model and puts the object on the unit (useObjectHeight: the height from ftr::GetTopHeightAt)
     void Initialize(const void* model, s32 x, s32 z, bool useObjectHeight, u32 bufferOption, bool isAnimationEnabled); // 0x00590588
     // the object on another unit
     void SetPosition(s32 x, s32 z, bool useObjectHeight); // 0x00591874

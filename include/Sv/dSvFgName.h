@@ -317,11 +317,21 @@ public:
     s32 Func76CAE0() const; // 0x0076CAE0
     // a value of the item bits 4..7 / 8..11 (fgobj: for patterns the design is Func76CAE0() + Func76C1FC() * 10)
     u32 Func76C1FC() const; // 0x0076C1FC
+    // the kind of the fabric of the item (the low ten bits with Func7694C0; ftr::FabricKind: 1..7, 8..700, 701..975,
+    // 976..1023; 0: none)
     u32 Func76CB50() const; // 0x0076CB50
+    // the index of the fabric within its kind (Func76CB50): 1..7 as they are, the others from 0 (minus 8, 701, 976);
+    // 0 without a fabric (name is ours)
+    u32 GetFabricIndex() const; // 0x0076D1C0
     SvFgName Func76C010(u32 value) const; // 0x0076C010
+    // a My Design object (item::KIND_MY_DESIGN_OBJECT) or NAME_PATTERN as NAME_CUSTOM_SHIRT with the same wrapping bit
+    // and flags; s_Empty for other items (name is ours)
+    SvFgName ToCustomShirt() const; // 0x0076C8E0
 
     // the empty item
     static SvFgName s_Empty; // (name after libgarden)
+    // the marker of the other units of a furniture item that covers more than one unit (name is ours)
+    static SvFgName s_MultispaceFurniture;
 
     /* 0x0 */ u16 id;    // SvFgName::Name
     /* 0x2 */ u16 flags;

@@ -28,10 +28,3 @@ void Func6A5008(Unknown95269C* object); // 0x006A5008 (before a stage scene)
 bool Func6A4CE0(Unknown95269C* object); // 0x006A4CE0
 bool Func6A5BCC(Unknown95269C* object); // 0x006A5BCC
 
-// the object that BsRoot updates every frame (type unknown; placeholder)
-struct Unknown9CA054
-{
-    u32 _unknown;
-};
-extern Unknown9CA054 g_Unknown9CA054;
-void Func4E2CC4(Unknown9CA054* object); // 0x004E2CC4

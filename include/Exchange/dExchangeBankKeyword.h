@@ -67,7 +67,7 @@ struct ExchangeBankKeywordMyDesignFgNameEx
         if (m_pUnknown8 != NULL) {
             return m_pUnknown8;
         }
-        const u32 index = Func76CAE0(&m_Name) % 10;
+        const u32 index = static_cast<u32>(m_Name.Func76CAE0()) % 10;
         if (m_pUnknown4 == NULL) {
             return NULL;
         }

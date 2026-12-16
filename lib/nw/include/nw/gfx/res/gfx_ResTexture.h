@@ -81,6 +81,7 @@ class ResTexture
 public:
     enum Type
     {
+        TYPE_PIXEL_BASED = 0x20000001, // the bits of image, cube and shadow textures (ResPixelBasedTextureData)
         TYPE_PROCEDURAL = 0x20000002,
         TYPE_REFERENCE = 0x20000004,
         TYPE_CUBE = 0x20000009,

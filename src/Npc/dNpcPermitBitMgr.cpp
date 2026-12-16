@@ -2,6 +2,7 @@
 #include "Bs/dBsNpcMgr.h"
 #include "net/dNet.h"
 #include "netgame/dPacketId.h"
+#include "netgame/netgame_Api.h"
 #include "Npc/dNpcLockPlayerPermitBit.h"
 #include "Npc/dNpcPermitBitMgr_SingletonDisposer_.h"
 #include "sead/seadHeap.h"
@@ -102,7 +103,7 @@ void NpcPermitBitMgr::SendTime(NpcPlayerBits* /* bits */, const NpcNetPacketMgr:
     for (u32 i = 0; i < netgame::PLAYER_NO_MAX; i++) {
         const netgame::PlayerNo no = static_cast<netgame::PlayerNo>(static_cast<u8>(i));
         if (netgame::ExistsPlayer(no)) {
-            const u32 delay = Func6259C0(no);
+            const u32 delay = netgame::GetLatency(no);
             if (delay > maxDelay) {
                 maxDelay = delay;
             }

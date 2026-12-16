@@ -1,4 +1,5 @@
 #include "Sv/dSvMyDesign.h"
+#include "ftr/dFtrApi.h"
 
 #include <cstring>
 #include "Ac/dAcFtrMannequin.h"
@@ -216,7 +217,7 @@ void OnDesignChanged(u16 id, bool isFromNetwork)
     } else {
         AcFtrMannequin::RemoveDesign(sub, index, false);
     }
-    Func4E638C(sub, index, !isFromNetwork);
+    ftr::RemoveDesignObjectsOf(sub, index, !isFromNetwork);
 }
 
 // 0x006ABAE4
@@ -237,8 +238,7 @@ bool Func6ABAE4()
         }
     }
     Func20C524(designs);
-    netgame::GetDefaultSaveNo(4);
-    Func4E514C(bits);
+    ftr::RemoveDesignObjects(netgame::GetDefaultSaveNo(4), bits);
     return true;
 }
 

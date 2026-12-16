@@ -22,8 +22,6 @@ void Func30607C(s32* shop, u32 level); // 0x0030607C (Thumb)
 // the item hangs on a wall (it becomes the sold-out sign for walls) / a check before the item is replaced on the field
 bool Func303BD4(const SvFgName* item); // 0x00303BD4
 bool Func30B658(const SvFgName* item); // 0x0030B658
-// the item at a position is replaced (kinds 1..4) / the position is updated
-void Func4EA100(s32 x, s32 z, u32 kind, s32 unknown); // 0x004EA100
 
 // (the restocking, Restock) the item sets: the group item::GROUP_WALL_FURNITURE (SetupFgNameSet with 51; the group
 // is ParamItemEntry::group) / the items of a category with a group (special groups 1..8) / a value

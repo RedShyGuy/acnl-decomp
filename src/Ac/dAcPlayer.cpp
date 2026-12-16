@@ -1,4 +1,5 @@
 #include <float.h>
+#include "ftr/dFtrApi.h"
 #include "Other/dTourResult.h"
 #include "Audio/bgm/dBgmMgr.h"
 #include "Bs/dBsPlayerMgr.h"
@@ -2729,12 +2730,12 @@ bool AcPlayer::CalcAction()
     }
 
     if (isControlled) {
-        const Unknown9C9FD4Entry* entry = Func4E1DF0(&g_Unknown9C9FD4, 0);
+        const ftr::Touch::Entry* entry = ftr::g_Touch.Get(0);
         if (entry != NULL) {
-            m_Unknown1528 = entry->position;
+            m_Unknown1528 = entry->target;
             m_Unknown1534.value = entry->angle;
         }
-        Func4E1CF0(&g_Unknown9C9FD4);
+        ftr::g_Touch.Clear();
     } else {
         UpdateRemoteMove();
     }

@@ -1,4 +1,5 @@
 #include "Bs/dBsCockroachMgr.h"
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsCockroachMgrExtern.h"
@@ -148,7 +149,7 @@ bool BsCockroachMgr::IsBlocked(const nn::math::VEC3* position)
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, *position);
-    if (FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) == Func4E4EF8(x, z, FIELD_NAME_CURRENT)) {
+    if (FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) == ftr::GetFtrHeightAt(x, z, false)) {
         return false;
     }
     return true;
@@ -258,7 +259,7 @@ void BsCockroachMgr::CreateCockroaches(u32 num)
                 continue;
             }
             const f32 height = FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT);
-            if (height == Func4E4EF8(x, z, FIELD_NAME_CURRENT)) {
+            if (height == ftr::GetFtrHeightAt(x, z, false)) {
                 floorUnits[floorNum++] = x * ROOM_UNIT_WIDTH + z;
             } else {
                 otherUnits[otherNum++] = x * ROOM_UNIT_WIDTH + z;

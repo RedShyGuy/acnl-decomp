@@ -186,9 +186,6 @@ const AcPlayer::GroundEffect AcPlayer::s_ChangeEffects[EFFECT_GROUND_NUM] = {
     {PARTICLE_CG_CHG_WATER, &AcPlayer::SlideWaterLandCallback},  // EFFECT_GROUND_WET
     {PARTICLE_CG_CHG_WATER, &AcPlayer::SlideWaterLandCallback},  // EFFECT_GROUND_WATER
 };
-// (the owner of this object is not decompiled yet)
-// 0x009C9FD4
-Unknown9C9FD4 g_Unknown9C9FD4;
 // 0x00887A74
 extern const f32 PLAYER_CONST_887A74 = 5.0f;
 // 0x00887CFC

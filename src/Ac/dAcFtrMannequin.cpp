@@ -47,11 +47,11 @@ void AcFtrMannequin::RemoveDesign(u32 saveNo, u32 index, bool isReload)
     for (u32 i = 0; i < MANNEQUIN_NUM; i++) {
         SvMannequin* mannequin = Func2A775C(player->mannequins, i);
         bool isChanged = false;
-        if (Func76BA5C(mannequin->GetHat()) && Func76CAE0(mannequin->GetHat()) == index) {
+        if (Func76BA5C(mannequin->GetHat()) && mannequin->GetHat()->Func76CAE0() == index) {
             mannequin->hat = SvFgName::s_Empty;
             isChanged = true;
         }
-        if (Func76BA5C(mannequin->GetTops()) && Func76CAE0(mannequin->GetTops()) == index) {
+        if (Func76BA5C(mannequin->GetTops()) && mannequin->GetTops()->Func76CAE0() == index) {
             mannequin->topWear = SvFgName::s_Empty;
             isChanged = true;
         }

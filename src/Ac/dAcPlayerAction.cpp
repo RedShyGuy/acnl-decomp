@@ -1,4 +1,5 @@
 #include "Ac/dAcPlayer.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Ac/dAcFtrBed.h"
 #include "field/field_Extern.h"
@@ -3106,7 +3107,7 @@ inline bool AcPlayer::StartFtrBedFail(u8 unknown0)
 void AcPlayer::UpdateFtrBedSleep()
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E7A20(this);
+        ftr::UpdateSleepBed(this);
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
@@ -3120,7 +3121,7 @@ void AcPlayer::UpdateFtrBedSleep()
     const nn::math::VEC3 position = m_Position;
     const math::Angle16 angle = m_Rotation.y;
     if (input == 2) {
-        switch (Func76638C(&behind, angle)) {
+        switch (CheckBedSideRight(&behind, angle)) {
         case AcFtrBed::GET_OUT_FAIL:
             StartFtrBedFail(1);
             break;
@@ -3132,7 +3133,7 @@ void AcPlayer::UpdateFtrBedSleep()
             break;
         }
     } else if (input == 4) {
-        switch (Func766564(&behind, angle)) {
+        switch (CheckBedSideLeft(&behind, angle)) {
         case AcFtrBed::GET_OUT_FAIL:
             StartFtrBedFail(0);
             break;
@@ -3616,7 +3617,7 @@ void AcPlayer::CancelPendingPlaceRequest()
 bool AcPlayer::CanMoveFtrFromSeat()
 {
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || !m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) ||
-        !Func4E15F0()) {
+        !ftr::CanMoveFtr()) {
         return false;
     }
     if (!m_State.flags2.Test(PlayerState::FLAG2_SITTING)) {
@@ -3625,11 +3626,11 @@ bool AcPlayer::CanMoveFtrFromSeat()
     nn::math::VEC3 front;
     CalcPositionAtAngle(&front, &m_Position, m_Rotation.y.value, FdInfo::UNIT_WORLD_SIZE_ZF);
     front.y = FdInfo::GetHeight(front, FIELD_NAME_CURRENT);
-    const void* object = Func4EA078(Func4E1338(), &front, 1);
+    const void* object = ftr::GetUnitMap()->GetActorAt(&front, 1);
     if (object != NULL && !static_cast<AcFtr*>(const_cast<void*>(object))->IsRoomParamFlag2() && !static_cast<AcFtr*>(const_cast<void*>(object))->IsWallItem()) {
         return true;
     }
-    object = Func4EA078(Func4E1338(), &front, 0);
+    object = ftr::GetUnitMap()->GetActorAt(&front, 0);
     if (object != NULL && !static_cast<AcFtr*>(const_cast<void*>(object))->IsRoomParamFlag2() && !static_cast<AcFtr*>(const_cast<void*>(object))->IsWallItem()) {
         return true;
     }
@@ -3642,7 +3643,7 @@ bool AcPlayer::IsOnCreditsSeat()
     if (!stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
         return false;
     }
-    const SvFgName item = Func4E6888(&static_cast<const nn::math::VEC3&>(m_Position));
+    const SvFgName item = ftr::GetVillageFtrItemAt(&static_cast<const nn::math::VEC3&>(m_Position));
     const u16 id = GetFgNameId(&item);
     return id == SvFgName::NAME_UNKNOWN_SEAT_2070_INVISIBLE || id == SvFgName::NAME_UNKNOWN_SEAT_2071_INVISIBLE ||
            id == SvFgName::NAME_UNKNOWN_SEAT_2072_INVISIBLE;
@@ -3656,7 +3657,7 @@ s32 AcPlayer::CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 ang
         CalcPositionAtAngle(&point, position, angle.value, -GetSitdownOffset());
         point.y = FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
     }
-    return Func4E5910(&point, angle);
+    return ftr::CheckStandupLeft(&point, angle);
 }
 
 // 0x00766D08 (name is ours; a copy of a header inline function in the original)
@@ -3667,7 +3668,7 @@ s32 AcPlayer::CheckStandupRight(const nn::math::VEC3* position, math::Angle16 an
         CalcPositionAtAngle(&point, position, angle.value, -GetSitdownOffset());
         point.y = FdInfo::GetHeight(point, FIELD_NAME_CURRENT);
     }
-    return Func4E5BF8(&point, angle);
+    return ftr::CheckStandupRight(&point, angle);
 }
 
 // 0x00769704 (name is ours; a copy of a header inline function in the original)
@@ -4431,7 +4432,7 @@ void AcPlayer::EndFtrBedStandup(PlayerAction::Name, PlayerState* state)
     m_ActionFlags.Clear(ACTION_FLAG_WALK_DONE);
     Func1AC014(this);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        Func4E3C8C(this);
+        ftr::ReleaseSeat(this);
     } else {
         PlayNmlWaitAnim(0.0f);
     }
@@ -4890,7 +4891,7 @@ void AcPlayer::CancelCreditsByStick()
     const nn::math::VEC3* position = &static_cast<const nn::math::VEC3&>(m_Position);
     const math::Angle16 angle = m_Rotation.y;
     if (direction == 1) {
-        if (Func4E5B2C(this, position, angle) == STANDUP_CHECK_OK) {
+        if (ftr::CheckStandupFrontEntry(this, position, angle) == STANDUP_CHECK_OK) {
             m_CreditsStandupSide = ActionFtrChairSitdown::SIDE_FRONT;
         } else if (m_CreditsStandupSide == ActionFtrChairSitdown::SIDE_NUM) {
             return;
@@ -5479,7 +5480,7 @@ void AcPlayer::StartDiveEndAtSpot(bool isAtSpot, bool unknown8, f32 unknown4)
 // 0x00764804 (name is ours)
 inline bool AcPlayer::IsMovingFtr() const
 {
-    return m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && Func4E1DF0(&g_Unknown9C9FD4, 0) != NULL;
+    return m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && ftr::g_Touch.Get(0) != NULL;
 }
 
 // 0x007664C4 (name is ours)
@@ -5501,9 +5502,9 @@ inline void AcPlayer::OnPressMagicLamp(void* ftr)
 inline void AcPlayer::OnPressFtr()
 {
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        void* ftr = Func4E1A58(&g_Unknown9C9FD4);
-        if (ftr != NULL) {
-            OnPressMagicLamp(ftr);
+        AcFtr* switched = ftr::g_Touch.Switch();
+        if (switched != NULL) {
+            OnPressMagicLamp(switched);
         }
     }
 }
@@ -5511,25 +5512,25 @@ inline void AcPlayer::OnPressFtr()
 // 0x0066B02C (name is ours)
 bool AcPlayer::TryStartMoveFtr(bool isCheckOnly)
 {
-    if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || !m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || !Func4E15F0() ||
+    if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || !m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || !ftr::CanMoveFtr() ||
         !IsMovingFtr()) {
         return false;
     }
     if (m_Unknown5AC[1] != 0) {
-        if (Func4E1B74(&g_Unknown9C9FD4)) {
+        if (ftr::g_Touch.IsInstrument()) {
             OnPressFtr();
         }
         return false;
     }
     nn::math::VEC3_ position;
-    const Unknown9C9FD4Entry* entry =
-        m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? Func4E1DF0(&g_Unknown9C9FD4, 0) : NULL;
+    const ftr::Touch::Entry* entry =
+        m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? ftr::g_Touch.Get(0) : NULL;
     if (entry != NULL) {
-        position = entry->position;
+        position = entry->target;
     } else {
         position = m_Position;
     }
-    entry = m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? Func4E1DF0(&g_Unknown9C9FD4, 0) : NULL;
+    entry = m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) ? ftr::g_Touch.Get(0) : NULL;
     math::Angle16 angle = {0};
     if (entry != NULL) {
         angle.value = entry->angle;
@@ -5665,7 +5666,7 @@ bool AcPlayer::StartEnterConnectionWalk(const nn::math::VEC3& position, const nn
 // 0x0066C3BC (name is ours)
 bool AcPlayer::TryStartFgSitdown()
 {
-    if (Func4E1518()) {
+    if (ftr::CanSitOnFg()) {
         // 0x0094EF88 (guard 0x0094EF84)
         static const f32 s_SeatDistance = FdInfo::UNIT_WORLD_SIZE_XF + 0.5f;
         // 0x0094EF8C (guard 0x0094EF80)
@@ -8471,16 +8472,16 @@ void AcPlayer::UpdateFtrBedLiedownPrepare()
         ChasePosition(NULL, 0.2f);
         return;
     }
-    const SeatPermission state = Func4E2104(this);
+    const ftr::SeatPermission state = ftr::GetSeatPermission(this);
     const ActionFtrBedPrepare* data = m_State.GetActionData<ActionFtrBedPrepare>();
     nn::math::VEC3 position;
     data->position.GetPositionOnUnit(&position);
     const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
     const bool isRightSide = data->unknown5 != 0;
     switch (state) {
-    case SEAT_PERMISSION_WAIT:
+    case ftr::SEAT_PERMISSION_WAIT:
         break;
-    case SEAT_PERMISSION_ALLOWED: {
+    case ftr::SEAT_PERMISSION_ALLOWED: {
         if (m_ActionFlags.Test(ACTION_FLAG_IS_OUTDOOR)) {
             PlayerRequestBedLiedown(&position, angle, isRightSide, true);
             break;
@@ -8494,7 +8495,7 @@ void AcPlayer::UpdateFtrBedLiedownPrepare()
         DoAction(PlayerAction::FTR_BED_LIEDOWN, next, false);
         break;
     }
-    case SEAT_PERMISSION_DENIED:
+    case ftr::SEAT_PERMISSION_DENIED:
         StartIdleOrRetrieveTool(8.0f, false);
         break;
     }
@@ -9068,9 +9069,9 @@ nn::math::VEC3 AcPlayer::GetUnitApproachPosition(const nn::math::VEC3* position,
 }
 
 // 0x00765624 (name is ours)
-void AcPlayer::RequestObject9539E4(const nn::math::VEC3* position)
+void AcPlayer::RequestSeat(const nn::math::VEC3* position)
 {
-    Func4E4770Entry(position);
+    ftr::RequestSeatEntry(position);
 }
 
 // 0x007657D4 (name is ours)
@@ -9123,7 +9124,7 @@ DECOMP_ALWAYS_INLINE const SvFgName* GetSeatFgAt(const nn::math::VEC3* position,
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, at);
-    return Func4E1374(x, z, layer, field, 0);
+    return ftr::GetFgAt(x, z, layer, field, 0);
 }
 
 // the chair distance without a seat (and the seat height of a seat without a height)
@@ -9840,13 +9841,13 @@ void AcPlayer::UpdateFtrBedStandupPrepare()
         DoAction(PlayerAction::FTR_BED_SLEEP, NULL, false);
         return;
     }
-    switch (Func4E2B58(this)) {
-    case SEAT_PERMISSION_WAIT:
+    switch (ftr::GetSeatPermission3(this)) {
+    case ftr::SEAT_PERMISSION_WAIT:
         break;
-    case SEAT_PERMISSION_ALLOWED:
+    case ftr::SEAT_PERMISSION_ALLOWED:
         StartFtrBedStandup(&position, angle, isRightSide, 2, 0);
         break;
-    case SEAT_PERMISSION_DENIED:
+    case ftr::SEAT_PERMISSION_DENIED:
         DoAction(PlayerAction::FTR_BED_SLEEP, NULL, false);
         break;
     }
@@ -9893,7 +9894,7 @@ void AcPlayer::UpdateBlowBubble()
         return;
     }
     if (m_State.flags2.Test(PlayerState::FLAG2_SITTING) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E81AC(this);
+        ftr::UpdateSitChair(this);
     }
     const math::Angle16Vec3 rotate = {{0}, m_Rotation.y, {0}};
     if (m_Model.IsAnimFramePassed(slot, 0.0f)) {
@@ -11161,7 +11162,7 @@ bool AcPlayer::StartFtrChairStandupByStick(u8 waitFrames, bool isStandupOnly)
     const nn::math::VEC3* position = &static_cast<const nn::math::VEC3&>(m_Position);
     const math::Angle16 angle = m_Rotation.y;
     if (direction == 1) {
-        const s32 result = Func4E5B2C(this, position, angle);
+        const s32 result = ftr::CheckStandupFrontEntry(this, position, angle);
         if (result == STANDUP_CHECK_OK) {
             StartFtrChairStandupWait(ActionFtrChairSitdown::SIDE_FRONT, position, angle, waitFrames);
             return true;
@@ -11287,7 +11288,7 @@ void AcPlayer::UpdateBlowDandelion2()
         return;
     }
     if (m_State.flags2.Test(PlayerState::FLAG2_SITTING) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E81AC(this);
+        ftr::UpdateSitChair(this);
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         TurnToward(NULL);
@@ -12585,7 +12586,7 @@ void AcPlayer::UpdateBlowDandelion1()
         return;
     }
     if (m_State.flags2.Test(PlayerState::FLAG2_SITTING) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E81AC(this);
+        ftr::UpdateSitChair(this);
     }
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         TurnToward(NULL);
@@ -13077,7 +13078,7 @@ void AcPlayer::EndFtrChairStandup(PlayerAction::Name, PlayerState* state)
     Func1AC014(this);
     Func1AC134(this);
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-        Func4E4714(this);
+        ftr::ReleaseSeat2(this);
     }
     if (stage::IsOutdoorField() && data->unknown6 == 2) {
         StartPlaceActionAtPosition(&position);
@@ -13340,7 +13341,7 @@ void AcPlayer::BeginFtrBedLiedownPrepare(const PlayerState*)
     nn::math::VEC3 target;
     Func64F96C(&target, &front, side, PLAYER_BED_SLEEP_OFFSET, true);
     target.y = FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT);
-    RequestObject9539E4(&target);
+    RequestSeat(&target);
 }
 
 // 0x00672F5C
@@ -15003,7 +15004,7 @@ void AcPlayer::BeginFtrBedStandupPrepare(const PlayerState*)
         if (stage::IsOutdoorField()) {
             m_Unknown844 = RequestPitfallOrUnknown1EAt(&side);
         } else {
-            Func4E3F98(this, &side);
+            ftr::RequestSeat3(this, &side);
         }
     }
     m_Position = position;
@@ -16469,7 +16470,7 @@ void AcPlayer::BeginFtrChairStandup(const PlayerState*)
     target.y = FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT);
     if (isStrc) {
         // on the same object as the seat in one of the four directions: the center of the unit
-        const void* object = Func4EA078(Func4E1338(), &seat, 0);
+        const void* object = ftr::GetUnitMap()->GetActorAt(&seat, 0);
         if (object != NULL) {
             const f32 reach = PLAYER_CONST_8439E8 * 0.975f;
             const nn::math::VEC3 offsets[4] = {
@@ -16480,7 +16481,7 @@ void AcPlayer::BeginFtrChairStandup(const PlayerState*)
             };
             for (u32 i = 0; i < 4; i++) {
                 const nn::math::VEC3 point(target.x + offsets[i].x, target.y + offsets[i].y, target.z + offsets[i].z);
-                if (Func4EA078(Func4E1338(), &point, 0) == object) {
+                if (ftr::GetUnitMap()->GetActorAt(&point, 0) == object) {
                     FdInfo::ToCenterWorld(&target, target);
                     target.y = FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT);
                     break;
@@ -16772,10 +16773,10 @@ void AcPlayer::UpdateFtrBedTurnPrepare()
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
         return;
     }
-    switch (Func4E2118(this)) {
-    case SEAT_PERMISSION_WAIT:
+    switch (ftr::GetSeatPermission2(this)) {
+    case ftr::SEAT_PERMISSION_WAIT:
         break;
-    case SEAT_PERMISSION_ALLOWED: {
+    case ftr::SEAT_PERMISSION_ALLOWED: {
         PlayerState* next = GetScratchState();
         ActionFtrBedPrepare* turn = next->GetActionData<ActionFtrBedPrepare>();
         turn->position.Set(position);
@@ -16784,7 +16785,7 @@ void AcPlayer::UpdateFtrBedTurnPrepare()
         DoAction(PlayerAction::FTR_BED_TURN, next, false);
         break;
     }
-    case SEAT_PERMISSION_DENIED: {
+    case ftr::SEAT_PERMISSION_DENIED: {
         PlayerState* next = GetScratchState();
         ActionFtrBedFail* fail = next->GetActionData<ActionFtrBedFail>();
         fail->unknown0 = isRightSide;
@@ -16828,7 +16829,7 @@ void AcPlayer::UpdateFtrChairSitting()
         }
     }
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E81AC(this);
+        ftr::UpdateSitChair(this);
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
             StartFtrChairStandupByStick(0, false);
         }
@@ -17181,7 +17182,7 @@ void AcPlayer::UpdateHandtoolBlow()
         return;
     }
     if (m_State.flags2.Test(PlayerState::FLAG2_SITTING) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR)) {
-        Func4E81AC(this);
+        ftr::UpdateSitChair(this);
     }
     if (!isControlled) {
         TurnToward(NULL);
@@ -17655,7 +17656,7 @@ bool AcPlayer::TryStartPressAction(bool isCheckOnly)
         if (TryStartMoveFtr(isCheckOnly)) {
             return true;
         }
-        if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) && Func4E15F0()) {
+        if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) && ftr::CanMoveFtr()) {
             s32 x;
             s32 z;
             nn::math::VEC3 position;
@@ -17729,7 +17730,7 @@ bool AcPlayer::FindFtrSwitchHigh(s32* x, s32* z, nn::math::VEC3* position, math:
     if (!Func150458(unitX, unitZ)) {
         return false;
     }
-    Actor* ftr = static_cast<Actor*>(Func4EA0B0(Func4E1338(), unitX, unitZ, 0));
+    Actor* ftr = static_cast<Actor*>(ftr::GetUnitMap()->GetActor(unitX, unitZ, 0));
     if (ftr == NULL) {
         return false;
     }
@@ -18222,12 +18223,12 @@ void AcPlayer::UpdateFtrChairSitdownPrepare()
         ChasePosition(NULL, 0.2f);
         return;
     }
-    const SeatPermission state = Func4E3C78(this);
-    if (state == SEAT_PERMISSION_WAIT) {
+    const ftr::SeatPermission state = ftr::GetSeatPermission4(this);
+    if (state == ftr::SEAT_PERMISSION_WAIT) {
         return;
     }
-    if (state != SEAT_PERMISSION_ALLOWED) {
-        if (state == SEAT_PERMISSION_DENIED) {
+    if (state != ftr::SEAT_PERMISSION_ALLOWED) {
+        if (state == ftr::SEAT_PERMISSION_DENIED) {
             StartIdleOrRetrieveTool(8.0f, false);
         }
         return;
@@ -18316,8 +18317,8 @@ void AcPlayer::UpdateFtrChairStandupWait()
             DoAction(PlayerAction::FTR_CHAIR_SIT_FAIL, state, false);
             return;
         } else {
-            switch (Func4E3DF0(this)) {
-            case SEAT_PERMISSION_ALLOWED: {
+            switch (ftr::GetSeatPermission5(this)) {
+            case ftr::SEAT_PERMISSION_ALLOWED: {
                 const math::Angle16 angle = {static_cast<u16>(data->angle << 8)};
                 u8 side = data->side;
                 if (side >= ActionFtrChairSitdown::SIDE_NUM) {
@@ -18328,7 +18329,7 @@ void AcPlayer::UpdateFtrChairStandupWait()
                 StartFtrChairStandup(&seat, angle, side, 2, 1);
                 return;
             }
-            case SEAT_PERMISSION_DENIED: {
+            case ftr::SEAT_PERMISSION_DENIED: {
                 PlayerState* state = GetScratchState();
                 state->GetActionData<ActionFixed>()->Set(0.0f);
                 DoAction(PlayerAction::FTR_CHAIR_SITTING, state, false);
@@ -20098,7 +20099,7 @@ void AcPlayer::BeginFtrBedTurnPrepare(const PlayerState*)
         Func64F96C(&target, &bed, side, FdInfo::UNIT_WORLD_SIZE_XF, true);
         const f32 height = FdInfo::GetHeightOrBgHeight(target, FIELD_NAME_CURRENT);
         const nn::math::VEC3 request(target.x, height, target.z);
-        Func4E3CE4(this, &request);
+        ftr::RequestSeat2(this, &request);
     }
     PlayAnim(isRightSide ? HumanAnimName::BED_TURN_L_R_1 : HumanAnimName::BED_TURN_R_L_1, 1, 0, 0.0f, 1.0f,
                static_cast<f32>(PLAYER_CONST_887C4C), static_cast<f32>(PLAYER_CONST_887C50),
@@ -20721,7 +20722,7 @@ void AcPlayer::BeginFtrChairSitdownPrepare(const PlayerState*)
     // (the own player asks for the place in front of the seat)
     nn::math::VEC3 front;
     Func64F96C(&front, &seat, angle, s_Unknown94EF14, true);
-    Func7666CC(this, &front);
+    ftr::RequestSeat5(this, &front);
 }
 
 // 0x00686F60
@@ -20763,7 +20764,7 @@ void AcPlayer::BeginFtrChairStandupWait(const PlayerState*)
         } else if (stage::IsOutdoorField()) {
             m_Unknown844 = RequestPitfallOrUnknown1EAt(&target);
         } else {
-            Func4E5140(this, &target);
+            ftr::RequestSeat4(this, &target);
         }
     }
     m_Position = seat;
@@ -23015,7 +23016,7 @@ void AcPlayer::UpdateFtrChairSitdownAsk()
     }
     case 1:
         // (no: the player stands up again)
-        Func4E4714(this);
+        ftr::ReleaseSeat2(this);
         StartIdleOrRetrieveTool(8.0f, false);
         break;
     default: {

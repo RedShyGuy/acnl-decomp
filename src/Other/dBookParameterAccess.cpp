@@ -15,15 +15,15 @@ const u32 ENTRY_SIZE = 24;
 } // namespace
 
 // 0x002EEF90 (name is ours)
-const u8* BookParameterAccess::GetSecondEntry(u32 index)
+const BookParameterAccess::Entry* BookParameterAccess::GetSecondEntry(u32 index)
 {
-    return s_pInstance->m_pData + SECOND_TABLE_OFFSET + index * ENTRY_SIZE;
+    return reinterpret_cast<const Entry*>(s_pInstance->m_pData + SECOND_TABLE_OFFSET + index * ENTRY_SIZE);
 }
 
 // 0x002EEFB8 (name is ours)
-const u8* BookParameterAccess::GetFirstEntry(u32 index)
+const BookParameterAccess::Entry* BookParameterAccess::GetFirstEntry(u32 index)
 {
-    return s_pInstance->m_pData + FIRST_TABLE_OFFSET + index * ENTRY_SIZE;
+    return reinterpret_cast<const Entry*>(s_pInstance->m_pData + FIRST_TABLE_OFFSET + index * ENTRY_SIZE);
 }
 
 // 0x002EEFDC

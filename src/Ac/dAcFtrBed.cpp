@@ -1,4 +1,5 @@
 #include "Ac/dAcFtrBed.h"
+#include "ftr/dFtrApi.h"
 #include <cmath>
 #include <cstdlib>
 #include "Ac/dAcFtrExtern.h"
@@ -30,13 +31,13 @@ template oml::framework::Process* oml::framework::Process::Create<AcFtrBed>();
 void AcFtrBed::UpdateLieDown()
 {
     bool isWaiting = false;
-    Unknown9C9FD4Entry* entry = Func746100(&g_Unknown9C9FD4, this);
+    ftr::Touch::Entry* entry = ftr::g_Touch.Find(this);
     AcPlayer* player = PlayerGetActorEntry(netgame::PLAYER_NO_MY_NO, false);
     if (Func5C4854() == 0.0f || entry == NULL || player == NULL) {
         m_LieDownWait = 0;
         return;
     }
-    if (!Func4E1518()) {
+    if (!ftr::CanSitOnFg()) {
         // otherwise only the furniture of kind 1 in the auto camp
         if (!stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) ||
             GetItem()->GetKind() != item::KIND_CLEAR_FTR) {
@@ -44,7 +45,7 @@ void AcFtrBed::UpdateLieDown()
             return;
         }
     }
-    if (entry->kind != Unknown9C9FD4Entry::KIND_UNKNOWN_2 && entry->kind != Unknown9C9FD4Entry::KIND_FRONT) {
+    if (entry->side != ftr::Touch::SIDE_BACK && entry->side != ftr::Touch::SIDE_FRONT) {
         m_LieDownWait = 0;
         return;
     }
@@ -55,15 +56,16 @@ void AcFtrBed::UpdateLieDown()
     }
 
     // the player has to move against the bed
-    const f32* move = entry->unknown8;
-    const nn::math::VEC3 delta(move[0] - move[3], move[1] - move[4], move[2] - move[5]);
+    const nn::math::VEC3 delta(entry->playerPosition.x - entry->position.x,
+                               entry->playerPosition.y - entry->position.y,
+                               entry->playerPosition.z - entry->position.z);
     if (std::sqrt(delta.x * delta.x + delta.z * delta.z) <= FdInfo::UNIT_WORLD_SIZE_XF * 0.01f) {
         m_LieDownWait = 0;
         return;
     }
     nn::math::VEC3 offset(0.0f, 0.0f, FdInfo::UNIT_WORLD_SIZE_ZF);
-    ssys::ma::RotateY(&offset, math::Angle16{entry->angle});
-    const nn::math::VEC3 position(entry->unknown2C.x + offset.x, 0.0f, entry->unknown2C.z + offset.z);
+    ssys::ma::RotateY(&offset, math::Angle16{static_cast<u16>(entry->angle)});
+    const nn::math::VEC3 position(entry->edge.x + offset.x, 0.0f, entry->edge.z + offset.z);
     if (!IsFreeOfActors(&position, true)) {
         m_LieDownWait = 0;
         return;
@@ -73,19 +75,19 @@ void AcFtrBed::UpdateLieDown()
         isWaiting = true;
     }
     if (m_LieDownWait >= LIE_DOWN_WAIT_FRAMES) {
-        const bool isKind2 = entry->kind == Unknown9C9FD4Entry::KIND_UNKNOWN_2;
+        const bool isFromBack = entry->side == ftr::Touch::SIDE_BACK;
         const SvFgName item(*GetItem());
-        const nn::math::VEC3* bed = static_cast<const nn::math::VEC3*>(&entry->unknown2C);
+        const nn::math::VEC3* bed = static_cast<const nn::math::VEC3*>(&entry->edge);
         if (item.IsName(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE)) {
             if (g_pUnknown94EDE8 != NULL) {
-                Func150298(g_pUnknown94EDE8, bed, math::Angle16{entry->angle}, isKind2);
+                Func150298(g_pUnknown94EDE8, bed, math::Angle16{static_cast<u16>(entry->angle)}, isFromBack);
             }
         } else if (item.IsName(SvFgName::NAME_DREAM_SUITE_COUCH_INVISIBLE)) {
             if (g_pUnknown94EDE8 != NULL) {
-                Func1502A0(g_pUnknown94EDE8, bed, math::Angle16{entry->angle}, isKind2);
+                Func1502A0(g_pUnknown94EDE8, bed, math::Angle16{static_cast<u16>(entry->angle)}, isFromBack);
             }
         } else {
-            PlayerStartFtrBedLiedownPrepare(bed, math::Angle16{entry->angle}, isKind2);
+            PlayerStartFtrBedLiedownPrepare(bed, math::Angle16{static_cast<u16>(entry->angle)}, isFromBack);
         }
         m_LieDownWait = 0;
     }
@@ -129,18 +131,18 @@ bool AcFtrBed::PlayMoveSound(bool isPush)
         return false;
     }
     // the cart rolls forward or back after the side the player pushes or pulls from
-    const Unknown9C9FD4Entry* entry = Func746100(&g_Unknown9C9FD4, this);
+    const ftr::Touch::Entry* entry = ftr::g_Touch.Find(this);
     if (entry == NULL) {
         return false;
     }
-    const u8 kind = entry->kind;
-    if (kind == Unknown9C9FD4Entry::KIND_LEFT) {
+    const u8 kind = entry->side;
+    if (kind == ftr::Touch::SIDE_LEFT) {
         if (isPush) {
             PlayAnim(0, 0, 0, 1.0f, 31);
         } else {
             PlayAnimsFromEnd(0, 0, 31, -1.0f);
         }
-    } else if (kind == Unknown9C9FD4Entry::KIND_RIGHT) {
+    } else if (kind == ftr::Touch::SIDE_RIGHT) {
         if (isPush) {
             PlayAnimsFromEnd(0, 0, 31, -1.0f);
         } else {
@@ -195,7 +197,7 @@ s32 AcFtrBed::CheckGetOut(void*, const nn::math::VEC3* position, const math::Ang
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, target);
-    AcFtr* ftr = static_cast<AcFtr*>(Func4EA0B0(Func4E1338(), x, z, 0));
+    AcFtr* ftr = static_cast<AcFtr*>(ftr::GetUnitMap()->GetActor(x, z, 0));
     if (ftr != NULL) {
         if (ftr == this) {
             return GET_OUT_TURN_OVER;
@@ -239,7 +241,7 @@ s32 AcFtrBed::CheckGetOut(void*, const nn::math::VEC3* position, const math::Ang
     if (GetAttribute95E740At(target, FIELD_NAME_CURRENT) != -1) {
         return GET_OUT_FAIL;
     }
-    if (std::fabs(Func4EA5FC(&target) - height) > FLT_EPSILON) {
+    if (std::fabs(ftr::GetTopHeightAt(&target) - height) > FLT_EPSILON) {
         return GET_OUT_FAIL;
     }
     return GET_OUT_STAND_UP;

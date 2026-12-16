@@ -3,14 +3,17 @@
 #include "decomp.h"
 #include "Other/dObjTalkRecept.h"
 
+// The talk of the brochure (AcSimpleTalk<BrochureTalkRecept>, the message actor of AcBrochure; class name after the
+// RTTI, the rest is ours): the flow OBJ_Brochure.
 // RTTI 18BrochureTalkRecept @ 0x008CC728
 // vtable 0x008F3EA8 (vptr 0x008F3EB0), offset_to_top 0, 72 entries
 // vtable 0x008F3FD0 (vptr 0x008F3FD8), offset_to_top -124, 14 entries
 class BrochureTalkRecept : public ::ObjTalkRecept
 {
 public:
-    BrochureTalkRecept(); // ctor address unknown
-    virtual ~BrochureTalkRecept(); // 0x002D6C1C slot 0x00 | slot vf_0x00 of script::ITalkRecept
-    // 0x002D6C0C slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
-    virtual void vf_0x104(); // 0x002D6BEC slot 0x104 | virtual slot, introduced by ObjTalkRecept
+    explicit BrochureTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
+    virtual ~BrochureTalkRecept(); // 0x002D6C1C slot 0x00
+    // 0x002D6C0C slot 0x04 (deleting dtor)
+    void SetupTalk() override; // 0x002D6BEC slot 0x104
 };
+ASSERT_SIZE(BrochureTalkRecept, 0x104);

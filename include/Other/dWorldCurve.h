@@ -12,6 +12,9 @@ math::Angle16 GetWorldCurvePosition(nn::math::VEC3* curvedPosition, const nn::ma
 // (name is ours)
 void MakeWorldCurveMatrixNoCamera(nn::math::MTX34* out, const nn::math::VEC3* position,
                                   math::Angle16 rotateY); // 0x0052E4FC
+// the same turned by rotate (the tilt of the ground about x, then y and x of rotate; z is not used; name is ours)
+void MakeWorldCurveMatrixNoCamera(nn::math::MTX34* out, const nn::math::VEC3* position,
+                                  const math::Angle16Vec3* rotate); // 0x0052E594
 // the matrix of position on the curve of the world from the camera, turned by rotateY (name is ours)
 void MakeWorldCurveMatrix(nn::math::MTX34* out, const nn::math::VEC3* position, math::Angle16 rotateY); // 0x0052E940
 // the matrix of position on the curve of the world from the camera, turned by rotate (y, x, z; name is ours)

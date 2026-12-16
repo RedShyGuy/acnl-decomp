@@ -1,4 +1,5 @@
 #include "Other/dToolBank.h"
+#include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
 
@@ -240,8 +241,7 @@ bool ToolBank::LoadResource(const Keyword& keyword, u32 slot)
     if (!Func76BA5C(&keyword.m_Name)) {
         return true;
     }
-    SvFgName design;
-    Func76C8E0(&design, &keyword.m_Name);
+    SvFgName design = keyword.m_Name.ToCustomShirt();
     if (!design.IsEmpty()) {
         const void* data = keyword.GetDesignData();
         if (data != NULL && !GetLoader(slot, 1)->Load(&design, heap, 3, 1, data, false, 0)) {
@@ -1076,8 +1076,7 @@ s32 ToolBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
     bool isLoaded = model->Func536B74(&keyword.m_Name, heap, 0, 0, NULL, 1, 0);
     item::ResLoader* textures = GetLoader(slot, 1);
     if (Func76BA5C(&keyword.m_Name)) {
-        SvFgName design;
-        Func76C8E0(&design, &keyword.m_Name);
+        SvFgName design = keyword.m_Name.ToCustomShirt();
         if (!design.IsEmpty()) {
             const void* data = keyword.GetDesignData();
             if (data != NULL) {
@@ -1150,7 +1149,7 @@ f32 ToolBank::GetGroundHeight(const nn::math::VEC3* position)
     if (result < other) {
         result = other;
     }
-    const void* entry = Func4EA078(Func4E1338(), position, 0);
+    const void* entry = ftr::GetUnitMap()->GetActorAt(position, 0);
     if (entry != NULL) {
         const f32 add = static_cast<AcFtr*>(const_cast<void*>(entry))->IsChair() ? 13.0f : 32.0f;
         if (result < height + add) {

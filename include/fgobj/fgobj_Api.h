@@ -152,7 +152,7 @@ enum FindUnitForPlayerCheck : u8
     FIND_UNIT_FOR_PLAYER_CHECK_PLANT,
     FIND_UNIT_FOR_PLAYER_CHECK_DISPLAY,
 };
-// a unit around the player where an item can be put (layer 0: the ground, 1: on something indoors, Func4E3D48); the units
+// a unit around the player where an item can be put (layer 0: the ground, 1: on something indoors, ftr::CanPutOnFtrAt); the units
 // are tried in the order of s_PlaceUnitOrders for the direction of the player (placeInFront: the unit in front first)
 bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerCheck check, bool placeInFront); // 0x005990AC | libgarden [tier A]
 // (names are ours) the angles of the eight directions of the player, the units around the player ([0]: x, [1]: z; 0 is
@@ -201,7 +201,7 @@ void SetUnk94FE5C(); // 0x0059C34C
 // an item thrown into its unit (ObjectThrowHole)
 DECOMP_NOINLINE bool PlaceThrowHole(const SvFgName& item, s32 x, s32 z, const nn::math::VEC3* from, f32 scale); // 0x0059C6A0
 // the position of item at the unit x, z as the objects have it (the centre of the unit, with useObjectHeight the height of
-// Func4EA670; on some stages 16 further in x, outdoors the weeds and shells scattered)
+// ftr::GetTopHeightAt; on some stages 16 further in x, outdoors the weeds and shells scattered)
 DECOMP_NOINLINE void GetObjectPosition(nn::math::VEC3* out, const SvFgName& item, s32 x, s32 z, bool useObjectHeight); // 0x0059B494
 // the angle from the player to the position of item at the unit x, z (0 without the actor of the player)
 DECOMP_NOINLINE void GetAngleFromPlayer(math::Angle16* out, const SvFgName& item, s32 x, s32 z, netgame::PlayerNo player); // 0x0059CB78

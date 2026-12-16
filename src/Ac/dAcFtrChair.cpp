@@ -1,4 +1,5 @@
 #include "Ac/dAcFtrChair.h"
+#include "ftr/dFtrApi.h"
 #include <cmath>
 #include "Ac/dAcPlayer_ActionPosition.h"
 #include "Item/item_Api.h"
@@ -29,12 +30,12 @@ void AcFtrChair::UpdateSitDown()
 {
     u8 isStrc = false;
     bool isWaiting = false;
-    Unknown9C9FD4Entry* entry = Func746100(&g_Unknown9C9FD4, this);
+    ftr::Touch::Entry* entry = ftr::g_Touch.Find(this);
     if (entry == NULL) {
         m_SitDownWait = 0;
         return;
     }
-    if (!Func4E1518() && GetItem()->GetKind() != item::KIND_CAN_SIT_CHAIR_IN_ALL_STAGE) {
+    if (!ftr::CanSitOnFg() && GetItem()->GetKind() != item::KIND_CAN_SIT_CHAIR_IN_ALL_STAGE) {
         // otherwise only the furniture of kind 1 in the auto camp
         if (!stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) ||
             GetItem()->GetKind() != item::KIND_CLEAR_FTR) {
@@ -44,45 +45,45 @@ void AcFtrChair::UpdateSitDown()
     }
 
     // the side the player sits down from: after the kind of the chair and the side the player comes from
-    const u8 kind = entry->kind;
+    const u8 kind = entry->side;
     u8 side = Sitdown::SIDE_NUM;
     if (IsChair11Or18()) {
-        if (kind == Unknown9C9FD4Entry::KIND_LEFT) {
+        if (kind == ftr::Touch::SIDE_LEFT) {
             side = Sitdown::SIDE_LEFT;
         }
     } else if (IsChair12()) {
-        if (kind == Unknown9C9FD4Entry::KIND_RIGHT) {
+        if (kind == ftr::Touch::SIDE_RIGHT) {
             side = Sitdown::SIDE_RIGHT;
         }
     } else if (IsChair16Or17()) {
-        if (kind == Unknown9C9FD4Entry::KIND_FRONT) {
+        if (kind == ftr::Touch::SIDE_FRONT) {
             side = Sitdown::SIDE_FRONT;
         }
     } else if (IsChair20()) {
         isStrc = true;
         side = Sitdown::SIDE_FRONT;
     } else if (IsChair15()) {
-        if (kind == Unknown9C9FD4Entry::KIND_LEFT || kind == Unknown9C9FD4Entry::KIND_FRONT) {
+        if (kind == ftr::Touch::SIDE_LEFT || kind == ftr::Touch::SIDE_FRONT) {
             side = Sitdown::SIDE_FRONT;
         }
     } else if (IsChair13()) {
-        if (kind == Unknown9C9FD4Entry::KIND_FRONT) {
+        if (kind == ftr::Touch::SIDE_FRONT) {
             side = Sitdown::SIDE_FRONT;
-        } else if (kind == Unknown9C9FD4Entry::KIND_LEFT) {
+        } else if (kind == ftr::Touch::SIDE_LEFT) {
             side = Sitdown::SIDE_LEFT;
         }
     } else if (IsChair14()) {
-        if (kind == Unknown9C9FD4Entry::KIND_FRONT) {
+        if (kind == ftr::Touch::SIDE_FRONT) {
             side = Sitdown::SIDE_FRONT;
-        } else if (kind == Unknown9C9FD4Entry::KIND_RIGHT) {
+        } else if (kind == ftr::Touch::SIDE_RIGHT) {
             side = Sitdown::SIDE_RIGHT;
         }
     } else if (IsChair22()) {
-        if (kind == Unknown9C9FD4Entry::KIND_FRONT || kind == Unknown9C9FD4Entry::KIND_UNKNOWN_2) {
+        if (kind == ftr::Touch::SIDE_FRONT || kind == ftr::Touch::SIDE_BACK) {
             side = Sitdown::SIDE_FRONT;
-        } else if (kind == Unknown9C9FD4Entry::KIND_RIGHT) {
+        } else if (kind == ftr::Touch::SIDE_RIGHT) {
             side = Sitdown::SIDE_RIGHT;
-        } else if (kind == Unknown9C9FD4Entry::KIND_LEFT) {
+        } else if (kind == ftr::Touch::SIDE_LEFT) {
             side = Sitdown::SIDE_LEFT;
         }
     } else {
@@ -108,9 +109,9 @@ void AcFtrChair::UpdateSitDown()
         position = m_Position;
         break;
     case SHAPE_2X1: {
-        position = entry->position;
-        nn::math::VEC3 offset(0.0f, 0.0f, entry->unknown3C + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
-        ssys::ma::RotateY(&offset, math::Angle16{entry->angle});
+        position = entry->target;
+        nn::math::VEC3 offset(0.0f, 0.0f, entry->radius + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
+        ssys::ma::RotateY(&offset, math::Angle16{static_cast<u16>(entry->angle)});
         position.x += offset.x;
         position.y += offset.y;
         position.z += offset.z;
@@ -121,7 +122,7 @@ void AcFtrChair::UpdateSitDown()
     // something on the seat: the player sits down at the center of the unit
     bool isOccupied = false;
     if (GetLayer() == LAYER_ON_FTR) {
-        AcFtr* below = static_cast<AcFtr*>(Func4E9C14(Func4EA6D0(), m_ParentLink.index));
+        AcFtr* below = static_cast<AcFtr*>(ftr::GetFtrActors()->Get(m_ParentLink.index));
         if (below == NULL || !below->IsChair()) {
             return;
         }
@@ -151,8 +152,9 @@ void AcFtrChair::UpdateSitDown()
     }
 
     // the player has to move against the seat
-    const f32* move = entry->unknown8;
-    const nn::math::VEC3 delta(move[0] - move[3], move[1] - move[4], move[2] - move[5]);
+    const nn::math::VEC3 delta(entry->playerPosition.x - entry->position.x,
+                               entry->playerPosition.y - entry->position.y,
+                               entry->playerPosition.z - entry->position.z);
     if (std::sqrt(delta.x * delta.x + delta.z * delta.z) <= FdInfo::UNIT_WORLD_SIZE_XF * 0.01f) {
         m_SitDownWait = 0;
         return;
@@ -166,7 +168,7 @@ void AcFtrChair::UpdateSitDown()
         isWaiting = true;
     }
     if (m_SitDownWait >= SIT_DOWN_WAIT_FRAMES) {
-        nn::math::VEC3 seat(entry->position);
+        nn::math::VEC3 seat(entry->target);
         if (isOccupied) {
             nn::math::VEC3 center(VEC3_ZERO);
             FdInfo::ToCenterWorld(&center, position);
@@ -182,7 +184,7 @@ void AcFtrChair::UpdateSitDown()
                 break;
             }
         }
-        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16{entry->angle}, side, isStrc);
+        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16{static_cast<u16>(entry->angle)}, side, isStrc);
         m_SitDownWait = 0;
     }
     if (isWaiting) {

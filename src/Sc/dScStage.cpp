@@ -1,4 +1,5 @@
 #include <cstring>
+#include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 
 #include "Sc/dScStage.h"
@@ -313,7 +314,7 @@ bool ScStage::StartInitialize()
         }
     }
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        Func4E9C78();
+        ftr::ClearFlags();
     }
     if (heap != NULL) {
         // (the result is not used)
@@ -322,7 +323,7 @@ bool ScStage::StartInitialize()
     PlayerResetStageWork();
     if (stage::GetCurrent() == stage::NAME_TITLE) {
         PlayerResetAll();
-        Func4EA450();
+        ftr::ResetFtrSystem();
         Func25D018();
     }
     m_InitFlags = 0;
@@ -551,7 +552,7 @@ bool ScStage::EndFinalize()
 {
     stage::GetCurrent(); // (the result is not used)
     Func6E57E4(&g_HumanAnimTable);
-    Func4E188C();
+    ftr::Reset();
     weather::ClearForcedWeather();
     Func1E83DC();
     Func1E8A48();

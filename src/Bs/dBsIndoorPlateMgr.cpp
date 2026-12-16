@@ -1,4 +1,5 @@
 #include "Bs/dBsIndoorPlateMgr.h"
+#include "Ac/dAcSimpleTalkBase.h"
 #include "Bs/dBsIndoorPlateMgrExtern.h"
 #include "Ac/dAcVersatileFlow.h"
 #include "Ac/dAcVersatilePlate.h"
@@ -29,13 +30,13 @@ namespace {
 
 // the talk range of the signs in units
 const f32 TALK_RANGE_UNITS = 1.5f;
-// SimpleTalkFields::unknown74 of the signs
-const u16 SIGN_UNKNOWN_74 = 0x2000;
+// how far the signs may be turned away from the player (AcSimpleTalkBase::m_Facing)
+const u16 SIGN_FACING_ANGLE = 0x2000;
 // museumShopUnlockState while the second floor of the museum is open (the sign shows the way there)
 const u8 MUSEUM_SHOP_STATE_OPEN = 1;
 
 // a sign actor at a position, turned around y
-DECOMP_ALWAYS_INLINE DemoActor* CreateSign(ProcName proc, BsIndoorPlateMgr* parent, const nn::math::VEC3_& at,
+DECOMP_ALWAYS_INLINE AcSimpleTalkBase* CreateSign(ProcName proc, BsIndoorPlateMgr* parent, const nn::math::VEC3_& at,
                                            math::Angle16 rotationY, f32 range, f32 rangeSquare)
 {
     nn::math::VEC3 position;
@@ -46,12 +47,11 @@ DECOMP_ALWAYS_INLINE DemoActor* CreateSign(ProcName proc, BsIndoorPlateMgr* pare
     rotation.x.value = 0;
     rotation.y = rotationY;
     rotation.z.value = 0;
-    DemoActor* sign = static_cast<DemoActor*>(Actor::Create(proc, parent, 0, &position, &rotation));
+    AcSimpleTalkBase* sign = static_cast<AcSimpleTalkBase*>(Actor::Create(proc, parent, 0, &position, &rotation));
     if (sign != NULL) {
-        SimpleTalkFields* fields = reinterpret_cast<SimpleTalkFields*>(sign);
-        fields->flags6C = (fields->flags6C | 2) & ~4;
-        fields->talkRange = range;
-        fields->unknown74 = SIGN_UNKNOWN_74;
+        sign->m_Flags = (sign->m_Flags | AcSimpleTalkBase::FLAG_FACING) & ~AcSimpleTalkBase::FLAG_AREA;
+        sign->m_Facing.distance = range;
+        sign->m_Facing.angle = SIGN_FACING_ANGLE;
         sign->m_ReachDistanceSq = rangeSquare;
         sign->ClearState();
     }
@@ -78,10 +78,10 @@ bool BsIndoorPlateMgr::EndInitialize()
         if (state != NULL && *state == MUSEUM_SHOP_STATE_OPEN) {
             for (u32 i = 0; i < sizeof(s_MuseumSigns) / sizeof(s_MuseumSigns[0]); i++) {
                 const Sign& sign = s_MuseumSigns[i];
-                DemoActor* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, sign.position, sign.rotationY, range,
+                AcSimpleTalkBase* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, sign.position, sign.rotationY, range,
                                               rangeSquare);
                 if (plate != NULL) {
-                    reinterpret_cast<AcVersatilePlate*>(plate)->SetMessage(sign.file, sign.number);
+                    static_cast<AcVersatilePlate*>(plate)->SetMessage(sign.file, sign.number);
                 }
             }
         }
@@ -94,22 +94,22 @@ bool BsIndoorPlateMgr::EndInitialize()
             locator.rotation.y.value = 0;
             locator.rotation.z.value = 0;
             if (Func1500E8(view, &locator, "set_floor_guide")) {
-                DemoActor* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, locator.position, locator.rotation.y,
+                AcSimpleTalkBase* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, locator.position, locator.rotation.y,
                                               range, rangeSquare);
                 if (plate != NULL) {
-                    reinterpret_cast<AcVersatilePlate*>(plate)->SetMessage("NPC_Obj_Common",
+                    static_cast<AcVersatilePlate*>(plate)->SetMessage("NPC_Obj_Common",
                                                                           NPC_OBJ_COMMON_DEPARTMENT_STORE_FLOOR_GUIDE);
                 }
             }
             // (the sign of Leif at the fence of his garden corner)
             if (GetGardenPlus()->data.townData.townFlags.unk_0xA_6 &&
                 Func1500E8(view, &locator, "set_fence")) {
-                DemoActor* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, locator.position, locator.rotation.y,
+                AcSimpleTalkBase* plate = CreateSign(PROC_AC_VERSATILE_PLATE, this, locator.position, locator.rotation.y,
                                               range, rangeSquare);
                 if (plate != NULL) {
                     const u32 number = Func3189EC() == event::EVENT_ID_WEEDING_DAY ? SYS_DOOR_GARDEN_CORNER_CLOSED_EVENT
                                                                                     : SYS_DOOR_LEIF_OUT;
-                    reinterpret_cast<AcVersatilePlate*>(plate)->SetMessage("SYS_Door", number);
+                    static_cast<AcVersatilePlate*>(plate)->SetMessage("SYS_Door", number);
                 }
             }
         }
@@ -117,10 +117,10 @@ bool BsIndoorPlateMgr::EndInitialize()
     if (stage::IsKind(stage::KIND_TRAIN_STATION_ENVIRONMENT, stage::GetCurrent())) {
         for (u32 i = 0; i < sizeof(s_StationSigns) / sizeof(s_StationSigns[0]); i++) {
             const Sign& sign = s_StationSigns[i];
-            DemoActor* board = CreateSign(PROC_AC_VERSATILE_FLOW, this, sign.position, sign.rotationY, range,
+            AcSimpleTalkBase* board = CreateSign(PROC_AC_VERSATILE_FLOW, this, sign.position, sign.rotationY, range,
                                           rangeSquare);
             if (board != NULL) {
-                reinterpret_cast<AcVersatileFlow*>(board)->SetFlow(sign.file);
+                static_cast<AcVersatileFlow*>(board)->SetFlow(sign.file);
             }
         }
     }

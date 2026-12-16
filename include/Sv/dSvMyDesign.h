@@ -228,7 +228,7 @@ void UnregisterDesignLoader(item::ResLoader* loader); // 0x006AB6F0
 SvMyDesign* GetDesign(u16 id); // 0x006AB5C0
 void AssignDesign(SvMyDesign* design, const SvMyDesign* src); // 0x006AB940
 void SwapDesigns(SvMyDesign* a, SvMyDesign* b); // 0x006AB95C
-// (the designs of the current player changed as a guest: their bits to Func4E514C, the flags cleared; false: none)
+// (the designs of the current player changed as a guest: their bits to ftr::RemoveDesignObjects, the flags cleared; false: none)
 bool Func6ABAE4(); // 0x006ABAE4
 
 // (game code, not decompiled yet; names after the addresses) the designs of a player: the design of an index (two copies),
@@ -240,5 +240,3 @@ void Func20C5B4(SvMyDesign* designs, u32 a, u32 b); // 0x0020C5B4
 bool Func20C4E0(SvMyDesign* designs, u32 index, const SvMyDesign* src); // 0x0020C4E0
 void Func20C524(SvMyDesign* designs); // 0x0020C524
 bool Func7133CC(const SvMyDesign* designs); // 0x007133CC
-void Func4E638C(u32 sub, u32 index, bool isLocal); // 0x004E638C
-void Func4E514C(const u8* bits); // 0x004E514C

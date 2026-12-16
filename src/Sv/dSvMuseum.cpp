@@ -5,6 +5,8 @@
 #include "Sv/dSvFgName.h"
 #include "event/event_Extern.h"
 #include "time/time_Api.h"
+#include "script/dWordCPtrSv.h"
+#include "script/dWordPtrSv.h"
 
 namespace {
 // (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
@@ -85,6 +87,45 @@ SvMuseumExhibit* SvMuseum::GetExhibit(u32 index)
         return &exhibits[0];
     }
     return &exhibits[index];
+}
+
+// 0x0076DE58 (name is ours)
+const SvMuseumExhibit* SvMuseum::GetExhibit(u32 index) const
+{
+    if (index >= 4) {
+        return &exhibits[0];
+    }
+    return &exhibits[index];
+}
+
+// 0x0070CCD8 (name is ours)
+bool SvMuseumExhibit::HasOwner() const
+{
+    return playerIndex >= 0;
+}
+
+// 0x001B65D8 (name is ours)
+char16* SvMuseumExhibit::GetTitle()
+{
+    return exhibitTitle;
+}
+
+// 0x0070CCE8 (name is ours)
+const char16* SvMuseumExhibit::GetTitle() const
+{
+    return exhibitTitle;
+}
+
+// 0x001B65BC (name is ours)
+script::WordPtrSv SvMuseumExhibit::MakeTitleWordPtr(char16* title)
+{
+    return script::WordPtrSv(title, TITLE_LENGTH);
+}
+
+// 0x0070CD8C (name is ours)
+script::WordCPtrSv SvMuseumExhibit::MakeTitleWordCPtr(const char16* title)
+{
+    return script::WordCPtrSv(title, TITLE_LENGTH);
 }
 
 // 0x006BCF04 (name is ours)

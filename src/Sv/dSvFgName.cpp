@@ -8,6 +8,7 @@
 #include "Sv/dSvMail.h"
 #include "netgame/dGameFunctions.h"
 #include "Sv/dSvPlayer.h"
+#include "field/dFdInfo.h"
 #include "Other/dToolBankExtern.h"
 #include "script/dScriptExtern.h"
 #include "script/dWordFix.h"
@@ -533,6 +534,13 @@ const char* const s_IconNames[ICON_COUNT] = {
 
 // 0x0095CFFC
 SvFgName SvFgName::s_Empty;
+// 0x0095D000
+SvFgName SvFgName::s_MultispaceFurniture(SvFgName::NAME_MULTISPACE_FURNITURE);
+// 0x0095D004
+f32 g_Unknown95D004 = static_cast<f32>(static_cast<u16>(FdInfo::UNIT_WORLD_SIZE_XF * 0.2f));
+
+// the constructors of the globals of the file (GCC initializes s_Empty constantly)
+// 0x00787DC4 (static initializer)
 
 // 0x0088F650
 const SvFgName::InitFlagsFunction SvFgName::s_InitFlagsFunctions[2] = {&SvFgName::InitFgFlags, &SvFgName::InitItemFlags};

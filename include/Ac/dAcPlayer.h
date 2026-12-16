@@ -566,6 +566,8 @@ public:
         STANDUP_CHECK_OK = 0,      // FTR_CHAIR_STANDUP_WAIT
         STANDUP_CHECK_TURN = 1,    // CHAIR_SIT_TURN (only to the sides)
         STANDUP_CHECK_BLOCKED = 2, // FTR_CHAIR_SIT_FAIL
+        STANDUP_CHECK_SIDE_CLOSED = 3, // the seat has no way out to this side (ftr::CheckStandupLeft..Right)
+        STANDUP_CHECK_NO_SEAT = 4,     // no furniture at the position (ftr::CheckStandupFront)
     };
     // the pose the player returns to after ANIMATION / ANIMATION_LOOP (ResumeTalk; names are ours)
     enum TalkPose : u8
@@ -980,8 +982,8 @@ public:
     // the place request fgobj::RequestUnknown1D on the unit at position (name is ours)
     DECOMP_NOINLINE s32 RequestUnknown1DAt(const nn::math::VEC3* position); // 0x007660C8
     DECOMP_NOINLINE s32 RequestPitfallOrUnknown1EAt(const nn::math::VEC3* position); // 0x007660F0
-    // Func4E4770 with position (name is ours)
-    DECOMP_NOINLINE void RequestObject9539E4(const nn::math::VEC3* position); // 0x00765624
+    // ftr::RequestSeat with position (name is ours)
+    DECOMP_NOINLINE void RequestSeat(const nn::math::VEC3* position); // 0x00765624
     // HumanAnimName::MENU_THINK_1/2 (by PlayerState::FLAG_THINK_2) with the blend frames (name is ours)
     void PlayMenuThinkAnim(f32 frame); // 0x0065201C
     // (the own player) the pinwheel of the held tool turns in the wind of the movement (with its sound when it turns
@@ -1757,9 +1759,9 @@ public:
                            u32 isTurnToCamera, u32 cameraState, u32 waitFrames, u32 value); // 0x0067F9C0
     // (inline copies; they call the game code 0x004E4614 / 0x004E4A94 with a temporary object of 16 bytes, which calls
     // AcFtrBed::CheckGetOut) the test of the side of the bed at position (behind the sleeping player) for the input
-    // 2 / 4 of FTR_BED_SLEEP: AcFtrBed::GetOutResult (names after the addresses)
-    s32 Func76638C(const nn::math::VEC3* position, math::Angle16 angle); // 0x0076638C
-    s32 Func766564(const nn::math::VEC3* position, math::Angle16 angle); // 0x00766564
+    // 2 / 4 of FTR_BED_SLEEP: AcFtrBed::GetOutResult (right / left: ftr::CheckBedGetOutRight / Left; names are ours)
+    s32 CheckBedSideRight(const nn::math::VEC3* position, math::Angle16 angle); // 0x0076638C
+    s32 CheckBedSideLeft(const nn::math::VEC3* position, math::Angle16 angle); // 0x00766564
     // (inline copies) the test of the place to the left / right of the seat at position (StandupCheck; the player
     // sits on a structure: at the seat itself; names are ours)
     s32 CheckStandupLeft(const nn::math::VEC3* position, math::Angle16 angle);  // 0x00766AC8
@@ -1955,12 +1957,12 @@ public:
     // DIVE_END; with isAtSpot the sea creature of the dive spot at the player is caught (BsFishFieldMgr ends it) (name is
     // ours)
     void StartDiveEndAtSpot(bool isAtSpot, bool unknown8, f32 unknown4); // 0x0066AF58
-    // (the own player, ACTION_FLAG_IS_INDOOR) MOVE_FTR at the furniture of the entry of g_Unknown9C9FD4 (isCheckOnly:
+    // (the own player, ACTION_FLAG_IS_INDOOR) MOVE_FTR at the furniture of the entry of ftr::g_Touch (isCheckOnly:
     // only whether it would start; called on the A button from TryStartPressAction); while m_Unknown5AC[1] runs (the
     // first frames of the wait) OnPressFtr instead (name is ours)
     bool TryStartMoveFtr(bool isCheckOnly); // 0x0066B02C
     // (inline functions of the original with copies in the shared code; names are ours) the own player has an entry in
-    // g_Unknown9C9FD4; A was pressed at the furniture of it: Func4E1A58 switches the furniture in front (AcFtr::Switch,
+    // ftr::g_Touch; A was pressed at the furniture of it: ftr::Touch::Switch switches the furniture in front (AcFtr::Switch,
     // m_IsOn) and returns it; switching the Magic Lamp (NAME_MAGIC_LAMP) tells Wisp (the NPC "gst"), who then appears
     // (ModuleIndoor; the lamp is AcFtr::FTR_KIND_YUTARO_LAMP by Item.bin; ModuleIndoor imports OnPressFtr as well)
     DECOMP_EMIT_COPY inline bool IsMovingFtr() const; // 0x00764804
@@ -3869,8 +3871,8 @@ public:
     u8 m_CreditsState;                                 // 0x1520 CreditsState (name is ours)
     u8 m_Unknown1521[0x1524 - 0x1521];                 // 0x1521
     f32 m_Unknown1524;                                 // 0x1524 (Func1ABA38 of the position for ACTION_FLAG_IS_OUTDOOR)
-    nn::math::VEC3_ m_Unknown1528;                     // 0x1528 (CalcAction: the position of g_Unknown9C9FD4)
-    math::Angle16 m_Unknown1534;                       // 0x1534 (CalcAction: the angle of g_Unknown9C9FD4)
+    nn::math::VEC3_ m_Unknown1528;                     // 0x1528 (CalcAction: the target of ftr::g_Touch)
+    math::Angle16 m_Unknown1534;                       // 0x1534 (CalcAction: the angle of ftr::g_Touch)
     f32 m_Unknown1538;                                 // 0x1538 (CalcAction: the chair distance less 16)
     u32 m_ActionFrames;                                // 0x153C the frames the current action was updated (name is ours)
     u32 m_Unknown1540;                                 // 0x1540 (0x2A30)

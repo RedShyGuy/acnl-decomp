@@ -202,7 +202,7 @@ void BsShowMgr::InsectPacket::SetRequest(u32 unused, u8 serialNo)
 void Func6D9C44(const SvFgName* item)
 {
     if (BsShowMgr::s_pInstance != NULL && BsShowMgr::s_pInstance->m_Shows[netgame::GetMyPlayerNo()] != NULL) {
-        BsShowMgr::s_pInstance->m_Shows[netgame::GetMyPlayerNo()]->Func1F5668(item);
+        BsShowMgr::s_pInstance->m_Shows[netgame::GetMyPlayerNo()]->ShowInBook(item);
     }
 }
 
@@ -356,7 +356,7 @@ const nn::math::VEC3* BsShowMgr::GetShownPosition(u32 player, u8* value)
     if (insect != NULL) {
         return static_cast<const nn::math::VEC3*>(&insect->m_Position);
     }
-    return s_pInstance->m_Shows[player]->Func1F6418(value);
+    return s_pInstance->m_Shows[player]->GetShownPosition(value);
 }
 
 // 0x006DA24C (name is ours)

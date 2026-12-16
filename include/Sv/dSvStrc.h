@@ -277,10 +277,12 @@ struct SvPwpProject {
 
     /* 0x0000 */ u8 unk_0x0; // ctor sets to 0
     /* 0x0001 */ u8 unk_0x1; // ctor sets to 0
-    /* 0x0002 */ u8 unk_0x2; // ctor sets to 0
+    /* 0x0002 */ u8 unk_0x2; // ctor sets to 0; a state: paying 0x1B1F98 sets 2 from 1 or 2 when paidBells >= totalCost,
+                             // 0x1B1FD4 sets 4 from 2, 0x1B1FF4 sets 3
     /* 0x0003 */ u8 pad_0x3;
-    /* 0x0004 */ u32 unk_0x4; // Money accumulated???
-    /* 0x0008 */ u32 unk_0x8; // Total cost amount???
+    // the bells still needed are totalCost - paidBells (0x70BFC8); paying (0x1B1F98, from the ATM 0x6A5CC4) adds to paidBells
+    /* 0x0004 */ u32 totalCost;
+    /* 0x0008 */ u32 paidBells;
     /* 0x000C */ SvStrc strcs;
 };
 ASSERT_SIZE(SvPwpProject, 0x10);

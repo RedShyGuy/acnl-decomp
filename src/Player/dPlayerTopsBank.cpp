@@ -22,8 +22,7 @@ bool PlayerTopsBank::LoadResource(const Keyword& keyword, u32 slot)
             return true;
         }
     } else {
-        SvFgName design;
-        Func76C8E0(&design, &item);
+        SvFgName design = item.ToCustomShirt();
         if (!design.IsEmpty()) {
             const void* data = keyword.GetDesignData();
             if (data != NULL && textures->Load(&design, heap, 0, 0, data, false, 0)) {
@@ -88,8 +87,7 @@ s32 PlayerTopsBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
     if (!Func76BA5C(&item)) {
         isLoaded &= textures->Func536B74(&item, heap, 0, 0, NULL, 1, 0);
     } else {
-        SvFgName design;
-        Func76C8E0(&design, &item);
+        SvFgName design = item.ToCustomShirt();
         if (!design.IsEmpty()) {
             const void* data = keyword.GetDesignData();
             if (data != NULL) {

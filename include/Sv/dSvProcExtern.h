@@ -29,7 +29,6 @@ void Func226DA0(); // 0x00226DA0
 extern u8 g_Unknown94EDD4[3];
 
 void Func114D18(u32 value); // 0x00114D18 (Thumb)
-void Func4E8EF0(); // 0x004E8EF0
 void Func51D910(); // 0x0051D910
 void Func10CCA8(SvNpc* npcs); // 0x0010CCA8 (Thumb)
 // the house of the own player (NULL: none)

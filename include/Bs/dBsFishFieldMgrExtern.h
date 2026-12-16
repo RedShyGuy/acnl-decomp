@@ -50,7 +50,8 @@ struct FishParam
     u8 _unk1B;
     s32 hookLevel;    // 0x1C 1..5 the rod range and angle in which the fish takes a float (AcFishFieldBase::s_RodParams)
     s32 biteLevel;    // 0x20 0..4 the frames of the bite (AcFishFieldBase::s_RodParams)
-    u8 _unk24[0x34 - 0x24];
+    u8 _unk24[0x30 - 0x24];
+    f32 releaseScale; // 0x30 the scale of the model when it is let go (AcObjectShow::ReleaseFish)
     s32 moveType;     // 0x34 the movement of a sea creature (2: a dash with a fading speed, else a steady swim)
     f32 speed;        // 0x38 of a sea creature
     f32 maxSpeed;     // 0x3C of a sea creature (the dash: its length in seconds)

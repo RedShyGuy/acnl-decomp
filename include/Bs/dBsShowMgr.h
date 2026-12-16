@@ -99,7 +99,7 @@ public:
     // the player lets the item go (a fish falls to target; isInsect: the insect of the field is put at position)
     static bool Release(const SvFgName* item, const nn::math::VEC3* position, u32 player, const nn::math::VEC3* target,
                         bool isInsect); // 0x006DA024
-    // the position of what the player shows (AcObjectShow::Func1F6418)
+    // the position of what the player shows (AcObjectShow::GetShownPosition)
     static const nn::math::VEC3* GetShownPosition(u32 player, u8* value); // 0x006DA210
     // the own player shows an insect of the field
     static bool IsInsectShown(); // 0x006DA24C

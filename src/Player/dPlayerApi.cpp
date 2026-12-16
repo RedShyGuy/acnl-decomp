@@ -1,4 +1,5 @@
 #include "Player/dPlayerApi.h"
+#include "ftr/dFtrApi.h"
 #include "Other/dProcMgr.h"
 #include "Bs/dBsMenuMgr.h"
 #include "nw/gfx/res/gfx_ResModel.h"
@@ -5297,7 +5298,7 @@ void PlayerResetStageWork()
 {
     g_PlayerWork.flags = UnknownAAEAD4();
     g_PlayerWork.stage.Reset();
-    *Func4E1750() = 0;
+    *ftr::GetUnknown9539E8() = 0;
     g_PlayerWork.actors[1] = NULL;
     g_PlayerWork.actors[2] = NULL;
     g_PlayerWork.actors[3] = NULL;

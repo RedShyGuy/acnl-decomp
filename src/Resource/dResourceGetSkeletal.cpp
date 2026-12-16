@@ -105,6 +105,22 @@ void ResourceGetSkeletal::SetAnim(u32 kind)
     m_SkeletalAnim.SetPlayMode(m_PlayMode);
 }
 
+// 0x002FD440 (name is ours)
+void ResourceGetSkeletal::SetAnim(u32 kind, f32 speed)
+{
+    if (kind < ANIM_NUM && m_AnimKind != kind) {
+        void* anim = m_pResourceLoader->m_GraphicsFile.GetSkeletalAnims(s_AnimNames[kind]);
+        if (anim != NULL) {
+            m_AnimKind = kind;
+            m_SkeletalAnim.ChangeAnim(nw::anim::res::ResAnim(anim));
+            m_SkeletalAnim.SetPlayMode(m_PlayMode);
+        }
+    }
+    if (m_SkeletalAnim.m_pAnimObject != NULL) {
+        m_SkeletalAnim.SetSpeed(speed);
+    }
+}
+
 // 0x002FDF2C (name is ours)
 void ResourceGetSkeletal::SetAnimFrame(f32 frame)
 {

@@ -47,7 +47,9 @@ enum NpcObjCommonLabel : u16
     NPC_OBJ_COMMON_UNKNOWN_41 = 41,
     NPC_OBJ_COMMON_UNKNOWN_42 = 42,
     NPC_OBJ_COMMON_UNKNOWN_43 = 43,
-    NPC_OBJ_COMMON_UNKNOWN_44 = 44,
+    NPC_OBJ_COMMON_PHOTO_BOOTH_READY = 44,  // "<tag>Ready<tag>.<tag>.<tag>.<tag>cheese!<tag><tag>"
+    NPC_OBJ_COMMON_UNKNOWN_45 = 45,  // (no message with this number in the file; only AcPhotoMgr::OnMessage asks for it,
+                                     // in a state without a talk)
     NPC_OBJ_COMMON_UNKNOWN_46 = 46,
     NPC_OBJ_COMMON_UNKNOWN_47 = 47,
     NPC_OBJ_COMMON_UNKNOWN_48 = 48,
@@ -80,8 +82,8 @@ enum NpcObjCommonLabel : u16
     NPC_OBJ_COMMON_UNKNOWN_77 = 77,
     NPC_OBJ_COMMON_UNKNOWN_78 = 78,
     NPC_OBJ_COMMON_UNKNOWN_79 = 79,
-    NPC_OBJ_COMMON_MUSIC_PLAYING = 81,
-    NPC_OBJ_COMMON_NO_MUSIC_PLAYING = 82,
+    NPC_OBJ_COMMON_MUSIC_PLAYING = 81,  // "<tag> is currently playing."
+    NPC_OBJ_COMMON_NO_MUSIC_PLAYING = 82,  // "No music is playing."
     NPC_OBJ_COMMON_UNKNOWN_84 = 84,
     NPC_OBJ_COMMON_UNKNOWN_85 = 85,
     NPC_OBJ_COMMON_UNKNOWN_86 = 86,
@@ -202,5 +204,5 @@ enum NpcObjCommonLabel : u16
     NPC_OBJ_COMMON_UNKNOWN_213 = 213,
     NPC_OBJ_COMMON_UNKNOWN_214 = 214,
     NPC_OBJ_COMMON_UNKNOWN_215 = 215,
-    NPC_OBJ_COMMON_UNKNOWN_217 = 217,
+    NPC_OBJ_COMMON_CAMPGROUND_SIGN = 217,  // "This is the <tag> campground."
 };

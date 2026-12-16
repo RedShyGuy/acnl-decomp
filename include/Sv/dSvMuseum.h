@@ -9,11 +9,27 @@
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvMyDesign.h"
 
+namespace script {
+class WordPtrSv;
+class WordCPtrSv;
+} // namespace script
+
 struct SvMuseumExhibit {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvMuseumExhibit(); // 0x001B65E4
     // (game code, not decompiled yet; name is ours) exhibitPoster
     SvMyDesign* GetPoster(); // 0x001B63C4
+    // (names are ours) the room has an owner (playerIndex is a save number; a copy in the shared code)
+    DECOMP_NOINLINE bool HasOwner() const; // 0x0070CCD8
+    // the title of the exhibition room (the second one is a copy in the shared code)
+    char16* GetTitle(); // 0x001B65D8
+    DECOMP_NOINLINE const char16* GetTitle() const; // 0x0070CCE8
+    // a word on a title (TITLE_LENGTH characters; the second one is a copy in the shared code)
+    static script::WordPtrSv MakeTitleWordPtr(char16* title); // 0x001B65BC
+    static DECOMP_NOINLINE script::WordCPtrSv MakeTitleWordCPtr(const char16* title); // 0x0070CD8C
+
+    // the characters of exhibitTitle (with the terminating character; name is ours)
+    static const u32 TITLE_LENGTH = 0x11;
 
     /* 0x0000 */ s8 playerIndex; // ctor sets to 0xFF (-1: none)
     /* 0x0001 */ u8 pad_0x1;
@@ -32,6 +48,8 @@ struct SvMuseum {
     void Init(); // 0x006BD128
     // the exhibition room (the first one for an index of 4 or more)
     SvMuseumExhibit* GetExhibit(u32 index); // 0x006BCED8 (name is ours)
+    // (a copy of it in the shared code, used on the constant museum)
+    DECOMP_NOINLINE const SvMuseumExhibit* GetExhibit(u32 index) const; // 0x0076DE58
     // a player of a save number is removed: the donations of the player get the donor DONOR_FORMER, the exhibition
     // rooms of the player are cleared (SvGardenData::RemovePlayer)
     void RemovePlayer(u32 saveNo); // 0x006BCCBC

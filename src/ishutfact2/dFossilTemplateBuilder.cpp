@@ -89,7 +89,7 @@ DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector
         case PLACEHOLDER_FOSSIL2_FIRST + 2:
         case PLACEHOLDER_FOSSIL2_FIRST + 3: {
             const u8 direction = static_cast<u8>(id - PLACEHOLDER_FOSSIL2_FIRST);
-            u16 angle = Func6947A0(direction);
+            u16 angle = GetAngleOfQuarter(direction);
             angle += 0x4000;
             const u32 orientation = GetQuarterOfAngle(&angle);
             const u16* parts = isfactory::s_Fossils2[m_pRandom->getU32(4)];
@@ -109,7 +109,7 @@ DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector
         case PLACEHOLDER_FOSSIL3_FIRST + 2:
         case PLACEHOLDER_FOSSIL3_FIRST + 3: {
             const u8 direction = static_cast<u8>(id - PLACEHOLDER_FOSSIL3_FIRST);
-            u16 angle = Func6947A0(direction);
+            u16 angle = GetAngleOfQuarter(direction);
             angle += 0x4000;
             const u32 orientation = GetQuarterOfAngle(&angle);
             const u16* parts = isfactory::s_Fossils3[m_pRandom->getU32(11)];

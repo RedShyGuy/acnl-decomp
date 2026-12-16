@@ -43,22 +43,22 @@ public:
     virtual bool CanInitialize() const; // 0x006E5244 slot 0x08 | slot vf_0x08 of oml::framework::Process
     virtual void HandleInitializationResult(oml::framework::Result); // 0x00307C80 slot 0x10 | slot vf_0x10 of oml::framework::Process
     virtual bool CanFinalize() const; // 0x006E528C slot 0x14 | slot vf_0x14 of oml::framework::Process
-    virtual u32 vf_0x44(); // 0x00770824 slot 0x44 | virtual slot, introduced by AcStrcCampingCar
+    virtual u32 vf_0x44(); // 0x00770824 slot 0x44 | virtual slot, introduced by DemoActor
     virtual bool vf_0x48(DemoActor* actor); // 0x0077082C slot 0x48 | virtual slot, introduced by DemoActor
     // actor is in reach and turned towards this one (and vf_0x48 agrees)
-    virtual bool vf_0x4C(DemoActor* actor); // 0x00770578 slot 0x4C | virtual slot, introduced by AcStrcCampingCar
+    virtual bool vf_0x4C(DemoActor* actor); // 0x00770578 slot 0x4C | virtual slot, introduced by DemoActor
     virtual void vf_0x50(u8 message, netgame::PlayerNo player); // 0x006E5240 slot 0x50 | virtual slot, introduced by DemoActor
     // (default: vf_0x58)
-    virtual const nn::math::VEC3_* vf_0x54(); // 0x007707F8 slot 0x54 | virtual slot, introduced by AcStrcCampingCar
+    virtual const nn::math::VEC3_* vf_0x54(); // 0x007707F8 slot 0x54 | virtual slot, introduced by DemoActor
     // the position of the actor for the reach (default: m_Position; NULL: none)
     virtual const nn::math::VEC3_* vf_0x58(); // 0x0077056C slot 0x58 | virtual slot, introduced by DemoActor
-    virtual void* vf_0x5C(); // 0x0077055C slot 0x5C | virtual slot, introduced by AcStrcCampingCar
-    virtual const nn::math::VEC3_* vf_0x60(); // 0x007707F0 slot 0x60 | virtual slot, introduced by AcStrcCampingCar
-    virtual bool vf_0x64(u32 id); // 0x006E5238 slot 0x64 | virtual slot, introduced by AcStrcCampingCar
-    virtual bool vf_0x68(u32 value); // 0x006E5050 slot 0x68 | virtual slot, introduced by AcStrcCampingCar
-    virtual bool vf_0x6C(); // 0x006E5068 slot 0x6C | virtual slot, introduced by AcStrcCampingCar
-    virtual bool vf_0x70(DemoActor* actor); // 0x00770554 slot 0x70 | virtual slot, introduced by AcStrcCampingCar
-    virtual bool vf_0x74(); // 0x00770564 slot 0x74 | virtual slot, introduced by AcStrcCampingCar
+    virtual void* vf_0x5C(); // 0x0077055C slot 0x5C | virtual slot, introduced by DemoActor
+    virtual const nn::math::VEC3_* vf_0x60(); // 0x007707F0 slot 0x60 | virtual slot, introduced by DemoActor
+    virtual bool vf_0x64(u32 id); // 0x006E5238 slot 0x64 | virtual slot, introduced by DemoActor
+    virtual bool vf_0x68(u32 value); // 0x006E5050 slot 0x68 | virtual slot, introduced by DemoActor
+    virtual bool vf_0x6C(); // 0x006E5068 slot 0x6C | virtual slot, introduced by DemoActor
+    virtual bool vf_0x70(DemoActor* actor); // 0x00770554 slot 0x70 | virtual slot, introduced by DemoActor
+    virtual bool vf_0x74(); // 0x00770564 slot 0x74 | virtual slot, introduced by DemoActor
 
     DECOMP_EMIT_COPY u32 GetId() const { return m_Node.m_Id; } // 0x00770834
     // (inline copies for the game) the flags

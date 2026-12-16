@@ -41,6 +41,8 @@ public:
 
     void SetType(u32 type); // 0x0020AC08
     void SetTypeEntry11(); // 0x0020B270
+    // a removed call in front (falls into SetTypeEntry11; AcStrcCampingCar calls it; name is ours)
+    void SetType11Entry(); // 0x0020B26C
     void SetIsUseHeight(bool isUseHeight); // 0x0020B280
     // a removed call in front (falls into SetIsUseHeight; ToolBank calls it)
     void SetIsUseHeightEntry(bool isUseHeight); // 0x0020B27C

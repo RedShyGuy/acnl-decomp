@@ -141,7 +141,7 @@ public:
     // (Calc; in model houses and other players' showrooms, else where the stage allows it) on A the furniture in front
     // of the player talks (its item and the item it stands on are kept in s_TalkItem/s_TalkBaseItem)
     static void UpdateTalk(); // 0x0069278C
-    // the stage where furniture talks after A (model houses, other players' showrooms, else Func4E79CC and not on
+    // the stage where furniture talks after A (model houses, other players' showrooms, else ftr::IsEvenHutOfFossilTour and not on
     // tour 2)
     static bool IsTalkStage(stage::Name stage); // 0x00693E34
     // the items of the last talk / they are cleared

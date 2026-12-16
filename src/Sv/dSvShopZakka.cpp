@@ -5,6 +5,7 @@
 
 #include "field/dFdInfo.h"
 #include "Other/dOrderList.h"
+#include "ftr/dFtrApi.h"
 #include "field/dField.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
@@ -67,7 +68,7 @@ void SvShopZakka::AddBellsSpent(u32 value)
 }
 
 // 0x001E5280 (name is ours)
-void SvShopZakka::BuyItem(u32 stage, u32 index, s32 x, s32 z, s32 unknown)
+void SvShopZakka::BuyItem(u32 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster)
 {
     if (index >= 24) {
         return;
@@ -90,9 +91,9 @@ void SvShopZakka::BuyItem(u32 stage, u32 index, s32 x, s32 z, s32 unknown)
     }
     if (Func30B658(&item)) {
         if (Func303BD4(&item)) {
-            Func4EA100(x, z, 2, unknown);
+            ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_NOOKLINGS_WALL, isIgnoreMaster);
         } else {
-            Func4EA100(x, z, 1, unknown);
+            ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_GENERAL, isIgnoreMaster);
         }
     } else {
         Field* field = FdInfo::GetCurrentField();

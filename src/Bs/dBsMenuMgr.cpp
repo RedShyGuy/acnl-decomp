@@ -157,9 +157,6 @@ u32 BsMenuMgr::s_Unknown950D80;
 u32 BsMenuMgr::s_MenuParam = 0x4F;
 // 0x00950D94
 s32 (*BsMenuMgr::s_pMultiSelectCheck)(s32 itemNum);
-// (initial value from .data)
-// 0x00950DA0
-s32 BsMenuMgr::s_Unknown950DA0 = -1;
 // 0x00950DA4
 u32 BsMenuMgr::s_InputNumber;
 // 0x00950DA8

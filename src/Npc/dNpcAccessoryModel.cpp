@@ -6,6 +6,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "g3d/dModel.h"
+#include "math/dAngle16.h"
 #include "g3d/g3d_System.h"
 #include "nw/gfx/gfx_Model.h"
 #include "nw/gfx/res/gfx_ResModel.h"
@@ -21,10 +22,6 @@ namespace {
 // the accessory kinds (BsNpcMgr::m_AccessoryKind; names are ours)
 const u16 ACCESSORY_NEW_YEARS_HAT = 0;
 const u16 ACCESSORY_KIND_1 = 1;
-
-// the degrees of an accessory rotation as an Angle16
-// 0x008AF154
-extern const f32 s_DegreeToAngle16 = 65536.0f / 360.0f;
 
 // the variants (texture, model) of the accessory of kind 1 by the villager value (the image 0x008821D8)
 struct AccessoryVariant
@@ -173,9 +170,9 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
         ReadTransform(parent, name, &translate, &rotate, &scale);
     }
     m_Bone = parent->GetBoneIndex(HumanModel::s_BoneNames[HumanModel::BONE_NAME_HEAD]);
-    const s16 z = static_cast<s32>(rotate.z * s_DegreeToAngle16);
-    const s16 y = static_cast<s32>(rotate.y * s_DegreeToAngle16);
-    const s16 x = static_cast<s32>(rotate.x * s_DegreeToAngle16);
+    const s16 z = static_cast<s32>(rotate.z * math::DEG_TO_ANGLE16);
+    const s16 y = static_cast<s32>(rotate.y * math::DEG_TO_ANGLE16);
+    const s16 x = static_cast<s32>(rotate.x * math::DEG_TO_ANGLE16);
     ssys::ma::SetRotateZYX(&m_OffsetMtx, x, y, z);
     nn::math::MTX34 move;
     move.m[0][0] = 1.0f;

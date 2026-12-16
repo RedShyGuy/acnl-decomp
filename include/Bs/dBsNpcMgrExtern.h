@@ -83,8 +83,6 @@ void Func20601C(sead::BufferedSafeStringBase<char>* model, SvFgName* item, u32 v
 const SvFgName* Func76FEE0(const SvFgName* dressers, u32 a, u32 b, u32 c); // 0x0076FEE0
 void* Func70FA3C(void* houses, u8 saveNo); // 0x0070FA3C
 const SvFgName* Func770034(void* house, u32 room, u32 z, u32 x); // 0x00770034
-// the owner of a field of the second list (save number)
-const s8* Func76DE58(void* data, u8 index); // 0x0076DE58
 // (static.crs import thunks into a module)
 void Func150350(void* house, bool on); // 0x00150350
 void Func150358(void* house, bool on); // 0x00150358
@@ -243,8 +241,19 @@ inline UnknownA8513C::Entry* UnknownA8513C::Find(const char* model)
 void* Func30CEDC(); // 0x0030CEDC
 // an encoded value of the garden data (+0x6E2A4; the bells the project still needs: the most bells of the number input and
 // the donation of the ATM)
-s32 Func70BFB0(); // 0x0070BFB0
+// the bells still needed for the Public Works Project SvTownData::nextPwpToBuild (totalCost - paidBells, 0 when paid; falls
+// into 0x0070BFC8; name is ours)
+s32 GetNextPwpRemainingBells(); // 0x0070BFB0
 u32 Func302704(void* object); // 0x00302704
+// (methods of the object of Func30CEDC, they read SvTownData::nextPwpToBuild of the save data; meaning of the fields open)
+// unk_0x2 == 3
+bool Func70BE20(void* object); // 0x0070BE20
+// unk_0x8
+u32 Func70BE4C(void* object); // 0x0070BE4C
+// unk_0x2 is 1 or 2, unk_0x4 and unk_0x8 are not 0 and unk_0x4 <= unk_0x8
+bool Func70BE6C(void* object); // 0x0070BE6C
+// unk_0x4
+u32 Func70BEBC(void* object); // 0x0070BEBC
 s32 Func718E6C(void* object); // 0x00718E6C
 s32 Func718E90(void* object); // 0x00718E90
 void Func3361FC(nn::math::VEC3* center, u32 kind); // 0x003361FC

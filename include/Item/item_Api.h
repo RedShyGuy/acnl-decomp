@@ -192,7 +192,8 @@ struct ParamItemEntry
 {
     u16 iconID;                 // 0x00
     u16 price;                  // 0x02
-    u8 roomOrientation[4];      // 0x04
+    u8 roomOrientation[2];      // 0x04
+    u16 remakeIndex;            // 0x06 the entry of the item in Ftr/Remake/Param/Remake.bin (ftr::GetRemakeParam; name is ours)
     u16 ftrSoundKind;           // 0x08 the sound of the furniture (SoundObjFurniture::Kind; 0x0069075C; name is ours)
     u8 kind;                    // 0x0A Kind
     u8 modelID;                 // 0x0B

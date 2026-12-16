@@ -181,12 +181,6 @@ void Func7D245C(s32 target, const u8* value); // 0x007D245C
 void Func1B513C(SvFgName* santaBagInv); // 0x001B513C
 // (the item models in the room; the object 0x009C8AD4 of fgobj_Extern.h, layer = 1 for the item indices from 12; names
 // after the addresses)
-// there is an entry at the unit x, z
-bool Func4E1344(s32 x, s32 z, u32 layer); // 0x004E1344
-// (EventQ05Give: the item that lay at the unit x, z is taken away)
-void Func4E8238(s32 x, s32 z, u32 layer); // 0x004E8238
-// creates the furniture actor of item at the unit x, z (false: the unit is taken)
-bool Func4E2A94(const SvFgName* item, s32 x, s32 z, u32 kind, u32 layer, u32 unk5, u32 unk6); // 0x004E2A94
 // (EventQ05Give at its end: calls 0x0051F47C with the villager manager 0x00A83B90 (records at +200); name after the address)
 void Func51DFAC(); // 0x0051DFAC
 
@@ -245,8 +239,6 @@ void Func110DD4(SvNpc* npcs); // 0x00110DD4
 u32 Func757BEC(const SvNpcDataUnk173F0* data); // 0x00757BEC
 // (Thumb) the step (0..) of unk_0xB9_1 of the record by the table 0x0088FC68
 u32 Func11B3EC(const SvNpcHomeHistory* history); // 0x0011B3EC
-// a place for the item at the unit (x, z) of the room with the orientation kind (stage kind 64 only)
-bool Func4E4104(const SvFgName* item, u8 x, u8 z, u32 kind); // 0x004E4104
 // (Thumb) the place (x, z, orientation) of the item index (12..15) of the room of the villager
 bool Func11AC64(const SvNpc* npc, s32* x, s32* z, s32* kind, u32 index, bool flag); // 0x0011AC64
 // sets the bit (0..5) of the flags at +0x75

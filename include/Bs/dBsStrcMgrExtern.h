@@ -57,8 +57,6 @@ void Func6CCED8(s32 x, s32 z, u8 kind); // 0x006CCED8
 bool Func71D010(const s32* data); // 0x0071D010
 void Func150408(Actor* actor); // 0x00150408 (ModuleOutdoor +0x03846C)
 
-// flags of the object 0x009539E4 (meanings unknown)
-bool Func4E2B7C(); // 0x004E2B7C
 // the unit is free for the structure kinds 220/221 (the data of the structures of the town; meaning unknown)
 bool Func27A878(const u8* strcData, s32 x, s32 z); // 0x0027A878
 // a structure kind for m_Unknown68C0 (meaning unknown)

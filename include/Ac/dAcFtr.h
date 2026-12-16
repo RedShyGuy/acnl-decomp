@@ -58,6 +58,9 @@ class Heap;
 // vtable 0x008F86C4 (vptr 0x008F86CC), offset_to_top -104, 4 entries
 // vtable 0x008F86DC (vptr 0x008F86E4), offset_to_top -176, 72 entries
 // vtable 0x008F8804 (vptr 0x008F880C), offset_to_top -300, 14 entries
+// a furniture actor appears (src/Ac/dAcFtr.cpp)
+extern bool g_IsFtrAppearing;
+
 class AcFtr : public ::UtlBase<DemoActor>, public ::bgcheck::MoveBg, public ::ObjTalkRecept
 {
 public:
@@ -217,6 +220,7 @@ public:
     {
         HEIGHT_MODE_NONE = 0,
         HEIGHT_MODE_ON_FTR = 1, // on other furniture (the height from ModuleFtr; not for wall items)
+        HEIGHT_MODE_UNKNOWN_2 = 2, // (ftr::SetFtrMusicState sets the music state of the others at once)
         HEIGHT_MODE_FIXED = 4,  // m_Height
     };
 
@@ -588,7 +592,8 @@ public:
     f32 GetAnimFrame(); // 0x005711E4
     FtrModelBank* GetModelBank(); // 0x00571234
     bool UpdateAnims(u32 mask, f32 speed); // 0x005712D8
-    bool SetStateSold(); // 0x005713D0
+    // (the callers in ftr/dFtrApi.cpp pass an argument that is not used)
+    bool SetStateSold(u32 unused); // 0x005713D0
     DECOMP_NOINLINE bool SetState(u32 state); // 0x005713D8
     void ToggleLight(bool keepPrevious); // 0x00571598
     bool MatchesAnimCount(s32 count, u32 mask); // 0x005715C4
