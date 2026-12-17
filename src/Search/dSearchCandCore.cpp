@@ -69,6 +69,12 @@ void SearchCandCore::Remove(s32 index)
     }
 }
 
+// 0x00719A40 (name is ours)
+bool SearchCandCore::IsSet(s32 index) const
+{
+    return (m_pBits[index >> 5] & (1u << (index & 31))) != 0;
+}
+
 // 0x00306F8C
 s32 SearchCandCore::Pick()
 {

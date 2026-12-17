@@ -12,8 +12,6 @@ struct SvPlayerInventory;
 // (game code; names after the addresses)
 // the bells are given to the public works project (the object of Func30CEDC)
 void Func6A5CC4(void* project, u32 bells); // 0x006A5CC4
-// an entry of a table of 16 bytes (0x0087A674; its word at +12 is a count of an initiative)
-const u32* Func29BE48(s32 index); // 0x0029BE48
 // the bells the wallet can still take (the second argument is 0 here)
 u32 Func71E7F0(const SvPlayerInventory* inventory, u32 arg); // 0x0071E7F0
 

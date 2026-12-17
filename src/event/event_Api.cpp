@@ -1,3 +1,4 @@
+#include "Bs/dBsEventMgr.h"
 #include "event/event_Api.h"
 #include "Sv/dSvApi.h"
 #include "event/dEventAnniversary.h"
@@ -26,7 +27,7 @@ EventBase* s_pCurrentEvent;
 // 0x00A84AEC
 UnknownA84AEC g_UnknownA84AEC;
 // 0x0094FE58
-void* g_pUnknown94FE58;
+BsEventMgr* g_pEventMgr;
 // 0x0094EDF8
 u8 g_Unknown94EDF8;
 
@@ -780,8 +781,8 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
         Func6137F4(GetUnknown1AE50(), date, flag);
         Func613BAC(GetUnknown1AE50(), date);
     }
-    if (g_pUnknown94FE58 != NULL) {
-        Func18FA70(g_pUnknown94FE58);
+    if (g_pEventMgr != NULL) {
+        g_pEventMgr->Reset();
     }
     Func240B48();
     Func240EF8();

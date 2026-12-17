@@ -1,5 +1,6 @@
 #include "Bs/dBsSnowBallMgr.h"
 #include "Bs/dBsSnowBallMgrExtern.h"
+#include "Bs/dBsNpcMgrExtern.h"
 #include "event/event_Extern.h"
 #include "field/dFdInfo.h"
 #include "field/dField.h"
@@ -14,6 +15,7 @@
 #include "sead/seadExpHeap.h"
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Api.h"
+#include "stage/stage_Extern.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvFgNameExtern.h"
@@ -472,9 +474,9 @@ bool BsSnowBallMgr::CreateSnowBalls()
             const s32 blockX = blockIndex % blocks.m_Width;
             blocks.Remove(blockZ * blocks.m_Width + blockX);
             SnowBallPlaceArg arg;
-            arg.unknown0 = 1;
-            arg.unknown1 = isFirstRound;
-            BkUnitSearchCandCb units(blockX, blockZ, reinterpret_cast<u32>(&arg), &Func1745CC);
+            arg.checksNextUnits = 1;
+            arg.isFirstRound = isFirstRound;
+            BkUnitSearchCandCb units(blockX, blockZ, reinterpret_cast<u32>(&arg), &IsSnowBallPlace);
             units.Clear();
             units.AddCandidates();
             const s32 unitIndex = units.Pick();
@@ -625,4 +627,88 @@ BsSnowBallMgr::BsSnowBallMgr()
 BsSnowBallMgr::~BsSnowBallMgr()
 {
     // (only the members are destroyed)
+}
+
+namespace {
+
+// the next unit in z (into the next block after the last unit)
+DECOMP_ALWAYS_INLINE void NextUnitZ(s32& blockZ, s32& unitZ)
+{
+    unitZ++;
+    if (unitZ >= static_cast<s32>(UNIT_BASE_NUM)) {
+        unitZ = 0;
+        blockZ++;
+    }
+}
+
+// a grown tree, palm or cedar stands on the unit
+DECOMP_ALWAYS_INLINE bool HasGrownTree(const SvFgName* item)
+{
+    return item->GetFgKind() == SvFgName::FG_KIND_TREE || item->GetFgKind() == SvFgName::FG_KIND_PALM_TREE ||
+           item->GetFgKind() == SvFgName::FG_KIND_CEDAR_TREE;
+}
+
+} // namespace
+
+// 0x001745CC (name is ours)
+bool IsSnowBallPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg)
+{
+    const SnowBallPlaceArg* place = reinterpret_cast<const SnowBallPlaceArg*>(arg);
+    const f32 height = FdInfo::GetUnitHeight(blockX, blockZ, unitX, unitZ, FIELD_NAME_CURRENT);
+    if (Func6FA0C4() > height) {
+        return false;
+    }
+    if (FdInfo::IsAttribute02_03_04_A2_A5_F8(blockX, blockZ, unitX, unitZ, FIELD_NAME_CURRENT)) {
+        return false;
+    }
+    if (FdInfo::Get95EA3D(blockX, blockZ, unitX, unitZ, GetFieldName(stage::GetCurrent())) != 2) {
+        return false;
+    }
+    Field* field = FdInfo::GetCurrentField();
+    if (field != NULL) {
+        const SvFgName* item = field->GetFg(blockX, blockZ, unitX, unitZ, 0);
+        if (item != NULL) {
+            if (!place->isFirstRound && item->Func2FE8D8()) {
+                return false;
+            }
+            if (!item->IsEmpty()) {
+                return false;
+            }
+        }
+    }
+    if (!place->checksNextUnits) {
+        return true;
+    }
+    s32 z = blockZ;
+    for (s32 i = 0; i < 2; i++) {
+        NextUnitZ(z, unitZ);
+        if (FdInfo::IsAttribute02_03_04_A2_A5_F8(blockX, z, unitX, unitZ, FIELD_NAME_CURRENT)) {
+            return false;
+        }
+        if (field != NULL) {
+            const SvFgName* item = field->GetFg(blockX, z, unitX, unitZ, 0);
+            if (item != NULL && HasGrownTree(item)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// 0x0018E4D0 (name is ours)
+bool RollSnowBalls(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
+                  f32 inputMagnitude)
+{
+    if (BsSnowBallMgr::s_pInstance == NULL) {
+        return false;
+    }
+    for (u32 i = 0; i < BsSnowBallMgr::SNOW_BALL_NUM; i++) {
+        if (i >= BsSnowBallMgr::INDEX_NUM || g_SnowBalls[i] == NULL) {
+            continue;
+        }
+        if (RollSnowBallByPlayer(g_SnowBalls[i], position, angleY, speed, inputAngle, inputMagnitude)) {
+            return true;
+        }
+    }
+    return false;
 }

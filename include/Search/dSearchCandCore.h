@@ -25,6 +25,8 @@ public:
     void Remove(s32 index); // 0x003071A8
     // a random one of the remaining candidates (none: -1)
     s32 Pick(); // 0x00306F8C
+    // (a copy in the shared area) whether the index is still a candidate
+    DECOMP_NOINLINE bool IsSet(s32 index) const; // 0x00719A40
 
     s32 m_Num;        // 0x04
     s32 m_WordNum;    // 0x08 the words of the bits

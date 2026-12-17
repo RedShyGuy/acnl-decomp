@@ -227,7 +227,7 @@ struct DownCounter
 };
 
 // what is waited for in a game with others: a stage and an id (the furniture) until the time (in frames, after the ping
-// of the others) has passed (0x009CA054; game code at 0x00165D00 sets them; names are ours)
+// of the others) has passed (0x009CA054; ReserveOrgelMusicState sets them; names are ours)
 struct NetWaits
 {
     static const u32 NUM = 4;
@@ -776,7 +776,7 @@ void UpdateSleepBedAt(const nn::math::VEC3* position, bool isIgnoreMaster); // 0
 void SetClubHaniwaLightsOn(bool isOn, bool keepPrevious); // 0x004E7AAC
 // the furniture of the stage is set up when its field is (stage::SetupField; not for stage::KIND_POLICE): the actors,
 // the units and the touch become empty; outdoors the invisible seats of the campsite are placed (NAME_AUTO_CAMP_L/R),
-// otherwise Func167F18, the furniture actors of the items of Func30B658 of both layers (PlaceFtrItem) and in an NPC house
+// otherwise PlaceStageFtr, the furniture actors of the items of Func30B658 of both layers (PlaceFtrItem) and in an NPC house
 // the items of Func303BD4 next to an item of Func303C2C (IsNextToFg303C2C; for a two-unit item at either unit) are
 // removed from the field
 void SetupStageFtr(); // 0x004E7B60
@@ -851,7 +851,7 @@ void SetOrgelMusicState(AcFtr* ftr, u32 state, u64 startTime); // 0x004E902C
 bool StartRoomMusic(AcFtr* ftr, u32 state, u64 startTime, const SvFgName* song, const SvFgName* nextSong,
                     bool isSend); // 0x004E955C
 // (unreferenced) the gyroid (isHaniwa) or the theremin at the unit of position on layer of stage is switched on
-// (Func17D864 / Func180200); in a game with others a player who does not control the stage sends
+// (SwitchFtrHaniwa / SwitchFtrTheremin); in a game with others a player who does not control the stage sends
 // netgame::PACKET_FTR_SWITCH_ON to the owner of the stage instead (only with unknown other than 0)
 void SwitchOnFtrAt(stage::Name stage, const nn::math::VEC3* position, u8 layer, bool isHaniwa,
                    u32 unknown); // 0x004E9900

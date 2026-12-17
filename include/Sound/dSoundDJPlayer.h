@@ -109,7 +109,7 @@ public:
     u32 m_SingletonDisposerBuffer[4]; // 0x04
     bool m_IsInitialized;             // 0x14
     u8 m_State;                       // 0x15 State
-    s32 m_DateState;                  // 0x18 Func1668A0: selects the sounds and the tempo
+    s32 m_DateState;                  // 0x18 GetClubLolDayKind: selects the sounds and the tempo
     u8 m_Song;                        // 0x1C
     u8 m_NextSong;                    // 0x1D
     SoundSongQueue m_Queue;           // 0x20

@@ -106,6 +106,9 @@ struct SvRoom {
     void Func2D52E4(u32 index); // 0x002D52E4
     // the songs of the stereo (not a song: empty)
     void SetSongs(const SvFgName& playing, const SvFgName& next); // 0x002D5684
+    // the item at the unit x, z of a layer (0: roomItems 10 x 10, 1: roomItemsPlacedOnOtherRoomItems 8 x 8; nothing
+    // outside of them; name is ours)
+    void SetItem(const SvFgName& item, u32 x, u32 z, u32 layer); // 0x002D5624
     // (inline copies; names are ours; the original calls them for each use)
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8

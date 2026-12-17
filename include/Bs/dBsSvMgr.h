@@ -1,5 +1,6 @@
 #pragma once
 
+#include "field/dFieldSave.h"
 #include "decomp.h"
 #include "Other/dBase.h"
 #include "script/dITalkRecept.h"
@@ -48,7 +49,6 @@ void Func27EBF0(SvStepInner* request); // 0x0027EBF0
 // (called by the steps of the loads and the disconnection; names after the addresses)
 struct SvPlayer;
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src); // 0x006BD94C
-void Func17D478(); // 0x0017D478
 // (the counters of the activity of a player, SvAddActivity, are in Sv/dSvPlayerActivity.h)
 
 // The values of the badges of the current player (SvPlayerBadges::badgeValues; the index of a value is not the order of
@@ -71,7 +71,7 @@ enum SvBadgeValue {
     SV_BADGE_VALUE_UNKNOWN_13 = 13,
     SV_BADGE_VALUE_WEEDS = 14,         // fgobj::PlaceAction::PlaceResult (Weed Hunter)
     SV_BADGE_VALUE_UNKNOWN_15 = 15,
-    SV_BADGE_VALUE_UNKNOWN_16 = 16,
+    SV_BADGE_VALUE_LETTERS = 16,       // OnTownMailSent: letters of 10 or more characters to other towns
     SV_BADGE_VALUE_UNKNOWN_17 = 17,
     SV_BADGE_VALUE_UNKNOWN_18 = 18,
     SV_BADGE_VALUE_UNKNOWN_19 = 19,

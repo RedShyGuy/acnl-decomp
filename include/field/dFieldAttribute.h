@@ -311,3 +311,6 @@ s8 GetAttribute95E740At(const nn::math::VEC3& wpos, FieldName field); // 0x005CE
 // flag 4 of the attribute of a flat unit whose two units to the north do not have attribute UNKNOWN_03; only in the field of the
 // current stage (field 0, or field 1 if it is the same field)
 bool HasAttributeFlag04At(s32 x, s32 z, FieldName field); // 0x005CEC3C
+// the same test of the two units to the north (without the flat test), then flag 2 / the table 95EA3D of the unit
+bool HasAttributeFlag02At(s32 x, s32 z, FieldName field); // 0x003000F0
+u8 GetAttribute95EA3DAt(s32 x, s32 z, FieldName field); // 0x002FF1B8

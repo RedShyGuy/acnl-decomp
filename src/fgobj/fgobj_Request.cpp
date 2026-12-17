@@ -91,7 +91,7 @@ inline PlaceType GetRockPlaceType(const SvFgName* fg, SvFgName* after)
         u32 index = fg->GetOreIndex();
         *after = SvFgName(static_cast<SvFgName::ID>(s_OreRockItems[index < 6 ? index : 0]));
         if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::RockOn, 1);
+            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::RockOn, 1);
         }
         return PLACE_TYPE_BREAK_ROCK;
     }
@@ -167,7 +167,7 @@ bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerC
         }
         s32 unitX = s_PlaceUnitOffsets[0][order[index]] + playerX;
         s32 unitZ = s_PlaceUnitOffsets[1][order[index]] + playerZ;
-        if (Func165460(unitX, unitZ, stage::NAME_CURRENT, check, true)) {
+        if (IsPlaceableUnit(unitX, unitZ, stage::NAME_CURRENT, check, true)) {
             if (!stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) || Func614B90(unitX, unitZ, static_cast<const nn::math::VEC3*>(&actor->m_Position))) {
                 x = unitX;
                 z = unitZ;
@@ -400,7 +400,7 @@ void SwayFgAtPosition(const nn::math::VEC3* position)
     if (fgKind != SvFgName::FG_KIND_WILTED_FLOWER && !SvFgName::IsFlowerFgKind(fgKind)) {
         return;
     }
-    Func1703C0(fg, x, z, false);
+    PlayFlowerStepEffect(fg, x, z, false);
 }
 
 // 0x0059A09C (name is ours)
@@ -463,7 +463,7 @@ bool DropItem(const nn::math::VEC3* position, const SvFgName* item)
     for (u32 i = 0; i < PLACE_UNIT_NUM; i++) {
         const s32 unitX = s_DropUnitOffsets[0][i] + x;
         const s32 unitZ = s_DropUnitOffsets[1][i] + z;
-        if (!Func165460(unitX, unitZ, stage, 0, false) || GetUnitLockHandle(unitX, unitZ, stage) != -1) {
+        if (!IsPlaceableUnit(unitX, unitZ, stage, FIND_UNIT_FOR_PLAYER_CHECK_PUT, false) || GetUnitLockHandle(unitX, unitZ, stage) != -1) {
             continue;
         }
         if (i != 0 && FdInfo::GetUnitHeight(unitX, unitZ, FIELD_NAME_CURRENT) > limit) {
@@ -776,7 +776,7 @@ void FillHole(s32 x, s32 z, stage::Name stage)
     if (!fg->IsName(SvFgName::NAME_HOLE)) {
         return;
     }
-    Func168E20(x, z, 0, stage, SvFgName::s_Empty);
+    ReplaceFieldItem(x, z, 0, stage, SvFgName::s_Empty);
     if (stage != stage::NAME_CURRENT && stage::GetCurrent() != stage) {
         return;
     }
@@ -917,8 +917,8 @@ void RemoveFgOfUnit(s32 x, s32 z)
     }
     const stage::Name stage = stage::GetCurrent();
     const SvFgName* fg = GetFieldOfStage(stage)->GetFg(x, z, 0);
-    Func1758B0(fg, x, z, false);
-    Func168E20(x, z, 0, stage, SvFgName::s_Empty);
+    PlayFieldItemRemoveEffect(fg, x, z, false);
+    ReplaceFieldItem(x, z, 0, stage, SvFgName::s_Empty);
     RefreshUnit(x, z, false);
 }
 
@@ -1047,7 +1047,7 @@ void PlaceHole(s32 x, s32 z)
     }
     RefreshUnit(x, z, true);
     SvFgName hole(static_cast<SvFgName::ID>(SvFgName::NAME_HOLE));
-    Func168E20(x, z, 0, stage::GetCurrent(), hole);
+    ReplaceFieldItem(x, z, 0, stage::GetCurrent(), hole);
     PlaceScale(hole, x, z, true);
 }
 
@@ -1092,13 +1092,13 @@ void StartPlaceActionAt(s32 x, s32 z)
 // 0x005982C0 (name is ours)
 void PlaceItemOnCurrentStage(s32 x, s32 z, u8 layer, const SvFgName& item)
 {
-    Func168E20(x, z, layer, stage::GetCurrent(), item);
+    ReplaceFieldItem(x, z, layer, stage::GetCurrent(), item);
 }
 
 // 0x005982F4 (name is ours)
 bool GetPlaceableLayer(s32 x, s32 z, u8* layer)
 {
-    if (Func165460(x, z, stage::NAME_CURRENT, 0, false)) {
+    if (IsPlaceableUnit(x, z, stage::NAME_CURRENT, FIND_UNIT_FOR_PLAYER_CHECK_PUT, false)) {
         *layer = 0;
         return true;
     }

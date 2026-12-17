@@ -7,6 +7,7 @@
 // Functions and globals of the game that the events use (not decompiled yet; names are ours, FuncXXXXXX while the purpose
 // is unknown).
 struct VillagerEntry;
+class BsEventMgr;
 
 namespace event {
 bool Func750EFC(const nn::fnd::DateTimeParameters* date); // 0x00750EFC
@@ -28,10 +29,9 @@ bool Func71D24C(void* object); // 0x0071D24C
 void Func6140F8(void* object); // 0x006140F8
 void Func6137F4(void* object, const nn::fnd::DateTimeParameters* date, bool flag); // 0x006137F4
 void Func613BAC(void* object, const nn::fnd::DateTimeParameters* date); // 0x00613BAC
-void Func18FA70(void* object); // 0x0018FA70
 void Func240B48(); // 0x00240B48
 void Func240EF8(); // 0x00240EF8
-s32 Func165B08(); // 0x00165B08
+u16 GetDebugRegionMask(); // 0x00165B08 (name is ours)
 bool Func119504(void* npcData); // 0x00119504 (Thumb)
 s32 Func118C8C(void* npcData); // 0x00118C8C (Thumb)
 void* Func300928(void* npcData, s32 index); // 0x00300928
@@ -58,7 +58,8 @@ struct UnknownA84AEC
     }
 };
 extern UnknownA84AEC g_UnknownA84AEC;
-extern void* g_pUnknown94FE58;
+// the event manager (BsEventMgr; BsEventMgr::Finalize clears it)
+extern BsEventMgr* g_pEventMgr;
 extern u8 g_Unknown94EDF8;
 // (meaning unknown) an event id after the net game type and the current events (EVENT_ID_NONE: none)
 u8 Func308E74(); // 0x00308E74

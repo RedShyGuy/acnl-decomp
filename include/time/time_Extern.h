@@ -21,6 +21,8 @@ void SvTimeSetClock(SvTime* time, s8 hour, s8 minute, s8 second); // 0x005CE990
 // (copy in the shared area) the value of the time; none or 0 give 0x0056C808
 s64 SvTimeGetValue(const SvTime* time); // 0x0075A680
 void SvTimeNormalize(SvTime* time); // 0x00314B78
+// (a copy in the shared area; name is ours) the day of the week of the time (nn::fnd::DayOfWeek)
+DECOMP_NOINLINE u8 SvTimeGetWeekday(const SvTime* time); // 0x0075A310
 // the flag next to SvTownData::currentTime (bit 0 of unk_0xED84)
 bool IsTimeFlagSet(const s64* time); // 0x00713EFC
 void ClearTimeFlag(s64* time); // 0x0020DEC0

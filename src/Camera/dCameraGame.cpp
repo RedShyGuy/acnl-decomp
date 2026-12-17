@@ -1557,7 +1557,7 @@ f32 CameraGame::UpdateTransition()
     if (m_Transition != -1) {
         const Transition* transition = camera::GetTransition(m_Transition);
         if (m_TransitionTime <= transition->frames) {
-            f32 ratio = Func176364(m_TransitionTime, transition->start, transition->frames, transition->accel,
+            f32 ratio = GetEasedRatio(m_TransitionTime, transition->start, transition->frames, transition->accel,
                                    transition->decel);
             m_Position = m_From.position + (m_To.position - m_From.position) * ratio;
             m_Offset = m_From.offset + (m_To.offset - m_From.offset) * ratio;

@@ -80,10 +80,10 @@ void GetVillagerFashionLooks(const u16* villager, script::IWord* word, u32 index
     script::StrMgr::s_pInstance->GetString(word, "STR_Fashion_Looks", looks != 0 ? looks - 1 : 1);
 }
 
-// 0x0071C38C
-s32 Func71C38C(const u16* villager)
+// 0x0071C38C (name is ours)
+s32 GetVillagerRace(const u16* villager)
 {
-    return GetEntry(villager)->unk2;
+    return GetEntry(villager)->race;
 }
 
 // 0x0071C3C8 (name is ours)

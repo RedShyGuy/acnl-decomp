@@ -114,3 +114,17 @@ void SvHouseExterior::SetDefault()
     housePavement = 1;
     houseMailBox = 11;
 }
+
+// 0x002D5624 (name is ours)
+void SvRoom::SetItem(const SvFgName& item, u32 x, u32 z, u32 layer)
+{
+    if (layer == 0) {
+        if (x < 10 && z < 10) {
+            roomItems[z * 10 + x] = item;
+        }
+    } else if (layer == 1) {
+        if (x < 8 && z < 8) {
+            roomItemsPlacedOnOtherRoomItems[z * 8 + x] = item;
+        }
+    }
+}

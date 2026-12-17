@@ -1,4 +1,5 @@
 #include "Player/dPlayerShoesBank.h"
+#include "Player/dPlayerModelPath.h"
 #include "Bs/dBsPlayerMgr.h"
 
 #include "Bank/bank_Extern.h"
@@ -8,7 +9,7 @@
 // 0x002A214C slot 0x10 (name is ours)
 bool PlayerShoesBank::LoadResource(const Keyword& keyword, u32 slot)
 {
-    const char* path = Func179978(&keyword);
+    const char* path = GetShoesModelPath(&keyword);
     sead::Heap* heap = GetAllocator(slot)->m_pHeap;
     if (path == NULL) {
         return false;
@@ -40,7 +41,7 @@ bool PlayerShoesBank::Finalize(const Keyword& keyword, u32 slot)
 // 0x002A2470 slot 0x14 (name is ours)
 s32 PlayerShoesBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 {
-    const char* path = Func179978(&keyword);
+    const char* path = GetShoesModelPath(&keyword);
     sead::Heap* heap = GetAllocator(slot)->m_pHeap;
     if (path == NULL) {
         return 2;

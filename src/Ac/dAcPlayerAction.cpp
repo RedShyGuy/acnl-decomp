@@ -1993,7 +1993,7 @@ void AcPlayer::OnCatchJunk(const SvFgName& item)
     }
     AddPermitPoint(player);
     if (IsNetPlayerSaveValid(static_cast<netgame::PlayerNo>(m_PlayerNo))) {
-        Func24BA04(&player->initiative, SvInitiative::ClearWater, 1);
+        player->initiative.AddProgress(SvInitiative::ClearWater, 1);
     }
     GetCensus()->AddJunkCatch(item::GetIndex(item), 1);
 }
@@ -2022,67 +2022,67 @@ void AcPlayer::OnCatchFish(const SvFgName& fish)
     if (initiative == NULL) {
         return;
     }
-    Func24BA04(initiative, SvInitiative::ReelEm, 1);
+    initiative->AddProgress(SvInitiative::ReelEm, 1);
     switch (GetFgNameId(&fish)) {
     case SvFgName::NAME_KOI:
-        Func24BA04(initiative, SvInitiative::Koi, 1);
+        initiative->AddProgress(SvInitiative::Koi, 1);
         break;
     case SvFgName::NAME_SOFT_SHELLED_TURTLE:
-        Func24BA04(initiative, SvInitiative::SoftShelledTurtle, 1);
+        initiative->AddProgress(SvInitiative::SoftShelledTurtle, 1);
         break;
     case SvFgName::NAME_GIANT_SNAKEHEAD:
-        Func24BA04(initiative, SvInitiative::GiantSnakehead, 1);
+        initiative->AddProgress(SvInitiative::GiantSnakehead, 1);
         break;
     case SvFgName::NAME_PIKE:
-        Func24BA04(initiative, SvInitiative::Pike, 1);
+        initiative->AddProgress(SvInitiative::Pike, 1);
         break;
     case SvFgName::NAME_STRINGFISH:
-        Func24BA04(initiative, SvInitiative::Stringfish, 1);
+        initiative->AddProgress(SvInitiative::Stringfish, 1);
         break;
     case SvFgName::NAME_SALMON:
-        Func24BA04(initiative, SvInitiative::Salmon, 1);
+        initiative->AddProgress(SvInitiative::Salmon, 1);
         break;
     case SvFgName::NAME_KING_SALMON:
-        Func24BA04(initiative, SvInitiative::KingSalmon, 1);
+        initiative->AddProgress(SvInitiative::KingSalmon, 1);
         break;
     case SvFgName::NAME_MITTEN_CRAB:
-        Func24BA04(initiative, SvInitiative::MittenCrab, 1);
+        initiative->AddProgress(SvInitiative::MittenCrab, 1);
         break;
     case SvFgName::NAME_NIBBLE_FISH:
-        Func24BA04(initiative, SvInitiative::NibbleFish, 1);
+        initiative->AddProgress(SvInitiative::NibbleFish, 1);
         break;
     case SvFgName::NAME_DORADO:
-        Func24BA04(initiative, SvInitiative::Dorado, 1);
+        initiative->AddProgress(SvInitiative::Dorado, 1);
         break;
     case SvFgName::NAME_SADDLED_BICHIR:
-        Func24BA04(initiative, SvInitiative::SaddledBichir, 1);
+        initiative->AddProgress(SvInitiative::SaddledBichir, 1);
         break;
     case SvFgName::NAME_NAPOLEONFISH:
-        Func24BA04(initiative, SvInitiative::Napoleonfish, 1);
+        initiative->AddProgress(SvInitiative::Napoleonfish, 1);
         break;
     case SvFgName::NAME_MORAY_EEL:
-        Func24BA04(initiative, SvInitiative::MorayEel, 1);
+        initiative->AddProgress(SvInitiative::MorayEel, 1);
         break;
     case SvFgName::NAME_TUNA:
-        Func24BA04(initiative, SvInitiative::Tuna, 1);
+        initiative->AddProgress(SvInitiative::Tuna, 1);
         break;
     case SvFgName::NAME_BLUE_MARLIN:
-        Func24BA04(initiative, SvInitiative::BlueMarlin, 1);
+        initiative->AddProgress(SvInitiative::BlueMarlin, 1);
         break;
     case SvFgName::NAME_OCEAN_SUNFISH:
-        Func24BA04(initiative, SvInitiative::OceanSunfish, 1);
+        initiative->AddProgress(SvInitiative::OceanSunfish, 1);
         break;
     case SvFgName::NAME_HAMMERHEAD_SHARK:
     case SvFgName::NAME_SHARK:
     case SvFgName::NAME_SAW_SHARK:
     case SvFgName::NAME_WHALE_SHARK:
-        Func24BA04(initiative, SvInitiative::Shark, 1);
+        initiative->AddProgress(SvInitiative::Shark, 1);
         break;
     case SvFgName::NAME_OARFISH:
-        Func24BA04(initiative, SvInitiative::Oarfish, 1);
+        initiative->AddProgress(SvInitiative::Oarfish, 1);
         break;
     case SvFgName::NAME_COELACANTH:
-        Func24BA04(initiative, SvInitiative::Coelacanth, 1);
+        initiative->AddProgress(SvInitiative::Coelacanth, 1);
         break;
     }
 }
@@ -2143,53 +2143,53 @@ void AcPlayer::OnCatchInsect(const SvFgName& insect)
     if (initiative == NULL) {
         return;
     }
-    Func24BA04(initiative, SvInitiative::BugBoss, 1);
+    initiative->AddProgress(SvInitiative::BugBoss, 1);
     switch (GetFgNameId(&insect)) {
     case SvFgName::NAME_CICADA_SHELL:
-        Func24BA04(initiative, SvInitiative::CicadaResearch, 1);
+        initiative->AddProgress(SvInitiative::CicadaResearch, 1);
         break;
     case SvFgName::NAME_BEE:
-        Func24BA04(initiative, SvInitiative::Beekeeper, 1);
+        initiative->AddProgress(SvInitiative::Beekeeper, 1);
         break;
     case SvFgName::NAME_MOLE_CRICKET:
-        Func24BA04(initiative, SvInitiative::MoleCricket, 1);
+        initiative->AddProgress(SvInitiative::MoleCricket, 1);
         break;
     case SvFgName::NAME_BANDED_DRAGONFLY:
-        Func24BA04(initiative, SvInitiative::BandedDragonfly, 1);
+        initiative->AddProgress(SvInitiative::BandedDragonfly, 1);
         break;
     case SvFgName::NAME_PETALTAIL_DRAGONFLY:
-        Func24BA04(initiative, SvInitiative::PetaltailDragonfly, 1);
+        initiative->AddProgress(SvInitiative::PetaltailDragonfly, 1);
         break;
     case SvFgName::NAME_TARANTULA:
-        Func24BA04(initiative, SvInitiative::Tarantula, 1);
+        initiative->AddProgress(SvInitiative::Tarantula, 1);
         break;
     case SvFgName::NAME_SCORPION:
-        Func24BA04(initiative, SvInitiative::Scorpion, 1);
+        initiative->AddProgress(SvInitiative::Scorpion, 1);
         break;
     case SvFgName::NAME_WALKING_LEAF:
-        Func24BA04(initiative, SvInitiative::WalkingLeaf, 1);
+        initiative->AddProgress(SvInitiative::WalkingLeaf, 1);
         break;
     case SvFgName::NAME_TIGER_BEETLE:
-        Func24BA04(initiative, SvInitiative::TigerBeetle, 1);
+        initiative->AddProgress(SvInitiative::TigerBeetle, 1);
         break;
     case SvFgName::NAME_ORCHID_MANTIS:
-        Func24BA04(initiative, SvInitiative::OrchidMantis, 1);
+        initiative->AddProgress(SvInitiative::OrchidMantis, 1);
         break;
     case SvFgName::NAME_BIRDWING_BUTTERFLY:
-        Func24BA04(initiative, SvInitiative::BirdwingButterfly, 1);
+        initiative->AddProgress(SvInitiative::BirdwingButterfly, 1);
         break;
     case SvFgName::NAME_DIVING_BEETLE:
-        Func24BA04(initiative, SvInitiative::DivingBeetle, 1);
+        initiative->AddProgress(SvInitiative::DivingBeetle, 1);
         break;
     case SvFgName::NAME_HORNED_ATLAS:
     case SvFgName::NAME_HORNED_ELEPHANT:
     case SvFgName::NAME_HORNED_HERCULES:
-        Func24BA04(initiative, SvInitiative::HQHornedBeetle, 1);
+        initiative->AddProgress(SvInitiative::HQHornedBeetle, 1);
         break;
     case SvFgName::NAME_RAINBOW_STAG:
     case SvFgName::NAME_CYCLOMMATUS_STAG:
     case SvFgName::NAME_GOLDEN_STAG:
-        Func24BA04(initiative, SvInitiative::HQStagBeetle, 1);
+        initiative->AddProgress(SvInitiative::HQStagBeetle, 1);
         break;
     }
 }
@@ -4312,7 +4312,7 @@ void AcPlayer::UpdateNetSlip()
         const math::Angle16Vec3 effectRotate = {{0}, m_Rotation.y, {0}};
         m_ParticleC34.SetTransform(&m_RightFootPosition, &effectRotate, true);
     }
-    const bool isHit = m_MoveTest.IsHit(15) || m_Body4FC.IsUnknown30(0x7FFFFFFF);
+    const bool isHit = m_MoveTest.IsHit(15) || m_Body4FC.IsTouching(0x7FFFFFFF);
     bool isDone;
     if (m_Unknown5BA[3] == 0) {
         isDone = true;
@@ -4680,7 +4680,7 @@ void AcPlayer::OnPullOut(s32 x, s32 z, SvFgName item)
     if (IsNetPlayerSaveValid(static_cast<netgame::PlayerNo>(m_PlayerNo))) {
         SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if (initiative != NULL) {
-            Func24BA04(initiative, SvInitiative::GardenGrooming, 1);
+            initiative->AddProgress(SvInitiative::GardenGrooming, 1);
         }
     }
     GetCensus()->AddWeedsPulled(1);
@@ -4694,7 +4694,7 @@ void AcPlayer::OnCatchSnowflake(const SvFgName&)
     }
     SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (initiative != NULL) {
-        Func24BA04(initiative, SvInitiative::SnagASnowflake, 1);
+        initiative->AddProgress(SvInitiative::SnagASnowflake, 1);
     }
     GetCensus()->AddSnowflakesCaught(1);
 }
@@ -5402,7 +5402,7 @@ void AcPlayer::UpdateSlingshotShots()
             continue;
         }
         SlingshotShot& shot = m_SlingshotShots[i];
-        if (shot.body.IsUnknown30(0x200)) {
+        if (shot.body.IsTouching(0x200)) {
             m_SlingshotShotFlags.Clear(i);
             shot.trail.Release();
             continue;
@@ -8224,7 +8224,7 @@ void AcPlayer::BeginDoorEnter(const PlayerState*)
         if (kind == 3) {
             SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
             if (initiative != NULL) {
-                Func24BA04(initiative, SvInitiative::ResettiOutreach, 1);
+                initiative->AddProgress(SvInitiative::ResettiOutreach, 1);
             }
         }
     } else {
@@ -9144,7 +9144,7 @@ void AcPlayer::OnOutfitChanged(bool isUncounted)
     }
     SvPlayer* player = SvGetNetPlayerEntry(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if ((player != NULL && Func23DF58(player)) || Func23E810(player) || Func23E79C(player)) {
-        Func24BA04(&player->initiative, SvInitiative::LuckyItem, 1);
+        player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
     }
 }
 
@@ -12865,7 +12865,7 @@ void AcPlayer::UpdatePickUpShowOff()
             label = SYS_PLAYER_MUSHROOM_WAS_ITEM;
             SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
             if (initiative != NULL) {
-                Func24BA04(initiative, SvInitiative::Mushroom, 1);
+                initiative->AddProgress(SvInitiative::Mushroom, 1);
             }
         } else if (kind == item::KIND_LOST_QUEST) {
             label = isRelease ? SYS_PLAYER_SOMEBODY_DROPPED_ITEM : SYS_PLAYER_PICKED_UP_LOST_ITEM;
@@ -13637,16 +13637,16 @@ void AcPlayer::OnCatchSeaCreature(const SvFgName& item)
     UpdateCaughtSeaCreatureSize(item);
     SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (initiative != NULL) {
-        Func24BA04(initiative, SvInitiative::DiveDeep, 1);
+        initiative->AddProgress(SvInitiative::DiveDeep, 1);
         switch (GetFgNameId(&item)) {
         case SvFgName::NAME_SPIDER_CRAB:
-            Func24BA04(initiative, SvInitiative::SpiderCrab, 1);
+            initiative->AddProgress(SvInitiative::SpiderCrab, 1);
             break;
         case SvFgName::NAME_HORSESHOE_CRAB:
-            Func24BA04(initiative, SvInitiative::HorseshoeCrab, 1);
+            initiative->AddProgress(SvInitiative::HorseshoeCrab, 1);
             break;
         case SvFgName::NAME_GIANT_ISOPOD:
-            Func24BA04(initiative, SvInitiative::GiantIsopod, 1);
+            initiative->AddProgress(SvInitiative::GiantIsopod, 1);
             break;
         }
     }

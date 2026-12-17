@@ -340,7 +340,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 npc->m_Action.RequestState0(0, g_Unknown8816A4);
                 npc->m_Flags.Set(2, true);
                 npc->m_Flags.Set(1, true);
-                Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::InteriorDesign, 1);
+                SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::InteriorDesign, 1);
                 GetCensus()->AddSaharaRedecorations(1);
                 return RESULT_DONE;
             }

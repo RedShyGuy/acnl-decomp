@@ -182,7 +182,7 @@ void SvPlayer::CollectInitiativeCoupons()
 {
     SvEncValue* coupons = &meowCouponData.meowCoupons;
     meowCouponData.Func2BF528();
-    coupons->Add(Func24AC8C(&initiative), 99999);
+    coupons->Add(initiative.CollectCoupons(), 99999);
 }
 
 // 0x006BDB84 (name is ours)
@@ -451,7 +451,7 @@ void SvPlayer::InitializeNew(u32 a, u32 b, u32 c, const SvTownId* town, u32 town
     unlockedItems.Clear();
     pocketMoney.Set(0);
     Func24CE14(&specialMail);
-    Func24AD90(&initiative);
+    initiative.Reset();
     for (s32 i = 0; i < 3; i++) {
         campgroundOrders[i].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
         campgroundOrders[i].unk_0x4 = 0;
@@ -529,7 +529,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     std::memset(unk_0xA3E4, 0, sizeof(unk_0xA3E4));
     std::memset(unk_0xA424, 0, sizeof(unk_0xA424));
     unk_0xA464 = -1;
-    Func24AE04(&initiative);
+    initiative.Clear();
     for (s32 i = 0; i < 3; i++) {
         campgroundOrders[i].item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
         campgroundOrders[i].unk_0x4 = 0;

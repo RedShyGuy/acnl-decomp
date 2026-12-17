@@ -132,8 +132,8 @@ const AcPlayer::TransactionAnims AcPlayer::s_TransactionAnims[4] = {
      HumanAnimName::TRANS_PASS_WAIT1, HumanAnimName::TRANS_RECEIVE1, HumanAnimName::TRANS_RECEIVE2,
      HumanAnimName::TRANS_RECEIVE_WAIT1, HumanAnimName::TRANS_PUTAWAY1},
     {HumanAnimName::MAIL_PASS_1, HumanAnimName::COUNT, HumanAnimName::COUNT, HumanAnimName::COUNT,
-     HumanAnimName::COUNT, HumanAnimName::MAIL_PUTAWAY_1, HumanAnimName::MAIL_RECEIVE_1,
-     HumanAnimName::MAIL_RECEIVE_2},
+     HumanAnimName::MAIL_RECEIVE_1, HumanAnimName::MAIL_RECEIVE_2, HumanAnimName::COUNT,
+     HumanAnimName::MAIL_PUTAWAY_1},
     {HumanAnimName::TRANS_PASS_1, HumanAnimName::TRANS_PASS_2, HumanAnimName::TRANS_PASS_3,
      HumanAnimName::TRANS_PASS_WAIT_1, HumanAnimName::TRANS_RECEIVE_1, HumanAnimName::TRANS_RECEIVE_2,
      HumanAnimName::TRANS_RECEIVE_WAIT_1, HumanAnimName::TRANS_PUTAWAY_1},
@@ -516,14 +516,14 @@ const u16 AcPlayer::s_TumbleCheckAngles[3] = {0xE000, 0x0000, 0x2000};
 // 0x00843BF4
 const u16 AcPlayer::s_SitdownAnimIds[3] = {
     HumanAnimName::CHAIR_SITDOWN_F_1,
-    HumanAnimName::CHAIR_SITDOWN_L_1,
     HumanAnimName::CHAIR_SITDOWN_R_1,
+    HumanAnimName::CHAIR_SITDOWN_L_1,
 };
 // 0x00843BFA
 const u16 AcPlayer::s_StandupAnimIds[3] = {
     HumanAnimName::CHAIR_STANDUP_F_1,
-    HumanAnimName::CHAIR_STANDUP_L_1,
     HumanAnimName::CHAIR_STANDUP_R_1,
+    HumanAnimName::CHAIR_STANDUP_L_1,
 };
 
 // 0x00887890

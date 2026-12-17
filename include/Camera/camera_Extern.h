@@ -14,9 +14,9 @@ namespace math {
 f32 ChaseScale(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566150
 } // namespace math
 
-// the eased ratio of a transition at time: start delays it, it takes frames, accelerates over accel and decelerates
-// over decel frames
-f32 Func176364(f32 time, f32 start, f32 frames, f32 accel, f32 decel); // 0x00176364
+// the eased ratio 0..1 of a transition at time: it starts at start and ends at end, accelerates over the first accel
+// and decelerates over the last decel frames (constant speed between; 1 when accel + decel do not fit; name is ours)
+f32 GetEasedRatio(f32 time, f32 start, f32 end, f32 accel, f32 decel); // 0x00176364
 // the ratio 0..1 of a fade over 10 frames (0 at frame 0, 1 from frame 10 on)
 f32 GetFadeRatio(u8 frame); // 0x004DE1CC
 // out = a + (b - a) * t (the rotations by the 16-bit difference)

@@ -32,8 +32,9 @@ bool Func76910C(const SvFgName* item); // 0x0076910C
 // (through the import thunk of static.crs) the unit x, z has a furniture that the player switches with
 // FTR_SWITCH_HIGH (AcPlayer::FindFtrSwitchHigh; meaning unknown)
 bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
-// the unit two in front can be reached from position (center: the center of the unit)
-bool Func17C5C0(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
+// the furniture actor at the unit x, z two in front (center: the center of the unit) also covers the unit halfway
+// from position to it, and its item has a value of Func302EDC (src/Bs/dBsFtrMgr.cpp; name is ours)
+bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
 namespace bgcheck {
 // the movement test of the actors against the collision (not decompiled yet; names are ours)
 struct MoveTest

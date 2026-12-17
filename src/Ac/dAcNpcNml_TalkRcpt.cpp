@@ -34,6 +34,7 @@
 #include "netgame/dNetGameMgr.h"
 #include "netgame/netgame_Api.h"
 #include "script/dStrMgr.h"
+#include "script/dStrCommonLabel.h"
 #include "script/dTalkPhrase.h"
 #include "script/dTalkSystem.h"
 #include "script/dTalkSeq.h"
@@ -96,7 +97,7 @@ inline script::TalkPhrase* NpcTalkRecept::GetPhrase() const
 }
 
 // (name is ours) the file of the last message of the villager and its personality (read by the text callback
-// Func1702F0)
+// SelectTextNotLastTopic)
 // 0x00985724
 NpcNmlMessage g_NpcNmlMessage;
 
@@ -132,7 +133,7 @@ const char* AcNpcNml::TalkRcpt::s_ApproachFiles[10] = {
 script::WordFix<9> g_PreviousNickname;
 
 // 0x0094E954
-NpcNmlTalkValues g_NpcNmlTalkValues = {1, 0x23, 0, 0, 4, 0, -1, -1, -1, -1, 0, 0, 0, -1, 0, 0, 0};
+NpcNmlTalkValues g_NpcNmlTalkValues = {1, RACE_NUM, 0, 0, 4, 0, 0xFFFF, -1, -1, -1, 0, 0, 0, -1, 0, 0, 0};
 
 // 0x0094E984
 SvFgName g_NpcNmlTalkItem = SvFgName::s_Empty;
@@ -298,10 +299,6 @@ const u32 SELECT_TALK_Q06B = 51;
 
 const u32 Q06B_VALUE_NUM = 5;
 
-// the strings "STR_Common" 27.. by the kind of Func175438
-const u32 COMMON_KIND_BASE = 27;
-
-const u32 COMMON_KIND_NUM = 6;
 
 // the factors of the price of the item of the villager by the index of the number and the mood of the shop (g_Unk954F88)
 // 0x00842A70
@@ -329,10 +326,10 @@ DECOMP_ALWAYS_INLINE AcNpcNml* GetNml(AcNpc* npc)
 // the filters of the menu of the event 17 by the name of the flow
 // 0x009862FC
 const NpcTalkRecept::FlowHandler<script::IFlowRecept::InventoryFilter> s_MenuFilterHandlers[10] = {
-    {"NNPC_Ev_Harvest", Func17D6D0},    {"NNPC_Ev_NpcbdayH", Func17EFE4}, {"NNPC_Ev_HalloweenA", Func17F244},
-    {"NNPC_Q01_Give", Func1733AC},      {"NNPC_Q02_Give", Func1734B4},    {"NNPC_Q05_Give", Func173554},
-    {"NNPC_Q06_B_Give", Func18072C},    {"NNPC_Q07_Req", Func17C570},     {"NNPC_Q11_Sick", Func17C588},
-    {"NNPC_Q12_End", Func180CF4},
+    {"NNPC_Ev_Harvest", FilterHarvestFood},    {"NNPC_Ev_NpcbdayH", FilterNpcBirthdayPresent}, {"NNPC_Ev_HalloweenA", FilterCandy},
+    {"NNPC_Q01_Give", FilterQ01RequestedItem},      {"NNPC_Q02_Give", FilterQ02Give},    {"NNPC_Q05_Give", FilterQ05Give},
+    {"NNPC_Q06_B_Give", FilterQ06TalkItem},    {"NNPC_Q07_Req", FilterLostQuest},     {"NNPC_Q11_Sick", FilterMedicine},
+    {"NNPC_Q12_End", FilterSignatureQuest},
 };
 
 // 0x00986374
@@ -690,10 +687,10 @@ DECOMP_ALWAYS_INLINE bool IsApproachItem(const SvFgName* item, bool isFishBlocke
     default:
         return false;
     }
-    if (Func11B480(&history->unk_0x62, item)) {
+    if (Func11B480(history->unk_0x62, item)) {
         return false;
     }
-    return !Func11B480(&history->unk_0x82, item);
+    return !Func11B480(history->unk_0x82, item);
 }
 
 // the events of the event topics of a free talk (Func641904; also read by 0x00644380)
@@ -920,7 +917,7 @@ const TopicWeights s_TopicWeights2[2] = {{{30, 15, 0, 15, 40, 0, 0}}, {{55, 25, 
 
 // mode 3
 // 0x00842B74
-const TopicWeights s_TopicWeights3[2] = {{{30, 15, 0, 0, 30, 25, 0}}, {{45, 20, 0, 0, 0, 0, 35}}};
+const TopicWeights s_TopicWeights3[2] = {{{30, 15, 0, 0, 30, 25, 0}}, {{45, 20, 0, 0, 0, 35, 0}}};
 
 typedef void (AcNpcNml::TalkRcpt::*TopicSelector)(u8* topic, s32* index);
 
@@ -2607,7 +2604,7 @@ s32 AcNpcNml::TalkRcpt::BranchRe(u32* index, const libms::FlowNodeBranch& node)
             const s32 state = Func760CCC(m_pNpc, &g_NpcNmlTalkValues.unk_0x20);
             *index = state;
             if (state == 1 || state == 2) {
-                m_pTextFilter = Func179C7C;
+                m_pTextFilter = IsTextOfReactionValue;
             } else if (state == 0) {
                 SvNpcData* npcData = GetGardenData()->GetNpcData();
                 SvNpc* npc = m_pNpc != NULL ? GetNml(m_pNpc)->m_pSvNpc : NULL;
@@ -2658,13 +2655,13 @@ void AcNpcNml::TalkRcpt::OnBegin(u8 value)
 // 0x00634EA4 slot 0xC8
 s32 AcNpcNml::TalkRcpt::GetBranch10_11(const script::Tag* tag)
 {
-    // the first label if the tag names the villager (its index), else the second
+    // the first label if the tag names the race of the villager (VillagerRace), else the second
     u8 villager;
     u16 labels[2];
     tag->GetArgs(&villager, labels, 2);
     u32 index = 0;
     if (m_pNpc != NULL && m_pNpc->m_Info.kind == stage::NpcInfo::KIND_ID &&
-        Func71C38C(&m_pNpc->m_Info.villager.id) != villager) {
+        GetVillagerRace(&m_pNpc->m_Info.villager.id) != villager) {
         index = 1;
     }
     return labels[index];
@@ -2793,7 +2790,7 @@ void AcNpcNml::TalkRcpt::GetTag5_31(script::IWord* word, u32 index)
     // the species of the villager
     const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(GetNpcVillagerId(m_pNpc));
     if (entry != NULL) {
-        script::StrMgr::s_pInstance->GetString(word, "STR_Race", entry->unk2);
+        script::StrMgr::s_pInstance->GetString(word, "STR_Race", entry->race);
     }
 }
 
@@ -2829,12 +2826,12 @@ void AcNpcNml::TalkRcpt::GetWord2AC(script::IWord* word, u32 index, u32 subIndex
         if (m_pNpc != NULL) {
             SvNpc* npc = GetNml(m_pNpc)->m_pSvNpc;
             if (npc != NULL) {
-                const u32 kind = Func175438(npc);
-                if (kind != COMMON_KIND_NUM) {
+                const u32 kind = GetMonsterWord(npc);
+                if (kind != MONSTER_WORD_NUM) {
                     BitSet32 set;
-                    set.Init(COMMON_KIND_NUM, true);
+                    set.Init(MONSTER_WORD_NUM, true);
                     set.Remove(kind);
-                    script::StrMgr::s_pInstance->GetString(word, "STR_Common", set.PickRandom() + COMMON_KIND_BASE);
+                    script::StrMgr::s_pInstance->GetString(word, "STR_Common", set.PickRandom() + STR_COMMON_GHOST);
                 }
             }
         }
@@ -2843,9 +2840,9 @@ void AcNpcNml::TalkRcpt::GetWord2AC(script::IWord* word, u32 index, u32 subIndex
         if (m_pNpc != NULL) {
             SvNpc* npc = GetNml(m_pNpc)->m_pSvNpc;
             if (npc != NULL) {
-                const u32 kind = Func175438(npc);
-                if (kind != COMMON_KIND_NUM) {
-                    script::StrMgr::s_pInstance->GetString(word, "STR_Common", kind + COMMON_KIND_BASE);
+                const u32 kind = GetMonsterWord(npc);
+                if (kind != MONSTER_WORD_NUM) {
+                    script::StrMgr::s_pInstance->GetString(word, "STR_Common", kind + STR_COMMON_GHOST);
                 }
             }
         }
@@ -3208,7 +3205,7 @@ void AcNpcNml::TalkRcpt::OnMessageStart(script::TalkLabel* message)
             if (func != NULL) {
                 (this->*func)(message);
             } else {
-                m_pTextCallback = Func1702F0;
+                m_pTextCallback = SelectTextNotLastTopic;
             }
         } else {
             const char* suffix = file->getLength() >= 2 ? file->getCString() + 2 : "";
@@ -3475,7 +3472,7 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
                     Func302F80(&set, item);
                 }
             }
-            isFound = Func16C36C(&set, history);
+            isFound = RemoveHistoryItems(&set, history);
         }
         if (!isFound) {
             set.Clear();
@@ -3483,7 +3480,7 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
             set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
             set.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
             set.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
-            Func16C36C(&set, history);
+            RemoveHistoryItems(&set, history);
         }
         SvFgName item = PickFgName(&set);
         SetItemWord(&item, 0);
@@ -3495,9 +3492,9 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
     } else if (kind == 2) {
         // a trade: the item of the villager and the item it wants for it
         result = TOPIC_AP_C_TRADE;
-        SvFgName item = Func1711A8(svNpc, history, true, &SvFgName::s_Empty, &m_Work.approachC.unk_0x7);
+        SvFgName item = PickApproachCItem(svNpc, history, true, &SvFgName::s_Empty, &m_Work.approachC.unk_0x7);
         SetItemWord(&item, 0);
-        SvFgName wanted = Func1711A8(svNpc, history, false, &item, NULL);
+        SvFgName wanted = PickApproachCItem(svNpc, history, false, &item, NULL);
         m_Work.approachC.itemId = GetFgNameId(&wanted);
         SetItemWord(&wanted, 1);
         m_ItemCtrl.m_Item = item;
@@ -3506,7 +3503,7 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
         m_ItemCtrl.m_NextWrap = 0;
     } else if (kind == 3) {
         result = TOPIC_AP_C_WANT;
-        SvFgName item = Func1711A8(svNpc, history, true, &SvFgName::s_Empty, &m_Work.approachC.unk_0x7);
+        SvFgName item = PickApproachCItem(svNpc, history, true, &SvFgName::s_Empty, &m_Work.approachC.unk_0x7);
         m_Work.approachC.itemId = GetFgNameId(&item);
         SetItemWord(&item, 0);
         m_ItemCtrl.m_Item = item;
@@ -7856,7 +7853,7 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
                         Func302F80(&set, own);
                     }
                 }
-                if (Func16C36C(&set, history) && set.KeepPriceBelow(4000) &&
+                if (RemoveHistoryItems(&set, history) && set.KeepPriceBelow(4000) &&
                     set.KeepPriceAtLeast(1)) {
                     isPicked = true;
                 }
@@ -7881,7 +7878,7 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
                 }
                 set.KeepPriceBelow(4000);
                 set.KeepPriceAtLeast(1);
-                Func16C36C(&set, history);
+                RemoveHistoryItems(&set, history);
             }
             item = PickFgName(&set);
         } else {
@@ -8646,7 +8643,7 @@ s32 AcNpcNml::TalkRcpt::EventEvAprilfool(libms::Flow* flow, const libms::FlowNod
             void* npcs = GetGardenPlus()->data.npcData.npcs;
             BitSet32 villagers;
             villagers.Init(VILLAGER_NUM, false);
-            Func18D83C(&villagers, true);
+            CollectSettledVillagers(&villagers, true);
             const SvPlayerUnk8F77& data = player->unk_0x8F77;
             if (data.unk_0x11_6 && !data.unk_0x11_7) {
                 const u32 kept = data.unk_0x11_2;
@@ -8728,7 +8725,7 @@ void AcNpcNml::TalkRcpt::Func642800(u8 value)
         KeepItem(&item);
         SvNpcHomeHistory* history = GetHomeHistory();
         if (history != NULL) {
-            Func11438C(&history->unk_0x82, &item);
+            Func11438C(history->unk_0x82, &item);
         }
         Func2BFF98(inventory, static_cast<s8>(m_Work.approachC.unk_0x7), &SvFgName::s_Empty, 0, 1);
         m_BellsDiff = m_Work.approachC.price;
@@ -8743,7 +8740,7 @@ void AcNpcNml::TalkRcpt::Func642800(u8 value)
         KeepItem(&item);
         SvNpcHomeHistory* history = GetHomeHistory();
         if (history != NULL) {
-            Func11438C(&history->unk_0x82, &item);
+            Func11438C(history->unk_0x82, &item);
         }
         Func2BFF98(inventory, static_cast<s8>(m_Work.approachC.unk_0x7), &SvFgName::s_Empty, 0, 1);
     } else {
@@ -9292,7 +9289,7 @@ void AcNpcNml::TalkRcpt::Func643A58(u8 value)
         given = *inventory->GetItem(static_cast<s8>(m_Work.approachC.unk_0x7), NULL);
         SvNpcHomeHistory* history = GetHomeHistory();
         if (history != NULL) {
-            Func11438C(&history->unk_0x82, &given);
+            Func11438C(history->unk_0x82, &given);
         }
         Func2BFF98(inventory, static_cast<s8>(m_Work.approachC.unk_0x7), &SvFgName::s_Empty, 0, 1);
     }
@@ -9331,7 +9328,7 @@ void AcNpcNml::TalkRcpt::Func643D08(const SvFgName* item)
 {
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
-        Func11438C(&history->unk_0x62, item);
+        Func11438C(history->unk_0x62, item);
     }
 }
 
@@ -9341,7 +9338,7 @@ void AcNpcNml::TalkRcpt::Func643D30(const SvFgName* item)
 {
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
-        Func11438C(&history->unk_0x82, item);
+        Func11438C(history->unk_0x82, item);
     }
 }
 
@@ -9603,7 +9600,7 @@ void AcNpcNml::TalkRcpt::MessageReQ03(script::TalkLabel* message)
 {
     MessageReNewyearPatrick(message);
     if (g_NpcNmlTalkValues.unk_0x1C != 0) {
-        m_pTextCallback = Func169B5C;
+        m_pTextCallback = SelectTextReQ03;
     }
 }
 
@@ -10344,7 +10341,7 @@ void AcNpcNml::TalkRcpt::MessageAiSpot(script::TalkLabel* message)
     if (npc != NULL && npc->unk_0x250F == 22) {
         g_NpcNmlTalkValues.unk_0x3 = 1;
     }
-    m_pTextCallback = Func16C52C;
+    m_pTextCallback = SelectTextAiSpot;
 }
 
 // 0x006462B0
@@ -10513,7 +10510,7 @@ void AcNpcNml::TalkRcpt::Slot108EvXmas(const Event* event)
     SvFgName item(*Func70CAD0(player->santaBagInv));
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
-        Func11438C(&history->unk_0x82, &item);
+        Func11438C(history->unk_0x82, &item);
     }
     KeepItem(&item);
     item.Wrap();
@@ -10678,7 +10675,7 @@ void AcNpcNml::TalkRcpt::MessageRe7days(script::TalkLabel* message)
     nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&history->unk_0xD6);
     g_NpcNmlTalkValues.unk_0x14 = time::Func2FD4D8(time::GetCurrentDate(), &date, true);
     g_NpcNmlTalkValues.unk_0x18 = player->unk_0x8F38;
-    m_pTextCallback = Func16E198;
+    m_pTextCallback = SelectTextRe7days;
 }
 
 // 0x00646FEC
@@ -10762,7 +10759,7 @@ void AcNpcNml::TalkRcpt::Func647124()
         SetTownVillagerWord(npc->m_VillagerIndex, 1);
     }
     g_NpcNmlRoomValues.unk_0x4 = PlayerGetActorNum();
-    m_pTextCallback = Func171D78;
+    m_pTextCallback = SelectTextRoom;
 }
 
 // 0x00647268
@@ -10813,7 +10810,7 @@ void AcNpcNml::TalkRcpt::Slot108Q01Give(const Event* event)
         ClearSelectedPocketItem();
         SvNpcHomeHistory* home = GetHomeHistory();
         if (home != NULL) {
-            Func11438C(&home->unk_0x82, &item);
+            Func11438C(home->unk_0x82, &item);
         }
         Func64C9AC(&reward, 0, true);
         SetItemWord(&reward, 1);
@@ -10944,7 +10941,7 @@ void AcNpcNml::TalkRcpt::Slot108Q05Give(const Event* event)
         Func112FB0(npc, value, NULL, 1);
         SvNpcHomeHistory* home = GetHomeHistory();
         if (home != NULL) {
-            Func11438C(&home->unk_0x82, &item);
+            Func11438C(home->unk_0x82, &item);
         }
         SvFgName reward(data->unk_0x10);
         m_ItemCtrl.m_Item = reward;
@@ -11222,7 +11219,7 @@ void AcNpcNml::TalkRcpt::MessageRe30days(script::TalkLabel* message)
     nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&history->unk_0xD6);
     g_NpcNmlTalkValues.unk_0x14 = time::Func2FD4D8(time::GetCurrentDate(), &date, true);
     g_NpcNmlTalkValues.unk_0x18 = player->unk_0x8F38;
-    m_pTextCallback = Func170548;
+    m_pTextCallback = SelectTextRe30days;
 }
 
 // 0x00648450
@@ -11235,7 +11232,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstA(script::TalkLabel* message)
     if (owner != NULL && Func63D804(&first, &second, 0)) {
         g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(first);
         g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(second);
-        m_pTextFilter = Func16C860;
+        m_pTextFilter = IsTextInRange;
     }
 }
 
@@ -11249,7 +11246,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstB(script::TalkLabel* message)
     if (owner != NULL && Func63D804(&first, &second, 0)) {
         g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(first);
         g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(second);
-        m_pTextFilter = Func16C860;
+        m_pTextFilter = IsTextInRange;
     }
     SvNpc* npc = GetSvNpc();
     if (npc != NULL) {
@@ -11275,7 +11272,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstC(script::TalkLabel* message)
         if (owner != NULL && Func63D804(&first, &second, 0)) {
             g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(first);
             g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(second);
-            m_pTextFilter = Func16C860;
+            m_pTextFilter = IsTextInRange;
         }
         SvNpc* svNpc = GetSvNpc();
         if (svNpc != NULL) {
@@ -11294,7 +11291,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstC(script::TalkLabel* message)
         if (Func63D804(&first, &second, 10)) {
             g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(first);
             g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(second);
-            m_pTextFilter = Func16C860;
+            m_pTextFilter = IsTextInRange;
         }
     } else {
         if (Func11A1E0(npc)) {
@@ -11304,7 +11301,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstC(script::TalkLabel* message)
             g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(22);
             g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(23);
         }
-        m_pTextFilter = Func16C860;
+        m_pTextFilter = IsTextInRange;
     }
     SetTownWord(&npc->townId1, 0);
 }
@@ -11486,7 +11483,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstD(script::TalkLabel* message)
     }
     g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(first);
     g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(second);
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
     if (!isKind3) {
         SetTownWord(&npc->townId1, 0);
     }
@@ -11519,7 +11516,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstE(script::TalkLabel* message)
     }
     g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(number);
     g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(number);
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
 }
 
 // 0x00648CF4
@@ -11538,7 +11535,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstV(script::TalkLabel* message)
         g_NpcNmlTalkValues.unk_0xC = owner->GetTextIndexByNumber(4);
         g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(6);
     }
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
 }
 
 // 0x00648D98
@@ -11552,7 +11549,7 @@ void AcNpcNml::TalkRcpt::MessageSpMuseum(script::TalkLabel* message)
     } else {
         g_NpcNmlTalkValues.unk_0x2 = 0;
     }
-    m_pTextCallback = Func170650;
+    m_pTextCallback = SelectTextSpMuseum;
 }
 
 // 0x00648E3C
@@ -11691,7 +11688,7 @@ void AcNpcNml::TalkRcpt::MessageApDMoving(script::TalkLabel* message)
         g_NpcNmlTalkValues.unk_0x10 = 0;
         g_NpcNmlTalkValues.unk_0xC = 0;
     }
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
     m_Func2C8 = &TalkRcpt::Func64660C;
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
@@ -11720,7 +11717,7 @@ void AcNpcNml::TalkRcpt::MessageReSitting(script::TalkLabel* message)
         }
     }
     g_NpcNmlTalkValues.unk_0x24 = 0;
-    m_pTextCallback = Func16E208;
+    m_pTextCallback = SelectTextReSitting;
     AcNpc* npc = m_pNpc;
     if (npc == NULL || static_cast<AcNpcNml*>(npc)->vf_0x194()) {
         return;
@@ -11834,7 +11831,7 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
                             if (item == NULL || item->IsEmpty()) {
                                 continue;
                             }
-                            if (Func11B480(&history->unk_0x62, item) || Func11B480(&history->unk_0x82, item)) {
+                            if (Func11B480(history->unk_0x62, item) || Func11B480(history->unk_0x82, item)) {
                                 continue;
                             }
                             const item::Kind kind = item->GetKind();
@@ -11879,7 +11876,7 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
                 items.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
                 items.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
                 items.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
-                if (!Func16C36C(&items, GetHomeHistory())) {
+                if (!RemoveHistoryItems(&items, GetHomeHistory())) {
                     items.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
                     items.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
                     items.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
@@ -11894,7 +11891,7 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
         }
         }
     }
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
     SvPlayer* current = SvGetCurrentPlayer();
     if (current != NULL) {
         current->unk_0x8F77.unk_0x11_0 = 1;
@@ -11904,9 +11901,9 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
 // 0x00649B24
 void AcNpcNml::TalkRcpt::MessageDreamField(script::TalkLabel* message)
 {
-    g_NpcNmlTalkValues.unk_0x6 = -1;
+    g_NpcNmlTalkValues.villagerId = 0xFFFF;
     if (m_pNpc != NULL) {
-        g_NpcNmlTalkValues.unk_0x6 = m_pNpc->m_Info.villager.id;
+        g_NpcNmlTalkValues.villagerId = m_pNpc->m_Info.villager.id;
     }
     SvPlayerData* players = &GetGardenPlus()->data.players;
     SvPlayer* player = Func71AD8C(players);
@@ -11919,7 +11916,7 @@ void AcNpcNml::TalkRcpt::MessageDreamField(script::TalkLabel* message)
         SetPlayerWord(&player->playerInfo, 1);
         SetImpressionWord(player, 1);
     }
-    m_pTextCallback = Func17485C;
+    m_pTextCallback = SelectTextDreamField;
 }
 
 // 0x00649BE8
@@ -12208,14 +12205,14 @@ void AcNpcNml::TalkRcpt::MessageEvFireworks(script::TalkLabel* message)
         g_NpcNmlTalkValues.unk_0x10 = owner->GetTextIndexByNumber(8);
         break;
     }
-    m_pTextFilter = Func16C860;
+    m_pTextFilter = IsTextInRange;
 }
 
 // 0x0064A574
 void AcNpcNml::TalkRcpt::MessageFreeDMoving(script::TalkLabel* message)
 {
     m_Func2C8 = &TalkRcpt::Func64660C;
-    m_pTextCallback = Func1702F0;
+    m_pTextCallback = SelectTextNotLastTopic;
 }
 
 // 0x0064A598
@@ -12568,11 +12565,11 @@ void AcNpcNml::TalkRcpt::MessageFreeFNewyear(script::TalkLabel* message)
 {
     SvNpc* npc = GetSvNpc();
     if (npc != NULL) {
-        g_NpcNmlTalkValues.unk_0x1 = Func113A00(FindVillagerEntry(npc->npc.villagerId));
+        g_NpcNmlTalkValues.race = GetRaceOfEntry(FindVillagerEntry(npc->npc.villagerId));
     } else {
-        g_NpcNmlTalkValues.unk_0x1 = 0;
+        g_NpcNmlTalkValues.race = RACE_CAT;
     }
-    m_pTextCallback = Func178AF8;
+    m_pTextCallback = SelectTextFreeFNewyear;
 }
 
 // 0x0064AFA4 (name is ours)
@@ -13256,7 +13253,7 @@ void AcNpcNml::TalkRcpt::MessageFreeAClothesP(script::TalkLabel* message)
         event::Func30F6DC(&history->date4, time::GetCurrentDate());
         history->unk_0xEE = g_NpcNmlTalkValues.unk_0x8;
     }
-    m_pTextCallback = Func1702F0;
+    m_pTextCallback = SelectTextNotLastTopic;
 }
 
 // 0x0064C984
@@ -13274,7 +13271,7 @@ void AcNpcNml::TalkRcpt::Func64C9AC(const SvFgName* item, u32 b, bool isNpc)
     SetPocketItemAndNotify(item, b);
     SvNpcHomeHistory* history = GetHomeHistory();
     if (history != NULL) {
-        Func11438C(&history->unk_0x62, item);
+        Func11438C(history->unk_0x62, item);
     }
     if (isNpc) {
         SvNpc* npc = GetSvNpc();

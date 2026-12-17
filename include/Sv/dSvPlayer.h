@@ -1166,6 +1166,8 @@ struct SvPlayer : SvPlayerUnk0 {
     void AddBellsFromReese(u32 value); // 0x006BD9FC
     void Func6BDA0C(); // 0x006BDA0C
     void CollectInitiativeCoupons(); // 0x006BDB48
+    // the initiatives of the player are updated (SvPlayerInitiative::Update; Thumb; name is ours)
+    void UpdateInitiative(const nn::fnd::DateTimeParameters* date, u8 townSlot); // 0x001187CC
     void Func6BDBCC(u32 index); // 0x006BDBCC
     // when the player leaves the island (tested by the user): the pockets are sold, money at full value, the other
     // items at 1/80 of their price (fruit 1/400, see Func76A018; the held item unless IsRentalItem holds for it), the sum
@@ -1204,8 +1206,8 @@ struct SvPlayer : SvPlayerUnk0 {
     // the savings of the bank go up (at most 999,999,999) / down (the ATM; names are ours)
     void AddSavings(u32 value); // 0x00305B84
     void SubSavings(u32 value); // 0x00614804
-    // the loan still to pay: 0 when the house upgrade is finished (copy in the common area; name is ours)
-    DECOMP_EMIT_COPY u32 GetDebt() const // 0x0076F0E8
+    // the loan still to pay: 0 when the house upgrade is finished (copy in the common area, always called; name is ours)
+    DECOMP_NOINLINE DECOMP_EMIT_COPY u32 GetDebt() const // 0x0076F0E8
     {
         if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
             return 0;
@@ -1323,6 +1325,8 @@ struct SvPlayerData {
     // player (4: none)
     u32 CountValid(); // 0x0071AC58
     u32 GetIndex(const SvPlayer* player); // 0x0030A1FC
+    // the initiatives of the players with a valid personal id are updated (no caller in code.bin; name is ours)
+    void UpdateInitiatives(const nn::fnd::DateTimeParameters* date); // 0x0027ABB4
 
     /* 0x0000 */ SvPlayer players[4];
 };
@@ -1332,12 +1336,15 @@ ASSERT_SIZE(SvPlayerData, 0x29200);
 u32 Func76E7CC(SvPlayer* player); // 0x0076E7CC
 // the place of the reaction in slot among the 40 reactions (table 0x008902A4), -1: none (a copy in the area 0x717xxx)
 s32 Func7173E4(const SvEmoticons* emotes, u32 slot); // 0x007173E4
+// (open) all reactions of the table 0x008902A4 are among the 40 reactions of the player (initiative JokesOnYou)
+bool Func7172B4(const SvEmoticons* emotes); // 0x007172B4
 // (open) a player of the save data (starts like Func71AD8C: a valid player with bit 4 of +0x5700; the reaction menu on
 // the amiibo Camera stage takes it, else the first player)
 SvPlayer* Func27AC0C(SvPlayerData* players); // 0x0027AC0C
+// the player of an index of the town (NULL: index >= 4)
+SvPlayer* Func302030(SvPlayerData* players, u32 index); // 0x00302030
 void Func58381C(SvPlayer* player); // 0x0058381C
 void Func5836A8(SvPlayer* player); // 0x005836A8
-u32 Func24AC8C(SvPlayerInitiative* initiative); // 0x0024AC8C
 // (open) the value of an item when the pockets are sold on leaving the island: KIND_MONEY at full value, the others
 // price * priceMultiplier / 80 (fruit and KIND_MT_FRUIT a fifth of it, times the count), at least 1 when there is a price
 s32 Func76A018(const SvFgName* item); // 0x0076A018
@@ -1353,7 +1360,6 @@ u16 Func76981C(const SvFgName& item); // 0x0076981C
 void Func20C8AC(SvPlayer* player, u32 a, u32 b, u32 c, const SvTownId* town, u32 townSlot); // 0x0020C8AC
 void Func24E2B4(SvEmoticons* emoticons); // 0x0024E2B4
 void Func24CE14(SvPlayerSpecialMail* mail); // 0x0024CE14
-void Func24AD90(SvPlayerInitiative* initiative); // 0x0024AD90
 // (the parts of the player when it is cleared, Clear)
 void Func20CABC(SvPlayer* player); // 0x0020CABC
 void Func5C7230(); // 0x005C7230
@@ -1369,7 +1375,6 @@ void Func5BD6CC(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD6CC
 void Func20C3D8(SvPlayerUnk8EE0* data); // 0x0020C3D8
 void Func6CD8A4(SvFgName* dressers); // 0x006CD8A4
 void Func1B5184(SvFgName* santaBagInv); // 0x001B5184
-void Func24AE04(SvPlayerInitiative* initiative); // 0x0024AE04
 // (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
 // before the name of the player is set or after the permit); false: none were added
 bool AddPermitPoints(SvPlayer* player, u32 points, bool isBonus); // 0x00312558

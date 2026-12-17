@@ -210,22 +210,8 @@ struct SvNpcHomeHistory {
     /* 0x002E */ char16 unk_0x2E[17]; // research name: Zerod / Related to class script::WordPtrSv, technically same buffer as UnkName
                                       // (a text of 16 characters: AcNpcNml::TalkRcpt::vf_0x34)
     /* 0x0050 */ char16 unk_0x50[9]; // research name: UnkName / Related to class script::WordPtrSv, technically same buffer as Zerod
-    /* 0x0062 */ SvFgName unk_0x62; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0066 */ SvFgName unk_0x66; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x006A */ SvFgName unk_0x6A; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x006E */ SvFgName unk_0x6E; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0072 */ SvFgName unk_0x72; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0076 */ SvFgName unk_0x76; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x007A */ SvFgName unk_0x7A; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x007E */ SvFgName unk_0x7E; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0082 */ SvFgName unk_0x82; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0086 */ SvFgName unk_0x86; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x008A */ SvFgName unk_0x8A; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x008E */ SvFgName unk_0x8E; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0092 */ SvFgName unk_0x92; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x0096 */ SvFgName unk_0x96; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x009A */ SvFgName unk_0x9A; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x009E */ SvFgName unk_0x9E; // Group 2; Some Item; Set to 0x00007ffe in player ctor
+    /* 0x0062 */ SvFgName unk_0x62[8]; // Group 1; Some Items (a list, empty items at the end); Set to 0x00007ffe in player ctor
+    /* 0x0082 */ SvFgName unk_0x82[8]; // Group 2; Some Items (a list, empty items at the end); Set to 0x00007ffe in player ctor
     /* 0x00A2 */ SvFgName unk_0xA2; // Group 3; Some Item; Set to 0x00007ffe in player ctor
     /* 0x00A6 */ SvFgName unk_0xA6; // Group 4; Some Item; Set to 0x00007ffe in player ctor
     /* 0x00AA */ SvFgName unk_0xAA; // Group 5; Some Item; Set to 0x00007ffe in player ctor

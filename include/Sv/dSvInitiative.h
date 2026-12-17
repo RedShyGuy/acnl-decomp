@@ -6,8 +6,14 @@
 
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
+#include "nn/fnd/fnd_DateTime.h"
+
+struct SvPlayer;
 
 struct SvInitiative {
+    // the number of initiatives (with None; name is ours)
+    static const s32 NUM = 102;
+
     enum Name {
         None = 0x0,
         FashionForward = 0x1,
@@ -114,65 +120,112 @@ struct SvInitiative {
     };
 };
 
-// Monday is ID 1
+// The info of an initiative (table 0x0087A674 of 102 entries, index = SvInitiative::Name; names are ours). The title and the
+// text are the entries id - 1 of STR_LifeSupport_Title/STR_LifeSupport_Explain.
+struct SvInitiativeInfo {
+    // whether the initiative may be offered on a day (to a player of a town slot)
+    typedef bool (*IsAvailableFunc)(const nn::fnd::DateTimeParameters* date, u8 townSlot);
+
+    // the list that offers the initiative: the tutorial (SvPlayerInitiative::tutorialInitiative), the two weekly ones, the
+    // two lists of the days (SvPlayerInitiative::dailyInitiatives[0]/[1]); KIND_NONE: only SvInitiative::None
+    enum Kind {
+        KIND_TUTORIAL = 0,
+        KIND_WEEKLY = 1,
+        KIND_DAILY_0 = 2,
+        KIND_DAILY_1 = 3,
+        KIND_NONE = 4,
+    };
+    // the progress shown in the window as "progress/goal": none, a number, bells (after the texts)
+    enum CountKind {
+        COUNT_NONE = 0,
+        COUNT_NUMBER = 1,
+        COUNT_BELLS = 2,
+    };
+
+    /* 0x0000 */ IsAvailableFunc isAvailable; // NULL: never
+    /* 0x0004 */ u32 kind;                    // Kind
+    /* 0x0008 */ u32 countKind;               // CountKind
+    /* 0x000C */ u32 goal;                    // completed when the progress reaches it
+};
+ASSERT_SIZE(SvInitiativeInfo, 0x10);
+
+// (name is ours) the info of an initiative
+const SvInitiativeInfo* SvGetInitiativeInfo(u32 id); // 0x0029BE48
+
+// The initiatives of a day by the weekday (0: Sunday, like nn::fnd::DateTimeParameters::week)
 struct SvInitiativeWeek {
-    /* 0x0000 */ u8 mondayInitiative; // SvInitiative::Name
-    /* 0x0001 */ u8 tuesdayInitiative; // SvInitiative::Name
-    /* 0x0002 */ u8 wednesdayInitiative; // SvInitiative::Name
-    /* 0x0003 */ u8 thursdayInitiative; // SvInitiative::Name
-    /* 0x0004 */ u8 fridayInitiative; // SvInitiative::Name
-    /* 0x0005 */ u8 saturdayInitiative; // SvInitiative::Name
-    /* 0x0006 */ u8 sundayInitiative; // SvInitiative::Name
+    /* 0x0000 */ u8 days[7]; // SvInitiative::Name
 };
 ASSERT_SIZE(SvInitiativeWeek, 0x7);
 
-// Initiatives
+// Initiatives (method names are ours)
 struct SvPlayerInitiative {
-    // (game code, not decompiled yet)
+    // the bits of initiativeFlags
+    enum {
+        FLAG_COLLECTED = 1 << 0,    // the coupons of the completed initiative were given
+        FLAG_STAMP_SHOWN = 1 << 1,  // the stamp of the completed initiative was shown
+        FLAG_CENSUS_COUNTED = 1 << 2, // the census counted it (SvCensus::AddTownInitiativesCompleted)
+    };
+
+    // cleared (Clear)
     SvPlayerInitiative(); // 0x0024BCEC
 
-    /* 0x0000 */ SvU64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 weeklyInitiatives[2]; // SvInitiative::Name / Set to 0 in player ctor
-    /* 0x000A */ SvInitiativeWeek dailyInitiatives[2]; // Set to 0 in player ctor
-    /* 0x0018 */ u8 unk_0x18; // ???; Set to 0x65 in player ctor
+    // the coupons of the completed initiatives that were not given yet (marked as given, counted by the census; at most
+    // 99999; SvPlayer::CollectInitiativeCoupons)
+    u32 CollectCoupons(); // 0x0024AC8C
+    // the first tutorial: FashionForward when the house of the player is at least level 2, else SmallTalk2 (ModulePrologue)
+    void SetFirstInitiative(const SvPlayer* player); // 0x0024AD5C
+    // all cleared: two copies, for SvPlayer::InitializeNew and SvPlayer::Clear
+    void Reset(); // 0x0024AD90
+    void Clear(); // 0x0024AE04
+    // a new day: some initiatives are completed by the state of the town; in a new week the coupons of the completed
+    // ones are given, all but the tutorial are cleared and the initiatives of the week and of its days are picked
+    void Update(SvPlayer* player, const nn::fnd::DateTimeParameters* date, u8 townSlot); // 0x0024AE78
+    // progress of an initiative that is offered now (CouponKickoff always; not in the Dream Suite); a negative value is
+    // taken off
+    void AddProgress(u32 id, s32 value); // 0x0024BA04
+    // a town reached by train / a town whose visitor came through the gate (each town once, at most 3 / 5)
+    void AddRideTheRailsTown(u32 town); // 0x0024BABC
+    void AddHostTheMostTown(u32 town); // 0x0024BBEC
+    // FLAG_STAMP_SHOWN / FLAG_CENSUS_COUNTED (the census counts it once)
+    void SetStampShown(u32 id); // 0x0024AC74
+    void SetCensusCounted(u32 id); // 0x0024BBBC
+
+    // (copies in the shared area) the initiative of a place of the passport list (0: none; 0 the daily one of list 1, 1
+    // the daily one of list 0, 2/3 the weekly ones; before the explanations only the tutorial (and CouponKickoff))
+    DECOMP_NOINLINE u32 GetInitiative(u32 index) const; // 0x00716500
+    // the coupons of the completed initiatives that were not given yet (ModuleVillage)
+    u32 CountPendingCoupons() const; // 0x0071663C
+    // the coupons of an initiative (by its kind: the tutorial 2, weekly 3, daily list 0 2, daily list 1 1)
+    u32 GetCoupons(u32 id) const; // 0x007166D8
+    // the completed tutorial initiatives
+    u32 CountCompletedTutorials() const; // 0x00716714
+    // a tutorial is completed and the coupons of the current one were given (ModuleOutdoor)
+    bool IsTutorialCollected() const; // 0x0071676C
+    bool IsCompleted(u32 id) const; // 0x007167E8
+    // the initiative is in its list now
+    bool IsOffered(u32 id) const; // 0x00716818
+
+    /* 0x0000 */ SvTime lastUpdate; // the day of the last Update
+    /* 0x0008 */ u8 weeklyInitiatives[2]; // SvInitiative::Name
+    /* 0x000A */ SvInitiativeWeek dailyInitiatives[2]; // SvInitiativeInfo::KIND_DAILY_0 / KIND_DAILY_1
+    /* 0x0018 */ u8 tutorialInitiative; // SvInitiative::Name; 101 (SmallTalk2) after Clear
     /* 0x0019 */ u8 unk_0x19; // ???; Set to 0 in player ctor
     /* 0x001A */ u8 unk_0x1A; // ???; Set to 0 in player ctor
     /* 0x001B */ u8 pad_0x1B; // Padding: Not set in player ctor
     /* 0x001C */ u32 initiativeProgress[0x66]; // If current progress is the same or higher than initiative goal, then initiative is completed
-    /* 0x01B4 */ u8 initiativeFlags[0x66]; // ???; 0x66 buffer size set to 0 in player ctor
+    /* 0x01B4 */ u8 initiativeFlags[0x66]; // FLAG_*
     /* 0x021A */ u8 pad_0x21A; // Padding: Not set in player ctor
     /* 0x021B */ u8 pad_0x21B; // Padding: Not set in player ctor
-    /* 0x021C */ u32 unk_0x21C; // ???; Set to 0 in player ctor
-    /* 0x0220 */ u32 unk_0x220; // ???; Set to 0 in player ctor
-    /* 0x0224 */ u32 unk_0x224; // ???; Set to 0 in player ctor
-    /* 0x0228 */ u32 unk_0x228; // ???; Set to 0 in player ctor
-    /* 0x022C */ u32 unk_0x22C; // ???; Set to 0 in player ctor
-    /* 0x0230 */ u32 unk_0x230; // ???; Set to 0 in player ctor
-    /* 0x0234 */ u32 unk_0x234; // ???; Set to 0 in player ctor
-    /* 0x0238 */ u32 unk_0x238; // ???; Set to 0 in player ctor
+    /* 0x021C */ u32 rideTheRailsTowns[3]; // AddRideTheRailsTown
+    /* 0x0228 */ u32 hostTheMostTowns[5]; // AddHostTheMostTown
 };
 ASSERT_SIZE(SvPlayerInitiative, 0x23C);
 
-// (game code, not decompiled yet; names after the addresses) the initiative of a place of the list (0: none; the
-// passport shows four) / whether an initiative is completed
-u32 Func716500(const SvPlayerInitiative* initiative, u32 index); // 0x00716500
-bool Func7167E8(const SvPlayerInitiative* initiative, u32 id); // 0x007167E8
-// (game code) the coupons of an initiative after the kind of the initiative (Func29BE48()[1]: 0 -> 2, 1/2 -> 3, 3 -> 1)
-u32 Func7166D8(const SvPlayerInitiative* initiative, u32 id); // 0x007166D8
-// (game code) bit 1 of initiativeFlags of an initiative is set (the stamp was shown) / bit 2 is set and the census counts it
-void Func24AC74(SvPlayerInitiative* initiative, u32 id); // 0x0024AC74
-void Func24BBBC(SvPlayerInitiative* initiative, u32 id); // 0x0024BBBC
-
-// Goal of every initiative, starting with FashionForward (index 0 = None).
-static const u32 kSvInitiativeGoals[102] = {
-    0, 1, 1, 20, 1, 10000, 20, 1, 1, 1, 5, 50000,
-    1, 3, 20, 20, 10, 1, 1, 3, 1, 1, 1, 3,
-    3, 10, 1, 1, 1, 3, 3, 8, 1, 1, 5000, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5,
-    1, 1, 1, 5000, 100, 1, 5, 1, 1, 1, 1, 150,
-    1, 500, 1, 5, 10, 1, 1, 1, 1, 1, 1, 1,
-    3, 1, 1, 1, 1, 5,
-};
-
+// (game code, not decompiled yet) the Thumb tests of the initiatives LocalFruit (a count of the field search with the
+// callback 0x00105E11), TropicalGarden (callback 0x00106219) and GreenThumb (callback 0x00106359)
+u16 Func114BE8(); // 0x00114BE8 (Thumb)
+bool Func114C04(); // 0x00114C04 (Thumb)
+bool Func114CF0(); // 0x00114CF0 (Thumb)
+// (open; the test of the initiative HappiestHomes) the u16 at +0xC of SvSharedDataUnk0 is not 0
+bool Func71ABD4(); // 0x0071ABD4

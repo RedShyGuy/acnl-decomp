@@ -74,7 +74,6 @@ class BufferedSafeStringBase;
 f32 Func6FA0C4(); // 0x006FA0C4
 // the unit is free (the meanings of the flags unknown)
 bool Func51FDB8(s32 x, s32 z, bool a, bool b); // 0x0051FDB8
-bool Func3000F0(s32 x, s32 z, u32 value); // 0x003000F0
 // a random value below max
 u32 Func2FF638(u32 max); // 0x002FF638
 // the model of a special NPC with an item (the clothes?; meaning unknown)
@@ -86,11 +85,19 @@ const SvFgName* Func770034(void* house, u32 room, u32 z, u32 x); // 0x00770034
 // (static.crs import thunks into a module)
 void Func150350(void* house, bool on); // 0x00150350
 void Func150358(void* house, bool on); // 0x00150358
-// a position for a walking villager from the units of the others, with a unit test (false: none)
-bool Func180784(nn::math::VEC3* position, s8 (*units)[2], s32 num, const void* test); // 0x00180784
-// the unit tests of PlaceMethod0 / PlaceMethod2 (types unknown)
-void Func175178(); // 0x00175178
-void Func17C1F8(); // 0x0017C1F8
+// a position for a villager beside an object of the field list 0 that passes the test (names are ours): beside each
+// such object the free units to the left and right (up to four units, FdInfo::IsAttribute02_03_04_A2_A5_F8 of the
+// town) in the row of the free unit above it; a side counts when its unit and the next one outwards are free
+// (Func51FDB8) and far from the units of the others; one of the candidates is taken at random (each new one with the
+// chance 1/n), the position is the center of the unit moved 0.45 units outwards (false: none)
+struct FieldObjectEntry;
+bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+                                bool (*test)(const FieldObjectEntry* entry)); // 0x00180784
+// the object tests of PlaceMethod2 / PlaceMethod0 (names are ours): a structure of the model group "fobj" with
+// Func5CB03C that is not the structure of Func30CEDC at its unit / a structure of the table of Func6CB77C whose
+// villager (kind - 8) exists and does not have Func11B244, or one of the model group "sobj" with Func5CB03C
+bool IsPlaceMethod2Object(const FieldObjectEntry* entry); // 0x00175178
+bool IsPlaceMethod0Object(const FieldObjectEntry* entry); // 0x0017C1F8
 
 // (the system 0x0051Dxxx; meanings unknown)
 void Func51D35C(u32 value); // 0x0051D35C
@@ -98,8 +105,15 @@ s32 Func51E3DC(); // 0x0051E3DC
 void Func51E3EC(s32 value); // 0x0051E3EC
 // (Thumb) a value of the villagers (compared with the NPC house of the stage)
 s32 Func119244(void* npcs); // 0x00119244 (Thumb)
-// the unit test of BsNpcMgr::FindUnitOutside (BkUnitSearchCandCb::Callback)
-bool Func174164(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x00174164
+// the unit test of BsNpcMgr::FindUnitOutside (BkUnitSearchCandCb::Callback; name is ours): the unit is not in the parts
+// of 89166C, the table 95EA3D of the field of the stage has 2 there, the two units after it in z have neither
+// FdInfo::IsAttribute02_03_04_A2_A5_F8 nor a grown tree, palm or cedar, it is not more than 2 below the reference
+// height and free (Func51FDB8)
+bool IsOutsideUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x00174164
+// (BkUnitSearchCandCb::Callback of PlHouseGhostSetForeachCB::Call, the player ghosts in the houses) the unit has no
+// field item (or there is no current field), it and the two units south of it are free (Func51FDB8) with
+// HasAttributeFlag02At, and the kind of its field item is not FIELD_ITEM_KIND_UNKNOWN_92 (name is ours)
+bool IsPlayerGhostPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x001740A0
 // the second guard box of the town exists / its position
 bool Func6FA888(); // 0x006FA888
 const nn::math::VEC3_* Func6A76A0(); // 0x006A76A0
@@ -178,8 +192,10 @@ class BufferedSafeStringBase;
 // the word list of the speech recognition, lines "<id>:<word>" ending with "END" (BsNpcMgr::SetupAsrWords; a string of
 // another file, its buffer and owner unknown)
 extern sead::BufferedSafeStringBase<char> g_AsrWordList;
-// (meanings unknown) the villagers into set / a value of a villager
-void Func18D83C(BitSet32* set, bool flag); // 0x0018D83C
+// the villagers into set that live in the town (not Func119900/Func119FE4) except the one of Func30977C; with
+// needsHostMemory only those with Func11A7DC for the host (name is ours; the set is cleared, its places stay)
+void CollectSettledVillagers(BitSet32* set, bool needsHostMemory); // 0x0018D83C
+// a value of a villager (meaning unknown)
 u32 Func119FFC(SvNpc* npc, u32 value); // 0x00119FFC (Thumb)
 
 struct FieldRect;

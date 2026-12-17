@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvFgNameSet.h"
+#include "script/dItemFilters.h"
 
 // Game functions the script code calls that are not decompiled yet. Names after what script does with them (ours);
 // FuncXXXXXX while the purpose is unknown.
@@ -17,22 +18,7 @@ template <u32 N>
 class WordFix;
 } // namespace script
 
-// the filters of the inventory slots for the menus of the flow event 17 (IFlowRecept::s_Menus; purpose of each unknown)
-bool Func1769F8(const SvFgName* item, u32 value); // 0x001769F8
-bool Func176A44(const SvFgName* item, u32 value); // 0x00176A44
-bool Func179AA8(const SvFgName* item, u32 value); // 0x00179AA8
-bool Func179AE0(const SvFgName* item, u32 value); // 0x00179AE0
-bool Func17A280(const SvFgName* item, u32 value); // 0x0017A280
-bool Func17A360(const SvFgName* item, u32 value); // 0x0017A360
-bool Func17A398(const SvFgName* item, u32 value); // 0x0017A398
-bool Func17C528(const SvFgName* item, u32 value); // 0x0017C528
-bool Func17C560(const SvFgName* item, u32 value); // 0x0017C560
-bool Func17D6B0(const SvFgName* item, u32 value); // 0x0017D6B0
-bool Func18069C(const SvFgName* item, u32 value); // 0x0018069C
-bool Func1806E4(const SvFgName* item, u32 value); // 0x001806E4
-bool Func180A9C(const SvFgName* item, u32 value); // 0x00180A9C
-bool Func1811A0(const SvFgName* item, u32 value); // 0x001811A0
-bool Func181C6C(const SvFgName* item, u32 value); // 0x00181C6C
+// (the filters of the inventory slots of the menus of the flow event 17: script/dItemFilters.h)
 
 // the body of the letter (193 characters)
 script::WordCPtrSv GetMailBody(const SvMail* mail); // 0x00759D90
@@ -70,7 +56,8 @@ u32 GetRandom(u32 max); // 0x002FF63C
 
 // (SvFgNameSet, a set of item names to pick from at random, is in Sv/dSvFgNameSet.h)
 void SetupFgNameSet(SvFgNameSet* set, s32 group); // 0x002FC334 (item::Group)
-void RemoveFgName(SvFgNameSet* set, const SvFgName* name); // 0x002FED0C
+// the item leaves the set unless it is its last one (false: not removed)
+bool RemoveFgName(SvFgNameSet* set, const SvFgName* name); // 0x002FED0C
 SvFgName PickFgName(SvFgNameSet* set); // 0x002FED5C
 u16 GetFgNameId(const SvFgName* name); // 0x0030B6BC
 
@@ -78,6 +65,7 @@ u16 GetFgNameId(const SvFgName* name); // 0x0030B6BC
 // noted).
 class SvFgName;
 struct SvMuseum;
+struct SvPlayerHouse;
 struct SvPlayerOutfit;
 struct SvPlayerAppearance;
 struct SvPlayerInventory;
@@ -96,13 +84,11 @@ bool IsEgg(const SvFgName* item); // 0x0076932C
 bool IsFortuneTsunekichi(const SvFgName* item); // 0x0076B71C
 u32 GetFortuneCookieIndex(const SvFgName* item); // 0x0076D3EC
 u32 GetFortuneTsunekichiIndex(const SvFgName* item); // 0x0076D424
-s32 Func717120(); // 0x00717120
+// (open) a value 0..9 of the house of a player by its state (+0x36) and its rooms (0: none; the tests of the initiatives
+// FashionForward/CurbAppeal want at least 2)
+s32 Func717120(const SvPlayerHouse* house); // 0x00717120
 u32 Func71E70C(const SvPlayerInventory* inventory); // 0x0071E70C
 u32 Func72519C(const SvPlayerInventory* inventory); // 0x0072519C
-s32 Func76E230(SvMuseum* museum); // 0x0076E230
-s32 Func76E4C8(SvMuseum* museum); // 0x0076E4C8
-s32 Func76E44C(SvMuseum* museum); // 0x0076E44C
-s32 Func76E5CC(SvMuseum* museum); // 0x0076E5CC
 bool Func76BA8C(const SvFgName* item); // 0x0076BA8C
 // (bit 4 of byte 1 of the second item parameters; the tool in the hand goes into the pockets when the tools are
 // swapped, else it is dropped; meaning unknown)

@@ -30,7 +30,7 @@ u16 GetRegionMask()
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return 0;
     }
-    // (a debug path that returns Func165B08() is disabled)
+    // (a debug path that returns GetDebugRegionMask() is disabled)
     if (g_SvIsSaveMemoryValid) {
         return 1 << (GetGardenPlus()->data.townData.region & 0xF);
     }

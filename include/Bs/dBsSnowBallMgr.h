@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "g3d/dResourceLoader.h"
+#include "math/dAngle16.h"
 #include "nn/math/math_Vector3.h"
 #include "Other/dBase.h"
 #include "sead/seadCheckedArray.h"
@@ -105,3 +106,8 @@ ASSERT_SIZE(BsSnowBallMgr, 0x128);
 
 // the snowball and snowman actors (AcSnowBall of ModuleWinter; BsSnowBallMgr::Index; they enter themselves)
 extern Actor* g_SnowBalls[BsSnowBallMgr::INDEX_NUM];
+
+// (AcPlayer) the player pushes one of the two snowballs at random places: RollSnowBallByPlayer for each of them, true
+// with the first that rolls (name is ours)
+bool RollSnowBalls(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle,
+                  f32 inputMagnitude); // 0x0018E4D0

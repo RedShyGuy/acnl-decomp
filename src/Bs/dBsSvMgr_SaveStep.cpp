@@ -650,7 +650,7 @@ void BsSvMgr::SaveStep::Step_InitializeAfterNetError()
 void BsSvMgr::SaveStep::Step_BackInOwnTown()
 {
     Func6ABAE4();
-    Func17D478();
+    SaveRoomFields();
     BsTimeBelWindow::EndWeedingEvent();
     GetGardenData()->townData.townFlags.AddCounter10<76>();
     SvPlayer* player = SvGetCurrentPlayer();
@@ -1197,7 +1197,7 @@ void BsSvMgr::SaveStep::Step_EndInterruptDemo()
 // 0x0060AFD8 (name is ours, "セーブ前準備処理")
 void BsSvMgr::SaveStep::Step_PrepareSave()
 {
-    Func17D478();
+    SaveRoomFields();
     BsTimeBelWindow::s_State.isSaving = 1;
     if (BsTimeBelWindow::s_State.mode == 2 && BsTimeBelWindow::s_State.isEnded == 0) {
         BsTimeBelWindow::StopLocal();

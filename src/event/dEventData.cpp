@@ -7,6 +7,7 @@
 #include "event/dEventNpcBirthday.h"
 #include "event/dEventPlayerBirthday.h"
 #include "event/event_Api.h"
+#include "event/event_Extern.h"
 #include "sead/hostio/seadNode.h"
 
 namespace event {
@@ -17,7 +18,7 @@ class EventHostIO : public sead::hostio::Node
 {
 public:
     EventHostIO() : _4(0), _8(EVENT_ID_NONE), _C(EVENT_ID_NONE), _10(EVENT_ID_NONE), _14(EVENT_ID_NONE), _18(7), _1C(0),
-                    _20(1), _24(1)
+                    _20(1), m_RegionMask(1)
     {
     }
 
@@ -29,7 +30,7 @@ public:
     u32 _18; // 0x18
     u32 _1C; // 0x1C
     u32 _20; // 0x20
-    u32 _24; // 0x24
+    u32 m_RegionMask; // 0x24 the region mask of the debug path of GetRegionMask (GetDebugRegionMask)
 };
 
 } // namespace
@@ -260,6 +261,12 @@ namespace {
 // 0x009B4A04
 EventHostIO s_HostIO;
 } // namespace
+
+// 0x00165B08 (name is ours)
+u16 GetDebugRegionMask()
+{
+    return s_HostIO.m_RegionMask;
+}
 
 // 0x009534FC
 EventBase* s_Events[EVENT_NUM] = {

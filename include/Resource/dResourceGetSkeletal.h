@@ -65,7 +65,7 @@ public:
     // the alpha of the constant color 1 of the material "m_main" (and of "hire") of the model (isOriginal: of the
     // resource of the material, else of its buffer)
     void SetMainAlpha(s32 alpha, bool withHire, bool isOriginal); // 0x002FDF90
-    // the same through Func174BB0 (only the first two materials, of the buffer)
+    // the same through SetMaterialAlpha (only the first two materials, of the buffer)
     void SetMainAlphaOfBuffer(s32 alpha); // 0x002FE1C0
     // the alpha of the constant color 0 of the material "sdw_sea" of a model (of the buffer)
     static void SetSeaShadowAlpha(g3d::Model* model, s32 alpha); // 0x002FE1E8
@@ -101,6 +101,6 @@ DECOMP_ALWAYS_INLINE void ResourceGetSkeletal::CreateModelAndSkeletalAnim()
     }
 }
 
-// (game code that is not decompiled yet; name after the address) the alpha of the constant color colorIdx of the
-// material of the name (only the first two materials) of the resource (isOriginal) or of the buffer of the material
-void Func174BB0(g3d::Model* model, s32 alpha, const char* materialName, bool isOriginal, s32 colorIdx); // 0x00174BB0
+// the alpha of the constant color colorIdx of the material of the name (only the first two materials) of the resource
+// (isOriginal) or of the buffer of the material (name is ours)
+void SetMaterialAlpha(g3d::Model* model, s32 alpha, const char* materialName, bool isOriginal, s32 colorIdx); // 0x00174BB0

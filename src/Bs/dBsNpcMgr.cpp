@@ -36,6 +36,8 @@
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Data.h"
 #include "stage/stage_Extern.h"
+#include "Bs/dBsStrcMgrExtern.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Other/dFdBkSearchCand.h"
 #include "Search/dSearchCand.h"
 #include "Other/dEventSecretarySearchFunc.h"
@@ -53,6 +55,7 @@
 #include "Search/dSearchCandXZ.h"
 #include "Sound/sound_Extern.h"
 #include "Other/dBkUnitSearchCandCb.h"
+#include "Other/dToolBankExtern.h"
 #include "Other/dForeachOnPlayerEndEmoticon.h"
 #include "Sv/dSvFgBlock.h"
 #include "Sv/dSvInsectConventionExtern.h"
@@ -471,7 +474,7 @@ bool IsStandableUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */
     if (!Func51FDB8(x, z, true, true)) {
         return false;
     }
-    return Func3000F0(x, z, 0) && isHigh;
+    return HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) && isHigh;
 }
 } // namespace
 
@@ -926,16 +929,111 @@ void BsNpcMgr::Func698A38(u32 key, bool on, bool keep)
     }
 }
 
+// 0x0017C1F8 (name is ours)
+bool IsPlaceMethod0Object(const FieldObjectEntry* entry)
+{
+    const u8 kind = entry->kind;
+    if (Func6CB77C(kind)) {
+        const SvNpc* npc =
+            static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, kind - 8));
+        if (npc == NULL) {
+            return false;
+        }
+        return !Func11B244(npc);
+    }
+    return Func5CAFFC(kind) && Func5CB03C(kind);
+}
+
+// 0x00175178 (name is ours)
+bool IsPlaceMethod2Object(const FieldObjectEntry* entry)
+{
+    const u8 kind = entry->kind;
+    if (!Func5CAF84(kind) || !Func5CB03C(kind)) {
+        return false;
+    }
+    void* object = Func30CEDC();
+    if (!Func314A50(object)) {
+        return true;
+    }
+    return Func302704(object) != kind || Func718E6C(object) != entry->unitX || Func718E90(object) != entry->unitZ;
+}
+
+// 0x00180784 (name is ours)
+bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
+                                bool (*test)(const FieldObjectEntry* entry))
+{
+    FieldObjectList* list = GetFieldObjectList(0);
+    const s32 objectNum = list->GetNum();
+    s32 candidateNum = 0;
+    bool isFound = false;
+    for (s32 i = 0; i < objectNum; i++) {
+        FieldObjectEntry entry = list->Get(i);
+        if (!test(&entry)) {
+            continue;
+        }
+        if (math::GetRandomF32(static_cast<f32>(candidateNum + 1)) >= 1.0f) {
+            continue;
+        }
+        s32 left = -1;
+        s32 right = -1;
+        s32 top = -1;
+        for (s32 x = entry.unitX - 1; x > entry.unitX - 5; x--) {
+            if (!FdInfo::IsAttribute02_03_04_A2_A5_F8(x, entry.unitZ, FIELD_NAME_TOWN)) {
+                left = x + 1;
+                break;
+            }
+        }
+        for (s32 x = entry.unitX + 1; x < entry.unitX + 5; x++) {
+            if (!FdInfo::IsAttribute02_03_04_A2_A5_F8(x, entry.unitZ, FIELD_NAME_TOWN)) {
+                right = x - 1;
+                break;
+            }
+        }
+        for (s32 z = entry.unitZ - 1; z > entry.unitZ - 5; z--) {
+            if (!FdInfo::IsAttribute02_03_04_A2_A5_F8(entry.unitX, z, FIELD_NAME_TOWN)) {
+                top = z;
+                break;
+            }
+        }
+        if (left == -1 || right == -1 || top == -1) {
+            continue;
+        }
+        BitSet32 sides;
+        sides.Init(2, false);
+        if (Func51FDB8(left, top, false, true) && Func51FDB8(left - 1, top, false, true) &&
+            BsNpcMgr::IsFarFromUnits(units, num, left, top)) {
+            sides.Add(0);
+        }
+        if (Func51FDB8(right, top, false, true) && Func51FDB8(right + 1, top, false, true) &&
+            BsNpcMgr::IsFarFromUnits(units, num, right, top)) {
+            sides.Add(1);
+        }
+        if (sides.count <= 0) {
+            continue;
+        }
+        candidateNum++;
+        if (sides.PickRandom() == 0) {
+            FdInfo::ToCenterWorld(position, left, top);
+            position->x -= FdInfo::UNIT_WORLD_SIZE_XF * 0.45f;
+        } else {
+            FdInfo::ToCenterWorld(position, right, top);
+            position->x += FdInfo::UNIT_WORLD_SIZE_XF * 0.45f;
+        }
+        isFound = true;
+    }
+    return isFound;
+}
+
 // 0x0069B324
 bool BsNpcMgr::PlaceMethod0(nn::math::VEC3* position, s8 (*units)[2], s32 num)
 {
-    return Func180784(position, units, num, reinterpret_cast<const void*>(&Func17C1F8));
+    return FindPlaceBesideFieldObject(position, units, num, &IsPlaceMethod0Object);
 }
 
 // 0x0069B104
 bool BsNpcMgr::PlaceMethod2(nn::math::VEC3* position, s8 (*units)[2], s32 num)
 {
-    return Func180784(position, units, num, reinterpret_cast<const void*>(&Func175178));
+    return FindPlaceBesideFieldObject(position, units, num, &IsPlaceMethod2Object);
 }
 
 // 0x00698D44
@@ -1081,10 +1179,62 @@ bool BsNpcMgr::CreateMaiko()
     return true;
 }
 
+// 0x001740A0 (name is ours)
+bool IsPlayerGhostPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */)
+{
+    s32 x;
+    s32 z;
+    FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
+    const Field* field = FdInfo::GetCurrentField();
+    if (field != NULL) {
+        const SvFgName* item = field->GetFg(x, z, 0);
+        if (item == NULL || !item->IsEmpty()) {
+            return false;
+        }
+    }
+    for (s32 i = 0; i <= 2; i++) {
+        if (!Func51FDB8(x, z + i, true, true)) {
+            return false;
+        }
+        if (!HasAttributeFlag02At(x, z + i, FIELD_NAME_CURRENT)) {
+            return false;
+        }
+    }
+    return GetFieldItemKindAt(x, z) != FIELD_ITEM_KIND_UNKNOWN_92;
+}
+
+// 0x00174164 (name is ours)
+bool IsOutsideUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */)
+{
+    s32 x;
+    s32 z;
+    FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
+    const bool isInPart = FdInfo::HasPartIn89166C(x, z, FIELD_NAME_CURRENT);
+    const bool isKind2 = FdInfo::Get95EA3D(blockX, blockZ, unitX, unitZ, GetFieldName(stage::GetCurrent())) == 2;
+    const Field* field = FdInfo::GetCurrentField();
+    if (field == NULL) {
+        return false;
+    }
+    for (s32 i = 1; i <= 2; i++) {
+        if (FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z + i, FIELD_NAME_CURRENT)) {
+            return false;
+        }
+        const SvFgName* item = field->GetFg(x, z + i, 0);
+        if (item != NULL &&
+            (item->GetFgKind() == SvFgName::FG_KIND_TREE || item->GetFgKind() == SvFgName::FG_KIND_PALM_TREE ||
+             item->GetFgKind() == SvFgName::FG_KIND_CEDAR_TREE)) {
+            return false;
+        }
+    }
+    const f32 limit = Func6FA0C4() - 2.0f;
+    const bool isHigh = limit <= FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT);
+    return Func51FDB8(x, z, true, true) & !isInPart & isKind2 & isHigh;
+}
+
 // 0x00699318
 bool BsNpcMgr::FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX, s32 maxZ)
 {
-    // the units of the block of the house of the player, tested by Func174164
+    // the units of the block of the house of the player, tested by IsOutsideUnit
     // 0x00854E42
     static const u8 s_HouseStructures[4] = {0, 1, 2, 3};
     nn::math::VEC3_ house;
@@ -1096,7 +1246,7 @@ bool BsNpcMgr::FindUnitOutside(nn::math::VEC3* out, s32 minX, s32 minZ, s32 maxX
     }
     s32 block[2];
     Func307340(&block[0], &block[1], static_cast<const nn::math::VEC3*>(&house));
-    BkUnitSearchCandCb cand(block[0], block[1], 0, reinterpret_cast<BkUnitSearchCandCb::Callback>(&Func174164));
+    BkUnitSearchCandCb cand(block[0], block[1], 0, &IsOutsideUnit);
     cand.Clear();
     cand.AddCandidates();
     while (cand.m_RestNum > 0) {
@@ -1996,7 +2146,7 @@ bool BsNpcMgr::PickAprilFoolsVillager()
     }
     BitSet32 set;
     set.Init(10, false);
-    Func18D83C(&set, true);
+    CollectSettledVillagers(&set, true);
     if (set.count < 3) {
         return false;
     }
@@ -4613,6 +4763,38 @@ void BsNpcMgr::CreateNpc(ProcName name, u32 arg, const nn::math::VEC3* position,
     oml::framework::Process* actor = Actor::Create(name, this, arg, position, rotation);
     if (actor != NULL) {
         m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
+    }
+}
+
+// 0x0018D83C (name is ours)
+void CollectSettledVillagers(BitSet32* set, bool needsHostMemory)
+{
+    set->bits = 0;
+    set->count = 0;
+    SvPlayer* host = SvGetNetPlayer(netgame::PLAYER_NO_HOST);
+    if (host == NULL) {
+        return;
+    }
+    void* npcs = GetGardenPlus()->data.npcData.npcs;
+    const s32 excluded = Func30977C(npcs, 0);
+    for (s32 i = 0; i < 10; i++) {
+        if (i == excluded) {
+            continue;
+        }
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
+        if (npc == NULL) {
+            continue;
+        }
+        if (Func119900(npc)) {
+            continue;
+        }
+        if (Func119FE4(npc)) {
+            continue;
+        }
+        if (needsHostMemory && !Func11A7DC(npc, &host->playerInfo)) {
+            continue;
+        }
+        set->Add(i);
     }
 }
 

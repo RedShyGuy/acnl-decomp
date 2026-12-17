@@ -17,6 +17,7 @@
 #include "time/time_Api.h"
 #include "Other/dTourData.h"
 #include "Bs/dBsShowMgr.h"
+#include "Bs/dBsSnowBallMgr.h"
 #include "fgobj/fgobj_Api.h"
 #include "Audio/bgm/dBgmTrackMixer.h"
 #include "Other/dToolBank.h"
@@ -511,7 +512,7 @@ bool AcPlayer::EndInitialize()
     if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) && netgame::GetNetgameType() != netgame::TYPE_DREAM) {
         player = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
         if ((player != NULL && Func23DF58(player)) || Func23E810(player) || Func23E79C(player)) {
-            Func24BA04(&player->initiative, SvInitiative::LuckyItem, 1);
+            player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
         }
     }
     return true;
@@ -2559,7 +2560,7 @@ bool AcPlayer::Func763D54() const
 bool AcPlayer::Func65E580(nn::math::VEC3* position, math::Angle16* angleY, f32* speed)
 {
     const f32 magnitude = m_Stamps[2].unknown10[3] != 0 ? m_Stamps[2].stamp.position.z : 0.0f;
-    return Func18E4D0(position, angleY, speed, m_Stamps[2].stamp.unknownC, magnitude);
+    return RollSnowBalls(position, angleY, speed, m_Stamps[2].stamp.unknownC, magnitude);
 }
 
 // 0x00661148 (name is ours)
@@ -2665,7 +2666,7 @@ void AcPlayer::ResetUnknown84C()
 void AcPlayer::UpdatePushBody()
 {
     m_Body4FC.ResetBounds();
-    u32 unknown3C = 4;
+    u32 pushKind = 4;
     if (m_CurrentAction < PLAYER_ACTION_NUM) {
         const PlayerActionInfo* info = GetPlayerActionInfo(m_CurrentAction);
         if (info != NULL) {
@@ -2675,9 +2676,9 @@ void AcPlayer::UpdatePushBody()
             } else if (kind == PlayerActionInfo::PUSH_KIND_ALWAYS) {
                 return;
             }
-            unknown3C = 2;
+            pushKind = 2;
             if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || kind == PlayerActionInfo::PUSH_KIND_NONE) {
-                unknown3C = 4;
+                pushKind = 4;
             }
         }
     }
@@ -2693,7 +2694,7 @@ void AcPlayer::UpdatePushBody()
     m_Cylinder4E0.m_Center.x = x;
     m_Cylinder4E0.m_Center.y = m_Position.y;
     m_Cylinder4E0.m_Center.z = z;
-    m_Body4FC.Initialize(&m_Cylinder4E0, 1, 0x7FFFFFFF, unknown3C, NULL, NULL);
+    m_Body4FC.Initialize(&m_Cylinder4E0, 1, 0x7FFFFFFF, pushKind, NULL, NULL);
     m_Body4FC.Update();
 }
 

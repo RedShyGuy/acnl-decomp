@@ -12,8 +12,6 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// the initiatives (SvInitiative::Name; 0: none)
-const u32 INITIATIVE_NUM = 102;
 // the size of the command caches of both layouts
 const u32 CMD_CACHE_SIZE = 0x7000;
 // the argument of the sound state functions (as in BsMenuCatalog: the coupons)
@@ -76,8 +74,8 @@ bool LifeSupportWindow::IsInitiativeSelected()
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        const u32 id = Func716500(&player->initiative, g_LifeSupportSetting.selected);
-        if (id != 0 && id < INITIATIVE_NUM) {
+        const u32 id = player->initiative.GetInitiative(g_LifeSupportSetting.selected);
+        if (id != 0 && id < SvInitiative::NUM) {
             return true;
         }
     }
@@ -215,7 +213,7 @@ void LifeSupportWindow::State_ExplainIn()
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && !player->playerFlags.initiativeIntroExplained) {
-        const u32 id = Func716500(&player->initiative, 0);
+        const u32 id = player->initiative.GetInitiative(0);
         BsMenuPassport::s_pInstance->OpenIntroDialog(id == SvInitiative::FashionForward);
     }
     Change(&LifeSupportWindow::State_Neutral);
@@ -236,8 +234,8 @@ void LifeSupportWindow::State_StampDemo()
                 }
                 m_List.m_Layout.UnbindAnimation(stamp, m_List.m_StampGroups[i], false);
                 if (player != NULL) {
-                    Func24AC74(initiative, Func716500(initiative, i));
-                    Func24BBBC(initiative, Func716500(initiative, i));
+                    initiative->SetStampShown(initiative->GetInitiative(i));
+                    initiative->SetCensusCounted(initiative->GetInitiative(i));
                 }
             }
         } else {
@@ -267,9 +265,9 @@ void LifeSupportWindow::State_StampDemo()
     if (player != NULL) {
         BsMenuPassport* passport = BsMenuPassport::s_pInstance;
         SvPlayerInitiative* initiative = &player->initiative;
-        const u32 id = Func716500(initiative, 0);
+        const u32 id = initiative->GetInitiative(0);
         SvPlayerFlags* flags = &player->playerFlags;
-        if (Func7167E8(initiative, SvInitiative::CouponKickoff)) {
+        if (initiative->IsCompleted(SvInitiative::CouponKickoff)) {
             if (!flags->couponKickoffExplained) {
                 flags->initiativeIntroExplained = true;
                 flags->stampExplained = true;

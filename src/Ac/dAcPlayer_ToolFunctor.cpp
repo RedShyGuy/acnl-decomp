@@ -16,7 +16,7 @@ void AcPlayer::ToolFunctor::Invoke(ObjcBody* body)
     }
     u32 value = body->m_Unknown34;
     u32 group = body->m_Group;
-    u32 unknown3C = body->m_Unknown3C;
+    u32 pushKind = body->m_PushKind;
     if ((group & GROUP_1) != 0)
     {
         if (m_PlayerNo != value)
@@ -35,7 +35,7 @@ void AcPlayer::ToolFunctor::Invoke(ObjcBody* body)
         m_HitGroup = GROUP_400;
         m_HitValue = value;
     }
-    else if (unknown3C != 0)
+    else if (pushKind != 0)
     {
         m_HitGroup = group;
         m_HitValue = value;

@@ -203,7 +203,7 @@ bool AcInsectFieldRestless::IsPartUnitFree(s32 x, s32 z, f32)
     if (FdInfo::HasPart95E93E(x, z, FIELD_NAME_CURRENT)) {
         return false;
     }
-    if (!Func3000F0(x, z, 0)) {
+    if (!HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT)) {
         return false;
     }
     Field* field = FdInfo::GetCurrentField();

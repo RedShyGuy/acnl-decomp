@@ -46,6 +46,8 @@ struct SvFgNameSet
     }
     // (game code, a copy in the shared code; name is ours) the index of the nth set bit (-1: none)
     s32 GetNthBit(u32 n) const; // 0x007713FC
+    // (game code, a copy in the shared code; name is ours) the item is in the set
+    bool IsSet(const SvFgName& item) const; // 0x00771454
     // (inline in the original) the index of a random item of the set (-1: the set is empty)
     DECOMP_ALWAYS_INLINE s32 PickRandomIndex() const;
     // (inline in the original) true when the set has items; otherwise the item of the index is put back

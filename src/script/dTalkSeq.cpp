@@ -1305,8 +1305,9 @@ void TalkSeq::Tag10_2(const Tag* tag)
     u16 labels[10];
     GetTagArgs(tag, labels, 10);
     s32 index = 0;
-    if (PlayerGetOwnHouse2()) {
-        index = Func717120();
+    const SvPlayerHouse* house = PlayerGetOwnHouse2();
+    if (house != NULL) {
+        index = Func717120(house);
         if (static_cast<u32>(index) >= 10 || index < 0) {
             index = 0;
         }
@@ -1757,16 +1758,16 @@ void TalkSeq::Tag10_31(const Tag* tag)
     s32 count = 0;
     switch (kind) {
     case 0:
-        count = Func76E230(data);
+        count = data->GetFishPercent();
         break;
     case 1:
-        count = Func76E4C8(data);
+        count = data->GetInsectPercent();
         break;
     case 2:
-        count = Func76E44C(data);
+        count = data->GetFossilPercent();
         break;
     case 3:
-        count = Func76E5CC(data);
+        count = data->GetArtPercent();
         break;
     }
     u32 index = TensToIndex(count);

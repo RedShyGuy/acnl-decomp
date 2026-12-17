@@ -1,11 +1,42 @@
 #include "nn/nex/nex_ZLibCompression.h"
 #include "nn/nex/nex_MemoryManager.h"
+#include "nn/nex/nex_ZLib.h"
 
 #include <cstring>
 #include <new>
 
 namespace nn {
 namespace nex {
+// 0x001614AC (name is ours)
+// the block is a byte array of nex (count word in front, see NewArray), cleared twice: once as a whole after the
+// allocation and once as value-initialized elements
+void* nn::nex::zlib::Allocate(void*, unsigned int items, unsigned int size)
+{
+    u32 count;
+    if (items == 0 || size == 0 || (count = items * size) == 0) {
+        return nullptr;
+    }
+    u32* pBlock = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + count));
+    if (pBlock == nullptr) {
+        return nullptr;
+    }
+    std::memset(pBlock, 0, sizeof(u32) + count);
+    *pBlock = count;
+    u8* pArray = reinterpret_cast<u8*>(pBlock + 1);
+    if (pArray != nullptr) {
+        std::memset(pArray, 0, count);
+    }
+    return pArray;
+}
+
+// 0x00161504 (name is ours)
+void nn::nex::zlib::Free(void*, void* pAddress)
+{
+    if (pAddress != nullptr) {
+        MemoryManager::FreeInline(static_cast<u32*>(pAddress) - 1);
+    }
+}
+
 // 0x0037EC3C (name is ours)
 nn::nex::ZLibCompression::ZLibCompression()
 {

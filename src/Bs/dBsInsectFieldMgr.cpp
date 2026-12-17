@@ -1060,7 +1060,7 @@ void BsInsectFieldMgr::CreateInsect(item::InsectID id, const nn::math::VEC3& pos
 }
 
 // 0x002ACB48
-bool BsInsectFieldMgr::Func2ACB48(const nn::fnd::DateTimeParameters*)
+bool BsInsectFieldMgr::Func2ACB48(const nn::fnd::DateTimeParameters*, u8)
 {
     return Func114D08();
 }
@@ -1153,7 +1153,7 @@ bool BsInsectFieldMgr::RegisterTimedActor(Actor* actor)
 }
 
 // 0x002ACD28
-bool BsInsectFieldMgr::CanMoleCricketAppear(const nn::fnd::DateTimeParameters* date)
+bool BsInsectFieldMgr::CanMoleCricketAppear(const nn::fnd::DateTimeParameters* date, u8)
 {
     return CanAppear(item::INSECT_ID_MOLE_CRICKET, APPEAR_MODE_ANY, date);
 }
@@ -1195,13 +1195,13 @@ bool BsInsectFieldMgr::CanAppear(u8 id, u32 mode, const nn::fnd::DateTimeParamet
 }
 
 // 0x002ACE14
-bool BsInsectFieldMgr::CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date)
+bool BsInsectFieldMgr::CanTigerBeetleAppear(const nn::fnd::DateTimeParameters* date, u8)
 {
     return CanAppear(item::INSECT_ID_TIGER_BEETLE, APPEAR_MODE_ANY, date);
 }
 
 // 0x002ACE28
-bool BsInsectFieldMgr::CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date)
+bool BsInsectFieldMgr::CanOrchidMantisAppear(const nn::fnd::DateTimeParameters* date, u8)
 {
     return CanAppear(item::INSECT_ID_ORCHID_MANTIS, APPEAR_MODE_DRY, date) && Func114C98();
 }

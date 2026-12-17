@@ -31,8 +31,9 @@ void StartMagicLampShake(AcFtr* lamp); // 0x001501A8 (ModuleFtr +0x015D00)
 void SetFtrOrientation(SvFgName* item, u32 orientation); // 0x00305544
 // the index 0..3 of a museum showroom field (FIELD_NAME_MUSEUM_SHOWROOM_1..4; 0 for others; name is ours)
 u32 GetMuseumShowroomIndex(FieldName field); // 0x006FA904
-// the rooms of the house of the player saveNo (and the museum rooms of the player) other than stage whose stereo plays
-// song alone (SvRoom::HasNextSong false) get no songs (SvRoom::SetSongs with empty items; name is ours)
+// the rooms of the house of the player saveNo other than stage and the museum exhibition rooms of the player whose
+// stereo has a next song (SvRoom::HasNextSong) or plays song get no songs (SvRoom::SetSongs with empty items;
+// src/ftr/dFtrRoomMusic.cpp; name is ours)
 void ClearSongOfRooms(u32 saveNo, stage::Name stage, const SvFgName* song); // 0x00179C98
 // the angle of the orientation (bits 14..15) of an item with a furniture actor of its own (Func749394; 0 for others;
 // name is ours)
@@ -40,20 +41,26 @@ u16 GetFtrOrientationAngle(const SvFgName* item); // 0x00769024
 // the room parameter 4 bit 2 of an item with a furniture actor of its own (AcFtr::IsRoomParamFlag2 of the item; true
 // for others; name is ours)
 bool IsItemRoomParamFlag2(const SvFgName* item); // 0x00769D7C
-// the room music of stage starts at time with song and next (indices, 0xFF for an item that is no song), and the songs
-// of the room (SvRoom::SetSongs) if both are empty or songs (false: no room music / room; name is ours)
+// the room music of stage starts at time with song and next (indices; -1 for a song item that is no song, the index of
+// next is stored as it is), and the songs of the room (SvRoom::SetSongs) if each is empty or a song and not only next
+// is a song (false: no room music / room, or the songs are not set; name is ours)
 bool SetRoomMusicSongs(u8 stage, u64 time, const SvFgName* song, const SvFgName* next); // 0x00174CAC
-// the furniture actor at the unit x, z on layer of stage is switched on: a gyroid (AcFtr::IsFtrHaniwa, up to
-// SoundMgr::SGetHaniwaPlayableCount) / a theremin (AcFtr::IsFtrTheremin, up to 3) (the last argument is a 32-bit value
-// that ARMCC passes in a VFP register; meanings unknown)
-void Func17D864(stage::Name stage, s32 x, s32 z, u8 layer, u32 unknown); // 0x0017D864
-void Func180200(stage::Name stage, s32 x, s32 z, u8 layer, u32 unknown); // 0x00180200
-// (the host in a game with others) the switch of the furniture at the unit x, z of stage with id and state is accepted
-// (the furniture item of the unit and NetWaits; meaning unknown)
-bool Func165CA0(stage::Name stage, s32 x, s32 z, u16 id, u32 state); // 0x00165CA0
-// (not outdoors) the items of the stage that are always there are placed on its field (in the train station
-// NAME_UNI_DIRECTIONAL_CHAIR_INVISIBLE + 32 and others; not decompiled yet)
-void Func167F18(); // 0x00167F18
+// (the current stage, indoors) the gyroid (AcFtr::IsFtrHaniwa, up to SoundMgr::SGetHaniwaPlayableCount on at once) /
+// the theremin (AcFtr::IsFtrTheremin, up to 3) at the unit x, z on layer is switched: off when it is on, else on, a
+// random other one switched off first when the limit is reached (SetFtrMusicStateAt / SetFtrMusicState with isSend;
+// src/ftr/dFtrSwitchOn.cpp; names are ours)
+void SwitchFtrHaniwa(stage::Name stage, s32 x, s32 z, u8 layer, bool isSend); // 0x0017D864
+void SwitchFtrTheremin(stage::Name stage, s32 x, s32 z, u8 layer, bool isSend); // 0x00180200
+// (the host in a game with others) the music state id of the music box (item::KIND_ORGEL) at the unit x, z of stage
+// is reserved in NetWaits for the ping of the others (in frames) + 19 frames; false if the stage already waits for
+// another id (true for others and outside a game with others; state is not used; src/ftr/dFtrRoomMusic.cpp; name is
+// ours)
+bool ReserveOrgelMusicState(stage::Name stage, s32 x, s32 z, u16 id, u32 state); // 0x00165CA0
+// (not outdoors) the furniture that is always in the room is placed on the field of the current stage (seats, plants,
+// lockers of the train station, cafe, Retail, camping car, town hall (plants after its variant Func6CBA2C), Reset
+// Centre, tent of the camping villager, Dream Suite, Museum, Post Office, Shampoodle, Club LOL (with the gyroids of
+// SvClubLol), Kicks, Island Shack and the tutorial of Lottie)
+void PlaceStageFtr(); // 0x00167F18
 // the field of the room of the house of player (FIELD_NAME_PLAYER_HOUSE_0_1F + 6 * player + room; the first field of
 // the player for a room of 6 or more; name is ours)
 FieldName GetPlayerHouseFieldName(u32 player, u32 room); // 0x006FBF44

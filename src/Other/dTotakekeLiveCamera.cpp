@@ -32,7 +32,7 @@ inline void OutputSetting(CameraGame::Placement* placement, u8 index)
 // KIND_MOVE at a frame
 inline void PlaceMove(CameraGame::Placement* placement, const TotakekeLiveCamera::Shot* shot, s16 frame)
 {
-    f32 ratio = Func176364(static_cast<f32>(frame), 0.0f, static_cast<f32>(shot->move.frames),
+    f32 ratio = GetEasedRatio(static_cast<f32>(frame), 0.0f, static_cast<f32>(shot->move.frames),
                            static_cast<f32>(shot->move.accel), static_cast<f32>(shot->move.decel));
     f32 keep = 1.0f - ratio;
     placement->offset.x = shot->offset.x * keep + shot->move.offsetEnd.x * ratio;

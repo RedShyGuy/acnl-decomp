@@ -1,6 +1,8 @@
 #pragma once
 
 #include "decomp.h"
+#include "math/dAngle16.h"
+#include "nn/math/math_Vector3.h"
 
 class Actor;
 class Field;
@@ -20,6 +22,11 @@ struct DateTimeParameters;
 // meanings of the two flags are unknown).
 void Func14FE98(Actor* snowBall); // 0x0014FE98 (ModuleWinter +0x00358C)
 void Func14FEA0(Actor* snowBall, bool flag1, bool flag2); // 0x0014FEA0 (ModuleWinter +0x009840)
+// the player at position, facing angleY with speed, presses the stick (inputAngle, inputMagnitude) against the snowball:
+// if it is close and in front of the player, the ball gets a push along the input direction and position, angleY and
+// speed of the player are set to follow it (true); false if the ball is not rolled (name is ours)
+bool RollSnowBallByPlayer(Actor* snowBall, nn::math::VEC3* position, math::Angle16* angleY, f32* speed,
+                          math::Angle16 inputAngle, f32 inputMagnitude); // 0x0014FD70 (ModuleWinter +0x009FC0)
 // (the handler of netgame::PACKET_UNKNOWN_128, before it sets flags5AD bit 2 and unknown444 of a snowman)
 void Func14FD60(Actor* snowBall); // 0x0014FD60 (ModuleWinter +0x003634)
 
@@ -34,14 +41,19 @@ struct SnowBallFields
     u8 flags5AF; // 0x5AF bit 4: a preview of something built covers it (BsSnowBallMgr::OnPreview)
 };
 
-// (game code, not decompiled yet; names are ours)
-// the unit test of the places of the snowballs (BkUnitSearchCandCb; arg: a SnowBallPlaceArg*)
+// the unit test of the places of the snowballs (BkUnitSearchCandCb; arg: a SnowBallPlaceArg*; names are ours): the
+// unit is not below the reference height (Func6FA0C4), FdInfo::IsAttribute02_03_04_A2_A5_F8 does not hold, the table
+// 95EA3D of the current stage's field has 2 there and its item is empty (in the second round also not
+// SvFgName::Func2FE8D8); with checksNextUnits the two units after it in z must not have the attribute and not hold a
+// grown tree, palm or cedar either
 struct SnowBallPlaceArg
 {
-    u8 unknown0; // 1
-    u8 unknown1; // 1 in the first round over the blocks, 0 in the second
+    u8 checksNextUnits; // 1
+    u8 isFirstRound;    // 1 in the first round over the blocks, 0 in the second
 };
-bool Func1745CC(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x001745CC
+bool IsSnowBallPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x001745CC
+
+// (game code, not decompiled yet; names are ours)
 // the item at the unit x, z of the field is removed (the empty item placed; meanings of the details unknown)
 void Func6FC05C(s32 x, s32 z, Field* field); // 0x006FC05C
 // an object of a table of four (0x00AB8DE4) and a test of the unit x, z of it (a byte map of 112 x 96 units, 255: no)

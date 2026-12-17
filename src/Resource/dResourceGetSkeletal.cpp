@@ -22,6 +22,19 @@ inline nw::gfx::res::ResMaterialData* GetMaterialData(nw::gfx::Model* model, s32
 }
 } // namespace
 
+// 0x00174BB0 (name is ours)
+void SetMaterialAlpha(g3d::Model* model, s32 alpha, const char* materialName, bool isOriginal, s32 colorIdx)
+{
+    const s32 index = model->GetModel()->GetResModel().ptr()->materials.GetDic().GetIndex(materialName);
+    if (index < 0 || index >= 2) {
+        return;
+    }
+    nw::gfx::res::ResMaterialData* material = GetMaterialData(model->GetModel(), index, isOriginal);
+    if (material != NULL) {
+        g3d::SetConstantColor(material, colorIdx, -1, -1, -1, alpha);
+    }
+}
+
 // 0x002FE20C (name is ours)
 ResourceGetSkeletal::ResourceGetSkeletal() : m_AnimKind(ANIM_NUM), m_PlayMode(1), m_IsUpdateAnims(true)
 {
@@ -158,11 +171,11 @@ void ResourceGetSkeletal::SetMainAlpha(s32 alpha, bool withHire, bool isOriginal
 // 0x002FE1C0 (name is ours)
 void ResourceGetSkeletal::SetMainAlphaOfBuffer(s32 alpha)
 {
-    Func174BB0(&m_Model, alpha, "m_main", false, 1);
+    SetMaterialAlpha(&m_Model, alpha, "m_main", false, 1);
 }
 
 // 0x002FE1E8 (name is ours)
 void ResourceGetSkeletal::SetSeaShadowAlpha(g3d::Model* model, s32 alpha)
 {
-    Func174BB0(model, alpha, "sdw_sea", false, 0);
+    SetMaterialAlpha(model, alpha, "sdw_sea", false, 0);
 }

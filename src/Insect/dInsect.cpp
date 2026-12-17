@@ -469,7 +469,7 @@ bool IsScaredLocustUnit(s32 x, s32 z, f32 height)
         FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) > height + 16.0f) {
         return false;
     }
-    if (Func3000F0(x, z, 0) || HasOpenSide(x, z)) {
+    if (HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) || HasOpenSide(x, z)) {
         return true;
     }
     return FdInfo::HasPart95E93E(x, z, FIELD_NAME_CURRENT);
@@ -493,7 +493,7 @@ bool IsLocustUnit(s32 x, s32 z, f32 height)
     if (FdInfo::HasPart95E93E(x, z, FIELD_NAME_CURRENT)) {
         return false;
     }
-    if (!Func3000F0(x, z, 0) && !HasOpenSide(x, z)) {
+    if (!HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) && !HasOpenSide(x, z)) {
         return false;
     }
     return !(FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) + FdInfo::UNIT_WORLD_SIZE_ZF < height);
@@ -527,7 +527,7 @@ bool IsCrawlingInsectUnit(s32 x, s32 z, f32 height)
         FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT) > height + 8.0f) {
         return false;
     }
-    if (!Func3000F0(x, z, 0) && !HasOpenSide(x, z) && !FdInfo::HasPart95E93E(x, z, FIELD_NAME_CURRENT)) {
+    if (!HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT) && !HasOpenSide(x, z) && !FdInfo::HasPart95E93E(x, z, FIELD_NAME_CURRENT)) {
         return false;
     }
     if (FdInfo::IsStoneF9(x, z, FIELD_NAME_CURRENT)) {

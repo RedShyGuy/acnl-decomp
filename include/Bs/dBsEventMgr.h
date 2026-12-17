@@ -49,7 +49,7 @@ public:
     void UpdateCountdown(); // 0x0018F6F4
     void UpdateAnnounce(); // 0x0018F884
     void UpdateWait(); // 0x0018F9BC
-    // (unused) back to the start
+    // back to the start (event::Update calls it on event::g_pEventMgr)
     void Reset(); // 0x0018FA70
     void UpdateWaitEnd(); // 0x0018FB40
 

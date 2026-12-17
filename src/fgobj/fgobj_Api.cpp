@@ -261,9 +261,8 @@ const s16 COIN_STONE_FRAMES = 270;
 const u8 COIN_STONE_MAX_HITS = 8;
 const f32 LUCKY_STONE_PERCENT = 20.0f;
 const u32 LUCKY_WEIGHT_TOTAL = 110;
-// the height from which the items of rocks fall, the count of a coin stone (meaning of the value unknown)
+// the height from which the items of rocks fall
 const f32 DROP_START_HEIGHT = 10.0f;
-const s32 COUNT_COIN_STONE = 31;
 // the most weeds of the player counter
 const u32 PULLED_WEED_MAX = 30;
 const s32 PULLED_WEED_PACKET_KIND = 4;
@@ -282,12 +281,12 @@ void fgobj::PlaceAction::PlaceResult()
         break;
     case PLACE_TYPE_SHAKE_TREE:
         if (param.treeShakeType != TREE_SHAKE_TYPE_NONE) {
-            Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+            ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         }
         break;
     case PLACE_TYPE_CUT_TREE: {
         if (param.treeShakeType != TREE_SHAKE_TYPE_NONE || param.isCutdown) {
-            Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+            ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         }
         u32 counter;
         if (param.isCutdown) {
@@ -302,11 +301,11 @@ void fgobj::PlaceAction::PlaceResult()
         break;
     }
     case PLACE_TYPE_CUT_TREE_BEES:
-        Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         SetTreeCutCounter(pos.x, pos.y, param.cutCounter + 1);
         break;
     case PLACE_TYPE_BREAK_ROCK:
-        Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         break;
     case PLACE_TYPE_PICK_UP:
     case PLACE_TYPE_PICK_UP_FULL:
@@ -336,7 +335,7 @@ void fgobj::PlaceAction::PlaceResult()
     case PLACE_TYPE_THROW_SWAP_AFTER_PICK_UP:
     case PLACE_TYPE_UNKNOWN_23:
     case PLACE_TYPE_UNKNOWN_24:
-        Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         break;
     }
 }
@@ -443,7 +442,7 @@ void fgobj::PlaceAction::Update()
             return;
         }
         if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-            Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+            ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
             SetFieldBit(pos.x, pos.y);
         }
         break;
@@ -493,13 +492,13 @@ void fgobj::PlaceAction::Start()
     case PLACE_TYPE_PICK_UP_SPECIAL_FULL:
     case PLACE_TYPE_PICK_UP_SPECIAL_RELEASE:
     case PLACE_TYPE_BURY:
-        Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         RefreshUnit(pos.x, pos.y, false);
         break;
     case PLACE_TYPE_PULL: {
-        Func168E20(pos.x, pos.y, param.layer, stage, fg1);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, fg1);
         RefreshUnit(pos.x, pos.y, false);
-        Func1758B0(this, pos.x, pos.y, false);
+        PlayFieldItemRemoveEffect(&replace, pos.x, pos.y, false);
         if (netgame::GetMyPlayerNo() != player) {
             break;
         }
@@ -582,9 +581,9 @@ void fgobj::PlaceAction::Start()
             RefreshUnit(pos.x, pos.y, false);
             return;
         }
-        Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
         RefreshUnit(pos.x, pos.y, false);
-        Func1758B0(this, pos.x, pos.y, true);
+        PlayFieldItemRemoveEffect(&replace, pos.x, pos.y, true);
         return;
     }
     case PLACE_TYPE_DIG_ITEM:
@@ -604,7 +603,7 @@ void fgobj::PlaceAction::Start()
             RefreshUnit(pos.x, pos.y, false);
             return;
         }
-        Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
         RefreshUnit(pos.x, pos.y, false);
         return;
     }
@@ -615,11 +614,11 @@ void fgobj::PlaceAction::Start()
         if (!PlaceStump(replace, pos.x, pos.y, player, isBush)) {
             break;
         }
-        Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
         RefreshUnit(pos.x, pos.y, false);
         return;
     case PLACE_TYPE_FILL:
-        Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+        ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
         RefreshUnit(pos.x, pos.y, false);
         break;
     default:
@@ -643,7 +642,7 @@ bool fgobj::PlaceAction::StartBury(bool deep, u8 animation)
     if (!PlaceBury(buried, pos.x, pos.y, finishMode, animation)) {
         return false;
     }
-    Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+    ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
     RefreshUnit(pos.x, pos.y, false);
     return true;
 }
@@ -705,7 +704,7 @@ bool fgobj::PlaceAction::HitCoinStone()
                 continue;
             }
             s32 dropX = x + dx;
-            if (!Func165460(dropX, dropZ, actionStage, 0, true)) {
+            if (!IsPlaceableUnit(dropX, dropZ, actionStage, FIND_UNIT_FOR_PLAYER_CHECK_PUT, true)) {
                 continue;
             }
             PlaceCoinStone(replace, pos.x, pos.y);
@@ -757,7 +756,7 @@ bool fgobj::PlaceAction::HitCoinStone()
                 GetObjectPosition(&from, replace, pos.x, pos.y, false);
                 from.y += DROP_START_HEIGHT;
                 if (PlaceThrow(item, dropX, dropZ, false, 0.0f, &from)) {
-                    Func24BA04(&SvGetCurrentPlayer()->initiative, COUNT_COIN_STONE, 1);
+                    SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::StrikeItRich, 1);
                 }
             }
             return true;
@@ -779,7 +778,7 @@ bool fgobj::PlaceAction::BreakRock()
         audio.Start(&soundPosition);
         audio.StartSound(SE_OBJ_FG_STON_BRAKE);
     }
-    Func168E20(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
+    ReplaceFieldItem(pos.x, pos.y, param.layer, stage, SvFgName::s_Empty);
     RefreshUnit(pos.x, pos.y, false);
     position.y += DROP_START_HEIGHT;
     PlaceThrow(fg1, pos.x, pos.y, false, 0.0f, &position);

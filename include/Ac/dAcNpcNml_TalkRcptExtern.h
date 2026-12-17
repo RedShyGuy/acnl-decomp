@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
+#include "script/dItemFilters.h"
 #include "sead/seadFixedSafeString.h"
 #include "sead/seadTickTime.h"
 
@@ -54,17 +55,7 @@ class AcNpcNml;
 // (game code, not decompiled yet) the functions and globals the talk of the villagers (AcNpcNml::TalkRcpt)
 // uses; names are ours (FuncXXXXXX: the purpose is not known yet)
 
-// the inventory filters of the event 17 by the name of the flow (IFlowRecept::InventoryFilter; true: the slot is meant)
-bool Func17D6D0(const SvFgName* item, u32 value); // 0x0017D6D0
-bool Func17EFE4(const SvFgName* item, u32 value); // 0x0017EFE4
-bool Func17F244(const SvFgName* item, u32 value); // 0x0017F244
-bool Func1733AC(const SvFgName* item, u32 value); // 0x001733AC
-bool Func1734B4(const SvFgName* item, u32 value); // 0x001734B4
-bool Func173554(const SvFgName* item, u32 value); // 0x00173554
-bool Func18072C(const SvFgName* item, u32 value); // 0x0018072C
-bool Func17C570(const SvFgName* item, u32 value); // 0x0017C570
-bool Func17C588(const SvFgName* item, u32 value); // 0x0017C588
-bool Func180CF4(const SvFgName* item, u32 value); // 0x00180CF4
+// (the inventory filters of the event 17 by the name of the flow: script/dItemFilters.h)
 
 // the pocket slots the menu of the event 16 (menu 36) disables (BsMenuMgr::s_DisabledPocketSlots)
 u16 Func757270(SvNpcDataUnk1744C* data, SvPlayer* player, SvNpc* npc); // 0x00757270
@@ -81,8 +72,6 @@ bool Func11B260(SvNpc* npc, s32 value); // 0x0011B260
 s32 Func11954C(SvNpc* npcs, const SvNpc* npc, SvPlayer* player); // 0x0011954C
 // (Thumb) the number of something of the villagers (shown in "_FreeD_Moving")
 s32 Func119320(void* npcs); // 0x00119320
-// (Thumb) a kind 0..6 of the villager (6: none)
-u32 Func175438(const SvNpc* npc); // 0x00175438
 
 // the state of a reaction of the villager (the result is the case of the branch 99 of NNPC_Re)
 s32 Func760CCC(AcNpc* npc, s32* value); // 0x00760CCC
@@ -92,9 +81,6 @@ void Func5BB450(SvNpcDataUnk1744CUnk0* data); // 0x005BB450
 void Func5BDB70(SvPlayerUnk8D4C* data, u8 kind, u32 value, s32 villager); // 0x005BDB70
 void Func5BDDB8(SvPlayerUnk8D5C* data, u8 kind, const SvFgName& item, s32 villager); // 0x005BDDB8
 
-// a text filter and a text callback (NpcTalkRecept::TextFilter / TextCallback)
-bool Func179C7C(const script::TalkAttribute* attribute, s32 index); // 0x00179C7C
-void Func1702F0(SearchCandCore* cand); // 0x001702F0
 // (the file of the message of the villager is noted for the personality)
 void Func51D420(u32 personality, const sead::SafeStringBase<char>* file, s32 message); // 0x0051D420
 
@@ -116,7 +102,7 @@ struct NpcNmlTalkTime
 };
 
 // (name is ours) the file of the last message of the approach of a villager and its personality (read by the text
-// callback Func1702F0)
+// callback SelectTextNotLastTopic)
 struct NpcNmlMessage
 {
     NpcNmlMessage() : personality(8) {}
@@ -174,10 +160,6 @@ void Func1B513C(SvFgName* santaBagInv); // 0x001B513C
 // (EventQ05Give at its end: calls 0x0051F47C with the villager manager 0x00A83B90 (records at +200); name after the address)
 void Func51DFAC(); // 0x0051DFAC
 
-// (Func637350, the approach C: an item of the villager after its history with the player (want / trade); not item, *unk:
-// a byte of the result (may be NULL); name after the address)
-SvFgName Func1711A8(SvNpc* npc, const SvNpcHomeHistory* history, bool unk, const SvFgName* notItem, u8* unkOut); // 0x001711A8
-
 // (TalkRcpt::vf_0x104; names after the addresses)
 // the villager of the town with the id (Thumb; NULL: none)
 SvNpc* Func119114(SvNpc* npcs, u16 villagerId); // 0x00119114 (Thumb)
@@ -206,6 +188,10 @@ SvPlayerUnk8D84* Func51D0E8(); // 0x0051D0E8
 bool Func757984(const SvPlayerUnk8D84* data, s32* out); // 0x00757984
 // a random item of a kind (0..14; kind 0 uses the record and the villager)
 SvFgName Func5BB4D0(u32 kind, const SvNpcHomeHistory* history, u32 villagerId); // 0x005BB4D0
+// a random interior item (furniture, wallpaper, carpet, the wall furniture and the groups 9/28) that the player of the
+// record has not unlocked (none left: one of the current player, at least 2000 bells), without the items of the record
+// (history NULL: of all of them)
+SvFgName PickInteriorItemForHistory(const SvNpcHomeHistory* history); // 0x0017676C
 bool Func7583DC(SvPlayerUnk8E08* data, AcNpc* npc); // 0x007583DC
 bool Func758230(SvPlayerUnk8E08* data, AcNpc* npc); // 0x00758230
 void Func5BDA70(SvPlayerUnk8E08* data, AcNpc* npc); // 0x005BDA70
@@ -333,18 +319,18 @@ SvNpcDataUnk1744CUnk0* Func318ED4(SvNpcDataUnk1744C* capsules, const SvNpc* npc,
 struct NpcNmlTalkValues
 {
     u8 unk_0x0;   // 0x00 (1)
-    u8 unk_0x1;   // 0x01 (0x23)
+    u8 race;      // 0x01 the race of the villager for SelectTextFreeFNewyear (VillagerRace; RACE_NUM)
     u8 unk_0x2;   // 0x02
     u8 unk_0x3;   // 0x03 (1: the villager is at a stage of kind 22, see MessageAiSpot)
     u8 unk_0x4;   // 0x04 (4)
     u8 unk_0x5;   // 0x05
-    s16 unk_0x6;  // 0x06 (-1)
+    u16 villagerId; // 0x06 the villager of MessageDreamField for SelectTextDreamField (0xFFFF: none)
     s32 unk_0x8;  // 0x08 (-1)
     s32 unk_0xC;  // 0x0C (-1)
     s32 unk_0x10; // 0x10 (-1)
     s32 unk_0x14; // 0x14
     s32 unk_0x18; // 0x18
-    s32 unk_0x1C; // 0x1C (not 0: MessageReQ03 sets the text callback Func169B5C)
+    s32 unk_0x1C; // 0x1C (not 0: MessageReQ03 sets the text callback SelectTextReQ03)
     s32 unk_0x20; // 0x20 (-1; 1: MessageReQ08/ReQ09 call Func30B944)
     s32 unk_0x24; // 0x24
     s32 unk_0x28; // 0x28
@@ -355,7 +341,7 @@ extern NpcNmlTalkValues g_NpcNmlTalkValues;
 // the flows of the requests the approach ends with (by AcNpcNml::TalkRcpt::m_Unknown2D0; name is ours)
 extern const char* g_NpcNmlRequestFlows[11];
 
-// (name is ours) values of the talk about a room (Func647124) that the text callback Func171D78 reads (in .bss; the
+// (name is ours) values of the talk about a room (Func647124) that the text callback SelectTextRoom reads (in .bss; the
 // meanings are unknown)
 struct NpcNmlRoomValues
 {
@@ -368,10 +354,6 @@ extern NpcNmlRoomValues g_NpcNmlRoomValues;
 extern SvFgName g_NpcNmlTalkItem;
 
 // text callbacks of the game (NpcTalkRecept::TextCallback)
-void Func169B5C(SearchCandCore* cand); // 0x00169B5C
-void Func16C52C(SearchCandCore* cand); // 0x0016C52C
-void Func16E198(SearchCandCore* cand); // 0x0016E198
-void Func171D78(SearchCandCore* cand); // 0x00171D78
 void Func275FF8(SearchCandCore* cand); // 0x00275FF8
 
 void Func30B944(SvNpcDataUnk173A4* data, s32 value); // 0x0030B944
@@ -432,14 +414,6 @@ void Func5BE220(SvPlayerUnk8D6C* data, u32 value); // 0x005BE220
 void Func11262C(SvNpc* npc, const SvFgName* item); // 0x0011262C
 void Func112D48(SvNpc* npc, s32 index, const SvFgName* item, s32 value); // 0x00112D48
 void Func1138BC(SvNpc* npc, s32 index); // 0x001138BC
-// text filter of the first talks after the villager moved in (NpcTalkRecept::TextFilter; reads g_NpcNmlTalkValues unk_0xC/unk_0x10)
-bool Func16C860(const script::TalkAttribute* attribute, s32 index); // 0x0016C860
-// text callback of NNPC_Re30days
-void Func170548(SearchCandCore* cand); // 0x00170548
-// text callback of NNPC_Sp_Museum (reads g_NpcNmlTalkValues.unk_0x2)
-void Func170650(SearchCandCore* cand); // 0x00170650
-// the player of an index of the town (NULL: index >= 4)
-SvPlayer* Func302030(SvPlayerData* players, u32 index); // 0x00302030
 // the entry of a personality (0..7) in the table 0x00A84108 (48 bytes each; starts with a string of its talk files)
 // the file of the last talk of a personality (8 entries at 0x00A84108; names are ours)
 struct NpcNmlTalkFile
@@ -457,23 +431,17 @@ SvNpc* Func10EEE8(SvNpc* npcs); // 0x0010EEE8
 // (Thumb; meaning unknown, 0 or not)
 s32 Func30AA74(SvNpc* npc); // 0x0030AA74
 void Func5BD414(SvNpcDataUnk172F8* data, const SvPersonalId* player); // 0x005BD414
-// text callback of NNPC_Re_Sitting (reads g_NpcNmlTalkValues.unk_0x24)
-void Func16E208(SearchCandCore* cand); // 0x0016E208
 // the number of items of a villager / the item at index (Thumb; names are ours)
 s32 Func119928(SvNpc* npc); // 0x00119928
 SvFgName* Func113D14(SvNpc* npc, s32 index); // 0x00113D14
-// adds items to the set when it has none of the home history (meaning unknown)
-bool Func16C36C(SvFgNameSet* set, const SvNpcHomeHistory* history); // 0x0016C36C
-// text callback of NNPC_DreamField
-void Func17485C(SearchCandCore* cand); // 0x0017485C
 // the topic of a structure for a personality (-1: none; table 0x0088EBB2 [structure][personality])
 s32 Func5CAEBC(u32 personality, u32 structure); // 0x005CAEBC
 // the public works project that is being built (BsMenuMapBase)
 bool Func314A50(void* project); // 0x00314A50
 // (meaning unknown; removes the topic 22 of NNPC_FreeB when false)
 bool Func6CC55C(); // 0x006CC55C
-// (meaning unknown; NNPC_Free_F_Newyear stores it in g_NpcNmlTalkValues.unk_0x1; entry may be NULL)
-u8 Func113A00(const VillagerEntry* entry); // 0x00113A00 (Thumb)
+// (Thumb; name is ours) the race of the entry (VillagerEntry::race; 0 without an entry)
+u8 GetRaceOfEntry(const VillagerEntry* entry); // 0x00113A00 (Thumb)
 // (Thumb) fashionLooks[0] of the entry (0 without an entry)
 u8 Func112E0C(const VillagerEntry* entry); // 0x00112E0C (Thumb)
 
@@ -486,9 +454,6 @@ SvMail* Func11A068(SvNpc* npc, u32 playerIndex); // 0x0011A068
 const SvPersonalId* Func311C40(const SvMail* mail); // 0x00311C40
 // (Thumb) the band 0..5 of a value by the six limits of the table 0x0088FC68
 u8 Func1141BC(u32 value); // 0x001141BC
-
-// text callback of NNPC_Free_F_Newyear
-void Func178AF8(SearchCandCore* cand); // 0x00178AF8
 
 // (Thumb) the first request of the bits of Func30E90C (the index of the lowest set bit of the request bits; Func644AA0)
 u32 Func11B58E(const Bits64* bits); // 0x0011B58E (Thumb)
@@ -508,3 +473,66 @@ bool Func51D530(s32 villager, s32 other, s32 self); // 0x0051D530
 bool Func757254(SvNpcDataUnk1744C* capsules, AcNpcNml* npc, SvPlayer* player); // 0x00757254
 // a test of the time capsules for the player (Func762990)
 bool Func75739C(SvNpcDataUnk1744C* capsules, SvPlayer* player); // 0x0075739C
+
+// The text callbacks / text filters of the villager talk and the helpers of the approach C (dAcNpcNml_TextCallbacks.cpp;
+// all names are ours). The callbacks pick the candidates among the texts of the message file (indices of its texts).
+// MessageReQ03: the text g_NpcNmlTalkValues.unk_0x1C
+void SelectTextReQ03(SearchCandCore* cand); // 0x00169B5C
+// MessageAiSpot: text 0 and one of the stage (Main Street, Club LOL, the four galleries of the museum, the stores, the
+// Emporium with g_NpcNmlTalkValues.unk_0x3 or not, the Able Sisters)
+void SelectTextAiSpot(SearchCandCore* cand); // 0x0016C52C
+// NNPC_Re7days: texts 0..2 when g_NpcNmlTalkValues.unk_0x18 is more than 7, else 3..5
+void SelectTextRe7days(SearchCandCore* cand); // 0x0016E198
+// NNPC_Re_Sitting: the text g_NpcNmlTalkValues.unk_0x24 (0 for 3 and more)
+void SelectTextReSitting(SearchCandCore* cand); // 0x0016E208
+// the last talk topic of the personality of the last approach (g_NpcNmlMessage) is no candidate unless it is the last one
+void SelectTextNotLastTopic(SearchCandCore* cand); // 0x001702F0
+// NNPC_Re30days: text 0 after more than 365 (g_NpcNmlTalkValues.unk_0x18), else the remaining ones of 1..3 after more
+// than 30, else of 4..6
+void SelectTextRe30days(SearchCandCore* cand); // 0x00170548
+// NNPC_Sp_Museum: the text g_NpcNmlTalkValues.unk_0x2
+void SelectTextSpMuseum(SearchCandCore* cand); // 0x00170650
+// the talk about a room (Func647124; g_NpcNmlRoomValues): the remaining texts 0..4 (own house of the player), 8..10 (a
+// villager visits), 14..16 (2..4 players), 5..7 (the house of the villager) or 11..13 (another house); then like
+// SelectTextNotLastTopic
+void SelectTextRoom(SearchCandCore* cand); // 0x00171D78
+// NNPC_DreamField: text 0, 1..3 by the villager g_NpcNmlTalkValues.villagerId, 11 and 4..10 by the house (Func717120) of
+// the player Func71AD8C, 19 and 12..18 by the house of the player g_NpcNmlTalkValues.unk_0x4
+void SelectTextDreamField(SearchCandCore* cand); // 0x0017485C
+// NNPC_Free_F_Newyear: one of the texts 0..8 when the race of the villager (g_NpcNmlTalkValues.race) is the animal of
+// the year (time::GetZodiac; "this new year is gonna be my year"), else none
+void SelectTextFreeFNewyear(SearchCandCore* cand); // 0x00178AF8
+// the texts g_NpcNmlTalkValues.unk_0xC..unk_0x10 (the first talks after the villager moved in, ApDMoving, ApDFortune,
+// EvFireworks)
+bool IsTextInRange(const script::TalkAttribute* attribute, s32 index); // 0x0016C860
+// the text g_NpcNmlTalkValues.unk_0x20 (the value of Func760CCC, BranchRe)
+bool IsTextOfReactionValue(const script::TalkAttribute* attribute, s32 index); // 0x00179C7C
+// the items of both lists of the record (unk_0x62 / unk_0x82) leave the set unless they are its last one (then false);
+// true when the set still has items (history may be NULL)
+bool RemoveHistoryItems(SvFgNameSet* set, const SvNpcHomeHistory* history); // 0x0016C36C
+// the item of the approach C (Func637350): with isFromPockets a random item of the pockets of the player (default
+// appearance, usual; fish/insects/furniture without a pending request of that kind (Func76EC30/Func76ED18), walls,
+// carpets, tops without Func3107F4, diving fish, fossils, ores; none of the record), its slot into slotOut (may be
+// NULL); else one of the four items of the villager (Func119910) or else tops/furniture/carpets/walls, without the
+// items of the record and notItem
+SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isFromPockets, const SvFgName* notItem,
+                           u8* slotOut); // 0x001711A8
+
+// the words STR_Common STR_COMMON_GHOST.. of the villagers (GetWord2AC; names after the texts)
+enum MonsterWord : u8 {
+    MONSTER_WORD_GHOST = 0,
+    MONSTER_WORD_MONSTER = 1,
+    MONSTER_WORD_BUG = 2,
+    MONSTER_WORD_WEREWOLF = 3,
+    MONSTER_WORD_MUMMY = 4,
+    MONSTER_WORD_SKELETON = 5,
+    MONSTER_WORD_NUM = 6, // none (no personality or race)
+};
+// the monster word of a villager by its race and personality (tables 0x009546AC / 0x008810CC)
+u32 GetMonsterWord(const SvNpc* npc); // 0x00175438
+// the Halloween masks of the monster words (by MonsterWord; dAcNpcNml_TextCallbacksTables.cpp)
+extern const u16 s_MonsterMasks[MONSTER_WORD_NUM];
+// fg is one of the Halloween masks of the monster words (imported by ModuleIndoor)
+bool IsMonsterMask(const SvFgName* fg); // 0x0016F0BC
+// the Halloween mask of the monster word of a villager, else empty (imported by ModuleIndoor)
+SvFgName GetMonsterMaskOf(const SvNpc* npc); // 0x0017EE4C

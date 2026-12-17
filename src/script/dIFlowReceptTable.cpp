@@ -113,11 +113,11 @@ const IFlowRecept::EventHandler IFlowRecept::s_EventHandlers[EVENT_HANDLER_NUM] 
 // (the filters of the inventory slots of the menus: the slots they accept are disabled; NULL: none)
 // 0x00893768
 const IFlowRecept::MenuInfo IFlowRecept::s_Menus[MENU_NUM] = {
-    {9, NULL},         {10, Func176A44}, {11, NULL},        {9, NULL},         {12, Func1769F8}, {13, Func17A360},
-    {14, NULL},        {15, Func17A280}, {16, Func179AA8}, {31, NULL},        {17, NULL},        {18, Func17C528},
-    {19, Func17A398}, {20, Func17C560}, {21, NULL},        {22, NULL},        {23, NULL},        {24, Func1806E4},
-    {25, Func18069C}, {26, NULL},        {27, NULL},        {29, Func179AE0}, {28, Func17D6B0}, {30, Func181C6C},
-    {32, Func180A9C}, {33, NULL},        {34, NULL},        {35, NULL},        {36, NULL},        {37, NULL},
-    {38, NULL},        {39, NULL},        {40, NULL},        {41, NULL},        {44, Func180A9C}, {45, Func1811A0},
+    {9, NULL},         {10, Func176A44}, {11, NULL},        {9, NULL},         {12, FilterFish}, {13, FilterInsect},
+    {14, NULL},        {15, FilterMuseumDonation}, {16, FilterBeforeFossil}, {31, NULL},        {17, NULL},        {18, FilterFortunePaper},
+    {19, FilterFtr}, {20, Func17C560}, {21, NULL},        {22, NULL},        {23, NULL},        {24, FilterShellFtr},
+    {25, FilterMusicFtr}, {26, NULL},        {27, NULL},        {29, FilterEatable}, {28, FilterSignatureSheet}, {30, FilterTsunekichiPaper},
+    {32, FilterSellable}, {33, NULL},        {34, NULL},        {35, NULL},        {36, NULL},        {37, NULL},
+    {38, NULL},        {39, NULL},        {40, NULL},        {41, NULL},        {44, FilterSellable}, {45, FilterShell},
 };
 } // namespace script

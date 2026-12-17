@@ -13,7 +13,7 @@ void ObjcBody::SetUnknown34(u32 value)
 // 0x006AD3C0 (name is ours)
 void ObjcBody::ResetBounds()
 {
-    m_Unknown2C = 0;
+    m_ContactNum = 0;
     m_BoundsMin.x = FLT_MAX;
     m_BoundsMin.z = FLT_MAX;
     m_BoundsMin.y = 0.0f;
@@ -28,8 +28,8 @@ void ObjcBody::Update()
     if (m_pShape == NULL) {
         return;
     }
-    m_Unknown2C = 0;
-    m_Unknown30 = 0;
+    m_ContactNum = 0;
+    m_TouchedGroups = 0;
     m_BoundsMin.x = FLT_MAX;
     m_BoundsMin.z = FLT_MAX;
     m_BoundsMin.y = 0.0f;
@@ -46,12 +46,12 @@ void ObjcBody::Update()
 }
 
 // 0x006AD4E8 (name is ours)
-void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unknown3C, Actor* actor, Functor* functor)
+void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 pushKind, Actor* actor, Functor* functor)
 {
     Set(shape, group, mask);
-    m_Unknown3C = unknown3C;
+    m_PushKind = pushKind;
     m_pActor = actor;
-    m_Unknown2C = 0;
+    m_ContactNum = 0;
     m_pFunctor = functor;
     m_BoundsMin.x = FLT_MAX;
     m_BoundsMin.z = FLT_MAX;
@@ -59,11 +59,11 @@ void ObjcBody::Initialize(collision::Shape* shape, u32 group, u32 mask, u32 unkn
     m_BoundsMax.x = -FLT_MAX;
     m_BoundsMax.z = -FLT_MAX;
     m_BoundsMax.y = 0.0f;
-    m_Unknown30 = 0;
+    m_TouchedGroups = 0;
 }
 
 // 0x006AD550 (name is ours)
-ObjcBody::ObjcBody() : m_pActor(NULL), m_Unknown2C(0), m_Unknown30(0), m_Unknown34(0), m_pFunctor(NULL), m_Unknown3C(0)
+ObjcBody::ObjcBody() : m_pActor(NULL), m_ContactNum(0), m_TouchedGroups(0), m_Unknown34(0), m_pFunctor(NULL), m_PushKind(0)
 {
 }
 
@@ -75,7 +75,7 @@ ObjcBody::~ObjcBody()
 }
 
 // 0x00767C84 (name is ours)
-bool ObjcBody::IsUnknown30(u32 mask) const
+bool ObjcBody::IsTouching(u32 mask) const
 {
-    return (m_Unknown30 & mask) != 0;
+    return (m_TouchedGroups & mask) != 0;
 }

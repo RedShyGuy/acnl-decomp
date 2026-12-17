@@ -223,7 +223,7 @@ void BsMenuCoolbox::State_Main()
                     if (a.GetKind() == item::KIND_MT_FRUIT || a.GetKind() == item::KIND_GOOD_MT_FRUIT) {
                         count = a.Func76C9CC();
                     }
-                    Func24BA04(&player->initiative, SvInitiative::IslandImport, count);
+                    player->initiative.AddProgress(SvInitiative::IslandImport, count);
                 }
             }
         } else {

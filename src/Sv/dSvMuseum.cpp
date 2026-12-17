@@ -41,6 +41,32 @@ DECOMP_ALWAYS_INLINE bool IsKindComplete(const SvMuseum* museum, u8 kind, u32 co
     return true;
 }
 
+// (inline) the number of donated items of a kind
+DECOMP_ALWAYS_INLINE s32 CountDonated(const SvMuseum* museum, u8 kind, u32 count)
+{
+    s32 donated = 0;
+    for (u32 i = 0; i < count; i++) {
+        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        if (museum->GetDonor(item) != 0) {
+            donated++;
+        }
+    }
+    return donated;
+}
+
+// (inline) the percentage of donated items: at least 1 once something is donated, at most 100
+DECOMP_ALWAYS_INLINE s32 ToPercent(s32 donated, s32 total)
+{
+    s32 percent = donated * 100 / total;
+    if (percent <= 0 && donated > 0) {
+        return 1;
+    }
+    if (percent > 100) {
+        percent = 100;
+    }
+    return percent;
+}
+
 // (inline) the donor of the items of a kind of a player is replaced
 DECOMP_ALWAYS_INLINE void RemoveDonor(SvMuseum* museum, u8 kind, u32 count, u32 donor)
 {
@@ -302,6 +328,44 @@ bool SvMuseum::IsFishComplete() const
 bool SvMuseum::IsArtComplete() const
 {
     return IsKindComplete(this, item::KIND_PICTURE, 25) && IsKindComplete(this, item::KIND_SCULPTURE, 8);
+}
+
+// 0x0076DE84 (name is ours)
+bool SvMuseum::IsInsectComplete() const
+{
+    return IsKindComplete(this, item::KIND_INSECT, 72);
+}
+
+// 0x0076DD28 (name is ours)
+bool SvMuseum::IsFossilComplete() const
+{
+    return IsKindComplete(this, item::KIND_FOSSIL, 67);
+}
+
+// 0x0076E230 (name is ours)
+s32 SvMuseum::GetFishPercent() const
+{
+    const s32 donated = CountDonated(this, item::KIND_FISH, 72) + CountDonated(this, item::KIND_DIVE_FISH, 30);
+    return ToPercent(donated, 102);
+}
+
+// 0x0076E4C8 (name is ours)
+s32 SvMuseum::GetInsectPercent() const
+{
+    return ToPercent(CountDonated(this, item::KIND_INSECT, 72), 72);
+}
+
+// 0x0076E44C (name is ours)
+s32 SvMuseum::GetFossilPercent() const
+{
+    return ToPercent(CountDonated(this, item::KIND_FOSSIL, 67), 67);
+}
+
+// 0x0076E5CC (name is ours)
+s32 SvMuseum::GetArtPercent() const
+{
+    const s32 donated = CountDonated(this, item::KIND_PICTURE, 25) + CountDonated(this, item::KIND_SCULPTURE, 8);
+    return ToPercent(donated, 33);
 }
 
 // 0x001B63D4 (name is ours)

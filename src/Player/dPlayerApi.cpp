@@ -3717,12 +3717,12 @@ bool PlayerSendAnniversaryMail(SvPlayer* player)
     SvMail mail;
     if (player->playerFlags.playerSetNameAndTownName) {
         const SvFgName paper(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_CARD));
-        if (!mail.LoadPlayer("Mail_SP_Secretary", 1, 3, 1, &player->playerInfo, &paper, 29, Func185130)) {
+        if (!mail.LoadPlayer("Mail_SP_Secretary", 1, 3, 1, &player->playerInfo, &paper, 29, SetAnniversaryMailTagsMayor)) {
             return false;
         }
     } else {
         const SvFgName paper(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_CARD));
-        if (!mail.LoadPlayer("Mail_SP_Secretary", 2, 4, 2, &player->playerInfo, &paper, 29, Func183138)) {
+        if (!mail.LoadPlayer("Mail_SP_Secretary", 2, 4, 2, &player->playerInfo, &paper, 29, SetAnniversaryMailTags)) {
             return false;
         }
     }

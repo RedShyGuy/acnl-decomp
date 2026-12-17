@@ -13,7 +13,7 @@ class Group;
 } // namespace nw
 
 // The window of LifeSupportWindow that explains an initiative of the player: its title (STR_LifeSupport_Title), its text
-// (STR_LifeSupport_Explain), its coupons (Func7166D8, after "×"), the progress against the goal and the stamp of a
+// (STR_LifeSupport_Explain), its coupons (SvPlayerInitiative::GetCoupons, after "×"), the progress against the goal and the stamp of a
 // completed initiative. Class name from the RTTI, all other names are ours.
 // RTTI 24LifeSupportExplainWindow @ 0x008CD00C
 // vtable 0x008F78A8 (vptr 0x008F78B0), offset_to_top 0, 13 entries

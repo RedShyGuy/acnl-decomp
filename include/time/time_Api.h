@@ -181,5 +181,21 @@ Season GetCurrentSeason(); // 0x0056DBE4
 // tables by the year
 u8 Func56D1F0(const s32* year); // 0x0056D1F0
 u8 Func56D224(s32 year); // 0x0056D224
-u8 Func56D254(s32 year); // 0x0056D254
+// the animal of the Chinese zodiac of a year (GetZodiac: 2008 is the year of the rat; names are ours)
+enum Zodiac : u8 {
+    ZODIAC_RAT = 0,
+    ZODIAC_OX = 1,
+    ZODIAC_TIGER = 2,
+    ZODIAC_RABBIT = 3,
+    ZODIAC_DRAGON = 4,
+    ZODIAC_SNAKE = 5,
+    ZODIAC_HORSE = 6,
+    ZODIAC_SHEEP = 7,
+    ZODIAC_MONKEY = 8,
+    ZODIAC_ROOSTER = 9,
+    ZODIAC_DOG = 10,
+    ZODIAC_BOAR = 11,
+};
+// the animal of the zodiac of the year (Zodiac)
+u8 GetZodiac(s32 year); // 0x0056D254
 } // namespace time

@@ -180,7 +180,7 @@ void BsMenuCatalog::Order()
             } else {
                 Func2C02C8(&player->inventory, price);
                 GetCensus()->AddBellsSpent(price);
-                Func24BA04(&player->initiative, SvInitiative::ShipIt, 1);
+                player->initiative.AddProgress(SvInitiative::ShipIt, 1);
                 SvMail mail;
                 SvFgName paper(ORDER_PAPER);
                 s_OrderedItem = item;
@@ -200,7 +200,7 @@ void BsMenuCatalog::Order()
             const SvFgName* item = list->m_Selected != -1 ? &list->m_Items[list->m_Selected] : &SvFgName::s_Empty;
             if (Func332DD4(&player->unk_0x9604, &player->playerInfo, item)) {
                 Func2C02C8(&player->inventory, price);
-                Func24BA04(&player->initiative, SvInitiative::ShipIt, 1);
+                player->initiative.AddProgress(SvInitiative::ShipIt, 1);
                 GetCensus()->AddBellsSpent(price);
                 arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_PLACED;
                 s_Param.isOrdered = true;

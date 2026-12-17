@@ -152,6 +152,10 @@ enum FindUnitForPlayerCheck : u8
     FIND_UNIT_FOR_PLAYER_CHECK_PLANT,
     FIND_UNIT_FOR_PLAYER_CHECK_DISPLAY,
 };
+// whether the unit x, z of stage is free for check: no item, no lock, no NPC, not blocked (IsAttribute02_03_04_A2_A5_F8),
+// with avoidPlayers in multiplayer no other player within half a unit; then the attribute test of check (PUT: flag 2,
+// PLANT: the table 95EA3D, DISPLAY: flag 4)
+bool IsPlaceableUnit(s32 x, s32 z, stage::Name stage, FindUnitForPlayerCheck check, bool avoidPlayers); // 0x00165460
 // a unit around the player where an item can be put (layer 0: the ground, 1: on something indoors, ftr::CanPutOnFtrAt); the units
 // are tried in the order of s_PlaceUnitOrders for the direction of the player (placeInFront: the unit in front first)
 bool FindPlaceableUnitAroundPlayer(s32& x, s32& z, u8& layer, FindUnitForPlayerCheck check, bool placeInFront); // 0x005990AC | libgarden [tier A]

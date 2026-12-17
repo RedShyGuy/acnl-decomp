@@ -57,6 +57,12 @@ void time::SvTimeSetClock(SvTime* time, s8 hour, s8 minute, s8 second)
     StoreTime(time, ToTime(date));
 }
 
+// 0x0075A310 (name is ours)
+u8 time::SvTimeGetWeekday(const SvTime* time)
+{
+    return SvTimeToParameters(time).dayOfWeek;
+}
+
 // 0x005CEA18 (name is ours)
 SvTime::SvTime(s64 time)
 {

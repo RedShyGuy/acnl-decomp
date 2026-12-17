@@ -921,9 +921,11 @@ public:
     static const u8 s_IsLoweredForMoveTest[5];
     // StartTumble: the angles of the three probes of 95E93E (name is ours)
     static const u16 s_TumbleCheckAngles[3];
-    // (by ActionFtrChairSitdown::Side) the animations of FTR_CHAIR_SITDOWN
+    // (by ActionFtrChairSitdown::Side) the animations of FTR_CHAIR_SITDOWN (SIDE_LEFT plays the _R one and SIDE_RIGHT
+    // the _L one, as in the original data)
     static const u16 s_SitdownAnimIds[3];
-    // (by ActionFtrChairSitdown::Side) the animations of FTR_CHAIR_STANDUP
+    // (by ActionFtrChairSitdown::Side) the animations of FTR_CHAIR_STANDUP (SIDE_LEFT plays the _R one and SIDE_RIGHT
+    // the _L one, as in the original data)
     static const u16 s_StandupAnimIds[3];
     // (Calc, the controlled player; not on screen stages) the position, the rotation and FLAG_MOVING of m_State
     // (unless the action has isStateHeld); the own player sends the state (PlayerSetState; name is ours)

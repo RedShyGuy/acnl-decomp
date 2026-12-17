@@ -16,10 +16,6 @@
 extern const nn::math::VEC2 VEC2_ZERO;
 
 namespace {
-// the initiatives (SvInitiative::Name; 0: none)
-const u32 INITIATIVE_NUM = 102;
-// the bit of SvPlayerInitiative::initiativeFlags of an initiative: the stamp was shown
-const u8 INITIATIVE_STAMP_SHOWN = 1 << 1;
 } // namespace
 
 // 0x001C7F84 slot 0x28
@@ -75,12 +71,12 @@ void ContentList::SetupItems()
     for (u32 i = 0; i < ITEM_NUM; i++) {
         m_Buttons[i].m_IsActive = false;
         SetFlagVisible(m_ButtonPanes[i], false);
-        const u32 id = Func716500(initiative, i);
-        if (id == 0 || id >= INITIATIVE_NUM) {
+        const u32 id = initiative->GetInitiative(i);
+        if (id == 0 || id >= SvInitiative::NUM) {
             continue;
         }
-        bool isCompleted = Func7167E8(initiative, id);
-        if (isCompleted && !(initiative->initiativeFlags[id] & INITIATIVE_STAMP_SHOWN)) {
+        bool isCompleted = initiative->IsCompleted(id);
+        if (isCompleted && !(initiative->initiativeFlags[id] & SvPlayerInitiative::FLAG_STAMP_SHOWN)) {
             m_IsNewStamp[row] = true;
             isCompleted = false;
         } else {
@@ -100,15 +96,15 @@ void ContentList::SetupItems()
         m_Items[row].m_Title.SetText(&title);
         m_Items[row].m_Title.CommitText();
         s32 limit;
-        switch (Func29BE48(id)[1]) {
-        case 0:
+        switch (SvGetInitiativeInfo(id)->kind) {
+        case SvInitiativeInfo::KIND_TUTORIAL:
             limit = 2;
             break;
-        case 1:
+        case SvInitiativeInfo::KIND_WEEKLY:
             limit = 1;
             break;
-        case 2:
-        case 3:
+        case SvInitiativeInfo::KIND_DAILY_0:
+        case SvInitiativeInfo::KIND_DAILY_1:
             limit = 0;
             break;
         default:

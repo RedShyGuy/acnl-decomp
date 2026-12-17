@@ -16,6 +16,8 @@ typedef u64 SvU64 __attribute__((aligned(4)));
 struct SvEncValue {
     // (game code, not decompiled yet; names are ours) the value 0 / a value is stored obfuscated
     SvEncValue() { Set(0); } // 0x00614898
+    // (inline; name is ours) a value is stored
+    explicit SvEncValue(u32 value) { Set(value); }
     void Set(u32 value); // 0x003036A4
     // (game code, not decompiled yet) the value goes up, at most to max
     void Add(u32 value, u32 max); // 0x00614764

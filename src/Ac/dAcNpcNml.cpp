@@ -210,11 +210,11 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
     if (netgame::IsHost()) {
         if (!data->unk_0xBD_7) {
             data->unk_0xBD_7 = true;
-            Func24BA04(&player->initiative, SvInitiative::SmallTalk, 1);
+            player->initiative.AddProgress(SvInitiative::SmallTalk, 1);
         }
         if (!data->unk_0xBE_0) {
             data->unk_0xBE_0 = true;
-            Func24BA04(&player->initiative, SvInitiative::SmallTalk2, 1);
+            player->initiative.AddProgress(SvInitiative::SmallTalk2, 1);
         }
     }
 skipHost:

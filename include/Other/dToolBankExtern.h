@@ -25,6 +25,10 @@ struct FieldItemInfo
     s32 unknownC; // 0xC
 };
 void Func240240(FieldItemInfo* out, s32 x, s32 z, u32 field); // 0x00240240
+// the kind of the field item at a unit (Func240240 with the field 1; 252: none)
+u32 GetFieldItemKindAt(s32 x, s32 z); // 0x0024199C
+// a field item kind that some unit tests exclude (meaning unknown)
+const u32 FIELD_ITEM_KIND_UNKNOWN_92 = 92;
 // a group of the field item kind (0..5; 6: none)
 u32 Func24066C(u32 kind); // 0x0024066C
 

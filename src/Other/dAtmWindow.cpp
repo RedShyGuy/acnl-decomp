@@ -98,9 +98,9 @@ void AtmWindow::Apply()
         player->PayDebt(m_Input);
         GetCensus()->AddBellsSpent(m_Input);
         GetCensus()->AddLoanPaid(m_Input);
-        Func24BA04(&player->initiative, SvInitiative::PaybackTime, m_Input);
+        player->initiative.AddProgress(SvInitiative::PaybackTime, m_Input);
         if (player->GetDebt() == 0) {
-            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::EquityBuilding, 1);
+            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::EquityBuilding, 1);
         }
         break;
     case KIND_DONATION:
@@ -112,9 +112,9 @@ void AtmWindow::Apply()
             // (the argument of a removed debug output)
             Func30CEDC();
             if (GetNextPwpRemainingBells() != 0) {
-                Func24BA04(&player->initiative, SvInitiative::PublicWorks, m_Input);
+                player->initiative.AddProgress(SvInitiative::PublicWorks, m_Input);
             } else {
-                Func24BA04(&player->initiative, SvInitiative::PublicWorks, Func29BE48(SvInitiative::PublicWorks)[3]);
+                player->initiative.AddProgress(SvInitiative::PublicWorks, SvGetInitiativeInfo(SvInitiative::PublicWorks)->goal);
             }
         }
         if (netgame::IsMultiplePlayer()) {

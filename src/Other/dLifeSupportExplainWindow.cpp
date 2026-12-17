@@ -18,8 +18,6 @@
 #include "Sv/dSvPlayer.h"
 
 namespace {
-// the bit of SvPlayerInitiative::initiativeFlags of an initiative: the stamp was shown (as in ContentList)
-const u8 INITIATIVE_STAMP_SHOWN = 1 << 1;
 // the format of the numbers (WordNumDigit)
 const u32 NUMBER_BASE = 10;
 const u32 NUMBER_DIGITS = 10;
@@ -51,14 +49,14 @@ void LifeSupportExplainWindow::Setup(const InitArg& arg)
 // 0x0033DFBC (name is ours)
 void LifeSupportExplainWindow::SetCount(u32 id, u32 progress)
 {
-    const u32* info = Func29BE48(static_cast<u8>(id));
+    const SvInitiativeInfo* info = SvGetInitiativeInfo(static_cast<u8>(id));
     nw::lyt::Pane* pane = m_Layout.FindPane("N_count_00");
     bool isShown = true;
-    if (info[2] == 0) {
+    if (info->countKind == SvInitiativeInfo::COUNT_NONE) {
         isShown = false;
     } else {
         sead::WFixedSafeString<COUNT_LENGTH> count;
-        count.format(L"%d/%d", progress, info[3]);
+        count.format(L"%d/%d", progress, info->goal);
         const script::WordCPtr word(reinterpret_cast<const char16*>(count.getCString()), COUNT_LENGTH);
         m_Count.SetText(&word);
         m_Count.CommitText();
@@ -88,13 +86,13 @@ void LifeSupportExplainWindow::SetInitiative(s32 index)
     }
     const SvPlayerInitiative* initiative = &player->initiative;
     m_Index = index;
-    const u32 id = Func716500(initiative, index);
+    const u32 id = initiative->GetInitiative(index);
     SetTitle(id);
-    SetCoupons(Func7166D8(initiative, id));
+    SetCoupons(initiative->GetCoupons(id));
     SetText(id);
     SetCount(id, initiative->initiativeProgress[id]);
-    bool isCompleted = Func7167E8(initiative, id);
-    if (isCompleted && !(initiative->initiativeFlags[id] & INITIATIVE_STAMP_SHOWN)) {
+    bool isCompleted = initiative->IsCompleted(id);
+    if (isCompleted && !(initiative->initiativeFlags[id] & SvPlayerInitiative::FLAG_STAMP_SHOWN)) {
         m_IsNewStamp = true;
         isCompleted = false;
     } else {
@@ -111,9 +109,9 @@ void LifeSupportExplainWindow::SetInitiative(s32 index)
 // 0x0033E29C (name is ours)
 void LifeSupportExplainWindow::SetText(u32 id)
 {
-    const u32* info = Func29BE48(static_cast<u8>(id));
+    const SvInitiativeInfo* info = SvGetInitiativeInfo(static_cast<u8>(id));
     script::WordNumDigit goal;
-    goal.Func312CD4(info[3], NUMBER_BASE, NUMBER_DIGITS, NUMBER_KIND);
+    goal.Func312CD4(info->goal, NUMBER_BASE, NUMBER_DIGITS, NUMBER_KIND);
     const SvPlayer* player = SvGetCurrentPlayer();
     script::WordFix<188> text;
     script::UiMgr::s_pInstance->Begin(NULL);

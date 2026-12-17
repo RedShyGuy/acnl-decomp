@@ -353,7 +353,7 @@ void SvGardenData::AddPlaytime(s64 time)
 // 0x005CBAA0 (name is ours)
 void Func5CBAA0(SvGardenPlus* data)
 {
-    Func17D478();
+    SaveRoomFields();
     data->data.Func5CBAB8();
 }
 

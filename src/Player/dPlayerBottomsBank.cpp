@@ -1,4 +1,5 @@
 #include "Player/dPlayerBottomsBank.h"
+#include "Player/dPlayerModelPath.h"
 #include "Bs/dBsPlayerMgr.h"
 
 #include "sead/seadSafeStringBase.h"
@@ -8,7 +9,7 @@ bool PlayerBottomsBank::LoadResource(const Keyword& keyword, u32 slot)
 {
     SvFgName item(keyword);
     GetItem(&item);
-    const char* path = Func17C3D0(&item);
+    const char* path = GetBottomsModelPath(&item);
     if (path == NULL) {
         return false;
     }
@@ -45,7 +46,7 @@ s32 PlayerBottomsBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 {
     SvFgName item(keyword);
     GetItem(&item);
-    const char* path = Func17C3D0(&item);
+    const char* path = GetBottomsModelPath(&item);
     if (path == NULL) {
         return 2;
     }

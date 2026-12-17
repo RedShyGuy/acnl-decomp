@@ -95,17 +95,17 @@ bool IsInsectSwimUnit(s32 x, s32 z, f32 height); // 0x00701724
 // SvFgName::Func769DE0, of fg kind 10 or NAME_HOLE
 bool IsInsectGroundUnit(s32 x, s32 z); // 0x0070182C
 // the scared unit test of AcIsFdLocust: a free ground unit off the units of FdInfo::HasPartIn891697 not more than 16
-// above height; then Func3000F0, a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, or
+// above height; then HasAttributeFlag02At, a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, or
 // FdInfo::HasPart95E93E
 bool IsScaredLocustUnit(s32 x, s32 z, f32 height); // 0x00701DA8
 // the unit test of AcIsFdLocust: a free ground unit off the units of FdInfo::HasPartIn891697 not more than
 // FdInfo::UNIT_WORLD_SIZE_HALF_ZF above height, FdInfo::HasEqualHeights at the center of the unit, no
-// FdInfo::HasPart95E93E; then Func3000F0 or a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, and the
+// FdInfo::HasPart95E93E; then HasAttributeFlag02At or a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, and the
 // unit height plus FdInfo::UNIT_WORLD_SIZE_ZF not below height
 bool IsLocustUnit(s32 x, s32 z, f32 height); // 0x00701EB0
 // the unit test of the crawling insects (AcIsFdLeaf, AcIsFdScorpion; also the tests of PillBug/MoleCricket/
 // TigerBeetle): a free ground unit off the units of FdInfo::HasPartIn891697 not more than 8 above height; one of
-// Func3000F0, a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, or FdInfo::HasPart95E93E; no
+// HasAttributeFlag02At, a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, or FdInfo::HasPart95E93E; no
 // FdInfo::IsStoneF9, and the unit height plus FdInfo::UNIT_WORLD_SIZE_ZF not below height
 bool IsCrawlingInsectUnit(s32 x, s32 z, f32 height); // 0x00702088
 

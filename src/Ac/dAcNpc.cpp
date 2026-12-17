@@ -1559,10 +1559,10 @@ oml::framework::Result AcNpc::Calc()
             m_Cylinder.m_Radius = m_BodyRadius + static_cast<f32>(10 - m_BodyGrowFrames) * 0.25f;
         }
         if (is7533C4 && m_BodyGrowFrames != 0) {
-            m_Body.m_Unknown3C = m_BodyUnknown;
+            m_Body.m_PushKind = m_BodyUnknown;
         } else {
             m_Cylinder.m_Radius = m_BodyRadius;
-            m_Body.m_Unknown3C = 4;
+            m_Body.m_PushKind = 4;
         }
         m_Cylinder.m_Center = m_Position;
         if (m_pRootCtrl != NULL) {

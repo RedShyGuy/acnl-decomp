@@ -344,7 +344,7 @@ public:
     collision::Cylinder m_Cylinder;        // 0x880
     bgcheck::MoveTest m_MoveTest;          // 0x89C
     ObjcBody m_Body;                       // 0x8E8
-    u32 m_BodyUnknown;                     // 0x928 (ObjcBody::m_Unknown3C while the NPC is controlled locally)
+    u32 m_BodyUnknown;                     // 0x928 (ObjcBody::m_PushKind while the NPC is controlled locally)
     u32 m_BodyUnknownBackup;               // 0x92C
     f32 m_BodyRadius;                      // 0x930 (the radius of m_Cylinder)
     f32 m_BodyHeight;                      // 0x934 (user data "colh")

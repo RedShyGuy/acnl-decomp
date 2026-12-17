@@ -82,6 +82,15 @@ struct SvMuseum {
     DECOMP_NOINLINE bool IsDonated(u8 kind, u32 index) const; // 0x0076D824
     DECOMP_NOINLINE bool IsFishComplete() const; // 0x0076D8D4
     DECOMP_NOINLINE bool IsArtComplete() const; // 0x0076E150
+    // all insects / all fossils are donated
+    DECOMP_NOINLINE bool IsInsectComplete() const; // 0x0076DE84
+    DECOMP_NOINLINE bool IsFossilComplete() const; // 0x0076DD28
+    // the part of a group that is donated in percent (1 when something is donated; at most 100): fish and sea creatures,
+    // insects, fossils, pictures and sculptures
+    DECOMP_NOINLINE s32 GetFishPercent() const; // 0x0076E230
+    DECOMP_NOINLINE s32 GetInsectPercent() const; // 0x0076E4C8
+    DECOMP_NOINLINE s32 GetFossilPercent() const; // 0x0076E44C
+    DECOMP_NOINLINE s32 GetArtPercent() const; // 0x0076E5CC
 
     // the donor of a donation that was made by a player who was removed from the town (name is ours)
     static const u8 DONOR_FORMER = 5;

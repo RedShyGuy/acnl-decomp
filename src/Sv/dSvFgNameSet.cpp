@@ -46,6 +46,16 @@ DECOMP_NOINLINE s32 SvFgNameSet::GetNthBit(u32 n) const
     return -1;
 }
 
+// 0x00771454 (name is ours)
+DECOMP_NOINLINE bool SvFgNameSet::IsSet(const SvFgName& item) const
+{
+    const s32 index = item.GetIndex();
+    if (index < 0 || static_cast<u32>(index >> 5) >= WORD_NUM) {
+        return false;
+    }
+    return (bits[index >> 5] >> (index & 31)) & 1;
+}
+
 // 0x006F10C8 (name is ours)
 bool SvFgNameSet::KeepUnlocked(const SvPlayer* player)
 {

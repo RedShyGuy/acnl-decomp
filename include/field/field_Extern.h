@@ -134,7 +134,10 @@ bool Func769C18(const SvFgName* item); // 0x00769C18
 // all items of an item kind are added to the set (the item name range of the kind)
 void Func302978(SvFgNameSet* set, u8 kind); // 0x00302978
 // two tests of an id 0..251 (HideAndSeekBuilder::PickRandomId takes the ids for which both hold)
+// (the model group of the structure in the table 0x0095CB00 is "fobj" / "hobj" / "sobj" (nop entry); Func5CB03C:
+// the byte of the structure in the table 0x0088D432 is not 0)
 bool Func5CAF84(u8 id); // 0x005CAF84
+bool Func5CAFFC(u8 id); // 0x005CAFFC
 bool Func5CB03C(u8 id); // 0x005CB03C
 // items are added to the set (the treasure hunt: 5 with 20..23 and whether the net game type is 2; meaning unknown)
 void Func2FECF8(SvFgNameSet* set, u32 a, u32 b, bool flag); // 0x002FECF8
@@ -146,3 +149,8 @@ u32 Func769828(const SvFgName* item); // 0x00769828
 u32 Func76BF1C(const SvFgName* item); // 0x0076BF1C
 // (see dOrderList.h)
 u8 Func769264(const SvFgName* name);
+
+// (BkUnitSearchCandCb::Callback of the game code at 0x004DC5CC) the unit has HasAttributeFlag08At and is free
+// (Func51FDB8), its field item kind is not FIELD_ITEM_KIND_UNKNOWN_92, the unit two north of it is lower than the
+// middle of Func6FA0C4 and the water surface, and the water 1.25 units south of it flows
+bool Func16FEEC(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x0016FEEC

@@ -186,7 +186,7 @@ void BsEventMgr::UpdateWait()
 // 0x0018FA1C
 oml::framework::Result BsEventMgr::Initialize()
 {
-    if (event::g_pUnknown94FE58 != NULL) {
+    if (event::g_pEventMgr != NULL) {
         return oml::framework::RESULT_FAIL;
     }
     m_IsActive = HasFinishedFirstDay();
@@ -221,8 +221,8 @@ oml::framework::Result BsEventMgr::Calc()
 // 0x0018FB20
 oml::framework::Result BsEventMgr::Finalize()
 {
-    if (event::g_pUnknown94FE58 == this) {
-        event::g_pUnknown94FE58 = NULL;
+    if (event::g_pEventMgr == this) {
+        event::g_pEventMgr = NULL;
     }
     return oml::framework::RESULT_SUCCESS;
 }

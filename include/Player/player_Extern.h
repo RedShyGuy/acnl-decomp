@@ -60,9 +60,10 @@ bool Func753C10(const SvPlayerMii* mii, u8* out); // 0x00753C10
 const SvMiiData* Func753C84(const SvPlayerMii* mii); // 0x00753C84
 // (builds a net packet of the Mii with CFL_InitNetPacket when hasMii is 1; meaning of the result unknown)
 bool Func5836B4(SvPlayerMii* mii); // 0x005836B4
-// (the tag callbacks of the anniversary letter Mail_SP_Secretary: to the mayor / to the other players)
-void Func185130(script::Phrase* phrase); // 0x00185130
-void Func183138(script::Phrase* phrase); // 0x00183138
+// the tag callbacks of the anniversary letter Mail_SP_Secretary: to the mayor (the age of the town) / to the other
+// players (also the date of the founding and the name of the mayor; src/Player/dAnniversaryMail.cpp; names are ours)
+void SetAnniversaryMailTagsMayor(script::Phrase* phrase); // 0x00185130
+void SetAnniversaryMailTags(script::Phrase* phrase); // 0x00183138
 // the items of an outfit for the banks of the player (SvFgName::s_Empty when the item does not fit; the accessory of type
 // 2, the tops of type 3, the shoes of type 6; the bottoms and the legs with more rules)
 const SvFgName* Func71AEF8(const SvPlayerOutfit* outfit); // 0x0071AEF8
@@ -100,12 +101,9 @@ bool IsWaitAnim(u16 anim); // 0x006E5C2C
 bool IsRunAnim(u16 anim); // 0x006E62C4
 // the human animation is one of DOOR_IN_1 .. PHOTOBOX_OUT_1 (going through a door or an entrance; name is ours)
 bool IsDoorAnim(u16 anim); // 0x006E6244
-// (the snowballs, g_SnowBalls) a snowball the player walks into rolls with it: position, angleY and speed of the
-// player become those of the pushing (not decompiled yet; name after the address)
 class AcNpc;
 // (the import thunk of ModuleIndoor; meaning unknown) Wisp hears that the Magic Lamp ftr was switched
 void Func150460(AcNpc* npc, void* ftr); // 0x00150460 (ModuleIndoor +0x016EEC)
-bool Func18E4D0(nn::math::VEC3* position, math::Angle16* angleY, f32* speed, math::Angle16 inputAngle, f32 inputMagnitude); // 0x0018E4D0
 // HumanAnimName::MENU_THINK_2 with isSecond, else MENU_THINK_1 (name is ours)
 u32 GetMenuThinkAnim(bool isSecond); // 0x006E59C0
 // (PutIntoPockets on a tour: by the kind of the tour; meaning unknown)

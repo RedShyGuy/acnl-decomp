@@ -2083,9 +2083,9 @@ void ReceiveSongStop(const SongStopPacket* packet)
 void ReceiveFtrSwitchOn(const FtrSwitchOnPacket* packet)
 {
     if (packet->isHaniwa) {
-        Func17D864(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->layer, 1);
+        SwitchFtrHaniwa(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->layer, 1);
     } else {
-        Func180200(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->layer, 1);
+        SwitchFtrTheremin(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->layer, 1);
     }
 }
 
@@ -2154,7 +2154,7 @@ DECOMP_ALWAYS_INLINE void ApplyFtrMusicState(stage::Name stage, s32 x, s32 z, u8
 void ReceiveFtrMusicState(const FtrMusicStatePacket* packet)
 {
     if (packet->isToHost) {
-        if (!Func165CA0(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->id, packet->state)) {
+        if (!ReserveOrgelMusicState(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->id, packet->state)) {
             return;
         }
         ApplyFtrMusicState(static_cast<stage::Name>(packet->stage), packet->x, packet->z, packet->layer, packet->isOn,
@@ -2502,7 +2502,7 @@ void SetupStageFtr()
         }
         return;
     }
-    Func167F18();
+    PlaceStageFtr();
     Field* field = FdInfo::GetCurrentField();
     if (field == NULL) {
         return;
@@ -2823,8 +2823,8 @@ bool AddWallClothesInitiative(const SvFgName* item)
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func24BA04(&player->initiative, SvInitiative::FashionForward, 1);
-        Func24BA04(&player->initiative, SvInitiative::FashionForward2, 1);
+        player->initiative.AddProgress(SvInitiative::FashionForward, 1);
+        player->initiative.AddProgress(SvInitiative::FashionForward2, 1);
     }
     return true;
 }
@@ -2893,7 +2893,7 @@ bool RequestFtrMusicStateAt(s32 x, s32 z, u8 layer, u32 state, u64 startTime, u1
         return false;
     }
     if (netgame::IsHost() || !netgame::IsMultiPlayer()) {
-        if (!Func165CA0(stage::GetCurrent(), x, z, id, state)) {
+        if (!ReserveOrgelMusicState(stage::GetCurrent(), x, z, id, state)) {
             return false;
         }
         return SetFtrMusicStateAt(x, z, layer, state, state, startTime, startTime, isSend);
@@ -3177,9 +3177,9 @@ void SwitchOnFtrAt(stage::Name stage, const nn::math::VEC3* position, u8 layer, 
         return;
     }
     if (isHaniwa) {
-        Func17D864(stage, x, z, layer, unknown);
+        SwitchFtrHaniwa(stage, x, z, layer, unknown);
     } else {
-        Func180200(stage, x, z, layer, unknown);
+        SwitchFtrTheremin(stage, x, z, layer, unknown);
     }
 }
 

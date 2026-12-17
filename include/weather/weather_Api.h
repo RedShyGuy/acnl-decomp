@@ -162,6 +162,8 @@ Forecast GetTomorrowForecast(); // 0x00630B28
 // (column SEASON_COLUMN_BLOSSOM is 1); the cherry petals fly (April 7 to 10)
 bool IsSnowCoverSeasonPart(u8 part); // 0x00630200
 bool IsSnowCoverDate(const nn::fnd::DateTimeParameters& date); // 0x00630244
+// (the test of the initiative LetItSnowman: a nop in front of IsSnowCoverDate, townSlot is not used; name is ours)
+bool IsSnowCoverDateEntry(const nn::fnd::DateTimeParameters* date, u8 townSlot); // 0x00630240
 bool IsSnowCoverSeason(); // 0x0063061C
 bool IsSnowCoverSeason(const BsStrcMgr* mgr); // 0x00630618
 bool IsLeafCoverSeason(); // 0x006305DC

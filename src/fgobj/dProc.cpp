@@ -438,7 +438,7 @@ bool fgobj::Proc::LoadSeasonResources()
         m_LoadState = LOAD_STATE_FINISH;
         return false;
     case LOAD_STATE_FINISH:
-        Func179330(&m_FgLoader, m_Allocator2.m_pHeap);
+        ReleaseImageBlock(&m_FgLoader, m_Allocator2.m_pHeap);
         m_LoadState = LOAD_STATE_DONE;
         SetTreeTextureAddress(0, "treeA");
         SetTreeTextureAddress(1, "treeA2");
@@ -490,7 +490,7 @@ bool fgobj::Proc::LoadItemResources()
         return false;
     case LOAD_STATE_ITEM_FINISH:
         if (!s_IsOutdoor) {
-            Func179330(&m_ItemLoader, m_Allocator2.m_pHeap);
+            ReleaseImageBlock(&m_ItemLoader, m_Allocator2.m_pHeap);
             ReplaceRegionTexture("fg_soldout", s_SoldOutTextureNames[0], s_SoldOutTextureNames);
             ReplaceRegionTexture("fg_grace_soldout", s_GraceSoldOutTextureNames[0], s_GraceSoldOutTextureNames);
             ReplaceRegionTexture("fg_wall_soldout", s_WallSoldOutTextureNames[0], s_WallSoldOutTextureNames);
@@ -856,7 +856,7 @@ void FreeUnitLocksOfType23Or24()
         if (lock.type == PLACE_TYPE_UNKNOWN_23) {
             lock.stage = stage::NAME_NONE;
         } else if (lock.type == PLACE_TYPE_UNKNOWN_24) {
-            Func168E20(lock.pos.x, lock.pos.y, 0, lock.stage, SvFgName::s_Empty);
+            ReplaceFieldItem(lock.pos.x, lock.pos.y, 0, lock.stage, SvFgName::s_Empty);
             lock.stage = stage::NAME_NONE;
         }
     }
@@ -1158,7 +1158,7 @@ oml::framework::Result fgobj::Proc::Initialize()
         m_LoadState = LOAD_STATE_ANIM_FINISH;
         return oml::framework::RESULT_RETRY;
     case LOAD_STATE_ANIM_FINISH:
-        Func179330(&m_AnimLoader, m_Allocator2.m_pHeap);
+        ReleaseImageBlock(&m_AnimLoader, m_Allocator2.m_pHeap);
         m_LoadState = LOAD_STATE_ANIM_DONE;
         break;
     default:

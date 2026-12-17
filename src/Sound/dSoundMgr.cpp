@@ -596,7 +596,7 @@ inline u32 GetStageGroup(stage::Name stage)
     if (stage != stage::NAME_CLUB444_DJKK) {
         return 0xFFFFFFFF;
     }
-    if (Func1668A0() == 1) {
+    if (GetClubLolDayKind() == 1) {
         return GROUP_CLUB444_FC;
     }
     return GROUP_CLUB444_HS;

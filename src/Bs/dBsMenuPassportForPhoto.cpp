@@ -90,7 +90,7 @@ void BsMenuPassportForPhoto::State_Out()
     ChangeInline(&BsMenuPassportForPhoto::State_Idle);
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func24BA04(&player->initiative, SvInitiative::TPCRefresh, 1);
+        player->initiative.AddProgress(SvInitiative::TPCRefresh, 1);
     }
     StopSelf();
 }

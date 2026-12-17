@@ -232,6 +232,7 @@ enum Group : u8 {
     GROUP_STATIONERY = 25,                       // the mail papers
     GROUP_MELODY_PAPER = 26,
     GROUP_MEDICINE = 27,
+    GROUP_UNKNOWN_28 = 28, // (with GROUP_FEATURED_FURNITURE in PickInteriorItemForHistory)
     GROUP_WRAPPING_PAPER = 29,
     GROUP_PARTY_POPPER_AND_GLOW_WANDS = 30,
     GROUP_BEANS_AND_GOOD_LUCK_ROLL = 31,
@@ -404,7 +405,7 @@ struct OutfitParam
 {
     u16 toolAnim;   // 0x0 the tool animation of the players (Func6E61CC)
     u16 unk_0x2;
-    char unk_0x4[9]; // 0x4 a model name for the clothes ("onpL", "shtH_nml", "pntL", "Common" ...), empty for the rest
+    char modelName[9]; // 0x4 the model name of the clothes ("onpL", "shtH_nml", "pntL", "Common" ...), empty for the rest
     u8 flags : 4;   // 0xD bit 2: ToolBank::HasKindFlag (rods and nets)
     u8 part : 4;    // 0xD item::ClothesPart (GetItemClothesPart, AcPlayer::CanKeepHeldItemAt)
 };
@@ -440,6 +441,9 @@ const KindParamEntry* GetKindParamEntry(const SvFgName& item); // 0x005368C0 (na
 // the entry of the item::ParamKind of the item in Item/Param/Outfit.bin (NULL: no parameters, a kind from PARAM_KIND_NUM
 // on or the file is not loaded)
 const OutfitParam* GetOutfitParam(const SvFgName* item); // 0x00536114 (name is ours)
+// the model name of the outfit parameters (terminated in place; NULL: no parameters or an empty name; copy in the
+// common area; name is ours)
+const char* GetOutfitModelName(const SvFgName* item); // 0x0076C9A0
 // the entry of a field object (the names up to 0xFD)
 const ParamFgEntry* GetParamFgEntry(const SvFgName& item); // 0x002FCFB4 (name is ours)
 // the index of the field object (the 254 field objects; -1 for other items; a copy of an inline function; name is ours)

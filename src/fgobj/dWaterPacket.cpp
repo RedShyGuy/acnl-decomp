@@ -94,7 +94,7 @@ void WaterFlowers(s32 x, s32 z, stage::Name stage, s32 area, u16 skipMask, bool 
         field->PlaceItem(watered, unitX, unitZ, 0);
         if (isMine && watered.IsFlowerOrWilted() && !wasWatered && watered.IsWatered()) {
             GetCensus()->AddFlowersWatered(1);
-            Func24BA04(&SvGetCurrentPlayer()->initiative, SvInitiative::Rainmaker, 1);
+            SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::Rainmaker, 1);
         }
     }
 }

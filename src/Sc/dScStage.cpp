@@ -339,7 +339,7 @@ oml::framework::Result ScStage::UpdateInitialize()
                       ~(INIT_CAMPING_CAR_INFO | INIT_ITEM_INDOOR | INIT_NPC_INFO | INIT_OFFSET_X | INIT_CAMPING_CAR_ITEMS);
         m_NpcIndex = 0;
         if (demo::IsFlag1()) {
-            Func17D478();
+            SaveRoomFields();
             Func114D18(0);
         }
     }
@@ -487,7 +487,7 @@ bool ScStage::EndInitialize()
             const u32 slot = Func725C48(&GetGardenPlus()->data.townData.unk_0x1C7A8, i);
             SvPlayer* player = GetGardenData()->players.Get(slot & 0xFF);
             if (player != NULL && player->playerInfo.IsValid()) {
-                Func24BA04(&player->initiative, SvInitiative::PyrotechnicPro, 1);
+                player->initiative.AddProgress(SvInitiative::PyrotechnicPro, 1);
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "Player/dPlayerTopsBank.h"
+#include "Player/dPlayerModelPath.h"
 #include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
 #include "Bs/dBsPlayerMgr.h"
@@ -10,7 +11,7 @@ bool PlayerTopsBank::LoadResource(const Keyword& keyword, u32 slot)
 {
     SvFgName item(keyword.m_Name);
     GetItem(&item);
-    const char* path = Func1768C8(&item);
+    const char* path = GetTopsModelPath(&item);
     sead::Heap* heap = GetAllocator(slot)->m_pHeap;
     if (path == NULL ||
         GetLoader(slot, 0)->g3d::ResourceLoader::Load(sead::SafeStringBase<char>(path), heap, 128) != true) {
@@ -76,7 +77,7 @@ s32 PlayerTopsBank::LoadResourceSplit(const Keyword& keyword, u32 slot)
 {
     SvFgName item(keyword.m_Name);
     GetItem(&item);
-    const char* path = Func1768C8(&item);
+    const char* path = GetTopsModelPath(&item);
     if (path == NULL) {
         return 2;
     }

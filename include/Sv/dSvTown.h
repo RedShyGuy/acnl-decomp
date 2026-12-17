@@ -635,7 +635,8 @@ struct SvTownData {
     /* 0xEE0E */ SvTime savedTime; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime returns it when valid
     /* 0xEE16 */ SvFgName townFruit;
     /* 0xEE1A */ u16 daysPlayed;
-    /* 0xEE1C */ u8 unk_0xEE1C[0xC];
+    /* 0xEE1C */ u16 unk_0xEE1C; // (the test of the initiative GardenGrooming wants at least 50)
+    /* 0xEE1E */ u8 unk_0xEE1E[0xA];
     /* 0xEE28 */ SvTownDataUnkEE28 unk_0xEE28;
     /* 0xEE2C */ SvTownShops shops;
     /* 0x17A94 */ SvMuseum museum;

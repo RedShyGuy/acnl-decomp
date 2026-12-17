@@ -713,7 +713,7 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const n
             break;
         }
     }
-    if (step == 4 && !Func17C5C0(x, z, &center, position)) {
+    if (step == 4 && !DoesFtrCoverHalfway(x, z, &center, position)) {
         return -1;
     }
     if (actor != NULL && (actor->IsIdle() || mode != 0) && !actor->HasItemOnTop()) {
@@ -748,7 +748,7 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const n
     if (!item->IsUsual() && !Func769190(item)) {
         return -1;
     }
-    if (step == 4 && !Func17C5C0(x, z, &center, position)) {
+    if (step == 4 && !DoesFtrCoverHalfway(x, z, &center, position)) {
         return -1;
     }
     out->position = center;
@@ -1416,7 +1416,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
             if (fg == NULL || !fg->IsEmpty()) {
                 return PLACE_RESULT_NO_ROOM;
             }
-            if (!Func3000F0(unitX, unitZ, 0)) {
+            if (!HasAttributeFlag02At(unitX, unitZ, FIELD_NAME_CURRENT)) {
                 return PLACE_RESULT_NO_ROOM;
             }
             if (entry->unk_0x1B[1] & 4) {
@@ -1467,7 +1467,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 return PLACE_RESULT_NO_ROOM;
             }
             group = baseGroup;
-            if (hasPlayer && step == 4 && !Func17C5C0(unitX, unitZ, &center, &playerCenter)) {
+            if (hasPlayer && step == 4 && !DoesFtrCoverHalfway(unitX, unitZ, &center, &playerCenter)) {
                 return PLACE_RESULT_NO_ROOM;
             }
         }
@@ -1528,7 +1528,7 @@ bool BsFtrMgr::IsMusicStage()
 // 0x00694000
 bool BsFtrMgr::IsUnitFree(s32 x, s32 z)
 {
-    if (Func3000F0(x, z, 0)) {
+    if (HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT)) {
         return true;
     }
     const u8 attribute = GetAttribute95EC3BAt(x, z, FIELD_NAME_CURRENT);
@@ -1931,4 +1931,34 @@ void BsFtrMgr::WorkPool::Finalize()
 BsFtrMgr::FlyingItem::~FlyingItem()
 {
     // (only the members are destroyed)
+}
+
+// 0x0017C5C0 (name is ours)
+bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position)
+{
+    const nn::math::VEC3 halfway(position->x + (center->x - position->x) * 0.5f,
+                                 position->y + (center->y - position->y) * 0.5f,
+                                 position->z + (center->z - position->z) * 0.5f);
+    s32 halfX;
+    s32 halfZ;
+    FdInfo::ToUnit(halfX, halfZ, halfway);
+    AcFtr* ftr = ftr::GetUnitMap()->GetActor(x, z, 0);
+    if (ftr == NULL) {
+        return false;
+    }
+    const SvFgName item = *ftr->GetItem();
+    if (Func302EDC(&item) == 0) {
+        return false;
+    }
+    AcFtr::FtrUnitList units;
+    const math::Angle16 zero = {0};
+    ftr->GetUnits(&units, NULL, &zero, NULL);
+    for (u32 i = 0; i < units.num; i++) {
+        const s32 unitX = units.GetUnit(i)->x;
+        const s32 unitZ = units.GetUnit(i)->z;
+        if (unitX == halfX && unitZ == halfZ) {
+            return true;
+        }
+    }
+    return false;
 }

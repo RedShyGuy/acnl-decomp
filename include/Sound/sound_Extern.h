@@ -10,8 +10,9 @@
 s32 Func22A20C(); // 0x0022A20C
 // sets up the biquad filters of the game (SoundBiquadFilterWithFade, BiquadNwAdaptor)
 void Func321FD4(); // 0x00321FD4
-// a state of the date for Club LOL (0 or 1; read with 0x56CF44)
-s32 Func1668A0(); // 0x001668A0
+// the kind of day of the music in Club LOL: 1 on Monday, Wednesday, Friday and Saturday, 0 on Sunday, Tuesday and
+// Thursday (day of the saved time; selects the tempo of the DJ and the sound group CLUB444_FC/_HS; name is ours)
+s32 GetClubLolDayKind(); // 0x001668A0
 // a curve from (x0, y0) to (x1, y1)
 f32 Func4DC39C(s32 kind, f32 x, f32 x0, f32 x1, f32 y0, f32 y1, f32 curve); // 0x004DC39C
 // the voice of the player: true BOY (pitch 1.1), false GAL (pitch 1.05) (a byte of the player data at 0xAAFF18)

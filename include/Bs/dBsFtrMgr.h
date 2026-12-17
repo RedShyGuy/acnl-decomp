@@ -208,7 +208,7 @@ public:
     // (ModuleFtr) the heaps of the mannequins / one of them (NULL out of range)
     static sead::ExpHeap** GetMannequinHeaps(); // 0x006935A0
     static sead::ExpHeap* GetMannequinHeap(sead::ExpHeap* const* heaps, u32 index); // 0x00692320
-    // (ModuleFtr) a unit of the current field is free (Func3000F0, else attribute not 0 or 5)
+    // (ModuleFtr) a unit of the current field is free (HasAttributeFlag02At, else attribute not 0 or 5)
     static bool IsUnitFree(s32 x, s32 z); // 0x00694000
     // the stages with furniture of a house (player houses, model houses, showrooms, NPC houses with flag 0x20)
     static bool IsHouseStage(); // 0x00693EE8

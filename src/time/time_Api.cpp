@@ -496,7 +496,7 @@ u8 Func56D224(s32 year)
 }
 
 // 0x0056D254 (name is ours)
-u8 Func56D254(s32 year)
+u8 GetZodiac(s32 year)
 {
     return (year - 2008) % 12;
 }

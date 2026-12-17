@@ -1,3 +1,4 @@
+#include "field/dFieldAttribute.h"
 #include "Bs/dBsCockroachMgr.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
@@ -255,7 +256,7 @@ void BsCockroachMgr::CreateCockroaches(u32 num)
     u32 otherNum = 0;
     for (s32 x = 0; x < ROOM_UNIT_WIDTH; x++) {
         for (s32 z = 0; z < ROOM_UNIT_WIDTH; z++) {
-            if (!Func3000F0(x, z, 0)) {
+            if (!HasAttributeFlag02At(x, z, FIELD_NAME_CURRENT)) {
                 continue;
             }
             const f32 height = FdInfo::GetUnitHeight(x, z, FIELD_NAME_CURRENT);

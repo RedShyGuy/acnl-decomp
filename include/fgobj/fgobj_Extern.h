@@ -4,6 +4,7 @@
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvApi.h"
+#include "fgobj/dFieldItemEffect.h"
 #include <cstring>
 
 class AudioObjPlayer;
@@ -29,13 +30,9 @@ enum GroundKind : s32
 GroundKind GetGroundKind(s32 x, s32 z, bool unknown); // 0x00300B7C
 // functions with the actor of this player (PlayerGetActor(4)) when a balloon present has landed (on the ground / in the
 // water; meaning unknown; PlayerIdleAfterSlingshotShoot is in Player/dPlayerApi.h)
-// the field object item at the unit x, z of layer on stage (the field code; name after the address)
-void Func168E20(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item); // 0x00168E20
 // a count of the game after SvAddActivity / AddBadgeValue (meaning unknown; it works on the garden data)
 void Func2A83B0(); // 0x002A83B0
 // the sound object of the actor of the player (+0x5EC; NULL without the actor; name after the address)
-// after a pulled weed or a dug hole at x, z (isHole: the hole of a dig; meaning unknown)
-void Func1758B0(const void* action, s32 x, s32 z, bool isHole); // 0x001758B0
 // a chance for the player after a pulled weed (meaning unknown)
 void Func20C6E0(SvPlayer* player); // 0x0020C6E0
 // the pid of a player that pulled a weed goes to the network (kind 4; meaning unknown)
@@ -45,11 +42,6 @@ struct PulledWeedPacket
     u8 player;
 };
 void Func7D1DCC(s32 kind, const PulledWeedPacket* packet); // 0x007D1DCC
-// whether an item can fall onto the unit x, z of stage (meaning of the last arguments unknown)
-bool Func165460(s32 x, s32 z, stage::Name stage, u32 unknown, bool unknown2); // 0x00165460
-// progress of an initiative of the player (id, count; nothing in the dream; meaning of the ids unknown)
-struct SvPlayerInitiative;
-void Func24BA04(SvPlayerInitiative* initiative, s32 id, s32 count); // 0x0024BA04
 // whether the unit x, z can be reached from position (the item of a shaken tree falls only there; meaning unknown)
 bool Func614B90(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B90
 // (a nop entry that falls into Func614B90)
@@ -61,8 +53,6 @@ inline bool IsTownState(u8 value)
 {
     return netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL && g_Unk954F88 == value;
 }
-// the effects of a trampled flower fg at the unit x, z (isTrampled: it is removed; meaning unknown)
-void Func1703C0(const SvFgName* fg, s32 x, s32 z, bool isTrampled); // 0x001703C0
 // the pointer 0x009B5A24 is set (meaning unknown)
 bool Func6A7480(); // 0x006A7480
 // a function with the player after a flower was watered (meaning unknown)
@@ -77,7 +67,9 @@ class ResourceLoader;
 namespace sead {
 class Heap;
 } // namespace sead
-void Func179330(g3d::ResourceLoader* loader, sead::Heap* heap); // 0x00179330
+// after ResourceLoader::Read the texture images are in the memory of nngx: the buffer of the loaded file in heap (an
+// ExpHeap) is shrunk by the data of its IMAG block (name is ours)
+void ReleaseImageBlock(g3d::ResourceLoader* loader, sead::Heap* heap); // 0x00179330
 // the field objects indoors: a function of ModuleFtr through an import thunk (meaning unknown)
 namespace fgobj {
 class Proc;

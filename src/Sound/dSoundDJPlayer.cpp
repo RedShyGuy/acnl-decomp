@@ -7,6 +7,7 @@
 #include "Sound/dSoundMelodyPlayerBase.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/sound_Extern.h"
+#include "time/time_Api.h"
 #include "Other/dHeapInit.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "sead/seadAudioPlayerCtr.h"
@@ -161,7 +162,7 @@ void SoundDJPlayer::Initialize()
     }
     SoundHaniwaMgr::createInstance(HeapInit::s_pStageHeap);
     SoundHaniwaMgr::s_pInstance->SetControl(SoundHaniwaMgr::CONTROL_DJ, this);
-    m_DateState = Func1668A0();
+    m_DateState = GetClubLolDayKind();
     m_IsInitialized = true;
 }
 
@@ -947,4 +948,15 @@ s16 SoundDJPlayer::GetBeat()
 f32 SoundDJPlayer::GetTempo()
 {
     return static_cast<f32>(s_Tempos[m_DateState]);
+}
+
+// 0x001668A0 (name is ours)
+DECOMP_NOINLINE s32 GetClubLolDayKind()
+{
+    const nn::fnd::DateTimeParameters date = time::GetSavedTime();
+    if (date.dayOfWeek == nn::fnd::DAY_OF_WEEK_SUNDAY || date.dayOfWeek == nn::fnd::DAY_OF_WEEK_TUESDAY ||
+        date.dayOfWeek == nn::fnd::DAY_OF_WEEK_THURSDAY) {
+        return 0;
+    }
+    return 1;
 }

@@ -14,10 +14,6 @@ g3d::ResourceLoader* Func536700(); // 0x00536700
 s32 Func1E891C(); // 0x001E891C
 
 class SvFgName;
-// the path of the model file of an item (a function-local static string; NULL: no model)
-const char* Func179978(const SvFgName* item); // 0x00179978
-// the path of the model file of a bottoms item (a function-local static string; NULL: no model)
-const char* Func17C3D0(const SvFgName* item); // 0x0017C3D0
 // GetItemClothesPart (the part of the clothes of an item; PlayerBottomsBank loads only item::CLOTHES_PART_BOTTOMS) is in Sv/dSvFgName.h
 // another shared graphics file (PlayerLegsBank without a socks item)
 struct SvPlayerAppearance;
@@ -29,8 +25,6 @@ struct ResModelData;
 } // namespace res
 } // namespace gfx
 } // namespace nw
-// the path of the model file of a tops item (a function-local static string; NULL: no model)
-const char* Func1768C8(const SvFgName* item); // 0x001768C8
 // whether an item can carry a My Design (for the tops)
 bool Func76BA5C(const SvFgName* item); // 0x0076BA5C
 // the design index of an owner (the value at +4 of the My Design keyword)

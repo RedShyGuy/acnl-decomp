@@ -1545,6 +1545,28 @@ u8 GetAttribute95EA3D(FieldAttribute attribute)
     return s_Attribute95EA3D[ToIndex(attribute)];
 }
 
+// 0x003000F0 (name is ours)
+bool HasAttributeFlag02At(s32 x, s32 z, FieldName field)
+{
+    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
+    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return false;
+    }
+    return HasAttributeFlag02(FdInfo::GetAttribute(x, z, field));
+}
+
+// 0x002FF1B8 (name is ours)
+u8 GetAttribute95EA3DAt(s32 x, s32 z, FieldName field)
+{
+    FieldAttribute north1 = FdInfo::GetAttribute(x, z - 1, field);
+    FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north1 == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return 0;
+    }
+    return GetAttribute95EA3D(FdInfo::GetAttribute(x, z, field));
+}
+
 // 0x005CEC3C (name is ours)
 bool HasAttributeFlag04At(s32 x, s32 z, FieldName field)
 {

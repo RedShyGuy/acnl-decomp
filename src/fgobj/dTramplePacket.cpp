@@ -29,7 +29,7 @@ void fgobj::TramplePacket::Process()
     if (netgame::IsHost() && GetUnitLockHandle(x, z, stage) != -1) {
         return;
     }
-    Func168E20(x, z, 0, stage, SvFgName::s_Empty);
+    ReplaceFieldItem(x, z, 0, stage, SvFgName::s_Empty);
     if (stage::GetCurrent() != stage) {
         return;
     }
@@ -37,7 +37,7 @@ void fgobj::TramplePacket::Process()
         return;
     }
     RefreshUnit(x, z, true);
-    Func1703C0(&replace, x, z, true);
+    PlayFlowerStepEffect(&replace, x, z, true);
 }
 
 namespace {
@@ -71,7 +71,7 @@ void Trample(s32 x, s32 z, bool changedUnit, bool isUnknown1, bool isUnknown2)
     if (GetRandomF(100.0f) <= TRAMPLE_CHANCE) {
         isTrampled = true;
     }
-    Func1703C0(fg, x, z, isTrampled);
+    PlayFlowerStepEffect(fg, x, z, isTrampled);
     if (!isTrampled) {
         return;
     }
@@ -84,7 +84,7 @@ void Trample(s32 x, s32 z, bool changedUnit, bool isUnknown1, bool isUnknown2)
         packet.z = z;
         packet.Send();
     }
-    Func168E20(x, z, 0, stage::GetCurrent(), SvFgName::s_Empty);
+    ReplaceFieldItem(x, z, 0, stage::GetCurrent(), SvFgName::s_Empty);
     RefreshUnit(x, z, true);
 }
 } // namespace fgobj
