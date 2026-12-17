@@ -215,11 +215,11 @@ struct ParamItemEntry
 };
 ASSERT_SIZE(ParamItemEntry, 0x1E);
 
-// The groups of the items for the random item sets (ParamItemEntry::group; SetupFgNameSet and 0x002FECF8 take them).
+// The groups of the items for the random item sets (ParamItemEntry::group; SetupFgNameSet and SvFgNameSet::AddOfKind take them).
 // The game has no names for them: the enumerators are ours, after the items of the group in romfs Item/Param/Item.bin;
 // only the groups that the decompiled code uses are listed so far.
 enum Group : u8 {
-    GROUP_SPECIAL_1 = 1,                         // no items: 0x002FECF8 treats it specially (with a category: all of it?)
+    // (1..8 are no groups: SvFgNameSet::AddOfKind reads them as SvFgNameSet::PICK_*)
     GROUP_FEATURED_FURNITURE = 9,                // covered wagon, moon, garden gnome, king, queen, ... (the featured item
                                                  // of the Nooklings)
     GROUP_CLOTHES = 10,                          // tops, one-piece outfits and bottoms (one-ball tee, two-ball tee, ...)
@@ -243,8 +243,11 @@ enum Group : u8 {
     GROUP_HARVEST_SERIES = 37,
     GROUP_HINANINGYO_AND_BLOSSOM_LANTERN = 38,
     GROUP_CARP_BANNER = 39,
+    GROUP_FLOWER_BAGS = 41,                      // the bags of the first flower colors (red/white/yellow tulip bag, ...)
     GROUP_NET_ROD_SHOVEL = 42,                   // net, fishing rod, shovel
     GROUP_SLINGSHOT_MEGAPHONE_TIMER = 43,        // slingshot, megaphone, timer
+    GROUP_UNKNOWN_45 = 45,                       // most umbrellas and many hats and accessories (213 items; the lost and
+                                                 // found picks its umbrellas from it)
     GROUP_WALL_FURNITURE = 51,                   // wall shelves, wall clocks, wall lamps, ...
     GROUP_SAHARAH = 54,                          // the wallpapers and carpets of Saharah (Western Vista, Lunar
                                                  // Horizon, ..., Western Desert, Lunar Surface, ...)

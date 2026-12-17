@@ -106,8 +106,6 @@ class AcNpc;
 void Func150460(AcNpc* npc, void* ftr); // 0x00150460 (ModuleIndoor +0x016EEC)
 // HumanAnimName::MENU_THINK_2 with isSecond, else MENU_THINK_1 (name is ours)
 u32 GetMenuThinkAnim(bool isSecond); // 0x006E59C0
-// (PutIntoPockets on a tour: by the kind of the tour; meaning unknown)
-bool Func1B7CA8(const SvFgName* item); // 0x001B7CA8
 // (an inline copy; game code) the player has items in the pockets (or in the hand, 0x0071B394) that are not kept
 // (the messages SYS_PLAYER_SIT_DOWN_*: they are traded in for Bells; meaning of 0x00769644 unknown)
 bool Func76EA58(const struct SvPlayer* player); // 0x0076EA58

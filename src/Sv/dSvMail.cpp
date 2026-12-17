@@ -63,7 +63,7 @@ void SvMail::InitPlayerLetter(const SvFgName& paper)
     netgame::AssignPersonalId(&sender.id, &player->playerInfo);
     letterFlag = (letterFlag & ~7) | 3;
     if (player->letterTexts.defaultFutureLtrReceiverNameIndent >= 32) {
-        Func1B29AC(player->letterTexts.letterHeader);
+        player->letterTexts.SetDefault();
     }
     std::memcpy(signature, player->letterTexts.letterSignature, sizeof(signature));
     SetHeaderOfPlayer(this, player);
@@ -187,6 +187,14 @@ void SvMailPerson::SetNpc(const void* npc, u8 kind)
 {
     this->kind = kind;
     Func6148BC(reinterpret_cast<SvNpcRef*>(&id), static_cast<const SvNpcRef*>(npc));
+}
+
+// (an entry that falls into netgame::AssignPersonalId)
+// 0x001B503C (name is ours)
+void SvMailPerson::SetPlayer(const SvPersonalId* other)
+{
+    kind = 1;
+    netgame::AssignPersonalId(&id, other);
 }
 
 // 0x005CCF6C (name is ours)

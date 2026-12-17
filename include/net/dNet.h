@@ -69,7 +69,7 @@ public:
         }
         return m_pFramework->DisconnectAll();
     }
-    DECOMP_EMIT_COPY void Update() // 0x001257BC
+    DECOMP_NOINLINE DECOMP_EMIT_COPY void Update() // 0x001257BC (always called in the original)
     {
         if (m_pFramework != NULL) {
             m_pFramework->Update();

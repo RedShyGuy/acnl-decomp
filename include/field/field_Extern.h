@@ -139,8 +139,6 @@ void Func302978(SvFgNameSet* set, u8 kind); // 0x00302978
 bool Func5CAF84(u8 id); // 0x005CAF84
 bool Func5CAFFC(u8 id); // 0x005CAFFC
 bool Func5CB03C(u8 id); // 0x005CB03C
-// items are added to the set (the treasure hunt: 5 with 20..23 and whether the net game type is 2; meaning unknown)
-void Func2FECF8(SvFgNameSet* set, u32 a, u32 b, bool flag); // 0x002FECF8
 // (the flower picking) a flower at a random free unit of units / something is done to the set with a value / the set
 // gets the flowers of a value of the item (Func769264 111: Func769828, 112: Func76BF1C)
 void Func527734(Field* field, const FieldRect* units, const SvFgName* item, sead::Random* random); // 0x00527734

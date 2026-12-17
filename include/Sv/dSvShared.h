@@ -99,6 +99,8 @@ struct SvMailbox {
     void SetLetter(u32 index, const SvMail* mail, bool isUnfinished); // 0x006F5C88
     // all letters and the date are cleared
     void Clear(); // 0x006F5D54
+    // the index of the first free letter (-1: none; game code, not decompiled yet; name is ours)
+    s32 FindFreeLetter(); // 0x00771950
 
     /* 0x0000 */ SvMail letters[0xA]; // MailBox
     /* 0x1900 */ SvFutureMail futureLetter;
@@ -108,6 +110,8 @@ ASSERT_SIZE(SvMailbox, 0x1B88);
 struct SvSharedData;
 // (game code, not decompiled yet; name is ours) the mailbox of the current player (NULL: not a player of the town)
 SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
+// the mailbox of the player of an index of the town (name is ours)
+SvMailbox* GetMailbox(SvSharedData* shared, u32 index); // 0x001DF830
 
 // (types and member names ours) parts of the storage data that are built by their own constructors (game code, not
 // decompiled yet)
@@ -139,10 +143,28 @@ struct SvStorageDataUnk14CB4 {
 };
 ASSERT_SIZE(SvStorageDataUnk14CB4, 0x220);
 
+// (names are ours; src/Sv/dSvStorageDataUnk14ED4.cpp) a record with a letter, taken over from StreetPass data
 struct SvStorageDataUnk14ED4 {
-    SvStorageDataUnk14ED4(); // 0x001B1F68
+    // unk_0x4 is 3 when the record is valid (name is ours)
+    static const u32 STATE_VALID = 3;
 
-    /* 0x0000 */ u8 unk_0x0[0x290];
+    // everything 0, an empty letter
+    SvStorageDataUnk14ED4(); // 0x001B1F68
+    // (from the StreetPass code 0x0017F44C) the other record is copied over this one when it is valid (unk_0x4 3,
+    // unk_0x8 not 0 and above the one of this record when this one is valid, the checksum right, the letter
+    // accepted by Func7596D0); true when copied
+    bool TakeOver(const SvStorageDataUnk14ED4& other); // 0x001B1EBC
+    // (from ModuleIncSave) STATE_VALID
+    static u32 GetValidState(); // 0x001B1F60
+
+    // SvCalcCrc32C of the bytes from unk_0x4 to the end
+    /* 0x0000 */ u32 checksum;
+    /* 0x0004 */ u32 unk_0x4; // STATE_VALID when valid
+    /* 0x0008 */ u32 unk_0x8; // a newer record has a greater value
+    /* 0x000C */ u8 unk_0xC;
+    /* 0x000D */ u16 unk_0xD __attribute__((packed, aligned(1)));
+    /* 0x000F */ u8 unk_0xF;
+    /* 0x0010 */ SvMail mail;
 };
 ASSERT_SIZE(SvStorageDataUnk14ED4, 0x290);
 

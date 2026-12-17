@@ -51,10 +51,8 @@ void Func27E6F8(); // 0x0027E6F8
 void Func27AB50(SvPlayerData* players); // 0x0027AB50
 bool Func76E7C0(SvPlayer* player); // 0x0076E7C0
 void* Func3180E4(void* object, u8 index); // 0x003180E4
-// (game code, not decompiled yet; names are ours) an item goes into the lost and found (the kind 149 is accepted
-// without, else into the first empty slot; Func6FC05C), the low 14 bits of the second half of an item (the time
+// (game code, not decompiled yet; names are ours) the low 14 bits of the second half of an item (the time
 // capsule: the index of its data), the state byte +9 of a time capsule of index (8 of them in two halves of 0x40 bytes)
-bool Func1B26D0(SvLostAndFound* lostAndFound, const SvFgName* item, u32 value); // 0x001B26D0
 u16 Func76BD80(const SvFgName* item); // 0x0076BD80
 void Func5BAAFC(SvNpcDataUnk1744C* capsules, u32 index); // 0x005BAAFC
 void Func5D07C0(); // 0x005D07C0
@@ -78,7 +76,6 @@ namespace sead {
 class Heap;
 } // namespace sead
 void Func116CF4(); // 0x00116CF4 (Thumb)
-void Func1C2410(void* object, sead::Heap* heap); // 0x001C2410
 void Func10E7A8(SvNpc* npcs); // 0x0010E7A8 (Thumb)
 void Func240868(); // 0x00240868
 void Func2D5E14(); // 0x002D5E14
@@ -109,8 +106,6 @@ struct SvTownFlags;
 struct SvMuseum;
 void Func10D640(SvNpc* npcs, u32 saveNo); // 0x0010D640 (Thumb)
 struct SvTownHistory;
-void Func1B6BB8(SvTownHistory* data, u32 saveNo); // 0x001B6BB8
-void Func1B66B8(SvTownHistory* data, u32 saveNo); // 0x001B66B8
 void Func10DF18(SvNpc* npcs, u32 saveNo); // 0x0010DF18 (Thumb)
 void Func5BBCF0(SvNpcDataUnk1744C* data, u32 saveNo); // 0x005BBCF0
 void Func10DB4C(SvNpc* npcs, u32 saveNo); // 0x0010DB4C (Thumb)
@@ -123,8 +118,6 @@ void Func2EC314(SvPlayerHouseList* houses, u32 saveNo); // 0x002EC314
 void Func1147C0(u32 saveNo); // 0x001147C0 (Thumb)
 void Func2EC334(SvPlayerHouseList* houses); // 0x002EC334
 void Func52B20C(SvTime* time); // 0x0052B20C
-struct SvTownDataUnkEE28;
-void Func1B20B4(SvTownDataUnkEE28* data); // 0x001B20B4
 
 void Func6142B0(SvTownMap* map); // 0x006142B0
 void Func27B044(SvPlayerData* players); // 0x0027B044
@@ -133,7 +126,6 @@ void Func112550(SvNpcData* data); // 0x00112550 (Thumb)
 void Func2BFA34(SvMinigameData* data); // 0x002BFA34
 void Func2D4B08(SvGardenDataUnk52BB0* data); // 0x002D4B08
 void Func52B260(SvTime* time); // 0x0052B260
-void Func1B2740(SvFgName* items); // 0x001B2740
 void Func24EFB8(SvPwpProject* project); // 0x0024EFB8
 void Func20C0DC(SvStrc* strc); // 0x0020C0DC
 void Func1082C4(SvBulletinBoardMessage* messages); // 0x001082C4 (Thumb)

@@ -166,10 +166,10 @@ void isfactory::TreasureHuntBuilder::Setup1C()
     SvFgNameSet treasures;
     treasures.Clear();
     const bool isRandomMatch = netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH;
-    Func2FECF8(&treasures, 5, 20, isRandomMatch);
-    Func2FECF8(&treasures, 5, 21, isRandomMatch);
-    Func2FECF8(&treasures, 5, 22, isRandomMatch);
-    Func2FECF8(&treasures, 5, 23, isRandomMatch);
+    treasures.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_TOWN_0, isRandomMatch);
+    treasures.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_TOWN_1, isRandomMatch);
+    treasures.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_TOWN_2, isRandomMatch);
+    treasures.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_TOWN_3, isRandomMatch);
     u32 count0 = 4;
     switch (Func76F7E4(&m_pTourData->m_Seed)) {
     case 0:

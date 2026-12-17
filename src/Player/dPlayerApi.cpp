@@ -247,7 +247,7 @@ bool PlayerPutAwayTool(PlayerPocketSlot* pocketSlot)
     if (slot == -1) {
         return false;
     }
-    Func2BFF98(inventory, slot, &tool, 0, !AcPlayer::Func658220(&tool));
+    Func2BFF98(inventory, slot, &tool, 0, !AcPlayer::IsTourItemOnTourStage(&tool));
     PlayerSetPocketSlot(pocketSlot, slot);
     pocketSlot->isPutAway = 1;
     return true;
@@ -316,7 +316,7 @@ SvFgName PlayerSwapTool(PlayerPocketSlot* pocketSlot, bool isNext)
             Func76BA8C(&item)) {
             if (Func30BB68(&held)) {
                 if (Func769CE4(&held)) {
-                    Func2BFF98(inventory, slot, &held, 0, !AcPlayer::Func658220(&held));
+                    Func2BFF98(inventory, slot, &held, 0, !AcPlayer::IsTourItemOnTourStage(&held));
                 } else {
                     Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, true);
                 }

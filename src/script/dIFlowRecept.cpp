@@ -1,4 +1,5 @@
 #include "Bs/dBsNameWindow.h"
+#include "Other/dTownMailSend.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsCommonDialog.h"
@@ -2124,13 +2125,11 @@ s32 IFlowRecept::OpenTalkMenu(u8 menu)
         return RESULT_WAIT;
     }
     if (talk != NULL && talk->m_pPhrase != NULL && menu == 48) {
-        const s32* date = Func1BB904();
-        s32 value = date[0];
-        s32 monthDay = date[1];
+        const nn::fnd::DateTimeParameters* date = GetFutureLetterDate();
         Insert* insert = talk->m_pPhrase->GetInsert();
-        insert->SetTag4_13(value, 0);
-        insert->SetMonth(static_cast<s8>(monthDay), 0);
-        insert->SetDay(static_cast<s8>(monthDay >> 8), 0);
+        insert->SetTag4_13(date->year, 0);
+        insert->SetMonth(date->month, 0);
+        insert->SetDay(date->day, 0);
     }
     return RESULT_DONE;
 }

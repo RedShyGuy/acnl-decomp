@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "netgame/dGameFunctions.h"
+#include "nn/cfg/CTR/CTR_Api.h"
 #include "script/dWordCPtr.h"
 #include "script/dWordPtrSv.h"
 
@@ -59,4 +60,36 @@ void MakeTownId(SvTownId* town, const char16* name, u16 tid, u32 region)
     SetTownName(town, name);
     town->tid = tid;
     town->region = region;
+}
+
+// 0x001B5048 (name is ours)
+void netgame::AssignPersonalId(SvPersonalId* id, const SvPersonalId* other)
+{
+    std::memcpy(id, other, sizeof(SvPersonalId));
+}
+
+// 0x001B5050 (name is ours)
+void netgame::MakePersonalId(SvPersonalId* id, const char16* name, u16 playerId, u32 gender, const SvTownId* town)
+{
+    id->playerData.pid = playerId;
+    {
+        const script::WordCPtr source(name, 9);
+        script::WordPtrSv word(id->playerData.playerName, 9);
+        static_cast<script::IWord&>(word).Copy(source);
+    }
+    id->playerData.gender = gender;
+    id->playerData.pad_0x15 = 0;
+    if (town != NULL) {
+        AssignTownId(&id->townData, town);
+    }
+}
+
+// 0x001B50DC (name is ours)
+void AssignPersonalIdTown(SvPersonalId* id, const SvTownId* town)
+{
+    id->townData = *town;
+    nn::cfg::CTR::SimpleAddressId address;
+    nn::cfg::CTR::GetSimpleAddressId(&address);
+    id->tpcCountry = address.id >> 24;
+    id->tpcCounty = address.id >> 16;
 }

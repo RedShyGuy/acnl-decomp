@@ -129,7 +129,7 @@ oml::framework::Result BsTourMgr::Calc()
         }
         break;
     case STATE_PLAY:
-        if (TourResult::s_pInstance->m_Unknown30 > 0) {
+        if (TourResult::s_pInstance->m_FinishTime > 0) {
             BsTimeBelWindow::FinishTour();
             SetState(STATE_FINISH);
         } else if (!IsTourTimerRunning()) {

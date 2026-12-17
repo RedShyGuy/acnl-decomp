@@ -137,25 +137,25 @@ void SvShopZakka::Upgrade(u8 level)
         break;
     case 1:
         GetTownFlags()->unk_0x2_5 = 1;
-        Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_TT_MART, &day);
+        GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TT_MART, &day);
         break;
     case 2:
         GetTownFlags()->unk_0x2_6 = 1;
-        Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_SUPER_TT, &day);
+        GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_SUPER_TT, &day);
         break;
     case 3:
         if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 3) {
             Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 3);
         }
         GetTownFlags()->unk_0x2_7 = 1;
-        Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_TIY, &day);
+        GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TIY, &day);
         break;
     case 4:
         if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 4) {
             Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 4);
         }
         GetTownFlags()->unk_0x3_0 = 1;
-        Func1B6680(&GetGardenData()->townData.history, SvTownHistory::KIND_TT_EMPORIUM, &day);
+        GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TT_EMPORIUM, &day);
         break;
     }
     NoticeRenewal notice;

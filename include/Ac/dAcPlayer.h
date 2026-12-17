@@ -468,7 +468,7 @@ const SvFgName* GetFgAtPosition(const nn::math::VEC3* position, u8 layer); // 0x
 Actor* FindStrcOfStructure(u32 structure); // 0x00650C4C
 // the structure actor at the unit x, z (NULL when BsStrcMgr is not ready)
 Actor* FindStrcAtUnit(s32 x, s32 z); // 0x00650CBC
-// item goes into the pockets of player (with SvGetNetPlayer; on a tour Func1B7CA8 decides the last argument of
+// item goes into the pockets of player (with SvGetNetPlayer; on a tour TourResult::IsTourItem decides the last argument of
 // Func2BFDE0); false without the player
 bool PutIntoPockets(const SvFgName* item, netgame::PlayerNo player); // 0x0064FAF0
 // the appearance of the player (NULL without one)
@@ -862,7 +862,7 @@ public:
     // the action m_NextAction starts (an umbrella or tool in the hand of an IDLE player is opened / put away first; a
     // waiting announcement goes first; without a next action IDLE; false: IDLE did not start; name after the address)
     bool Func6741B4(bool isUnknown); // 0x006741B4
-    // (the player wakes up; name is ours) on a Fossil Finder's Tour TourResult::Func1B80CC scores the hut of the stage
+    // (the player wakes up; name is ours) on a Fossil Finder's Tour TourResult::ScoreMarkedHut scores the hut of the stage
     void UpdateFossilDigTourScore(); // 0x0067C848
     bool Func76573C(const nn::math::VEC3* position, u8* result); // 0x0076573C
     // (Calc, the own player in a talk pose of the action) the first time after entering the stage: the player counts
@@ -1529,12 +1529,12 @@ public:
     void UpdateDiveRiseEffects(bool isLeftHand); // 0x00657F9C
     // the held item of the player is cleared when it is a drink (item::PARAM_KIND_DRINK; it was spilled) (name is ours)
     DECOMP_NOINLINE static void ClearSpilledDrink(netgame::PlayerNo player); // 0x006581D0
-    // on a tour stage Func1B7CA8 of the item (name after the address)
+    // on a tour stage TourResult::IsTourItem of the item (name is ours)
     // the player drops the balloon of the player (an outfit with a held tool of kind item::PARAM_KIND_BALLOON)
     DECOMP_NOINLINE static void ClearHeldBalloon(netgame::PlayerNo player); // 0x0065EB30
     // starts the place action of the field objects at the unit of position (inline copy)
     DECOMP_NOINLINE void StartPlaceActionAtPosition(const nn::math::VEC3* position) const; // 0x00764610
-    static bool Func658220(const SvFgName* item); // 0x00658220
+    static bool IsTourItemOnTourStage(const SvFgName* item); // 0x00658220
     // TourData::Func76F828 of the item (false without a tour) (name after the address)
     DECOMP_NOINLINE static bool Func658244(const SvFgName* item); // 0x00658244
     // (the own player) s_CameraPosition becomes position (name is ours)
@@ -2074,7 +2074,7 @@ public:
     // (the float of the fishing rod of this player landed at position) m_Unknown870 gets kind 10, the unit of the
     // player and x, z of position (name is ours)
     void SetUnknown870Kind10(const nn::math::VEC3* position); // 0x0067867C
-    // (TryStartExit) on a Fossil Finder's Tour TourResult::Func1B814C; true (name is ours)
+    // (TryStartExit) on a Fossil Finder's Tour TourResult::MarkHutIfFtrSame; true (name is ours)
     DECOMP_NOINLINE bool UpdateFossilDigTour(); // 0x00678648
     // (the packet handlers 0x00185F20..) the state of player in stage: a player in the current stage starts the
     // action of the state (SyncWithState first when the counter of the state is newer; not in UNKNOWN_2/SIT_BOAT);

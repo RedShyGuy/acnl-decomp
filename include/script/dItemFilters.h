@@ -42,7 +42,7 @@ bool FilterSignatureQuest(const SvFgName* item, u32 appearance); // 0x00180CF4
 // silver tool, Func76A83C, not a present or a letter, not wrapped
 bool Func17F168(const SvFgName* item, u32 appearance); // 0x0017F168
 
-// the menu 31 that 0x001BA3C4 opens
+/// the menu 31 that ftr::OpenHaniwaMenu 0x001BA3C4 opens
 bool FilterHaniwa(const SvFgName* item, u32 appearance); // 0x0017C78C
 
 // (game code the filters call, not decompiled yet; names are ours)

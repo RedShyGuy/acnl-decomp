@@ -38,6 +38,7 @@
 #include "Sv/dSvMuseum.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvProcExtern.h"
+#include "field/dBgJmpData.h"
 
 // The fields of the field table (Field::s_pFields) and their stages, rooms and houses (all names are ours; the tables
 // lie in .data, the code never writes them).
@@ -202,7 +203,7 @@ void RestoreDefaultJmpUnits(const FieldRect* rect, FieldName field)
         }
         const Vector2i unit = FdInfo::ToLocalUnit(*it);
         const SvBgName name = bg->GetName();
-        const JmpUnit* units = Func1C25FC(Func3044DC(), name);
+        const JmpUnit* units = BgJmpData::GetInstance()->GetOutdoorUnits(name);
         if (units != NULL) {
             jmpBlock->SetUnit(unit.x, unit.y, units[unit.y * UNIT_BASE_NUM + unit.x]);
         }
@@ -771,7 +772,7 @@ void Func6FA9E4(u32 value)
                 continue;
             }
             const SvBgName name = bg->GetName();
-            const JmpUnit* units = Func1C25FC(Func3044DC(), name);
+            const JmpUnit* units = BgJmpData::GetInstance()->GetOutdoorUnits(name);
             if (units != NULL) {
                 jmpBlock->SetUnits(units, sizeof(JmpUnit) * UNIT_BASE_NUM * UNIT_BASE_NUM);
             }
@@ -1163,7 +1164,7 @@ SvPlayer* Func6FB8CC()
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, static_cast<stage::Name>(stage))) {
         ModelHouseData* house = static_cast<ModelHouseData*>(Func6CC658(stage::GetLastStructure()));
         if (house != NULL) {
-            return &house->player;
+            return house->GetPlayer();
         }
     }
     return NULL;
@@ -1380,7 +1381,7 @@ void Func6FC05C(s32 x, s32 z, Field* field)
         return;
     }
     if (item->GetKind() != item::KIND_TIME_CAPSULE) {
-        Func1B26D0(&GetGardenData()->townData.lostAndFound, item, 1);
+        GetGardenData()->townData.lostAndFound.Add(item, 1);
     } else {
         const u16 capsule = Func76BD80(item);
         Func5BAAFC(&GetGardenData()->GetNpcData()->unk_0x1744C[1], capsule);

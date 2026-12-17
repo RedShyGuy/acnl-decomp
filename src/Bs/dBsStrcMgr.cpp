@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "Npc/dNpcId.h"
 #include "ftr/dFtrApi.h"
 #include "weather/weather_Api.h"
 #include "Camera/camera_Api.h"
@@ -1190,8 +1191,8 @@ void BsStrcMgr::SetUnknown998C70Bit(u32 index, u32 bit)
 // 0x006DCC34
 bool BsStrcMgr::Func6DCC34()
 {
-    const SvFgName* items = GetGardenPlus()->data.townData.shops.campgroundShopItems;
-    if (items != NULL && GetGardenPlus()->data.townData.shops.campgroundCampingCar[1] == SvFgName::NAME_LYCHEE) {
+    const SvFgName* items = GetGardenPlus()->data.townData.shops.campground.shopItems;
+    if (items != NULL && GetGardenPlus()->data.townData.shops.campground.campingCars[1] == NPC_ID_SP_FIRST + 9) {
         return false;
     }
     const u8* player = reinterpret_cast<const u8*>(g_PlayerWork.own.pPlayer);

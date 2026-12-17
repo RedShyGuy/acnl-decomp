@@ -23,6 +23,7 @@
 #include "time/time_Extern.h"
 #include "nn/fs/fs_Api.h"
 #include "sead/seadExpHeap.h"
+#include "field/dBgJmpData.h"
 
 // 0x005CB0A8 (name is ours)
 bool SvIsCrcValid(const void* base, const void* data, u32* checksum, u32 size, bool isLogged)
@@ -159,12 +160,12 @@ DECOMP_ALWAYS_INLINE SvGardenData* GetGardenDataInline()
     return &g_SvSaveMemory.pData->data;
 }
 
-// (inline) the object 0x003044DC takes the stage heap
+// (inline) the default units of the indoor grounds are loaded into the stage heap
 DECOMP_ALWAYS_INLINE void AttachStageHeap()
 {
     sead::Heap* heap = HeapInit::s_pStageHeap;
     if (heap != NULL) {
-        Func1C2410(Func3044DC(), heap);
+        BgJmpData::GetInstance()->LoadIndoor(heap);
     }
 }
 } // namespace
@@ -191,7 +192,7 @@ void Func5CB2EC()
     VisitorLocalInfo::s_pInstance->Func2C2B34();
     AttachStageHeap();
     Func6A6EE0();
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
     Func10E7A8(GetGardenDataInline()->GetNpcData()->npcs);
     Func240868();
     Func2D5E14();
@@ -223,7 +224,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     AttachStageHeap();
     Func6A6EE0();
     Func2422F0();
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
     time::LoadOffset();
     nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
     event::Update(&date, false, false);
@@ -251,7 +252,7 @@ void Func5CB690()
     AttachStageHeap();
     Func6A6EE0();
     Func2422F0();
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
     nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
     event::Update(&date, false, false);
     Func2422F0();
@@ -372,7 +373,7 @@ void SvGardenData::Func5CBADC(u32 saveNo)
     IsSaveIoOnNpcData();
     Func10D640(npcData.npcs, saveNo);
     if (saveNo != 0) {
-        Func1B6BB8(&townData.history, saveNo);
+        townData.history.AddPlayer(saveNo);
     }
 }
 
@@ -403,12 +404,12 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     Func2EC314(&townData.playerHouses, saveNo);
     Func1147C0(saveNo);
     if (saveNo != 0) {
-        Func1B66B8(&townData.history, saveNo);
+        townData.history.RemovePlayer(saveNo);
     }
     AttachStageHeap();
     Func6A6EE0();
     Func2422F0();
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
 }
 
 // 0x005CBCAC (name is ours)
@@ -418,7 +419,7 @@ void SvGardenData::SetupNewTown()
     strcData.SetupNewTown();
     Func2EC334(&townData.playerHouses);
     Func52B20C(&townData.savedTime);
-    Func1B20B4(&townData.unk_0xEE28);
+    townData.unk_0xEE28.InitRandom();
     townData.shops.Func10A2C8();
     townData.museum.ClearExhibits2();
     townData.weather.Init();
@@ -441,7 +442,7 @@ void SvGardenData::Clear()
     Func2D4B08(&unk_0x52BB0);
     Func52B260(&townData.savedTime);
     event::Func6140F8(&townData.unk_0x1AE50);
-    Func1B2740(townData.lostAndFound.lostAndFoundItems);
+    townData.lostAndFound.Clear();
     time::SvTimeClear(&townData.unk_0x1AE6E);
     InitTownTune(townData.townTune);
     Func24EFB8(&townData.nextPwpToBuild);

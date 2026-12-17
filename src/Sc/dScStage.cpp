@@ -39,6 +39,7 @@
 #include "stage/stage_Extern.h"
 #include "Sv/dSvInitiative.h"
 #include "time/time_Api.h"
+#include "field/dBgJmpData.h"
 
 // 0x00952684
 s32 g_StageFrameCounter;
@@ -379,8 +380,8 @@ oml::framework::Result ScStage::UpdateInitialize()
             if (stage::GetOffsetZ() != 0) {
                 SvTownShops* camp = GetCampground();
                 if (camp != NULL) {
-                    const bool isLoaded0 = LoadCampingCarInfo(camp->campgroundCampingCar[0], 0);
-                    const bool isLoaded1 = LoadCampingCarInfo(camp->campgroundCampingCar[1], 1);
+                    const bool isLoaded0 = LoadCampingCarInfo(camp->campground.campingCars[0], 0);
+                    const bool isLoaded1 = LoadCampingCarInfo(camp->campground.campingCars[1], 1);
                     isLoaded = isLoaded1 & isLoaded0;
                 }
                 if (isLoaded) {
@@ -451,8 +452,8 @@ bool ScStage::EndInitialize()
     if (!netgame::IsMultiPlayer() && PlayerIsOwnSaveValid() &&
         !stage::IsKind(stage::KIND_INCLUDE_SAVE, stage::GetCurrent())) {
         SvTownShops* camp = GetCampgroundOfData();
-        if (camp != NULL && Func1B6350(camp->campgroundCampingCar[1])) {
-            u32 npcId = camp->campgroundCampingCar[1];
+        if (camp != NULL && IsValidNpcId(camp->campground.campingCars[1])) {
+            u32 npcId = camp->campground.campingCars[1];
             switch (npcId) {
             case 0x2001:
             case 0x2002:
@@ -464,11 +465,11 @@ bool ScStage::EndInitialize()
             case 0x200D:
             case 0x200E:
                 if (g_PlayerWork.own.pPlayer != NULL) {
-                    camp->unk_0x17A38[2] = !Func1B5CEC(&npcId);
+                    camp->campground.unk_0xA = !HasPlayerMetSpNpc(&npcId, g_PlayerWork.own.pPlayer);
                 }
                 break;
             default:
-                camp->unk_0x17A38[2] = false;
+                camp->campground.unk_0xA = false;
                 break;
             }
         }
@@ -519,7 +520,7 @@ bool ScStage::EndInitialize()
 // 0x00612E18 slot 0x50
 bool ScStage::StartFinalize()
 {
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
     Func6D4128();
     return true;
 }
@@ -606,7 +607,7 @@ bool ScStage::LoadSceneResources()
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) || stage::GetCurrent() == stage::NAME_PLAYER_SELECT ||
         demo::IsFlag1()) {
         if (HeapInit::s_pStageHeap != NULL) {
-            isLoaded &= Func1C24D8(Func3044DC(), HeapInit::s_pStageHeap);
+            isLoaded &= BgJmpData::GetInstance()->ReadIndoor(HeapInit::s_pStageHeap);
         }
     }
     isLoaded &= script::StrMgr::s_pInstance->LoadScene(this);
@@ -630,10 +631,10 @@ bool ScStage::LoadSceneResources()
 // 0x00612F94 (name is ours)
 bool ScStage::LoadCampingCarInfo(u16 npcId, u32 index)
 {
-    if (!Func1B6350(npcId) || index >= CAMPING_CAR_NUM) {
+    if (!IsValidNpcId(npcId) || index >= CAMPING_CAR_NUM) {
         return true;
     }
-    const char* model = Func1B6330(npcId);
+    const char* model = GetCampingCarModelName(npcId);
     return m_CampingCarLoaders[index].Load(model != NULL ? model : "wol04", NULL, 1);
 }
 
@@ -695,20 +696,20 @@ const SvFgName* ScStage::GetCampingCarMusic()
     if (camp != NULL) {
         switch (stage::GetCurrent()) {
         case stage::NAME_CAMPING_CAR_A:
-            npcId = camp->campgroundCampingCar[0];
-            if (!Func1B6350(npcId)) {
+            npcId = camp->campground.campingCars[0];
+            if (!IsValidNpcId(npcId)) {
                 npcId = NO_NPC;
             }
             break;
         case stage::NAME_CAMPING_CAR_B:
-            npcId = camp->campgroundCampingCar[1];
-            if (!Func1B6350(npcId)) {
+            npcId = camp->campground.campingCars[1];
+            if (!IsValidNpcId(npcId)) {
                 npcId = NO_NPC;
             }
             break;
         }
     }
-    if (Func1B5A18(npcId)) {
+    if (IsVillagerNpcId(npcId)) {
         // a villager: its song from the villager table
         if (g_UnknownA8449C.entries == NULL || npcId >= VILLAGER_NUM) {
             return &SvFgName::s_Empty;
@@ -757,6 +758,6 @@ bool ScStage::LoadCampingCarData()
     if (camp == NULL) {
         return isLoaded;
     }
-    isLoaded = LoadCampingCarInfo(camp->campgroundCampingCar[0], 0) & isLoaded;
-    return LoadCampingCarInfo(camp->campgroundCampingCar[1], 1) & isLoaded;
+    isLoaded = LoadCampingCarInfo(camp->campground.campingCars[0], 0) & isLoaded;
+    return LoadCampingCarInfo(camp->campground.campingCars[1], 1) & isLoaded;
 }

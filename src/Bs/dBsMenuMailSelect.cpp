@@ -235,7 +235,7 @@ oml::framework::Result BsMenuMailSelect::Calc()
 oml::framework::Result BsMenuMailSelect::Finalize()
 {
     if (m_Button.m_Control.GetSelectedIndex() == Control2Button::BUTTON_RIGHT) {
-        Func1BB780(m_SelectedIndex);
+        SetChosenLetter(m_SelectedIndex);
         BsMenuMgr::s_Result = true;
         BsMenuMgr::s_SelectedSlot = m_SelectedIndex;
     } else {

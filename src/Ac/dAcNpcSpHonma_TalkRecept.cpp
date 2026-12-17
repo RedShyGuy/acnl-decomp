@@ -114,7 +114,7 @@ const u8 HHA_UNK1_BIT_2 = 1 << 2;
 const u8 HHA_UNK1_BIT_3 = 1 << 3;
 // the value of SvPlayerFlags::unk_0x17_3 from which the stories with Tom Nook come
 const u8 STORY_START = 5;
-// the camping car on the campground in which no story comes (SvTownShops::campgroundCampingCar[1])
+// the camping car on the campground in which no story comes (SvTownShops::campground.campingCars[1])
 const u16 CAMPING_CAR_NO_STORY = 0x2004;
 // the evaluation of houseUnk0 in BRANCH_COMMENTARY_98_ROOM
 const u8 ROOM_KIND_NUM = 4;
@@ -233,8 +233,8 @@ bool AcNpcSpHonma::TalkRecept::HasNextStory()
         return false;
     }
     const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
-    const SvFgName* items = shops->campgroundShopItems;
-    if (items != NULL && shops->campgroundCampingCar[1] == CAMPING_CAR_NO_STORY) {
+    const SvFgName* items = shops->campground.shopItems;
+    if (items != NULL && shops->campground.campingCars[1] == CAMPING_CAR_NO_STORY) {
         return false;
     }
     SvPlayer* player = SvGetCurrentPlayer();

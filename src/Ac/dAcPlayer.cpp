@@ -1333,7 +1333,7 @@ bool AcPlayer::ProcessScoopAtUnit(const SvFgName* item)
 void AcPlayer::UpdateFossilDigTourScore()
 {
     if (IsCurrentTour(isfactory::TOUR_TYPE_FOSSIL_DIG, TourData::TOUR_ANY) && TourResult::s_pInstance != NULL) {
-        TourResult::s_pInstance->Func1B80CC();
+        TourResult::s_pInstance->ScoreMarkedHut();
     }
 }
 
@@ -1419,8 +1419,8 @@ bool PutIntoPockets(const SvFgName* item, netgame::PlayerNo player)
         return false;
     }
     SvPlayerInventory* inventory = &sv->inventory;
-    const bool isUnknown = IsTourStage() ? Func1B7CA8(item) : false;
-    return Func2BFDE0(inventory, item, 0, !isUnknown);
+    const bool isTourItem = IsTourStage() ? TourResult::IsTourItem(item) : false;
+    return Func2BFDE0(inventory, item, 0, !isTourItem);
 }
 
 // 0x0064FB40 (name is ours)

@@ -220,8 +220,8 @@ void BsMenuCatalog::Order()
             SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
             arg.pFile = "SYS_2D_Dialog_Text";
             if (player->HasFreeCampgroundOrder()) {
-                const u16 car = stage::GetCurrent() == stage::NAME_CAMPING_CAR_A ? shops->campgroundCampingCar[0]
-                                                                                 : shops->campgroundCampingCar[1];
+                const u16 car = stage::GetCurrent() == stage::NAME_CAMPING_CAR_A ? shops->campground.campingCars[0]
+                                                                                 : shops->campground.campingCars[1];
                 player->AddCampgroundOrder(SvFgName(*item), car);
                 GetCensus()->AddMeowCouponsSpent(price);
                 arg.labels[0] = SYS_2D_DIALOG_TEXT_COUPON_ORDERED;

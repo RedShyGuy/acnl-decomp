@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Other/dTownMailSend.h"
 #include "Item/dItemSelectNameWindow.h"
 #include "Letter/dLetterDragPostWindow.h"
 #include "Other/dDragIconControl.h"
@@ -10,14 +11,6 @@
 #include "state/dMode.h"
 
 struct SvMail;
-
-// (game code of another file, not decompiled yet; names are ours) the letters of the bits of mask are delivered; the
-// delivery runs (true: done)
-void Func1BB9E0(u32 mask); // 0x001BB9E0
-bool Func1BB7A8(); // 0x001BB7A8
-// (same file; name is ours) the letter slot the player chose for the menu that asked for a letter (BsMenuMailSelect,
-// BsMenuSendMailMe)
-void Func1BB780(u32 slot); // 0x001BB780
 
 // Sending letters (the letters the player carries, LetterDragPostWindow, are dragged into the slots of a mailbox window,
 // PostDragWindow; OK delivers the letters placed there). The letters stay in the slots of the player; the mailbox shows
@@ -79,7 +72,7 @@ private:
     void State_Main(); // 0x002DECAC 監視処理
     void Trans_Main(); // 0x002DF0A4 監視処理
     void State_DeliveryWait(); // 0x002DF45C 配送待機 (waiting for the delivery)
-    // (in the file of the delivery: falls into Func1BB9E0)
+    // (in the file of the delivery: falls into SendTownMail)
     void Trans_DeliveryWait(); // 0x001BB9D4 配送待機
     void State_ChoiceCloseWait(); // 0x002DF3E0 選択肢クローズ待ち
     void Trans_ChoiceCloseWait(); // 0x002DF458 選択肢クローズ待ち

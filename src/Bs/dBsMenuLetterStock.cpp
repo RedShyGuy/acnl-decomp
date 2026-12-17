@@ -329,7 +329,7 @@ oml::framework::Result BsMenuLetterStock::Initialize()
                     for (u32 slot = 0; slot < SLOT_NUM; slot++) {
                         const PlayerSaveNumber saveNo = SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4));
                         Func6BC774(storage->GetLetter(holder, page, slot),
-                                   reinterpret_cast<uptr>(&player->badges.unk_0xE0),
+                                   &player->playerInfo.townData,
                                    &player->playerInfo, saveNo);
                     }
                 }

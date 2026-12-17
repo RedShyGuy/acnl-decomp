@@ -27,9 +27,10 @@ class IDelegate1;
 struct SvNpcRef;
 void Func6148BC(SvNpcRef* dst, const SvNpcRef* src); // 0x006148BC
 bool Func302050(const SvNpcRef* npc); // 0x00302050
-void Func1B29AC(char16* header); // 0x001B29AC
 bool Func769190(const SvFgName* item); // 0x00769190
 struct SvMail;
+// (game code, not decompiled yet) a check of a letter (the sender, its kind 7; SvStorageDataUnk14ED4::TakeOver passes 0)
+bool Func7596D0(const SvMail* mail, u32 a); // 0x007596D0
 // (game code, not decompiled yet; names are ours) the letter of an index of a mailbox of ten letters (the first one
 // for a wrong index) / the letter of the index becomes a copy of mail
 SvMail* GetMailboxLetter(SvMail* letters, u32 index); // 0x002C05F8
@@ -119,8 +120,12 @@ struct SvMail {
     bool Func7590C0() const; // 0x007590C0
     bool Func759208() const; // 0x00759208
     bool Func7590D4() const; // 0x007590D4
-    // (meaning unknown) a test of the letter with the garden data
-    bool Func759144() const; // 0x00759144
+    // the receiver is someone of another town: a player (kind 1/3/6) whose town differs from the town of the save, a
+    // villager (kind 2/4) whose town differs; false for the other kinds (name is ours)
+    bool IsReceiverInOtherTown() const; // 0x00759144
+    // the receiver as a player (kind 1, 3 or 6) / as a villager (kind 2 or 4); NULL for the other kinds (names are ours)
+    const SvPersonalId* GetReceiverPlayer() const; // 0x007590EC
+    const SvNpcRef* GetReceiverNpc() const; // 0x0075908C
     // the bit 5 of letterFlag (the mail paper of the text area is 42 instead of 41)
     bool Func75910C() const; // 0x0075910C
     // the status of the letter (GetStatus: the bits 0..2 of letterFlag; names are ours, the others unknown yet)
@@ -249,4 +254,13 @@ ASSERT_SIZE(SvFutureMail, 0x288);
 // is copied to an index
 s32 Func711124(SvMail* letters); // 0x00711124
 void Func1E4904(SvMail* letters, u32 index, const SvMail* mail); // 0x001E4904
+// (game code, not decompiled yet; names are ours) the letter of an index / it is cleared (SvMail::Clear)
+SvMail* GetLetterAt(SvMail* letters, u32 index); // 0x00711164
+void ClearLetterAt(SvMail* letters, u32 index); // 0x002FF340
+// (game code, not decompiled yet; names are ours) the letter pool (SvStorageData::letterPool): the time of the date is
+// kept in SvStorageData::unk_0x14CA4, the next delivery time (9:00 or 17:00 after it) in unk_0x14CAC; true when the
+// date is between the kept times (the delivery is due) / the empty letters are removed from the pool, the number of
+// letters
+bool IsLetterPoolDeliveryDue(SvMail* pool, nn::fnd::DateTimeParameters date); // 0x001E47D0
+s32 CompactLetterPool(SvMail* pool); // 0x001E49E8
 

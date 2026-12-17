@@ -52,3 +52,6 @@ ASSERT_SIZE(SvPersonalId, 0x2E);
 // gender and town id)
 void AssignTownId(SvTownId* town, const SvTownId* other); // 0x0030F69C
 bool IsSamePersonalId(const SvPersonalId* id, const SvPersonalId* other); // 0x002FEBC4
+// (src/Sv/dSvPersonalId.cpp; name is ours) the id gets the town and the country/region of the console (the high two
+// bytes of nn::cfg::CTR::SimpleAddressId; the letter helper Func6BC774 uses it)
+void AssignPersonalIdTown(SvPersonalId* id, const SvTownId* town); // 0x001B50DC

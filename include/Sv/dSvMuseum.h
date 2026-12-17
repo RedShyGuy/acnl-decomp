@@ -15,9 +15,16 @@ class WordCPtrSv;
 } // namespace script
 
 struct SvMuseumExhibit {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // (the constructor of the save data builds it) the members are built, then Clear
     SvMuseumExhibit(); // 0x001B65E4
-    // (game code, not decompiled yet; name is ours) exhibitPoster
+    // (names are ours) no owner, the room cleared with the default wallpaper and flooring, no poster, no title /
+    // (from ModuleIndoor) the same, then the template poster (SvMyDesign::ResetToTemplate(19)), the title "No Title"
+    // (STR_Common) and the room size 4
+    void Clear(); // 0x001B6538
+    void SetDefault(); // 0x001B63DC
+    // (from ModuleIndoor; name is ours) the owner
+    void SetPlayerIndex(s8 index); // 0x001B63CC
+    // exhibitPoster (name is ours)
     SvMyDesign* GetPoster(); // 0x001B63C4
     // museumRoom (name is ours)
     SvRoom* GetRoom(); // 0x001B63D4
@@ -112,7 +119,4 @@ struct SvMuseum {
 };
 ASSERT_SIZE(SvMuseum, 0x33BC);
 
-// (game code, not decompiled yet; names are ours) an exhibition room is cleared / set to its defaults
-void Func1B63DC(SvMuseumExhibit* exhibit); // 0x001B63DC
-void Func1B6538(SvMuseumExhibit* exhibit); // 0x001B6538
 

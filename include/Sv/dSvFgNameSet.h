@@ -139,6 +139,8 @@ struct SvFgNameSet
     // isWithoutFunc749288: without the items of Func749288
     // (recursive; the original calls itself)
     DECOMP_NOINLINE void AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion); // 0x006F3458
+    // the same without isWithoutFunc749288 (the treasure hunt adds kind 5 of the groups 20..23)
+    DECOMP_NOINLINE void AddOfKind(u32 kind, u32 pick, bool isAnyRegion); // 0x002FECF8
     // only the items of a kind / of a value of the low four bits of byte 0x15 of the item parameters (values 0..10;
     // meaning unknown) / of a color (the high four bits of ParamItemEntry::unk_0x18, values 0..14; after the feathers
     // 1 yellow, 2 red, 4 green, 5 blue, 6 white, 8 purple, 10 pink, 12 rainbow) / of an item::ParamKind stay

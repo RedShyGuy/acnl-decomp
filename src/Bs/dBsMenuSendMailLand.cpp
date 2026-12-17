@@ -57,7 +57,7 @@ DECOMP_ALWAYS_INLINE void BsMenuSendMailLand::DisableUnsendableLetters()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         const SvMail* mail = GetMail(i);
-        if (!mail->Func759120() && (!mail->Func7590D4() || mail->Func759144() || mail->Func7590C0() ||
+        if (!mail->Func759120() && (!mail->Func7590D4() || mail->IsReceiverInOtherTown() || mail->Func7590C0() ||
                                     mail->GetStatus() == SvMail::STATUS_UNREAD)) {
             m_LetterWindow.SetLetterDisabled(i, true);
         }
@@ -67,7 +67,7 @@ DECOMP_ALWAYS_INLINE void BsMenuSendMailLand::DisableUnsendableLetters()
 // 0x001BB9D4 配送待機
 void BsMenuSendMailLand::Trans_DeliveryWait()
 {
-    Func1BB9E0(m_PlacedMask);
+    SendTownMail(m_PlacedMask);
 }
 
 // 0x002DEAA4 入場
@@ -317,7 +317,7 @@ void BsMenuSendMailLand::Trans_ChoiceCloseWait()
 // 0x002DF45C 配送待機
 void BsMenuSendMailLand::State_DeliveryWait()
 {
-    if (Func1BB7A8()) {
+    if (UpdateTownMailSend()) {
         BsMenuMgr::s_Result = true;
         Change(&BsMenuSendMailLand::State_ButtonOut);
     }

@@ -378,7 +378,7 @@ void SvProc::ApplyMovePlayerPls()
 {
     SvCopyPlayer(GetGardenData()->players.Get(0), &GetMovePlayerPls()->player);
     Func24E16C(Func3180C8(&GetGardenData()->townData.playerHouses, 0), &GetMovePlayerPls()->house);
-    Func6CDAB8(Func1DF90C(GetSharedData(), 0), GetMovePlayerPls()->unk_0xB6B0);
+    Func6CDAB8(Func1DF90C(GetSharedData(), 0), &GetMovePlayerPls()->unk_0xB6B0);
     if (GetMovePlayerPls()->unk_0xC8B0) {
         GetGardenData()->townData.townFlags.unk_0xD_3 = 1;
         GetGardenData()->townData.townFlags.unk_0xD_7 = 1;
@@ -387,7 +387,7 @@ void SvProc::ApplyMovePlayerPls()
     }
     const SvMovePlayerPls* data = GetMovePlayerPls();
     SvGetSaveMemoryChecked();
-    Func2BF890(&GetGardenData()->minigameData, data->unk_0xBC84, 0);
+    Func2BF890(&GetGardenData()->minigameData, &data->unk_0xBC84, 0);
     data = GetMovePlayerPls();
     SvGetSaveMemoryChecked();
     Func2D49E8(&GetGardenData()->unk_0x52BB0, data->unk_0xC6C0, 0);

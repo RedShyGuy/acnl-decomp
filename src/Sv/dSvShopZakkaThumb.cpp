@@ -93,32 +93,32 @@ void SvShopZakka::Restock()
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::Wallpaper, item::GROUP_SPECIAL_1, 0);
+        set.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, false);
         Func30031C(&items[4], GetNumItems<2>(), &set);
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::Carpets, item::GROUP_SPECIAL_1, 0);
+        set.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, false);
         Func30031C(&items[6], GetNumItems<3>(), &set);
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::WrappingPaper, item::GROUP_WRAPPING_PAPER, 0);
+        set.AddOfKind(item::KIND_WRAPPING_PAPER, item::GROUP_WRAPPING_PAPER, false);
         Func30031C(&items[8], GetNumItems8(), &set);
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::MailPapers, item::GROUP_STATIONERY, 0);
+        set.AddOfKind(item::KIND_PAPER, item::GROUP_STATIONERY, false);
         Func30031C(&items[9], GetNumItems<4>(), &set);
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::MelodyPaper, item::GROUP_MELODY_PAPER, 0);
+        set.AddOfKind(item::KIND_MELODY_PAPER, item::GROUP_MELODY_PAPER, false);
         Func30031C(&items[11], GetNumItems<5>(), &set);
     }
     {
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::Medicine, item::GROUP_MEDICINE, 0);
+        set.AddOfKind(item::KIND_MEDICINE, item::GROUP_MEDICINE, false);
         Func30031C(&items[12], GetNumItems<6>(), &set);
     }
     {
@@ -207,7 +207,7 @@ void SvShopZakka::Restock()
         // blossom lantern on March 1..3 and the carp banner on May 1..5 in the region 0), else any furniture
         SvFgNameSet set;
         if (today.month == 12 && today.day >= 1 && today.day <= 23) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_JINGLE_SERIES, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_JINGLE_SERIES, false);
             if (GetRegionIndex() != REGION_INDEX_AMERICAS) {
                 const SvFgName itemA(static_cast<SvFgName::ID>(SvFgName::NAME_FESTIVE_FLAG));
                 RemoveFgName(&set, &itemA);
@@ -216,19 +216,19 @@ void SvShopZakka::Restock()
             }
         }
         if (today.month == 10) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_SPOOKY_SERIES, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_SPOOKY_SERIES, false);
         }
         if (today.month == 11 && Func30141C(5, today, 0, 30, 1)) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_HARVEST_SERIES, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_HARVEST_SERIES, false);
         }
         if (today.month == 3 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_HINANINGYO_AND_BLOSSOM_LANTERN, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_HINANINGYO_AND_BLOSSOM_LANTERN, false);
         }
         if (today.month == 5 && today.day >= 1 && today.day <= 5 && GetRegionIndex() == REGION_INDEX_JAPAN) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_CARP_BANNER, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_CARP_BANNER, false);
         }
         if (Func302FC0(&set) < GetNumItems<12>()) {
-            Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_SPECIAL_1, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, false);
             RemoveShopItems(this, &set);
         }
         SvFgName item(SvFgName::s_Empty);
@@ -247,7 +247,7 @@ void SvShopZakka::Restock()
         SvFgNameSet set;
         SvFgName item;
         // the featured item: a furniture of the shop group 9 (covered wagon, moon, garden gnome, ...)
-        Func2FECF8(&set, SvFgCategory::Furniture, item::GROUP_FEATURED_FURNITURE, 0);
+        set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_FEATURED_FURNITURE, false);
         Func30031C(&item, 1, &set);
         if (Func303BD4(&item)) {
             if (GetNumItems<9>()) {

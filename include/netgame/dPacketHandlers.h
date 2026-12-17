@@ -98,7 +98,7 @@ void OnNpcNet(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnUnknown65(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnUnknown66(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTourScore(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown68(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnTourFinished(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTourHutMarked(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTrample(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnBytePair(u32 sender, const void* data, u32 size, u32 target, u32 stage);

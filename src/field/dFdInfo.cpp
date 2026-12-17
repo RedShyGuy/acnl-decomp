@@ -9,6 +9,7 @@
 #include "Other/dSaveProcess.h"
 #include "ssys/ma/ma_Math.h"
 #include <algorithm>
+#include "field/dBgJmpData.h"
 
 namespace {
 // world coordinate -> unit (rounds down)
@@ -451,7 +452,7 @@ f32 FdInfo::GetBgHeight(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName 
                     }
                 }
             } else {
-                const JmpUnit* units = Func1C2588(Func3044DC(), name);
+                const JmpUnit* units = BgJmpData::GetInstance()->GetUnits(name);
                 if (units != NULL) {
                     const JmpUnit* unit = &units[unitZ * UNIT_BASE_NUM + unitX];
                     if (unit->IsFlat()) {
@@ -869,7 +870,7 @@ f32 FdInfo::GetHeightDefault(const nn::math::VEC3& wpos, FieldName field)
             BgInfo* bg = fieldObj->GetBg(blockX, blockZ);
             if (bg != NULL) {
                 SvBgName name = bg->m_Name;
-                const JmpUnit* units = Func1C2588(Func3044DC(), name);
+                const JmpUnit* units = BgJmpData::GetInstance()->GetUnits(name);
                 if (units != NULL) {
                     const JmpUnit* unit = &units[unitZ * UNIT_BASE_NUM + unitX];
                     if (unit->IsFlat()) {

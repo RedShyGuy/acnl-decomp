@@ -24,10 +24,6 @@ class WordFix;
 script::WordCPtrSv GetMailBody(const SvMail* mail); // 0x00759D90
 // a header text of the letter into the word (by the kind at +0x30; purpose of the kinds unknown)
 void Func759DFC(const SvMail* mail, script::IWord* word); // 0x00759DFC
-// (names after the addresses) the name of a country with its region (for the own country of the player) / of a country
-// into the word (Passport)
-void Func1B9F20(script::IWord* word, u8 country, u8 region); // 0x001B9F20
-void Func1B9E9C(script::IWord* word, u8 country); // 0x001B9E9C
 // the name of the town of the save data into the word
 void GetTownName(script::IWord* word); // 0x0056EB80
 
@@ -131,7 +127,6 @@ extern u8 g_ModuleStandIndex;
 extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
 
-const s32* Func1BB904(); // 0x001BB904
 void Func1E0818(u32 value); // 0x001E0818
 void Func1E0870(u32 value); // 0x001E0870
 void* Func20C4C8(SvMyDesign* designs, u32 index); // 0x0020C4C8

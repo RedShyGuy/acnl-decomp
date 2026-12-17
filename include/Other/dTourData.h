@@ -77,6 +77,9 @@ public:
     // (game code, name after the address) a test of an item that depends on the kind of game of the tour (own tests for
     // the kinds 1, 2, 3 and 10, else by whether m_TourItem is empty); from m_Seed on like Func76FC98
     static bool Func76F828(const u32* part, const SvFgName* item); // 0x0076F828
+    // (game code, name after the address) the item is one of the 6 x 10 items from m_Items on (from m_Seed on like
+    // Func76FC98; an empty item never; the Scavenger Tour, TourResult::IsTourItem)
+    static bool Func76FC28(const u32* part, const SvFgName* item); // 0x0076FC28
 
     // (the SingletonDisposer_ clears it; name is ours)
     static TourData* s_pInstance;

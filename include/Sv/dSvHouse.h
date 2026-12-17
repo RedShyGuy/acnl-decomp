@@ -97,6 +97,9 @@ struct SvRoom {
     /* 0x02FA */ SvFgName playingSong;
     /* 0x02FE */ SvFgName nextSong; // the song after playingSong (AcFtrAudio)
 
+    // (game code, not decompiled yet) the items are built / the room is cleared (roomSize 1, no items; name is ours)
+    SvRoom(); // 0x002D5844
+    void Clear(); // 0x002D5508
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
@@ -147,6 +150,13 @@ enum SvRoomIndex {
 };
 
 struct SvPlayerHouse {
+    // (game code, not decompiled yet) the exterior, the six rooms (vec_ctor) and the cockroaches are built / destroyed
+    SvPlayerHouse(); // 0x0024E27C
+    ~SvPlayerHouse(); // 0x00135F98
+    // (game code, not decompiled yet; name is ours) a new house: the default exterior (0x0032D254) and the wallpaper and
+    // carpet of the six rooms from the tables 0x0095D2F8 by the argument (SvMovePlayerPls::SetUpNew passes 0)
+    void SetUpNew(u32 index); // 0x0024E17C
+
     /* 0x0000 */ u32 pad_0x0;
     /* 0x0004 */ SvHouseExterior exterior1;
     /* 0x000D */ SvHouseExterior exterior2; // maybe if you are upgrading? / 0x5D90D

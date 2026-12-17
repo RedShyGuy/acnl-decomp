@@ -16,6 +16,7 @@
 #include "script/dSysSaveLabel.h"
 #include "sead/seadExpHeap.h"
 #include "time/time_Api.h"
+#include "field/dBgJmpData.h"
 
 namespace {
 // how the loaded data is taken over (SvStepInner::FLAG_APPLY_MASK 1..11)
@@ -291,12 +292,12 @@ void SaveProcess::Run()
             const s32 index = static_cast<s32>(apply >> 6) - 1;
             sead::ExpHeap* heap = HeapInit::s_pStageHeap;
             if (heap != NULL) {
-                while (!Func1C2530(Func3044DC(), heap)) {
+                while (!BgJmpData::GetInstance()->LoadIndoorBuffered(heap)) {
                 }
             }
             Func110CF0();
             s_ApplyFunctions[index]();
-            Func139580(Func3044DC());
+            BgJmpData::GetInstance()->UnloadIndoor();
             g_SvIsSaveMemoryValid = 1;
         }
     }

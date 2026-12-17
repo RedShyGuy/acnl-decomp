@@ -28,7 +28,6 @@
 #include "stage/stage_Api.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvCensus.h"
-#include "Sv/dSvFgCategory.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvInitiative.h"
@@ -549,8 +548,9 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
     } else {
         chance += 10;
     }
-    item::Group wallpaperGroup = item::GROUP_SPECIAL_1;
-    item::Group flooringGroup = item::GROUP_SPECIAL_1;
+    // by the shares of the town groups, or the group of Saharah
+    u32 wallpaperGroup = SvFgNameSet::PICK_BY_SHARE;
+    u32 flooringGroup = SvFgNameSet::PICK_BY_SHARE;
     if (static_cast<s32>(GetRandom(100)) < chance) {
         wallpaperGroup = item::GROUP_SAHARAH;
     }
@@ -561,7 +561,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         // a wallpaper of the group that no room of the house has
         SvFgName item;
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::Wallpaper, wallpaperGroup, 0);
+        set.AddOfKind(item::KIND_DUMMY_WALL, wallpaperGroup, false);
         for (u8 i = 0; i < 6; i++) {
             const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
             if (other->flags.roomSize >= 2 && !other->GetWallpaper()->IsEmpty()) {
@@ -575,7 +575,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         // the same for the carpet
         SvFgName item;
         SvFgNameSet set;
-        Func2FECF8(&set, SvFgCategory::Carpets, flooringGroup, 0);
+        set.AddOfKind(item::KIND_CARPET, flooringGroup, false);
         for (u8 i = 0; i < 6; i++) {
             const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
             if (other->flags.roomSize >= 2 && !other->GetFlooring()->IsEmpty()) {

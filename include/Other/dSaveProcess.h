@@ -2,7 +2,6 @@
 
 #include "decomp.h"
 
-class JmpUnit;
 class SvStepInner;
 namespace sead {
 class Heap;
@@ -50,13 +49,5 @@ ASSERT_SIZE(SaveProcess, 0x8);
 // the request is worked on here, without the save thread (name is ours)
 bool SvRunSaveProcess(SvStepInner* request); // 0x005CDA94
 
-// (game code around taking the data over, not decompiled yet; names after the addresses) an object with a guarded
-// local static, its wait for the heap, a Thumb function before and one after
-void* Func3044DC(); // 0x003044DC
-bool Func1C2530(void* object, sead::Heap* heap); // 0x001C2530
-// the default units of a ground (0xA00 bytes; NULL if not loaded)
-const JmpUnit* Func1C2588(void* object, u32 bgName); // 0x001C2588
-// the same for an outdoor ground only (IsOutdoorBgName)
-const JmpUnit* Func1C25FC(void* object, u32 bgName); // 0x001C25FC
+// (game code before the data is taken over, Thumb; not decompiled yet)
 void Func110CF0(); // 0x00110CF0
-void Func139580(void* object); // 0x00139580

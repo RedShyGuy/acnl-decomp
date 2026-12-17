@@ -1,5 +1,6 @@
 #include "Sv/dSvFgName.h"
 #include "Item/item_Api.h"
+#include "Sv/dFlowerGenes.h"
 #include "Other/dCatalogList.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvCommon.h"
@@ -879,8 +880,8 @@ bool SvFgName::BreedFlower(const SvFgName& a, const SvFgName& b)
     if (!HasFlowerGenes(fgKind)) {
         return false;
     }
-    const u8 genes = Func1BA2D0(a.flags & 0xFF, b.flags & 0xFF);
-    SetPlainName(this, Func1BA0A0(fgKind, genes));
+    const u8 genes = BreedFlowerGenes(a.flags & 0xFF, b.flags & 0xFF);
+    SetPlainName(this, GetFlowerOfGenes(fgKind, genes));
     SetUniqueBits(this, (GetUniqueBits(this) & ~0xFF) | genes);
     return true;
 }
@@ -1402,25 +1403,25 @@ void SvFgName::InitFgFlags()
     u8 genes;
     switch (GetFgKind()) {
     case FG_KIND_COSMOS:
-        genes = Func1BA270(GetPlainName(this));
+        genes = GetCosmosGenes(GetPlainName(this));
         break;
     case FG_KIND_LILY:
-        genes = Func1BA290(GetPlainName(this));
+        genes = GetLilyGenes(GetPlainName(this));
         break;
     case FG_KIND_TULIP:
-        genes = Func1BA250(GetPlainName(this));
+        genes = GetTulipGenes(GetPlainName(this));
         break;
     case FG_KIND_PANSY:
-        genes = Func1BA230(GetPlainName(this));
+        genes = GetPansyGenes(GetPlainName(this));
         break;
     case FG_KIND_ROSE:
-        genes = Func1BA210(GetPlainName(this));
+        genes = GetRoseGenes(GetPlainName(this));
         break;
     case FG_KIND_CARNATION:
-        genes = Func1BA2B0(GetPlainName(this));
+        genes = GetCarnationGenes(GetPlainName(this));
         break;
     case FG_KIND_VIOLET:
-        genes = Func1BA1F0(GetPlainName(this));
+        genes = GetVioletGenes(GetPlainName(this));
         break;
     default:
         return;
@@ -1766,7 +1767,7 @@ bool SvFgName::Func76BFA4() const
 
 // (falls through into SvFgName::Func6BC820 with the attached item)
 // 0x006BC774 (name is ours)
-void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b)
+void Func6BC774(SvMail* mail, const SvTownId* town, SvPersonalId* player, u32 b)
 {
     SvMailPerson* receiver = NULL;
     SvMailPerson* sender = NULL;
@@ -1779,10 +1780,10 @@ void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b)
         sender = &mail->sender;
     }
     if (receiver != NULL && Func311B44(&receiver->id, player)) {
-        Func1B50DC(&receiver->id, a);
+        AssignPersonalIdTown(&receiver->id, town);
     }
     if (sender != NULL && Func311B44(&sender->id, player)) {
-        Func1B50DC(&sender->id, a);
+        AssignPersonalIdTown(&sender->id, town);
     }
     mail->attachedItem.Func6BC820(b);
 }

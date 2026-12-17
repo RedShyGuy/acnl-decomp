@@ -19,6 +19,8 @@ nn::fnd::DateTimeParameters MakeDateTime(s32 year, s32 month, s32 day, s32 hour,
 bool IsNotBefore(nn::fnd::DateTimeParameters a, nn::fnd::DateTimeParameters b); // 0x002FD3E4
 // < 0: the date is before (year, month, day)
 s32 CompareSvDate(const SvDate* date, u16 year, u8 month, u8 day); // 0x00301234
+// (game code, not decompiled yet; name is ours) today's date; isGameDay: 6 hours earlier (the game day begins at 6:00)
+void GetTodaySvDate(SvDate* date, bool isGameDay); // 0x003002B0
 void AddDays(nn::fnd::DateTimeParameters* date, s32 days); // 0x003012E8
 bool IsLeapYear(s32 year); // 0x00301FEC
 u32 Func302218(void* object); // 0x00302218

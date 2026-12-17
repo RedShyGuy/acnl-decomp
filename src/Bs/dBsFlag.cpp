@@ -8,6 +8,7 @@
 #include "nw/gfx/res/gfx_ResTexture.h"
 #include "Other/dHeapInit.h"
 #include "Other/dProcMgr.h"
+#include "Other/dSystemTask.h"
 #include "Other/dToolBankExtern.h"
 #include "Other/dWorldCurve.h"
 #include "sead/seadExpHeap.h"
@@ -47,15 +48,12 @@ math::Angle16Vec3 g_FlagCreateRotation = {{0}, {0}, {0}};
 // the center of the sphere of KIND_0
 // 0x0098BEE8 (name is ours)
 nn::math::VEC3 g_FlagCenterKind0(14.5f, -18.0f, 0.0f);
-// a heap that is the current one while a flag is created (no other code has its address as a literal)
-// 0x0095D3F8 (name is ours)
-sead::Heap* g_pFlagCreateHeap = NULL;
 
 // 0x005BF404 (name is ours)
 oml::framework::Process* BsFlag::Create(const nn::math::VEC3* position, const nn::math::VEC3* offset,
                                         const math::Angle16Vec3* rotation, oml::framework::Process* parent, u32 kind)
 {
-    sead::ScopedCurrentHeapSetter setter(g_pFlagCreateHeap);
+    sead::ScopedCurrentHeapSetter setter(g_SystemTaskState.systemHeap);
     if (position != NULL) {
         g_FlagCreatePosition.x = position->x;
         g_FlagCreatePosition.y = position->y;

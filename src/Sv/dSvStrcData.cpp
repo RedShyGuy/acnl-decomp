@@ -245,3 +245,46 @@ void SvStrcData::UpdateTownTreeSize()
         townTreeSize = sizeByDays;
     }
 }
+
+// 0x001B1F98 (name is ours)
+void SvPwpProject::Pay(u32 bells)
+{
+    paidBells += bells;
+    if (unk_0x2 == 2 || unk_0x2 == 1) {
+        if (totalCost != 0 && paidBells != 0 && totalCost <= paidBells) {
+            unk_0x2 = 2;
+        }
+    }
+}
+
+// 0x001B1FD4 (name is ours)
+void SvPwpProject::AdvanceFromState2()
+{
+    if (unk_0x2 == 2) {
+        unk_0x2 = 4;
+    }
+}
+
+// 0x001B1FE8 (name is ours)
+void SvPwpProject::SetUnk0And1(u8 unk0, u8 unk1)
+{
+    unk_0x0 = unk0;
+    unk_0x1 = unk1;
+}
+
+// 0x001B1FF4 (name is ours)
+void SvPwpProject::SetState3()
+{
+    unk_0x2 = 3;
+}
+
+// 0x001B2000
+SvPwpProject::SvPwpProject()
+{
+    unk_0x0 = 0;
+    unk_0x1 = 0;
+    unk_0x2 = 0;
+    totalCost = 0;
+    paidBells = 0;
+    strcs.Clear();
+}

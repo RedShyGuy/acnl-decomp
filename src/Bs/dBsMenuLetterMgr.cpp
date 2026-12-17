@@ -196,7 +196,7 @@ void BsMenuLetterMgr::StoreLetter()
     } else {
         SetMailboxLetter(letters, BsMenuMgr::GetPocketSlot(), &m_Mail);
     }
-    player->letterTexts.Func2F859C(&m_Mail);
+    player->letterTexts.SetFromLetter(&m_Mail);
 }
 
 // 0x00288838 slot 0x18

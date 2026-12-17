@@ -27,6 +27,9 @@ public:
 
     // the process while it exists (NULL: none)
     static BsSeadParticleDraw2D* s_pInstance;
+    // (game code, not decompiled yet; name after the address) draws the particles of the group (SystemTask draws the
+    // upper screen with it)
+    void Func31C998(); // 0x0031C998
 
     nn::math::MTX34 m_ViewMatrix;        // 0x44
     nn::math::MTX44 m_ProjectionMatrix;  // 0x74

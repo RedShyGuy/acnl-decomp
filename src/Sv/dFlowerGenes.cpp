@@ -1,0 +1,117 @@
+#include "Sv/dFlowerGenes.h"
+#include "Sv/dSvFgName.h"
+#include "Sv/dSvFgNameExtern.h"
+
+namespace {
+
+// the dosage (0..2) of the gene in the low two bits
+inline u32 GetDosage(u32 genes)
+{
+    return (genes & 1) + ((genes & 2) >> 1);
+}
+
+// 0x001BA044 (name is ours)
+// the genotype index of the genes: the dosages of the four genes as a number in base 3 (gene 0 lowest)
+DECOMP_NOINLINE u32 GetGenotypeIndex(u32 genes)
+{
+    return GetDosage(genes >> 6) * 27 + GetDosage(genes >> 4) * 9 + GetDosage(genes >> 2) * 3 + GetDosage(genes);
+}
+
+} // namespace
+
+// 0x001BA0A0 (name is ours)
+u16 GetFlowerOfGenes(u8 fgKind, u8 genes)
+{
+    u32 index;
+    switch (fgKind) {
+    case SvFgName::FG_KIND_TULIP:
+        index = GetGenotypeIndex(genes);
+        if (index < 27) {
+            return flower::s_TulipsOfGenotype[index];
+        }
+        break;
+    case SvFgName::FG_KIND_PANSY:
+        index = GetGenotypeIndex(genes);
+        return index < 27 ? flower::s_PansiesOfGenotype[index] : static_cast<u16>(SvFgName::NAME_WHITE_PANSIES_00A6);
+    case SvFgName::FG_KIND_COSMOS:
+        index = GetGenotypeIndex(genes);
+        return index < 27 ? flower::s_CosmosOfGenotype[index] : static_cast<u16>(SvFgName::NAME_WHITE_COSMOS_00AC);
+    case SvFgName::FG_KIND_ROSE:
+        index = GetGenotypeIndex(genes);
+        return index < 81 ? flower::s_RosesOfGenotype[index] : static_cast<u16>(SvFgName::NAME_RED_ROSES_00B2);
+    case SvFgName::FG_KIND_CARNATION:
+        index = GetGenotypeIndex(genes);
+        return index < 9 ? flower::s_CarnationsOfGenotype[index] : static_cast<u16>(SvFgName::NAME_RED_CARNATIONS_00BB);
+    case SvFgName::FG_KIND_LILY:
+        index = GetGenotypeIndex(genes);
+        return index < 27 ? flower::s_LiliesOfGenotype[index] : static_cast<u16>(SvFgName::NAME_WHITE_LILIES_00BE);
+    case SvFgName::FG_KIND_VIOLET:
+        index = GetGenotypeIndex(genes);
+        return index < 27 ? flower::s_VioletsOfGenotype[index] : static_cast<u16>(SvFgName::NAME_PURPLE_VIOLETS_00C4);
+    default:
+        break;
+    }
+    return SvFgName::NAME_RED_TULIPS_009F;
+}
+
+// 0x001BA1F0 (name is ours)
+u16 GetLilyGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_WHITE_LILIES_00BE;
+    return index < 6 ? flower::s_LilyGenes[index] : 0;
+}
+
+// 0x001BA210 (name is ours)
+u16 GetRoseGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_RED_ROSES_00B2;
+    return index < 8 ? flower::s_RoseGenes[index] : 0;
+}
+
+// 0x001BA230 (name is ours)
+u16 GetPansyGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_WHITE_PANSIES_00A6;
+    return index < 6 ? flower::s_PansyGenes[index] : 0;
+}
+
+// 0x001BA250 (name is ours)
+u16 GetTulipGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_RED_TULIPS_009F;
+    return index < 7 ? flower::s_TulipGenes[index] : 0;
+}
+
+// 0x001BA270 (name is ours)
+u16 GetCosmosGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_WHITE_COSMOS_00AC;
+    return index < 6 ? flower::s_CosmosGenes[index] : 0;
+}
+
+// 0x001BA290 (name is ours)
+u16 GetVioletGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_PURPLE_VIOLETS_00C4;
+    return index < 4 ? flower::s_VioletGenes[index] : 0;
+}
+
+// 0x001BA2B0 (name is ours)
+u16 GetCarnationGenes(u16 name)
+{
+    const u32 index = name - SvFgName::NAME_RED_CARNATIONS_00BB;
+    return index < 3 ? flower::s_CarnationGenes[index] : 0;
+}
+
+// 0x001BA2D0 (name is ours)
+u16 BreedFlowerGenes(u8 genesA, u8 genesB)
+{
+    u16 genes = 0;
+    u16 shift = 0;
+    for (u32 i = 0; i < 4; i++) {
+        const u32 cross = GetDosage(genesA >> shift) + GetDosage(genesB >> shift) * 3;
+        genes |= flower::s_Crosses[cross][Func2FC2EC(4)] << shift;
+        shift += 2;
+    }
+    return genes;
+}

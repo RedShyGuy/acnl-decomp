@@ -32,7 +32,7 @@ void TchOnButtonSp::UpdateIdle()
     textManager->EndCellPhone(true);
     textManager->Commit(false);
     s32 index;
-    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchPosition);
+    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchState.position);
     textManager->SetCursor(index, true, true);
     m_pTextArea->SetLineEnd(isLineEnd);
     if (m_Desc2.sounds[SOUND_PRESS] > 0) {

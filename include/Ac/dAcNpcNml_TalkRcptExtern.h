@@ -153,8 +153,6 @@ bool Func31B2A0(const SvFgName* item); // 0x0031B2A0
 // (netgame, not decompiled yet) the sub-packet 21 of PACKET_UNKNOWN_65 with a value to target (in a multiplayer game;
 // NNPC_Ev_Xmas: the index of the villager that got a present)
 void Func7D245C(s32 target, const u8* value); // 0x007D245C
-// the slot BsMenuMgr::s_SantaBagIndex of the Santa bag is emptied (the index becomes -1)
-void Func1B513C(SvFgName* santaBagInv); // 0x001B513C
 // (the item models in the room; the object 0x009C8AD4 of fgobj_Extern.h, layer = 1 for the item indices from 12; names
 // after the addresses)
 // (EventQ05Give at its end: calls 0x0051F47C with the villager manager 0x00A83B90 (records at +200); name after the address)
@@ -365,8 +363,12 @@ bool Func758A84(SvPlayerUnk8D84* data, s32 value); // 0x00758A84
 void Func5BE840(SvPlayerUnk8D84* data, AcNpc* npc, u32 value); // 0x005BE840
 // (Thumb)
 void Func112FB0(SvNpc* npc, s32 value, SvPlayer* player, s32 c); // 0x00112FB0
-// (Thumb) the index of npc in npcs
-s32 Func118CB4(SvNpc* npcs, const SvNpc* npc); // 0x00118CB4
+// (Thumb) the index of the villager of a reference in npcs (-1: none)
+s32 Func118CB4(SvNpc* npcs, const SvNpcRef* npc); // 0x00118CB4
+// (Thumb; names are ours) the villager of a reference in npcs (NULL: none or not valid) / a villager gets a letter (it
+// is kept at SvNpc+0x2210)
+SvNpc* FindNpc(SvNpc* npcs, const SvNpcRef* npc); // 0x0010CAD8
+void ReceiveLetter(SvNpc* npc, const SvMail* letter); // 0x001127C0
 void Func5BE390(SvPlayerUnk8D6C* data, s32 index); // 0x005BE390
 // (Thumb) an item of the villager by an index
 SvFgName Func310880(SvNpc* npc, s32 index); // 0x00310880

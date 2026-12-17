@@ -12,7 +12,7 @@
 
 // The choice of one of the letters the player carries, like BsMenuMailSelect (title "Give what?" with another icon), but
 // only letters that are not empty and are sendable (see Initialize) can be chosen, and the menu tab may close it. Confirm
-// hands the slot to the game (Func1BB780, BsMenuMgr::s_SelectedSlot, BsMenuMgr::s_Result 1), Quit gives s_Result 0.
+// hands the slot to the game (SetChosenLetter, BsMenuMgr::s_SelectedSlot, BsMenuMgr::s_Result 1), Quit gives s_Result 0.
 // Class name from the RTTI, the state names from the table, all other names are ours.
 // RTTI 16BsMenuSendMailMe @ 0x008CC274
 // vtable 0x008F279C (vptr 0x008F27A4), offset_to_top 0, 25 entries

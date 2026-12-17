@@ -3149,7 +3149,7 @@ void AcNpcNml::TalkRcpt::Func6365DC()
     } else if (m_Work.item.state == 0) {
         // a new shirt is chosen
         SvFgNameSet set;
-        Func2FECF8(&set, 6, 10, false);
+        set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, false);
         set.KeepClothesSex(item::CLOTHES_SEX_ANY);
         SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL && !player->playerAppearance.playerOutfit.GetTopWear()->IsEmpty()) {
@@ -3299,7 +3299,7 @@ s32 AcNpcNml::TalkRcpt::EventQ01Req(libms::Flow* flow, const libms::FlowNodeEven
         return result;
     }
     // the request is kept for the player
-    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, npc);
+    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, &npc->npc);
     Func5BDB70(&player->unk_0x8D4C, m_Work.request.kind, m_Work.request.value, villager);
     return RESULT_DONE;
 }
@@ -3325,7 +3325,7 @@ s32 AcNpcNml::TalkRcpt::EventQ02Req(libms::Flow* flow, const libms::FlowNodeEven
     if (npc == NULL) {
         return result;
     }
-    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, npc);
+    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, &npc->npc);
     Func5BDDB8(&player->unk_0x8D5C, m_Work.request.kind, SvFgName(static_cast<SvFgName::ID>(m_Work.q02.itemId)), villager);
     Func112FB0(npc, 1, NULL, 1);
     return RESULT_DONE;
@@ -3711,7 +3711,7 @@ s32 AcNpcNml::TalkRcpt::BranchEvXmas(u32* index, const libms::FlowNodeBranch& no
                 *index = 0;
                 player->specialMail.unk_0x34 |= 1 << (villager + 10);
             }
-            Func1B513C(bag);
+            SvRemoveSantaBagItem(bag);
         }
         result = script::IFlowRecept::RESULT_DONE;
         break;
@@ -7263,7 +7263,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
                     break;
                 }
                 SvPlayerUnk8DFA* data = &player->unk_0x8DFA;
-                if (static_cast<s8>(data->unk_0xB) != Func118CB4(npcs, svNpc)) {
+                if (static_cast<s8>(data->unk_0xB) != Func118CB4(npcs, &svNpc->npc)) {
                     break;
                 }
                 switch (data->unk_0x9) {
@@ -7327,7 +7327,7 @@ void AcNpcNml::TalkRcpt::Func63E9A8(s32* num)
             }
         }
         SvPlayerUnk8DFA* data = &player->unk_0x8DFA;
-        if (isHost && data->unk_0x9 == 0 && Func118CB4(npcs, svNpc) == data->unk_0xC &&
+        if (isHost && data->unk_0x9 == 0 && Func118CB4(npcs, &svNpc->npc) == data->unk_0xC &&
             BsNpcMgr::s_pInstance != NULL && !BsNpcMgr::s_pInstance->IsPlayerInUnknownRects()) {
             AddTalkChoice(ITalkRecept::m_pOwner, num, 69 + netgame::Func2FF63C(2), CHOICE_Q04_REQ_B);
         }
@@ -10356,7 +10356,7 @@ void AcNpcNml::TalkRcpt::MessageFlowQ05Req(script::TalkLabel* message)
     if (Func309DC8(data) && data->unk_0x9 == 0) {
         return;
     }
-    Func5BE390(data, Func118CB4(GetGardenPlus()->data.npcData.npcs, npc));
+    Func5BE390(data, Func118CB4(GetGardenPlus()->data.npcData.npcs, &npc->npc));
 }
 
 // 0x0064632C

@@ -2501,9 +2501,9 @@ void AcPlayer::StartPlaceActionAtPosition(const nn::math::VEC3* position) const
 }
 
 // 0x00658220
-bool AcPlayer::Func658220(const SvFgName* item)
+bool AcPlayer::IsTourItemOnTourStage(const SvFgName* item)
 {
-    return IsTourStage() && Func1B7CA8(item);
+    return IsTourStage() && TourResult::IsTourItem(item);
 }
 
 // 0x00658244
@@ -15403,7 +15403,7 @@ void AcPlayer::BeginExitConnectionWalk(const PlayerState* state)
 bool AcPlayer::UpdateFossilDigTour()
 {
     if (IsCurrentTour(isfactory::TOUR_TYPE_FOSSIL_DIG, TourData::TOUR_ANY) && TourResult::s_pInstance != NULL) {
-        TourResult::s_pInstance->Func1B814C();
+        TourResult::s_pInstance->MarkHutIfFtrSame();
     }
     return true;
 }

@@ -17,8 +17,6 @@ SvPlayer* Func3091F0(void* object); // 0x003091F0
 s32 Func3055A4(s32 value); // 0x003055A4
 // (Thumb) the update of the field of the new day
 void Func114E28(); // 0x00114E28
-// (called by BsGrowUp::Initialize; meaning unknown)
-void Func1BB680(); // 0x001BB680
 // the bits are set in byte 24 of the object (BsGrowUp: 2 in the town data from savedTime on, its byte 24 = unk_0xEE1E[8],
 // while it rains or snows)
 void Func2FF88C(void* object, u8 bits); // 0x002FF88C

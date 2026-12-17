@@ -73,6 +73,6 @@ f32 CalcPaneSoundPan(const nw::lyt::Pane* pane); // 0x004DB298
 // the touch position is in a bounding pane of the group of the layout: the 1-based index of that pane among the
 // bounding panes of the group (the layout gets the sound pan of the pane); 0: none
 s32 TouchGroup(lyt::Object* layout, const char* groupName); // 0x004DB3A8
-// the touch position (g_TouchPosition) is in the rectangle of the pane
+// the touch position (g_TouchState.position) is in the rectangle of the pane
 bool IsTouchInPane(const nw::lyt::Pane* pane); // 0x004DB300
 } // namespace sys

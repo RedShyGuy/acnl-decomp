@@ -23,6 +23,9 @@ public:
     }
     // a value in [0, max)
     s32 GetS32(s32 max); // 0x005669B0
+    // sets the state (name is ours; the static initializers 0x00785418 (object 0x00953BEC) and 0x007A04C4 (g_Random,
+    // seed 100) call the same code, probably a constructor that armlink folded with it)
+    DECOMP_NOINLINE void Init(u32 seed); // 0x00314B70
 
     u32 m_State; // 0x0
 
@@ -39,4 +42,6 @@ ASSERT_SIZE(Random, 0x4);
 extern Random g_Random;
 // a value in [0, max) from g_Random (armlink removed a call at the start)
 f32 GetRandomF32(f32 max); // 0x005666F4
+// seeds g_Random (SystemTask::enter; name is ours)
+void SetRandomSeed(u32 seed); // 0x00566964
 } // namespace math

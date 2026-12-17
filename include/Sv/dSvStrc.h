@@ -272,13 +272,20 @@ u32 Func27A5C0(const SvDesignStand* stands); // 0x0027A5C0
 void Func27A65C(SvDesignStand* stands); // 0x0027A65C
 
 struct SvPwpProject {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // (the constructor of the save data builds it; src/Sv/dSvStrcData.cpp) everything 0, no structure
     SvPwpProject(); // 0x001B2000
+    // (names are ours) the bells are paid (paidBells; from the ATM 0x006A5CC4): in the states 1 and 2 the state becomes
+    // 2 once totalCost (not 0) is paid / the state 2 becomes 4 (0x002440A4) / the two bytes unk_0x0 and unk_0x1 are
+    // set (0x006A62DC) / the state becomes 3 (0x006A63D8)
+    void Pay(u32 bells); // 0x001B1F98
+    void AdvanceFromState2(); // 0x001B1FD4
+    void SetUnk0And1(u8 unk0, u8 unk1); // 0x001B1FE8
+    void SetState3(); // 0x001B1FF4
 
     /* 0x0000 */ u8 unk_0x0; // ctor sets to 0
     /* 0x0001 */ u8 unk_0x1; // ctor sets to 0
     /* 0x0002 */ u8 unk_0x2; // ctor sets to 0; a state: paying 0x1B1F98 sets 2 from 1 or 2 when paidBells >= totalCost,
-                             // 0x1B1FD4 sets 4 from 2, 0x1B1FF4 sets 3
+                             // and 0x1B1FD4 sets 4 from 2, 0x1B1FF4 sets 3
     /* 0x0003 */ u8 pad_0x3;
     // the bells still needed are totalCost - paidBells (0x70BFC8); paying (0x1B1F98, from the ATM 0x6A5CC4) adds to paidBells
     /* 0x0004 */ u32 totalCost;

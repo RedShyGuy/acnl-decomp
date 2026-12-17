@@ -11,7 +11,7 @@
 #include "state/dMode.h"
 
 // The choice of one of the letters the player carries (LetterDragPostWindow with the title "Give what?"): Confirm hands
-// the slot to the game (Func1BB780, BsMenuMgr::s_SelectedSlot, BsMenuMgr::s_Result 1), Quit gives s_Result 0. Class name
+// the slot to the game (SetChosenLetter, BsMenuMgr::s_SelectedSlot, BsMenuMgr::s_Result 1), Quit gives s_Result 0. Class name
 // from the RTTI, the state names from the table, all other names are ours.
 // RTTI 16BsMenuMailSelect @ 0x008CC234
 // vtable 0x008F26C0 (vptr 0x008F26C8), offset_to_top 0, 25 entries

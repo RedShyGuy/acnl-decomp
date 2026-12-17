@@ -1,7 +1,7 @@
 #include "state/dMode.h"
 #include "Other/dFade.h"
 
-// ctor candidate(s) 0x0052AA64 (unverified)
+// (the constructor is inlined in Create 0x0052AA64; the class is not decompiled yet)
 Fade::Fade()
 {
 }
@@ -16,3 +16,6 @@ void Fade::vf_0x04()
 {
 }
 
+// (name is ours)
+// 0x00953648
+Fade* Fade::s_pInstances[2];

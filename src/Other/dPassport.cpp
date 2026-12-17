@@ -11,6 +11,7 @@
 #include "nw/lyt/lyt_Pane.h"
 #include "nw/lyt/lyt_Picture.h"
 #include "nw/lyt/lyt_TextBox.h"
+#include "Other/dCountryName.h"
 #include "Other/dFormatBuffer.h"
 #include "Other/dPaneVisible.h"
 #include "Photo/dMgr.h"
@@ -183,9 +184,9 @@ void Passport::SetCountry(const u8* country)
     script::WordFix<64> word;
     script::UiMgr::s_pInstance->Begin(NULL);
     if (value == own) {
-        Func1B9F20(&word, value, county);
+        GetCountryRegionName(&word, value, county);
     } else {
-        Func1B9E9C(&word, value);
+        GetCountryName(&word, value);
     }
     script::UiMgr::s_pInstance->End();
     FitText(m_ProfileLayout.FindTextBox("T_cntry_00"), &word);

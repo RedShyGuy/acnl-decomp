@@ -35,8 +35,6 @@ void Func4DF0D0(); // 0x004DF0D0 (village, auto camps and the Reset Centre; not 
 void Func25D018(); // 0x0025D018 (title)
 
 // LoadSceneResources
-// (true when loaded)
-bool Func1C24D8(void* saveProcess, sead::Heap* heap); // 0x001C24D8
 
 // EndFinalize
 void Func1E83DC(); // 0x001E83DC

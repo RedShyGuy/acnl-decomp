@@ -135,20 +135,58 @@ struct SvTownMap {
 };
 ASSERT_SIZE(SvTownMap, 0xA480);
 
-// (types and member names ours) parts of the town data that are built by their own constructors (game code, not
-// decompiled yet)
+// (types and member names ours) parts of the town data that are built by their own constructors
+// The lost and found of the town (src/Sv/dSvLostAndFound.cpp; names are ours): 16 items, each with a byte.
 struct SvLostAndFound {
+    // all items empty
     SvLostAndFound(); // 0x001B2968
+    // the items move to the front into the empty slots (with their bytes; the slots they leave become empty)
+    void Compact(); // 0x001B2118
+    // the item of the slot is removed (index outside 0..15: nothing), also on the current field at the unit (x, z)
+    // (the object of the unit refreshed); the caller 0x00564C18 also passes a float on the stack that is not read
+    void RemoveAt(s32 index, s32 x, s32 z); // 0x001B21B4
+    // (from 0x00243DCC) while fewer than three slots are used, a piece of furniture of the most common town group
+    // (SvFgNameSet::PICK_RANK_0) is added (three are picked at once; the Yutaro lamp is skipped)
+    void AddRandomFurniture(); // 0x001B222C
+    // (no caller in code.bin) only with a police station: count times an item is added while fewer than five slots are
+    // used (without the slots whose byte is set): by a random number below 100 furniture of the most common town group
+    // (10), a shirt (10), a flower bag (10), a pitfall seed (7), a mail paper (5), an umbrella (5), a tricky pitfall
+    // seed (3), nothing (50); the bytes are cleared first
+    void AddRandomItems(s32 count); // 0x001B2354
+    // the item into the first empty slot (after Compact) with the byte; false when all slots are used. A Yutaro lamp
+    // is not added (true)
+    bool Add(const SvFgName* item, u32 value); // 0x001B26D0
+    // all items empty, all bytes 0
+    void Clear(); // 0x001B2740
+    // SvFgName::ClearCommon on all items
+    void ClearCommonAll(); // 0x001B2778
+    // (no caller in code.bin; ARMCC falls through into SetAt) SetAt with the byte of the slot (0 or 1)
+    bool SetAtKeepValue(u32 index, const SvFgName& item); // 0x001B279C
+    // the item into the slot (money without the flag 0 (SvFgName::ClearUnkFlag0), the common flags cleared) with the
+    // byte. A lost item (item::KIND_LOST_QUEST) only clears the record of the lost item of the villagers (false). Not
+    // taken (false): an index of 16 or more, items that are neither Func769190 nor Func769CE4, buried fossils, fish and
+    // insects; mushroom furniture becomes Func6BA7E8
+    bool SetAt(u32 index, const SvFgName& item, u8 value); // 0x001B27B0
 
     /* 0x0000 */ SvFgName lostAndFoundItems[0x10];
+    // one byte per item: 1 for the items that Func6FC05C took from the field, 0 otherwise (meaning unknown)
+    /* 0x0040 */ u8 values[0x10];
 };
-ASSERT_SIZE(SvLostAndFound, 0x40);
+ASSERT_SIZE(SvLostAndFound, 0x50);
 
 struct SvTownDataUnkEE28 {
     // (inline) Init; it is also called when the town data is cleared (game code, not decompiled yet; name is ours)
     SvTownDataUnkEE28() { Init(); }
     void Init(); // 0x001B20E8
     SvTownDataUnkEE28(const SvTownDataUnkEE28& other); // 0x001B20FC
+    // (from ModuleIncSave; names are ours) a byte whose four ranks are not 0..3 once each becomes the default
+    // DEFAULT_RANKS / each byte becomes one of the 24 orders of the ranks at random (s_RandomRanks)
+    void Validate(); // 0x001B2038
+    void InitRandom(); // 0x001B20B4
+    // group 0 rank 0, group 1 rank 1, group 2 rank 2, group 3 rank 3
+    static const u8 DEFAULT_RANKS = 0x1B;
+    // the 24 orders of the four ranks (name is ours)
+    static const u8 s_RandomRanks[24];
     // (game code, not decompiled yet; names are ours) the item::Group (item::GROUP_TOWN_0..3) of a rank (0 the most
     // common, 3 the rarest) for a kind (item::KIND_DUMMY_WALL / KIND_CARPET / KIND_DUMMY_FTR) and the share in
     // percent (55, 30, 13 or 2 by the rank, table 0x0088F7A4) of each group
@@ -163,9 +201,8 @@ struct SvTownDataUnkEE28 {
 
     // one byte per kind (walls, carpets, furniture; other kinds use the value 27): the ranks of the groups
     // item::GROUP_TOWN_0..3 in two bits each (bits 6-7 group 0, 4-5 group 1, 2-3 group 2, 0-1 group 3)
-    /* 0x0000 */ u8 unk_0x0;
-    /* 0x0001 */ u8 unk_0x1;
-    /* 0x0002 */ u8 unk_0x2;
+    // (name is ours; 0 walls, 1 carpets, 2 furniture)
+    /* 0x0000 */ u8 ranks[3];
     /* 0x0003 */ u8 pad_0x3;
 };
 ASSERT_SIZE(SvTownDataUnkEE28, 0x4);
@@ -332,8 +369,7 @@ struct SvTownDataUnk1CA92 {
 ASSERT_SIZE(SvTownDataUnk1CA92, 0x102A);
 
 // The history of the town (shown by the credits BsMenuWhatTreeIsThisTree under "The History of <town>"; the texts of
-// the kinds are SYS_Tree 9..25): the newest entries last, at most HISTORY_NUM. The functions that add and remove
-// entries (0x001B6680..0x001B6BD0) are not decompiled yet. All names are ours.
+// the kinds are SYS_Tree 9..25): sorted by date, the newest entries last, at most HISTORY_NUM. All names are ours.
 struct SvTownHistory {
     // what happened (the text of the credits, SYS_Tree)
     enum Kind : s8
@@ -384,6 +420,20 @@ struct SvTownHistory {
     static const u32 HISTORY_NUM = 35;
 
     SvTownHistory(); // 0x001B6BD4
+    // an entry is inserted after all entries of the same or an earlier date (date NULL: today; for the players the
+    // calendar day, for the rest the game day, which begins at 6:00); nothing when the history is full
+    void Add(s8 kind, s8 index, const SvDate* date); // 0x001B6834
+    // a kind without a player, a villager or one of KIND_FORTUNE_TELLER/KIND_DREAM_SUITE/KIND_MUSEUM_2F (the renewals
+    // of the Nooklings' shop)
+    void AddKind(u32 kind, const SvDate* date); // 0x001B6680
+    void AddPlayer(u32 saveNo); // 0x001B6BB8
+    void AddVillager(u32 index); // 0x001B6818
+    // the kind of a structure (s_StructureKinds; none: not added) with today's date
+    void AddStructure(u32 structure); // 0x001B67AC
+    // the entry of a player / a villager / the (first) entry of the kind of a structure is removed
+    void RemovePlayer(u32 saveNo); // 0x001B66B8
+    void RemoveVillager(u32 index); // 0x001B6970
+    void RemoveStructure(u32 structure); // 0x001B6A64
     // (copies in the area 0x0070Cxxx) the entry of the index (NULL behind the last) / the structure of a kind
     // (StructureId; STRUCTURE_EMPTY_SPACE: none)
     const Entry* GetEntry(s32 index) const; // 0x0070CDF8
@@ -501,6 +551,28 @@ struct SvClubLol {
 };
 ASSERT_SIZE(SvClubLol, 0x20);
 
+// The campground of the town (in SvTownShops; one object for the clear function Func106BAC and the functions below; names
+// are ours)
+struct SvCampground {
+    // the shop item index is sold (index >= 2: nothing): marked as sold and, when the current stage is stage, replaced by
+    // the sold-out sign at the unit x, z (a furniture item of Func30B658: ftr::PutSoldOutSign with the sign 2 for an
+    // item of Func303BD4, else 1; otherwise the sign is placed on the field)
+    void SellShopItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001B5A30
+    // the right camping car gets the character npcId; unk_0x10 = Func70CA80(data) (a CRC-32 of its 46 bytes, the size
+    // of an SvPersonalId), SvTownFlags::unk_0xF_1 is set, Func4DE31C(0) and stage::SetOffset(0, 1) (ModuleIndoor
+    // imports it)
+    void SetRightCampingCar(u16 npcId, const void* data); // 0x001B5FEC
+
+    /* 0x00 */ SvFgName shopItems[2];
+    /* 0x08 */ u8 isShopItemSold[2]; // (SellShopItem: the sold-out sign stands in the place of the item)
+    /* 0x0A */ u8 unk_0xA; // (ScStage::EndInitialize: !HasPlayerMetSpNpc of the right camping car)
+    /* 0x0B */ u8 unk_0xB;
+    /* 0x0C */ u16 campingCars[2]; // left and right camping car (an NPC id, see Npc/dNpcId.h); 0xFFFF if empty
+    /* 0x10 */ u32 unk_0x10; // (SetRightCampingCar)
+    /* 0x14 */ u8 unk_0x14[4];
+};
+ASSERT_SIZE(SvCampground, 0x18);
+
 // The shops of the town (one object that the daily update and the loading get; names are ours). The Nooklings are the
 // first one.
 struct SvTownShops {
@@ -584,10 +656,7 @@ struct SvTownShops {
     /* 0x8BF0 */ u8 unk_0x17A1C[8];
     /* 0x8BF8 */ SvFgName unk_0x17A24;
     /* 0x8BFC */ SvFgName unk_0x17A28[2]; // new year hats?
-    /* 0x8C04 */ SvFgName campgroundShopItems[2];
-    /* 0x8C0C */ u8 unk_0x17A38[4];
-    /* 0x8C10 */ u16 campgroundCampingCar[2]; // left and right camping car (uses NPC VID); 0xFFFF if empty
-    /* 0x8C14 */ u8 unk_0x17A40[8];
+    /* 0x8C04 */ SvCampground campground;
     /* 0x8C1C */ SvDate unk_0x17A48;
     /* 0x8C20 */ SvDate unk_0x17A4C;
     /* 0x8C24 */ u8 unk_0x17A50[0x44];
@@ -612,7 +681,7 @@ void Func10A4A4(u8* data); // 0x0010A4A4 (Thumb; fortuneTellerUnlockStatus)
 void Func10B438(u8* data); // 0x0010B438 (Thumb; unk_0x17981 + 0xB)
 void Func20D628(SvFgName* items); // 0x0020D628 (islandShopItems)
 void Func10B1E0(SvFgName* item); // 0x0010B1E0 (Thumb; unk_0x17A24)
-void Func106BAC(SvFgName* items); // 0x00106BAC (Thumb; campgroundShopItems)
+void Func106BAC(SvFgName* items); // 0x00106BAC (Thumb; campground.shopItems)
 
 #pragma pack(push, 1)
 struct SvTownData {
@@ -631,7 +700,6 @@ struct SvTownData {
     /* 0xEDAB */ SvTownFlags townFlags;
     /* 0xEDBD */ u8 pad_0xEDBD;
     /* 0xEDBE */ SvLostAndFound lostAndFound;
-    /* 0xEDFE */ u8 unk_0xEDFE[0x10]; // likely padding
     /* 0xEE0E */ SvTime savedTime; // ctor sets 0x7FFFFFFFFFFFFFFF (none); time::GetSavedTime returns it when valid
     /* 0xEE16 */ SvFgName townFruit;
     /* 0xEE1A */ u16 daysPlayed;

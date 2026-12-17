@@ -105,6 +105,13 @@ SvPlayer* SvGetNetPlayer(netgame::PlayerNo player)
     return SvGetPlayer(save);
 }
 
+// 0x001DF830 (name is ours)
+// 0x0070FA20 (copy)
+SvMailbox* GetMailbox(SvSharedData* shared, u32 index)
+{
+    return &shared->storageBox.playerMailBoxLetters[index];
+}
+
 // 0x001DF8B4 | libgarden [tier A]
 SvBestFriendList* SvGetBestFriendList()
 {
@@ -142,6 +149,17 @@ SvBestFriendList* SvGetBestFriendListAlways()
 svholder::Mail* SvGetMailAlways()
 {
     return BsPartsSaveMgr<svholder::Mail>::s_HasData ? BsPartsSaveMgr<svholder::Mail>::s_pData : NULL;
+}
+
+// 0x001DF990 (name is ours)
+// 0x0070FA54 (copy)
+SvMailbox* GetCurrentMailbox(SvSharedData* shared)
+{
+    const u32 save = SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO);
+    if (save >= PLAYER_SAVE_NUMBER_NET_PLAYER_SLOT_0) {
+        return NULL;
+    }
+    return &shared->storageBox.playerMailBoxLetters[save];
 }
 
 // 0x001DF9C8 (name is ours)

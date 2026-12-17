@@ -1,7 +1,9 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dSaveBlock.h"
 #include "Sv/dSvChecksum.h"
+#include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvMyDesign.h"
@@ -184,14 +186,31 @@ SvExhibition* SvGetExhibitionAlways(); // 0x005CB788
 // (game code: the object g_pUnknown953630 when its byte +0xA1 is set, else NULL; Free clears the byte)
 u8* Func537B10(); // 0x00537B10
 
+// (types and names are ours) the parts of SvMovePlayerPls that are copied into the shared data / the minigame data
+struct SvMovePlayerPlsUnkB6B0 {
+    /* 0x0000 */ SvFgName items[360];
+    /* 0x05A0 */ netgame::NpcInfo npcInfo;
+    /* 0x05D2 */ u16 pad_0x5D2;
+};
+ASSERT_SIZE(SvMovePlayerPlsUnkB6B0, 0x5D4);
+
+// one player of SvMinigameData
+struct SvMovePlayerPlsUnkBC84 {
+    /* 0x0000 */ SvMinigameDataUnk8 unk_0x0;
+    /* 0x0010 */ u8 unk_0x10[0xA2C];
+};
+ASSERT_SIZE(SvMovePlayerPlsUnkBC84, 0xA3C);
+
 // the "Move In" character from another town (mvplayer_pls.dat; the checksum leaves out the second word)
 struct SvMovePlayerPls
 {
-    SvMovePlayerPls(); // 0x001B2C84
-    // a new file (no file could be loaded; game code, not decompiled yet)
+    // (ModulePlSelect and 0x002E5074 build one; src/Sv/dSvMovePlayerPls.cpp) the parts are built
+    DECOMP_NOINLINE SvMovePlayerPls(); // 0x001B2C84
+    // (from 0x002E50BC/0x002E5624; ARMCC embeds it in SvFreeMovePlayerPls)
+    ~SvMovePlayerPls(); // 0x001B3018
+    // a new file (no file could be loaded; also from ModuleTrain): the player cleared (SvPlayer::Clear(false)), a new
+    // house (SvPlayerHouse::SetUpNew(0)), unk_0xC8B0 0
     void SetUpNew(); // 0x001B2C4C
-    // (the destructor is implicit here: ARMCC destroys the member arrays inline in SvFreeMovePlayerPls, all of them with
-    // empty destructors)
     DECOMP_EMIT_COPY DECOMP_NOINLINE void UpdateChecksum() // 0x0070C2F8
     {
         SvUpdateCrc(this, &player, &checksum, sizeof(*this));
@@ -206,8 +225,8 @@ struct SvMovePlayerPls
     u32 unk_0x4;            // 0x0004
     SvPlayer player;        // 0x0008
     SvPlayerHouse house;    // 0xA488
-    u8 unk_0xB6B0[0x5D4];   // 0xB6B0 (copied with 0x006CDAB8 into a part of the shared data)
-    u8 unk_0xBC84[0xA3C];   // 0xBC84 (copied with 0x002BF890 into minigameData)
+    SvMovePlayerPlsUnkB6B0 unk_0xB6B0; // 0xB6B0 (copied with 0x006CDAB8 into a part of the shared data)
+    SvMovePlayerPlsUnkBC84 unk_0xBC84; // 0xBC84 (copied with 0x002BF890 into minigameData)
     u8 unk_0xC6C0[0x1F0];   // 0xC6C0 (copied with 0x002D49E8 into unk_0x52BB0)
     u8 unk_0xC8B0;          // 0xC8B0 (set: SvApplyMovePlayerPls sets bits in the town and the player)
     u8 pad_0xC8B1[7];       // 0xC8B1

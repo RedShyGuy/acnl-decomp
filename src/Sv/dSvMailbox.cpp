@@ -8,7 +8,7 @@
 
 namespace {
 // (inline in the original) the index of the first free place (-1: none)
-DECOMP_ALWAYS_INLINE s32 FindFreeLetter(SvMailbox* mailbox)
+DECOMP_ALWAYS_INLINE s32 FindFreeLetterInline(SvMailbox* mailbox)
 {
     for (u32 i = 0; i < SvMailbox::LETTER_NUM; i++) {
         if (mailbox->GetLetter(i)->Func759120()) {
@@ -18,6 +18,12 @@ DECOMP_ALWAYS_INLINE s32 FindFreeLetter(SvMailbox* mailbox)
     return -1;
 }
 } // namespace
+
+// 0x00771950 (name is ours)
+s32 SvMailbox::FindFreeLetter()
+{
+    return FindFreeLetterInline(this);
+}
 
 // 0x006F5A98 (name is ours)
 void SvMailbox::DeliverFutureLetter()
@@ -29,7 +35,7 @@ void SvMailbox::DeliverFutureLetter()
     if (Func75A5D8(&futureLetter.receiveDate, &date) == -1) {
         return;
     }
-    const s32 index = FindFreeLetter(this);
+    const s32 index = FindFreeLetterInline(this);
     if (index == -1) {
         return;
     }

@@ -1772,7 +1772,7 @@ void BsMenuMgr::Func6D4CC4()
 oml::framework::Result BsMenuMgr::Calc()
 {
     if (m_IsCancel) {
-        g_TouchState.Func1B78E8();
+        g_TouchState.Reset();
     }
     m_IsBgShown = false;
     m_IsMapShown = false;

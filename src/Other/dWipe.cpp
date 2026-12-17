@@ -1,7 +1,7 @@
 #include "state/dMode.h"
 #include "Other/dWipe.h"
 
-// ctor candidate(s) 0x0052BEC4 (unverified)
+// (the constructor is inlined in Create 0x0052BEC4; the class is not decompiled yet)
 Wipe::Wipe()
 {
 }
@@ -16,3 +16,6 @@ void Wipe::vf_0x04()
 {
 }
 
+// (name is ours)
+// 0x0095F0D4
+Wipe* Wipe::s_pInstances[2];

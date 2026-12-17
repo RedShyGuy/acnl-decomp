@@ -49,6 +49,11 @@ public:
                     const SvPersonalId* player, const SvFgName* paper, u8 senderString); // 0x0022E2EC
     bool LoadPlayer(SvMail* mail, const char* file, s32 label, const SvPersonalId* player, const SvFgName* paper,
                     u8 senderString); // 0x0022E088
+    // (game code, not decompiled yet; name is ours) the texts of a letter of the player from one file and label (the
+    // player NULL: no id); a letter to the future (isFuture) gets the receiver kind 6; the indent of the name at least 0.
+    // When it fails the letter is cleared. SvPlayerLetterTexts::SetDefault uses it
+    void LoadPlayerTexts(SvMail* mail, const char* file, s32 label, bool isFuture,
+                         const SvPersonalId* player); // 0x0022DD08
 
     script::WordPtr m_Header;       // 0x0B0
     script::WordPtr m_Body;         // 0x0BC

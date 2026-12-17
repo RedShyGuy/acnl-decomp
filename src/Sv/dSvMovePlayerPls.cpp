@@ -54,3 +54,23 @@ void SvStartLoadMovePlayerPls(sead::Heap* heap)
                                            SaveProcess::LOAD_FILE_MOVE_PLAYER_PLS;
     }
 }
+
+// 0x001B2C4C (name is ours)
+void SvMovePlayerPls::SetUpNew()
+{
+    player.Clear(false);
+    house.SetUpNew(0);
+    unk_0xC8B0 = 0;
+}
+
+// 0x001B2C84
+SvMovePlayerPls::SvMovePlayerPls()
+{
+    // (only the members are built)
+}
+
+// 0x001B3018
+SvMovePlayerPls::~SvMovePlayerPls()
+{
+    // (only the members are destroyed)
+}

@@ -1,13 +1,27 @@
 #include "math/dRandom.h"
 
 namespace math {
+// (the static initializer 0x007A04C4 seeds it with 100; in the original the word is 0 in .data until then, GCC
+// builds it at compile time)
 // 0x00976408
-Random g_Random(0);
+Random g_Random(100);
 
 // 0x005666F4
 f32 GetRandomF32(f32 max)
 {
     return g_Random.GetF32() * max;
+}
+
+/// 0x00314B70 (name is ours)
+void Random::Init(u32 seed)
+{
+    m_State = seed;
+}
+
+// 0x00566964 (name is ours)
+void SetRandomSeed(u32 seed)
+{
+    g_Random.Init(seed);
 }
 
 // 0x00566974

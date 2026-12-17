@@ -23,7 +23,7 @@ void SvTownShops::Clear()
     Func10B438(&unk_0x17981[0xB]);
     Func20D628(islandShopItems);
     Func10B1E0(&unk_0x17A24);
-    Func106BAC(campgroundShopItems);
+    Func106BAC(campground.shopItems);
     unk_0x17A4C = SvDate();
     u32* words = reinterpret_cast<u32*>(unk_0x17A50);
     words[0] = 0;

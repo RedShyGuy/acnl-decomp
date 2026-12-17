@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuSetupTime.h"
+#include "Other/dTownMailSend.h"
 
 #include "Bs/dBsCommonDialog.h"
 #include "Bs/dBsHandCursor.h"
@@ -864,7 +865,7 @@ void BsMenuSetupTime::State_DateOut()
             return;
         }
         // (also when cancelled, in the original too)
-        Func1BB8C0(&m_Date);
+        SetFutureLetterDate(&m_Date);
         StopSelf();
         break;
     }

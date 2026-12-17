@@ -1,4 +1,5 @@
 #include "Bs/dBsGrowUp.h"
+#include "Other/dTownMailSend.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsGrowUpExtern.h"
 #include "Audio/bgm/dBgmMgr.h"
@@ -178,7 +179,7 @@ oml::framework::Result BsGrowUp::Initialize()
     }
     s_pInstance = this;
     m_IsFieldUpdate = false;
-    Func1BB680();
+    DeliverLetters();
     s_pReady = this;
     return oml::framework::RESULT_SUCCESS;
 }

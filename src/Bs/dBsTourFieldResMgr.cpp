@@ -5,6 +5,7 @@
 #include "Sc/dScStageExtern.h"
 #include "Sv/dSvChecksum.h"
 #include <cstring>
+#include "field/dBgJmpData.h"
 
 // 0x009517FC (name is ours)
 BsTourFieldResMgr* BsTourFieldResMgr::s_pInstance;
@@ -51,7 +52,7 @@ oml::framework::Result BsTourFieldResMgr::UpdateInitialize()
     isLoaded &= m_VillageRightAcreList.Load("TemplateData/village/sea_side_right.bin", heap);
     isLoaded &= m_PeninsulaAcreList.Load("TemplateData/island/peninsula_type.bin", heap);
     isLoaded &= m_IslandAcreList.Load("TemplateData/island/island_type.bin", heap);
-    if (Func1C24D8(Func3044DC(), heap) & isLoaded) {
+    if (BgJmpData::GetInstance()->ReadIndoor(heap) & isLoaded) {
         return oml::framework::RESULT_SUCCESS;
     }
     return oml::framework::RESULT_RETRY;
@@ -71,7 +72,7 @@ bool BsTourFieldResMgr::StartInitialize()
 // 0x002CAEC0
 bool BsTourFieldResMgr::EndFinalize()
 {
-    Func139580(Func3044DC());
+    BgJmpData::GetInstance()->UnloadIndoor();
     m_VillageLeftAcreList.Unload();
     m_VillageRightAcreList.Unload();
     m_PeninsulaAcreList.Unload();

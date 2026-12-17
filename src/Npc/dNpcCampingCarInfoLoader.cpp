@@ -54,7 +54,7 @@ bool NpcCampingCarInfoLoader::Load(const char* model, sead::Heap* heap, u32 unus
 bool NpcCampingCarInfoLoader::LoadForNpc(u16 npcId, sead::Heap* heap, u32 unused)
 {
     const char* model;
-    if (!Func1B6350(npcId) || (model = Func1B6330(npcId)) == NULL) {
+    if (!IsValidNpcId(npcId) || (model = GetCampingCarModelName(npcId)) == NULL) {
         model = "wol04";
     }
     return Load(model, heap, unused);

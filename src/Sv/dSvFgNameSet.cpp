@@ -387,7 +387,7 @@ bool SvFgNameSet::AddOfKindByShare(u32 kind, u32 pick, bool isAnyRegion)
     }
 
     // otherwise the most common group, then the first allowed item
-    Func2FECF8(this, kind, ranks.GetGroupOfRank0(kind), isAnyRegion);
+    AddOfKind(kind, ranks.GetGroupOfRank0(kind), isAnyRegion);
     if (Count() == 0) {
         const item::ParamItemEntry* other = item::GetParamItemEntry(firstName);
         if (other != NULL) {
@@ -657,6 +657,12 @@ void SvFgNameSet::AddAllCategories()
             SetBit(i);
         }
     }
+}
+
+// 0x002FECF8 (name is ours)
+void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isAnyRegion)
+{
+    AddOfKind(kind, pick, false, isAnyRegion);
 }
 
 // 0x006F3458 (name is ours)

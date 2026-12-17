@@ -595,18 +595,20 @@ ASSERT_SIZE(SvPlayerUnlockedItems, 0x2E8);
 
 // the texts of the letters of the player (cleared, both indents 0xFF)
 struct SvPlayerLetterTexts {
-    // (game code, not decompiled yet) the constructor / the same as a function
+    // (src/Sv/dSvPlayer.cpp) the constructor / the same as a function
     SvPlayerLetterTexts(); // 0x001B2C28
     void Clear(); // 0x001B2C08
-    // (game code, not decompiled yet; name is ours) the last letter that was written (its texts by the kind of the receiver)
-    void Func2F859C(const SvMail* mail); // 0x002F859C
+    // (name is ours) the texts of a letter that was written are kept: the signature, and the header and the indent of
+    // the name of the receiver for a letter to the future (receiver kind 6) or a usual one
+    void SetFromLetter(const SvMail* mail); // 0x002F859C
+    // (name is ours; from SvMail 0x005CC7C0 when no texts are set) the texts of the letters "Mail_SP_First" 3 (usual)
+    // and 4 (to the future, with the current player) become the texts; both indents 0 first
+    void SetDefault(); // 0x001B29AC
 
-    /* 0x0000 */ char16 letterHeader[0x20];
-    /* 0x0040 */ u16 pad_0x8948;
-    /* 0x0042 */ char16 futureLetterHeader[0x20];
-    /* 0x0082 */ u16 pad_0x898A;
-    /* 0x0084 */ char16 letterSignature[0x20];
-    /* 0x00C4 */ u16 pad_0x89CC;
+    // 32 characters and the terminator each, like SvMail::header / signature (copied as a whole)
+    /* 0x0000 */ char16 letterHeader[0x21];
+    /* 0x0042 */ char16 futureLetterHeader[0x21];
+    /* 0x0084 */ char16 letterSignature[0x21];
     /* 0x00C6 */ u8 defaultLtrReceiverNameIndent;
     /* 0x00C7 */ u8 defaultFutureLtrReceiverNameIndent; // Cannot be >= 0x20
 };
@@ -1218,7 +1220,7 @@ struct SvPlayer : SvPlayerUnk0 {
     // (open) only SvApplyGameStart: the bee sting is gone, the flags 0x20.3/0x18.3/0x26.7 are reset under conditions
     void Func6BE93C(); // 0x006BE93C
     void SubMedals(u32 value); // 0x006BE9E8
-    void Func6BE9F4(u32 a, u32 b, u8 c); // 0x006BE9F4
+    void Func6BE9F4(const SvTownId* town, u32 b, u8 c); // 0x006BE9F4
 
     // (inline in dSvPlayer.cpp; name is ours) the size of an entry of the encyclopedia (0: none)
     u16 GetEncyclopediaSize(item::Kind kind, u32 index) const;
@@ -1374,13 +1376,12 @@ void Func30A834(SvPlayerUnk8DFA* data); // 0x0030A834
 void Func5BD6CC(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD6CC
 void Func20C3D8(SvPlayerUnk8EE0* data); // 0x0020C3D8
 void Func6CD8A4(SvFgName* dressers); // 0x006CD8A4
-void Func1B5184(SvFgName* santaBagInv); // 0x001B5184
 // (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
 // before the name of the player is set or after the permit); false: none were added
 bool AddPermitPoints(SvPlayer* player, u32 points, bool isBonus); // 0x00312558
 // one point (an entry that sets the arguments and falls into AddPermitPoints; name is ours)
 bool AddPermitPoint(SvPlayer* player); // 0x0031254C
-void Func20CBD8(SvPlayer* player, u32 a, u32 b, u8 c); // 0x0020CBD8
+void Func20CBD8(SvPlayer* player, const SvTownId* town, u32 b, u8 c); // 0x0020CBD8
 void Func3238AC(SvPlayerInventory* inventory, u32 b); // 0x003238AC
 void Func6CD8D0(SvFgName* dressers, u32 b); // 0x006CD8D0
 // (game code, not decompiled yet; names are ours) the bag of presents of the player (santaBagInv): whether a slot is
@@ -1392,6 +1393,12 @@ u32 Func716CB8(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CB
 u32 Func716CDC(const SvPlayerBadges* badges, u32 index, u32 level); // 0x00716CDC
 u32 Func716B94(const SvPlayerBadges* badges, u32 index); // 0x00716B94
 bool Func70CA88(const SvFgName* bag, u32 index); // 0x0070CA88
+// (src/Sv/dSvSantaBag.cpp; names are ours) the slot BsMenuMgr::s_SantaBagIndex of the bag is emptied (the index
+// becomes -1) / all slots are emptied (the index -1) / (from ModuleWinter) the bag is emptied and gets the wished
+// item (SvNpc::unk_0x8EA) of each villager, then 20 random pairs of the first slots (one per villager) are swapped
+void SvRemoveSantaBagItem(SvFgName* bag); // 0x001B513C
+void SvClearSantaBag(SvFgName* bag); // 0x001B5184
+void SvFillSantaBag(SvFgName* bag); // 0x001B51E0
 const SvFgName* Func70CB28(const SvFgName* bag, u32 index); // 0x0070CB28
 const SvFgName* Func70CAD0(const SvFgName* bag); // 0x0070CAD0
 // (game code, not decompiled yet; names are ours) the dressers (three holders of six pages of ten items) and the secret
@@ -1410,10 +1417,10 @@ s32 Func720DB4(const SvFgName* islandBox, u32 page); // 0x00720DB4
 bool Func2D4FA4(SvFgName* islandBox, u32 index, const SvFgName& item); // 0x002D4FA4
 struct SvSharedData;
 void Func6CDB2C(void* data, u32 b); // 0x006CDB2C
-void Func332E88(SvPlayerUnk9604* data, u32 a, SvPersonalId* player, u32 b); // 0x00332E88
+void Func332E88(SvPlayerUnk9604* data, const SvTownId* town, SvPersonalId* player, u32 b); // 0x00332E88
 // (game code, not decompiled yet; meaning unknown) an order of the Happy Home Showcase is added (false: the daily limit)
 bool Func332DD4(SvPlayerUnk9604* data, const SvPersonalId* player, const SvFgName* item); // 0x00332DD4
-void Func6BC774(SvMail* mail, u32 a, SvPersonalId* player, u32 b); // 0x006BC774
+void Func6BC774(SvMail* mail, const SvTownId* town, SvPersonalId* player, u32 b); // 0x006BC774
 void Func24DD34(SvPlayerSpecialMail* mail); // 0x0024DD34
 void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4
 // (checks of a player for the initiative 32, AcPlayer::EndInitialize: the first reads the date and +0x55BA, the second

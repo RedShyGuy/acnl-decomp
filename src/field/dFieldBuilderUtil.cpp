@@ -6,6 +6,7 @@
 #include "Sv/dSvShopZakkaExtern.h"
 #include "field/field_Extern.h"
 #include <cstring>
+#include "field/dBgJmpData.h"
 
 // 0x0012D3C4 (name is ours)
 FgDataLoader::FgDataLoader()
@@ -86,7 +87,7 @@ void BlockHeightsSetter::operator()(const Vector2i& block)
     if (jmpBlock == NULL) {
         return;
     }
-    const JmpUnit* units = Func1C2588(Func3044DC(), bg->GetName());
+    const JmpUnit* units = BgJmpData::GetInstance()->GetUnits(bg->GetName());
     if (units == NULL) {
         return;
     }

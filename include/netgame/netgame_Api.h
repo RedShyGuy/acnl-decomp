@@ -42,6 +42,8 @@ void ClearPlayerStates(PlayerNo player); // 0x00627454
 u8 GetSaveNo(); // 0x0062644C
 DECOMP_NOINLINE PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
 bool InitNet(); // 0x00617BE8 | libgarden
+// builds the NetGameMgr (SystemTask::enter; defined in netgame_Api.cpp)
+void CreateNetGameMgr();
 bool IsStageControl(); // 0x0061B278 | libgarden
 bool IsStageControl(stage::Name stage); // 0x0061B260 (name after libgarden)
 // a second entry into IsStageControl (only a nop in front of it; name is ours)

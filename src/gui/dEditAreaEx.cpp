@@ -28,7 +28,7 @@ void EditAreaEx::UpdateIdle()
     textManager->Commit(false);
     const s32 cursor = textManager->m_Cursor;
     s32 index;
-    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchPosition);
+    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchState.position);
     // the cursor moves (or something is being composed or selected)
     if (index != cursor || textManager->m_IsSelecting ||
         textManager->m_Length > textManager->m_Length - textManager->m_CompositionLength ||
@@ -41,7 +41,7 @@ void EditAreaEx::UpdateIdle()
     m_IsFirstScroll = true;
     m_ScrollFrames = 0;
     m_OutsideFrames = 0;
-    m_LastScrollTouch = g_TouchPosition;
+    m_LastScrollTouch = g_TouchState.position;
     const f32 y = m_LastScrollTouch.y;
     m_DragTop = m_AreaTop;
     m_DragBottom = m_AreaBottom;
@@ -77,8 +77,8 @@ void EditAreaEx::UpdatePressed()
         SendEvent(this, EVENT_RELEASE, 0);
         return;
     }
-    const f32 x = g_TouchPosition.x;
-    const f32 y = g_TouchPosition.y;
+    const f32 x = g_TouchState.position.x;
+    const f32 y = g_TouchState.position.y;
     bool isScrolled = false;
     if (y < m_DragTop && y > m_DragBottom) {
         // inside: no scrolling
@@ -153,7 +153,7 @@ void EditAreaEx::UpdatePressed()
     }
     const s32 cursor = textManager->m_Cursor;
     s32 index;
-    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchPosition);
+    const bool isLineEnd = m_pTextArea->GetIndexAtPosition(&index, &g_TouchState.position);
     GetTextAreaEx()->ClampCursor(&index);
     if (!isScrolled && index != cursor) {
         SoundMgr::SPlaySystemSound(SE_SYS_SWK_CURSOR, sys::CalcPaneSoundPan(m_pTextArea->m_pCursorPane));

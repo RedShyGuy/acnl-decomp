@@ -2,6 +2,7 @@
 // belong to the classes that they call); they are named after their address here.
 // generated from the binary, see the notes in PacketQueue
 #include "netgame/dPacketQueue.h"
+#include "Other/dTownMailSend.h"
 #include "netgame/dPacketHandlers.h"
 #include "netgame/dStateFunctions.h"
 #include "Bs/dBsTourMgr.h"
@@ -11,8 +12,6 @@
 
 namespace netgame {
 namespace packet {
-void PacketHandler1BB568(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001BB568
-void PacketHandler1BB8A4(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x001BB8A4
 } // namespace packet
 
 using namespace packet;
@@ -119,8 +118,8 @@ const PacketQueue::PacketHandler PacketQueue::s_PacketHandlers[133] = {
     PlayerHandleBoatSeatPacket, OnDemo, OnFgobj, OnShowInsect,
     OnFishOwnership, OnShow, OnCockroachGone, OnPikoHanTime,
     OnNpcNet, OnUnknown65, OnUnknown66, OnTourScore,
-    OnUnknown68, OnTourHutMarked, OnUnknown70, OnTrample,
-    OnBytePair, OnWater, PacketHandler1BB568, PacketHandler1BB8A4,
+    OnTourFinished, OnTourHutMarked, OnUnknown70, OnTrample,
+    OnBytePair, OnWater, OnTownMailEntry, OnTownMailResult,
     OnFishingConvention, OnInsectConvention, OnItemOnFtr, OnFtrPlace,
     OnFtrRemove, OnFtrMusicState, OnRoomMusicStart, OnRoomMusicTime,
     OnSongStop, OnRoomPlaylist, OnRoomMusic, OnOrgelSpot,

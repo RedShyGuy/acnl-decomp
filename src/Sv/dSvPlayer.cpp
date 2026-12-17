@@ -17,6 +17,10 @@
 #include "Sv/dSvProcExtern.h"
 #include "Insect/dInsect.h"
 #include "field/dFdInfo.h"
+#include "netgame/netgame_Api.h"
+#include "Other/dMailLoadAdapt.h"
+#include "script/dMailPhrase.h"
+#include "script/dWordFix.h"
 
 
 // 0x0088FF58
@@ -525,7 +529,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     std::memset(encyclopediaSizes.insects, 0, sizeof(encyclopediaSizes.insects));
     std::memset(encyclopediaSizes.fish, 0, sizeof(encyclopediaSizes.fish));
     std::memset(encyclopediaSizes.seaCreatures, 0, sizeof(encyclopediaSizes.seaCreatures));
-    Func1B5184(santaBagInv);
+    SvClearSantaBag(santaBagInv);
     std::memset(unk_0xA3E4, 0, sizeof(unk_0xA3E4));
     std::memset(unk_0xA424, 0, sizeof(unk_0xA424));
     unk_0xA464 = -1;
@@ -592,19 +596,19 @@ void SvPlayer::SubMedals(u32 value)
 }
 
 // 0x006BE9F4 (name is ours)
-void SvPlayer::Func6BE9F4(u32 a, u32 b, u8 c)
+void SvPlayer::Func6BE9F4(const SvTownId* town, u32 b, u8 c)
 {
-    Func20CBD8(this, a, b, c);
+    Func20CBD8(this, town, b, c);
     Func3238AC(&inventory, b);
     Func6CD8D0(dressers, b);
     Func2D5004(islandBox, b);
     Func6CDB2C(Func1DF90C(GetSharedData(), c), b);
-    Func332E88(&unk_0x9604, a, &playerInfo, b);
+    Func332E88(&unk_0x9604, town, &playerInfo, b);
     for (u32 i = 0; i < 0xA; i++) {
         if (letters[i].letterType & 0x80) {
             letters[i].Clear();
         } else {
-            Func6BC774(&letters[i], a, &playerInfo, b);
+            Func6BC774(&letters[i], town, &playerInfo, b);
         }
     }
     Func24DD34(&specialMail);
@@ -746,4 +750,70 @@ void UpdateCaughtInsectSize(const SvFgName& insect)
     if (player != NULL && insect.GetKind() == item::KIND_INSECT) {
         player->UpdateCreatureSize(insect);
     }
+}
+
+namespace {
+// the receiver kind of a letter to the future (SvMailPerson::SetKindFuture)
+const u8 MAIL_PERSON_KIND_FUTURE = 6;
+// the file and the labels of the default texts of the letters of the player
+const char* const DEFAULT_LETTER_FILE = "Mail_SP_First";
+const s32 DEFAULT_LETTER_LABEL = 3;
+const s32 DEFAULT_FUTURE_LETTER_LABEL = 4;
+
+// (inline) SvPlayerLetterTexts::SetFromLetter
+DECOMP_ALWAYS_INLINE void SetLetterTextsFrom(SvPlayerLetterTexts* texts, const SvMail* mail)
+{
+    std::memcpy(texts->letterSignature, mail->signature, sizeof(texts->letterSignature));
+    if (mail->receiver.kind == MAIL_PERSON_KIND_FUTURE) {
+        texts->defaultFutureLtrReceiverNameIndent = mail->receiverNameIndent;
+        std::memcpy(texts->futureLetterHeader, mail->header, sizeof(texts->futureLetterHeader));
+    } else {
+        texts->defaultLtrReceiverNameIndent = mail->receiverNameIndent;
+        std::memcpy(texts->letterHeader, mail->header, sizeof(texts->letterHeader));
+    }
+}
+} // namespace
+
+// 0x001B29AC (name is ours)
+void SvPlayerLetterTexts::SetDefault()
+{
+    defaultFutureLtrReceiverNameIndent = 0;
+    defaultLtrReceiverNameIndent = 0;
+    MailLoadAdapt adapt;
+    SvMail mail;
+    adapt.Begin();
+    {
+        script::WordFix<9> name;
+        Func56DE5C(&name, netgame::PLAYER_NO_MY_NO);
+        adapt.GetPhrase()->SetWord2B4(name, 0);
+    }
+    adapt.LoadPlayerTexts(&mail, DEFAULT_LETTER_FILE, DEFAULT_LETTER_LABEL, false, NULL);
+    SetLetterTextsFrom(this, &mail);
+    SvPlayer* player = SvGetCurrentPlayer();
+    adapt.LoadPlayerTexts(&mail, DEFAULT_LETTER_FILE, DEFAULT_FUTURE_LETTER_LABEL, true,
+                          player != NULL ? &player->playerInfo : NULL);
+    SetLetterTextsFrom(this, &mail);
+    adapt.End();
+}
+
+// 0x002F859C (name is ours)
+void SvPlayerLetterTexts::SetFromLetter(const SvMail* mail)
+{
+    SetLetterTextsFrom(this, mail);
+}
+
+// 0x001B2C08
+void SvPlayerLetterTexts::Clear()
+{
+    std::memset(this, 0, sizeof(*this));
+    defaultFutureLtrReceiverNameIndent = 0xFF;
+    defaultLtrReceiverNameIndent = 0xFF;
+}
+
+// 0x001B2C28
+SvPlayerLetterTexts::SvPlayerLetterTexts()
+{
+    std::memset(this, 0, sizeof(*this));
+    defaultFutureLtrReceiverNameIndent = 0xFF;
+    defaultLtrReceiverNameIndent = 0xFF;
 }

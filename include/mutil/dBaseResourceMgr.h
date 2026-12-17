@@ -163,6 +163,18 @@ public:
         return ResourceKey();
     }
 
+    // a node of the loaded resources has the key
+    DECOMP_ALWAYS_INLINE bool IsLoaded(const ResourceKey& key)
+    {
+        for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
+             node = static_cast<ResourceNode*>(node->GetNext())) {
+            if (key == node->m_Key) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // the resource of a key (NULL if no node has it)
     DECOMP_ALWAYS_INLINE T* Get(ResourceKey key)
     {

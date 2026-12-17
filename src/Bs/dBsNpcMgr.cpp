@@ -864,9 +864,9 @@ bool BsNpcMgr::Func697C40()
     }
     SvTownShops* camp = &GetGardenPlus()->data.townData.shops;
     // (the original tests the address of the items for NULL)
-    const SvFgName* items = camp->campgroundShopItems;
+    const SvFgName* items = camp->campground.shopItems;
     if (items != NULL) {
-        const u16 id = camp->campgroundCampingCar[1];
+        const u16 id = camp->campground.campingCars[1];
         if (id == 0x2000 || id == 0x2010) {
             return false;
         }

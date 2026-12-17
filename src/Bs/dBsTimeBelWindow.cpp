@@ -528,7 +528,7 @@ void BsTimeBelWindow::Number::Setup(s32 value, nw::lyt::TextBox* textBox, bool i
     m_FrameMax = 8;
     if (!stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())) {
         m_IsDone = true;
-    } else if (TourResult::s_pInstance == NULL || TourResult::s_pInstance->m_Unknown30 > 0 || TourData::s_pInstance == NULL) {
+    } else if (TourResult::s_pInstance == NULL || TourResult::s_pInstance->m_FinishTime > 0 || TourData::s_pInstance == NULL) {
         m_IsDone = true;
     } else {
         m_IsDone = ::GetTourType(TourData::s_pInstance->m_Tour) == isfactory::TOUR_TYPE_TREASURE_HUNT;

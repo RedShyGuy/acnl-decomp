@@ -1515,10 +1515,10 @@ void OnTourScore(u32, const void* data, u32, u32, u32)
 }
 
 // 0x00184300 (name is ours)
-void OnUnknown68(u32, const void* data, u32, u32, u32)
+void OnTourFinished(u32, const void* data, u32, u32, u32)
 {
     const s32 value = *static_cast<const s32*>(data);
-    TourResult::s_pInstance->m_Unknown30 = value <= 0 ? 1 : value + 1;
+    TourResult::s_pInstance->m_FinishTime = value <= 0 ? 1 : value + 1;
 }
 
 // 0x0018624C (name is ours)

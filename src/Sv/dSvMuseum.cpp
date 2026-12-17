@@ -7,6 +7,10 @@
 #include "time/time_Api.h"
 #include "script/dWordCPtrSv.h"
 #include "script/dWordPtrSv.h"
+#include "script/dWordRes.h"
+#include "script/dStrMgr.h"
+#include "script/dStrCommonLabel.h"
+#include <cstring>
 
 namespace {
 // (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
@@ -101,7 +105,7 @@ void SvMuseum::RemovePlayer(u32 saveNo)
     for (u32 i = 0; i < 4; i++) {
         SvMuseumExhibit* exhibit = &exhibits[i];
         if (exhibit->playerIndex == static_cast<s32>(saveNo)) {
-            Func1B63DC(exhibit);
+            exhibit->SetDefault();
         }
     }
 }
@@ -187,7 +191,7 @@ void SvMuseum::ClearDonations()
 void SvMuseum::ClearExhibits()
 {
     for (s32 i = 0; i < 4; i++) {
-        Func1B63DC(&exhibits[i]);
+        exhibits[i].SetDefault();
     }
 }
 
@@ -209,7 +213,7 @@ void SvMuseum::SetFormerDonor(const SvFgName& item)
 void SvMuseum::ClearExhibits2()
 {
     for (s32 i = 0; i < 4; i++) {
-        Func1B63DC(&exhibits[i]);
+        exhibits[i].SetDefault();
     }
 }
 
@@ -218,7 +222,7 @@ void SvMuseum::Init()
 {
     ClearDonations();
     for (s32 i = 0; i < 4; i++) {
-        Func1B6538(&exhibits[i]);
+        exhibits[i].Clear();
     }
 }
 
@@ -366,6 +370,65 @@ s32 SvMuseum::GetArtPercent() const
 {
     const s32 donated = CountDonated(this, item::KIND_PICTURE, 25) + CountDonated(this, item::KIND_SCULPTURE, 8);
     return ToPercent(donated, 33);
+}
+
+// 0x001B63C4 (name is ours)
+SvMyDesign* SvMuseumExhibit::GetPoster()
+{
+    return &exhibitPoster;
+}
+
+// 0x001B63CC (name is ours)
+void SvMuseumExhibit::SetPlayerIndex(s8 index)
+{
+    playerIndex = index;
+}
+
+// 0x001B63DC (name is ours)
+void SvMuseumExhibit::SetDefault()
+{
+    playerIndex = -1;
+    museumRoom.Clear();
+    exhibitPoster.Clear();
+    std::memset(exhibitTitle, 0, sizeof(exhibitTitle));
+    {
+        const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
+        const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
+        museumRoom.SetWallpaper(wall);
+        museumRoom.SetFlooring(floor);
+    }
+    exhibitPoster.ResetToTemplate(19);
+    UpdateDesignTexturesEntry(&exhibitPoster);
+    {
+        script::WordRes word;
+        script::StrMgr::s_pInstance->Find(&word, "STR_Common", STR_COMMON_NO_TITLE);
+        script::WordPtrSv title(exhibitTitle, TITLE_LENGTH);
+        static_cast<script::IWord&>(title).Copy(word);
+    }
+    const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
+    const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
+    museumRoom.SetWallpaper(wall);
+    museumRoom.SetFlooring(floor);
+    museumRoom.flags.roomSize = 4;
+}
+
+// 0x001B6538 (name is ours)
+void SvMuseumExhibit::Clear()
+{
+    playerIndex = -1;
+    museumRoom.Clear();
+    exhibitPoster.Clear();
+    std::memset(exhibitTitle, 0, sizeof(exhibitTitle));
+    const SvFgName wall(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_WALL));
+    const SvFgName floor(static_cast<SvFgName::ID>(SvFgName::NAME_EXHIBIT_ROOM_FLOOR));
+    museumRoom.SetWallpaper(wall);
+    museumRoom.SetFlooring(floor);
+}
+
+// 0x001B65E4 (name is ours)
+SvMuseumExhibit::SvMuseumExhibit()
+{
+    Clear();
 }
 
 // 0x001B63D4 (name is ours)

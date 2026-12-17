@@ -2,6 +2,7 @@
 #include "g3d/dResourceLoader.h"
 #include "mutil/dResourceLoaderMgr.h"
 #include "field/dFieldBuilderUtil.h"
+#include "mutil/dLoaderWrapper.h"
 
 namespace mutil {
 
@@ -92,6 +93,36 @@ template mutil::BaseResourceMgr<g3d::ResourceLoader, 64u>::ResourceNode::Resourc
 // 0x005B28AC slot 0x00
 // 0x005B2884 (deleting dtor)
 template mutil::BaseResourceMgr<g3d::ResourceLoader, 64u>::ResourceNode::~ResourceNode();
+// 0x005B28D0
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 110u>::ResourceNode::ResourceNode();
+// 0x005B2928 slot 0x00
+// 0x005B2900 (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 110u>::ResourceNode::~ResourceNode();
+// 0x005B294C
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 18u>::ResourceNode::ResourceNode();
+// 0x005B29A4 slot 0x00
+// 0x005B297C (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 18u>::ResourceNode::~ResourceNode();
+// 0x005B29C8
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 20u>::ResourceNode::ResourceNode();
+// 0x005B2A20 slot 0x00
+// 0x005B29F8 (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 20u>::ResourceNode::~ResourceNode();
+// 0x005B2A44
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 31u>::ResourceNode::ResourceNode();
+// 0x005B2A9C slot 0x00
+// 0x005B2A74 (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 31u>::ResourceNode::~ResourceNode();
+// 0x005B2AC0
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 3u>::ResourceNode::ResourceNode();
+// 0x005B2B18 slot 0x00
+// 0x005B2AF0 (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 3u>::ResourceNode::~ResourceNode();
+// 0x005B2B3C
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 62u>::ResourceNode::ResourceNode();
+// 0x005B2B94 slot 0x00
+// 0x005B2B6C (deleting dtor)
+template mutil::BaseResourceMgr<mutil::LoaderWrapper, 62u>::ResourceNode::~ResourceNode();
 
 // 0x008167FC (name is ours)
 template <>
@@ -117,6 +148,12 @@ ResourceKey BaseResourceMgr<g3d::ResourceLoader, 3u>::Load(const char* name)
 // 0x00816DC8 (name is ours)
 template <>
 ResourceKey BaseResourceMgr<g3d::ResourceLoader, 4u>::Load(const char* name)
+{
+    return LoadImpl(name);
+}
+// 0x0081702C (name is ours)
+template <>
+ResourceKey BaseResourceMgr<LoaderWrapper, 20u>::Load(const char* name)
 {
     return LoadImpl(name);
 }
