@@ -148,9 +148,9 @@ void isfactory::FlowerPickingBuilder::Setup1C()
             Func302A90(&flowers, 74);
             const u8 value = Func769264(&target);
             if (value == 111) {
-                Func6F3ECC(&flowers, Func769828(&target));
+                flowers.KeepColor(Func769828(&target));
             } else if (value == 112) {
-                Func6F1524(&flowers, Func76BF1C(&target));
+                flowers.KeepFgKind(Func76BF1C(&target));
             }
         }
         PlaceFlowers(m_pField, units, &flowers, m_pRandom, count);

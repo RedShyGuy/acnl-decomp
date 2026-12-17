@@ -15,8 +15,6 @@ struct ParamItemEntry;
 s32 Func2FC2EC(s32 max); // 0x002FC2EC
 // the price of an item (item::GetPrice falls into it with a nop; OrderList::vf_0x2C gives it * 1.2; name is ours)
 s32 GetItemPrice(const SvFgName* name); // 0x003055C8
-// fills a set of item names (the kind of set: 14 for the mushroom furniture)
-void Func6F4004(SvFgNameSet* set, u32 kind); // 0x006F4004
 // the item of an index in a set of item names
 SvFgName Func1AD37C(s32 index, SvFgNameSet* set); // 0x001AD37C
 // the item at 0x5E4 of an object of the game (two callers in the code around 0x692B00, which call its slot 0x90 first)

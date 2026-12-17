@@ -6,7 +6,7 @@
 
 // ModuleOutdoor.cro +0x00426C
 AcIsFdLeaf::AcIsFdLeaf()
-    : AcInsectFieldRestless(&Func702088), m_TurnStep(0), m_Unknown258(false), m_IsBlocked(false)
+    : AcInsectFieldRestless(&IsCrawlingInsectUnit), m_TurnStep(0), m_Unknown258(false), m_IsBlocked(false)
 {
 }
 

@@ -1860,7 +1860,7 @@ void BsMenuItem::Action_OpenPresent()
         if (param->group < ITEM_GROUP_NUM && param->group == PRESENT_GROUP &&
             (isAnyRegion || !(param->unk_0x1B[0] & 1))) {
             SvFgName id(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
-            const bool isMissing = !player->unlockedItems.Func7711D4(id);
+            const bool isMissing = !player->unlockedItems.IsUnlocked(id);
             if (isMissing) {
                 isAllOwned = false;
             }

@@ -43,7 +43,7 @@ f32 Func766E80(const BsCamera* camera, const nn::math::VEC3* position, s16 angle
 // the rotation of a matrix as angles x/y/z
 void Func750BD8(const nn::math::MTX34* matrix, s16* angles); // 0x00750BD8
 // the angle of a direction (direction * 0x4000)
-s16 Func6F9090(const u32* direction); // 0x006F9090
+u16 Func6F9090(const u32* direction); // 0x006F9090
 // probes the ground in steps up to distance in the direction angle from position (with a square of radius); the
 // position found into out (used to find the water where a fish is released; meaning not known exactly)
 bool Func6F95A8(nn::math::VEC3* out, const nn::math::VEC3* position, math::Angle16 angle, u32 steps, f32 distance,

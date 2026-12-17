@@ -126,9 +126,9 @@ bool AcInsectFieldStraight::SetStraightTarget(s16, f32 minDistance, f32 distance
     nn::math::VEC3 offset(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&offset, m_Heading);
     m_TargetPosition = static_cast<const nn::math::VEC3&>(m_Position) + offset;
-    u32 result = Func701144(&m_TargetPosition, static_cast<const nn::math::VEC3*>(&m_Position), m_Fear.m_IsScared ? m_ScaredUnitTest : m_UnitTest);
-    if (result & 3) {
-        if (result & 2) {
+    u32 result = TraceUnitLine(&m_TargetPosition, static_cast<const nn::math::VEC3*>(&m_Position), m_Fear.m_IsScared ? m_ScaredUnitTest : m_UnitTest);
+    if (result & UNIT_LINE_MOVED) {
+        if (result & UNIT_LINE_STOPPED) {
             // not quite to where the line stops
             nn::math::VEC3 line = m_TargetPosition - m_Position;
             line.x *= 0.9f;
@@ -153,7 +153,7 @@ bool AcInsectFieldStraight::SetStraightTarget(s16, f32 minDistance, f32 distance
             const nn::math::VEC3 line = m_TargetPosition - m_Position;
             const f32 length = sqrtf(line.x * line.x + line.z * line.z);
             if (length < minDistance) {
-                result = 60;
+                result = UNIT_LINE_BLOCKED;
             } else {
                 // a random point between minDistance and the end of the line
                 m_Distance = length;
@@ -169,7 +169,7 @@ bool AcInsectFieldStraight::SetStraightTarget(s16, f32 minDistance, f32 distance
             }
         }
     }
-    if (result & 60) {
+    if (result & UNIT_LINE_BLOCKED) {
         return CountBlockedFrame();
     }
     m_IsTargetSet = true;

@@ -39,6 +39,27 @@ public:
 
     static BsBgSeMgr* GetInstance(); // 0x006D1398
 
+    // the position of the water fall nearest to position in x and z (zero without water falls; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE nn::math::VEC3 GetNearestFallPosition(const nn::math::VEC3* position) // 0x00770230
+    {
+        f32 nearest = 3.40282347e+38f;
+        s32 index = -1;
+        for (u32 i = 0; i < m_FallNum; i++) {
+            const nn::math::VEC3& fall = m_Falls[i].position;
+            const f32 dx = position->x - fall.x;
+            const f32 dz = position->z - fall.z;
+            const f32 distance = dx * dx + dz * dz;
+            if (distance < nearest) {
+                nearest = distance;
+                index = i;
+            }
+        }
+        if (index == -1) {
+            return nn::math::VEC3(0.0f, 0.0f, 0.0f);
+        }
+        return m_Falls[index].position;
+    }
+
     static BsBgSeMgr* s_pInstance;
 
     ssys::ma::HeapAllocator m_Allocator;                    // 0x014 "BsBgSeMgr"
@@ -49,15 +70,3 @@ public:
 };
 ASSERT_OFFSET(BsBgSeMgr, m_Falls, 0x344);
 ASSERT_SIZE(BsBgSeMgr, 0x3E4);
-
-// a sound source of a background model (kind: 'r' river, 'f' water fall, 'p' pond; the position in the block)
-struct BgSoundSource
-{
-    u16 kind; // 0x0
-    u16 x;    // 0x2
-    u16 y;    // 0x4
-    u16 z;    // 0x6
-};
-// (game code, not decompiled yet; name is ours) the sound sources of a background model into a buffer of size bytes (the
-// number)
-u32 Func6EF918(BgSoundSource* sources, u32 size, u16 bgName); // 0x006EF918

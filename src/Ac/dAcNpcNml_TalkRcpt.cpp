@@ -75,7 +75,7 @@
 #include "script/dWordKey.h"
 #include "Search/dSearchCand.h"
 #include "math/dRandom.h"
-#include "Ac/dAcNpcSpRollanExtern.h"
+#include "hha/dHha.h"
 #include "field/dFieldBuilderUtil.h"
 #include "Sv/dSvPlayerInventory.h"
 #include "netgame/dGameFunctions.h"
@@ -261,11 +261,7 @@ const s32 RECORD_COUNT_MAX = 11;
 // the villagers of a town (SvNpcData::npcs)
 const s32 VILLAGER_NUM = 10;
 
-// the item groups of NNPC_Q01 (Func6F2000; parameter 0 / 1 of the branch 97) and the price limit
-const u32 Q01_GROUP_0 = 36;
-
-const u32 Q01_GROUP_1 = 39;
-
+// the price limits of NNPC_Q01 (the creatures of today: item::KIND_INSECT / KIND_FISH, parameter 0 / 1 of the branch 97)
 const u32 Q01_PRICE = 40000;
 
 const u32 Q01_PRICE_LOW = 8000;
@@ -3157,7 +3153,7 @@ void AcNpcNml::TalkRcpt::Func6365DC()
         // a new shirt is chosen
         SvFgNameSet set;
         Func2FECF8(&set, 6, 10, false);
-        Func6F2ADC(&set, 2);
+        set.KeepClothesSex(item::CLOTHES_SEX_ANY);
         SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL && !player->playerAppearance.playerOutfit.GetTopWear()->IsEmpty()) {
             RemoveFgName(&set, player->playerAppearance.playerOutfit.GetTopWear());
@@ -3483,10 +3479,10 @@ void AcNpcNml::TalkRcpt::Func637350(u32 kind, u8* topic)
         }
         if (!isFound) {
             set.Clear();
-            Func6F3458(&set, 6, 10, true, 0);
-            Func6F3458(&set, 5, 1, true, 0);
-            Func6F3458(&set, 4, 1, true, 0);
-            Func6F3458(&set, 3, 1, true, 0);
+            set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
+            set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
+            set.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
+            set.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
             Func16C36C(&set, history);
         }
         SvFgName item = PickFgName(&set);
@@ -3743,30 +3739,30 @@ s32 AcNpcNml::TalkRcpt::BranchQ01Req(u32* index, const libms::FlowNodeBranch& no
         bool hasB;
         bool hasC;
         if (param != 0) {
-            Func6F2000(&set, Q01_GROUP_1);
-            hasA = Func6F266C(&set, Q01_PRICE);
+            set.AddCreaturesOfToday(item::KIND_FISH);
+            hasA = set.KeepPriceBelow(Q01_PRICE);
             set.Clear();
-            Func6F2000(&set, Q01_GROUP_1);
-            hasB = Func6F1658(&set, Q01_PRICE);
+            set.AddCreaturesOfToday(item::KIND_FISH);
+            hasB = set.KeepPriceAtLeast(Q01_PRICE);
             set.Clear();
-            Func6F284C(&set, 0);
-            hasC = Func6F284C(&set, 1);
+            set.AddFishOfToday(0);
+            hasC = set.AddFishOfToday(1);
         } else {
-            Func6F2000(&set, Q01_GROUP_0);
-            hasA = Func6F266C(&set, Q01_PRICE);
+            set.AddCreaturesOfToday(item::KIND_INSECT);
+            hasA = set.KeepPriceBelow(Q01_PRICE);
             set.Clear();
-            Func6F2000(&set, Q01_GROUP_0);
-            hasB = Func6F1658(&set, Q01_PRICE);
+            set.AddCreaturesOfToday(item::KIND_INSECT);
+            hasB = set.KeepPriceAtLeast(Q01_PRICE);
             set.Clear();
-            Func6F2CC8(&set, 0);
-            Func6F2CC8(&set, 1);
-            Func6F2CC8(&set, 2);
-            Func6F2CC8(&set, 3);
+            set.AddInsectsOfToday(0);
+            set.AddInsectsOfToday(1);
+            set.AddInsectsOfToday(2);
+            set.AddInsectsOfToday(3);
             {
                 const SvFgName shell(SvFgName::NAME_CICADA_SHELL);
                 RemoveFgName(&set, &shell);
             }
-            hasC = Func6F2CC8(&set, 4);
+            hasC = set.AddInsectsOfToday(4);
         }
         const s32 weightA = hasA ? 40 : 0;
         const s32 weightB = hasB ? 20 : 0;
@@ -3790,46 +3786,46 @@ s32 AcNpcNml::TalkRcpt::BranchQ01Req(u32* index, const libms::FlowNodeBranch& no
         switch (*index) {
         case 0: {
             if (param != 0) {
-                Func6F2000(&set, Q01_GROUP_1);
+                set.AddCreaturesOfToday(item::KIND_FISH);
             } else {
-                Func6F2000(&set, Q01_GROUP_0);
+                set.AddCreaturesOfToday(item::KIND_INSECT);
                 {
                 const SvFgName shell(SvFgName::NAME_CICADA_SHELL);
                 RemoveFgName(&set, &shell);
             }
             }
-            Func6F266C(&set, Q01_PRICE);
+            set.KeepPriceBelow(Q01_PRICE);
             const SvFgName item = PickFgName(&set);
             m_Work.request.value = GetFgNameId(&item);
             break;
         }
         case 1: {
             if (param != 0) {
-                Func6F2000(&set, Q01_GROUP_1);
+                set.AddCreaturesOfToday(item::KIND_FISH);
             } else {
-                Func6F2000(&set, Q01_GROUP_0);
+                set.AddCreaturesOfToday(item::KIND_INSECT);
                 {
                 const SvFgName shell(SvFgName::NAME_CICADA_SHELL);
                 RemoveFgName(&set, &shell);
             }
             }
-            Func6F1658(&set, Q01_PRICE);
+            set.KeepPriceAtLeast(Q01_PRICE);
             const SvFgName item = PickFgName(&set);
             m_Work.request.value = GetFgNameId(&item);
             break;
         }
         case 2:
             if (param != 0) {
-                Func6F284C(&set, 0);
-                Func6F284C(&set, 1);
+                set.AddFishOfToday(0);
+                set.AddFishOfToday(1);
                 const SvFgName item = PickFgName(&set);
                 m_Work.request.value = Func76A30C(&item);
             } else {
-                Func6F2CC8(&set, 0);
-                Func6F2CC8(&set, 1);
-                Func6F2CC8(&set, 2);
-                Func6F2CC8(&set, 3);
-                Func6F2CC8(&set, 4);
+                set.AddInsectsOfToday(0);
+                set.AddInsectsOfToday(1);
+                set.AddInsectsOfToday(2);
+                set.AddInsectsOfToday(3);
+                set.AddInsectsOfToday(4);
                 {
                 const SvFgName shell(SvFgName::NAME_CICADA_SHELL);
                 RemoveFgName(&set, &shell);
@@ -3848,12 +3844,12 @@ s32 AcNpcNml::TalkRcpt::BranchQ01Req(u32* index, const libms::FlowNodeBranch& no
     }
     case BRANCH_99:
         if (node.GetParam() == 0) {
-            // a random one of the five groups of Func6F2CC8 that have items
+            // a random one of the five groups of SvFgNameSet::AddInsectsOfToday that have items
             SvFgNameSet set;
             BitSet32 groups;
             groups.Init(5, false);
             for (u32 i = 0; i < 5; i++) {
-                if (Func6F2CC8(&set, i)) {
+                if (set.AddInsectsOfToday(i)) {
                     groups.Add(i);
                 }
                 if (i < 4) {
@@ -3868,15 +3864,15 @@ s32 AcNpcNml::TalkRcpt::BranchQ01Req(u32* index, const libms::FlowNodeBranch& no
     case BRANCH_96:
         switch (node.GetParam()) {
         case 0: {
-            // a random one of the two groups of Func6F284C that have items
+            // a random one of the two groups of SvFgNameSet::AddFishOfToday that have items
             SvFgNameSet set;
             BitSet32 groups;
             groups.Init(2, false);
-            if (Func6F284C(&set, 0)) {
+            if (set.AddFishOfToday(0)) {
                 groups.Add(0);
             }
             set.Clear();
-            if (Func6F284C(&set, 1)) {
+            if (set.AddFishOfToday(1)) {
                 groups.Add(1);
             }
             *index = groups.PickRandom();
@@ -6276,7 +6272,7 @@ void AcNpcNml::TalkRcpt::Q02GiveReward(SvPlayerUnk8D5C* request, s32 reaction, c
     }
     m_Work.q02.rewardId = GetFgNameId(&reward);
     if (value > 0) {
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
     }
     request->unk_0x9 = 2;
@@ -6725,7 +6721,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ03GiveC(u32* index, const libms::FlowNodeBranch& 
             // the pockets are full: the player goes into the time capsule
             *index = 1;
             Func5BA178(Func5BBD70(GetGardenData()->GetNpcData()->unk_0x1744C, m_Work.letter.index), &player->playerInfo);
-            Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+            SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
             AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
         }
         result = RESULT_DONE;
@@ -6971,7 +6967,7 @@ void AcNpcNml::TalkRcpt::NumberQ06B(script::WordNumDigit* number, s32 digits, u3
     if (history != NULL) {
         price -= history->unk_0xB9_1;
     }
-    price -= *Func700CE8(4);
+    price -= hha::GetFengShuiCounts(4)->counts[0];
     f32 rate = 0.9f;
     if (netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL) {
         if (g_Unk954F88 == 6) {
@@ -7860,8 +7856,8 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
                         Func302F80(&set, own);
                     }
                 }
-                if (Func16C36C(&set, history) && Func6F266C(&set, 4000) &&
-                    Func6F1658(&set, 1)) {
+                if (Func16C36C(&set, history) && set.KeepPriceBelow(4000) &&
+                    set.KeepPriceAtLeast(1)) {
                     isPicked = true;
                 }
             }
@@ -7871,20 +7867,20 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
                 set.Clear();
                 switch (Func2FF638(4)) {
                 case 0:
-                    Func6F3458(&set, 6, 10, true, 0);
+                    set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
                     break;
                 case 1:
-                    Func6F3458(&set, 5, 1, true, 0);
+                    set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
                     break;
                 case 2:
-                    Func6F3458(&set, 4, 1, true, 0);
+                    set.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
                     break;
                 default:
-                    Func6F3458(&set, 3, 1, true, 0);
+                    set.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
                     break;
                 }
-                Func6F266C(&set, 4000);
-                Func6F1658(&set, 1);
+                set.KeepPriceBelow(4000);
+                set.KeepPriceAtLeast(1);
                 Func16C36C(&set, history);
             }
             item = PickFgName(&set);
@@ -7902,9 +7898,9 @@ void AcNpcNml::TalkRcpt::Func640918(u8 value)
                 chance = 50;
             }
         }
-        const u16* a = Func700CE8(4);
-        const u16* b = Func700CE8(4);
-        chance += (a[2] + b[1]) / 10;
+        const hha::FengShuiCounts* a = hha::GetFengShuiCounts(4);
+        const hha::FengShuiCounts* b = hha::GetFengShuiCounts(4);
+        chance += (a->counts[2] + b->counts[1]) / 10;
         if (static_cast<s32>(Func2FF638(100)) < chance) {
             Func302978(&set, item::KIND_PICTURE);
         } else {
@@ -9370,7 +9366,7 @@ void AcNpcNml::TalkRcpt::FlowEndQ03Give()
     }
     capsule->unk_0x9 = 9;
     if (kind == 1) {
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
     }
 }
@@ -9747,7 +9743,7 @@ void AcNpcNml::TalkRcpt::Slot10CQ06BGive(const Event* event)
         data->unk_0x9 = 2;
     } else {
         data->unk_0x9 = 1;
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
     }
     s32 value = 3;
@@ -10552,7 +10548,7 @@ void AcNpcNml::TalkRcpt::Slot108Q07Req(const Event* event)
         m_ItemCtrl.m_Wrap = 0;
         Func64C9AC(&item, 0, true);
         Func30C5E4(&GetGardenData()->GetNpcData()->unk_0x1764E);
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
         break;
     }
@@ -10812,7 +10808,7 @@ void AcNpcNml::TalkRcpt::Slot108Q01Give(const Event* event)
         Func112FB0(npc, value, NULL, 1);
         Func113A28(npc, item, 1);
         m_Work.q01.rewardId = GetFgNameId(&reward);
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         data->unk_0x9 = 1;
         ClearSelectedPocketItem();
         SvNpcHomeHistory* home = GetHomeHistory();
@@ -10955,7 +10951,7 @@ void AcNpcNml::TalkRcpt::Slot108Q05Give(const Event* event)
         m_ItemCtrl.m_Wrap = 0;
         ClearSelectedPocketItem();
         Func64C9AC(&reward, 0, m_Work.q05.unk_0x6 == 0);
-        Func6F0C80(SV_ACTIVITY_VILLAGER_FAVOR, 1);
+        SvAddActivity(SV_ACTIVITY_VILLAGER_FAVOR, 1);
         AddBadgeValue(SV_BADGE_VALUE_VILLAGER_FAVOR, 1);
         break;
     }
@@ -11878,15 +11874,15 @@ void AcNpcNml::TalkRcpt::MessageApDFortune(script::TalkLabel* message)
             }
             if (!isAdded) {
                 if (!isNoFunc30B658) {
-                    Func6F3458(&items, 5, 1, true, 0);
+                    items.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
                 }
-                Func6F3458(&items, 4, 1, true, 0);
-                Func6F3458(&items, 3, 1, true, 0);
-                Func6F3458(&items, 6, 10, true, 0);
+                items.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
+                items.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
+                items.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
                 if (!Func16C36C(&items, GetHomeHistory())) {
-                    Func6F3458(&items, 4, 1, true, 0);
-                    Func6F3458(&items, 3, 1, true, 0);
-                    Func6F3458(&items, 6, 10, true, 0);
+                    items.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
+                    items.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
+                    items.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
                 }
             }
             SvFgName gift = PickFgName(&items);
@@ -12018,7 +12014,7 @@ void AcNpcNml::TalkRcpt::Func649E30(u32 index)
         SvFgNameSet items;
         Func302978(&items, 6);
         Func302A90(&items, 10);
-        Func6F2ADC(&items, 2);
+        items.KeepClothesSex(item::CLOTHES_SEX_ANY);
         SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL && !player->playerAppearance.playerOutfit.GetTopWear()->IsEmpty()) {
             RemoveFgName(&items, player->playerAppearance.playerOutfit.GetTopWear());

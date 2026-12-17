@@ -2,6 +2,7 @@
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dSeadParticle.h"
+#include "graphic/dShadow.h"
 
 #include <cfloat>
 #include <cmath>
@@ -474,7 +475,7 @@ void ToolBank::AddExtrasToScene(s32 sceneIdx)
     if (scale == 0.0f) {
         return;
     }
-    Func6EFAF4(&m_FloatPosition, 0, 1, 0, scale * 3.0f, scale * 3.0f, -1.0f, scale * 0.7f, 1.0f);
+    graphic::PutShadow(&m_FloatPosition, 0, true, 0, scale * 3.0f, scale * 3.0f, -1.0f, scale * 0.7f, 1.0f);
 }
 
 // 0x006BFBEC (name is ours)

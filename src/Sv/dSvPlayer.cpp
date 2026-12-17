@@ -10,10 +10,12 @@
 #include "script/dPhrase.h"
 #include "script/dScriptExtern.h"
 #include "Sv/dSvApi.h"
+#include "Sv/dSvFgNameExtern.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvShared.h"
 #include "Sv/dSvHolder.h"
 #include "Sv/dSvProcExtern.h"
+#include "Insect/dInsect.h"
 #include "field/dFdInfo.h"
 
 
@@ -82,10 +84,10 @@ void SvPlayer::AddPlaytime(s64 time)
     } else {
         playtime = 0x7FFFFFFFFFFFFFFFll;
     }
-    Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, static_cast<s32>(time / 60));
+    SvAddActivity(SV_ACTIVITY_PLAY_MINUTES, static_cast<s32>(time / 60));
     s_PlaytimeSeconds += static_cast<u32>(time % 60);
     if (s_PlaytimeSeconds >= 60) {
-        Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, 1);
+        SvAddActivity(SV_ACTIVITY_PLAY_MINUTES, 1);
         s_PlaytimeSeconds -= 60;
     }
 }
@@ -98,6 +100,18 @@ SvPlayer* SvPlayerData::Get(u32 index)
         return NULL;
     }
     return &players[index];
+}
+
+// 0x0071AC00 (name is ours)
+// 0x0030DB0C (copy)
+SvPlayer* SvPlayerData::Find(const SvPersonalId* id)
+{
+    for (SvPlayer* player = players; player < &players[4]; player++) {
+        if (Func311B44(&player->playerInfo, id)) {
+            return player;
+        }
+    }
+    return NULL;
 }
 
 // 0x006BD90C (name is ours)
@@ -293,7 +307,7 @@ u16 SvPlayer::GetCreatureSize(const SvFgName& item) const
 {
     switch (item.GetKind()) {
     case item::KIND_INSECT:
-        return GetEncyclopediaSize(item::KIND_INSECT, Func70162C(item));
+        return GetEncyclopediaSize(item::KIND_INSECT, GetInsectId(item));
     case item::KIND_FISH:
     case item::KIND_DIVE_FISH: {
         s32 index = 0;
@@ -377,7 +391,7 @@ void SvPlayer::UpdateCreatureSize(const SvFgName& item)
     const u16 size = Func76981C(item);
     const item::Kind itemKind = item.GetKind();
     if (itemKind == item::KIND_INSECT) {
-        const u32 index = Func70162C(item);
+        const u32 index = GetInsectId(item);
         if (index < 72 && encyclopediaSizes.insects[index] < size) {
             encyclopediaSizes.insects[index] = size;
         }
@@ -432,7 +446,7 @@ void SvPlayer::InitializeNew(u32 a, u32 b, u32 c, const SvTownId* town, u32 town
         townData2 = *town;
     }
     Func24E2B4(&emotes);
-    Func6F0B74(hhaUnk3);
+    activity.SetNew();
     inventory.Clear();
     unlockedItems.Clear();
     pocketMoney.Set(0);
@@ -453,7 +467,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     const u16 saved = unk_0x8F2C;
     std::memset(static_cast<void*>(this), 0, sizeof(SvPlayer));
     Func20CABC(this);
-    Func6F0B80(hhaUnk3);
+    activity.ClearCounts();
     inventory.Clear();
     pocketMoney.Set(0);
     if (g_pSvCurrentPlayer != NULL && &g_pSvCurrentPlayer->inventory == &inventory) {
@@ -611,8 +625,8 @@ void SvPlayer::Func6BE9F4(u32 a, u32 b, u8 c)
     Func5BD8D4(&unk_0x8E08, this);
     filledWithFF.Func5BF34C();
     std::memset(unk_0x8F3C, 0, sizeof(unk_0x8F3C));
-    Func6F0B80(hhaUnk3);
-    Func6F0B74(hhaUnk3);
+    activity.ClearCounts();
+    activity.SetNew();
     unk_0x8F2C = 2011;
 }
 

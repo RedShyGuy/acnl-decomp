@@ -63,7 +63,7 @@ bool AcInsectFieldSwim::SetNextTarget(f32 minDistance, f32 maxDistance, f32 look
                 ssys::ma::RotateY(&target, math::GetAngleY(&m_Position, &m_HomePosition));
                 target += m_Position;
             }
-            if (Func701144(&target, static_cast<const nn::math::VEC3*>(&m_Position), Func701724) & 3) {
+            if (TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_MOVED) {
                 m_TargetPosition = target;
                 m_Unknown11C = 0;
                 m_TurnCount = 0;
@@ -127,7 +127,7 @@ void AcInsectFieldSwim::SetSwimTarget(s16 angle, f32 distance)
     nn::math::VEC3 target(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&target, ToAngle(angle));
     target += m_Position;
-    if (Func701144(&target, static_cast<const nn::math::VEC3*>(&m_Position), Func701724) & 60) {
+    if (TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), IsInsectSwimUnit) & UNIT_LINE_BLOCKED) {
         target = static_cast<const nn::math::VEC3&>(m_Position);
     } else {
         const s16 direction = math::GetAngleY(&m_Position, &target).value;
@@ -151,7 +151,7 @@ bool AcInsectFieldSwim::CanSwim(const nn::math::VEC3* from, s16 angle, f32 dista
     nn::math::VEC3 to(0.0f, 0.0f, distance);
     ssys::ma::RotateY(&to, ToAngle(angle));
     to += *from;
-    if (!(Func701144(&to, from, Func701724) & 3)) {
+    if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {
         return false;
     }
     if (sideDistance == 0.0f) {
@@ -161,14 +161,14 @@ bool AcInsectFieldSwim::CanSwim(const nn::math::VEC3* from, s16 angle, f32 dista
     to = nn::math::VEC3(0.0f, 0.0f, sideDistance);
     ssys::ma::RotateY(&to, ToAngle(static_cast<s16>(angle + 0x4000)));
     to += *from;
-    if (!(Func701144(&to, from, Func701724) & 3)) {
+    if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {
         return false;
     }
 
     to = nn::math::VEC3(0.0f, 0.0f, sideDistance);
     ssys::ma::RotateY(&to, ToAngle(static_cast<s16>(angle - 0x4000)));
     to += *from;
-    if (!(Func701144(&to, from, Func701724) & 3)) {
+    if (!(TraceUnitLine(&to, from, IsInsectSwimUnit) & UNIT_LINE_MOVED)) {
         return false;
     }
     return true;

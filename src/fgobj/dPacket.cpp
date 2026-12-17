@@ -398,12 +398,12 @@ void fgobj::Packet::ProcessShakeItemTree()
     case SvFgName::NAME_CEDAR_ITEM: {
         SvFgNameSet set;
         if (IsTownState(6)) {
-            Func6F3458(&set, 5, 8, true, 0);
-            Func6F3458(&set, 5, 9, true, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_3, true, false);
+            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_FEATURED_FURNITURE, true, false);
         } else if (IsTownState(7)) {
-            Func6F3458(&set, 5, 5, true, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_0, true, false);
         } else {
-            Func6F3458(&set, 5, 1, true, 0);
+            set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
         }
         item = PickFgName(&set);
         isPicked = true;

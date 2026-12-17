@@ -37,9 +37,6 @@ f32 CalcThrowSpeedY(f32 from, f32 to, f32 gravity, u32 frames); // 0x005D50D8
 f32 Func566440(nn::math::VEC3* value, const nn::math::VEC3* target, f32 scale, f32 maxStep, f32 minStep); // 0x00566440
 // the world matrix at position with rotation on the curved world
 void Func52E9D8(nn::math::MTX34* out, const nn::math::VEC3* position, const math::Angle16Vec3* rotation); // 0x0052E9D8
-// a shadow at position (drawn this frame)
-void Func6EFAF4(const nn::math::VEC3* position, u32 unknown1, u32 unknown2, u32 unknown3, f32 scaleX, f32 scaleZ,
-                f32 unknown4, f32 alpha, f32 unknown5); // 0x006EFAF4
 // whether position is inside something of the field within radius
 bool Func6F9D80(const nn::math::VEC3* position, f32 radius); // 0x006F9D80
 // the particle callback of the tool effects

@@ -275,16 +275,16 @@ s32 IFlowRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node)
     result = RESULT_NONE;
     switch (node.GetId()) {
     case 76:
-        townFlags->SetFlag(node.GetParam(), true);
+        townFlags->SetValue(node.GetParam(), true);
         return RESULT_DONE;
     case 77:
-        townFlags->SetFlag(node.GetParam(), false);
+        townFlags->SetValue(node.GetParam(), false);
         return RESULT_DONE;
     case 78:
-        townFlags->SetValue(TOWN_FLAG_UNK_0x6_3, node.GetParam());
+        townFlags->AddValue(TOWN_FLAG_UNK_0x6_3, node.GetParam());
         return RESULT_DONE;
     case 79:
-        townFlags->SetValue(TOWN_FLAG_UNK_0xC_1, node.GetParam());
+        townFlags->AddValue(TOWN_FLAG_UNK_0xC_1, node.GetParam());
         return RESULT_DONE;
     }
     SvPlayer* player = SvGetCurrentPlayer();

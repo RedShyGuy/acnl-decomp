@@ -12,6 +12,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvInsectConventionExtern.h"
+#include "Insect/dInsect.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvProcExtern.h"
 #include "Sv/dSvShared.h"
@@ -234,7 +235,7 @@ DECOMP_NOINLINE bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
     SvFgName item;
     u8 size;
     f32 sizeFactor;
-    Func701518(&item, &size, &sizeFactor, kind, time::GetCurrentDate());
+    ChooseContestInsect(&item, &size, &sizeFactor, kind, time::GetCurrentDate());
     if (size > 30) {
         return false;
     }
@@ -324,7 +325,7 @@ DECOMP_NOINLINE void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc
     SvFgName item;
     u8 size;
     f32 sizeFactor;
-    Func701518(&item, &size, &sizeFactor, kind, date);
+    ChooseContestInsect(&item, &size, &sizeFactor, kind, date);
     const u16 points = GetPoints(size, sizeFactor, factor);
     if (isLimited) {
         u32 limit = 60;

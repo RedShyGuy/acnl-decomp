@@ -11,6 +11,7 @@
 #include "ssys/ma/lyt/dArcResAccReader.h"
 #include "state/dMode.h"
 #include "Sv/dSvFgName.h"
+#include "Sv/dSvItemKindList.h"
 
 class BsSkb;
 class CatalogBase;
@@ -178,7 +179,7 @@ public:
     ComButton2Lyt m_Buttons;                      // 0x10FC quit/back and confirm
     CatalogBase* m_pList;                         // 0x1FDC
     s32 m_SelectedId;                             // 0x1FE0 the selected item of the list (-2: not yet)
-    u32 m_ItemIdList[0x6EE];                      // 0x1FE4 a list of item IDs (Func6F05B8; only built)
+    SvItemKindList m_ItemIdList;                  // 0x1FE4 a list of item indices (only cleared)
     SvFgName m_SelectedItem;                      // 0x3B9C (the catalog: shown by the furniture preview)
     u8 m_ListKind;                                // 0x3BA0 ListKind
     u8 m_Kind;                                    // 0x3BA1 Kind

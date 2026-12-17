@@ -23,7 +23,7 @@
 
 class AudioObjFurnitureBase;
 namespace graphic {
-struct Shadow;
+class Shadow;
 } // namespace graphic
 namespace item {
 struct ParamItemEntry;

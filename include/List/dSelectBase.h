@@ -8,6 +8,7 @@
 #include "Item/item_Api.h"
 #include "script/dWordFix.h"
 #include "Sv/dSvFgName.h"
+#include "Sv/dSvItemKindList.h"
 
 class SvFgName;
 
@@ -16,13 +17,6 @@ bool Func76B6A0(const SvFgName* name); // 0x0076B6A0
 bool Func76BE54(const SvFgName* name); // 0x0076BE54
 bool Func76BA20(const SvFgName* a, const SvFgName* b); // 0x0076BA20
 bool Func76A66C(const SvFgName* name); // 0x0076A66C
-// a list of item IDs (7104 bytes) built from a bit field of the player
-void Func6F05B8(void* list); // 0x006F05B8
-void Func6F0438(void* list, const u32* bits, u8 group, u32 value); // 0x006F0438
-void Func6F02F4(void* list, const u32* bits, u8 group); // 0x006F02F4
-void Func6F0608(void* list, u32 value); // 0x006F0608
-s32 Func7712C0(void* list); // 0x007712C0
-SvFgName::ID Func771278(void* list, u8 group, s32 index); // 0x00771278
 
 namespace oml {
 namespace framework {
@@ -70,8 +64,9 @@ public:
     void AddName(SvFgName* names, s32* num, const SvFgName& name); // 0x001B022C
     // the names of items into texts
     void SetNames(script::WordFix<33>* words, const u16* ids, u32 num); // 0x001B05CC
-    // the IDs of the items of a group in the bit field of the current player (unlockedItems); returns the number
-    s32 CollectIds(u16* ids, u8 group, bool isSome); // 0x001B062C
+    // the IDs of the unlocked items of an item kind of the current player (unlockedItems; with isDesignerOnly only the
+    // furniture of the Happy Home Designer tab, without it the furniture without them); returns the number
+    s32 CollectIds(u16* ids, u8 kind, bool isDesignerOnly); // 0x001B062C
 
     // (inline) the group of an item in the lists sorted by kind: 0 wallpapers, 1 carpets, 2 the others
     static s32 GetKindGroup(const SvFgName& name)

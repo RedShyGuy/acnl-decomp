@@ -54,4 +54,19 @@ void bgcheck::MoveBg::SetBox(const nn::math::VEC3& base, const nn::math::VEC3& s
     m_Box.SetFromBase(base, size.x, size.z, size.y);
 }
 
+// 0x006F8814 (name is ours)
+void bgcheck::MoveBg::UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale)
+{
+    math::Angle16 quarter;
+    quarter.value = static_cast<u16>(((angle.value - 0x2000) & 0xC000) - 0x4000);
+    if ((static_cast<u32>(m_Angle.value - quarter.value) << 17) != 0) {
+        // a turn by 90 or 270 degrees against the last one
+        const f32 width = m_Size.x;
+        m_Size.x = m_Size.z;
+        m_Size.z = width;
+    }
+    m_Angle = quarter;
+    m_Box.SetFromBase(base, m_Size.x * scale, m_Size.z * scale, m_Size.y * scale);
+}
+
 } // namespace bgcheck

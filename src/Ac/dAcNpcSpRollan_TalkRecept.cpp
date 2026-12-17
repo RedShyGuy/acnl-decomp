@@ -3,7 +3,7 @@
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcPlayer.h"
 #include "Ac/dAcNpcSpMaikoExtern.h"
-#include "Ac/dAcNpcSpRollanExtern.h"
+#include "hha/dHha.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsNpcMgr.h"
 #include "Camera/camera_Api.h"
@@ -538,7 +538,8 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         m_ItemCtrl.m_Wrap = 0;
     }
     // the chance of her own wallpaper and carpet (GROUP_SAHARAH) in percent
-    s32 chance = (Func700CE8(netgame::PLAYER_NO_MY_NO)[1] + Func700CE8(netgame::PLAYER_NO_MY_NO)[2]) / 10 + 30;
+    s32 chance = (hha::GetFengShuiCounts(netgame::PLAYER_NO_MY_NO)->counts[1] +
+                  hha::GetFengShuiCounts(netgame::PLAYER_NO_MY_NO)->counts[2]) / 10 + 30;
     // (IsTownState with one test of the conditions)
     const bool hasTownState = netgame::GetNetgameType() != netgame::TYPE_DREAM && g_PlayerWork.own.pPlayer != NULL;
     if (hasTownState && g_Unk954F88 == 6) {

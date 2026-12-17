@@ -60,15 +60,6 @@ const f32 MOVE_UNITS_Z = 2.0f;
 // the value of a new place
 const f32 PLACE_UNKNOWN_0C = 0.5f;
 
-// the bits of SvSnowman::topSnowBallSize as this file uses them
-enum SnowmanFlag : u8
-{
-    SNOWMAN_FLAG_BUILT = 1 << 0,       // the snowman stands (it has an item and an actor)
-    SNOWMAN_FLAG_LETTER = 1 << 1,      // a letter was requested (RequestSnowmanLetter)
-    SNOWMAN_FLAG_UNKNOWN_2 = 1 << 2,
-    SNOWMAN_FLAG_UNKNOWN_3 = 1 << 3,   // no snowballs at random places while set
-};
-
 // the snowman of an index (other indices: the first one)
 DECOMP_ALWAYS_INLINE SvSnowman* GetSnowman(SvTownData& town, s32 index)
 {
@@ -614,7 +605,7 @@ void BsSnowBallMgr::RequestSnowmanLetter(u32 letter, s32 snowman)
         // a random item of the snowman series
         SvFgNameSet set;
         SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
-        if (Func6F128C(&set, NULL) == 0) {
+        if (!set.RemoveUnlocked(NULL)) {
             set.Clear();
             SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
         }

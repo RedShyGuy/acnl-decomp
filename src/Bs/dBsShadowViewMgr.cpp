@@ -72,10 +72,6 @@ nn::gr::CTR::RenderState s_RenderState;
 nn::gr::CTR::Vertex::InterleaveInfo s_InterleaveInfo;
 } // namespace
 
-// (owner unknown, see dBsShadowExtern.h)
-// 0x00AC2854
-BsShadowViewMgr::Instance* g_ShadowLists[BsShadowViewMgr::LIST_NUM];
-
 // 0x00998BA0 (name is ours)
 BsShadowViewMgr::MeshCommand BsShadowViewMgr::s_MeshCommands[BsShadowViewMgr::MESH_NUM];
 
@@ -120,7 +116,7 @@ void BsShadowViewMgr::DrawFunc(nw::gfx::MeshRenderer* /*renderer*/, void* userDa
     command = mgr->PutShadows(command);
     command = nn::gr::CTR::Vertex::MakeDisableAttrCommand(command);
     nngxMoveCommandbufferPointer((reinterpret_cast<uptr>(command) - reinterpret_cast<uptr>(start)) & ~3);
-    Func6F01A0();
+    graphic::ClearShadowLists();
 }
 
 // 0x0028EA88 (name is ours)
@@ -140,17 +136,17 @@ u32* BsShadowViewMgr::PutShadows(u32* command)
     }
     for (s32 list = 0; list < LIST_NUM; list++) {
         Model* model = (list < MODEL_NUM) ? &s_Models[list] : s_pExtraModels[list - MODEL_NUM];
-        Instance* instance = g_ShadowLists[static_cast<u8>(list)];
+        graphic::Shadow* shadow = graphic::Shadow::s_pLists[static_cast<u8>(list)];
         const MeshCommand* mesh = &s_MeshCommands[model->meshIndex - 1];
         std::memcpy(command, mesh->enable, mesh->enableWords * sizeof(u32));
         command += mesh->enableWords;
         std::memcpy(command, model->textureCommand, sizeof(model->textureCommand));
         command += 20;
-        for (; instance != NULL; instance = instance->next) {
+        for (; shadow != NULL; shadow = shadow->m_pNext) {
             const u8 index = static_cast<u8>(list);
             if ((m_Mode & 1) && (index == 0 || index == 2 || index == 3 || index == 4 || index == MODEL_NUM)) {
-                const f32 dy = targetY - instance->matrix.m[1][3];
-                const f32 dz = targetZ - instance->matrix.m[2][3];
+                const f32 dy = targetY - shadow->m_Matrix.m[1][3];
+                const f32 dz = targetZ - shadow->m_Matrix.m[2][3];
                 f32 distance = std::sqrt(dy * dy + dz * dz);
                 if (!(m_Mode & 2)) {
                     distance *= FALLOFF_INDOOR_FACTOR;
@@ -162,9 +158,9 @@ u32* BsShadowViewMgr::PutShadows(u32* command)
                     t = 1.0f;
                 }
                 const f32 falloff = s_FalloffCurve.interpolateToF32(t);
-                m_Combiner.m_Stages[0].m_ColorA = static_cast<u8>(falloff * m_Alpha * instance->alpha);
+                m_Combiner.m_Stages[0].m_ColorA = static_cast<u8>(falloff * m_Alpha * shadow->m_Alpha);
             } else {
-                m_Combiner.m_Stages[0].m_ColorA = static_cast<u8>(m_Alpha * instance->alpha);
+                m_Combiner.m_Stages[0].m_ColorA = static_cast<u8>(m_Alpha * shadow->m_Alpha);
             }
             if (m_Combiner.m_Stages[0].m_ColorA == 0) {
                 continue;
@@ -173,12 +169,12 @@ u32* BsShadowViewMgr::PutShadows(u32* command)
             std::memcpy(&color, &m_Combiner.m_Stages[0].m_ColorR, sizeof(color));
             *command++ = (color & 0x00FFFFFF) | (m_Combiner.m_Stages[0].m_ColorA << 24);
             *command++ = CommandHeader(m_Combiner.m_Stages[0].m_Register + 3);
-            if ((instance->flags & 1) && !(instance->flags & 0x20)) {
-                std::memcpy(command, instance->uniformCommand, sizeof(instance->uniformCommand));
+            if ((shadow->m_Flags & graphic::Shadow::FLAG_CACHED) && !(shadow->m_Flags & graphic::Shadow::FLAG_MOVED)) {
+                std::memcpy(command, shadow->m_UniformCommand, sizeof(shadow->m_UniformCommand));
                 command += 16;
             } else {
-                nn::math::MTX34 matrix = instance->matrix;
-                MakeShadowMatrix(&matrix, instance, (instance->flags & 2) != 0);
+                nn::math::MTX34 matrix = shadow->m_Matrix;
+                MakeShadowMatrix(&matrix, shadow, (shadow->m_Flags & graphic::Shadow::FLAG_LIGHT) != 0);
                 *command++ = s_Shader.m_pFloatUniforms[GrShader::FLOAT_UNIFORM_UNIV_REG]->m_Start | 0x80000000;
                 *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
                 nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &matrix,
@@ -266,37 +262,37 @@ void BsShadowViewMgr::CreateMeshes()
 }
 
 // 0x0028F1E0 (name is ours)
-void BsShadowViewMgr::MakeShadowMatrix(nn::math::MTX34* matrix, const Instance* instance, bool isLightDirection)
+void BsShadowViewMgr::MakeShadowMatrix(nn::math::MTX34* matrix, const graphic::Shadow* shadow, bool isTurnedWithLight)
 {
-    if (!(isLightDirection & !stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()))) {
-        ssys::ma::RotateY(matrix, {static_cast<u16>(instance->rotateY)});
-        sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, instance->scaleX, 1.0f, instance->scaleZ);
+    if (!(isTurnedWithLight & !stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()))) {
+        ssys::ma::RotateY(matrix, {static_cast<u16>(shadow->m_RotateY)});
+        sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, shadow->m_ScaleX, 1.0f, shadow->m_ScaleZ);
         return;
     }
-    if (instance->isLightDirection) {
+    if (shadow->m_List != 0) {
         // shifted with the light
-        f32 shiftX = instance->scaleX * g_ShadowLightShiftX;
+        f32 shiftX = shadow->m_ScaleX * g_ShadowLightShiftX;
         if (-LIGHT_SHIFT_MAX > shiftX) {
             shiftX = -LIGHT_SHIFT_MAX;
         } else if (shiftX > LIGHT_SHIFT_MAX) {
             shiftX = LIGHT_SHIFT_MAX;
         }
-        f32 shiftZ = instance->scaleZ * g_ShadowLightShiftZ;
+        f32 shiftZ = shadow->m_ScaleZ * g_ShadowLightShiftZ;
         if (!(shiftZ >= -LIGHT_SHIFT_MAX)) {
             shiftZ = -LIGHT_SHIFT_MAX;
         }
         const nn::math::MTX34 shift(1.0f, 0.0f, 0.0f, shiftX, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, shiftZ);
         sead::Matrix34CalcCtr<f32>::multiply(*matrix, *matrix, shift);
-        ssys::ma::RotateY(matrix, {static_cast<u16>(instance->rotateY)});
-        sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, instance->scaleX, 1.0f, instance->scaleZ);
+        ssys::ma::RotateY(matrix, {static_cast<u16>(shadow->m_RotateY)});
+        sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, shadow->m_ScaleX, 1.0f, shadow->m_ScaleZ);
         return;
     }
     // stretched away from the light
     ssys::ma::RotateY(matrix, {static_cast<u16>(g_ShadowLightRotateY)});
-    const f32 length = instance->scaleZ * instance->length * g_ShadowLightLength;
+    const f32 length = shadow->m_ScaleZ * shadow->m_Length * g_ShadowLightLength;
     const nn::math::MTX34 shift(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, length);
     sead::Matrix34CalcCtr<f32>::multiply(*matrix, *matrix, shift);
-    sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, instance->scaleX, 1.0f, instance->scaleZ - length);
+    sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, shadow->m_ScaleX, 1.0f, shadow->m_ScaleZ - length);
 }
 
 // 0x0028F3B8 (name is ours)
@@ -495,18 +491,18 @@ u8 BsShadowViewMgr::GetMode()
 }
 
 // 0x0028FDB8 (name is ours)
-void BsShadowViewMgr::UpdateInstance(Instance* instance)
+void BsShadowViewMgr::UpdateInstance(graphic::Shadow* shadow)
 {
     if (s_CommandTime == 0xFFFF) {
         Func529694();
         const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
         s_CommandTime = static_cast<u16>(now->minute + (now->hour << 8));
     }
-    if (s_IsShaderSetup && instance->commandTime != s_CommandTime) {
-        nn::math::MTX34 matrix = instance->matrix;
-        MakeShadowMatrix(&matrix, instance, (instance->flags & 2) != 0);
-        GrShader::PutMatrixUniform(instance->uniformCommand, s_Shader.m_pFloatUniforms[GrShader::FLOAT_UNIFORM_UNIV_REG], &matrix);
-        instance->commandTime = s_CommandTime;
+    if (s_IsShaderSetup && shadow->m_CommandTime != s_CommandTime) {
+        nn::math::MTX34 matrix = shadow->m_Matrix;
+        MakeShadowMatrix(&matrix, shadow, (shadow->m_Flags & graphic::Shadow::FLAG_LIGHT) != 0);
+        GrShader::PutMatrixUniform(shadow->m_UniformCommand, s_Shader.m_pFloatUniforms[GrShader::FLOAT_UNIFORM_UNIV_REG], &matrix);
+        shadow->m_CommandTime = s_CommandTime;
     }
 }
 
@@ -538,7 +534,7 @@ oml::framework::Result BsShadowViewMgr::Initialize()
         return oml::framework::RESULT_FAIL;
     }
     s_pInstance = this;
-    Func6EFA44();
+    graphic::InitializeShadows();
     m_Allocator.CreateExpHeap(HEAP_SIZE, HeapInit::s_pStageHeap, sead::SafeStringBase<char>("BsShadowViewMgr"),
                               sead::Heap::HEAP_DIRECTION_FORWARD, false);
     m_IsIndoor = stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent());
@@ -546,7 +542,7 @@ oml::framework::Result BsShadowViewMgr::Initialize()
     SetupShader();
     m_Func.Initialize(&m_Allocator);
     m_Func.SetFunctions(NULL, DrawFunc, this);
-    Func6F01A0();
+    graphic::ClearShadowLists();
     if (m_Mode == MODE_4) {
         m_SceneIdx = 0;
     } else {
@@ -619,7 +615,7 @@ oml::framework::Result BsShadowViewMgr::Finalize()
     }
     m_Func.Finalize();
     m_Allocator.DestroyHeap();
-    Func6F01A0();
+    graphic::ClearShadowLists();
     s_pInstance = NULL;
     return oml::framework::RESULT_SUCCESS;
 }

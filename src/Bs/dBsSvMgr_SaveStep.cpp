@@ -655,7 +655,7 @@ void BsSvMgr::SaveStep::Step_BackInOwnTown()
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         player->playerFlags.unk_0xC_6 = 1;
-        Func6F0C80(SV_ACTIVITY_BACK_IN_OWN_TOWN, 1);
+        SvAddActivity(SV_ACTIVITY_BACK_IN_OWN_TOWN, 1);
         AddBadgeValue(SV_BADGE_VALUE_TRAVEL, 1);
     }
     VisitorLocalInfo::s_pInstance->Func2C2B28();

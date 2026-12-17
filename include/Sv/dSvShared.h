@@ -82,10 +82,23 @@ struct SvSecretStorage {
 ASSERT_SIZE(SvSecretStorage, 0x5A0);
 
 struct SvMailbox {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    static const u32 LETTER_NUM = 10;
+
+    // (names are ours; the constructor of the save data builds it)
     SvMailbox(); // 0x006F5D8C
-    // (game code, not decompiled yet; name is ours) the letter of an index
+    // the letter of an index
     SvMail* GetLetter(u32 index); // 0x006F5D48
+    // the letter to the future self goes into the first free place (SvMail::Func759120) once its date has come (the
+    // current date of the game is not before receiveDate); it is finished like a new letter (FinishWriting), then the
+    // letter to the future self and its date are cleared. Nothing without such a letter or without a free place
+    void DeliverFutureLetter(); // 0x006F5A98
+    // the letter to the future self / the date it arrives
+    void SetFutureLetter(const SvMail* mail); // 0x006F5BE0
+    void SetFutureDate(const nn::fnd::DateTimeParameters& date); // 0x006F5C80
+    // a letter is copied to an index; it is finished like a new letter unless isUnfinished
+    void SetLetter(u32 index, const SvMail* mail, bool isUnfinished); // 0x006F5C88
+    // all letters and the date are cleared
+    void Clear(); // 0x006F5D54
 
     /* 0x0000 */ SvMail letters[0xA]; // MailBox
     /* 0x1900 */ SvFutureMail futureLetter;

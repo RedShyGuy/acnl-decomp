@@ -5,6 +5,7 @@
 #include "script/dITalkRecept.h"
 #include "state/dMode.h"
 #include "Sv/dSvCommon.h"
+#include "Sv/dSvPlayerActivity.h"
 #include "Sv/dSvStep.h"
 #include "netgame/netgame_Api.h"
 
@@ -48,30 +49,7 @@ void Func27EBF0(SvStepInner* request); // 0x0027EBF0
 struct SvPlayer;
 void SvCopyPlayer(SvPlayer* dst, const SvPlayer* src); // 0x006BD94C
 void Func17D478(); // 0x0017D478
-// the 18 counters of the current player at SvPlayer +0x88C4 (each at most 255; what reads them is not known yet). The
-// names are ours, after the code that counts.
-enum SvActivityCounter {
-    SV_ACTIVITY_FISH_CAUGHT = 0,       // AcPlayer::OnCatchFish
-    SV_ACTIVITY_INSECT_CAUGHT = 1,     // AcPlayer::OnCatchInsect
-    SV_ACTIVITY_SEA_CREATURE_CAUGHT = 2, // AcPlayer::OnCatchSeaCreature
-    SV_ACTIVITY_FLOWER_PLANTED = 3,    // fgobj::PlaceAction::PlaceResult
-    SV_ACTIVITY_SAPLING_PLANTED = 4,   // fgobj::PlaceAction::PlaceResult
-    SV_ACTIVITY_TREE_CUT = 5,          // fgobj::PlaceAction::PlaceResult
-    SV_ACTIVITY_UNKNOWN_6 = 6,
-    SV_ACTIVITY_DONATION = 7,          // AtmWindow (the Bells donated)
-    SV_ACTIVITY_UNKNOWN_8 = 8,
-    SV_ACTIVITY_FLOWER_WATERED = 9,    // fgobj (the flowers the own watering can reaches)
-    SV_ACTIVITY_WEED_PULLED = 10,      // fgobj::PlaceAction::PlaceResult
-    SV_ACTIVITY_VILLAGER_TALK = 11,    // AcNpcNml (a talk with a villager begins)
-    SV_ACTIVITY_BACK_IN_OWN_TOWN = 12, // BsSvMgr::SaveStep::Step_BackInOwnTown
-    SV_ACTIVITY_OUTFIT_CHANGED = 13,   // AcPlayer (CHANGE_OUTFIT)
-    SV_ACTIVITY_UNKNOWN_14 = 14,
-    SV_ACTIVITY_VILLAGER_FAVOR = 15,   // AcNpcNml::TalkRcpt (a favor for a villager is rewarded)
-    SV_ACTIVITY_PLAY_MINUTES = 16,     // SvPlayer::AddPlaytime (the full minutes)
-    SV_ACTIVITY_DESIGN_SAVED = 17,     // BsMenuEdit (a design is saved)
-    SV_ACTIVITY_NUM = 18,
-};
-void Func6F0C80(s32 counter, s32 count); // 0x006F0C80 (SvActivityCounter)
+// (the counters of the activity of a player, SvAddActivity, are in Sv/dSvPlayerActivity.h)
 
 // The values of the badges of the current player (SvPlayerBadges::badgeValues; the index of a value is not the order of
 // the badge names of STR_BadgeM, romfs Badge/BadgeParameter.bin maps them). The names are ours, after the code that

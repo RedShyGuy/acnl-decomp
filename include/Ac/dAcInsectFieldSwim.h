@@ -15,7 +15,7 @@
 // Actor, with the same code as in the main program). Its constructor and the swimming helpers are in the main
 // program: the derived classes call the constructor (ModuleOutdoor +0x528F0/+0x577E4), SetSpeedToTarget, SetNextTarget,
 // TurnAround and CanSwim through the import table of static.crs (TrySwimTarget and SetSwimTarget are only called here).
-// The insect swims along units that pass Func701724 and heads back to m_HomePosition when it got far from it.
+// The insect swims along units that pass IsInsectSwimUnit and heads back to m_HomePosition when it got far from it.
 class AcInsectFieldSwim : public ::AcInsectFieldBase
 {
 public:

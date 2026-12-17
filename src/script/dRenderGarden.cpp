@@ -90,12 +90,16 @@ void RenderGarden::CommitText()
     }
 }
 
+// (0x006EF8A4 is ARMCC's helper `mov r1, #2; b RenderGarden(u32)` that __aeabi_vec_ctor calls for arrays of
+// RenderGarden(2); GCC constructs the elements in a loop and has no such helper. Not annotated as "(folded)":
+// check.py would then map our calls of RenderGarden(u32) to 0x6EF8A4 and lose them in the callers)
 // 0x005E3BF8 | libgarden [tier A]
 RenderGarden::RenderGarden(u32 length)
     : m_Main(length, 0, 0), m_Trace(&m_Main, NULL), m_pTextBox(NULL), m_pTextBox2(NULL), m_IsTextBoxSet(false)
 {
 }
 
+// (0x006EF8AC is ARMCC's helper `b ~RenderGarden` that __aeabi_vec_dtor calls for the same arrays)
 // 0x005E3C64 | libgarden [tier A]
 RenderGarden::~RenderGarden()
 {

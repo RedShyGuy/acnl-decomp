@@ -197,18 +197,21 @@ struct ParamItemEntry
     u16 ftrSoundKind;           // 0x08 the sound of the furniture (SoundObjFurniture::Kind; 0x0069075C; name is ours)
     u8 kind;                    // 0x0A Kind
     u8 modelID;                 // 0x0B
-    u8 unk_0xC;                 // 0x0C
+    u8 series;                  // 0x0C the furniture series (below SERIES_NUM: 0 Exotic, 1 Ranch, ..., 14 Mush, after
+                                //      the items in romfs Item/Param/Item.bin; GetSeriesOfEntry; name is ours)
     u8 group;                   // 0x0D Group: the group of the item for the random item sets (name is ours)
     s8 priceMultiplier;         // 0x0E
     u8 paramKind;               // 0x0F ParamKind (read through GetItemParamKind)
     u8 unk_0x10;                // 0x10
     u8 ftr;                     // 0x11
-    u8 unk_0x12[5];             // 0x12 (0x14: the high four bits are the footsteps of shoes, GetShoesFootstep)
-    u8 shape;                   // 0x17 the shape of the furniture (low 4 bits; BsFtrMgr::FindPlace; name is ours)
-    u8 unk_0x18;                // 0x18
+    u8 unk_0x12[5];             // 0x12 (0x14: the high four bits are the footsteps of shoes, GetShoesFootstep;
+                                //      0x15/0x16: values of SvFgNameSet, see there)
+    u8 shape;                   // 0x17 the shape of the furniture (low 4 bits; BsFtrMgr::FindPlace; name is ours);
+                                //      high 4 bits: a category 1..12 (SvFgNameSet::AddOfCategory)
+    u8 unk_0x18;                // 0x18 (high 4 bits: a color below 15, SvFgNameSet::KeepColor)
     u8 type;                    // 0x19
-    u8 inventoryActionFlags;    // 0x1A
-    u8 unk_0x1B[3];             // 0x1B
+    u8 inventoryActionFlags;    // 0x1A (low 2 bits: the sex of clothes, SvFgNameSet::AddOfClothesSex)
+    u8 unk_0x1B[3];             // 0x1B ([0] bit 0: an item only for Japan, see SvFgNameSet)
 };
 ASSERT_SIZE(ParamItemEntry, 0x1E);
 
@@ -219,6 +222,13 @@ enum Group : u8 {
     GROUP_SPECIAL_1 = 1,                         // no items: 0x002FECF8 treats it specially (with a category: all of it?)
     GROUP_FEATURED_FURNITURE = 9,                // covered wagon, moon, garden gnome, king, queen, ... (the featured item
                                                  // of the Nooklings)
+    GROUP_CLOTHES = 10,                          // tops, one-piece outfits and bottoms (one-ball tee, two-ball tee, ...)
+    // the four groups of walls, carpets and furniture that each town ranks (SvTownDataUnkEE28; the item sets pick
+    // from them by shares of 55, 30, 13 and 2 percent, SvFgNameSet::Pick)
+    GROUP_TOWN_0 = 20,
+    GROUP_TOWN_1 = 21,
+    GROUP_TOWN_2 = 22,
+    GROUP_TOWN_3 = 23,
     GROUP_STATIONERY = 25,                       // the mail papers
     GROUP_MELODY_PAPER = 26,
     GROUP_MEDICINE = 27,
@@ -238,6 +248,7 @@ enum Group : u8 {
     GROUP_SAHARAH = 54,                          // the wallpapers and carpets of Saharah (Western Vista, Lunar
                                                  // Horizon, ..., Western Desert, Lunar Surface, ...)
     GROUP_SNOWMAN_SERIES = 62,                   // the snowman series (snowman wall, carpet, head, bed, ...)
+    GROUP_NEW_YEARS_HATS = 63,                   // the hats of the New Year
     GROUP_KK_SONGS_1 = 64,                       // K.K. March, K.K. Samba, K.K. Calypso, ...
     GROUP_KK_SONGS_2 = 65,                       // K.K. Tango, Lucky K.K., K.K. Steppe, ...
     GROUP_KK_SONGS_3 = 66,                       // K.K. Swing, K.K. Jazz, K.K. Fusion, ...
@@ -246,12 +257,70 @@ enum Group : u8 {
     GROUP_FLOWERS = 74,                          // red, white, yellow tulips/pansies/cosmos/..., the first colors
     GROUP_CARD_SERIES = 87,                      // the card series (card wall, card carpet, card bed, ...), wedding
                                                  // cake, ringmaster coats, party dresses, elegant umbrella, ...
+    // the groups of the happy item bonus (hha::GetHappyKind)
+    GROUP_VILLAGER_PICTURES = 114,               // the pictures of the villagers
+    GROUP_HALLOWEEN_MASKS = 115,
+    GROUP_BUTTERFLIES = 117,                     // common, yellow and tiger butterfly
+    GROUP_CICADAS = 118,
+    GROUP_RED_DRAGONFLY = 119,
+    GROUP_MOLE_CRICKET_BAGWORM_DUNG_BEETLE = 120,
+    GROUP_LOACH = 121,
+    GROUP_SNAKEHEAD_SWEETFISH_NAPOLEONFISH = 122,
+    GROUP_SALMON = 123,                          // salmon, king salmon
+    GROUP_BITTERLING_TO_TUNA = 124,              // bitterling, pond smelt, sea butterfly, football fish, tuna
+    GROUP_BIRTHDAY_ITEMS = 125,
+    GROUP_FEATHERS = 127,
+    GROUP_PIC_OF_BLANCA = 128,
+    GROUP_PINK_CARNATIONS = 129,
+    GROUP_RED_CARNATIONS = 130,
     GROUP_FIREWORKS = 131,                       // sparkler, roman candle, fountain firework
+    GROUP_MUSHROOMS = 132,
+    GROUP_SANTA_OUTFIT = 133,
+    GROUP_CHOCOLATE_HEART = 170,
     GROUP_KK_SONGS_6 = 155,                      // K.K. Groove, Bubblegum K.K., K.K. Disco
     GROUP_KK_SONGS_7 = 156,                      // K.K. Adventure, K.K. Bazaar, K.K. Jongara, K.K. Flamenco
     GROUP_KK_SONGS_8 = 157,                      // K.K. Moody, K.K. Synth
     GROUP_KK_SONGS_9 = 158,                      // K.K. Milonga
     GROUP_KK_SONGS_10 = 159,                     // Space K.K., K.K. Oasis
+    GROUP_HAPPY_HOME_DESIGNER = 178,             // the furniture of the Happy Home Designer tab of the furniture
+                                                 // catalog (FtrList takumi; massive cake, candy house, UFO, ...)
+};
+// the number of groups (the code clamps larger values to 0)
+const u32 GROUP_NUM = 185;
+// the categories of the furniture (the low four bits of ParamItemEntry::type; larger values count as 0; the category
+// rule of the Happy Home Academy, hha::EvaluateCategories; names are ours, after the items)
+enum FtrCategory : u8 {
+    FTR_CATEGORY_SEATS = 0,
+    FTR_CATEGORY_DRESSERS = 1,
+    FTR_CATEGORY_WARDROBES = 2,
+    FTR_CATEGORY_TABLES = 3,
+    FTR_CATEGORY_BEDS = 4,
+    FTR_CATEGORY_INSTRUMENTS = 5,
+    FTR_CATEGORY_PAINTINGS = 6,
+    FTR_CATEGORY_MODELS = 7,
+    FTR_CATEGORY_PLANTS = 8,
+    FTR_CATEGORY_DOLLS = 9,
+    FTR_CATEGORY_CLOCKS = 10,
+    FTR_CATEGORY_STEREOS = 11,
+    FTR_CATEGORY_LAMPS = 12,
+    FTR_CATEGORY_OTHERS = 13,
+    FTR_CATEGORY_NUM = 14,
+};
+// the number of furniture series (ParamItemEntry::series; larger values count as 0)
+const u32 SERIES_NUM = 103;
+// furniture series (ParamItemEntry::series; names after the items, only the ones the decompiled code uses)
+enum Series : u8 {
+    SERIES_EXOTIC = 0,
+    SERIES_RANCH = 1,
+    SERIES_CLASSIC = 2,
+    SERIES_MUSH = 14,     // the mush series with the forest wall and the forest floor
+};
+// the sex of clothes (the low two bits of ParamItemEntry::inventoryActionFlags; names after the items: 0 female
+// (FEMALE_VEST_UNUSED, daisy tee, ...), 1 male (MALE_VEST_UNUSED, skull tee, ...), 2 all other items)
+enum ClothesSex : u8 {
+    CLOTHES_SEX_FEMALE = 0,
+    CLOTHES_SEX_MALE = 1,
+    CLOTHES_SEX_ANY = 2,
 };
 
 // The kinds of the items within their item kind: byte 0x0F of the item parameters (ParamItemEntry::paramKind;
@@ -391,4 +460,8 @@ s32 GetIndex(const SvFgName& item); // 0x002FF76C (name after libgarden's item h
 u32 ToInsectFishID(const SvFgName& item); // 0x006D9BA8 | libgarden
 // the kind of the footsteps of shoes (0..2; 0 for an item without an entry)
 u32 GetShoesFootstep(const SvFgName& shoes); // 0x0076B9F8 (name is ours)
+// the price of an item entry (price times priceMultiplier; a copy in the shared code; name is ours)
+s32 GetPriceOfEntry(const ParamItemEntry* entry); // 0x007493B4
+// the furniture series of an item entry (0 for values from SERIES_NUM on; a copy in the shared code; name is ours)
+u32 GetSeriesOfEntry(const ParamItemEntry* entry); // 0x007493DC
 } // namespace item

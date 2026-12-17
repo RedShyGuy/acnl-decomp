@@ -6,6 +6,7 @@
 #include "ssys/ma/lyt/dAnimation.h"
 #include "state/dMode.h"
 #include "Sv/dSvFgName.h"
+#include "Insect/dInsect.h"
 
 namespace ssys {
 namespace ma {
@@ -15,10 +16,8 @@ class ArcResAccReader;
 } // namespace ma
 } // namespace ssys
 
-// (game code; names after the addresses) the season and the time (insects, sea creatures) or the location (fish) of an
-// item of the encyclopedia as indices into SYS_Referencebook (from 1), and its record size
-void Func701C48(s32* season, s32* time, const SvFgName* item); // 0x00701C48
-u32 Func701D38(const SvFgName* item); // 0x00701D38
+// (game code; names after the addresses) the season and the location (fish) or the time (sea creatures) of an item of
+// the encyclopedia as indices into SYS_Referencebook (from 1), and its record size (the insects: Insect/dInsect.h)
 void Func616908(s32* season, s32* location, const SvFgName* item); // 0x00616908
 u32 Func616A08(const SvFgName* item); // 0x00616A08
 void Func616AD4(s32* season, s32* time, const SvFgName* item); // 0x00616AD4

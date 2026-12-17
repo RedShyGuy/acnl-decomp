@@ -948,7 +948,7 @@ SvFgName SvFgName::Func6BA7E8() const
 {
     const s32 index = item::GetIndex(*this);
     SvFgNameSet set;
-    Func6F4004(&set, 14);
+    set.AddSeries(item::SERIES_MUSH);
     return Func1AD37C(index, &set);
 }
 

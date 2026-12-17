@@ -55,6 +55,23 @@ public:
         return *this;
     }
 
+    // the unit is raised by height (each corner height of the four triangles; name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void AddHeight(s32 height) // 0x0060DC04
+    {
+        m_Heights[SIDE_NORTH] = AddCornerHeights(m_Heights[SIDE_NORTH], height);
+        m_Heights[SIDE_WEST] = AddCornerHeights(m_Heights[SIDE_WEST], height);
+        m_Heights[SIDE_SOUTH] = AddCornerHeights(m_Heights[SIDE_SOUTH], height);
+        m_Heights[SIDE_EAST] = AddCornerHeights(m_Heights[SIDE_EAST], height);
+    }
+    // (inline) the three corner heights of a triangle (5 bits each, in units of 8) raised by height (name is ours)
+    static u16 AddCornerHeights(u32 value, s32 height)
+    {
+        const u32 corner0 = (((value & 0x1F) << 3) + height) >> 3;
+        const u32 corner1 = (((value & 0x3E0) >> 2) + height) >> 3;
+        const u32 corner2 = (((value & 0x7C00) >> 7) + height) >> 3;
+        return corner0 + (corner1 << 5) + (corner2 << 10);
+    }
+
     // the height of the center (of the triangle of a side)
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightNorth() const { return (m_Heights[SIDE_NORTH] & 0x1F) << 3; } // 0x0075E844
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightSouth() const { return (m_Heights[SIDE_SOUTH] & 0x1F) << 3; } // 0x0075E854

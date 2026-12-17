@@ -18,8 +18,6 @@ bool Func71F360(const SvFgName* items); // 0x0071F360
 u32 Func74926C(const item::ParamItemEntry* entry); // 0x0074926C
 // the series of the item in STR_Item_series (101 without an entry)
 u32 Func769B68(const SvFgName* item); // 0x00769B68
-// the kind of the bonus of a happy item (EventCommentary with EVENT_COMMENTARY_THEME_BONUS)
-u32 Func6FC1BC(const SvFgName* item); // 0x006FC1BC
 // the bits 2, 0 and 1 of SvHhaEvaluation::houseUnk15 (inline copies in the shared code)
 bool Func70F9E0(const SvHhaEvaluation* evaluation); // 0x0070F9E0
 bool Func70F9F0(const SvHhaEvaluation* evaluation); // 0x0070F9F0

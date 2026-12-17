@@ -9,6 +9,7 @@
 #include "fgobj/dPlace.h"
 #include "netgame/dNetGameMgr.h"
 #include "Bs/dBsMenuMgrExtern.h"
+#include "graphic/dShadow.h"
 #include "nn/math/math_Api.h"
 #include "Bs/dBsFishFieldMgrExtern.h"
 #include "stage/stage_Extern.h"
@@ -324,7 +325,7 @@ oml::framework::Result AcPlayer::Draw()
         position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
         shadow = &position;
     }
-    Func6EFAF4(shadow, 0, 1, 0, scale, scale, m_Unknown85C, alpha, g_Unknown887D20);
+    graphic::PutShadow(shadow, 0, true, 0, scale, scale, m_Unknown85C, alpha, g_Unknown887D20);
     return oml::framework::RESULT_SUCCESS;
 }
 

@@ -460,7 +460,7 @@ void SvGardenData::Clear()
     netgame::ClearPersonalId(&townData.unk_0x1DACA);
     townData.unk_0x1DAC7 = 0;
     townData.unk_0x1DAC8 = 0;
-    Func6F485C(&townData.townFlags);
+    townData.townFlags.Init();
     townData.townFlag.Clear();
     townData.unk_0x1E444.year = 0;
     townData.unk_0x1E444.month = 0;

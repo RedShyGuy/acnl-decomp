@@ -5,6 +5,7 @@
 #include "g3d/dResourceLoader.h"
 #include "nn/gr/CTR/gr_Combiner.h"
 #include "nn/math/math_MTX34.h"
+#include "graphic/dShadow.h"
 #include "Other/dBase.h"
 #include "sead/hostio/seadCurve.h"
 #include "ssys/ma/dHeapAllocator.h"
@@ -17,8 +18,8 @@ class MeshRenderer;
 
 // The blob shadows of the game: each shadow is a textured quad (four meshes with differently flipped texture
 // coordinates, in VRAM if there is room) with a shadow texture of one of the shadow model files (Shadow/sdw_*.bcres),
-// drawn with program 0 of the default shader (s_Shader) from the shadow lists of the objects (g_ShadowLists, made by
-// game code around 0x006EFA44; one list per shadow model and one more for s_pExtraModels). The fixed commands are built
+// drawn with program 0 of the default shader (s_Shader) from the shadow lists of the objects (graphic::Shadow::s_pLists;
+// one list per shadow model and one more for s_pExtraModels). The fixed commands are built
 // in Initialize, the shadows of a frame are appended by the draw function. Not on the stages of the kinds 1 << 4 and
 // 1 << 11. Member and function names are ours.
 // RTTI 15BsShadowViewMgr @ 0x008CBFD4
@@ -30,6 +31,7 @@ public:
     static const s32 MODEL_NUM = 26;
     // the shadow lists (the models and s_pExtraModels)
     static const s32 LIST_NUM = MODEL_NUM + 1;
+    static_assert(LIST_NUM == graphic::Shadow::LIST_NUM, "the lists of the shadows");
     // the quads with their texture coordinates flipped in u and/or v
     static const s32 MESH_NUM = 4;
 
@@ -63,22 +65,6 @@ public:
         u32 drawWords;           // 0x14
         u32 disableWords;        // 0x18
     };
-    // an element of a shadow list (made by the game code that fills g_ShadowLists)
-    struct Instance
-    {
-        nn::math::MTX34 matrix;      // 0x00 the position is the translation
-        f32 scaleX;                  // 0x30
-        f32 scaleZ;                  // 0x34
-        f32 length;                  // 0x38 the length of the shadow away from the light
-        u32 uniformCommand[16];      // 0x3C the WrldMtx uniform of the shadow (cached, see UpdateInstance)
-        f32 alpha;                   // 0x7C
-        u16 rotateY;                 // 0x80
-        u16 commandTime;             // 0x82 the hour << 8 | minute of uniformCommand
-        u8 flags;                    // 0x84 bit 0: cached uniform, bit 1: tilted with the light, bit 5: (see PutShadows)
-        u8 isLightDirection;         // 0x85 the shadow points away from the light
-        u8 _86[2];
-        Instance* next;              // 0x88
-    };
     // the render modes (GetMode)
     enum Mode : u8
     {
@@ -102,8 +88,9 @@ public:
     u32* PutShadows(u32* command); // 0x0028EA88
     // the four quads and their commands
     void CreateMeshes(); // 0x0028EDBC
-    // the world matrix of a shadow (scaled; tilted with the light if isLightDirection and outdoors)
-    static void MakeShadowMatrix(nn::math::MTX34* matrix, const Instance* instance, bool isLightDirection); // 0x0028F1E0
+    // the world matrix of a shadow (scaled; turned with the light if isTurnedWithLight and outdoors: list 0 is stretched
+    // away from the light, the others are shifted)
+    static void MakeShadowMatrix(nn::math::MTX34* matrix, const graphic::Shadow* shadow, bool isTurnedWithLight); // 0x0028F1E0
     // the shadow model files (asynchronously; true when all are loaded) and their texture commands
     static bool LoadModels(); // 0x0028F3B8
     // the fixed commands of the shadows (shader, uniforms, combiner, attribute reset, render state)
@@ -113,7 +100,7 @@ public:
     // the render mode of the current stage
     static u8 GetMode(); // 0x0028FCB4
     // the cached uniform of a shadow for the current minute
-    static void UpdateInstance(Instance* instance); // 0x0028FDB8
+    static void UpdateInstance(graphic::Shadow* shadow); // 0x0028FDB8
     // the falloff of a shadow at a distance from the camera target (0..1)
     static f32 GetFalloff(const nn::math::VEC3* position, const nn::math::VEC3* target); // 0x0028FE78
     // the shader and its bool uniforms

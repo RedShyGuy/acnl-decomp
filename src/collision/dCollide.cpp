@@ -9,6 +9,8 @@
 #include "collision/dShape.h"
 #include "collision/dSphere.h"
 #include "collision/dTriangle.h"
+#include "nw/math/math_AABB.h"
+#include "sead/seadMathCalcCommon.h"
 #include "ssys/ma/ma_Math.h"
 
 #include <cmath>
@@ -433,6 +435,138 @@ CollideEntry s_CollideTable[Shape::KIND_NUM][Shape::KIND_NUM] = {
     {{CollideSphereCapsule, true}, {NULL, false}, {NULL, false}, {CollideCapsuleCapsule, false}, {NULL, false}},
     {{CollideSphereTriangle, true}, {NULL, false}, {NULL, false}, {NULL, false}, {NULL, false}},
 };
+
+// 0x006F6BCC (name is ours)
+void TransformBox(nw::math::AABB* out, const nw::math::AABB* box, const nn::math::MTX34* mtx)
+{
+    const nn::math::VEC3& min = box->m_Min;
+    const nn::math::VEC3& max = box->m_Max;
+    const nn::math::VEC3 corners[8] = {
+        {min.x, max.y, min.z}, {min.x, max.y, max.z}, {max.x, max.y, min.z}, {max.x, max.y, max.z},
+        {min.x, min.y, min.z}, {min.x, min.y, max.z}, {max.x, min.y, min.z}, {max.x, min.y, max.z},
+    };
+    nn::math::VEC3 point = corners[0];
+    sead::Vector3CalcCtr<f32>::mul(point, *mtx, point);
+    nn::math::VEC3 newMin = point;
+    nn::math::VEC3 newMax = point;
+    for (u32 i = 1; i < 8; i++) {
+        point = corners[i];
+        sead::Vector3CalcCtr<f32>::mul(point, *mtx, point);
+        if (point.x < newMin.x) {
+            newMin.x = point.x;
+        }
+        if (point.y < newMin.y) {
+            newMin.y = point.y;
+        }
+        if (point.z < newMin.z) {
+            newMin.z = point.z;
+        }
+        if (newMax.x < point.x) {
+            newMax.x = point.x;
+        }
+        if (newMax.y < point.y) {
+            newMax.y = point.y;
+        }
+        if (newMax.z < point.z) {
+            newMax.z = point.z;
+        }
+    }
+    out->m_Min = newMin;
+    out->m_Max = newMax;
+    out->Normalize();
+}
+
+// 0x006F6D2C (name is ours)
+s32 CollideSegmentTriangle(Contact* out, u32 size, const nn::math::VEC3* a, const nn::math::VEC3* b,
+                           const Triangle* tri)
+{
+    if (size < sizeof(Contact)) {
+        return 0;
+    }
+    const nn::math::VEC3 edge1 = tri->m_Vertices[1] - tri->m_Vertices[0];
+    const nn::math::VEC3 edge2 = tri->m_Vertices[2] - tri->m_Vertices[0];
+    const nn::math::VEC3 dir = *b - *a;
+    nn::math::VEC3 normal;
+    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
+    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
+    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
+    ssys::ma::NormalizeIfPossible(&normal);
+    const f32 det = Dot(dir, normal);
+    if (!(det > 0.0f)) {
+        return 0;
+    }
+    const nn::math::VEC3 toA = *a - tri->m_Vertices[0];
+    const f32 t = Dot(toA, normal);
+    if (0.0f > t || det < t) {
+        return 0;
+    }
+    nn::math::VEC3 c;
+    c.x = dir.y * toA.z - dir.z * toA.y;
+    c.y = dir.z * toA.x - dir.x * toA.z;
+    c.z = dir.x * toA.y - dir.y * toA.x;
+    const f32 u = Dot(edge2, c);
+    if (u < 0.0f || det < u) {
+        return 0;
+    }
+    const f32 v = -Dot(edge1, c);
+    if (v < 0.0f || det < v) {
+        return 0;
+    }
+    const f32 inv = 1.0f / det;
+    const f32 weight1 = u * inv;
+    const f32 weight2 = v * inv;
+    const f32 weight0 = 1.0f - (weight1 + weight2);
+    out->depth = t * inv;
+    out->normal = normal;
+    out->point = tri->m_Vertices[0] * weight0 + tri->m_Vertices[1] * weight1 + tri->m_Vertices[2] * weight2;
+    return 1;
+}
+
+// 0x006F6FC4 (name is ours)
+s32 CollideMovingSphereSphere(Contact* out, u32 size, const Sphere* a, const nn::math::VEC3* move,
+                              const Sphere* b)
+{
+    if (size < sizeof(Contact)) {
+        return 0;
+    }
+    const nn::math::VEC3 toB = b->m_Center - a->m_Center;
+    nn::math::VEC3 back;
+    back.x = -move->x;
+    back.y = -move->y;
+    back.z = -move->z;
+    const f32 radius = a->m_Radius + b->m_Radius;
+    const f32 c = Dot(toB, toB) - radius * radius;
+    if (c < 0.0f) {
+        // they already overlap
+        out->depth = 0.0f;
+        out->normal = a->m_Center - b->m_Center;
+        ssys::ma::NormalizeIfPossible(&out->normal);
+        out->point = b->m_Center + out->normal * b->m_Radius;
+        return 1;
+    }
+    const f32 lengthSquare = Dot(back, back);
+    if (lengthSquare < 0.001f) {
+        return 0;
+    }
+    const f32 dot = Dot(back, toB);
+    if (0.0f <= dot) {
+        return 0;
+    }
+    const f32 disc = dot * dot - lengthSquare * c;
+    if (0.0f > disc) {
+        return 0;
+    }
+    const f32 t = (-dot - sqrtf(disc)) / lengthSquare;
+    if (t < 0.0f || t > 1.0f) {
+        return 0;
+    }
+    out->depth = t;
+    const nn::math::VEC3 center = a->m_Center + *move * t;
+    out->normal = center - b->m_Center;
+    ssys::ma::NormalizeIfPossible(&out->normal);
+    out->point = b->m_Center + out->normal * b->m_Radius;
+    return 1;
+}
 
 // 0x006F8EB4 (name is ours)
 collision::Contact::Contact()

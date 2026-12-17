@@ -33,7 +33,7 @@ s32 fgobj::ObjectTimer::Execute()
                 }
                 opacity = t;
             }
-            m_Shadow.m_Opacity = opacity;
+            m_Shadow.m_Alpha = opacity;
         }
     }
     UpdateMatrix(true, 0.0f);

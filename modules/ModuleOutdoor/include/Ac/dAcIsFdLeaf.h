@@ -5,7 +5,7 @@
 #include "Object/dObjectState.h"
 #include "Resource/dResourceGetSklVis.h"
 
-// The virtual base ObjectResource is at 0x25C (class name after the RTTI, the rest is ours). Its unit test is Func702088.
+// The virtual base ObjectResource is at 0x25C (class name after the RTTI, the rest is ours). Its unit test is IsCrawlingInsectUnit.
 // vtable +0x91D1C in ModuleOutdoor.cro, offset_to_top 0, 57 entries
 // vtable +0x91E0C in ModuleOutdoor.cro, offset_to_top -476, 9 entries
 // vtable +0x91E38 in ModuleOutdoor.cro, offset_to_top -548, 2 entries
@@ -52,7 +52,7 @@ public:
     Timer m_Unknown24C;    // 0x24C (end 2)
     s16 m_TurnStep;        // 0x254 the step of ChaseAngle on the rotation y; brought to 0x500 by 0x100 a frame
     u8 m_Unknown256[2];    // 0x256 (not used)
-    bool m_Unknown258;     // 0x258 (HasPartIn891697 at the unit, or the result of Func7019DC with m_UnitTest)
+    bool m_Unknown258;     // 0x258 (HasPartIn891697 at the unit, or the result of IsLineBlocked with m_UnitTest)
     bool m_IsBlocked;      // 0x259 set when IsBaseUnitBlocked; the speed is then 0 instead of m_pParam->speed
 };
 ASSERT_SIZE(AcIsFdLeaf::Param, 0x18);

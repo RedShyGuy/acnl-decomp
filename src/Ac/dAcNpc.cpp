@@ -24,6 +24,7 @@
 #include "Npc/dNpcLockPlayerPermitBit.h"
 #include "Npc/dNpcTalkRecept.h"
 #include "Npc/npc_Extern.h"
+#include "graphic/dShadow.h"
 #include "nw/gfx/res/gfx_ResModel.h"
 #include "fgobj/dPlace.h"
 #include "Other/dSeadParticle.h"
@@ -1322,7 +1323,7 @@ oml::framework::Result AcNpc::Draw()
                 nn::math::VEC3 position;
                 if (m_pModel->GetBonePosition(&position, m_pModel->m_BoneIndices[HumanModel::BONE_BASE], true)) {
                     position.y = m_Position.y;
-                    Func6EFAD8(&position, 0, 1, 0, g_Unknown887D20, m_ShadowRadiusX, 0.0f, -1.0f, 1.0f);
+                    graphic::PutShadowLengthFirst(&position, 0, true, 0, g_Unknown887D20, m_ShadowRadiusX, 0.0f, -1.0f, 1.0f);
                 }
             }
         }

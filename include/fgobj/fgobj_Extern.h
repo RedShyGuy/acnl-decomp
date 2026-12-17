@@ -31,7 +31,7 @@ GroundKind GetGroundKind(s32 x, s32 z, bool unknown); // 0x00300B7C
 // water; meaning unknown; PlayerIdleAfterSlingshotShoot is in Player/dPlayerApi.h)
 // the field object item at the unit x, z of layer on stage (the field code; name after the address)
 void Func168E20(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName& item); // 0x00168E20
-// a count of the game after Func6F0C80 / AddBadgeValue (meaning unknown; it works on the garden data)
+// a count of the game after SvAddActivity / AddBadgeValue (meaning unknown; it works on the garden data)
 void Func2A83B0(); // 0x002A83B0
 // the sound object of the actor of the player (+0x5EC; NULL without the actor; name after the address)
 // after a pulled weed or a dug hole at x, z (isHole: the hole of a dig; meaning unknown)
@@ -54,10 +54,6 @@ void Func24BA04(SvPlayerInitiative* initiative, s32 id, s32 count); // 0x0024BA0
 bool Func614B90(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B90
 // (a nop entry that falls into Func614B90)
 bool Func614B8C(s32 x, s32 z, const nn::math::VEC3* position); // 0x00614B8C
-// items of a group are added to set (the item of a shaken item tree: group 5 with the values 1, 5, 8 or 9 by
-// g_Unk954F88; meaning of the arguments unknown)
-struct SvFgNameSet;
-void Func6F3458(SvFgNameSet* set, s32 group, s32 value, bool unknown, u32 unknown2); // 0x006F3458
 // a byte of the game (the coin stone gives more money for 0, less for 1; owner and meaning unknown)
 extern u8 g_Unk954F88;
 // the special state of the town for the items of trees and coin stones (g_Unk954F88; meaning unknown)
@@ -94,11 +90,6 @@ class ObjectBase;
 } // namespace fgobj
 s32 Func150230(fgobj::ObjectBase* object); // 0x00150230
 s32 Func150228(fgobj::Proc* proc, s32 a, s32 b, s32 c); // 0x00150228
-// the shadow goes to the lists of the shadow drawing (name after the address)
-namespace graphic {
-struct Shadow;
-} // namespace graphic
-void Func6EFBF0(graphic::Shadow* shadow); // 0x006EFBF0
 // a kind of the ground of a block (the byte table 0x0094FBE1; meaning unknown)
 u8 Func6060F8(u16 bgName); // 0x006060F8
 // a pointer of the import table of a module (in the code; NULL while the module is not loaded) and the function of it

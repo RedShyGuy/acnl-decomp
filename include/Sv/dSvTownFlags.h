@@ -107,13 +107,68 @@ struct SvTownFlags {
         std::memset(static_cast<void*>(this), 0, sizeof(*this));
         Init();
     }
-    // (game code, not decompiled yet; name is ours; also called when the town data is cleared)
+    // (game code; names are ours) the fields are set to their start values (0, unk_0x4_4 4, unk_0x9_0 7): a loop over
+    // all value IDs with a switch; also called when the town data is cleared
     void Init(); // 0x006F485C
     // the flag or the counter of the number (names are ours; index: a value of the enum before the struct, passed as u32
     // like in the original)
     u32 GetValue(u32 index) const; // 0x00771494
-    void SetValue(u32 index, u32 value); // 0x006F4E7C
-    void SetFlag(u32 index, bool value); // 0x006F51C4
+    // (names are ours) a value is added to a counter (clamped to 0 and its maximum) / a value is set (a flag gets value
+    // != 0); false: the index has no counter / is no value ID
+    bool AddValue(u32 index, s32 value); // 0x006F4E7C
+    bool SetValue(u32 index, u32 value); // 0x006F51C4
+    // (game code without callers in code.bin, perhaps for the modules; names are ours) the setters of single fields:
+    // the flags get value != 0, the counters are added like AddValue
+    void SetUnk_0xB_6(u32 value); // 0x006F431C
+    void SetUnk_0x1_2(u32 value); // 0x006F4334
+    void SetUnk_0xD_6(u32 value); // 0x006F434C
+    void SetUnk_0xD_3(u32 value); // 0x006F4364
+    void SetUnk_0xD_4(u32 value); // 0x006F437C
+    void SetUnk_0x9_3(u32 value); // 0x006F4394
+    void SetHhsStandUnlocked(u32 value); // 0x006F43AC
+    void SetUnk_0xD_2(u32 value); // 0x006F43C4
+    void SetUnk_0xC_1(u32 value); // 0x006F43DC
+    void SetUnk_0xE_2(u32 value); // 0x006F43F4
+    void SetUnk_0x1_1(u32 value); // 0x006F440C
+    void SetUnk_0x8_7(u32 value); // 0x006F4424
+    void SetUnk_0xA_6(u32 value); // 0x006F443C
+    void SetUnk_0xE_6(u32 value); // 0x006F4454
+    void SetUnk_0xC_0(u32 value); // 0x006F446C
+    void SetUnk_0xF_2(u32 value); // 0x006F4484
+    void SetUnk_0xF_4(u32 value); // 0x006F449C
+    void SetUnk_0xF_0(u32 value); // 0x006F44B4
+    void SetUnk_0xB_5(u32 value); // 0x006F44CC
+    void SetUnk_0x8_6(u32 value); // 0x006F44E4
+    void SetUnk_0xF_6(u32 value); // 0x006F44FC
+    void SetUnk_0xE_4(u32 value); // 0x006F4514
+    void SetUnk_0x4_1(u32 value); // 0x006F452C
+    void SetUnk_0x4_2(u32 value); // 0x006F4544
+    void SetUnk_0x3_2(u32 value); // 0x006F455C
+    void SetOpenPublicWorkProject(u32 value); // 0x006F4574
+    void SetUnk_0xF_3(u32 value); // 0x006F458C
+    void SetUnk_0x10_2(u32 value); // 0x006F45A4
+    void SetUnk_0xF_5(u32 value); // 0x006F45BC
+    void SetUnk_0xE_5(u32 value); // 0x006F45D4
+    void SetUnk_0xD_5(u32 value); // 0x006F45EC
+    void SetUnk_0x9_4(u32 value); // 0x006F4604
+    void SetUnk_0xD_1(u32 value); // 0x006F462C
+    void AddUnk_0xB_1(s32 value); // 0x006F4644
+    void SetUnk_0xE_7(u32 value); // 0x006F4678
+    void SetUnk_0xE_1(u32 value); // 0x006F4690
+    void SetUnk_0xC_7(u32 value); // 0x006F46A8
+    void SetUnk_0x2_4(u32 value); // 0x006F46C0
+    void SetUnk_0xB_1(u32 value); // 0x006F46D8
+    void AddUnk_0x9_0(s32 value); // 0x006F46F0
+    void SetUnk_0x1_4(u32 value); // 0x006F4724
+    void SetUnk_0x9_0(u32 value); // 0x006F473C
+    void SetUnk_0xB_7(u32 value); // 0x006F4754
+    void SetUnk_0xF_1(u32 value); // 0x006F476C
+    void AddUnk_0x4_7(s32 value); // 0x006F4784
+    void SetUnk_0x10_0(u32 value); // 0x006F47D4
+    void SetUnk_0xE_3(u32 value); // 0x006F47EC
+    void SetUnk_0x3_1(u32 value); // 0x006F4804
+    void SetUnk_0x4_7(u32 value); // 0x006F481C
+    void SetUnk_0x10_1(u32 value); // 0x006F4844
     // (inline) one more in the counter of 10 bits that starts at bit BIT (at most 1000; name is ours)
     template <u32 BIT>
     void AddCounter10()

@@ -4,6 +4,8 @@
 #include "Sv/dSvCommon.h"
 
 struct SvBulletinBoardMessage;
+struct SvLostAndFound;
+struct SvNpcDataUnk1744C;
 struct SvGardenData;
 struct SvGardenDataUnk52BB0;
 struct SvNpcDataUnk172F8;
@@ -49,6 +51,12 @@ void Func27E6F8(); // 0x0027E6F8
 void Func27AB50(SvPlayerData* players); // 0x0027AB50
 bool Func76E7C0(SvPlayer* player); // 0x0076E7C0
 void* Func3180E4(void* object, u8 index); // 0x003180E4
+// (game code, not decompiled yet; names are ours) an item goes into the lost and found (the kind 149 is accepted
+// without, else into the first empty slot; Func6FC05C), the low 14 bits of the second half of an item (the time
+// capsule: the index of its data), the state byte +9 of a time capsule of index (8 of them in two halves of 0x40 bytes)
+bool Func1B26D0(SvLostAndFound* lostAndFound, const SvFgName* item, u32 value); // 0x001B26D0
+u16 Func76BD80(const SvFgName* item); // 0x0076BD80
+void Func5BAAFC(SvNpcDataUnk1744C* capsules, u32 index); // 0x005BAAFC
 void Func5D07C0(); // 0x005D07C0
 void Func3052C4(); // 0x003052C4
 void Func305080(); // 0x00305080
@@ -134,7 +142,6 @@ void Func77A53C(SvTownDataUnk1C7A8* data); // 0x0077A53C
 struct SvTownDataUnk1CA92;
 void Func2EC05C(SvTownDataUnk1CA92* island); // 0x002EC05C
 void Func20DE14(SvSnowman* snowmen); // 0x0020DE14
-void Func6F485C(SvTownFlags* flags); // 0x006F485C
 struct SvTownDataUnk1E448;
 void Func24AAE4(SvTownDataUnk1E448* data); // 0x0024AAE4
 struct SvMyDesign;

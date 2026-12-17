@@ -154,7 +154,7 @@ public:
     f32 m_ShadowSize;                     // 0x8C (0: no shadow)
     f32 m_ShadowSize2;                    // 0x90
     f32 m_ShadowOpacity;                  // 0x94
-    s16 m_ShadowUnknown;                  // 0x98 (DrawShadow; meaning unknown)
+    s16 m_ShadowRotateY;                  // 0x98 (graphic::PutTurnedShadow)
     f32 m_Acceleration;                   // 0x9C added to the speed each frame
     f32 m_GroundHeight;                   // 0xA0 at the base position
     f32 m_ViewRadius;                     // 0xA4 of IsVisible
@@ -169,7 +169,7 @@ public:
 };
 ASSERT_OFFSET(AcObjectBase, m_CurvedPosition, 0x54);
 ASSERT_OFFSET(AcObjectBase, m_CurveAngle, 0x8A);
-ASSERT_OFFSET(AcObjectBase, m_ShadowUnknown, 0x98);
+ASSERT_OFFSET(AcObjectBase, m_ShadowRotateY, 0x98);
 ASSERT_OFFSET(AcObjectBase, m_ViewSphere, 0xAC);
 ASSERT_OFFSET(AcObjectBase, m_ItemUnique, 0xC4);
 ASSERT_OFFSET(AcObjectBase, m_IsUpdateFramesHidden, 0xC8);

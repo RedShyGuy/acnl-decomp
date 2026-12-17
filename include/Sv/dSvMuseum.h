@@ -19,6 +19,8 @@ struct SvMuseumExhibit {
     SvMuseumExhibit(); // 0x001B65E4
     // (game code, not decompiled yet; name is ours) exhibitPoster
     SvMyDesign* GetPoster(); // 0x001B63C4
+    // museumRoom (name is ours)
+    SvRoom* GetRoom(); // 0x001B63D4
     // (names are ours) the room has an owner (playerIndex is a save number; a copy in the shared code)
     DECOMP_NOINLINE bool HasOwner() const; // 0x0070CCD8
     // the title of the exhibition room (the second one is a copy in the shared code)

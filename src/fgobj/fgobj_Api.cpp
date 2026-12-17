@@ -351,7 +351,7 @@ void fgobj::PlaceAction::OnPlanted(const SvFgName* planted)
         return;
     }
     if (SvFgName::IsSaplingFgKind(planted->GetFgKind())) {
-        Func6F0C80(SV_ACTIVITY_SAPLING_PLANTED, 1);
+        SvAddActivity(SV_ACTIVITY_SAPLING_PLANTED, 1);
         AddBadgeValue(SV_BADGE_VALUE_PLANTING, 1);
         Func2A83B0();
         return;
@@ -368,7 +368,7 @@ void fgobj::PlaceAction::OnPlanted(const SvFgName* planted)
         return;
     }
     if (fg2.GetKind() == item::KIND_SEED || (fg2.IsName(SvFgName::NAME_FLOWER_SEED_SPRITE) && !param.fallDirection)) {
-        Func6F0C80(SV_ACTIVITY_FLOWER_PLANTED, 1);
+        SvAddActivity(SV_ACTIVITY_FLOWER_PLANTED, 1);
         AddBadgeValue(SV_BADGE_VALUE_PLANTING, 1);
         Func2A83B0();
     }
@@ -503,7 +503,7 @@ void fgobj::PlaceAction::Start()
         if (netgame::GetMyPlayerNo() != player) {
             break;
         }
-        Func6F0C80(SV_ACTIVITY_WEED_PULLED, 1);
+        SvAddActivity(SV_ACTIVITY_WEED_PULLED, 1);
         AddBadgeValue(SV_BADGE_VALUE_WEEDS, 1);
         Func2A83B0();
         if (PlayerIsOwnSaveValid() && replace.GetFgKind() == SvFgName::FG_KIND_WEED) {
@@ -665,7 +665,7 @@ bool fgobj::PlaceAction::StartSwing(bool isCut)
             after = fg1;
             kind = param.fallDirection ? ObjectSwing::KIND_CUT_RIGHT : ObjectSwing::KIND_CUT_LEFT;
             if (netgame::GetMyPlayerNo() == player) {
-                Func6F0C80(SV_ACTIVITY_TREE_CUT, 1);
+                SvAddActivity(SV_ACTIVITY_TREE_CUT, 1);
             }
             s_LastCutUnitX = pos.x;
             s_LastCutUnitZ = pos.y;

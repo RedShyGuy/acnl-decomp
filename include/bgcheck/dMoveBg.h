@@ -30,6 +30,10 @@ public:
              u32 user, f32 scale); // 0x00615274
     // only the box: width (x), height (y) and depth (z) of size on base, unscaled and unturned
     void SetBox(const nn::math::VEC3& base, const nn::math::VEC3& size); // 0x00615458
+    // (the code lies in the code of collision::AABB and falls into AABB::SetFromBase; name is ours) the box moves to
+    // base, turned by the quarter turn nearest to angle (width and depth are swapped when the new quarter turn differs
+    // from the last one by 90 or 270 degrees) and scaled; the body stays in the world
+    void UpdateBox(const nn::math::VEC3& base, const math::Angle16& angle, f32 scale); // 0x006F8814
     // (inline; the copies lie in the shared code)
     DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool IsActive() const { return m_IsActive; } // 0x002F7364
     // leaves the world

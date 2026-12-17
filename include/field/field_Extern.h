@@ -144,7 +144,5 @@ void Func527734(Field* field, const FieldRect* units, const SvFgName* item, sead
 void Func302A90(SvFgNameSet* set, u32 value); // 0x00302A90 (the flower picking passes 74; meaning unknown)
 u32 Func769828(const SvFgName* item); // 0x00769828
 u32 Func76BF1C(const SvFgName* item); // 0x0076BF1C
-void Func6F3ECC(SvFgNameSet* set, u32 value); // 0x006F3ECC
-void Func6F1524(SvFgNameSet* set, u32 value); // 0x006F1524
 // (see dOrderList.h)
 u8 Func769264(const SvFgName* name);

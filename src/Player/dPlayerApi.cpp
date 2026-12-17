@@ -1594,7 +1594,7 @@ bool PlayerSendStarMail(SvPlayer* player)
     static SvFgNameSet s_Items;
     s_Items.Clear();
     SetupFgNameSet(&s_Items, item::GROUP_FEATURED_FURNITURE);
-    if (Func6F128C(&s_Items, player) == 0) {
+    if (!s_Items.RemoveUnlocked(player)) {
         s_Items.Clear();
         SetupFgNameSet(&s_Items, item::GROUP_FEATURED_FURNITURE);
     }

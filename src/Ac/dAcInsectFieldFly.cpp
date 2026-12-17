@@ -21,7 +21,7 @@ const s8 AcInsectFieldFly::s_NeighborZ2[8] = {2, 2, 0, -2, -2, -2, 0, 2};
 // 0x002A83E0 (name is ours)
 bool AcInsectFieldFly::IsUnitFree(s32 x, s32 z, f32 height) const
 {
-    if (!Func70163C(x, z, height)) {
+    if (!IsInsectFlyUnit(x, z, height)) {
         return false;
     }
     if (FdInfo::Get95E93E(x, z, FIELD_NAME_CURRENT) == 2) {

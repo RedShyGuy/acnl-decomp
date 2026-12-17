@@ -151,7 +151,7 @@ void BsMenuBook::UpdateIcons()
             continue;
         }
         const SvFgName item(static_cast<SvFgName::ID>(id));
-        if (unlocked.Func7711D4(item)) {
+        if (unlocked.IsUnlocked(item)) {
             SetFlagVisible(icon.m_pIcon, true);
             SetFlagVisible(icon.m_pIconShadow, true);
             icon.SetIcon(&m_IconReader, &item);

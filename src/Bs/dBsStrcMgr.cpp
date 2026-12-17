@@ -1576,7 +1576,7 @@ void BsStrcMgr::Func6E0A74(s32 x, s32 z, u8 kind)
             const Vector2i offset(x, z);
             FieldRect rect(min, max);
             rect += offset;
-            Func6FB77C(&rect, true);
+            Func6FB77C(&rect, FIELD_NAME_TOWN);
         }
     }
     m_Unknown6B51 = false;

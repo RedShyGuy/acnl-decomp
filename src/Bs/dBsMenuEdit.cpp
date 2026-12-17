@@ -562,7 +562,7 @@ oml::framework::Result BsMenuEdit::Finalize()
         }
         static_cast<SvMyDesign*>(Func20C4C8(SvGetCurrentPlayer()->patterns, s_Settings.designSlot))->Assign(&s_EditDesign);
         BsMenuMgr::s_Result = 1;
-        Func6F0C80(SV_ACTIVITY_DESIGN_SAVED, 1);
+        SvAddActivity(SV_ACTIVITY_DESIGN_SAVED, 1);
     } else {
         BsMenuMgr::s_Result = 0;
     }

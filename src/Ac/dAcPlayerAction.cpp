@@ -20,7 +20,7 @@
 #include "Bs/dBsPlayerMgrExtern.h"
 #include "Other/dBoatPart.h"
 #include "netgame/dGameFunctions.h"
-#include "Ac/dAcNpcSpRollanExtern.h"
+#include "hha/dHha.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsSvMgr.h"
 #include "Sv/dSvApi.h"
@@ -2005,7 +2005,7 @@ void AcPlayer::OnCatchFish(const SvFgName& fish)
         return;
     }
     UnlockItem(&fish);
-    Func6F0C80(SV_ACTIVITY_FISH_CAUGHT, 1);
+    SvAddActivity(SV_ACTIVITY_FISH_CAUGHT, 1);
     AddBadgeValue(SV_BADGE_VALUE_FISH, 1);
     UpdateCaughtFishSize(fish);
     SvCensus* census = GetCensus();
@@ -2129,7 +2129,7 @@ void AcPlayer::OnCatchInsect(const SvFgName& insect)
         return;
     }
     UnlockItem(insect);
-    Func6F0C80(SV_ACTIVITY_INSECT_CAUGHT, 1);
+    SvAddActivity(SV_ACTIVITY_INSECT_CAUGHT, 1);
     AddBadgeValue(SV_BADGE_VALUE_INSECTS, 1);
     UpdateCaughtInsectSize(insect);
     SvCensus* census = GetCensus();
@@ -3694,7 +3694,7 @@ bool AcPlayer::IsItemUnlocked(const SvFgName& item) const
     if (player == NULL) {
         return false;
     }
-    return player->unlockedItems.Func7711D4(item);
+    return player->unlockedItems.IsUnlocked(item);
 }
 
 // 0x00766534 (name is ours; a copy of a header inline function in the original)
@@ -3704,7 +3704,7 @@ bool AcPlayer::HasCaughtAllInsects() const
     if (player == NULL) {
         return false;
     }
-    return player->unlockedItems.Func770D54(item::KIND_INSECT);
+    return player->unlockedItems.IsKindComplete(item::KIND_INSECT);
 }
 
 // 0x00766098 (name is ours; a copy of a header inline function in the original)
@@ -3714,7 +3714,7 @@ bool AcPlayer::HasCaughtAllFish() const
     if (player == NULL) {
         return false;
     }
-    return player->unlockedItems.Func770D54(item::KIND_FISH);
+    return player->unlockedItems.IsKindComplete(item::KIND_FISH);
 }
 
 // 0x0076437C (name is ours; a copy of a header inline function in the original)
@@ -3734,7 +3734,7 @@ bool AcPlayer::HasCaughtAllSeaCreatures() const
     if (player == NULL) {
         return false;
     }
-    return player->unlockedItems.Func770D54(item::KIND_DIVE_FISH);
+    return player->unlockedItems.IsKindComplete(item::KIND_DIVE_FISH);
 }
 
 // 0x00683C58 (name is ours)
@@ -9138,7 +9138,7 @@ void AcPlayer::OnOutfitChanged(bool isUncounted)
     if (!m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED) || isUncounted) {
         return;
     }
-    Func6F0C80(SV_ACTIVITY_OUTFIT_CHANGED, 1);
+    SvAddActivity(SV_ACTIVITY_OUTFIT_CHANGED, 1);
     if (IsDreamNetgame()) {
         return;
     }
@@ -10988,8 +10988,8 @@ bool AcPlayer::StartFtrChairSitdown(const nn::math::VEC3* position, math::Angle1
     if (IsTownState(7)) {
         u32 chance = 25;
         if (PlayerIsOwnSaveValid()) {
-            const u16* values = Func700CE8(4);
-            chance = 75 - static_cast<u32>(static_cast<f32>(values[1] + values[2]) * 0.05f);
+            const hha::FengShuiCounts* counts = hha::GetFengShuiCounts(4);
+            chance = 75 - static_cast<u32>(static_cast<f32>(counts->counts[1] + counts->counts[2]) * 0.05f);
         }
         if (netgame::Func2FF63C(100) < chance) {
             data->unknown7 = 1;
@@ -13632,7 +13632,7 @@ void AcPlayer::OnCatchSeaCreature(const SvFgName& item)
         return;
     }
     UnlockItem(item);
-    Func6F0C80(SV_ACTIVITY_SEA_CREATURE_CAUGHT, 1);
+    SvAddActivity(SV_ACTIVITY_SEA_CREATURE_CAUGHT, 1);
     AddBadgeValue(SV_BADGE_VALUE_SEA_CREATURES, 1);
     UpdateCaughtSeaCreatureSize(item);
     SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
@@ -15463,10 +15463,10 @@ bool AcPlayer::IsLastMissingOfKind(u32 kind, const SvFgName* item)
         return false;
     }
     const SvPlayer* current = SvGetNetPlayer(static_cast<netgame::PlayerNo>(m_PlayerNo));
-    if (current != NULL && current->unlockedItems.Func770D54(kind)) {
+    if (current != NULL && current->unlockedItems.IsKindComplete(kind)) {
         return false;
     }
-    if (player->unlockedItems.Func7711D4(*item)) {
+    if (player->unlockedItems.IsUnlocked(*item)) {
         return false;
     }
     return Func5360A8(kind)->count - player->unlockedItems.CountOfKind(kind, true) == 1;

@@ -19,11 +19,6 @@ struct ResMaterialData;
 // the direction and length of the shadows for the time of the day (writes the light values below; game code next
 // to the shadow lists)
 void Func529694(); // 0x00529694
-// the shadow lists are cleared (game code that fills g_ShadowLists)
-void Func6EFA44(); // 0x006EFA44
-
-// the shadows of each list (filled by game code around 0x006EFA44)
-extern BsShadowViewMgr::Instance* g_ShadowLists[BsShadowViewMgr::LIST_NUM];
 // the light values of the shadows (Func529694): the y angle of the direction away from the light, the length of the
 // stretched shadows and the shift of the shadows that point away from the light
 extern u16 g_ShadowLightRotateY;

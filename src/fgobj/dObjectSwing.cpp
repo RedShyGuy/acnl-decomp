@@ -532,7 +532,7 @@ void fgobj::ObjectSwing::UpdateShadowOpacity()
             opacity = t;
         }
     }
-    m_Shadow.m_Opacity = opacity;
+    m_Shadow.m_Alpha = opacity;
 }
 
 // 0x0059429C (name is ours)

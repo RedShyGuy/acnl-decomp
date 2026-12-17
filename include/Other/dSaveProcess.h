@@ -56,5 +56,7 @@ void* Func3044DC(); // 0x003044DC
 bool Func1C2530(void* object, sead::Heap* heap); // 0x001C2530
 // the default units of a ground (0xA00 bytes; NULL if not loaded)
 const JmpUnit* Func1C2588(void* object, u32 bgName); // 0x001C2588
+// the same for an outdoor ground only (IsOutdoorBgName)
+const JmpUnit* Func1C25FC(void* object, u32 bgName); // 0x001C25FC
 void Func110CF0(); // 0x00110CF0
 void Func139580(void* object); // 0x00139580

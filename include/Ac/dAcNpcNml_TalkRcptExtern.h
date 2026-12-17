@@ -98,16 +98,6 @@ void Func1702F0(SearchCandCore* cand); // 0x001702F0
 // (the file of the message of the villager is noted for the personality)
 void Func51D420(u32 personality, const sead::SafeStringBase<char>* file, s32 message); // 0x0051D420
 
-// the item sets of the requests (meanings unknown; true: the set is not empty)
-void Func6F2000(SvFgNameSet* set, u32 value); // 0x006F2000
-bool Func6F266C(SvFgNameSet* set, u32 price); // 0x006F266C
-bool Func6F1658(SvFgNameSet* set, u32 price); // 0x006F1658
-bool Func6F284C(SvFgNameSet* set, u32 index); // 0x006F284C
-bool Func6F2CC8(SvFgNameSet* set, u32 index); // 0x006F2CC8
-void Func6F2ADC(SvFgNameSet* set, u32 value); // 0x006F2ADC
-// (values of an item)
-u32 Func76A30C(const SvFgName* item); // 0x0076A30C
-u32 Func76ABE0(const SvFgName* item); // 0x0076ABE0
 
 // (the Christmas event)
 bool Func76EFB0(const SvPlayer* player); // 0x0076EFB0

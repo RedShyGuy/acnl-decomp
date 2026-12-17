@@ -134,7 +134,7 @@ void SvShopZakka::Restock()
             bool isUnlocked = false;
             for (u32 i = 0; i < 4; i++) {
                 SvPlayer* player = netgame::Func3038EC(static_cast<u8>(i));
-                if (player != NULL && player->playerInfo.IsValid() && player->unlockedItems.Func7711D4(item)) {
+                if (player != NULL && player->playerInfo.IsValid() && player->unlockedItems.IsUnlocked(item)) {
                     isUnlocked = true;
                 }
             }

@@ -3,6 +3,7 @@
 #include "field/dFdInfo.h"
 #include "field/dField.h"
 #include "field/dFieldRect.h"
+#include "Other/dFieldSeData.h"
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 #include "Sound/dSoundMgr.h"
@@ -75,7 +76,7 @@ oml::framework::Result BsBgSeMgr::Initialize()
             if (bg == NULL) {
                 continue;
             }
-            const u32 num = Func6EF918(sources, sizeof(sources), bg->GetName());
+            const u32 num = GetFieldSeSources(sources, sizeof(sources), bg->GetName());
             for (u32 i = 0; i < num; i++) {
                 const BgSoundSource& source = sources[i];
                 nn::math::VEC3 position;

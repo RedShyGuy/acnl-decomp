@@ -410,7 +410,7 @@ void fgobj::ObjectBase::UpdateMatrix(bool isCurvedFromCamera, f32 yOffset)
     m_Model.SetMatrix(matrix);
     m_Model.Update();
     if (m_Flags & FLAG_HAS_SHADOW) {
-        m_Shadow.Set(&m_DrawPosition, m_CurveAngle.value, true, m_ShadowKind, 0, m_ShadowSize, m_ShadowSize, 0.0f);
+        m_Shadow.SetTurned(&m_DrawPosition, m_CurveAngle.value, true, m_ShadowKind, 0, m_ShadowSize, m_ShadowSize, 0.0f);
         m_Flags |= FLAG_SHADOW_SET;
     }
 }

@@ -30,7 +30,7 @@ fgobj::ObjectPlant* fgobj::ObjectPlant::Create(const SvFgName& item, s32 x, s32 
         SoundMgr::SPlaySharedSound(SE_OBJ_PLANT_CMN_GROW, &plant->m_Position, plant, true);
     }
     plant->InitializeShadow();
-    plant->m_Shadow.m_Opacity = 0.0f;
+    plant->m_Shadow.m_Alpha = 0.0f;
     return plant;
 }
 
@@ -51,7 +51,7 @@ s32 fgobj::ObjectPlant::Execute()
     } else if (opacity > 1.0f) {
         opacity = 1.0f;
     }
-    m_Shadow.m_Opacity = opacity;
+    m_Shadow.m_Alpha = opacity;
     return EXECUTE_CONTINUE;
 }
 

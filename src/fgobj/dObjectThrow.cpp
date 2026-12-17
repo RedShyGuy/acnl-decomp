@@ -44,7 +44,7 @@ bool fgobj::ObjectThrow::Update()
         SetVelocityToTarget(BOUNCE_FRAMES, 1.0f);
         m_IsBounced = true;
         m_ShadowSize = SHADOW_SIZE;
-        m_Shadow.m_Opacity = 1.0f;
+        m_Shadow.m_Alpha = 1.0f;
         PlayLandSound(true);
     }
     if (!m_IsBounced && m_Frame < SHADOW_FRAMES) {
@@ -56,7 +56,7 @@ bool fgobj::ObjectThrow::Update()
         } else if (opacity > 1.0f) {
             opacity = 1.0f;
         }
-        m_Shadow.m_Opacity = opacity;
+        m_Shadow.m_Alpha = opacity;
     }
     UpdateMatrix(false, 0.0f);
     return false;
@@ -76,7 +76,7 @@ void fgobj::ObjectThrow::StartThrow(const nn::math::VEC3* from, f32 scale)
     m_IsBounced = false;
     InitializeShadow();
     m_ShadowSize = SHADOW_START_SIZE;
-    m_Shadow.m_Opacity = 0.0f;
+    m_Shadow.m_Alpha = 0.0f;
 }
 
 // 0x00594B58 slot 0x20 (name is ours)

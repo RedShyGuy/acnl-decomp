@@ -63,7 +63,7 @@ void fgobj::ObjectFall::UpdateShadow()
     if (m_ShadowFrame == 1) {
         InitializeShadow();
         m_ShadowSize = SHADOW_START_SIZE;
-        m_Shadow.m_Opacity = 0.0f;
+        m_Shadow.m_Alpha = 0.0f;
         return;
     }
     if (m_ShadowFrame <= SHADOW_FRAME_GROW) {
@@ -79,7 +79,7 @@ void fgobj::ObjectFall::UpdateShadow()
     } else {
         opacity = t;
     }
-    m_Shadow.m_Opacity = opacity;
+    m_Shadow.m_Alpha = opacity;
 }
 
 } // namespace fgobj

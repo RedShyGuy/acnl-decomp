@@ -560,12 +560,12 @@ void fgobj::Proc::AddToDrawLists(ObjectBase* first)
             continue;
         }
         if (!(object->m_Flags & ObjectBase::FLAG_SHADOW_SET)) {
-            object->m_Shadow.Set(&object->m_DrawPosition, object->m_CurveAngle.value, true, object->m_ShadowKind, 0, object->m_ShadowSize,
+            object->m_Shadow.SetTurned(&object->m_DrawPosition, object->m_CurveAngle.value, true, object->m_ShadowKind, 0, object->m_ShadowSize,
                                  object->m_ShadowSize, 0.0f);
             object->m_Flags |= ObjectBase::FLAG_SHADOW_SET;
         }
         if (s_Unk94FE5D) {
-            Func6EFBF0(&object->m_Shadow);
+            object->m_Shadow.AddToList();
         }
     }
 }
@@ -784,7 +784,7 @@ void StartWaterEffects(s32 x, s32 z, f32 height, s32 area, bool isMine)
             continue;
         }
         if (isMine) {
-            Func6F0C80(SV_ACTIVITY_FLOWER_WATERED, 1);
+            SvAddActivity(SV_ACTIVITY_FLOWER_WATERED, 1);
         }
         if (object->m_Flags & ObjectBase::FLAG_EFFECT) {
             continue;
@@ -819,12 +819,12 @@ inline void AddToDrawList(Proc* proc, ObjectBase* object)
         return;
     }
     if (!(object->m_Flags & ObjectBase::FLAG_SHADOW_SET)) {
-        object->m_Shadow.Set(&object->m_DrawPosition, object->m_CurveAngle.value, true, object->m_ShadowKind, 0, object->m_ShadowSize,
+        object->m_Shadow.SetTurned(&object->m_DrawPosition, object->m_CurveAngle.value, true, object->m_ShadowKind, 0, object->m_ShadowSize,
                              object->m_ShadowSize, 0.0f);
         object->m_Flags |= ObjectBase::FLAG_SHADOW_SET;
     }
     if (s_Unk94FE5D) {
-        Func6EFBF0(&object->m_Shadow);
+        object->m_Shadow.AddToList();
     }
 }
 } // namespace

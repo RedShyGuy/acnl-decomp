@@ -2,6 +2,7 @@
 #include "Ac/dAcNpcSpHonma.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcSpHonmaExtern.h"
+#include "hha/dHha.h"
 #include "Item/item_Api.h"
 #include "netgame/netgame_Api.h"
 #include "script/dChoiceStandard.h"
@@ -66,28 +67,7 @@ const u32 NUMBER_DIGITS = 10;
 // the villager IDs (item::GetIndex of a villager picture) that have a name
 const u32 VILLAGER_ID_NUM = 0x18F;
 
-// the kind of the comment on hhaItem1/hhaItem2 (houseUnk3/houseUnk5; the value is houseUnk4/houseUnk6)
-enum CommentKind
-{
-    COMMENT_KIND_NONE = 0,
-    COMMENT_KIND_THEME = 1,      // the interior theme (value: the theme)
-    COMMENT_KIND_FULL_SET = 2,
-    COMMENT_KIND_COLOR = 3,      // value: the color + 1 in STR_Color
-    COMMENT_KIND_LUCKY = 4,      // value: the direction of the lucky item
-    COMMENT_KIND_SERIES_3 = 5,
-    COMMENT_KIND_SERIES_2 = 6,
-    COMMENT_KIND_SERIES_1 = 7,
-    COMMENT_KIND_COLLECTION = 8, // value: 5..9 = the collection
-    COMMENT_KIND_NUM = 9,
-};
-// the values of COMMENT_KIND_LUCKY
-enum LuckyDirection
-{
-    LUCKY_YELLOW_WEST = 1,
-    LUCKY_RED_EAST = 2,
-    LUCKY_GREEN_SOUTH = 4,
-};
-// the first value of COMMENT_KIND_COLLECTION
+// the first value of hha::COMMENT_KIND_COLLECTION
 const u8 COLLECTION_FIRST = 5;
 
 // the kind of the points of hhaItem3/hhaItem4 (houseUnk7/houseUnk8)
@@ -99,45 +79,6 @@ enum PointsKind
     POINTS_KIND_EMPTY_99 = 3,
     POINTS_KIND_EMPTY_100 = 4,
     POINTS_KIND_NUM = 5,
-};
-
-// the bonus or the deduction of hhaItem5 (houseUnk9)
-enum BonusKind
-{
-    BONUS_KIND_NONE = 0,
-    BONUS_KIND_SEA_CREATURE = 1,
-    BONUS_KIND_MONTH = 2,
-    BONUS_KIND_BIRTHDAY = 3,
-    BONUS_KIND_LUCKY_COLOR = 4,
-    BONUS_KIND_FRIENDSHIP = 5,   // a picture of a villager (the villager as a word)
-    BONUS_KIND_BUG = 6,
-    BONUS_KIND_NECESSITIES_MORE = 7,
-    BONUS_KIND_NECESSITIES = 8,
-    BONUS_KIND_DEDUCTION_FLOOR = 9,
-    BONUS_KIND_DEDUCTION_WALL = 10,
-    BONUS_KIND_NUM = 11,
-};
-
-// the kind of the happy item bonus of hhaItem7 (Func6FC1BC)
-enum HappyKind
-{
-    HAPPY_KIND_NONE = 0,
-    HAPPY_KIND_LUCKY_COLOR = 1,
-    HAPPY_KIND_BIRTHDAY = 2,
-    HAPPY_KIND_FRIENDSHIP = 3,
-    HAPPY_KIND_SEA_CREATURE_FIRST = 4,
-    HAPPY_KIND_SEA_CREATURE_LAST = 7,
-    HAPPY_KIND_BUG_FIRST = 8,
-    HAPPY_KIND_BUG_LAST = 11,
-    HAPPY_KIND_FEBRUARY = 12,
-    HAPPY_KIND_MARCH = 13,
-    HAPPY_KIND_APRIL = 14,
-    HAPPY_KIND_MAY = 15,
-    HAPPY_KIND_JUNE = 16,
-    HAPPY_KIND_AUGUST = 17,
-    HAPPY_KIND_OCTOBER = 18,
-    HAPPY_KIND_NOVEMBER = 19,
-    HAPPY_KIND_DECEMBER = 20,
 };
 
 // the steps of the necessities (SvPlayer::hasDeductions bits 4-5)
@@ -725,59 +666,59 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
     if (IsFirstCall()) {
         m_Message = NPC_HONMA_COMMENTARY_INTERIOR_THEME;
         switch (kind) {
-        case COMMENT_KIND_THEME: {
+        case hha::COMMENT_KIND_THEME: {
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             SetPhraseWord(STR_SELECT_SPNPC, value + STR_SELECT_SPNPC_THEME_HARMONIOUS, WORD_THEME);
             break;
         }
-        case COMMENT_KIND_FULL_SET: {
+        case hha::COMMENT_KIND_FULL_SET: {
             m_Message = NPC_HONMA_COMMENTARY_FULL_SET;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             break;
         }
-        case COMMENT_KIND_COLOR: {
+        case hha::COMMENT_KIND_COLOR: {
             m_Message = NPC_HONMA_COMMENTARY_COLOR;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             SetPhraseWord(STR_COLOR, value - 1, WORD_COLOR);
             break;
         }
-        case COMMENT_KIND_LUCKY: {
+        case hha::COMMENT_KIND_LUCKY: {
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
-            if (value == LUCKY_YELLOW_WEST) {
+            if (value == hha::LUCKY_YELLOW_WEST) {
                 m_Message = NPC_HONMA_COMMENTARY_LUCKY_YELLOW_WEST;
-            } else if (value == LUCKY_RED_EAST) {
+            } else if (value == hha::LUCKY_RED_EAST) {
                 m_Message = NPC_HONMA_COMMENTARY_LUCKY_RED_EAST;
-            } else if (value == LUCKY_GREEN_SOUTH) {
+            } else if (value == hha::LUCKY_GREEN_SOUTH) {
                 m_Message = NPC_HONMA_COMMENTARY_LUCKY_GREEN_SOUTH;
             }
             break;
         }
-        case COMMENT_KIND_SERIES_3: {
+        case hha::COMMENT_KIND_SERIES_3: {
             m_Message = NPC_HONMA_COMMENTARY_SERIES_3;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
             break;
         }
-        case COMMENT_KIND_SERIES_2: {
+        case hha::COMMENT_KIND_SERIES_2: {
             m_Message = NPC_HONMA_COMMENTARY_SERIES_2;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
             break;
         }
-        case COMMENT_KIND_SERIES_1: {
+        case hha::COMMENT_KIND_SERIES_1: {
             m_Message = NPC_HONMA_COMMENTARY_SERIES_1;
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             SetPhraseWord(STR_ITEM_SERIES, Func769B68(&name), WORD_SERIES);
             break;
         }
-        case COMMENT_KIND_COLLECTION: {
+        case hha::COMMENT_KIND_COLLECTION: {
             SvFgName name(static_cast<SvFgName::ID>(item));
             SetItemWord(&name, WORD_ITEM);
             switch (value - COLLECTION_FIRST) {
@@ -880,10 +821,10 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
         if (GetEventState() == 0) {
             bool isItemWord = true;
             switch (hha->houseUnk9) {
-            case BONUS_KIND_SEA_CREATURE:
+            case hha::BONUS_KIND_SEA_CREATURE:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_SEA_CREATURE;
                 break;
-            case BONUS_KIND_MONTH:
+            case hha::BONUS_KIND_MONTH:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_FEBRUARY;
                 switch (time::GetCurrentDate()->month) {
                 case MONTH_FEBRUARY:
@@ -915,13 +856,13 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                     break;
                 }
                 break;
-            case BONUS_KIND_BIRTHDAY:
+            case hha::BONUS_KIND_BIRTHDAY:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_BIRTHDAY;
                 break;
-            case BONUS_KIND_LUCKY_COLOR:
+            case hha::BONUS_KIND_LUCKY_COLOR:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_LUCKY_COLOR;
                 break;
-            case BONUS_KIND_FRIENDSHIP: {
+            case hha::BONUS_KIND_FRIENDSHIP: {
                 // the villager of the picture
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_FRIENDSHIP;
                 SvFgName name(static_cast<SvFgName::ID>(hha->hhaItem5));
@@ -933,10 +874,10 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 isItemWord = false;
                 break;
             }
-            case BONUS_KIND_BUG:
+            case hha::BONUS_KIND_BUG:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_BUG;
                 break;
-            case BONUS_KIND_NECESSITIES_MORE:
+            case hha::BONUS_KIND_NECESSITIES_MORE:
                 if (m_IsSecondMessage) {
                     m_IsSecondMessage = false;
                     m_Message = NPC_HONMA_COMMENTARY_NECESSITIES_BONUS_MORE;
@@ -946,7 +887,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                     m_IsSecondMessage = true;
                 }
                 break;
-            case BONUS_KIND_NECESSITIES:
+            case hha::BONUS_KIND_NECESSITIES:
                 if (m_IsSecondMessage) {
                     m_IsSecondMessage = false;
                     m_Message = NPC_HONMA_COMMENTARY_NECESSITIES_BONUS;
@@ -956,7 +897,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                     m_IsSecondMessage = true;
                 }
                 break;
-            case BONUS_KIND_DEDUCTION_FLOOR: {
+            case hha::BONUS_KIND_DEDUCTION_FLOOR: {
                 SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                 if (house != NULL) {
                     if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
@@ -968,7 +909,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 }
                 break;
             }
-            case BONUS_KIND_DEDUCTION_WALL: {
+            case hha::BONUS_KIND_DEDUCTION_WALL: {
                 SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                 if (house != NULL) {
                     if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
@@ -1058,7 +999,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 SetEventState(1);
                 break;
             case NECESSITIES_STEP_DEDUCTION: {
-                if (hha->houseUnk9 == BONUS_KIND_DEDUCTION_FLOOR) {
+                if (hha->houseUnk9 == hha::BONUS_KIND_DEDUCTION_FLOOR) {
                     SvPlayerHouse* house = static_cast<SvPlayerHouse*>(PlayerGetOwnHouse2());
                     if (house != NULL) {
                         if (house->GetRoomSize(SV_ROOM_UPSTAIRS) == ROOM_SIZE_NONE) {
@@ -1151,16 +1092,16 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
             u32 kind;
             {
                 SvFgName name(static_cast<SvFgName::ID>(item));
-                kind = Func6FC1BC(&name);
+                kind = hha::GetHappyKind(&name);
             }
             switch (kind) {
-            case HAPPY_KIND_LUCKY_COLOR:
+            case hha::HAPPY_KIND_LUCKY_COLOR:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_LUCKY_COLOR;
                 break;
-            case HAPPY_KIND_BIRTHDAY:
+            case hha::HAPPY_KIND_BIRTHDAY:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_BIRTHDAY;
                 break;
-            case HAPPY_KIND_FRIENDSHIP: {
+            case hha::HAPPY_KIND_FRIENDSHIP: {
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_FRIENDSHIP;
                 SvFgName name(static_cast<SvFgName::ID>(item));
                 const u32 villager = item::GetIndex(name);
@@ -1169,43 +1110,43 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 }
                 break;
             }
-            case HAPPY_KIND_SEA_CREATURE_FIRST:
-            case HAPPY_KIND_SEA_CREATURE_FIRST + 1:
-            case HAPPY_KIND_SEA_CREATURE_FIRST + 2:
-            case HAPPY_KIND_SEA_CREATURE_LAST:
+            case hha::HAPPY_KIND_SEA_CREATURE_FIRST:
+            case hha::HAPPY_KIND_SEA_CREATURE_FIRST + 1:
+            case hha::HAPPY_KIND_SEA_CREATURE_FIRST + 2:
+            case hha::HAPPY_KIND_SEA_CREATURE_LAST:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_SEA_CREATURE;
                 break;
-            case HAPPY_KIND_BUG_FIRST:
-            case HAPPY_KIND_BUG_FIRST + 1:
-            case HAPPY_KIND_BUG_FIRST + 2:
-            case HAPPY_KIND_BUG_LAST:
+            case hha::HAPPY_KIND_BUG_FIRST:
+            case hha::HAPPY_KIND_BUG_FIRST + 1:
+            case hha::HAPPY_KIND_BUG_FIRST + 2:
+            case hha::HAPPY_KIND_BUG_LAST:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_BUG;
                 break;
-            case HAPPY_KIND_FEBRUARY:
+            case hha::HAPPY_KIND_FEBRUARY:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_FEBRUARY;
                 break;
-            case HAPPY_KIND_MARCH:
+            case hha::HAPPY_KIND_MARCH:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_MARCH;
                 break;
-            case HAPPY_KIND_APRIL:
+            case hha::HAPPY_KIND_APRIL:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_APRIL;
                 break;
-            case HAPPY_KIND_MAY:
+            case hha::HAPPY_KIND_MAY:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_MAY;
                 break;
-            case HAPPY_KIND_JUNE:
+            case hha::HAPPY_KIND_JUNE:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_JUNE;
                 break;
-            case HAPPY_KIND_AUGUST:
+            case hha::HAPPY_KIND_AUGUST:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_AUGUST;
                 break;
-            case HAPPY_KIND_OCTOBER:
+            case hha::HAPPY_KIND_OCTOBER:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_OCTOBER;
                 break;
-            case HAPPY_KIND_NOVEMBER:
+            case hha::HAPPY_KIND_NOVEMBER:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_NOVEMBER;
                 break;
-            case HAPPY_KIND_DECEMBER:
+            case hha::HAPPY_KIND_DECEMBER:
                 m_Message = NPC_HONMA_COMMENTARY_BONUS_DECEMBER;
                 break;
             }
@@ -1536,12 +1477,12 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
         }
         SvHhaEvaluation* hha = &player->hhaHouse;
         if (m_IsSecondItem) {
-            if (hha->houseUnk5 != COMMENT_KIND_NONE) {
+            if (hha->houseUnk5 != hha::COMMENT_KIND_NONE) {
                 *index = 0;
                 m_ItemComment = ITEM_COMMENT_2;
             }
         } else {
-            if (hha->houseUnk3 != COMMENT_KIND_NONE) {
+            if (hha->houseUnk3 != hha::COMMENT_KIND_NONE) {
                 *index = 0;
                 m_ItemComment = ITEM_COMMENT_1;
             }
@@ -1568,7 +1509,7 @@ s32 AcNpcSpHonma::TalkRecept::BranchCommentary(u32* index, u32 param)
     case BRANCH_COMMENTARY_BONUS: {
         *index = 1;
         SvPlayer* player = SvGetCurrentPlayer();
-        if (player != NULL && player->hhaHouse.houseUnk9 != BONUS_KIND_NONE) {
+        if (player != NULL && player->hhaHouse.houseUnk9 != hha::BONUS_KIND_NONE) {
             *index = 0;
         }
         break;

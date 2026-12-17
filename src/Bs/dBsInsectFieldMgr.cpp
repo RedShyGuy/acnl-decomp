@@ -306,7 +306,7 @@ bool BsInsectFieldMgr::CreateBees(const nn::math::VEC3* position)
 // 0x002AB0A8
 bool BsInsectFieldMgr::RollFlea()
 {
-    const SpawnEntry* entry = Func701AA8(time::GetCurrentDate());
+    const SpawnEntry* entry = GetInsectSpawnTable(time::GetCurrentDate());
     u16 low = 0;
     while (entry->id != item::INSECT_ID_FLEA) {
         low = entry->rate;
@@ -443,9 +443,9 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
         return false;
     }
     const SvPlayerUnlockedItems* unlocked = &player->unlockedItems;
-    const u8 season = Func7014C4(time::GetCurrentDate());
-    if (m_DreamListSeason != season) {
-        m_DreamListSeason = season;
+    const u8 period = GetInsectPeriod(time::GetCurrentDate());
+    if (m_DreamListPeriod != period) {
+        m_DreamListPeriod = period;
         Func702450(m_DreamList);
         // (the listed insects the player has caught; the last of them is moved to the end of the list)
         s32 listIndex = 0;
@@ -460,7 +460,7 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
             if (listKind != item::KIND_INSECT) {
                 continue;
             }
-            if (!unlocked->Func771214(item::KIND_INSECT, listIndex)) {
+            if (!unlocked->IsUnlockedOfKind(item::KIND_INSECT, listIndex)) {
                 continue;
             }
             count++;
@@ -479,7 +479,7 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
     if (m_DreamList[0] == id || m_DreamList[1] == id) {
         return true;
     }
-    return unlocked->Func771214(item::KIND_INSECT, id);
+    return unlocked->IsUnlockedOfKind(item::KIND_INSECT, id);
 }
 
 // 0x002AB768
@@ -888,11 +888,11 @@ u8 BsInsectFieldMgr::PickInsect()
             }
             if (value < 95) {
                 SvFgName feather = SvFgName::MakeOfKind(item::KIND_FEATHER, value % 7);
-                return Func70162C(feather);
+                return GetInsectId(feather);
             }
         }
     }
-    const SpawnEntry* entry = Func701AA8(time::GetCurrentDate());
+    const SpawnEntry* entry = GetInsectSpawnTable(time::GetCurrentDate());
     const u32 value = netgame::Func2FF63C(s_SpawnRateTotal);
     while (entry->rate <= value) {
         entry++;
@@ -1153,7 +1153,7 @@ bool BsInsectFieldMgr::CanAppear(u8 id, u32 mode, const nn::fnd::DateTimeParamet
     for (s32 i = 0; i < 6; i++) {
         nn::fnd::DateTimeParameters at = *date;
         time::SetHour(&at, s_InsectHours[i]);
-        const SpawnEntry* entry = Func701AA8(&at);
+        const SpawnEntry* entry = GetInsectSpawnTable(&at);
         while (entry->id != id) {
             if (entry->rate == s_SpawnRateTotal) {
                 break;
@@ -1210,7 +1210,7 @@ oml::framework::Result BsInsectFieldMgr::Initialize()
         s_pInstance = this;
         m_SpawnTimer = m_SpawnInterval = s_SpawnIntervals[stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent())];
         m_Serial = 0;
-        m_DreamListSeason = 6;
+        m_DreamListPeriod = INSECT_PERIOD_NUM;
         m_DungBeetleSnowball = -1;
         m_ActorTimers[0] = ACTOR_TIMER_FRAMES;
         m_ActorTimers[1] = ACTOR_TIMER_FRAMES;
@@ -1371,7 +1371,7 @@ bool BsInsectFieldMgr::IsInsectOfToday(u8 id)
         const SpawnEntry* prevTable = NULL;
         bool prevIsRainy = true;
         do {
-            const SpawnEntry* table = Func701AA8(&date);
+            const SpawnEntry* table = GetInsectSpawnTable(&date);
             const bool isRainy = weather::GetWeather(date) > weather::WEATHER_CLOUDY;
             time::AddHours(&date, 1);
             if (prevTable == table && prevIsRainy == isRainy) {
@@ -1445,7 +1445,7 @@ void BsInsectFieldMgr::CreateHeaps()
 // 0x002ADD48
 BsInsectFieldMgr::BsInsectFieldMgr()
     : m_IsVram(0), m_pNewest(NULL), m_pFree(NULL), m_pRes1(NULL), m_pRes2(NULL), m_Unknown11E4(0),
-      m_DreamListSeason(0), m_SpawnInterval(0), m_SpawnTimer(0), m_AntTimer(0), m_Serial(0), m_Unknown1203(0),
+      m_DreamListPeriod(0), m_SpawnInterval(0), m_SpawnTimer(0), m_AntTimer(0), m_Serial(0), m_Unknown1203(0),
       m_Unknown1204(0), m_FleeTimer(0), m_NeedsNetStateRefresh(0), m_IsStoppedByEvent(0), m_DungBeetleSnowball(0),
       m_InitState(INIT_STATE_HEAPS), m_InitIndex(0), m_IsSpawnOnInit(0), m_IsCreateOnInit(0)
 {

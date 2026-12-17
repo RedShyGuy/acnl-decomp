@@ -95,7 +95,7 @@ bool AcInsectFieldFlyPursue::UpdatePursueTarget()
         return false;
     }
     nn::math::VEC3 target = *player;
-    if (Func701144(&target, &m_BasePosition, IsUnitPassable) & 3) {
+    if (TraceUnitLine(&target, &m_BasePosition, IsUnitPassable) & UNIT_LINE_MOVED) {
         m_TargetPosition = target;
         m_IsOverSide = false;
         return true;

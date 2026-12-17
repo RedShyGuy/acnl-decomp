@@ -1,6 +1,8 @@
 #pragma once
 
 #include "decomp.h"
+// (Matrix34CalcCtr::makeST is inline and writes the members of the matrix)
+#include "nn/math/math_MTX34.h"
 
 #include <math.h>
 

@@ -46,3 +46,8 @@ void TextureImage16::SetPixel(u32 x, u32 y, u16 value)
 {
     m_pData[GetIndex(x, y)] = value;
 }
+
+// 0x006A3720 (name is ours)
+TextureImage8::TextureImage8(const void* resTexture) : TextureImage(resTexture)
+{
+}

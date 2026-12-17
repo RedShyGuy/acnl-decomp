@@ -47,7 +47,7 @@ bool fgobj::ObjectStump::Update()
         } else if (opacity > 1.0f) {
             opacity = 1.0f;
         }
-        m_Shadow.m_Opacity = opacity;
+        m_Shadow.m_Alpha = opacity;
     }
     return false;
 }

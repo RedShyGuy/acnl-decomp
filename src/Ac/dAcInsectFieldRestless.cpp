@@ -181,7 +181,7 @@ bool AcInsectFieldRestless::SetNextTarget(const nn::math::VEC3* threat, f32 dist
         }
     }
     if (isFurther) {
-        if (!(Func701144(&target, static_cast<const nn::math::VEC3*>(&m_Position), isOnPart ? IsPartUnitFree : m_UnitTest) & 3)) {
+        if (!(TraceUnitLine(&target, static_cast<const nn::math::VEC3*>(&m_Position), isOnPart ? IsPartUnitFree : m_UnitTest) & UNIT_LINE_MOVED)) {
             m_TargetPosition = neighbor;
             UpdateTargetHeight();
             return true;

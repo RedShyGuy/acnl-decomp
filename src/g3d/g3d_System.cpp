@@ -1,5 +1,6 @@
 #include "g3d/g3d_System.h"
 #include "g3d/dFuncNode.h"
+#include "graphic/dShadow.h"
 #include <new>
 #include "Bs/dBsLightMgr.h"
 #include "Bs/dBsSeadParticleMgr.h"
@@ -422,7 +423,7 @@ void DrawFirstScene(u32 drawMode)
 {
     // while the engine renders, the game only resets its draw lists
     if (s_IsRendering) {
-        Func6F01A0();
+        graphic::ClearShadowLists();
         return;
     }
     Render(drawMode, SCENE_FIRST);

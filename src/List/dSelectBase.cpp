@@ -33,8 +33,6 @@ ssys::ma::LoadSplit s_SortLoader;
 
 // the first item ID of the sort table
 const u16 SORT_FIRST_ID = 0x2000;
-// the value the item lists pass to Func6F0438/Func6F0608
-const u32 ITEM_LIST_VALUE = 178;
 } // namespace
 
 // 0x001AF8FC slot 0x40
@@ -288,23 +286,23 @@ void SelectBase::SetNames(script::WordFix<33>* words, const u16* ids, u32 num)
 }
 
 // 0x001B062C
-s32 SelectBase::CollectIds(u16* ids, u8 group, bool isSome)
+s32 SelectBase::CollectIds(u16* ids, u8 kind, bool isDesignerOnly)
 {
-    const u32* bits = g_pSvCurrentPlayer->unlockedItems.bits;
-    u8 list[7104];
-    Func6F05B8(list);
-    if (isSome) {
-        Func6F0438(list, bits, group, ITEM_LIST_VALUE);
+    const SvPlayerUnlockedItems* items = &g_pSvCurrentPlayer->unlockedItems;
+    SvItemKindList list;
+    list.Clear();
+    if (isDesignerOnly) {
+        list.BuildGroup(items, kind, item::GROUP_HAPPY_HOME_DESIGNER);
     } else {
-        Func6F02F4(list, bits, group);
-        if (group == 5) {
-            Func6F0608(list, ITEM_LIST_VALUE);
+        list.Build(items, kind);
+        if (kind == item::KIND_DUMMY_FTR) {
+            list.RemoveGroup(item::GROUP_HAPPY_HOME_DESIGNER);
         }
     }
-    const s32 num = Func7712C0(list);
+    const s32 num = list.GetCount();
     s32 count = 0;
     for (s32 i = 0; i < num; i++) {
-        SvFgName name(Func771278(list, group, i));
+        SvFgName name(list.GetName(kind, i));
         if (Func76A66C(&name)) {
             *ids++ = GetFgNameId(&name);
             count++;

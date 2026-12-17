@@ -109,6 +109,8 @@ public:
     FieldGrass* GetGrass() const; // 0x0058229C
     // the grass in use (inline in the field builders; name is ours)
     void SetGrass(FieldGrass* grass) { m_pGrass = grass; }
+    // (inline; name is ours) the grass in use
+    FieldGrass* GetGrassInUse() const { return m_pGrass; }
 
     // the fields by FieldName (name is ours; the field code clears 30, 31 and 32..41)
     static Field* s_pFields[42];

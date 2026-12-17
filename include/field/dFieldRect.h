@@ -55,6 +55,14 @@ struct FieldRect {
         max.y += offset.y;
         return *this;
     }
+    // sets the bounds (name is ours)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void Set(const Vector2i& min_, const Vector2i& max_) // 0x0052F834
+    {
+        min.x = min_.x;
+        min.y = min_.y;
+        max.x = max_.x;
+        max.y = max_.y;
+    }
     // grows the rectangle so that it contains the position (name is ours)
     void Include(const Vector2i& pos); // 0x0052F858
 

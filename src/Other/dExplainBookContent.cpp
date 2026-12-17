@@ -117,10 +117,10 @@ void ExplainBookContent::UpdateTexts()
             m_TimeLabel.SetText(&word);
             m_TimeLabel.CommitText();
         }
-        Func701C48(&season, &value, &m_Item);
+        GetInsectBookTexts(&season, &value, &m_Item);
         SetSeasonText(season);
         SetTimeText(value);
-        SetSizeMmText(Func701D38(&m_Item));
+        SetSizeMmText(GetCaughtInsectSize(&m_Item));
     } else if (m_Item.GetKind() == item::KIND_FISH) {
         {
             script::WordFix<20> word;

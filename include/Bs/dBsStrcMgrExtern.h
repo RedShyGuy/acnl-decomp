@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "field/dFieldTypes.h"
 #include "nn/math/math_Vector3.h"
 
 class Actor;
@@ -67,7 +68,7 @@ void Func242E44(s32 x, s32 z, u8 kind); // 0x00242E44
 void Func2425D8(s32 x, s32 z, u8 kind); // 0x002425D8
 void Func242D00(); // 0x00242D00
 struct FieldRect;
-void Func6FB77C(FieldRect* rect, bool flag); // 0x006FB77C
+void Func6FB77C(const FieldRect* rect, FieldName field); // 0x006FB77C
 
 // the position of a structure (a module function)
 const nn::math::VEC3* Func150428(AcStrc* strc); // 0x00150428 (ModuleOutdoor +0x07E690)

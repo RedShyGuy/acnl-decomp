@@ -16,9 +16,6 @@ class FloatColor;
 namespace bgcheck {
 class MoveBg;
 } // namespace bgcheck
-namespace graphic {
-struct Shadow;
-} // namespace graphic
 namespace item {
 struct ParamItemEntry;
 } // namespace item
@@ -86,14 +83,6 @@ bool IsUnitStandable(s32 x, s32 z); // 0x004E5084 (name is ours)
 bool Func583604(s32 x, s32 z, u8 layer, stage::Name stage); // 0x00583604
 // the sound of the floor under position (-1: none)
 s32 Func6C7264(const nn::math::VEC3* position); // 0x006C7264
-// the box of the furniture moves with it
-void Func6F8814(bgcheck::MoveBg* bg, const nn::math::VEC3* base, const math::Angle16* angle, f32 scale); // 0x006F8814
-
-// --- the blob shadows (a pool at 0x00958338)
-graphic::Shadow* AllocShadow(); // 0x006EFFDC (name is ours)
-void FreeShadow(graphic::Shadow* shadow); // 0x006F016C (name is ours)
-void SetShadow(graphic::Shadow* shadow, const nn::math::VEC3* position, s16 angle, u32 unknown, u32 kind, f32 sizeX,
-               f32 sizeZ, f32 height); // 0x006EFC58 (name is ours)
 
 // --- items and their parameters
 // the item is a hanging item (meaning unknown)

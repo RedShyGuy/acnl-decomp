@@ -2,6 +2,7 @@
 #include "ftr/dFtrApi.h"
 
 #include "Ac/dAcFtrExtern.h"
+#include "graphic/dShadow.h"
 #include "Ac/dAcPlayer.h"
 #include <cfloat>
 #include <cstdlib>
@@ -639,11 +640,11 @@ void AcFtr::UpdateShadow(const nn::math::VEC3* position)
         if (m_pShadow == NULL) {
             return;
         }
-        SetShadow(m_pShadow, position, m_Rotation.y.value, 0, GetShadowKind(), m_ShadowSize.x, m_ShadowSize.z,
-                  position->y);
+        m_pShadow->SetOnGround(position, m_Rotation.y.value, false, GetShadowKind(), m_ShadowSize.x, m_ShadowSize.z,
+                               position->y);
     }
     if (m_pShadow != NULL) {
-        Func6EFBF0(m_pShadow);
+        m_pShadow->AddToList();
     }
 }
 
@@ -989,7 +990,7 @@ light:
         Func1E73B0(Func769540(&m_CreateArg.item), m_State != STATE_SOLD, stage::GetCurrent(), true);
     }
     if (m_pShadow != NULL) {
-        FreeShadow(m_pShadow);
+        graphic::FreeShadow(m_pShadow);
         m_pShadow = NULL;
     }
     stage::GetScene()->m_FtrSoundBanks.Free(&m_SoundHandle);
@@ -1269,7 +1270,7 @@ void AcFtr::SetupShadow()
     const u32 kind = GetShadowKind();
     if (!(m_Flags & FLAG_SHADOW)) {
         if (m_pShadow != NULL) {
-            FreeShadow(m_pShadow);
+            graphic::FreeShadow(m_pShadow);
             m_pShadow = NULL;
         }
         return;
@@ -1282,7 +1283,7 @@ void AcFtr::SetupShadow()
         m_ShadowSize.z *= 0.6f;
     }
     if (m_pShadow == NULL) {
-        m_pShadow = AllocShadow();
+        m_pShadow = graphic::AllocShadow();
         if (m_pShadow == NULL) {
             m_Flags &= ~FLAG_SHADOW;
             return;
@@ -1290,7 +1291,7 @@ void AcFtr::SetupShadow()
     }
     nn::math::VEC3 position;
     GetDrawPosition(&position);
-    SetShadow(m_pShadow, &position, m_Rotation.y.value, 0, kind, m_ShadowSize.x, m_ShadowSize.z, position.y);
+    m_pShadow->SetOnGround(&position, m_Rotation.y.value, false, kind, m_ShadowSize.x, m_ShadowSize.z, position.y);
 }
 
 // 0x00571984 slot 0x88
@@ -3572,7 +3573,7 @@ void AcFtr::UpdateBg()
         stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage::GetCurrent())) {
         center.y = FdInfo::GetUnitHeight(m_CreateArg.x + 1, m_CreateArg.y, FIELD_NAME_CURRENT);
     }
-    Func6F8814(this, &center, &m_Rotation.y, m_BgScale);
+    UpdateBox(center, m_Rotation.y, m_BgScale);
 }
 
 // 0x00577EF8

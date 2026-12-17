@@ -16,6 +16,7 @@
 #include "Sv/dSvNpcRef.h"
 #include "Sv/dSvPersonalId.h"
 #include "Sv/dSvPlayerFlags.h"
+#include "Sv/dSvPlayerActivity.h"
 
 struct SvEmoticons {
     // (copy for the game; name is ours) the player has an emotion
@@ -120,13 +121,46 @@ struct SvHhaEvaluation {
     // the theme ends
     bool HasTheme() const; // 0x0070FA0C
     void ClearTheme(); // 0x001DF6FC
+    // (game code, not decompiled yet; name is ours) the house points of the evaluation; marks the evaluation as done
+    // (evaluationType bits 0/1) and unlocks the gold exteriors (with a theme) or the awards by the points
+    void SetHousePoints(u32 points); // 0x001DF708
+    // (game code, not decompiled yet; names are ours) the results of the evaluation are cleared (the items empty, the
+    // comment ranks 5 = none, ...) / the bits of houseUnk15: 1 a room of the theme challenge has deductions, 2 the
+    // necessities are there, 4 they are of one series (hha::EvaluateThemeChallenge)
+    void ResetResult(); // 0x001DF54C
+    void SetDeductionFlag(); // 0x001DF53C
+    void SetNecessitiesFlag(); // 0x001DF5BC
+    void SetNecessitySeriesFlag(); // 0x001DF52C
+    // (game code, not decompiled yet; names are ours) hhaItem1 / houseUnk10 (hha::ChooseRuleComment/ChooseBonusComment)
+    void SetHhaItem1(u16 item); // 0x001DF5D4
+    void SetHouseUnk10(u8 value); // 0x001DF5CC
 };
 ASSERT_SIZE(SvHhaEvaluation, 0x2C);
 
+// The Dream Address of a player (the code of 40 bits and dcPart3 above it make the address of 48 bits that Func77131C
+// returns; the method names are ours).
 struct SvDreamAddress {
-    /* 0x0000 */ u32 dcPart1;
-    /* 0x0004 */ u32 dcPart2; // Code checks it's less than 1, aka 0
-    /* 0x0008 */ bool hasDreamAddress;
+    // flags: the address is set (Func771358)
+    static const u8 FLAG_IS_SET = 1;
+
+    SvDreamAddress(); // 0x006F0874
+    // from the address of 48 bits (the code in the low 40 bits, dcPart3 above), set or not (ModuleDream)
+    SvDreamAddress(const SvU64& address, bool isSet); // 0x006F0844
+    // empty (only the modules call it)
+    ~SvDreamAddress(); // 0x006F088C
+    SvDreamAddress& operator=(const SvDreamAddress& other); // 0x006F077C
+    // all zero (the code of the constructor)
+    void Clear(); // 0x006F082C
+    // the address is no longer set (the code stays)
+    void ClearIsSet(); // 0x006F0728
+    // the address is set to the code; when it changes and isResetPart3, dcPart3 becomes 0
+    void Set(u64 code, bool isResetPart3); // 0x006F0738
+    // dcPart3 for a new address: the high four bits a random number of the range of the region of the town (Japan
+    // 1..3, the Americas 4..5, Europe 6..7, Korea 8, other regions 9), the low four bits a random 10..15
+    void InitPart3(); // 0x006F0798
+
+    /* 0x0000 */ SvU64 code; // (research names: dcPart1, dcPart2; the code checks that the high word is 0)
+    /* 0x0008 */ u8 flags; // FLAG_*
     /* 0x0009 */ u8 dcPart3;
     /* 0x000A */ u16 pad_0xA;
 };
@@ -521,22 +555,39 @@ u8 GetValidHairColor(const SvPlayerAppearance* appearance); // 0x00713788
 // (the parts of the player with their own constructors; names are ours)
 // the bit field of the unlocked items (one bit per item index)
 struct SvPlayerUnlockedItems {
-    SvPlayerUnlockedItems() { Clear(); }
-    // (game code, not decompiled yet) all bits are cleared / the bit of an item is set
+    // (inline; the copy is for the array constructor of the code 0x002D4538)
+    SvPlayerUnlockedItems() { Clear(); } // 0x006F0714
+    // the copy word by word (a loop in the original, inline in SvFgNameSet::KeepUnlocked/RemoveUnlocked)
+    SvPlayerUnlockedItems(const SvPlayerUnlockedItems& other) { *this = other; }
+    SvPlayerUnlockedItems& operator=(const SvPlayerUnlockedItems& other) // 0x0024AC40
+    {
+        for (u32 i = 0; i < 0xBA; i++) {
+            bits[i] = other.bits[i];
+        }
+        return *this;
+    }
+    // all bits are cleared (names are ours)
     void Clear(); // 0x0024ABA8
-    bool Func7711D4(SvFgName item) const; // 0x007711D4
-    // (game code, not decompiled yet) true when all items of the kind are unlocked (searches the table 0x00AD3F1C;
-    // AcPlayer::HasCaughtAllInsects)
-    bool Func770D54(u8 kind) const; // 0x00770D54
+    // (a copy in the shared code) the bit of the item is set (false: the item has no index)
+    bool IsUnlocked(SvFgName item) const; // 0x007711D4
+    // (a copy in the shared code) true when all items of the kind are unlocked: builds the list g_UnlockedKindList of
+    // the kind and tests its last place (AcPlayer::HasCaughtAllInsects)
+    bool IsKindComplete(u8 kind) const; // 0x00770D54
     // the number of unlocked items of the kind (with isMarkedOnly only the items with bit 4 of
     // ParamItemEntry::unk_0x1B[1], meaning unknown; the census counts the villager pictures with item::KIND_BROMIDE;
     // inline copy in the shared code; name is ours)
     u32 CountOfKind(u8 kind, bool isMarkedOnly) const; // 0x00770E84
-    // (game code, not decompiled yet) the bit of the item of kind and index (SvFgName::MakeOfKind) is set
-    bool Func771214(u8 kind, s32 index) const; // 0x00771214
-    // (game code, not decompiled yet) sets the bit of the item (not for kinds without parameters, and without
-    // always not for insects and fish); false when it was not set
+    // (a copy in the shared code) the bit of the item of kind and index (SvFgName::GetNameOfKind) is set
+    bool IsUnlockedOfKind(u8 kind, s32 index) const; // 0x00771214
+    // sets the bit of the item (not for kinds without parameters, and without always not for insects and fish); false
+    // when it was not set
     bool Unlock(const SvFgName& item, bool always); // 0x006F02A4
+    // (names are ours) the bit of the item is set / cleared (false: the item has no index)
+    bool Set(const SvFgName& item); // 0x0024ABB0
+    bool Reset(const SvFgName& item); // 0x0024ABF8
+    // the villager pictures, the insects, the fish and the sea creatures are removed (s_RemovedKinds; a copy of the
+    // unlocked items of the players in code 0x002D42AC)
+    void RemovePicturesAndCreatures(); // 0x006F0230
 
     /* 0x0000 */ u32 bits[0xBA];
 };
@@ -1103,7 +1154,7 @@ struct SvPlayer : SvPlayerUnk0 {
     // unk_0x8F77[12] each / the Mii part (0x0058381C) / the bit of an item of the kind 44 / bells from Reese are
     // added / the bits of the kind 44 are cleared / the meow coupons get the value of the initiative / a bit below
     // 0x18F
-    // the play time goes up (at most to the largest time); every full minute goes to Func6F0C80(SV_ACTIVITY_PLAY_MINUTES, minutes), the
+    // the play time goes up (at most to the largest time); every full minute goes to SvAddActivity(SV_ACTIVITY_PLAY_MINUTES, minutes), the
     // seconds are collected over the calls (name is ours, after SvGardenData::AddPlaytime)
     void AddPlaytime(s64 time); // 0x006BD504
     void UpdateDebt(); // 0x006BD90C
@@ -1208,7 +1259,7 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8AC1 */ u8 goldExteriorsUnlockedDupe;
     /* 0x8AC2 */ u8 hhaUnk1;
     /* 0x8AC3 */ u8 hhaUnk2; // READU8(CurrentHouseTheme+1) | 0x80; Only When Exterior/Theme???
-    /* 0x8AC4 */ u8 hhaUnk3[0x1C]; // Come back to later
+    /* 0x8AC4 */ SvPlayerActivity activity; // the counters of the week (research name: hhaUnk3)
     /* 0x8AE0 */ SvPlayerInitiative initiative;
     /* 0x8D1C */ SvPlayerMeowCoupons meowCouponData;
     /* 0x8D4C */ SvPlayerUnk8D4C unk_0x8D4C;
@@ -1266,9 +1317,10 @@ struct SvPlayerData {
     // the checksums of the players / all of them are right (names are ours)
     DECOMP_NOINLINE void UpdateChecksums(); // 0x0071AE00
     DECOMP_NOINLINE bool AreChecksumsValid(bool isLogged); // 0x0071AE60
-    // (game code, not decompiled yet; names are ours) the player with a personal id (NULL: none), the number of players
-    // with a valid personal id, the index of a player (4: none)
+    // the player with a personal id (NULL: none; name is ours)
     SvPlayer* Find(const SvPersonalId* id); // 0x0071AC00
+    // (game code, not decompiled yet; names are ours) the number of players with a valid personal id, the index of a
+    // player (4: none)
     u32 CountValid(); // 0x0071AC58
     u32 GetIndex(const SvPlayer* player); // 0x0030A1FC
 
@@ -1292,8 +1344,6 @@ s32 Func76A018(const SvFgName* item); // 0x0076A018
 // (name is ours) the item is a rental tool (SvFgName::NAME_RENTAL_*: axe, net, rod, shovel, can, slingshot, toy hammer,
 // wet suit; the wrapped bit 0x8000 is ignored)
 bool IsRentalItem(const SvFgName* item); // 0x00769644
-// (open) the insect id of an item (item::InsectID)
-u8 Func70162C(const SvFgName& item); // 0x0070162C
 u8 Func61643C(const SvFgName& item); // 0x0061643C
 void Func617740(s32* index, item::Kind* kind, s32 id); // 0x00617740
 // (open) the item kind (item::Kind, as a word) and index of an insect id (the insect counterpart of Func617740)
@@ -1302,12 +1352,10 @@ bool Func76EE94(SvPlayer* player, const SvNpcRef* npc, s32 index); // 0x0076EE94
 u16 Func76981C(const SvFgName& item); // 0x0076981C
 void Func20C8AC(SvPlayer* player, u32 a, u32 b, u32 c, const SvTownId* town, u32 townSlot); // 0x0020C8AC
 void Func24E2B4(SvEmoticons* emoticons); // 0x0024E2B4
-void Func6F0B74(u8* data); // 0x006F0B74
 void Func24CE14(SvPlayerSpecialMail* mail); // 0x0024CE14
 void Func24AD90(SvPlayerInitiative* initiative); // 0x0024AD90
 // (the parts of the player when it is cleared, Clear)
 void Func20CABC(SvPlayer* player); // 0x0020CABC
-void Func6F0B80(u8* data); // 0x006F0B80
 void Func5C7230(); // 0x005C7230
 void Func24E2D0(SvEmoticons* emoticons); // 0x0024E2D0
 void Func24CE90(SvPlayerSpecialMail* mail); // 0x0024CE90

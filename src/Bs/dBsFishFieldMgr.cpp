@@ -520,7 +520,7 @@ bool BsFishFieldMgr::CanSpawn(u8 id)
             if (listKind != item::KIND_FISH && listKind != item::KIND_DIVE_FISH) {
                 continue;
             }
-            if (!unlocked->Func771214(listKind, listIndex)) {
+            if (!unlocked->IsUnlockedOfKind(listKind, listIndex)) {
                 continue;
             }
             isCaught[j] = true;
@@ -547,7 +547,7 @@ bool BsFishFieldMgr::CanSpawn(u8 id)
     if (list[0] == id || list[1] == id) {
         return true;
     }
-    return unlocked->Func771214(kind, index);
+    return unlocked->IsUnlockedOfKind(kind, index);
 }
 
 // 0x00252C58

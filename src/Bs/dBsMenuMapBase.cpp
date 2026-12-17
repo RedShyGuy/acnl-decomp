@@ -5,6 +5,7 @@
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsStrcMgrExtern.h"
+#include "field/dFieldQuery.h"
 #include "font/dMgr.h"
 #include "isfactory/isfactory_Api.h"
 #include "netgame/dGameFunctions.h"
@@ -43,7 +44,6 @@ const u8* Func71E300(const u8* section, u32 index); // 0x0071E300
 bool Func720970(const u8* house); // 0x00720970
 bool Func7209EC(const u8* house); // 0x007209EC
 bool Func720900(const u8* house); // 0x00720900
-void Func6F9FF4(nn::math::VEC3* position); // 0x006F9FF4
 // (ModuleTour) the position of a tour icon / its second kind
 const nn::math::VEC3* Func14FE50(void* tour, u32 index, u32 player); // 0x0014FE50 (ModuleTour)
 bool Func14FE90(void* tour, u32 index, u32 player); // 0x0014FE90 (ModuleTour)
@@ -542,7 +542,7 @@ void BsMenuMapBase::UpdateMarkerIcon()
         return;
     }
     nn::math::VEC3 world;
-    Func6F9FF4(&world);
+    GetAutoCampAcrePositionIfAny(&world);
     const f32 unitsPerPixel = 512.0f / m_AcreSize.x;
     const s32 unitX = static_cast<s32>(world.x / unitsPerPixel + 0.5f);
     const s32 unitZ = static_cast<s32>(world.z / unitsPerPixel + 0.5f);

@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
+#include "Sv/dSvFgNameSet.h"
 
 // Game functions the script code calls that are not decompiled yet. Names after what script does with them (ours);
 // FuncXXXXXX while the purpose is unknown.
@@ -67,16 +68,7 @@ f32 Func5D2A6C(u16 value); // 0x005D2A6C
 // a random number in [0, max)
 u32 GetRandom(u32 max); // 0x002FF63C
 
-// a set of item names to pick from at random (the purpose of the kinds is unknown; names are ours)
-struct SvFgNameSet
-{
-    SvFgNameSet(); // 0x002FC318
-    // all bits are cleared (the code of SvPlayerUnlockedItems::Clear; armlink folded them)
-    void Clear(); // 0x0024ABA8 (folded)
-
-    // (the constructor clears 0x2E8 bytes with 0x0024ABA8, like SvPlayerUnlockedItems: one bit per item index)
-    u32 bits[0xBA];
-};
+// (SvFgNameSet, a set of item names to pick from at random, is in Sv/dSvFgNameSet.h)
 void SetupFgNameSet(SvFgNameSet* set, s32 group); // 0x002FC334 (item::Group)
 void RemoveFgName(SvFgNameSet* set, const SvFgName* name); // 0x002FED0C
 SvFgName PickFgName(SvFgNameSet* set); // 0x002FED5C

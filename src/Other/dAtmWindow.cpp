@@ -121,7 +121,7 @@ void AtmWindow::Apply()
             u32 bells = m_Input;
             netgame::EnqueuePacket(netgame::PACKET_DONATION, netgame::PLAYER_NO_TARGET_ALL, &bells, sizeof(bells));
         }
-        Func6F0C80(SV_ACTIVITY_DONATION, m_Input);
+        SvAddActivity(SV_ACTIVITY_DONATION, m_Input);
         break;
     case KIND_COUPONS: {
         GetCoupons(player).Sub(m_Input);

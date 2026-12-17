@@ -35,8 +35,13 @@ enum FieldName : u8
     FIELD_NAME_PLAYER_HOUSE_3_BACK = 25,
     // the museum exhibits Museum_Showroom1..4
     FIELD_NAME_MUSEUM_SHOWROOM_1 = 26,
+    FIELD_NAME_MUSEUM_SHOWROOM_2 = 27,
+    FIELD_NAME_MUSEUM_SHOWROOM_3 = 28,
     FIELD_NAME_MUSEUM_SHOWROOM_4 = 29,
     // the fields of the island huts Island_Hut0..9 (the table 0x00953728 of the stage of a field)
+    // the island of the tours (stage LobbyIsland) and the field of the current tour (GetFieldName)
+    FIELD_NAME_LOBBY_ISLAND = 30,
+    FIELD_NAME_TOUR = 31,
     FIELD_NAME_ISLAND_HUT_0 = 32,
     FIELD_NAME_ISLAND_HUT_9 = 41,
 };

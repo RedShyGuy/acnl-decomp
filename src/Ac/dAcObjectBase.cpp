@@ -629,7 +629,7 @@ oml::framework::Result AcObjectBase::Draw()
         AddToScene();
     }
     if (m_ShadowSize > 0.0f) {
-        DrawShadow(&m_CurvedPosition, m_CurveAngle, false, 0, m_ShadowUnknown, m_ShadowSize, m_ShadowSize2,
+        graphic::PutTurnedShadow(&m_CurvedPosition, m_CurveAngle, false, 0, m_ShadowRotateY, m_ShadowSize, m_ShadowSize2,
                    GetShadowOffset(), m_ShadowOpacity);
     }
     return oml::framework::RESULT_SUCCESS;
@@ -768,7 +768,7 @@ AcObjectBase::AcObjectBase()
     m_ShadowSize = 0.0f;
     m_ShadowSize2 = 0.0f;
     m_ShadowOpacity = 1.0f;
-    m_ShadowUnknown = 0;
+    m_ShadowRotateY = 0;
     m_Acceleration = 0.0f;
     m_GroundHeight = 0.0f;
     m_ViewRadius = 0.0f;

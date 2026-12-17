@@ -142,18 +142,30 @@ public:
     // the parameters of an insect (80 bytes, the table of the insect actors)
     struct InsectParam
     {
-        u8 _unk00[0x10];
+        u32 unk00;            // 0x00
+        u32 fieldParamIndex;  // 0x04 the entry of BsShowMgr::GetInsectFieldParam that the field actor uses
+        const char* name;     // 0x08 (romanized Japanese, "Monsirocho")
+        const char* nameJp;   // 0x0C (Japanese)
         const char* path;   // 0x10 the model file ("Insect/ins_<name>.bcres")
         const char* path2;  // 0x14 a second model file ("Insect/m_ins_<name>.bcres"; AcObjectShow::Calc)
-        u8 _unk18[0x28 - 0x18];
+        const char* path3;  // 0x18 a third model file (only the Dung Beetle: its ball "Insect/m_ins_ball.bcres")
+        u32 unk1C;          // 0x1C
+        u32 unk20;          // 0x20
+        u32 unk24;          // 0x24 (only the Dung Beetle)
         f32 shadowSize;     // 0x28 (AcObjectBase::m_ShadowSize)
         f32 viewRadius;     // 0x2C of the view sphere of a new insect (AcObjectBase::FindInsectUnit, IsUnitInView)
         s32 fearRadius;     // 0x30 the radius of InsectFear (AcInsectCommon::m_Radius)
         s32 calmLevel;      // 0x34 InsectFear::m_CalmLevel
         s32 scaredLevel;    // 0x38 InsectFear::m_ScaredLevel
-        u8 _unk3C[0x4D - 0x3C];
+        u16 size;           // 0x3C the mean size of the insect (SvFgName unique value; MakeRandomInsectSize)
+        f32 sizeDeviation;  // 0x40 the deviation of the sizes (MakeRandomInsectSize, GetInsectSizeScale)
+        u32 contestPoints;  // 0x44 the points of the insect in the Bug-Off (0..100; the ranks of ChooseContestInsect)
+        u8 unk48;           // 0x48
+        u8 unk49;           // 0x49
+        u8 bookSeason;      // 0x4A the season text of the encyclopedia (GetInsectBookTexts)
+        u8 bookTime;        // 0x4B the time text of the encyclopedia (GetInsectBookTexts)
+        u8 isContestInsect; // 0x4C the Bug-Off can choose it (ChooseContestInsect)
         u8 isPermanent;     // 0x4D in a permanent entry (the bees, the ants)
-        u8 _unk4E[0x50 - 0x4E];
     };
 
     // an entry of a spawn table of the insects: the cumulative rate of s_SpawnRateTotal (the last entry has the total)
@@ -294,7 +306,7 @@ public:
     sead::CheckedArray<InsectResource, PERMANENT_ENTRY_NUM> m_Resources2; // 0x0F5C the bees, the ants
     s32 m_Unknown11E4;                                            // 0x11E4 (0 in the constructor)
     nn::math::VEC3 m_DefaultPosition;                             // 0x11E8 the Rafflesia (flies spawn there)
-    u8 m_DreamListSeason;                                         // 0x11F4 Func7014C4 of m_DreamList
+    u8 m_DreamListPeriod;                                         // 0x11F4 the InsectPeriod of m_DreamList
     s32 m_SpawnInterval;                                          // 0x11F8
     s32 m_SpawnTimer;                                             // 0x11FC
     u16 m_AntTimer;                                               // 0x1200

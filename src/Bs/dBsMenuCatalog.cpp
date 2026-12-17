@@ -1139,7 +1139,7 @@ BsMenuCatalog::BsMenuCatalog()
       m_Kind(KIND_NONE), m_CanOrder(0), m_pSkb(NULL), m_IsDialogOpen(false), m_IsSearchDone(false), m_IsDecided(true),
       m_IsSearch(false), m_pSearch(NULL)
 {
-    Func6F05B8(m_ItemIdList);
+    m_ItemIdList.Clear();
 }
 
 // 0x0021D380 slot 0x00

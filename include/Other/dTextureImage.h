@@ -42,3 +42,25 @@ struct TextureImage16 : public TextureImage
     void SetPixel(u32 x, u32 y, u16 value); // 0x001C51B0
 };
 ASSERT_SIZE(TextureImage16, 0xC);
+
+// an image of 8 bits per pixel (the grass of a field)
+struct TextureImage8 : public TextureImage
+{
+    TextureImage8(const void* resTexture); // 0x006A3720
+    // (inline; a copy for the game)
+    DECOMP_EMIT_COPY TextureImage8(u8* data, u32 width, u32 height) // 0x006A3730
+        : TextureImage(static_cast<u16*>(static_cast<void*>(data)), width, height)
+    {
+    }
+
+    // (copies for the game) the pixel at x, y
+    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetPixel(u32 x, u32 y) const // 0x00318094
+    {
+        return static_cast<const u8*>(static_cast<const void*>(m_pData))[GetIndex(x, y)];
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetPixel(u32 x, u32 y, u8 value) // 0x006A3704
+    {
+        static_cast<u8*>(static_cast<void*>(m_pData))[GetIndex(x, y)] = value;
+    }
+};
+ASSERT_SIZE(TextureImage8, 0xC);

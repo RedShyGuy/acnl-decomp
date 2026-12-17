@@ -60,7 +60,7 @@ public:
         s32 vf_0x144(u32* index, u32 param) override; // 0x0020FEF0 slot 0x144
 
         // the main room of the house of the current player gets a new wallpaper and carpet (GROUP_SAHARAH at random,
-        // the more likely the higher the two values of Func700CE8); the old ones go into the pocket
+        // the more likely the higher the feng shui counts 1 and 2 of the player, hha::GetFengShuiCounts); the old ones go into the pocket
         void Redecorate(); // 0x002100CC
 
         AcNpcSpRollan* GetRollan() const { return static_cast<AcNpcSpRollan*>(m_pNpc); }

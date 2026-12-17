@@ -53,12 +53,32 @@ struct SvBulletinBoardMessage {
 ASSERT_SIZE(SvBulletinBoardMessage, 0x1AC);
 
 // When a snowmen is built, 0x7FF8 is placed as a town item
+// the bits of SvSnowman::topSnowBallSize (the byte holds flags, see there; names are ours)
+enum SvSnowmanFlag : u8
+{
+    SNOWMAN_FLAG_BUILT = 1 << 0,       // the snowman stands (it has an item and an actor)
+    SNOWMAN_FLAG_LETTER = 1 << 1,      // a letter was requested (BsSnowBallMgr::RequestSnowmanLetter)
+    SNOWMAN_FLAG_UNKNOWN_2 = 1 << 2,
+    SNOWMAN_FLAG_UNKNOWN_3 = 1 << 3,   // no snowballs at random places while set (set by Build)
+};
+
+// (The code does not fit the names of the research: Build writes the two sizes of the snowballs into +0x8 and +0x9,
+// Func7719D0 compares them, and +0xA holds the flags SvSnowmanFlag; the names are kept until checked.)
 struct SvSnowman {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // (the constructor of the save data builds it; names are ours) no time, everything 0
     SvSnowman(); // 0x006F5E8C
-    // (game code, not decompiled yet; meaning unknown) BsInsectFieldMgr lets snowflakes appear in the snow season while
-    // a snowman with bit 0 of topSnowBallSize has it set
+    // (called by ModuleWinter) the snowman is built now (dayOfDeath = SvTimeSetNow) from the sizes of its two snowballs:
+    // each one minus 0.5, clamped to 0..0.75 and scaled to 0..255 (+0x8 the first, +0x9 the second); the flags become
+    // SNOWMAN_FLAG_BUILT and SNOWMAN_FLAG_UNKNOWN_3
+    void Build(f32 size0, f32 size1); // 0x006F5DC8
+    // (a copy in the shared code; meaning unknown) the two sizes decoded with s_SizeRange: true when the second one is
+    // in (0.85, 1] and the first one divided by it in [0.7, 1]; BsInsectFieldMgr lets snowflakes appear in the snow
+    // season while a snowman with bit 0 of topSnowBallSize has it set
     bool Func7719D0() const; // 0x007719D0
+
+    // the smallest and the largest size of a snowball (the bytes 0..255 are mapped onto it; name is ours; also read by
+    // the code 0x00771A64)
+    static const f32 s_SizeRange[2];
 
     /* 0x0000 */ SvTime dayOfDeath; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
     /* 0x0008 */ u8 bingoNumberOfTheDay; // Will be set when talking to the snowman
@@ -128,10 +148,24 @@ struct SvTownDataUnkEE28 {
     // (inline) Init; it is also called when the town data is cleared (game code, not decompiled yet; name is ours)
     SvTownDataUnkEE28() { Init(); }
     void Init(); // 0x001B20E8
+    SvTownDataUnkEE28(const SvTownDataUnkEE28& other); // 0x001B20FC
+    // (game code, not decompiled yet; names are ours) the item::Group (item::GROUP_TOWN_0..3) of a rank (0 the most
+    // common, 3 the rarest) for a kind (item::KIND_DUMMY_WALL / KIND_CARPET / KIND_DUMMY_FTR) and the share in
+    // percent (55, 30, 13 or 2 by the rank, table 0x0088F7A4) of each group
+    u32 GetGroupOfRank0(u8 kind) const; // 0x0070C060
+    u32 GetGroupOfRank1(u8 kind) const; // 0x0070C138
+    u32 GetGroupOfRank2(u8 kind) const; // 0x0070BFEC
+    u32 GetGroupOfRank3(u8 kind) const; // 0x0070C0C4
+    u32 GetShareOfGroup0(u8 kind) const; // 0x0070C1AC
+    u32 GetShareOfGroup1(u8 kind) const; // 0x0070C1E4
+    u32 GetShareOfGroup2(u8 kind) const; // 0x0070C220
+    u32 GetShareOfGroup3(u8 kind) const; // 0x0070C25C
 
-    /* 0x0000 */ u8 unk_0x0; // Group 1
-    /* 0x0001 */ u8 unk_0x1; // Group 1
-    /* 0x0002 */ u8 unk_0x2; // Group 1
+    // one byte per kind (walls, carpets, furniture; other kinds use the value 27): the ranks of the groups
+    // item::GROUP_TOWN_0..3 in two bits each (bits 6-7 group 0, 4-5 group 1, 2-3 group 2, 0-1 group 3)
+    /* 0x0000 */ u8 unk_0x0;
+    /* 0x0001 */ u8 unk_0x1;
+    /* 0x0002 */ u8 unk_0x2;
     /* 0x0003 */ u8 pad_0x3;
 };
 ASSERT_SIZE(SvTownDataUnkEE28, 0x4);

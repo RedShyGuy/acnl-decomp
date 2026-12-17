@@ -303,3 +303,9 @@ bool SvMuseum::IsArtComplete() const
 {
     return IsKindComplete(this, item::KIND_PICTURE, 25) && IsKindComplete(this, item::KIND_SCULPTURE, 8);
 }
+
+// 0x001B63D4 (name is ours)
+SvRoom* SvMuseumExhibit::GetRoom()
+{
+    return &museumRoom;
+}

@@ -193,7 +193,7 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
             m_pRecord->bits1E = (m_pRecord->bits1E & ~0xF) | (count & 0xF);
         }
     }
-    Func6F0C80(SV_ACTIVITY_VILLAGER_TALK, 1);
+    SvAddActivity(SV_ACTIVITY_VILLAGER_TALK, 1);
     SvNpc* npc = m_pSvNpc;
     if (npc == NULL) {
         return;
