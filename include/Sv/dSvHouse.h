@@ -100,6 +100,10 @@ struct SvRoom {
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
+    // (the lamps: netgame PACKET_UNKNOWN_70) a counter of index (< 10, the u16 at index * 2 of flags) is counted up / down to
+    // 0, then 0x002D51C0
+    void Func2D52D0(u32 index); // 0x002D52D0
+    void Func2D52E4(u32 index); // 0x002D52E4
     // the songs of the stereo (not a song: empty)
     void SetSongs(const SvFgName& playing, const SvFgName& next); // 0x002D5684
     // (inline copies; names are ours; the original calls them for each use)

@@ -2,23 +2,24 @@
 #include "demo/demo_Api.h"
 #include "Player/dPlayerApi.h"
 #include "demo/demo_Extern.h"
+#include "demo/dDemoOrders.h"
 
 namespace demo {
 // 0x0085F250
 extern const OrderFunctions s_OrderFunctions[ORDER_ID_NUM] = {
-    {Func1662A8, Func165ED4, Func189CD4, Func189BF8}, // ORDER_0
-    {Func165BDC, Func165750, Func189B74, Func1894C8}, // INTERACT
-    {Func1662B0, Func16574C, Func189CF4, Func189C00}, // DEFAULT_TALK
-    {Func165B20, Func16571C, Func189A5C, Func1894A4}, // ORDER_3
-    {Func165BB4, Func16573C, Func189B5C, Func1894BC}, // WARP
-    {Func16DDB0, Func16CB28, Func168E10, Func167F10}, // ORDER_5
-    {Func16DDB0, Func16CB28, Func168E10, Func167F10}, // CREDITS
-    {Func165B58, Func165734, Func189B4C, Func1894B8}, // PLAYER_THINK
-    {Func16C9E0, Func169B80, Func16635C, Func166270}, // ISLAND_FORCE_LEAVE_THINK
-    {Func168DD4, Func16636C, Func165688, PlayerEndDemoActionEntry}, // ORDER_9
-    {Func165BBC, Func165744, Func189B64, Func1894C4}, // SAVE
-    {Func166288, Func165ECC, Func189CC4, Func189BF4}, // ORDER_11
-    {Func169B54, Func168EFC, Func165C90, Func165B1C}, // NETGAME_LOCK
-    {Func165B28, Func165724, Func189B3C, Func1894B4}, // ORDER_13
+    {Order0Start, Order0Update, Order0End, Order0Finish}, // ORDER_0
+    {InteractStart, InteractUpdate, InteractEnd, InteractFinish}, // INTERACT
+    {DefaultTalkStart, DefaultTalkUpdate, DefaultTalkEnd, DefaultTalkFinish}, // DEFAULT_TALK
+    {Order3Start, Order3Update, Order3End, Order3Finish}, // ORDER_3
+    {WarpStart, WarpUpdate, WarpEnd, WarpFinish}, // WARP
+    {Order5Start, Order5Update, Order5End, Order5Finish}, // ORDER_5
+    {Order5Start, Order5Update, Order5End, Order5Finish}, // CREDITS
+    {PlayerThinkStart, PlayerThinkUpdate, PlayerThinkEnd, PlayerThinkFinish}, // PLAYER_THINK
+    {IslandForceLeaveThinkStart, IslandForceLeaveThinkUpdate, IslandForceLeaveThinkEnd, IslandForceLeaveThinkFinish}, // ISLAND_FORCE_LEAVE_THINK
+    {Order9Start, Order9Update, Order9End, PlayerEndDemoActionEntry}, // ORDER_9
+    {SaveStart, SaveUpdate, SaveEnd, SaveFinish}, // SAVE
+    {Order11Start, Order11Update, Order11End, Order11Finish}, // ORDER_11
+    {NetgameLockStart, NetgameLockUpdate, NetgameLockEnd, NetgameLockFinish}, // NETGAME_LOCK
+    {Order13Start, Order13Update, Order13End, Order13Finish}, // ORDER_13
 };
 } // namespace demo

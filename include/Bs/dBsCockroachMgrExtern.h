@@ -11,6 +11,8 @@ class AcCockroach;
 u32 Func14FF68(u32 index, u32 value1, u32 value2); // 0x0014FF68 (ModuleIndoor +0x00612C)
 void Func14FF70(AcCockroach* cockroach, AcCockroach** slot); // 0x0014FF70 (ModuleIndoor +0x006144)
 void Func14FDB0(AcCockroach* cockroach); // 0x0014FDB0 (ModuleIndoor +0x006A08)
+// (the handler of netgame::PACKET_COCKROACH_GONE, for a cockroach of the current stage)
+void Func14FD68(AcCockroach* cockroach); // 0x0014FD68 (ModuleIndoor +0x006BB0)
 
 // the members of AcCockroach that BsCockroachMgr reads (the class is not in the main program)
 struct CockroachFields

@@ -1,6 +1,8 @@
 #include "applet/dErrEulaMgr.h"
 #include "Player/dPlayerApi.h"
 #include "netgame/dIslandMgr.h"
+#include "netgame/dPacketHandlers.h"
+#include "netgame/dPacketId.h"
 
 #include "Bs/dBsSvMgr.h"
 #include "Bs/dBsTelop.h"
@@ -34,41 +36,6 @@ nn::math::VEC3_ s_TourDeskPositions[4];
 namespace {
 const u32 TOUR_NUM = 64;
 const u32 RETRY_FRAMES = 600;
-const u32 ISLAND_MAP_SIZE = 0x102A;
-
-enum Packet : u8
-{
-    PACKET_ISLAND_DATA = 25,
-    PACKET_RETIRE = 38,
-    PACKET_RETIRE_READY = 39,
-    PACKET_NEW_HOST = 40,
-    PACKET_REJOINED = 41,
-    PACKET_TOUR_SPLIT = 42,
-    PACKET_TOUR_GUEST_READY = 43,
-    PACKET_TOUR_LEAVING = 44,
-    PACKET_TOUR_RESULT = 45,
-    PACKET_TOUR_PLAYER_LEFT = 46,
-    PACKET_TOUR_ALL_STAY = 47,
-    PACKET_TOUR_START = 49,
-    PACKET_TOUR_DATA = 96,
-    PACKET_TOUR_ARRIVE = 97,
-    PACKET_DEPART_FOR_ISLAND = 99,
-    PACKET_ISLAND_ARRIVE = 100,
-    PACKET_ISLAND_ARRIVED = 101,
-    PACKET_SEA_DEPARTURE_DONE = 102,
-    PACKET_SEA_RETURN_DONE = 103,
-    PACKET_RETIRE_FROM_ISLAND = 106,
-    PACKET_ISLAND_TO_SEA = 107,
-    PACKET_ISLAND_RETURN = 108,
-    PACKET_TRIP_REQUEST = 110,
-    PACKET_TRIP_SELECTED = 111,
-    PACKET_TRIP_GUEST_READY = 112,
-    PACKET_TRIP_GUEST_NOT_READY = 113,
-    PACKET_TRIP_CANCEL_REQUEST = 114,
-    PACKET_TRIP_CANCEL = 115,
-    PACKET_TOWN_RETURN = 117,
-    PACKET_TRIP_LEAVE_ISLAND = 119,
-};
 
 // sends a packet without data to the guests
 DECOMP_ALWAYS_INLINE void SendToGuests(u8 packet)
@@ -397,7 +364,7 @@ void netgame::IslandMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (no != PLAYER_NO_HOST && (ExistsPlayer(no) || no == PLAYER_NO_INVALID)) {
-                    mgr->SendPacketBatch(no, NULL, NULL, 0, 20, 0, 0, 0);
+                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_TOUR_DATA_REQUEST, 0, 0, 0);
                 }
             }
             m_Confirms[1].Update(mgr->GetMyPlayerNo(), false);
@@ -880,7 +847,7 @@ void netgame::IslandMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (no != PLAYER_NO_HOST && (ExistsPlayer(no) || no == PLAYER_NO_INVALID)) {
-                    mgr->SendPacketBatch(no, NULL, NULL, 0, 20, 0, 0, 0);
+                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_TOUR_DATA_REQUEST, 0, 0, 0);
                 }
             }
             m_Confirms[1].Update(mgr->GetMyPlayerNo(), false);
@@ -1056,15 +1023,15 @@ void netgame::IslandMgr::Process()
                 const void* parts[2];
                 size_t partSizes[2];
                 u32 count = 1;
-                parts[0] = static_cast<u8*>(g_pUnknown954238) + 16;
-                partSizes[0] = 16;
+                parts[0] = &g_pUnknown954238->items;
+                partSizes[0] = sizeof(g_pUnknown954238->items);
                 void* map = GetIslandMap();
                 if (map != NULL) {
                     parts[1] = map;
-                    partSizes[1] = ISLAND_MAP_SIZE;
+                    partSizes[1] = JoinMgr::ISLAND_MAP_SIZE;
                     count = 2;
                 }
-                if (mgr->SendPacketBatch(no, parts, partSizes, count, PACKET_ISLAND_DATA, 0, 1, 0)) {
+                if (mgr->SendPacketBatch(no, parts, partSizes, count, SYSTEM_PACKET_ISLAND_DATA, 0, 1, 0)) {
                     m_Confirms[0].Add(no);
                 }
             } else {
@@ -1557,7 +1524,7 @@ void netgame::IslandMgr::LeaveRandomMatch(LeaveRandomMatchMode mode)
         m_Confirms[1].Update(myNo, true);
         m_Confirms[5].Update(myNo, true);
         m_Confirms[6].Update(myNo, false);
-        mgr->m_EntryData.SendToGuests(reinterpret_cast<const u16*>(&mgr->m_Bits[1]));
+        mgr->m_EntryData.SendToGuests(&mgr->m_Bits[1]);
         mgr->SendSessionClosed(true);
         Func114828();
         mgr->unk_0x132B6 = true;
@@ -1588,7 +1555,7 @@ void netgame::IslandMgr::LeaveRandomMatch(LeaveRandomMatchMode mode)
     if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
         MachineBitTable table;
         table.Add(leaving);
-        mgr->m_EntryData.SendToGuests(reinterpret_cast<const u16*>(&table));
+        mgr->m_EntryData.SendToGuests(&table);
         mgr->unk_0x132B6 = true;
         mgr->unk_0x132B7 = false;
     }
@@ -1674,7 +1641,7 @@ bool netgame::IslandMgr::RequestTourData(PlayerNo player)
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
         if (no != PLAYER_NO_HOST && (ExistsPlayer(no) || player == no)) {
-            mgr->SendPacketBatch(no, NULL, NULL, 0, 20, 0, 0, 0);
+            mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_TOUR_DATA_REQUEST, 0, 0, 0);
         }
     }
     return true;
@@ -1747,6 +1714,13 @@ void netgame::IslandMgr::StartIslandReturn(bool isLeaving)
     PlayerRestoreHeldItems0();
     PlayerRestoreInventory0();
     NetGameMgr::s_pInstance->m_IsConnectRandomMatch = false;
+}
+
+// 0x0061F5F4 (name is ours)
+// the handler of packet 101 (PACKET_ISLAND_ARRIVED): a nop in front of Func61F5F8
+void packet::OnIslandArrived(u32, const void*, u32, u32, u32)
+{
+    Func61F5F8();
 }
 
 // 0x0061F5F8 (name is ours)

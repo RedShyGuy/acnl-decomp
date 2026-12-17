@@ -63,6 +63,27 @@ struct PlayerState
 #pragma pack(pop)
 ASSERT_SIZE(PlayerState, 0x26);
 
+// The value of the netgame states s_PlayerStates (netgame::STATE_PLAYER_FIRST + player): PlayerState up to chairDist
+// (name is ours; PlayerGetState copies it into the PlayerState)
+#pragma pack(push, 1)
+struct PlayerNetState
+{
+    // the stage of a state that no player has set yet (not a stage::Name)
+    static const u8 STAGE_NOT_SET = 0xFF;
+
+    u8 stage;        // 0x00 stage::Name
+    u8 actionName;   // 0x01 PlayerAction::Name
+    PlayerAction::CompactXZ position; // 0x02
+    u16 rotation;    // 0x06
+    u8 counter;      // 0x08
+    BitFlag11 flags; // 0x09
+    BitFlag7 flags2; // 0x0B
+    s8 chairDist;    // 0x0C
+};
+#pragma pack(pop)
+ASSERT_SIZE(PlayerNetState, 0xD);
+ASSERT_SIZE(PlayerState::action, 0x18);
+
 // the action data of PlayerState::action for PlayerAction::SUPER_MUSHROOM (names are ours)
 struct PlayerActionSuperMushroom
 {

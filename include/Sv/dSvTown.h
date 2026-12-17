@@ -224,6 +224,9 @@ struct SvFishingConvention {
     void UpdateDaily(); // 0x002FFF68
     void RemovePlace(u32 place); // 0x00300658
     bool EnterVillager(const SvNpcRef* npc, const SvFgName* fish, u16 points); // 0x0030096C
+    // the villager / the player of a place (place 0 for a place from 3)
+    SvNpcRef* GetPlaceVillager(s32 place); // 0x00300C98
+    SvPersonalId* GetPlacePlayer(s32 place); // 0x00300E70
     void EnterPlayer(const SvPersonalId* player, const SvFgName* fish, u16 points); // 0x00300CAC
     bool VillagerCatch(const SvNpcRef* npc); // 0x00300E90
     void VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd::DateTimeParameters* date, bool isLimited); // 0x00301BDC

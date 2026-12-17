@@ -31,6 +31,31 @@ public:
     // IsCurrentTour: any tour of the type
     static const s32 TOUR_ANY = TOUR_NUM;
 
+    // the part of the tour from m_Seed on (0x010-0x0EB), as the host sends it to the guests (packet 96; names are ours).
+    // It has the same layout as the members m_Seed..+0x0EB of TourData, which do not use this type yet.
+    struct Params
+    {
+        Params(); // 0x006C5CD0
+        ~Params(); // 0x006C5D20
+
+        u32 m_Seed;            // 0x00
+        SvFgName m_TourItem;   // 0x04
+        s32 m_TreasurePairNum; // 0x08
+        s8 m_Tour;             // 0x0C (-1: none)
+        u8 m_Unknown1D;        // 0x0D
+        s8 m_Unknown1E;        // 0x0E (0: SetParams ignores the parameters)
+        u8 m_Unknown1F;        // 0x0F
+        u8 m_Unknown20[3];     // 0x10 (1, 2, 3)
+        union {
+            HutFossil m_HutFossils[4][HUT_FOSSIL_NUM]; // 0x14
+            u16 m_Items[0x60];                         // 0x14
+        };
+        u8 _unknownD4[8];
+    };
+
+    // takes the parameters of a tour that the table of tours knows (the tour 0..63 with a valid entry, or a larger one)
+    void SetParams(const Params& params); // 0x006C4BD4
+
     // the type of the current tour (TOUR_TYPE_NONE off the tour stages, TOUR_TYPE_HIDE_AND_SEEK for an invalid one;
     // name is ours)
     isfactory::TourType GetCurrentTourType() const; // 0x0076F6E8
@@ -78,3 +103,7 @@ public:
     u8 m_State;             // 0x10C
     u8 m_OceanSide;         // 0x10D
 };
+ASSERT_SIZE(TourData::Params, 0xDC);
+ASSERT_OFFSET(TourData::Params, m_HutFossils, 0x14);
+ASSERT_OFFSET(TourData, m_Seed, 0x10);
+ASSERT_OFFSET(TourData, m_State, 0x10C);

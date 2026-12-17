@@ -2,6 +2,7 @@
 
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsMenuItemExtern.h"
+#include "netgame/netgame_Api.h"
 #include "oml/framework/dProcess.h"
 #include "Other/dOrderList.h"
 #include "Sound/dSoundLabel.h"
@@ -105,6 +106,33 @@ void AcFtrMannequin::OnOutfitChanged(u32 index, bool isRemote)
             s_Mannequins[index]->StartSound(SE_OBJ_MANNEQUIN_CHANGE_REMOTE);
         }
     }
+}
+
+// 0x0029C560 (name is ours)
+void AcFtrMannequin::ReceiveOutfit(const OutfitPacket* packet)
+{
+    SvPlayer* player = netgame::IsMultiplePlayer() ? SvGetNetPlayer(netgame::PLAYER_NO_HOST) : SvGetCurrentPlayer();
+    SvMannequin* mannequin = Func2A775C(player->mannequins, packet->index);
+    mannequin->hat = packet->hat;
+    mannequin->accessory = packet->accessory;
+    mannequin->topWear = packet->tops;
+    mannequin->bottomWear = packet->bottom;
+    mannequin->socks = packet->socks;
+    mannequin->shoes = packet->shoes;
+    OnOutfitChanged(packet->index, true);
+}
+
+// 0x0029C618 (name is ours)
+void AcFtrMannequin::OutfitPacket::Set(u32 index)
+{
+    this->index = index;
+    const SvMannequin* mannequin = GetMannequin(index);
+    hat = *mannequin->GetHat();
+    accessory = *mannequin->GetAccessory();
+    tops = *mannequin->GetTops();
+    bottom = *mannequin->GetBottom();
+    socks = *mannequin->GetSocks();
+    shoes = *mannequin->GetShoes();
 }
 
 // 0x007EE310

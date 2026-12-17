@@ -12,22 +12,10 @@
 
 namespace netgame {
 
-// (names are ours)
-struct StaticData
-{
-    u8 unk_0x0[0x10];
-    u8 data[0x10];
-};
-extern StaticData* g_pStaticData;
-
 // 0x00954650
 u32 s_SaveHeaderSize = NetGameMgr::EntryData::s_BufferSize + PacketQueue::s_StateBufferSize + 58;
 
 namespace {
-const u32 PLAYER_DATA_SIZE = 0xA480;
-const u32 NPC_INFO_SIZE = 50;
-const u32 ISLAND_MAP_SIZE = 0x102A;
-const u32 SAVE_DATA_SIZE = 0x71880;
 // (fits into the send buffer)
 const u32 SAVE_PART_SIZE = 0xCFFC;
 const u32 SAVE_FIRST_PART_SIZE = 0xCFC8;
@@ -50,7 +38,7 @@ enum State : u8
 
 DECOMP_ALWAYS_INLINE u16 MakeStageEntry(const StageMgr::PlayerStages& stages, PlayerNo no)
 {
-    return (stages.HasControl(no) ? 0x100 : 0) | stages.GetStage(no);
+    return (stages.HasControl(no) ? JoinMgr::STAGE_ENTRY_CONTROL : 0) | stages.GetStage(no);
 }
 } // namespace
 
@@ -78,7 +66,7 @@ void netgame::JoinMgr::Process()
     }
     switch (m_State) {
     case STATE_WAIT_PLAYERS:
-        if (unk_0x10) {
+        if (m_IsClockReceived) {
             bool isReady = true;
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
@@ -104,7 +92,7 @@ void netgame::JoinMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (no == PLAYER_NO_HOST) {
-                    unk_0x15 = true;
+                    m_IsEntryStarted = true;
                 } else if (no != source && mgr->m_Bits[0].IsSet(no) && no < PLAYER_NO_MAX) {
                     mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_START, 0, 1, 0);
                 }
@@ -122,12 +110,12 @@ void netgame::JoinMgr::Process()
         }
         break;
     case STATE_WAIT_CLOCK:
-        if (unk_0x11) {
+        if (m_IsTownDataReceived) {
             m_State = STATE_WAIT_ACK;
         }
         break;
     case STATE_WAIT_ACK:
-        if (unk_0xE) {
+        if (m_IsEntryAcked) {
             m_State = mgr->m_IsConnectRandomMatch ? STATE_SEND_RANDOM_MATCH_DATA : STATE_SEND_SAVE_DATA;
         }
         break;
@@ -169,7 +157,7 @@ void netgame::JoinMgr::Process()
         }
         break;
     case STATE_WAIT_GUEST:
-        if (unk_0x11) {
+        if (m_IsTownDataReceived) {
             m_State = STATE_SEND_PLAYER_DATA;
         }
         break;
@@ -430,8 +418,8 @@ bool netgame::JoinMgr::SendRandomMatchData(PlayerNo target)
         partSizes[count] = sizeof(u16);
         count++;
     }
-    parts[count] = g_pStaticData->data;
-    partSizes[count] = sizeof(g_pStaticData->data);
+    parts[count] = &g_pUnknown954238->items;
+    partSizes[count] = sizeof(g_pUnknown954238->items);
     count++;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
@@ -467,15 +455,15 @@ void netgame::JoinMgr::Reset()
         m_PlayerFlags[i] = false;
     }
     unk_0xD = false;
-    unk_0xE = false;
+    m_IsEntryAcked = false;
     unk_0xF = false;
-    unk_0x10 = false;
+    m_IsClockReceived = false;
     m_Stage = stage::NAME_NONE;
-    unk_0x11 = false;
-    unk_0x15 = false;
+    m_IsTownDataReceived = false;
+    m_IsEntryStarted = false;
     unk_0x12 = false;
-    unk_0x13 = false;
-    unk_0x14 = false;
+    m_IsEntryReady = false;
+    m_IsHostDataReceived = false;
     unk_0x16 = false;
 }
 
@@ -493,7 +481,7 @@ void netgame::JoinMgr::StartEntry()
     if (source >= PLAYER_NO_MAX) {
         return;
     }
-    unk_0x15 = false;
+    m_IsEntryStarted = false;
     PlayerNo myNo = mgr->m_MyPlayerNo;
     if (myNo == source) {
         m_State = STATE_WAIT_PLAYERS;
@@ -511,14 +499,14 @@ netgame::JoinMgr::JoinMgr()
     m_SendOffset = 0;
     m_Stage = stage::NAME_NONE;
     unk_0xD = false;
-    unk_0xE = false;
+    m_IsEntryAcked = false;
     unk_0xF = false;
-    unk_0x10 = false;
-    unk_0x11 = false;
+    m_IsClockReceived = false;
+    m_IsTownDataReceived = false;
     unk_0x12 = false;
-    unk_0x13 = false;
-    unk_0x14 = false;
-    unk_0x15 = false;
+    m_IsEntryReady = false;
+    m_IsHostDataReceived = false;
+    m_IsEntryStarted = false;
     unk_0x16 = false;
 }
 

@@ -41,6 +41,11 @@ void AssignPlayerId(SvPlayerId* id, const SvPlayerId* other); // 0x0027A9E8
 void ClearPlayerId(SvPlayerId* id); // 0x0027AA48
 void PrepareSendGarden(SvGardenData* garden); // 0x0027AA74
 void FinishSendGarden(SvGardenData* garden); // 0x0027AB14
+// (not decompiled yet) the 24 bytes of NpcNetShareInfo::unk_0x6C/unk_0x82/unk_0x83 of the own town
+void Func342FA8(u8* values); // 0x00342FA8
+// (not decompiled yet) the 24 bytes of Func342FA8 to target as sub-packet 20 of PACKET_UNKNOWN_65 (in a multiplayer
+// game)
+void Func7D22A4(s32 target, const u8* values); // 0x007D22A4
 void Func2D5DC0(); // 0x002D5DC0
 u32 Func2FF63C(u32 max); // 0x002FF63C
 void Func30048C(u32 a, u32 b); // 0x0030048C
@@ -101,4 +106,16 @@ math::Angle16 Func6DB524(); // 0x006DB524
 void CloseCurrentMenu(); // 0x006DD7E4
 bool Func710100(); // 0x00710100
 bool IsErrorReady(applet::ErrEulaMgr* mgr); // 0x0075A918
+// (the handler of PACKET_UNKNOWN_65) the sub-packets of the NPCs: a switch over the first byte (NpcPacketKind, 37 kinds),
+// the rest goes to the receiver of the kind with the arguments of the packet handler
+void ReceiveNpcSubPacket(u32 sender, const u8* data, u32 size, u32 target, u32 stage); // 0x002CFEAC
+// (the handler of PACKET_UNKNOWN_66; also called by 0x005638AC and 0x00563F5C) a switch over the first argument (values
+// like stage names: 43..62, 63..68, 85, 103, 159, 160) into game code with the other arguments
+void Func564674(u32 kind, u32 arg1, u32 arg2, u32 arg3, u32 arg4, const SvFgName* item, u32 arg6, u32 arg7); // 0x00564674
+// (the handlers of PACKET_UNKNOWN_122..125; a file between BsDemoCancelMgr and BsLightFixParam, not decompiled yet) an item
+// as u16 into a table per stage (0x00999214 / 0x00999360, stage < 165) or into a global (0x00951814 / 0x00951816)
+void Func2856D8(const SvFgName* item, u32 stage); // 0x002856D8
+void Func28550C(const SvFgName* item, u32 stage); // 0x0028550C
+void Func285700(const SvFgName* item, u32 stage); // 0x00285700
+void Func285534(const SvFgName* item, u32 stage); // 0x00285534
 } // namespace netgame

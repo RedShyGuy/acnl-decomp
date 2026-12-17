@@ -145,7 +145,7 @@ struct ColorCount {
         }
     }
 
-    // (game code, not decompiled yet) a furniture item (Func30B658, not Func30F704): its colors, the item in the set
+    // (src/hha/dHhaItems.cpp) a furniture item (Func30B658, not Func30F704): its colors, the item in the set
     void Add(const SvFgName* item); // 0x001A7D58
 
     /* 0x000 */ u32 counts[COLOR_NUM];
@@ -163,7 +163,7 @@ struct ThemeCount {
         }
     }
 
-    // (game code, not decompiled yet) an item: the bits of its themes, the item in the set
+    // (src/hha/dHhaItems.cpp) an item: the bits of its themes, the item in the set
     void Add(const SvFgName* item); // 0x0022DAD4
 
     /* 0x000 */ u8 counts[THEME_NUM];
@@ -303,7 +303,7 @@ void EvaluateItemPoints(RoomPoints* points, SvRoom* room, u32 saveNo); // 0x0070
 // basement; more points if all five are of one series, that series; isStrict: more points)
 void EvaluateNecessities(u32* points, u8* series, SvPlayerHouse* house, bool isStrict); // 0x00700690
 
-// (game code, not decompiled yet; names are ours)
+// (src/hha/dHhaItems.cpp; names are ours)
 // the item is a happy item (for the player of the save number)
 bool IsHappyItem(const SvFgName* item, u32 saveNo); // 0x0018958C
 // the item is of the theme (the theme bits of its parameters)
@@ -318,7 +318,7 @@ void CollectFengShuiItems(SvRoom* room, u32 saveNo, s32 x0, s32 z0, s32 x1, s32 
                           u16* ids, u8* colors, u32* num); // 0x0017E664
 // the callback of the letters (the house points g_LetterPoints as a number)
 void LetterCallback(script::Phrase* phrase); // 0x00188EB8
-// the item is a mannequin / its index (0..3)
+// the item is a mannequin / its index (0..3; the two of Gracie's shop: 0 and 1; others: -1)
 bool IsMannequin(const SvFgName* item); // 0x00769FC8
 u32 GetMannequinIndex(const SvFgName* item); // 0x0076ACDC
 // the bounds of the items of a room (left, top: the first unit; right, bottom: after the last unit)

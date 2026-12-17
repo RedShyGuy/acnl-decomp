@@ -39,6 +39,8 @@ public:
     class Mgr8
     {
     public:
+        // sets the value of a player (packet 31)
+        void SetData(PlayerNo no, u8 value); // 0x00617B54
         void Clear(PlayerNo no); // 0x00617B60
         void FUN_00617b70(); // 0x00617B70 | libgarden
         void Reset(); // 0x00617BCC
@@ -55,6 +57,25 @@ public:
     class SaveDemoMgr
     {
     public:
+        // the states of Process (names are ours)
+        enum State : u8
+        {
+            STATE_NONE,
+            STATE_SEND_BLOCKS,
+            STATE_WAIT_GUESTS,
+            STATE_WAIT_SAVE_DATA,
+            STATE_SEND_FLAG,
+            STATE_WAIT_PACKETS,
+            STATE_WAIT_SENT,
+            STATE_WAIT_HOST,
+            STATE_SEND_READY,
+            STATE_WAIT_DISCONNECT,
+            STATE_WAIT_CONFIRM,
+            STATE_WAIT_OTHERS,
+            STATE_DISCONNECT,
+            STATE_FINISH,
+        };
+
         SaveDemoMgr(); // 0x006253F8
         void Process(); // 0x00624B28
         void RemovePlayer(PlayerNo player); // 0x006250C4
@@ -69,7 +90,7 @@ public:
         static void NotifySessionEnd(); // 0x006251C4
         static void NotifyEvent(); // 0x00625214
 
-        u8 m_State;              // 0x0
+        State m_State;           // 0x0
         ConfirmMachine m_Confirm; // 0x4
         MachineBitTable m_Targets; // 0xC
         u8 m_CanDisconnect;      // 0xE
@@ -134,20 +155,21 @@ public:
         typedef void (*FlagBuildFunction)(void* data, u32 no, u32 size);
         typedef void (*FlagApplyFunction)(u32 no, void* data, u32 size);
         typedef bool (*SectionBuildFunction)(void* data, u32 no, const void* param, u32 size);
-        typedef void (*SectionApplyFunction)(u32 sender, const void* data, u32 size);
+        typedef void (*SectionApplyFunction)(const void* param, const void* data, u32 size);
         typedef void (*DataSaveFunction)(void* data, u32 no, u32 size);
         typedef void (*DataLoadFunction)(u32 no, void* data, u32 size);
 
         EntryData(); // 0x0062613C
         void ClearSize(PlayerNo no); // 0x00625C78
         // packet 22 to the admitted guests
-        void SendToGuests(const u16* param); // 0x00625C90
+        void SendToGuests(const MachineBitTable* param); // 0x00625C90
         void Save(u32 no); // 0x00625E24
         u8* GetFlag(PlayerNo no); // 0x00625E9C
         // sends the flag of the player to the host (inline in the original)
         DECOMP_ALWAYS_INLINE void SendFlag(PlayerNo no);
         void Load(u32 no); // 0x00625EC4
-        void Receive(u32 sender, const u8* data, u32 size); // 0x00625F34
+        // the sections of packet 22 (param: the players the host sent it to)
+        void Receive(const MachineBitTable* param, const u8* data, u32 size); // 0x00625F34
         void BuildFlag(PlayerNo no); // 0x00625FD0
         void ApplyFlag(PlayerNo no); // 0x0062602C
         void Reset(); // 0x00626090
@@ -320,6 +342,14 @@ public:
     {
     public:
         static const u32 PROFILE_SIZE = 0x200;
+
+        enum PlayerFlag : u8
+        {
+            PLAYER_FLAG_SENT = 1 << 0,
+            PLAYER_FLAG_RECEIVED = 1 << 1,
+            PLAYER_FLAG_NEW = 1 << 2,
+            PLAYER_FLAG_DONE = 1 << 3,
+        };
 
         struct Player
         {

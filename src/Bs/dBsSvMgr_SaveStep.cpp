@@ -37,6 +37,7 @@
 #include "netgame/dLeaveMgr.h"
 #include "netgame/dAvatarMgr.h"
 #include "netgame/netgame_Api.h"
+#include "netgame/dPacketId.h"
 #include "script/dMgr.h"
 #include "script/dSysSaveLabel.h"
 #include "script/dTalkSystem.h"
@@ -959,7 +960,7 @@ void BsSvMgr::SaveStep::Step_NotifySaveDone()
 // 0x0060AABC (name is ours, "「セーブ終了」をネットホストに送信")
 void BsSvMgr::SaveStep::Step_SendSaveEndToHost()
 {
-    netgame::EnqueuePacket(36, netgame::PLAYER_NO_0);
+    netgame::EnqueuePacket(netgame::PACKET_SAVE_END, netgame::PLAYER_NO_0);
     Next();
 }
 
@@ -998,7 +999,7 @@ void BsSvMgr::SaveStep::Step_SetPlayerCountChange()
 void BsSvMgr::SaveStep::Step_WaitAllMachinesSaved()
 {
     if (netgame::IsSaveConfirmed()) {
-        netgame::EnqueuePacket(37, netgame::PLAYER_NO_TARGET_ALL);
+        netgame::EnqueuePacket(netgame::PACKET_SAVE_CONFIRMED, netgame::PLAYER_NO_TARGET_ALL);
         netgame::ResetSaveDemo();
         netgame::ClearLockSource();
         netgame::SetLockUnlocked();
@@ -1153,8 +1154,8 @@ void BsSvMgr::SaveStep::Step_WaitDisconnectNet()
 void BsSvMgr::SaveStep::Step_WaitWelcomeDemoPermission()
 {
     netgame::NetGameMgr* mgr = netgame::NetGameMgr::s_pInstance;
-    if (mgr->m_JoinMgr.unk_0x13) {
-        mgr->m_JoinMgr.unk_0x13 = 0;
+    if (mgr->m_JoinMgr.m_IsEntryReady) {
+        mgr->m_JoinMgr.m_IsEntryReady = 0;
         Next();
     }
 }
@@ -1242,7 +1243,7 @@ void BsSvMgr::SaveStep::Step_SendCommitStart()
 {
     if (netgame::IsSaveConfirmed()) {
         netgame::NetGameMgr::s_pInstance->m_SaveDemoMgr.m_Confirm.Update(netgame::PLAYER_NO_0, true);
-        netgame::EnqueuePacket(50, netgame::PLAYER_NO_TARGET_ALL);
+        netgame::EnqueuePacket(netgame::PACKET_SAVE_COMMIT_START, netgame::PLAYER_NO_TARGET_ALL);
         netgame::NetGameMgr::s_pInstance->m_SaveDemoMgr.m_IsDone = 1;
         Next();
     }

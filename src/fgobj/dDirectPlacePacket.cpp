@@ -1,6 +1,7 @@
 #include "fgobj/dDirectPlacePacket.h"
 
 #include "field/dFdInfo.h"
+#include "netgame/dPacketId.h"
 #include "field/dField.h"
 #include "stage/stage_Extern.h"
 
@@ -26,7 +27,7 @@ void fgobj::DirectPlacePacket::Place() const
 // 0x00594E04 | libgarden [tier A]
 void fgobj::DirectPlacePacket::Send() const
 {
-    netgame::EnqueuePacket(0x83, netgame::PLAYER_NO_TARGET_ALL, this, sizeof(*this));
+    netgame::EnqueuePacket(netgame::PACKET_DIRECT_PLACE, netgame::PLAYER_NO_TARGET_ALL, this, sizeof(*this));
 }
 
 // 0x00594E18 (name after libgarden)

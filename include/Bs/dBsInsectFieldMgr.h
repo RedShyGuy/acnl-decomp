@@ -72,7 +72,7 @@ public:
 #pragma pack(push, 1)
     struct NetInsectState
     {
-        // (the six bytes cleared, then Reset)
+        // (the six bytes cleared; unlike NetFishState without Reset)
         DECOMP_EMIT_COPY NetInsectState() // 0x00206FB4
         {
             u8* bytes = reinterpret_cast<u8*>(this);
@@ -82,7 +82,6 @@ public:
             bytes[3] = 0;
             bytes[4] = 0;
             bytes[5] = 0;
-            Reset();
         }
         // no insect, owned by the stage
         DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset() // 0x00206F84

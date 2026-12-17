@@ -299,7 +299,7 @@ void netgame::LeaveMgr::StartLeave(bool isLocked)
     if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
         MachineBitTable table;
         table.Add(player);
-        mgr->m_EntryData.SendToGuests(reinterpret_cast<const u16*>(&table));
+        mgr->m_EntryData.SendToGuests(&table);
         mgr->unk_0x132B6 = true;
         mgr->unk_0x132B7 = false;
     }

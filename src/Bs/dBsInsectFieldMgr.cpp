@@ -62,7 +62,20 @@ namespace {
 
 // the netgame states of the net states of the insects
 // 0x00847FBE
-const u8 s_InsectNetStateIds[BsInsectFieldMgr::MAX_ENTRY] = {'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S'};
+const u8 s_InsectNetStateIds[BsInsectFieldMgr::MAX_ENTRY] = {
+    netgame::STATE_INSECT_FIRST + 0,
+    netgame::STATE_INSECT_FIRST + 1,
+    netgame::STATE_INSECT_FIRST + 2,
+    netgame::STATE_INSECT_FIRST + 3,
+    netgame::STATE_INSECT_FIRST + 4,
+    netgame::STATE_INSECT_FIRST + 5,
+    netgame::STATE_INSECT_FIRST + 6,
+    netgame::STATE_INSECT_FIRST + 7,
+    netgame::STATE_INSECT_FIRST + 8,
+    netgame::STATE_INSECT_FIRST + 9,
+    netgame::STATE_INSECT_FIRST + 10,
+    netgame::STATE_INSECT_FIRST + 11,
+};
 
 // the bits of the insects of the hours until 6:00 (IsInsectOfToday) and the time (hour) they were made for
 // 0x0098C290

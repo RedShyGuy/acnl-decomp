@@ -190,7 +190,7 @@ void AskReset(NpcNetPacketMgr::Record* /* record */, u8 index)
 }
 
 // 0x0029DA0C (name is ours)
-void NpcNetPacketMgr::OnPacket(netgame::PlayerNo player, const Packet* data)
+void NpcNetPacketMgr::OnPacket(u32 player, const Packet* data, u32 /* size */, u32 /* target */, u32 /* stage */)
 {
     Packet reply = {};
     Packet packet = *data;

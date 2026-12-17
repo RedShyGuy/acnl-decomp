@@ -137,6 +137,11 @@ public:
             TYPE_REQUEST_CONFIRM = 2, // to the player
             TYPE_RELEASE = 3,         // to all: the fish goes back to the stage
             TYPE_RELEASE_HOST = 4,    // to the host
+            // (the host, when all players have the release: netgame::packet::RequestFishReleaseFinish)
+            TYPE_FINISH_RELEASE = 5,  // to all: the stage control gives the fish back to the stage
+            TYPE_RELEASE_FINISHED = 6, // to the host: done by the stage control
+            TYPE_NOT_STAGE_CONTROL = 7, // to the host: in a stage of the fish, but not the stage control
+            TYPE_NOT_IN_STAGE = 8,    // to the host: not in a stage with fish
         };
 
         DECOMP_NOINLINE OwnershipPacket();

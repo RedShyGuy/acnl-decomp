@@ -20,24 +20,6 @@ DECOMP_ALWAYS_INLINE void OnEvent(PlayerNo /* player */, const MachineBitTable* 
 namespace {
 // 0x0087CDA0 (name is ours)
 extern const u32 s_SaveBlockSize2 = sizeof(SaveBlock);
-
-enum State : u8
-{
-    STATE_NONE,
-    STATE_SEND_BLOCKS,
-    STATE_WAIT_GUESTS,
-    STATE_WAIT_SAVE_DATA,
-    STATE_SEND_FLAG,
-    STATE_WAIT_PACKETS,
-    STATE_WAIT_SENT,
-    STATE_WAIT_HOST,
-    STATE_SEND_READY,
-    STATE_WAIT_DISCONNECT,
-    STATE_WAIT_CONFIRM,
-    STATE_WAIT_OTHERS,
-    STATE_DISCONNECT,
-    STATE_FINISH,
-};
 } // namespace
 
 // 0x00624B28 (name is ours)
@@ -133,7 +115,7 @@ void netgame::NetGameMgr::SaveDemoMgr::Process()
             for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
                 PlayerNo no = static_cast<PlayerNo>(i);
                 if (no != PLAYER_NO_HOST && ExistsPlayer(no)) {
-                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_ENTRY_FLAG, 0, 0, 0);
+                    mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_SAVE_DONE, 0, 0, 0);
                 }
             }
             m_Confirm.Update(PLAYER_NO_HOST, true);
@@ -283,7 +265,7 @@ void netgame::NetGameMgr::SaveDemoMgr::OnStartSave(bool endSession)
         return;
     }
     m_Confirm.Update(myNo, true);
-    mgr->m_EntryData.SendToGuests(reinterpret_cast<const u16*>(&mgr->m_Bits[1]));
+    mgr->m_EntryData.SendToGuests(&mgr->m_Bits[1]);
     BuildSaveBlocks(mgr);
     m_Targets.Reset();
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {

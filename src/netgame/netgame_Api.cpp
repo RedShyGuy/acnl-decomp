@@ -9,6 +9,7 @@
 #include "netgame/dGameFunctions.h"
 #include "netgame/dNetGameMgr.h"
 #include "net/dNet.h"
+#include "nn/nstd/nstd_String.h"
 #include <cstring>
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
@@ -27,8 +28,8 @@ void ClearPlayerStates(PlayerNo player);
 void OnPlayerEntered(PlayerNo player, const MachineBitTable* players);
 void OnEntered(PlayerNo player, const MachineBitTable* players);
 void StartSave(bool endSession);
-namespace {
-// the island data of the game (game code that is not decompiled yet; names are ours)
+// the island data of the game (game code that is not decompiled yet; names are ours; not in the unnamed namespace,
+// GCC would take the never written pointer for NULL)
 struct IslandData
 {
     u32 unk_0x0;
@@ -36,7 +37,6 @@ struct IslandData
     u32 unk_0x8;
     void* map; // 0xC
 };
-} // namespace
 
 // 0x008902A0 (name is ours)
 extern const u16 INVALID_PLAYER_ID = 0;
@@ -89,8 +89,14 @@ bool InitNet()
     return NetGameMgr::s_pInstance->InitNet();
 }
 
+// 0x00625474 (name is ours)
+void SendMannequinOutfit(const void* packet)
+{
+    EnqueuePacket(PACKET_MANNEQUIN_OUTFIT, PLAYER_NO_TARGET_ALL, packet, 26);
+}
+
 // 0x00625488 | libgarden
-void EnqueuePacket(u8 type, PlayerNo target, const void* data, size_t size)
+DECOMP_NOINLINE void EnqueuePacket(u8 type, PlayerNo target, const void* data, size_t size)
 {
     PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
     queue.BeginPacket();
@@ -166,7 +172,7 @@ bool RequestOpenGateRandomMatch(GateMgr::Flag flag)
         return mgr->m_GateMgr.Open(flag);
     }
     u16 data = flag << 8;
-    EnqueuePacket(48, PLAYER_NO_HOST, &data, sizeof(data));
+    EnqueuePacket(PACKET_GATE_RANDOM_MATCH, PLAYER_NO_HOST, &data, sizeof(data));
     return true;
 }
 
@@ -178,8 +184,14 @@ bool RequestCloseGateRandomMatch(GateMgr::Flag flag)
         return mgr->m_GateMgr.Close(flag);
     }
     u16 data = (flag << 8) | 1;
-    EnqueuePacket(48, PLAYER_NO_HOST, &data, sizeof(data));
+    EnqueuePacket(PACKET_GATE_RANDOM_MATCH, PLAYER_NO_HOST, &data, sizeof(data));
     return true;
+}
+
+// 0x006A77A0 (name is ours)
+void SetIslandMap(const void* map)
+{
+    nnnstdMemMove(g_IslandData.map, map, JoinMgr::ISLAND_MAP_SIZE);
 }
 
 // 0x006A7988 | libgarden
@@ -217,7 +229,7 @@ bool IsMgr8Done()
 // 0x006254F8 (name is ours)
 bool IsJoinFlag15Set()
 {
-    return NetGameMgr::s_pInstance->m_JoinMgr.unk_0x15;
+    return NetGameMgr::s_pInstance->m_JoinMgr.m_IsEntryStarted;
 }
 
 // 0x00625514 (name is ours)
@@ -342,10 +354,10 @@ bool ConfirmLeaving()
         if (myNo == PLAYER_NO_HOST) {
             mgr->m_LeaveMgr.m_GuestConfirm.Add(PLAYER_NO_HOST);
         } else if (mgr->m_LeaveMgr.m_LeavingPlayer == myNo) {
-            return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, 17, 0, 0, 0);
+            return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_LEAVER_CONFIRMED, 0, 0, 0);
         } else {
             queue.BeginPacket();
-            queue.EndPacket(33, PLAYER_NO_HOST);
+            queue.EndPacket(PACKET_LEAVE_CONFIRM, PLAYER_NO_HOST);
         }
         return true;
     }
@@ -356,12 +368,12 @@ bool ConfirmLeaving()
             mgr->m_IslandMgr.unk_0x142 = true;
         }
     } else if (leaving == myNo) {
-        return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, 19, 0, 0, 0);
+        return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_LEAVER_CONFIRMED_RANDOM_MATCH, 0, 0, 0);
     } else if (leaving == PLAYER_NO_HOST) {
-        return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, 21, 0, 0, 0);
+        return mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_LEAVE_CONFIRM_HOST_LEAVING, 0, 0, 0);
     } else {
         queue.BeginPacket();
-        queue.EndPacket(35, PLAYER_NO_HOST);
+        queue.EndPacket(PACKET_LEAVE_CONFIRM_RANDOM_MATCH, PLAYER_NO_HOST);
     }
     return true;
 }
@@ -432,7 +444,7 @@ void ConfirmSave()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
-        mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, 22, 0, 0, 0);
+        mgr->SendPacketBatch(PLAYER_NO_HOST, NULL, NULL, 0, SYSTEM_PACKET_SAVE_READY, 0, 0, 0);
     } else {
         mgr->m_SaveDemoMgr.m_Confirm.Add(PLAYER_NO_HOST);
     }
@@ -502,7 +514,7 @@ bool StartLeaveExchange()
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);
         if (no != PLAYER_NO_HOST && (mgr->IsExisting(no) || leaving == no)) {
-            mgr->SendPacketBatch(no, NULL, NULL, 0, 18, 0, 0, 0);
+            mgr->SendPacketBatch(no, NULL, NULL, 0, SYSTEM_PACKET_LEAVE_EXCHANGE, 0, 0, 0);
         }
     }
     return true;
@@ -588,9 +600,14 @@ void ClearState(u32 id)
 
 // the states of the actions of the players
 // 0x00882B94 (name is ours)
-extern const u8 s_PlayerStates[4] = {1, 2, 3, 4};
+extern const u8 s_PlayerStates[4] = {
+    STATE_PLAYER_FIRST + 0, STATE_PLAYER_FIRST + 1, STATE_PLAYER_FIRST + 2, STATE_PLAYER_FIRST + 3,
+};
 // 0x00882B98 (name is ours)
-extern const u8 s_PlayerActionStates[4] = {5, 6, 7, 8};
+extern const u8 s_PlayerActionStates[4] = {
+    STATE_PLAYER_ACTION_FIRST + 0, STATE_PLAYER_ACTION_FIRST + 1, STATE_PLAYER_ACTION_FIRST + 2,
+    STATE_PLAYER_ACTION_FIRST + 3,
+};
 // the packets of the states of the players (PlayerSendState)
 // 0x00882B9C (name is ours)
 extern const u8 s_PlayerStatePackets[4] = {PACKET_PLAYER_STATE_0, PACKET_PLAYER_STATE_1, PACKET_PLAYER_STATE_2,
@@ -621,7 +638,7 @@ void StartLeave()
 void netgame::NetGameMgr::OnPlayerEntered()
 {
     PlayerNo player = m_LockMgr.m_CmdIssuePlayer;
-    m_JoinMgr.unk_0x15 = false;
+    m_JoinMgr.m_IsEntryStarted = false;
     netgame::OnPlayerEntered(player, &m_Bits[0]);
 }
 

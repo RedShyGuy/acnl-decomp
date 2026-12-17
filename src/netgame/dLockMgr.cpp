@@ -17,11 +17,6 @@ namespace netgame {
 namespace {
 const s32 WAIT_PLAYER_READY_FRAMES = 300;
 
-// the bits of the result of a request of a station that is not admitted yet
-const u16 RESULT_SUCCESS = 0x8000;
-const u16 RESULT_GATE_CLOSED = 0x4000;
-const u16 RESULT_NOT_BEST_FRIENDS = 0x2000;
-
 DECOMP_ALWAYS_INLINE bool IsEntryCmd(LockMgr::Cmd cmd)
 {
     return cmd == LockMgr::CMD_FRIEND_MATCH_ENTRY || cmd == LockMgr::CMD_RANDOM_MATCH_ENTRY;

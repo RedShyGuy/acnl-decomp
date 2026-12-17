@@ -20,11 +20,17 @@ struct DateTimeParameters;
 // meanings of the two flags are unknown).
 void Func14FE98(Actor* snowBall); // 0x0014FE98 (ModuleWinter +0x00358C)
 void Func14FEA0(Actor* snowBall, bool flag1, bool flag2); // 0x0014FEA0 (ModuleWinter +0x009840)
+// (the handler of netgame::PACKET_UNKNOWN_128, before it sets flags5AD bit 2 and unknown444 of a snowman)
+void Func14FD60(Actor* snowBall); // 0x0014FD60 (ModuleWinter +0x003634)
 
 // the flags of AcSnowBall that BsSnowBallMgr sets (the class is not in the main program)
 struct SnowBallFields
 {
-    u8 _unk000[0x5AF];
+    u8 _unk000[0x444];
+    u32 unknown444; // 0x444 (a snowman: the value of netgame::PACKET_UNKNOWN_128)
+    u8 _unk448[0x165];
+    u8 flags5AD; // 0x5AD bit 2: (a snowman) netgame::PACKET_UNKNOWN_128 was received
+    u8 _unk5AE;
     u8 flags5AF; // 0x5AF bit 4: a preview of something built covers it (BsSnowBallMgr::OnPreview)
 };
 

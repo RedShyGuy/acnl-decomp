@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dStateId.h"
 #include "nn/fnd/fnd_DateTime.h"
 #include "Other/dBase.h"
 #include "Other/dLayout.h"
@@ -339,7 +340,7 @@ public:
     // the global state
     static State s_State;
     // the net state of the timers
-    static const u32 STATE_ID = 144;
+    static const u32 STATE_ID = netgame::STATE_TIME_BEL_WINDOW;
     // the end of the timer (MODE_WEED: an hour after the start; the end of the hour when no weeds are left)
     static nn::fnd::DateTimeParameters s_EndDate;
     // the start of the timer (MODE_TIMER and MODE_TOUR: the end with the minute set to the length in minutes)

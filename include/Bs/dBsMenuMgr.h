@@ -134,6 +134,7 @@ public:
         MENU_APPRAISER = 136,
         MENU_CHEST_1 = 137,
         MENU_COMMON_DIALOG = 138,
+        MENU_NO_PROCESS = 139, // the entry PROC_NAME_NUM: no process (the order PLAYER_THINK then only thinks)
         MENU_NUM = 140, // (libgarden: COUNT; the table has an entry 139 = PROC_NAME_NUM)
         MENU_NONE = 140,
     };
@@ -149,8 +150,8 @@ public:
         REQUEST_PENDING = 2,  // the menu is created by the state "通常"
         REQUEST_CREATING = 3, // created; AddToMenuList ends the request
     };
-    // the bits of the controller wrapper of the menus (m_Controller): the constructor maps them with the pad config
-    // 0x0084C678 to the bits of the CTR controller (Controller::Pad); names are ours after that mapping
+    // the bits of the controller wrapper of the menus (m_Controller): the constructor maps them with the pad
+    // config 0x0084C678 to the bits of the CTR controller (Controller::Pad); names are ours after that mapping
     enum Input : u32
     {
         INPUT_A_0 = 1 << 0,        // (A as well)

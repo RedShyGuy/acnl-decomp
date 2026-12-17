@@ -1112,7 +1112,7 @@ void AcNpc::Func57A524()
     record = m_pNetRecord;
     if (record != NULL && record->state == NpcNetPacketMgr::STATE_2) {
         WriteNetRecord(record, this);
-        netgame::UpdateState(m_NetIndex + 9, record, false);
+        netgame::UpdateState(m_NetIndex + NpcNetPacketMgr::STATE_ID_FIRST, record, false);
     }
     Func579F50();
 }

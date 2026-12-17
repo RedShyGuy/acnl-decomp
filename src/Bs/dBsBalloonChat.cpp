@@ -23,6 +23,7 @@
 #include "g3d/g3d_System.h"
 #include "netgame/dGameGlobals.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dStateId.h"
 #include "netgame/netgame_Api.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "nw/lyt/lyt_Picture.h"
@@ -99,23 +100,15 @@ const u32 ISLAND_STAGE_KINDS = stage::KIND_WORLD_CURVE | stage::KIND_OUTDOOR | s
 const u8 PLAYER_FLAG_DONE = 1 << 3;
 
 // the states of netgame for the balloons of the players
-const u8 s_ChatStateIds[4] = {0x8C, 0x8D, 0x8E, 0x8F};
+const u8 s_ChatStateIds[4] = {
+    netgame::STATE_CHAT_FIRST + 0,
+    netgame::STATE_CHAT_FIRST + 1,
+    netgame::STATE_CHAT_FIRST + 2,
+    netgame::STATE_CHAT_FIRST + 3,
+};
 
-// the value of the states s_ChatStateIds, as set / as stored
-struct ChatState
-{
-    const script::IWord* text; // 0x0
-    u8 kind;                   // 0x4 BsBalloonChat::Kind
-    u32 value;                 // 0x8 the item, the villager, the player or the text
-};
-struct StoredChatState
-{
-    SvTime time;     // 0x0
-    u32 value;       // 0x8
-    u8 kind;         // 0xC
-    u8 playerFlags;  // 0xD netgame::g_PlayerFlags of the player
-    char16 text[65]; // 0xE
-};
+typedef BsBalloonChat::ChatState ChatState;
+typedef BsBalloonChat::StoredChatState StoredChatState;
 
 // finds a villager
 // (RTTI in the anonymous namespace of the original)
@@ -180,6 +173,9 @@ DECOMP_ALWAYS_INLINE f32 GetTopLimit()
 }
 
 } // namespace
+
+// 0x00847394
+const u32 BsBalloonChat::s_ChatFrames = FRAMES_CHAT;
 
 // the item balloon has another item
 // 0x0094FD80 (name is ours)

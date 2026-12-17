@@ -15,6 +15,13 @@ DECOMP_ALWAYS_INLINE void StoreTime(SvTime* time, s64 value)
 }
 } // namespace
 
+// 0x00303EEC (name is ours)
+// none (the copy of SvTime() in the shared code)
+void time::SvTimeClear(SvTime* time)
+{
+    StoreTime(time, SvTime::NONE);
+}
+
 // 0x005CE884 (name is ours)
 void time::SvTimeSet(SvTime* time, const nn::fnd::DateTimeParameters& date)
 {

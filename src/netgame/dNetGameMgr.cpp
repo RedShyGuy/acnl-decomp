@@ -1,6 +1,7 @@
 #include "netgame/dGameFunctions.h"
 #include "Player/dPlayerApi.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 
 #include "Other/dFriendList.h"
 #include "Sv/dSvApi.h"
@@ -619,9 +620,9 @@ void netgame::NetGameMgr::SendSessionClosed(u8 isClosed)
 {
     if (netgame::IsMultiPlayer()) {
         if (m_IsInNetSession && m_IsPlayerAssigned && m_MyPlayerNo != PLAYER_NO_0) {
-            EnqueuePacket(118, PLAYER_NO_HOST, &isClosed, sizeof(isClosed));
+            EnqueuePacket(PACKET_SESSION_CLOSED_FOR_ISLAND, PLAYER_NO_HOST, &isClosed, sizeof(isClosed));
         } else {
-            EnqueuePacket(118, PLAYER_NO_TARGET_ALL, &isClosed, sizeof(isClosed));
+            EnqueuePacket(PACKET_SESSION_CLOSED_FOR_ISLAND, PLAYER_NO_TARGET_ALL, &isClosed, sizeof(isClosed));
         }
     }
     m_IsSessionClosedForIsland = isClosed;

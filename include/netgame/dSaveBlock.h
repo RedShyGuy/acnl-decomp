@@ -13,6 +13,8 @@ public:
     void Reset(); // 0x001AE310
     // fills the block for the player
     void Build(PlayerNo player); // 0x001ADCE8
+    // takes over a block received from the player
+    void Apply(PlayerNo player); // 0x001ADFEC
 
     u8 unk_0x0[0x251C];
     bool m_IsValid; // 0x251C

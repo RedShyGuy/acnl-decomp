@@ -183,6 +183,27 @@ public:
 
     typedef void (BsBalloonChat::*ItemFunc)();
 
+    // the value of the netgame states netgame::STATE_CHAT_FIRST + player, as set / as stored (the update functions of
+    // the states convert it, src/netgame/dStateFunctions.cpp)
+    struct ChatState
+    {
+        const script::IWord* text; // 0x0
+        u8 kind;                   // 0x4 Kind
+        u32 value;                 // 0x8 the item, the villager, the player or the text
+    };
+    struct StoredChatState
+    {
+        SvTime time;     // 0x0 when the balloon ends (set + s_ChatFrames / 30 seconds)
+        u32 value;       // 0x8
+        u8 kind;         // 0xC
+        u8 playerFlags;  // 0xD a bit for each player whose bit in netgame::g_PlayerFlags is clear
+        char16 text[65]; // 0xE
+    };
+
+    // the frames a chat of a player is shown (the update functions of the chat states read it; the balloons use
+    // the same value as an immediate)
+    static const u32 s_ChatFrames;
+
     // the balloon of the players and of the own player, the one of the NPCs and the one of the best friends
     static const s32 BALLOON_NUM = 5;
     static const s32 BALLOON_NPC = 1;
@@ -270,6 +291,9 @@ ASSERT_OFFSET(BsBalloonChat::Balloon, m_Kind, 0x3E8);
 ASSERT_OFFSET(BsBalloonChat::Balloon, m_NameBuffer, 0x3FA);
 ASSERT_SIZE(BsBalloonChat::Balloon, 0x530);
 ASSERT_SIZE(BsBalloonChat::OffSign, 0x29C);
+ASSERT_SIZE(BsBalloonChat::ChatState, 0xC);
+ASSERT_OFFSET(BsBalloonChat::StoredChatState, playerFlags, 0xD);
+ASSERT_OFFSET(BsBalloonChat::StoredChatState, text, 0xE);
 ASSERT_OFFSET(BsBalloonChat, m_Balloons, 0x464);
 ASSERT_OFFSET(BsBalloonChat, m_ItemLayout, 0x1E5C);
 ASSERT_OFFSET(BsBalloonChat, m_OffSignNum, 0x2084);

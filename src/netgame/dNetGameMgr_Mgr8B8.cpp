@@ -10,14 +10,6 @@
 namespace netgame {
 
 namespace {
-enum PlayerFlag : u8
-{
-    PLAYER_FLAG_SENT = 1 << 0,
-    PLAYER_FLAG_RECEIVED = 1 << 1,
-    PLAYER_FLAG_NEW = 1 << 2,
-    PLAYER_FLAG_DONE = 1 << 3,
-};
-
 const u8 NO_CURRENT = 4;
 } // namespace
 

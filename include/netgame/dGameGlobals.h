@@ -103,7 +103,22 @@ struct UnknownA83000
     RoomMusic roomMusic[ROOM_MUSIC_NUM];       // 0x2E8 24 player house rooms, 4 showrooms, 10 NPC houses, 2 campers
 };
 ASSERT_OFFSET(UnknownA83000, roomMusic, 0x2E8);
-extern void* g_pUnknown954238;
+ASSERT_SIZE(UnknownA83000, 0x7E8);
+// (an object of the game, game code at 0x1AD1C0..; names are ours)
+struct Unknown954238
+{
+    // four items (Func1AD28C copies them from the town); the host sends them with the random match and island data
+    struct Items
+    {
+        u32 words[4];
+    };
+
+    u8 unk_0x0[0x10];
+    Items items; // 0x10
+};
+ASSERT_OFFSET(Unknown954238, items, 0x10);
+ASSERT_SIZE(Unknown954238::Items, 0x10);
+extern Unknown954238* g_pUnknown954238;
 extern volatile u8 g_PlayerFlags;
 extern UnknownA83000 g_UnknownA83000;
 extern u8 g_EnteringPlayer;

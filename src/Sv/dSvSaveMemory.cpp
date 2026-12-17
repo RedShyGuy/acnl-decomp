@@ -18,6 +18,7 @@
 #include "event/event_Extern.h"
 #include "sead/seadGlobalRandom.h"
 #include "netgame/dGameFunctions.h"
+#include "netgame/dPacketHandlers.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 #include "nn/fs/fs_Api.h"
@@ -240,7 +241,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     if ((value & 8) && !(value & 0x40)) {
         GetGardenDataInline()->townData.unk_0x1CA90 |= 0x40;
     }
-    Func1BB258();
+    netgame::packet::ResetFishOwnership();
 }
 
 // 0x005CB690 (name is ours)
@@ -259,7 +260,7 @@ void Func5CB690()
     Func2FC0DC();
     VisitorLocalInfo::s_pInstance->Func2C2B10();
     VisitorLocalInfo::s_pInstance->Func2C2ADC();
-    Func1BB258();
+    netgame::packet::ResetFishOwnership();
 }
 
 // 0x005CB7A4 (name is ours)

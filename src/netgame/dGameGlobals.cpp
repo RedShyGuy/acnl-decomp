@@ -10,7 +10,7 @@ volatile u8 g_PlayerFlags = 0xF;
 // 0x009516CC
 u8 g_EnteringPlayer = PLAYER_NO_INVALID;
 // 0x00954238
-void* g_pUnknown954238;
+Unknown954238* g_pUnknown954238;
 // 0x00A83000
 UnknownA83000 g_UnknownA83000;
 } // namespace netgame

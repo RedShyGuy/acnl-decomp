@@ -22,6 +22,9 @@ public:
         UNKNOWN_6C_NUM = 11,
     };
 
+    // the part that the entry data of the network game carries (everything in front of the disposer)
+    static const u32 SHARED_SIZE = 0xB4;
+
     NpcNetShareInfo(); // 0x002FA2FC
     void Reset();      // 0x002FA1FC
 

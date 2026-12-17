@@ -5,6 +5,7 @@
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsStrcMgrExtern.h"
+#include "Bs/dBsTourBalloonMgr.h"
 #include "field/dFieldQuery.h"
 #include "font/dMgr.h"
 #include "isfactory/isfactory_Api.h"
@@ -44,11 +45,6 @@ const u8* Func71E300(const u8* section, u32 index); // 0x0071E300
 bool Func720970(const u8* house); // 0x00720970
 bool Func7209EC(const u8* house); // 0x007209EC
 bool Func720900(const u8* house); // 0x00720900
-// (ModuleTour) the position of a tour icon / its second kind
-const nn::math::VEC3* Func14FE50(void* tour, u32 index, u32 player); // 0x0014FE50 (ModuleTour)
-bool Func14FE90(void* tour, u32 index, u32 player); // 0x0014FE90 (ModuleTour)
-// (the object of the tour of ModuleTour)
-extern void* g_pUnknown94FDD8;
 
 namespace {
 // the command cache size of the map layout
@@ -266,14 +262,14 @@ const script::IWord* BsMenuMapBase::GetBuildingText(u32 index)
 // 0x00220B40 (name is ours)
 void BsMenuMapBase::UpdateTourPlayerIcons()
 {
-    void* tour = g_pUnknown94FDD8;
+    BsTourBalloonMgr* tour = BsTourBalloonMgr::s_pInstance;
     const nn::math::VEC3 position = m_pMapPane->m_Translate;
     if (tour == NULL) {
         return;
     }
     const u32 me = netgame::GetMyPlayerNo();
     for (u32 i = 0; i < TOUR_PLAYER_NUM; i++) {
-        const nn::math::VEC3* pos = Func14FE50(tour, i, me);
+        const nn::math::VEC3* pos = tour->GetBalloonPosition(i, me);
         if (pos == NULL) {
             m_TourPlayerIcons[i].SetVisible(false);
             continue;
@@ -282,7 +278,7 @@ void BsMenuMapBase::UpdateTourPlayerIcons()
         s32 unitZ;
         FdInfo::ToUnit(unitX, unitZ, *pos);
         PlaceIcon(unitX, unitZ, &m_TourPlayerIcons[i], true);
-        m_TourPlayerIcons[i].SetType(Func14FE90(tour, i, me) ? static_cast<u8>(me + TYPE_TOUR_B)
+        m_TourPlayerIcons[i].SetType(tour->IsBalloonArgFlagSet(i, me) ? static_cast<u8>(me + TYPE_TOUR_B)
                                                                : static_cast<u8>(me + TYPE_TOUR_A));
         FollowMap(&m_TourPlayerIcons[i], position);
         m_TourPlayerIcons[i].MapIcon::Animate();

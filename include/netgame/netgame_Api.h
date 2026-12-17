@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dStateId.h"
 #include "netgame/dGateMgr.h"
 
 namespace netgame {
@@ -49,6 +50,9 @@ bool RequestOpenGateRandomMatch(GateMgr::Flag flag); // 0x0061B2E8 | libgarden
 bool StageTransitionTourResult(); // 0x0061F204 | libgarden
 bool RequestCloseGateRandomMatch(GateMgr::Flag flag); // 0x00620840 | libgarden
 void EnqueuePacket(u8 type, PlayerNo target, const void* data = NULL, size_t size = 0); // 0x00625488 | libgarden
+// sends the outfit of a mannequin to all (AcFtrMannequin::OutfitPacket, from ModuleFtr; falls into EnqueuePacket;
+// name is ours)
+void SendMannequinOutfit(const void* packet); // 0x00625474
 // the shared state id (a block of the PacketQueue that all players see) is set to value (shouldSend: sent to the
 // others) / the state id (names are ours)
 void UpdateState(u32 id, const void* value, bool shouldSend); // 0x00625C04 (name is ours)
@@ -87,4 +91,6 @@ bool IsSaveDemoWaiting();
 bool StartConnectBestFriend(); // 0x0062739C | libgarden
 bool StopConnectBestFriend(); // 0x00627408 (name is ours)
 void* GetIslandMap(); // 0x006A7988 | libgarden
+// copies a received island map (SYSTEM_PACKET_RANDOM_MATCH_DATA, SYSTEM_PACKET_ISLAND_DATA)
+void SetIslandMap(const void* map); // 0x006A77A0 (name is ours)
 } // namespace netgame

@@ -12,6 +12,16 @@ extern u32 s_SaveHeaderSize;
 class JoinMgr
 {
 public:
+    // the sizes of the parts of the sent data
+    static const u32 PLAYER_DATA_SIZE = 0xA480;
+    static const u32 NPC_INFO_SIZE = 50;
+    static const u32 ISLAND_MAP_SIZE = 0x102A;
+    static const u32 SAVE_DATA_SIZE = 0x71880;
+    // a stage entry of a player: the stage and whether the player controls it
+    static const u16 STAGE_ENTRY_STAGE_MASK = 0xFF;
+    static const u16 STAGE_ENTRY_CONTROL = 0x100;
+    static const u32 STAGE_ENTRY_CONTROL_SHIFT = 8;
+
     JoinMgr(); // 0x00621940
     void Reset(); // 0x006218A4
     void Process(); // 0x006208E4
@@ -35,14 +45,14 @@ public:
     stage::Name m_Stage;   // 0x08
     bool m_PlayerFlags[4]; // 0x09
     u8 unk_0xD;
-    u8 unk_0xE;
+    u8 m_IsEntryAcked; // 0x0E SYSTEM_PACKET_ENTRY_ACK received
     u8 unk_0xF;
-    u8 unk_0x10;
-    u8 unk_0x11;
+    u8 m_IsClockReceived; // 0x10 SYSTEM_PACKET_CLOCK received
+    u8 m_IsTownDataReceived; // 0x11 SYSTEM_PACKET_TOWN_DATA received (with the player data)
     u8 unk_0x12;
-    u8 unk_0x13;
-    u8 unk_0x14;
-    u8 unk_0x15;
+    u8 m_IsEntryReady; // 0x13 SYSTEM_PACKET_ENTRY_READY received
+    u8 m_IsHostDataReceived; // 0x14 the save data or SYSTEM_PACKET_STAGES of the host received
+    u8 m_IsEntryStarted; // 0x15 SYSTEM_PACKET_ENTRY_START received (the host sets its own)
     u8 unk_0x16;
     u8 unk_0x17;
 };

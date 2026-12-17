@@ -774,7 +774,7 @@ DECOMP_ALWAYS_INLINE void ProcessPacketImpl(u32 player, const u8* packet)
 } // namespace
 
 // 0x0052D97C (name is ours)
-void ProcessPacket(u32 player, const u8* packet)
+void ProcessPacket(u32 player, const u8* packet, u32 /* size */, u32 /* target */, u32 /* stage */)
 {
     ProcessPacketImpl(player, packet);
 }

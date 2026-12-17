@@ -31,6 +31,15 @@ public:
         CMD_NONE = CMD_COUNT,
     };
 
+    // the bits of the result of a request of a station that is not admitted yet
+    // (SYSTEM_PACKET_LOCK_RESULT_RANDOM_MATCH)
+    enum RandomMatchResult : u16
+    {
+        RESULT_PLAYERS_MASK = 0x00FF, // (success) a bit for each player that takes part
+        RESULT_NOT_BEST_FRIENDS = 0x2000,
+        RESULT_GATE_CLOSED = 0x4000,
+        RESULT_SUCCESS = 0x8000,
+    };
     enum Action : u8
     {
         ACTION_NONE,

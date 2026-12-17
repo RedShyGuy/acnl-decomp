@@ -196,6 +196,18 @@ void SvFishingConvention::RemovePlace(u32 place)
     RemovePlaceInline(this, place);
 }
 
+// 0x00300C98 (name is ours)
+SvNpcRef* SvFishingConvention::GetPlaceVillager(s32 place)
+{
+    return &placeVillagers[place < 3 ? place : 0];
+}
+
+// 0x00300E70 (name is ours)
+SvPersonalId* SvFishingConvention::GetPlacePlayer(s32 place)
+{
+    return &placePlayers[place < 3 ? place : 0];
+}
+
 // 0x0030096C (name is ours)
 DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* fish, u16 points)
 {

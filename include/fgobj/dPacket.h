@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "fgobj/fgobj_Api.h"
+#include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "Sv/dSvFgName.h"
 
@@ -56,7 +57,7 @@ struct Packet {
     void Place(); // 0x0059FF40
     void Send(netgame::PlayerNo target) const
     {
-        netgame::EnqueuePacket(0x3A, target, this, sizeof(*this));
+        netgame::EnqueuePacket(netgame::PACKET_FGOBJ, target, this, sizeof(*this));
     }
     // processed by the host: here (single player or host) or sent to it (name is ours)
     void SendToHost()

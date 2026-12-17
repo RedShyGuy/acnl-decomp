@@ -13,6 +13,7 @@
 #include "Sv/dSvTown.h"
 #include "field/field_Extern.h"
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketHandlers.h"
 #include "nw/gfx/res/gfx_ResTexture.h"
 #include "nw/ut/ut_LinkList.h"
 #include "script/dScriptExtern.h"
@@ -176,9 +177,10 @@ void SwapDesigns(SvMyDesign* a, SvMyDesign* b)
 }
 
 namespace netgame {
+namespace packet {
 // network packet 109: a design was copied, swapped (bit 15 of the second id) or made new (bit 14)
-// 0x006AB9BC
-void PacketHandler6AB9BC(u32 /* sender */, const void* data, u32 /* size */, u32 /* target */, u32 /* stage */)
+// 0x006AB9BC (name is ours)
+void OnDesign(u32 /* sender */, const void* data, u32 /* size */, u32 /* target */, u32 /* stage */)
 {
     if (data == NULL) {
         return;
@@ -201,6 +203,7 @@ void PacketHandler6AB9BC(u32 /* sender */, const void* data, u32 /* size */, u32
     OnDesignChanged(first, true);
     OnDesignChanged(second & 0xFFF, true);
 }
+} // namespace packet
 } // namespace netgame
 
 // 0x006ABA70

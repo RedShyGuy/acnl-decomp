@@ -1,4 +1,5 @@
 #include "netgame/dNetGameMgr.h"
+#include "netgame/dPacketId.h"
 
 #include "sead/seadHeap.h"
 
@@ -12,7 +13,7 @@ void netgame::NetGameMgr::EntryData::ClearSize(PlayerNo no)
 }
 
 // 0x00625C90 (name is ours)
-void netgame::NetGameMgr::EntryData::SendToGuests(const u16* param)
+void netgame::NetGameMgr::EntryData::SendToGuests(const MachineBitTable* param)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (mgr->GetMyPlayerNo() != PLAYER_NO_HOST) {
@@ -26,7 +27,7 @@ void netgame::NetGameMgr::EntryData::SendToGuests(const u16* param)
         if (no < PLAYER_NO_MAX) {
             u8* buffer = GetSendBuffer(no);
             if (buffer != NULL) {
-                *reinterpret_cast<u16*>(buffer) = *param;
+                *reinterpret_cast<MachineBitTable*>(buffer) = *param;
                 u32 total = sizeof(u16);
                 u8* flag = buffer + sizeof(u16);
                 for (s32 j = 0; j < SECTION_NUM; j++) {
@@ -57,7 +58,7 @@ void netgame::NetGameMgr::EntryData::SendToGuests(const u16* param)
                 queue.AddPacketData(buffer, m_Sizes[no]);
             }
         }
-        queue.EndPacket(22, no);
+        queue.EndPacket(PACKET_ENTRY_DATA, no);
         m_Sizes[no] = 0;
     }
 }
@@ -106,7 +107,7 @@ void netgame::NetGameMgr::EntryData::Load(u32 no)
 }
 
 // 0x00625F34 (name is ours)
-void netgame::NetGameMgr::EntryData::Receive(u32 sender, const u8* data, u32 size)
+void netgame::NetGameMgr::EntryData::Receive(const MachineBitTable* param, const u8* data, u32 size)
 {
     if (data == NULL || size == 0) {
         return;
@@ -119,7 +120,7 @@ void netgame::NetGameMgr::EntryData::Receive(u32 sender, const u8* data, u32 siz
         SectionApplyFunction function = s_SectionApplyFunctions[i];
         if (isUsed && function != NULL) {
             u32 sectionSize = i < SECTION_NUM ? s_SectionSizes[i] : 0;
-            function(sender, data, sectionSize);
+            function(param, data, sectionSize);
             data += sectionSize;
             size -= sectionSize;
         }

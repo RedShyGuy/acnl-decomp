@@ -2,8 +2,8 @@
 
 #include "decomp.h"
 #include "netgame/netgame_Api.h"
+#include "Sv/dSvFgName.h"
 
-class SvFgName;
 namespace sead {
 class Heap;
 } // namespace sead
@@ -12,6 +12,14 @@ class TourResult
 {
 public:
     class SingletonDisposer_;
+    // the packet of a change of the score (netgame::PACKET_TOUR_SCORE; names are ours)
+    struct ScorePacket
+    {
+        SvFgName item; // 0x0
+        s32 score;     // 0x4
+        u8 player;     // 0x8 netgame::PlayerNo
+    };
+
     void ChangeScore(netgame::PlayerNo, long, SvFgName const&); // 0x001B82A4 | libgarden [tier A]
 
     // the instance (60 bytes) in heap, with its SingletonDisposer_ (name after the sead singletons)
@@ -40,6 +48,9 @@ public:
     s32 m_Scores[4]; // 0x10 the scores of the players
     u32 _unk20[4];
     s32 m_Unknown30; // 0x30 (> 0: BsTourMgr finishes the tour after BsTimeBelWindow::FinishTour; meaning unknown)
-    u32 _unk34[2];
+    u8 m_HutsMarked[4];  // 0x34 the huts of a Fossil Finder's Tour marked by Func1B814C (or by another player)
+    u8 m_HutsScored[4];  // 0x38 the huts that Func1B80CC has scored (or another player)
 };
 ASSERT_SIZE(TourResult, 0x3C);
+ASSERT_OFFSET(TourResult::ScorePacket, player, 0x8);
+ASSERT_SIZE(TourResult::ScorePacket, 0xC);

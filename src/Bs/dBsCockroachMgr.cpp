@@ -44,7 +44,7 @@ const u32 HEAP_SIZE = 0x8C00;
 const s32 ROOM_UNIT_WIDTH = 16;
 const u32 ROOM_UNIT_NUM = 16 * 16;
 // the first netgame state of the cockroaches: two per room, the room house * 12 + room * 2 (more than 38: 0)
-const u32 NET_STATE_COCKROACH = 92;
+const u32 NET_STATE_COCKROACH = netgame::STATE_COCKROACH_FIRST;
 const u32 NET_STATE_ROOM_MAX = 38;
 // the frames a demo is tried after the last cockroach is gone
 const u16 DEMO_FRAMES = 600;

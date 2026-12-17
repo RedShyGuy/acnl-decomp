@@ -30,7 +30,7 @@ public:
     // the index of a NPC without a record
     static const u8 INDEX_NONE = RECORD_NUM;
     // the netgame state of record 0
-    static const u32 STATE_ID_FIRST = 9;
+    static const u32 STATE_ID_FIRST = netgame::STATE_NPC_RECORD_FIRST;
 
     // the record of a NPC (position in units of the world, the high byte of the angle, the stage)
     struct Record
@@ -160,7 +160,8 @@ public:
     // all records belong to nobody; the host sends them
     void ResetAll(); // 0x0029D43C
     // the packet of player
-    static void OnPacket(netgame::PlayerNo player, const Packet* packet); // 0x0029DA0C
+    // (the handler of netgame::PACKET_NPC_NET: the arguments of a packet handler)
+    static void OnPacket(u32 player, const Packet* packet, u32 size, u32 target, u32 stage); // 0x0029DA0C
 
     // (the index is checked: 0 for a wrong one)
     Record& GetRecord(u32 index) { return m_Records[static_cast<u8>(index) < RECORD_NUM ? static_cast<u8>(index) : 0]; }

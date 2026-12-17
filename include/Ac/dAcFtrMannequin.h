@@ -141,6 +141,25 @@ public:
     // loads the outfit of the mannequin of the index again; for another player's change with SE_OBJ_MANNEQUIN_CHANGE_REMOTE
     DECOMP_NOINLINE static void OnOutfitChanged(u32 index, bool isRemote); // 0x0024F7B0
 
+    // the outfit of a mannequin for the other players (PACKET_MANNEQUIN_OUTFIT, 26 bytes; names are ours)
+    struct OutfitPacket
+    {
+        // the outfit of the mannequin of the index (GetMannequin; called by SendOutfit)
+        void Set(u32 index); // 0x0029C618
+
+        SvFgName hat;       // 0x00 (the parts as in SvMannequin)
+        SvFgName accessory; // 0x04
+        SvFgName tops;      // 0x08
+        SvFgName bottom;    // 0x0C
+        SvFgName socks;     // 0x10
+        SvFgName shoes;     // 0x14
+        u8 index;           // 0x18 the mannequin
+    };
+
+    // the outfit of a mannequin from the network: it is written into the mannequin of the host (else of the current
+    // player), the mannequin loads it again with SE_OBJ_MANNEQUIN_CHANGE_REMOTE
+    static void ReceiveOutfit(const OutfitPacket* packet); // 0x0029C560
+
     // the mannequins that are built, by index
     static AcFtrMannequin* s_Mannequins[MANNEQUIN_NUM];
 
@@ -168,6 +187,7 @@ ASSERT_OFFSET(AcFtrMannequin, m_HatSkeletal, 0x1C00);
 ASSERT_OFFSET(AcFtrMannequin, m_Accessory, 0x2080);
 ASSERT_OFFSET(AcFtrMannequin, m_OnPageEnd, 0x22D8);
 ASSERT_SIZE(AcFtrMannequin, 0x22E8);
+ASSERT_SIZE(AcFtrMannequin::OutfitPacket, 26);
 
 // the module instances of the parts
 template <> void AcFtrMannequin::ItemModelPart<0>::Setup(); // 0x0014FF28 (ModuleFtr.cro +0x012F78)

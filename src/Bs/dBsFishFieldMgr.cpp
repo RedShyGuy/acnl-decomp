@@ -65,7 +65,16 @@ namespace {
 
 // the netgame states of the net states of the fish
 // 0x00847BD3
-const u8 s_FishNetStateIds[BsFishFieldMgr::MAX_ENTRY] = {'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '['};
+const u8 s_FishNetStateIds[BsFishFieldMgr::MAX_ENTRY] = {
+    netgame::STATE_FISH_FIRST + 0,
+    netgame::STATE_FISH_FIRST + 1,
+    netgame::STATE_FISH_FIRST + 2,
+    netgame::STATE_FISH_FIRST + 3,
+    netgame::STATE_FISH_FIRST + 4,
+    netgame::STATE_FISH_FIRST + 5,
+    netgame::STATE_FISH_FIRST + 6,
+    netgame::STATE_FISH_FIRST + 7,
+};
 
 // the bits of the fish of the hours until 6:00 (IsFishOfToday) and the time (hour) they were made for
 // 0x0098BE20

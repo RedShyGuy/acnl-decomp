@@ -1,6 +1,14 @@
 #include "netgame/dNetGameMgr.h"
 
 namespace netgame {
+// 0x00617B54 (name is ours)
+void netgame::NetGameMgr::Mgr8::SetData(PlayerNo no, u8 value)
+{
+    if (no < PLAYER_NO_MAX) {
+        m_Data[no] = value;
+    }
+}
+
 // 0x00617B60 (name is ours)
 void netgame::NetGameMgr::Mgr8::Clear(PlayerNo no)
 {

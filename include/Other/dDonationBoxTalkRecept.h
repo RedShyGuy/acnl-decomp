@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "netgame/dStateId.h"
 #include "Other/dObjTalkRecept.h"
 
 // RTTI 21DonationBoxTalkRecept @ 0x008CCCD8
@@ -24,7 +25,7 @@ public:
     // the voice of the talk (meaning of the value open)
     static const u8 VOICE = 12;
     // the state of the session: the player number + 1 of the player at the box (0: none)
-    static const u32 NET_STATE_DONATION_BOX = 149;
+    static const u32 NET_STATE_DONATION_BOX = netgame::STATE_DONATION_BOX;
 
     explicit DonationBoxTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
     virtual ~DonationBoxTalkRecept(); // 0x00328694 slot 0x00 | slot vf_0x00 of script::ITalkRecept

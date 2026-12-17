@@ -153,6 +153,7 @@ u32 FindHolder(u32 actorId); // 0x0052D8CC
 void RemoveHolder(u32 actorId); // 0x0052D920
 bool Lock(u32 player, u32 actorId); // 0x0052DACC
 void ProcessAnswerRequest(u32 player, const u8* packet); // 0x0052D61C
-void ProcessPacket(u32 player, const u8* packet); // 0x0052D97C
+// (the handler of netgame::PACKET_DEMO: the arguments of a packet handler)
+void ProcessPacket(u32 player, const u8* packet, u32 size, u32 target, u32 stage); // 0x0052D97C
 void ProcessNet(); // 0x0052DB6C
 } // namespace demo
