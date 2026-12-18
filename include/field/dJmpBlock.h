@@ -79,6 +79,8 @@ public:
     DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightEast() const { return (m_Heights[SIDE_EAST] & 0x1F) << 3; }   // 0x0075E874
 
     DECOMP_EMIT_COPY DECOMP_NOINLINE FieldAttribute GetAttribute() const { return m_Attribute; } // 0x0075E644
+    // the same, inline (strcbld reads the attribute directly; name is ours)
+    FieldAttribute GetAttributeInline() const { return m_Attribute; }
     // (its calls were replaced by its instruction)
     void SetAttribute(FieldAttribute attribute) { m_Attribute = attribute; }
     DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetKind() const { return m_Flags & FLAG_KIND_MASK; } // 0x0075E838

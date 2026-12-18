@@ -23,9 +23,6 @@ BsFogMgr::Param BsFogMgr::s_Param = {nw::gfx::res::ResFogUpdaterData::FOG_TYPE_L
 // 0x00786554 (static initializer)
 
 namespace {
-// the colors of the light that the fog blends (Func1E5EB8)
-const u32 FOG_COLOR_KIND_A = 5;
-const u32 FOG_COLOR_KIND_B = 6;
 // the depth of a fog of the type none
 const f32 NO_FOG_DEPTH = 10000.0f;
 } // namespace
@@ -33,19 +30,21 @@ const f32 NO_FOG_DEPTH = 10000.0f;
 // 0x006903AC (name is ours)
 void BsFogMgr::UpdateFog()
 {
-    s_Param.start = Func1E641C();
-    s_Param.end = Func1E8A9C();
+    s_Param.start = env::GetFogStart();
+    s_Param.end = env::GetFogEnd();
     // (the resource is written in place)
     nw::gfx::res::ResFogData* res = const_cast<nw::gfx::res::ResFogData*>(m_Fogs[0].GetResFog().ptr());
     bool isChanged = false;
-    if (Func1E890C()) {
+    if (env::IsFogColorChanged()) {
+        const sead::Color4f fog1 = env::GetColor(env::COLOR_FOG_1);
+        const sead::Color4f fog0 = env::GetColor(env::COLOR_FOG_0);
         sead::Color4f color;
-        color.setLerp(Func1E5EB8(FOG_COLOR_KIND_A), Func1E5EB8(FOG_COLOR_KIND_B), s_Param.colorRatio);
+        color.setLerp(fog0, fog1, s_Param.colorRatio);
         res->color.r = color.r;
         res->color.g = color.g;
         res->color.b = color.b;
         res->color.a = color.a;
-        Func1E8A34(false);
+        env::SetFogColorChanged(false);
         isChanged = true;
     }
     nw::gfx::res::ResFogUpdaterData* updater = res->updater.To<nw::gfx::res::ResFogUpdaterData>();

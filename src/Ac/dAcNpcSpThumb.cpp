@@ -57,7 +57,7 @@ bool AcNpcSp::EndInitialize()
             static_cast<NpcSpTalkRecept*>(m_pRecept)->m_Name = entry->replyNumber;
         }
         static_cast<NpcSpTalkRecept*>(m_pRecept)->m_Voice = entry->voice;
-        m_Audio.Func1DA298(entry->audioKind);
+        m_Audio.SetFootstepSize(entry->footstepSize);
     }
     if (vf_0xB4()) {
         m_Anims.SetSlow(g_AcNpcDefaultAnims[0]);

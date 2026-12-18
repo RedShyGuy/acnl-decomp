@@ -48,7 +48,7 @@ bool PlayerCapBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     }
     model->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model->GetGraphicsFile().GetModels(0)),
-                          Func1E891C());
+                          env::GetLightSetIndexEntry());
     return m_Models[slot].Create(nw::gfx::res::ResSceneObject(model->GetGraphicsFile().GetModels(0)), allocator,
                                  allocator, 0, true, 1);
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 
 // Game functions and data that BsTourMgr uses but that are not decompiled yet (names are ours, FuncXXXXXX while their
 // purpose is unknown).
@@ -18,5 +19,3 @@ void Func150440(ModuleTourHideAndSeekState* state); // 0x00150440 (ModuleTour +0
 
 // the year of the island of the tour data (TourData, the part from m_Seed on)
 s8 Func76F744(const u32* part); // 0x0076F744
-// (meanings unknown)
-void Func1E6384(); // 0x001E6384

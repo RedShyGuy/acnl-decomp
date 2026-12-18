@@ -74,11 +74,11 @@ DECOMP_ALWAYS_INLINE s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
     if ((info.unknown8 & 0xFF) >= 252) {
         return 0;
     }
-    const u32 group = Func24066C(info.unknown8 & 0xFF);
-    if (group >= 6) {
+    const u32 design = GetBridgeDesign(info.unknown8 & 0xFF);
+    if (design >= 6) {
         return 0;
     }
-    return group == 0 || group == 2 ? 1 : 2;
+    return design == 0 || design == 2 ? 1 : 2;
 }
 
 // (inline) the height of the ground at unit position for GetGroundHeightNear: the field item there decides the margin
@@ -537,7 +537,7 @@ bool ToolBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     }
     loader->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0)),
-                          Func1E891C());
+                          env::GetLightSetIndexEntry());
     if (!model->Create(nw::gfx::res::ResSceneObject(loader->GetGraphicsFile().GetModels(0)), allocator, allocator, 0,
                        true, 1)) {
         return false;

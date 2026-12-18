@@ -318,9 +318,16 @@ enum SvPlayerFlagId : u16 {
 struct SvPlayerFlags {
     // the flag or the counter of the number (names are ours; index: a value of the enum before the struct, passed as u32
     // like in the original)
+    // (0xFFFFFFFF: no value ID)
     u32 GetValue(u32 index) const; // 0x007101D4
-    void SetValue(u32 index, u32 value); // 0x001E2258
-    void SetFlag(u32 index, bool value); // 0x001E29C4
+    // (names are ours) the start value of a field is set (0, unk_0x12_3 1, unk_0x25_5 7; called in a loop over all value
+    // IDs when a player is created) / a value is added to a counter (clamped to 0 and its maximum) / a value is set (a
+    // flag gets value != 0); false: the index has no counter / is no value ID
+    void InitValue(u32 index); // 0x001E092C
+    bool AddValue(u32 index, s32 value); // 0x001E2258
+    bool SetValue(u32 index, u32 value); // 0x001E29C4
+    // (name is ours, after the field) unk_0xA_6 = isSet != 0 (BsNpcMgr::Func117AD8 sets it in a player house)
+    void SetUnk_0xA_6(u32 isSet); // 0x001E29AC
 
     /* 0x0000.0 */ u8 unk_0x0_0 : 4;
     /* 0x0000.4 */ u8 playerSetNameAndTownName : 1; // most likely player set their name and townname

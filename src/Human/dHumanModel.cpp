@@ -466,16 +466,16 @@ f32 Func1AC174(const nn::math::VEC3* position)
     }
     const f32 z = position->z;
     if (s_StationRangeZ0 > z || z > s_StationRangeZ2) {
-        return Func1E72C4();
+        return env::GetParameter8();
     }
     if (z < s_StationRangeZ1) {
         const f32 factor = CalcClampedRatio(z, s_StationRangeZ0, s_StationRangeZ1);
-        const f32 value = Func1E72C4();
-        return value + factor * (Func1E65C8() - Func1E72C4());
+        const f32 value = env::GetParameter8();
+        return value + factor * (env::GetParameter7() - env::GetParameter8());
     }
     const f32 factor = CalcClampedRatio(z, s_StationRangeZ1, s_StationRangeZ2);
-    const f32 value = Func1E65C8();
-    return value + factor * (Func1E72C4() - Func1E65C8());
+    const f32 value = env::GetParameter7();
+    return value + factor * (env::GetParameter8() - env::GetParameter7());
 }
 
 // 0x001AC280

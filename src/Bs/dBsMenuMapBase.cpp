@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMapBase.h"
+#include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuMap.h"
@@ -58,8 +59,6 @@ const u8 LAYER_UPPER = 1;
 const u8 LAYER_LOWER = 129;
 // the first unit of the map (the acres around the town are not on it)
 const s32 MAP_FIRST_UNIT = 16;
-// the list of the field objects with the structures
-const u32 FIELD_LIST_STRUCTURES = 0;
 // the icon types (meanings after the code: the frames of map_icon_*_kind)
 const u8 TYPE_MY_HOUSE = 0;
 const u8 TYPE_PLAYER_HOUSE = 1;
@@ -425,35 +424,35 @@ void BsMenuMapBase::SelectBuildingIcon(s32 index)
 }
 
 // 0x00221250 (name is ours)
-void BsMenuMapBase::PlaceFieldObjects(u32 listType, bool isTouchable)
+void BsMenuMapBase::PlaceFieldObjects(u32 bookId, bool isTouchable)
 {
-    FieldObjectList* list = GetFieldObjectList(listType);
+    AddressBook* list = GetAddressBook(bookId);
     void* project = Func30CEDC();
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         if (entry.unitX < MAP_FIRST_UNIT) {
             continue;
         }
         MapIcon* icon;
-        if ((Func314A50(project) && Func302704(project) == entry.kind && Func718E6C(project) == entry.unitX &&
+        if ((Func314A50(project) && Func302704(project) == entry.structure && Func718E6C(project) == entry.unitX &&
              Func718E90(project) == entry.unitZ) ||
-            Func6CCABC(entry.kind)) {
+            Func6CCABC(entry.structure)) {
             // the public works project that is being built: a sign
-            if (Func6CCABC(entry.kind) || m_ProjectNum >= PROJECT_NUM) {
+            if (Func6CCABC(entry.structure) || m_ProjectNum >= PROJECT_NUM) {
                 continue;
             }
             icon = &m_ProjectIcons[m_ProjectNum];
             icon->SetType(TYPE_PROJECT_SIGN);
             m_ProjectNum++;
         } else {
-            icon = GetStructureIcon(entry.kind);
+            icon = GetStructureIcon(entry.structure);
         }
         if (icon != NULL) {
             PlaceIcon(entry.unitX, entry.unitZ, icon, isTouchable);
         }
     }
-    if (listType == FIELD_LIST_STRUCTURES) {
+    if (bookId == ADDRESS_BOOK_VILLAGE) {
         UpdateMarkerIcon();
     }
     RebuildSortList();
@@ -802,9 +801,9 @@ rebuild:
 }
 
 // 0x002223A4 (name is ours)
-void BsMenuMapBase::SetupHouseListIcons(u32 listType, u32 section, bool isPlayerIconShown)
+void BsMenuMapBase::SetupHouseListIcons(u32 bookId, u32 section, bool isPlayerIconShown)
 {
-    FieldObjectList* list = GetFieldObjectList(listType);
+    AddressBook* list = GetAddressBook(bookId);
     const u8* houses = Func71E484(Func537D80(), section);
     for (s32 i = 0; i < HOUSE_LIST_NUM; i++) {
         const u8* house = houses + i * 0x7DD8;
@@ -823,7 +822,7 @@ void BsMenuMapBase::SetupHouseListIcons(u32 listType, u32 section, bool isPlayer
             type = Func7209EC(house) ? 19 : 17;
         }
         icon->SetType(type);
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         PlaceIcon(entry.unitX, entry.unitZ, icon, true);
     }
     m_IsPlayerIconShown = isPlayerIconShown;

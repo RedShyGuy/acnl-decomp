@@ -751,7 +751,7 @@ void BsSvMgr::SaveStep::Step_UpdateVisitorList()
         count++;
     }
     for (; count < 4; count++) {
-        netgame::ClearPersonalId(&ids[count]);
+        ClearPersonalId(&ids[count]);
     }
     netgame::BuildSessionData(ids);
     Next();

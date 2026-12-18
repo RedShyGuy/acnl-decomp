@@ -34,7 +34,7 @@ inline void BsLightFixBase::SetupDirection()
 void BsLightFixBase::ApplyValue()
 {
     if (m_SceneIndex == 0) {
-        Func1E7A90(m_Param.value);
+        env::SetShadowAlpha(m_Param.value);
     }
 }
 

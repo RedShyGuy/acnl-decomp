@@ -155,5 +155,5 @@ BsLightAmbientFixDemo::~BsLightAmbientFixDemo()
     // (only the members are destroyed)
 }
 
-// 0x007F221C
+// 0x007F2218
 template oml::framework::Process* oml::framework::Process::Create<BsLightAmbientFixDemo>();

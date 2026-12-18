@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 #include "Sv/dSvFgName.h"
 
 namespace g3d {
@@ -10,8 +11,6 @@ class ResourceLoader;
 // Game code that the banks call and that is not decompiled yet (names after the addresses).
 
 g3d::ResourceLoader* Func536700(); // 0x00536700
-// the light set index of the models of the banks
-s32 Func1E891C(); // 0x001E891C
 
 class SvFgName;
 // GetItemClothesPart (the part of the clothes of an item; PlayerBottomsBank loads only item::CLOTHES_PART_BOTTOMS) is in Sv/dSvFgName.h

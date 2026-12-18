@@ -51,7 +51,6 @@ u32 Func2FF63C(u32 max); // 0x002FF63C
 void Func30048C(u32 a, u32 b); // 0x0030048C
 SvPlayer* Func3038EC(u32 saveNo); // 0x003038EC
 void Func3043F4(void* object); // 0x003043F4
-void ClearPersonalId(SvPersonalId* id); // 0x003053D4
 void Func30804C(); // 0x0030804C
 void OnPlayerAssigned(); // 0x003080CC
 void Func32D4E0(); // 0x0032D4E0

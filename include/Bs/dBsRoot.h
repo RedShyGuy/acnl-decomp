@@ -10,7 +10,7 @@
 class BsRoot : public ::Base
 {
 public:
-    // (inline in its factory Process::Create<BsRoot> 0x007F2F40)
+    // (inline in its factory Process::Create<BsRoot> 0x007F2F3C)
     BsRoot() {}
     virtual ~BsRoot(); // 0x005BFFE4 slot 0x00
     // 0x005BFFD4 slot 0x04 (deleting dtor)

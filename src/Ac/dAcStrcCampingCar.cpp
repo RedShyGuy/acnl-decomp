@@ -148,7 +148,7 @@ DECOMP_ALWAYS_INLINE void AcStrcCampingCar::UpdateLight()
         GetWorldCurvePosition(&position, static_cast<const nn::math::VEC3&>(m_Position));
         const f32 falloff = BsShadowViewMgr::GetFalloff(&target, &position);
         g3d::SetConstantColor(m_pShadowMaterial, 1, -1, -1, -1,
-                              static_cast<u8>(static_cast<u32>(static_cast<f32>(Func1E839C()) * falloff)));
+                              static_cast<u8>(static_cast<u32>(static_cast<f32>(env::GetShadowAlpha8()) * falloff)));
     }
 }
 

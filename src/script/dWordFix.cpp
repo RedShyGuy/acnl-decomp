@@ -392,6 +392,7 @@ WordFix<33u>::WordFix() : WordPtr(m_Buffer, 33)
 }
 // 0x002FEB08 slot 0x00
 // 0x0081EA28 (deleting dtor)
+// 0x001CC0BC (copy)
 template script::WordFix<33u>::~WordFix();
 // 0x0081E96C slot 0x14
 template void script::WordFix<33u>::Copy(const IWord& src);

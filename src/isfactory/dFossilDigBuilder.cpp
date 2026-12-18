@@ -1,11 +1,13 @@
 #include "isfactory/dFossilDigBuilder.h"
 #include "field/dField.h"
+#include "field/dStrcPlacer.h"
 #include "field/field_Extern.h"
 #include "isfactory/isfactory_Api.h"
 #include "Item/item_Api.h"
 #include "Other/dTourData.h"
 #include "script/dScriptExtern.h"
 #include "sead/seadRandom.h"
+#include "stage/stage_Extern.h"
 #include "Sv/dSvFgName.h"
 
 namespace isfactory {
@@ -79,10 +81,10 @@ void isfactory::FossilDigBuilder::Setup1C()
 // 0x00705230 slot 0x24 (name is ours)
 void isfactory::FossilDigBuilder::Setup24()
 {
-    Unknown1DC370 object;
+    StrcPlacer placer;
     const u32 num = Func6E1510() * 2;
     for (u32 i = 0; i < num; i += 2) {
-        object.Func1DD618(static_cast<u8>(i + 66), static_cast<u8>(i + 67), m_pRandom);
+        placer.PlaceHutPair(static_cast<u8>(STRUCTURE_TOUR_HUT_0 + i), static_cast<u8>(STRUCTURE_TOUR_HUT_1 + i), m_pRandom);
     }
 }
 

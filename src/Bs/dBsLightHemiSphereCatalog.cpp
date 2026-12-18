@@ -61,5 +61,5 @@ BsLightHemiSphereCatalog::~BsLightHemiSphereCatalog()
     // (only the members are destroyed)
 }
 
-// 0x007F28D0
+// 0x007F28CC
 template oml::framework::Process* oml::framework::Process::Create<BsLightHemiSphereCatalog>();

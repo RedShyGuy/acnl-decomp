@@ -10,7 +10,7 @@ AudioObjSymbolTree::AudioObjSymbolTree() : m_IsStarted(false)
 void AudioObjSymbolTree::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -31,7 +31,7 @@ void AudioObjSymbolTree::SetIsIgnoreMaster(bool isIgnoreMaster)
 void AudioObjSymbolTree::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

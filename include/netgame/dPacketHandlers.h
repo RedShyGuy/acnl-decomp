@@ -129,7 +129,7 @@ void OnBoardMessage(u32 sender, const void* data, u32 size, u32 target, u32 stag
 void OnBoardRemove(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnDirectPlace(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnPlayerMii(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown70(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnLamp(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnDonation(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 // 76/77: a player or a villager takes a place of the Fishing Tourney / the Bug-Off
 void OnFishingConvention(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x0018675C (name is ours)

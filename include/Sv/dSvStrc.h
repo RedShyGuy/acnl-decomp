@@ -26,8 +26,12 @@ struct SvStrc {
 ASSERT_SIZE(SvStrc, 0x4);
 
 struct SvStrcList {
-    /* 0x0000 */ SvStrc strcs[0x38];
-    /* 0x00E0 */ SvStrc eventPwps[2];
+    // the number of the normal / event structures (names are ours)
+    static const u32 STRC_NUM = 0x38;
+    static const u32 EVENT_PWP_NUM = 2;
+
+    /* 0x0000 */ SvStrc strcs[STRC_NUM];
+    /* 0x00E0 */ SvStrc eventPwps[EVENT_PWP_NUM];
 };
 ASSERT_SIZE(SvStrcList, 0xE8);
 
@@ -244,6 +248,8 @@ struct SvStrcData {
     // the project is unlocked (the bit of unlockedPwPs; false for 81 or more)
     bool IsPwpUnlocked(SvPwpUnlockId index) const; // 0x0075A178
     SvStrc* GetStrc(u32 index); // 0x005CE4C8
+    // (name is ours) an event structure (index 0 for 2 or more)
+    DECOMP_NOINLINE SvStrc* GetEventPwp(u32 index); // 0x0075A29C
     bool ClearEventPwps(); // 0x005CE4D8
     SvDesignStand* GetDesignStands(); // 0x005CE50C
     u32 AddStrc(u16 id, u8 x, u8 y); // 0x005CE514
@@ -252,11 +258,19 @@ struct SvStrcData {
     void SetupNewTown(); // 0x005CE688
     void Clear(); // 0x005CE6C8
     void UpdateTownTreeSize(); // 0x005CE748
+    // (names are ours) normalPwPsAmount / eventPwPsAmount (the books VillageBook/EventBook fall into these copies)
+    DECOMP_NOINLINE u32 GetNormalPwpNum() const; // 0x00759EC0
+    DECOMP_NOINLINE u32 GetEventPwpNum() const; // 0x0075A274
+    // (name is ours) townTreeSize, at most TOWN_TREE_SIZE_MAX (the town tree model sobj_symboltree%02d of
+    // StrcDataMgr; the flow branch IFlowRecept::Branch31)
+    DECOMP_NOINLINE u32 GetTownTreeSize() const; // 0x0075A27C
+
+    static const u32 TOWN_TREE_SIZE_MAX = 7;
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x44B8 of this data
     /* 0x0004 */ u8 normalPwPsAmount;
     /* 0x0005 */ u8 eventPwPsAmount;
-    /* 0x0006 */ u8 townTreeSize; // 1 <-> 7
+    /* 0x0006 */ u8 townTreeSize; // 1 <-> 7 (TOWN_TREE_SIZE_MAX)
     /* 0x0007 */ u8 pad_0x7;
     /* 0x0008 */ SvStrcList strcs;
     /* 0x00F0 */ SvDesignStand stands[8];

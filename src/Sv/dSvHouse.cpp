@@ -1,5 +1,8 @@
 #include "Sv/dSvHouse.h"
 
+#include "Sv/dSvApi.h"
+#include "Sv/dSvGardenPlus.h"
+
 // 0x0072108C (name is ours)
 u8 SvPlayerHouse::GetRoomSize(u32 room) const
 {
@@ -51,7 +54,74 @@ void SvCockroachData::Clear()
     unk_0x2 = 30;
 }
 
+// 0x0032D20C
+void SvPlayerHouse::SetDefaultExteriors()
+{
+    exterior1.houseSize = 0;
+    exterior1.houseStyle = 0;
+    exterior1.houseDoorShape = 0;
+    exterior1.houseBrick = 1;
+    exterior1.houseRoof = 1;
+    exterior1.houseDoor = 1;
+    exterior1.houseFence = 0;
+    exterior1.housePavement = 1;
+    exterior1.houseMailBox = 11;
+    exterior2 = exterior1;
+}
+
+// 0x001DEDD4
+void SvPlayerHouse::Reset(u32)
+{
+    SetDefaultExteriors();
+    cockroachData.Clear();
+}
+
+// 0x001DEE04
+void SvClearFirstHouseCockroaches()
+{
+    GetGardenData()->townData.playerHouses.Get(0)->GetCockroachData()->Clear();
+}
+
+// 0x003180E4
+SvRoom* SvPlayerHouse::GetRoom(u8 index)
+{
+    if (index >= 6) {
+        return &rooms[0];
+    }
+    return &rooms[index];
+}
+
+// 0x001DEEB8
+SvCockroachData::SvCockroachData() : cockroachAmount(0), unk_0x2(0)
+{
+}
+
+// 0x002EC334
+void SvPlayerHouseList::ResetAll()
+{
+    for (u32 i = 0; i < 4; i++) {
+        houses[i].Reset(i);
+    }
+}
+
+// 0x002EC368
+void SvPlayerHouseList::SetUpNewAll()
+{
+    for (u32 i = 0; i < 4; i++) {
+        houses[i].SetUpNew(i);
+    }
+}
+
+// 0x002EC314
+void SvPlayerHouseList::SetUpNewOf(u32 index)
+{
+    if (index < 4) {
+        houses[index].SetUpNew(index);
+    }
+}
+
 // 0x0030F770 (name is ours)
+// 0x003180C8 (copy)
 SvPlayerHouse* SvPlayerHouseList::Get(u32 index)
 {
     if (index >= 4) {

@@ -1,4 +1,7 @@
 #include "Bs/dBsStrcMgr.h"
+#include "Other/dAddressBook.h"
+#include "Other/dAutoCampBook.h"
+#include "Other/dVillageSpBook.h"
 #include "Npc/dNpcId.h"
 #include "ftr/dFtrApi.h"
 #include "weather/weather_Api.h"
@@ -461,7 +464,7 @@ inline void BsStrcMgr::AddStrc(Actor* actor)
         } else {
             m_Strcs.pushBack(strc);
         }
-    } else if (Func6CB77C(kind)) {
+    } else if (IsVillagerHouseStructure(kind)) {
         m_Unknown6774.pushBack(actor);
     } else if (!Func6CD470(kind) && !IsBridgeStructure(kind) && kind != STRUCTURE_PICNIC_BLANKET) {
         m_Unknown68C0.pushBack(actor);
@@ -477,49 +480,49 @@ void BsStrcMgr::CreateStrcs()
     if (current == stage::NAME_VILLAGE_PROLOGUE) {
         // (the prologue: the train and the structures of the lower part of the town)
         Actor* train = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_TRAIN, this, 0, &TRAIN_POSITION, NULL));
-        FieldObjectList* list = GetFieldObjectList(0);
+        AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
         const u32 num = list->GetNum();
         for (u32 i = 0; i < num; i++) {
-            const FieldObjectEntry entry = list->Get(i);
+            const AddressBook::Entry entry = list->Get(i);
             if (entry.unitZ >= PROLOGUE_MAX_UNIT_Z) {
                 continue;
             }
             nn::math::VEC3 position;
             GetStrcPosition(&position, entry.unitX, entry.unitZ);
-            if (IsBridgeStructure(entry.kind)) {
+            if (IsBridgeStructure(entry.structure)) {
                 position.y += BRIDGE_HEIGHT;
             }
-            if (entry.kind == STRUCTURE_KAPPNS_BOAT) {
+            if (entry.structure == STRUCTURE_KAPPNS_BOAT) {
                 Actor* boat = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_BOAT, this, 0, &position, NULL));
                 if (boat != NULL) {
                     m_Boats.pushBack(boat);
                 }
-            } else if (entry.kind == STRUCTURE_RAILROAD_CROSSING_ARMS) {
+            } else if (entry.structure == STRUCTURE_RAILROAD_CROSSING_ARMS) {
                 Actor* actor = static_cast<Actor*>(
-                    Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, 0, &position, NULL));
+                    Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, 0, &position, NULL));
                 if (actor != NULL) {
                     *reinterpret_cast<Actor**>(reinterpret_cast<u8*>(actor) + 0x5BC) = train;
                 }
             } else {
                 Actor* actor = static_cast<Actor*>(
-                    Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
+                    Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
                 if (actor != NULL) {
                     AddStrc(actor);
                 }
             }
         }
-        FieldObjectList* list1 = GetFieldObjectList(1);
+        AddressBook* list1 = GetAddressBook(ADDRESS_BOOK_EVENT);
         if (list1->GetNum() != 0) {
-            const FieldObjectIterator end = GetFieldObjectEnd(list1);
-            for (FieldObjectIterator it(list1); it != end; ++it) {
-                if (it.unitZ >= PROLOGUE_MAX_UNIT_Z) {
+            const AddressBook::Iterator end = GetAddressBookEnd(list1);
+            for (AddressBook::Iterator it(list1); it != end; ++it) {
+                if (it->unitZ >= PROLOGUE_MAX_UNIT_Z) {
                     continue;
                 }
                 nn::math::VEC3 position;
-                GetStrcPosition(&position, it.unitX, it.unitZ);
-                const u8 kind = it.kind;
+                GetStrcPosition(&position, it->unitX, it->unitZ);
+                const u8 kind = it->structure;
                 Actor* actor = static_cast<Actor*>(
-                    Actor::Create(static_cast<ProcName>(Func5CA378(it.kind)), this, kind, &position, NULL));
+                    Actor::Create(static_cast<ProcName>(Func5CA378(it->structure)), this, kind, &position, NULL));
                 if (actor != NULL) {
                     m_Unknown67A8.pushBack(actor);
                 }
@@ -550,22 +553,22 @@ void BsStrcMgr::CreateStrcs()
                                  stage::GetCurrent())) {
             CreateOutdoorStrcs();
         } else if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent())) {
-            FieldObjectList* list = GetFieldObjectList(13);
-            for (u32 i = 0; i < 5; i++) {
-                const FieldObjectEntry* entry = Func7128EC(list, i);
-                if (entry->kind >= STRUCTURE_EMPTY_SPACE) {
+            AddressBook* list = GetAddressBook(ADDRESS_BOOK_AUTO_CAMP);
+            for (u32 i = 0; i < AutoCampBook::ENTRY_NUM; i++) {
+                const AddressBook::Entry* entry = static_cast<AutoCampBook*>(list)->GetEntry(i);
+                if (entry->structure >= STRUCTURE_EMPTY_SPACE) {
                     continue;
                 }
                 nn::math::VEC3 position;
                 UnitToWorld(&position, entry->unitX, entry->unitZ);
-                if (!IsStrcOfStage(entry->kind)) {
+                if (!IsStrcOfStage(entry->structure)) {
                     continue;
                 }
                 position.y = FdInfo::GetBgHeight(position, FIELD_NAME_CURRENT);
-                Actor* actor = static_cast<Actor*>(Actor::Create(static_cast<ProcName>(Func5CA378(entry->kind)), this,
-                                                                 entry->kind, &position, NULL));
+                Actor* actor = static_cast<Actor*>(Actor::Create(static_cast<ProcName>(Func5CA378(entry->structure)), this,
+                                                                 entry->structure, &position, NULL));
                 if (actor != NULL) {
-                    if (entry->kind == STRUCTURE_FIRE_PIT) {
+                    if (entry->structure == STRUCTURE_FIRE_PIT) {
                         m_pFirePit = actor;
                     }
                     m_Unknown6A6C.pushBack(actor);
@@ -577,39 +580,39 @@ void BsStrcMgr::CreateStrcs()
 
     // the town: the train, the structures of the town, the objects of the lists 1 and 12
     Actor* train = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_TRAIN, this, 0, &TRAIN_POSITION, NULL));
-    FieldObjectList* list = GetFieldObjectList(0);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
-        if (!IsStrcOfStage(entry.kind)) {
+        const AddressBook::Entry entry = list->Get(i);
+        if (!IsStrcOfStage(entry.structure)) {
             continue;
         }
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
-        if (IsBridgeStructure(entry.kind)) {
+        if (IsBridgeStructure(entry.structure)) {
             position.y += BRIDGE_HEIGHT;
         }
-        if (entry.kind == STRUCTURE_KAPPNS_BOAT) {
+        if (entry.structure == STRUCTURE_KAPPNS_BOAT) {
             Actor* boat = static_cast<Actor*>(Actor::Create(PROC_AC_STRC_BOAT, this, 0, &position, NULL));
             if (boat != NULL) {
                 m_Boats.pushBack(boat);
             }
             continue;
         }
-        if (entry.kind == STRUCTURE_RAILROAD_CROSSING_ARMS) {
+        if (entry.structure == STRUCTURE_RAILROAD_CROSSING_ARMS) {
             Actor* actor = static_cast<Actor*>(
-                Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, 0, &position, NULL));
+                Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, 0, &position, NULL));
             if (actor != NULL) {
                 *reinterpret_cast<Actor**>(reinterpret_cast<u8*>(actor) + 0x5BC) = train;
             }
             continue;
         }
         Actor* actor = static_cast<Actor*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
-        if (entry.kind == STRUCTURE_TOWN_PLAZA) {
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
+        if (entry.structure == STRUCTURE_TOWN_PLAZA) {
             m_pTownPlaza = actor;
         }
-        if (IsTownHallStructure(entry.kind)) {
+        if (IsTownHallStructure(entry.structure)) {
             // (the ticket machine beside the town hall)
             nn::math::VEC3 machine = position;
             machine.x += Func150430()->x;
@@ -620,39 +623,39 @@ void BsStrcMgr::CreateStrcs()
             AddStrc(actor);
         }
     }
-    FieldObjectList* list1 = GetFieldObjectList(1);
+    AddressBook* list1 = GetAddressBook(ADDRESS_BOOK_EVENT);
     if (list1->GetNum() != 0) {
-        const FieldObjectIterator end = GetFieldObjectEnd(list1);
-        for (FieldObjectIterator it(list1); it != end; ++it) {
+        const AddressBook::Iterator end = GetAddressBookEnd(list1);
+        for (AddressBook::Iterator it(list1); it != end; ++it) {
             nn::math::VEC3 position;
-            UnitToWorld(&position, it.unitX, it.unitZ);
-            if (!IsStrcOfStage(it.kind)) {
+            UnitToWorld(&position, it->unitX, it->unitZ);
+            if (!IsStrcOfStage(it->structure)) {
                 continue;
             }
             position.y = FdInfo::GetBgHeight(position, FIELD_NAME_CURRENT);
-            const u8 kind = it.kind;
+            const u8 kind = it->structure;
             Actor* actor = static_cast<Actor*>(
-                Actor::Create(static_cast<ProcName>(Func5CA378(it.kind)), this, kind, &position, NULL));
+                Actor::Create(static_cast<ProcName>(Func5CA378(it->structure)), this, kind, &position, NULL));
             if (actor != NULL) {
                 m_Unknown67A8.pushBack(actor);
             }
         }
     }
-    FieldObjectList* list12 = GetFieldObjectList(12);
+    AddressBook* list12 = GetAddressBook(ADDRESS_BOOK_VILLAGE_SP);
     const u32 num12 = list12->GetNum();
     for (u32 i = 0; i < num12; i++) {
-        const FieldObjectEntry* entry = Func7191A8(list12, i);
-        if (entry->kind >= STRUCTURE_EMPTY_SPACE) {
+        const AddressBook::Entry* entry = static_cast<VillageSpBook*>(list12)->GetEntry(i);
+        if (entry->structure >= STRUCTURE_EMPTY_SPACE) {
             continue;
         }
         nn::math::VEC3 position;
         UnitToWorld(&position, entry->unitX, entry->unitZ);
-        if (!IsStrcOfStage(entry->kind)) {
+        if (!IsStrcOfStage(entry->structure)) {
             continue;
         }
         position.y = FdInfo::GetBgHeight(position, FIELD_NAME_CURRENT);
         Actor* actor = static_cast<Actor*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry->kind)), this, entry->kind, &position, NULL));
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry->structure)), this, entry->structure, &position, NULL));
         if (actor != NULL) {
             m_Unknown6A5C.pushBack(actor);
         }
@@ -662,7 +665,7 @@ void BsStrcMgr::CreateStrcs()
 // 0x006DE08C
 void BsStrcMgr::CreateDowntownStrcs()
 {
-    FieldObjectList* list = GetFieldObjectList(2);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_DOWNTOWN);
     const u32 num = list->GetNum();
     // (the state of the shops decides which buildings are opened: the structures of m_Strcs)
     bool isNooklingOpen = false;
@@ -690,11 +693,11 @@ void BsStrcMgr::CreateDowntownStrcs()
         isShampoodleOpen = true;
     }
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
         if (strc == NULL) {
             continue;
         }
@@ -730,14 +733,14 @@ void BsStrcMgr::CreateDowntownStrcs()
 // 0x006DEB3C
 void BsStrcMgr::CreateTourStrcs()
 {
-    FieldObjectList* list = GetFieldObjectList(4);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_TOUR_ISLAND);
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
         if (strc == NULL) {
             continue;
         }
@@ -748,7 +751,7 @@ void BsStrcMgr::CreateTourStrcs()
             } else {
                 m_Strcs.pushBack(strc);
             }
-        } else if (Func6CB77C(kind)) {
+        } else if (IsVillagerHouseStructure(kind)) {
             m_Unknown6774.pushBack(strc);
         } else if (Func6CD470(kind)) {
             m_Strcs.pushBack(strc);
@@ -775,14 +778,14 @@ bool BsStrcMgr::IsMultiplayer()
 // 0x006DED44
 void BsStrcMgr::CreateIslandStrcs()
 {
-    FieldObjectList* list = GetFieldObjectList(3);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_LOBBY_ISLAND);
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
         if (strc == NULL) {
             continue;
         }
@@ -793,7 +796,7 @@ void BsStrcMgr::CreateIslandStrcs()
             } else {
                 m_Strcs.pushBack(strc);
             }
-        } else if (Func6CB77C(kind)) {
+        } else if (IsVillagerHouseStructure(kind)) {
             m_Unknown6774.pushBack(strc);
         } else {
             m_Unknown68C0.pushBack(strc);
@@ -817,13 +820,13 @@ const f32 BIRD_PAIR_OFFSET = 32.0f;
 // the actors of a list of the field (they are not kept)
 inline void CreateListActors(BsStrcMgr* mgr, u32 type)
 {
-    FieldObjectList* list = GetFieldObjectList(type);
+    AddressBook* list = GetAddressBook(type);
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
-        Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), mgr, entry.kind, &position, NULL);
+        Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), mgr, entry.structure, &position, NULL);
     }
 }
 
@@ -838,17 +841,17 @@ inline bool IsBirdUnit(s32 x, s32 z)
 // the houses of a section of the Happy Home Showcase (the model houses go into m_Unknown68C0, the others into m_Strcs)
 DECOMP_ALWAYS_INLINE void BsStrcMgr::CreateShowcaseHouses(u32 type, u32 section)
 {
-    FieldObjectList* list = GetFieldObjectList(type);
+    AddressBook* list = GetAddressBook(type);
     const u8* houses = Func71E484(Func537D80(), section);
     for (u32 i = 0; i < SHOWCASE_HOUSE_NUM; i++) {
         if ((houses[i * SHOWCASE_HOUSE_SIZE + SHOWCASE_HOUSE_FLAG_OFFSET] & 1) == 0) {
             continue;
         }
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         GetStrcPosition(&position, entry.unitX, entry.unitZ);
         AcStrc* strc = static_cast<AcStrc*>(
-            Actor::Create(static_cast<ProcName>(Func5CA378(entry.kind)), this, entry.kind, &position, NULL));
+            Actor::Create(static_cast<ProcName>(Func5CA378(entry.structure)), this, entry.structure, &position, NULL));
         if (strc == NULL) {
             continue;
         }
@@ -1319,7 +1322,7 @@ const char* GetLeifName()
 const char* GetKicksName()
 {
     const char* const names[3] = {"shoeshop_grs", "rebuilding_00", "shoeshop"};
-    return names[GetGardenPlus()->data.townData.shops.kickUnlockStatus];
+    return names[GetGardenPlus()->data.townData.shops.kicks.unlockStatus];
 }
 
 // 0x006DDE84
@@ -1566,12 +1569,12 @@ void BsStrcMgr::Func6E0A74(s32 x, s32 z, u8 kind)
         if (IsPlayerHouseStructure(kind)) {
             Func242E44(x, z, kind);
         } else {
-            Func2425D8(x, z, kind);
+            PlaceTownStructure(x, z, kind);
         }
         Func242D00();
         if (IsPlayerHouseStructure(kind)) {
             // (the area of the house on the field)
-            const s8* area = Func5CAD04(kind);
+            const s8* area = GetStructureFootprint(kind);
             const Vector2i min(area[0], area[1]);
             const Vector2i max(area[2], area[3]);
             const Vector2i offset(x, z);
@@ -1681,8 +1684,8 @@ bool BsStrcMgr::GetDoorSounds(u32* knock, u32* open, u32* close, u32* melody, bo
             continue;
         }
         SvPlayerHouseList* houses = &GetGardenData()->townData.playerHouses;
-        door = Func3180C8(houses, i)->exterior1.houseBrick;
-        if (Func3180C8(houses, i)->exterior1.houseSize == 0) {
+        door = houses->Get(i)->exterior1.houseBrick;
+        if (houses->Get(i)->exterior1.houseSize == 0) {
             // (the tent)
             isFlag = true;
             melodySound = DOOR_SOUND_NONE;

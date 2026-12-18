@@ -10,6 +10,7 @@
 #include "Bs/dBsMenuTab.h"
 #include "Other/dComDialogA.h"
 #include "Other/dControl2Button.h"
+#include "Sv/dSvShared.h"
 #include "script/dScriptExtern.h"
 #include "script/dSys2DUiLabel.h"
 
@@ -98,8 +99,8 @@ void BsMenuBestFriendListMgr::State_InputPIN()
             Change(&BsMenuBestFriendListMgr::State_RequestDialog);
             return;
         }
-        Func1E0870(1);
-        Func1E0818(1);
+        SetSharedUnk_0x1_0(1);
+        SetSharedTransferableId(1);
     }
     BsMenuMgr::s_Unknown950D24 = BsMenuTab::REQUEST_ALL_TOP_TABS_IN;
     Change(&BsMenuBestFriendListMgr::State_RequestBestFriendList);

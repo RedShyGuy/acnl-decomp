@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeModelPickupEvent
 {
 public:
-    BsEscapeModelPickupEvent(); // ctor candidate(s) 0x007F46BC (unverified)
+    BsEscapeModelPickupEvent(); // (inline in its factory Process::Create<escape::BsEscapeModelPickupEvent> 0x007F46B8; the class is not written yet)
     virtual void vf_0x00(); // 0x005D2908 slot 0x00 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
     virtual void vf_0x04(); // 0x005D28E4 slot 0x04 | virtual slot, introduced by escape::BsEscapeModelPickupEvent
     virtual void CanInitialize() const; // 0x0052A438 slot 0x08 | libgarden

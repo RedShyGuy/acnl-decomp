@@ -102,12 +102,43 @@ void SvStrcData::UnlockPwp(SvPwpUnlockId index)
 }
 
 // 0x005CE4C8 (name is ours)
+// 0x0075A28C (copy)
 SvStrc* SvStrcData::GetStrc(u32 index)
 {
     if (index < STRC_NUM) {
         return &strcs.strcs[index];
     }
     return &strcs.strcs[0];
+}
+
+// 0x00759EC0 (name is ours)
+u32 SvStrcData::GetNormalPwpNum() const
+{
+    return normalPwPsAmount;
+}
+
+// 0x0075A274 (name is ours)
+u32 SvStrcData::GetEventPwpNum() const
+{
+    return eventPwPsAmount;
+}
+
+// 0x0075A27C (name is ours)
+u32 SvStrcData::GetTownTreeSize() const
+{
+    if (townTreeSize > TOWN_TREE_SIZE_MAX) {
+        return TOWN_TREE_SIZE_MAX;
+    }
+    return townTreeSize;
+}
+
+// 0x0075A29C (name is ours)
+SvStrc* SvStrcData::GetEventPwp(u32 index)
+{
+    if (index < EVENT_PWP_NUM) {
+        return &strcs.eventPwps[index];
+    }
+    return &strcs.eventPwps[0];
 }
 
 // 0x005CE4D8 (name is ours)

@@ -1,7 +1,7 @@
 #include "escape/dBsEscapeModelPickupEvent.h"
 
 namespace escape {
-// ctor candidate(s) 0x007F46BC (unverified)
+// (inline in its factory Process::Create<escape::BsEscapeModelPickupEvent> 0x007F46B8; the class is not written yet)
 escape::BsEscapeModelPickupEvent::BsEscapeModelPickupEvent()
 {
 }

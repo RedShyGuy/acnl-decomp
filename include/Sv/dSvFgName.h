@@ -298,6 +298,17 @@ public:
     bool IsInsectOrFish() const; // 0x0076D548 (name is ours)
     // NAME_WEED_A..D (the wrapping bit 0x8000 ignored; name is ours)
     bool IsWeed() const; // 0x0076D580
+    // (copies in the common area, names are ours) a money tree (NAME_MONEY_TREE_GROWING_1..NAME_MONEY_TREE) / a stump
+    // with a pattern (tree stumps 11..16, cedar stumps 21..26) / one of the 18 flowers of the table 0x88F62A (the red,
+    // white and yellow tulips, pansies, cosmos, roses and lilies, the purple, white and yellow violets) / a tree with a
+    // perfect fruit (bit 3 or one of the places of the bits 7..9 of the flags; the wrapping bit 0x8000 is ignored by all)
+    bool IsMoneyTree() const; // 0x007693E8
+    bool IsPatternedStump() const; // 0x0076941C
+    bool IsBaseColorFlower() const; // 0x0076AFD4
+    bool HasPerfectFruit() const; // 0x0076B4C8
+    // ParamFgEntry::unk_0x8 of the field object (strcbld compares it with NAME_EMPTY and the town fruit; meaning
+    // unknown)
+    u16 Func76A2FC() const; // 0x0076A2FC
     // (names are ours) the FgKind is a flower (as IsFlowerFgKind) / a fruit tree with ripe fruit (fruit growth 0) / the fruit
     // of a fruit tree (false for other items or a fruit that is not a usual item) / an apple, orange, pear, peach or cherry
     // tree with a perfect fruit at the place index (0..2) or a perfect tree / bit 15 of the flags is set (buried outside)
@@ -332,6 +343,9 @@ public:
     static SvFgName s_Empty; // (name after libgarden)
     // the marker of the other units of a furniture item that covers more than one unit (name is ours)
     static SvFgName s_MultispaceFurniture;
+    // the flowers of IsBaseColorFlower (in their own file, otherwise GCC folds them into the copy; name is ours)
+    static const u32 BASE_COLOR_FLOWER_NUM = 18;
+    static const u16 s_BaseColorFlowers[BASE_COLOR_FLOWER_NUM];
 
     /* 0x0 */ u16 id;    // SvFgName::Name
     /* 0x2 */ u16 flags;

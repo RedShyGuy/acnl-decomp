@@ -53,7 +53,7 @@ const char* const BUSH_ANIM_NAME_2 = "fg_bush_2";
 // 0x0094FFFC
 static const char* const s_SwingCedarBones[4] = {"B_1_0", "B_2_1", "B_3_2", "B_4_2"};
 
-// the effects (particle IDs) by the index of Func1E6444: bushes that lose all leaves (column 1), trees (column 1, column
+// the effects (particle IDs) by the index of env::GetCurrentSeasonValue: bushes that lose all leaves (column 1), trees (column 1, column
 // 2 for the trees with bit 2 of ParamFgEntry::unk_0xF), cedars (column 3), palms and bamboo (column 4)
 // 0x0094FFB0
 static const s32 s_SwingFallAllEffects[19] = {0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9,
@@ -363,19 +363,19 @@ void fgobj::ObjectSwing::StartEffect(u8 kind)
     s32 index;
     u8 kindOfFg = m_Item.GetFgKind();
     if (kindOfFg == SvFgName::FG_KIND_TREE) {
-        index = Func1E6444((item::GetParamFgEntry(m_Item)->unk_0xF & 4) ? SEASON_COLUMN_BLOSSOM : SEASON_COLUMN_TREE);
+        index = env::GetCurrentSeasonValue((item::GetParamFgEntry(m_Item)->unk_0xF & 4) ? SEASON_COLUMN_BLOSSOM : SEASON_COLUMN_TREE);
         effects = s_SwingTreeEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_CEDAR_TREE) {
-        index = Func1E6444(SEASON_COLUMN_CEDAR);
+        index = env::GetCurrentSeasonValue(SEASON_COLUMN_CEDAR);
         effects = s_SwingCedarEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_PALM_TREE) {
-        index = Func1E6444(SEASON_COLUMN_PALM);
+        index = env::GetCurrentSeasonValue(SEASON_COLUMN_PALM);
         effects = s_SwingPalmEffects;
     } else if (kindOfFg == SvFgName::FG_KIND_BAMBOO) {
         if (item::GetParamFgEntry(m_Item)->size < 2) {
             return;
         }
-        index = Func1E6444(SEASON_COLUMN_PALM);
+        index = env::GetCurrentSeasonValue(SEASON_COLUMN_PALM);
         effects = s_SwingBambooEffects;
     } else {
         return;
@@ -642,7 +642,7 @@ fgobj::ObjectSwing* fgobj::ObjectSwing::Create(const SvFgName& item, s32 x, s32 
     }
     swing->Setup(item, x, z, kind);
     if (isFallAll) {
-        s32 index = Func1E6444(SEASON_COLUMN_TREE);
+        s32 index = env::GetCurrentSeasonValue(SEASON_COLUMN_TREE);
         if (index < 19) {
             nn::math::VEC3 position;
             if (swing->GetEffectPosition(&position)) {

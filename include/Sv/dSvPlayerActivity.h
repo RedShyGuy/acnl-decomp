@@ -77,6 +77,8 @@ struct SvPlayerActivity {
     // a counter goes up (it stays at its largest value) / its value (0 for a counter from SV_ACTIVITY_NUM on)
     void Add(u32 counter, u32 count); // 0x006F0CB4
     DECOMP_NOINLINE u32 Get(u32 counter) const; // 0x006F0FA0
+    // (copy in the collecting area; name is ours) the result, with 0 for SV_ACTIVITY_RESULT_NEW when isNewHidden is set
+    u32 GetResult(bool isNewHidden) const; // 0x007713E4
 
     /* 0x0000 */ u32 result; // SvActivityResult
     /* 0x0004 */ u8 days;

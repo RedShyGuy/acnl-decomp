@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "Npc/dNpcNetPacketMgr.h"
+#include "Other/dAddressBook.h"
 #include "nn/math/math_Vector3.h"
 #include "netgame/dGameGlobals.h"
 #include "Other/dBitFlag8.h"
@@ -90,14 +91,13 @@ void Func150358(void* house, bool on); // 0x00150358
 // town) in the row of the free unit above it; a side counts when its unit and the next one outwards are free
 // (Func51FDB8) and far from the units of the others; one of the candidates is taken at random (each new one with the
 // chance 1/n), the position is the center of the unit moved 0.45 units outwards (false: none)
-struct FieldObjectEntry;
 bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
-                                bool (*test)(const FieldObjectEntry* entry)); // 0x00180784
+                                bool (*test)(const AddressBook::Entry* entry)); // 0x00180784
 // the object tests of PlaceMethod2 / PlaceMethod0 (names are ours): a structure of the model group "fobj" with
-// Func5CB03C that is not the structure of Func30CEDC at its unit / a structure of the table of Func6CB77C whose
+// Func5CB03C that is not the structure of Func30CEDC at its unit / a structure of the table of IsVillagerHouseStructure whose
 // villager (kind - 8) exists and does not have Func11B244, or one of the model group "sobj" with Func5CB03C
-bool IsPlaceMethod2Object(const FieldObjectEntry* entry); // 0x00175178
-bool IsPlaceMethod0Object(const FieldObjectEntry* entry); // 0x0017C1F8
+bool IsPlaceMethod2Object(const AddressBook::Entry* entry); // 0x00175178
+bool IsPlaceMethod0Object(const AddressBook::Entry* entry); // 0x0017C1F8
 
 // (the system 0x0051Dxxx; meanings unknown)
 void Func51D35C(u32 value); // 0x0051D35C
@@ -153,8 +153,6 @@ struct WalkMapEntry
 static const u32 WALK_MAP_WIDTH = 14;
 static const u32 WALK_MAP_HEIGHT = 12;
 extern WalkMapEntry g_WalkMap[WALK_MAP_WIDTH * WALK_MAP_HEIGHT];
-// the block belongs to the town proper (meaning unknown)
-bool Func6141C0(s32 blockX, s32 blockZ); // 0x006141C0
 // (Thumb) a number of the villagers (meaning unknown)
 s32 Func118E74(SvNpc* npcs); // 0x00118E74 (Thumb)
 struct BitSet32;
@@ -228,7 +226,7 @@ struct UnknownA8513C
         u8 replyNumber; // 0x2 the text of STR_Reply_SPnpc (AcNpcSp: also the name of STR_SPNpc_name)
         u8 voice;       // 0x3 (NpcTalkRecept::GetVoice)
         s8 villager; // 0x4 the index of a villager (-1: none)
-        u8 audioKind;   // 0x5 (AudioObjNpc::Func1DA298)
+        u8 footstepSize; // 0x5 (AudioObjNpc::SetFootstepSize: 0..2)
         u8 _6;
         char model[5]; // 0x7 (three characters)
     };
@@ -273,9 +271,8 @@ u32 Func70BEBC(void* object); // 0x0070BEBC
 s32 Func718E6C(void* object); // 0x00718E6C
 s32 Func718E90(void* object); // 0x00718E90
 void Func3361FC(nn::math::VEC3* center, u32 kind); // 0x003361FC
-// the direction of a kind of structure (0..3) / its rectangle of units (left, ?, right, front)
+// the direction of a kind of structure (0..3)
 u32 Func6CC2E0(u32 kind); // 0x006CC2E0
-const s8* Func5CAD04(u32 kind); // 0x005CAD04
 bool Func5CAF48(); // 0x005CAF48
 // (static.crs import thunk into a module) an offset of the kind of structure
 void Func150370(nn::math::VEC3* offset, u32 kind); // 0x00150370
@@ -306,9 +303,8 @@ s32 Func30FCCC(); // 0x0030FCCC
 bool Func309DC8(void* data); // 0x00309DC8
 // (static.crs import thunk into ModuleNpcDt; meaning unknown) the position of a villager in a stage of AcNpcDt
 void Func150158(nn::math::VEC3* position, bool flag); // 0x00150158
-// (meanings unknown) a test of a villager / a villager index of the villagers (CreateAnniversaryNpcs)
+// (meaning unknown) a test of a villager (CreateAnniversaryNpcs)
 bool Func11B244(const SvNpc* npc); // 0x0011B244 (Thumb)
-s32 Func30977C(void* npcs, u32 value); // 0x0030977C (Thumb)
 // (meaning unknown) no event of Func308E74 or the event 10 / a test of a villager
 bool Func51D0CC(); // 0x0051D0CC
 bool Func119900(const SvNpc* npc); // 0x00119900 (Thumb)
@@ -374,8 +370,6 @@ void Func111064(SvNpc* npcs); // 0x00111064 (Thumb)
 void Func51DB48(); // 0x0051DB48
 void Func12DD40(BsNpcMgr* mgr); // 0x0012DD40
 void Func12DAE4(); // 0x0012DAE4
-struct SvPlayerFlags;
-void Func1E29AC(SvPlayerFlags* flags, u32 value); // 0x001E29AC
 // the road search of CreatePlayerGhostInHouse (RoadSearchCand<16, 16, IRootLocateZero>, not decompiled yet): constructed,
 // prepared, given the callback, started at the unit (7, 13); a free unit (false: none)
 struct HouseGhostSearch

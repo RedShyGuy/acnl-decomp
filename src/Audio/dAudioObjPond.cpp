@@ -24,7 +24,7 @@ AudioObjPond::~AudioObjPond()
 void AudioObjPond::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -33,7 +33,7 @@ void AudioObjPond::Start(const nn::math::VEC3* world)
 void AudioObjPond::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

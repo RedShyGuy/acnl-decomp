@@ -127,8 +127,6 @@ extern u8 g_ModuleStandIndex;
 extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
 
-void Func1E0818(u32 value); // 0x001E0818
-void Func1E0870(u32 value); // 0x001E0870
 void* Func20C4C8(SvMyDesign* designs, u32 index); // 0x0020C4C8
 // (a copy of Func20C4C8 that returns the design: designs[index], designs for an index of 10 or more)
 SvMyDesign* Func713388(SvMyDesign* designs, u32 index); // 0x00713388
@@ -155,7 +153,6 @@ bool Func710100(); // 0x00710100
 void* Func7171D4(void* object, u8 index); // 0x007171D4
 bool Func720FC0(void* entry); // 0x00720FC0
 bool Func758CDC(SvGardenData* data); // 0x00758CDC
-u32 Func75A27C(SvStrcData* data); // 0x0075A27C
 bool Func769774(const SvFgName* item); // 0x00769774
 bool Func76A650(const SvFgName* item); // 0x0076A650
 u32 Func118C8C(u8* data); // 0x00118C8C (Thumb)

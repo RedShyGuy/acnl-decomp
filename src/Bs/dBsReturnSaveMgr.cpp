@@ -1,6 +1,7 @@
 #include "Bs/dBsReturnSaveMgr.h"
 #include "Bs/dBsTimeBelWindow.h"
 #include "Bs/dBsReturnSaveMgrExtern.h"
+#include "Player/dPlayerApi.h"
 #include "Bs/dBsSvMgr.h"
 #include "Other/dDataStore.h"
 #include "Other/dVisitorLocalInfo.h"
@@ -180,7 +181,7 @@ void BsReturnSaveMgr::UpdateLoad()
         std::memcpy(player->patternOrder, m_PatternOrder, sizeof(m_PatternOrder));
         SvGetCurrentPlayer()->unk_0x8F99 = m_PlayerUnk8F99;
         SvStorageDataUnk14CB4* storage = GetStorage(GetSharedData());
-        std::memcpy(storage->unk_0x208, m_StorageUnk208, sizeof(m_StorageUnk208));
+        std::memcpy(&storage->unk_0x208, &m_StorageUnk208, sizeof(m_StorageUnk208));
         storage->unk_0x214 = m_StorageUnk214;
         if (SvGetCurrentPlayer() != NULL) {
             SvGetCurrentPlayer()->unk_0x8F77.unk_0xC_6 = 1;
@@ -242,7 +243,7 @@ oml::framework::Result BsReturnSaveMgr::Initialize()
     m_PlayerUnk8F99 = g_PlayerWork.own.pPlayer->unk_0x8F99;
     const SvStorageDataUnk14CB4* storage = GetStorage(&GetGardenPlus()->sharedData);
     m_StorageUnk214 = storage->unk_0x214;
-    std::memcpy(m_StorageUnk208, storage->unk_0x208, sizeof(m_StorageUnk208));
+    std::memcpy(&m_StorageUnk208, &storage->unk_0x208, sizeof(m_StorageUnk208));
     return oml::framework::RESULT_SUCCESS;
 }
 
@@ -261,7 +262,7 @@ oml::framework::Result BsReturnSaveMgr::Finalize()
         DataStore::deleteInstance();
         return oml::framework::RESULT_SUCCESS;
     }
-    Func1EDB70();
+    PlayerPutOnPajamas();
     netgame::Func3043F4(&netgame::g_UnknownA83000);
     Func2C2CF4(VisitorLocalInfo::s_pInstance);
     BsTimeBelWindow::EndWeedingEvent();

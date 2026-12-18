@@ -239,12 +239,12 @@ void BalloonLine::Draw(nw::gfx::MeshRenderer* renderer)
     stage0.m_Rgb.m_Source[0] = 14;
     stage0.m_Rgb.m_Source[1] = 14;
     stage0.m_Rgb.m_Source[2] = 14;
-    u8 light[4];
-    Func1E63B0(light, 0);
+    sead::Color4u8 light;
+    env::GetColor4u8(&light, env::COLOR_UNKNOWN_0);
     nn::gr::CTR::Combiner::Stage& stage1 = m_Combiner.m_Stages[1];
-    stage1.m_ColorR = ClampColor(static_cast<f32>(light[3]));
-    stage1.m_ColorG = ClampColor(static_cast<f32>(light[2]));
-    stage1.m_ColorB = ClampColor(static_cast<f32>(light[1]) * BLUE_SCALE);
+    stage1.m_ColorR = ClampColor(static_cast<f32>(light.r));
+    stage1.m_ColorG = ClampColor(static_cast<f32>(light.g));
+    stage1.m_ColorB = ClampColor(static_cast<f32>(light.b) * BLUE_SCALE);
     stage1.m_Rgb.m_Combine = 1;
     stage1.m_Rgb.m_Source[0] = 14;
     stage1.m_Rgb.m_Source[1] = 15;

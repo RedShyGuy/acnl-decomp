@@ -25,7 +25,7 @@ oml::framework::Result BsLightAmbient::Draw()
 oml::framework::Result BsLightAmbient::Initialize()
 {
     BsLightBase::Initialize();
-    m_Color = Func1E5EB8(4);
+    m_Color = env::GetColor(env::COLOR_AMBIENT);
     m_Light.Initialize(NULL);
     m_Light.Update();
     return oml::framework::RESULT_SUCCESS;
@@ -35,7 +35,7 @@ oml::framework::Result BsLightAmbient::Initialize()
 oml::framework::Result BsLightAmbient::Calc()
 {
     BsLightBase::Calc();
-    m_Color = Func1E5EB8(4);
+    m_Color = env::GetColor(env::COLOR_AMBIENT);
     m_Light.SetColor(reinterpret_cast<const nw::ut::FloatColor&>(m_Color));
     ApplyParam();
     m_Light.Update();
@@ -75,5 +75,5 @@ BsLightAmbient::~BsLightAmbient()
     // (only the members are destroyed)
 }
 
-// 0x007EE990
+// 0x007EE98C
 template oml::framework::Process* oml::framework::Process::Create<BsLightAmbient>();

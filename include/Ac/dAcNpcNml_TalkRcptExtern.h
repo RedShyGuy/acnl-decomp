@@ -43,7 +43,7 @@ struct SvPlayerUnk8D6C;
 struct SvPlayerUnk8D84;
 struct SvNpcDataUnk173F0;
 struct SvDate;
-struct SvNpcDataUnk172F8;
+struct SvNpcSickness;
 class NpcModel;
 struct SvPlayerInventory;
 struct SvMail;
@@ -60,8 +60,6 @@ class AcNpcNml;
 // the pocket slots the menu of the event 16 (menu 36) disables (BsMenuMgr::s_DisabledPocketSlots)
 u16 Func757270(SvNpcDataUnk1744C* data, SvPlayer* player, SvNpc* npc); // 0x00757270
 // (the bit fields of the record of the player at the villager by their index)
-void Func1E0224(SvNpcHomeHistoryFlags* flags, u32 index, bool on); // 0x001E0224
-void Func1DFF60(SvNpcHomeHistoryFlags* flags, u32 index, u32 value); // 0x001DFF60
 s32 Func70FBA8(SvNpcHomeHistoryFlags* flags, u32* index, const libms::FlowNodeBranch& node); // 0x0070FBA8
 // (the bits of NpcNmlRecord at +0x1E by their index)
 void Func1AF21C(u8* bits, u32 index, bool on); // 0x001AF21C
@@ -236,20 +234,12 @@ s32 Func51D814(SvNpcRef* a, SvNpcRef* b); // 0x0051D814
 void Func5BEC34(SvPlayerUnk8D84* data, u32 bit); // 0x005BEC34
 // a value of the item (compared with VillagerEntry::fashionLooks)
 u32 Func769284(const SvFgName* item); // 0x00769284
-// (BranchQ11After) tests and values of unk_0x172F8 of the villagers for the person
-bool Func757D4C(const SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x00757D4C
-bool Func757EB8(const SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x00757EB8
-bool Func757E54(const SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x00757E54
-const SvPersonalId* Func757DD0(const SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x00757DD0
-SvFgName Func757F08(const SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x00757F08
 // (Thumb) the villager is moving out (EventReMoveout)
 void Func113480(SvNpc* npc); // 0x00113480
 // sends a packet of the talk to the target (EventReMoveout: the villager index)
 void Func7D2150(s32 target, u8* packet); // 0x007D2150
 // the index (-1: none) of the letter of the time capsule in the letters of the player (FlowEndQ03Give)
 s32 Func75713C(SvNpcDataUnk1744CUnk0* capsule, SvPlayer* player); // 0x0075713C
-// (FlowEndQ11Sick) the person in unk_0x172F8 of the villagers
-void Func27A930(SvNpcDataUnk172F8* data, const SvPersonalId* person); // 0x0027A930
 // (BranchQ06AReport) a value by the flags at +0x75: 0 with bit 2, else 2 with bit 0, else 1
 u32 Func758964(const SvPlayerUnk8D84* data); // 0x00758964
 // (BranchQ06AReport) a value by the flags at +0x75: 0 with bit 2, else 1 with bit 5, else 2 with bit 3, else 0
@@ -432,7 +422,6 @@ SvMail* Func113840(SvNpc* npc, SvPlayer* player); // 0x00113840
 SvNpc* Func10EEE8(SvNpc* npcs); // 0x0010EEE8
 // (Thumb; meaning unknown, 0 or not)
 s32 Func30AA74(SvNpc* npc); // 0x0030AA74
-void Func5BD414(SvNpcDataUnk172F8* data, const SvPersonalId* player); // 0x005BD414
 // the number of items of a villager / the item at index (Thumb; names are ours)
 s32 Func119928(SvNpc* npc); // 0x00119928
 SvFgName* Func113D14(SvNpc* npc, s32 index); // 0x00113D14

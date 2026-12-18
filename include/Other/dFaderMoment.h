@@ -8,7 +8,8 @@
 class FaderMoment : public ::ssys::co::FaderBase
 {
 public:
-    FaderMoment(u8 arg, s32 status); // 0x001C884C
+    // (an instant fade: covered or clear in one frame)
+    FaderMoment(u8 screen, s32 status); // 0x001C884C
     virtual ~FaderMoment(); // 0x001C8874 slot 0x00
     void SetStatus(s32 status) override; // 0x00566FAC slot 0x08
     bool FadeIn() override; // 0x00566F48 slot 0x10

@@ -364,26 +364,26 @@ void BsMenuRoomLightSwitch::State_Neutral()
     if (!m_IsSwitchTouched) {
         return;
     }
-    if (!Func1E7AC0(stage::GetCurrent()) && IsTouched(m_Layout, m_pSwitchTop)) {
+    if (!env::IsRoomLightOn(stage::GetCurrent()) && IsTouched(m_Layout, m_pSwitchTop)) {
         // on
-        Func1E6844(0, stage::GetCurrent());
+        env::SetRoomLightOn(0, stage::GetCurrent());
         m_Layout.BindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
         m_SwitchAnim.SetFrame(1.0f);
         m_Layout.Animate();
         m_Layout.UnbindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
-        SoundMgr::PlaySound(Func1E8400(stage::GetCurrent()) ? SE_SYS_INTERIOR_ROOF_LAMP_FL_ON
+        SoundMgr::PlaySound(env::IsFluorescentRoom(stage::GetCurrent()) ? SE_SYS_INTERIOR_ROOF_LAMP_FL_ON
                                                             : SE_SYS_INTERIOR_ROOF_LAMP_ON,
                             0.0f);
         return;
     }
-    if (Func1E7AC0(stage::GetCurrent()) && IsTouched(m_Layout, m_pSwitchBottom)) {
+    if (env::IsRoomLightOn(stage::GetCurrent()) && IsTouched(m_Layout, m_pSwitchBottom)) {
         // off
-        Func1E7514(0, stage::GetCurrent());
+        env::SetRoomLightOff(0, stage::GetCurrent());
         m_Layout.BindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
         m_SwitchAnim.SetFrame(0.0f);
         m_Layout.Animate();
         m_Layout.UnbindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
-        SoundMgr::SStopSound(Func1E8400(stage::GetCurrent()) ? SE_SYS_INTERIOR_ROOF_LAMP_FL_ON
+        SoundMgr::SStopSound(env::IsFluorescentRoom(stage::GetCurrent()) ? SE_SYS_INTERIOR_ROOF_LAMP_FL_ON
                                                              : SE_SYS_INTERIOR_ROOF_LAMP_ON,
                              5);
         SoundMgr::PlaySound(SE_SYS_INTERIOR_ROOF_LAMP_OFF, 0.0f);
@@ -457,7 +457,7 @@ void BsMenuRoomLightSwitch::Trans_In()
     SetFlagVisible(m_pButtonPositions[1], hasEditor);
     m_IsVisible = hasSwitch | hasEditor;
     if (hasSwitch) {
-        const bool isOn = Func1E7AC0(stage::GetCurrent());
+        const bool isOn = env::IsRoomLightOn(stage::GetCurrent());
         m_Layout.BindAnimation(&m_SwitchAnim, m_pSwitchGroup, false);
         m_SwitchAnim.SetFrame(isOn ? 1.0f : 0.0f);
         m_Layout.Animate();

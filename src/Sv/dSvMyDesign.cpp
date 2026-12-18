@@ -532,6 +532,19 @@ void SvMyDesign::InitNewForNetwork()
     UpdateGuestFlag(this);
 }
 
+// 0x00305B40 (name is ours)
+void SvMyDesign::Clear()
+{
+    std::memset(title, 0, sizeof(title));
+    ClearPersonalId(&creatorData);
+    std::memset(palette, 0, sizeof(palette));
+    mainColors = 0;
+    tenConstant = 0;
+    // (all four parts)
+    std::memset(patternData1, 0, 4 * sizeof(patternData1));
+    isGuestDesign = 0;
+}
+
 // 0x001B44E0
 void SvMyDesign::ResetToTemplate(u32 /* kind */)
 {

@@ -115,5 +115,5 @@ BsLightAmbientFix::~BsLightAmbientFix()
     // (only the members are destroyed)
 }
 
-// 0x007F0910
+// 0x007F090C
 template oml::framework::Process* oml::framework::Process::Create<BsLightAmbientFix>();

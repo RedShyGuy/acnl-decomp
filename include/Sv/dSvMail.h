@@ -250,17 +250,33 @@ struct SvFutureMail {
 };
 ASSERT_SIZE(SvFutureMail, 0x288);
 
-// (game code, not decompiled yet; names are ours) the first free one of the 80 letters of the pool (-1: none) / a letter
-// is copied to an index
-s32 Func711124(SvMail* letters); // 0x00711124
-void Func1E4904(SvMail* letters, u32 index, const SvMail* mail); // 0x001E4904
-// (game code, not decompiled yet; names are ours) the letter of an index / it is cleared (SvMail::Clear)
-SvMail* GetLetterAt(SvMail* letters, u32 index); // 0x00711164
-void ClearLetterAt(SvMail* letters, u32 index); // 0x002FF340
-// (game code, not decompiled yet; names are ours) the letter pool (SvStorageData::letterPool): the time of the date is
-// kept in SvStorageData::unk_0x14CA4, the next delivery time (9:00 or 17:00 after it) in unk_0x14CAC; true when the
-// date is between the kept times (the delivery is due) / the empty letters are removed from the pool, the number of
-// letters
-bool IsLetterPoolDeliveryDue(SvMail* pool, nn::fnd::DateTimeParameters date); // 0x001E47D0
-s32 CompactLetterPool(SvMail* pool); // 0x001E49E8
+// The letter pool of the town (SvStorageData::letterPool; type and names are ours): the letters that wait for the next
+// delivery to the mailboxes of the players and to the villagers (Other/dTownMailSend.h), and the times of the
+// deliveries
+struct SvLetterPool {
+    static const u32 LETTER_NUM = 80;
+
+    // the first free letter (SvMail::Func759120; -1: none) / the letter of an index / it is cleared (the copy falls
+    // into SvMail::Clear) / a letter is copied to an index
+    s32 FindFreeLetter(); // 0x00711124
+    SvMail* GetLetter(u32 index); // 0x00711164
+    void ClearLetter(u32 index); // 0x002FF340
+    void SetLetter(u32 index, const SvMail* mail); // 0x001E4904
+    // whether a delivery is due at a date: the date is not before lastCheckTime and not before nextDeliveryTime. The
+    // times are updated (UpdateTimes) unless the date lies between them; without a valid lastCheckTime or with a date
+    // before it they are updated and false is returned
+    bool IsDeliveryDue(nn::fnd::DateTimeParameters date); // 0x001E47D0
+    // lastCheckTime becomes the date, nextDeliveryTime the next delivery time after it (9:00 before 9:00, 17:00 before
+    // 17:00, else 9:00 of the next day)
+    void UpdateTimes(nn::fnd::DateTimeParameters date); // 0x001E4850
+    // all letters and both times are cleared
+    void Clear(); // 0x001E49AC
+    // the empty letters are removed (the others move to the front in their order); the number of letters
+    s32 Compact(); // 0x001E49E8
+
+    /* 0x0000 */ SvMail letters[LETTER_NUM];
+    /* 0xC800 */ SvTime lastCheckTime;
+    /* 0xC808 */ SvTime nextDeliveryTime;
+};
+ASSERT_SIZE(SvLetterPool, 0xC810);
 

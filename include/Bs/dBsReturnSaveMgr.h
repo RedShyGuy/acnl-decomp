@@ -52,7 +52,7 @@ public:
     SvMyDesign m_Patterns[10];                  // 0x0090 SvPlayer::patterns
     u8 m_PatternOrder[10];                      // 0x54F0 SvPlayer::patternOrder
     u8 _unk54FA[6];
-    u8 m_StorageUnk208[0xC];                    // 0x5500 SvStorageDataUnk14CB4::unk_0x208
+    SvStorageDataUnk14CB4Unk208 m_StorageUnk208; // 0x5500 SvStorageDataUnk14CB4::unk_0x208
     u32 m_StorageUnk214;                        // 0x550C SvStorageDataUnk14CB4::unk_0x214
     SvPlayerUnk8F99 m_PlayerUnk8F99;            // 0x5510 SvPlayer::unk_0x8F99
     SvStorageDataUnk14E54 m_StorageUnk1A0;      // 0x5514 SvStorageDataUnk14CB4::unk_0x1A0

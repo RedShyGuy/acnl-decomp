@@ -51,7 +51,7 @@ struct SvMyDesign {
     // (the destructor is empty, armlink shares its bx lr with other empty functions)
     SvMyDesign(); // 0x001B4F3C
     ~SvMyDesign(); // 0x0013AB74
-    // the design is cleared (game code, not decompiled yet; name is ours)
+    // the design is cleared (the title, the creator, the palette, the main colors, the pattern; name is ours)
     void Clear(); // 0x00305B40
 
     // the two most frequent kinds of colors of the pattern (s_ColorKinds) become mainColors

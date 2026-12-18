@@ -610,12 +610,12 @@ void AcFtr::SetupLight()
     if (!BsFtrMgr::IsHouseStage() && !stage::IsKind(stage::KIND_NPC_HOUSE, stage)) {
         return;
     }
-    Func1E7244(stage::GetCurrent());
+    env::CountLightFurniture(stage::GetCurrent());
     if (!isNight) {
         return;
     }
     m_Light.m_DayNight.Set(isNight, true, GetLightKind() == LIGHT_KIND_UNKNOWN_1);
-    Func1E65D8(Func769540(&m_CreateArg.item), m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY,
+    env::TurnOnLamp(Func769540(&m_CreateArg.item), m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY,
                stage, false, false);
 }
 
@@ -987,7 +987,7 @@ unregister:
 light:
     if (IsLightOn() && (BsFtrMgr::IsHouseStage() || stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent())) &&
         (m_IsOn || GetLightKind() == 3)) {
-        Func1E73B0(Func769540(&m_CreateArg.item), m_State != STATE_SOLD, stage::GetCurrent(), true);
+        env::TurnOffLamp(Func769540(&m_CreateArg.item), m_State != STATE_SOLD, stage::GetCurrent(), true);
     }
     if (m_pShadow != NULL) {
         graphic::FreeShadow(m_pShadow);
@@ -1078,9 +1078,9 @@ void AcFtr::UpdateLight()
             const u8 index = Func769540(&m_CreateArg.item);
             const stage::Name stage = stage::GetCurrent();
             if (m_IsOn) {
-                Func1E65D8(index, false, stage, true, GetLightKind() == LIGHT_KIND_UNKNOWN_1);
+                env::TurnOnLamp(index, false, stage, true, GetLightKind() == LIGHT_KIND_UNKNOWN_1);
             } else {
-                Func1E73B0(index, false, stage, true);
+                env::TurnOffLamp(index, false, stage, true);
             }
         }
     }

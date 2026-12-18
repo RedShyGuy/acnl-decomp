@@ -48,7 +48,7 @@ void audio::bgm::StageOpusVillageDowntown::Setup(stage::Name stage)
         if (GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus == 2) {
             count++;
         }
-        if (GetGardenPlus()->data.townData.shops.kickUnlockStatus == 2) {
+        if (GetGardenPlus()->data.townData.shops.kicks.unlockStatus == 2) {
             count++;
         }
         SoundMgr::SSetDowntownLevel(count >= 3 ? 2 : 1);
@@ -176,7 +176,7 @@ void audio::bgm::StageOpusVillageDowntown::UpdateAmbience()
     }
     if (stage::GetCurrent() == stage::NAME_DOWNTOWN) {
         s_TownState.envSoundId =
-            GetGardenPlus()->data.townData.shops.kickUnlockStatus == 2 ? SE_ENV_DOWNTOWN_2 : SE_ENV_DOWNTOWN_1;
+            GetGardenPlus()->data.townData.shops.kicks.unlockStatus == 2 ? SE_ENV_DOWNTOWN_2 : SE_ENV_DOWNTOWN_1;
         SoundMgr::PlaySound(static_cast<SeID>(s_TownState.envSoundId), 0.0f);
     }
 }

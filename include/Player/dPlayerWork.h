@@ -17,9 +17,6 @@
 #include "Sv/dSvPlayerInventory.h"
 
 extern const nn::math::VEC3 VEC3_ZERO;
-namespace netgame {
-void ClearPersonalId(SvPersonalId* id);
-} // namespace netgame
 
 // The work object of the player API (game code; all names are ours): one global object at 0x00A85790 with its
 // constructor 0x005C9E50 and destructor 0x005CA15C (registered with __aeabi_atexit by the static initializer 0x00785580,
@@ -219,7 +216,7 @@ ASSERT_SIZE(PlayerOwnWork, 0x23C);
 // to (the tools are swapped from there: PlayerSwapNextTool/PlayerSwapPrevTool)
 struct PlayerPocketSlot
 {
-    PlayerPocketSlot() : slot(-1), isLastNext(false), isPutAway(0) { netgame::ClearPersonalId(&owner); }
+    PlayerPocketSlot() : slot(-1), isLastNext(false), isPutAway(0) { ClearPersonalId(&owner); }
 
     SvPersonalId owner; // 0x00
     u8 pad_0x2E[2];     // 0x2E

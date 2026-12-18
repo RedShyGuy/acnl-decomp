@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 #include "nn/math/math_Vector3.h"
 #include "Npc/dNpcId.h"
 
@@ -44,5 +45,3 @@ enum PlayerTransKind
     PLAYER_TRANS_KIND_FISH = 1,
     PLAYER_TRANS_KIND_MAIL = 2,
 };
-// (called in every frame while a talk waits for a save; meaning unknown)
-void Func1E639C(u32 unknown); // 0x001E639C

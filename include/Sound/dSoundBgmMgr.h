@@ -59,7 +59,9 @@ public:
     void StopJingle(s32 fadeFrames); // 0x001D5904
     void StopSub(s32 fadeFrames); // 0x001D597C
     void StopSubNow(s32 fadeFrames); // 0x001D5BB0
-    void ResetSub(); // 0x001D5BC4
+    DECOMP_NOINLINE void ResetSub(); // 0x001D5BC8
+    // (armlink made it a nop that falls into ResetSub; SoundMgr::SResetSub calls it)
+    void ResetSubEntry(); // 0x001D5BC4
     void PlayCarnival(u8 mode); // 0x001D59E0
     void UpdateCarnivalEnd(); // 0x001D6F94
     void PlayBingo(bool isOffset); // 0x001D5C5C

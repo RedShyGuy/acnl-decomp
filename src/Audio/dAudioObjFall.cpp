@@ -24,7 +24,7 @@ AudioObjFall::~AudioObjFall()
 void AudioObjFall::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -33,7 +33,7 @@ void AudioObjFall::Start(const nn::math::VEC3* world)
 void AudioObjFall::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

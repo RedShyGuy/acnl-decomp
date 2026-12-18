@@ -12,14 +12,14 @@ bool NpcTalkRecept::AsyncSaveHandleHook::invoke()
     case 0:
         if (m_pStep->m_Result == 0) {
             m_pStep->Start();
-            Func1E639C(1);
+            env::RequestUpdateIn(1);
             m_Step++;
         }
         return false;
     case 1: {
         NpcTalkRecept* recept = s_pCheckRecept;
         if (!m_pStep->m_IsDone || !recept->ITalkRecept::m_pOwner->CanQuit(false)) {
-            Func1E639C(1);
+            env::RequestUpdateIn(1);
             return false;
         }
         m_Result = m_pStep->m_Result;

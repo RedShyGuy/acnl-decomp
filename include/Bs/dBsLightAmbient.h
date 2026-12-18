@@ -7,7 +7,7 @@
 #include "sead/seadColor4f.h"
 
 // The ambient light of the outdoor and indoor stages (host I/O name "アンビエント"): its color follows the time of the day
-// (Func1E5EB8). Members and slot 0x4C are ours.
+// (env::GetColor). Members and slot 0x4C are ours.
 // RTTI 14BsLightAmbient @ 0x008CBB8C
 // vtable 0x008EFC74 (vptr 0x008EFC7C), offset_to_top 0, 20 entries
 class BsLightAmbient : public ::BsLightBase

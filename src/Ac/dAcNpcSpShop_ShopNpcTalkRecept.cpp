@@ -41,7 +41,7 @@ DECOMP_ALWAYS_INLINE u32 GetShopIndex()
     case stage::NAME_DEPARTMENT_STORE_2F:
         return 3;
     case stage::NAME_DEPARTMENT_STORE_3F:
-        return Func302940(&GetGardenPlus()->data.townData.shops.gracieUnlockStatus) ? 3 : 4;
+        return Func302940(&GetGardenPlus()->data.townData.shops.gracie) ? 3 : 4;
     case stage::NAME_CONVENIENCE_STORE:
     default:
         return 0;

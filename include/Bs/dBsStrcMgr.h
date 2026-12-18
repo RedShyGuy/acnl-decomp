@@ -23,6 +23,10 @@ struct StrcDayNight
     // the target (night: 1) is set (fade: in steps of 0.2 per call of Update, else at once; meanings of the flags unknown)
     bool Set(bool isNight, bool fade, bool flag); // 0x006AA388
     void Reset(bool isNight); // 0x006AA444
+    // (env, the lamps) the value goes to night (1) / to day (0): at once without fade (then false), else in steps (to
+    // night after a delay of 15 frames with delay)
+    bool FadeToNight(bool fade, bool delay); // 0x006AA4B4
+    bool FadeToDay(bool fade); // 0x006AA518
     // true while the value changes (the users then set the colors again)
     bool Update(); // 0x006AA558
 
@@ -229,7 +233,7 @@ public:
     ssys::ma::HeapAllocator m_FenceAllocator;            // 0x6728 "BsStrcMgr::FenceAllocator"
     DrawList m_DrawLists[2];                             // 0x6730
     sead::FixedPtrArray<Actor, 4> m_PlayerHouses;        // 0x6758
-    sead::FixedPtrArray<Actor, 10> m_Unknown6774;        // 0x6774 (Func6CB77C)
+    sead::FixedPtrArray<Actor, 10> m_Unknown6774;        // 0x6774 (IsVillagerHouseStructure)
     sead::FixedPtrArray<Actor, 2> m_Unknown67A8;         // 0x67A8 (field object list 1)
     sead::FixedPtrArray<Actor, 1> m_Unknown67BC;         // 0x67BC
     sead::FixedPtrArray<AcStrc, 50> m_Strcs;             // 0x67CC

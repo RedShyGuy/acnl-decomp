@@ -2,6 +2,7 @@
 
 #include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuTab.h"
+#include "Other/dAddressBook.h"
 #include "field/field_Extern.h"
 #include "nw/lyt/lyt_Pane.h"
 #include "Other/dFormatBuffer.h"
@@ -588,7 +589,7 @@ oml::framework::Result BsMenuMapVillage::Initialize()
             SetupAcres();
             break;
         case 9:
-            m_Map.PlaceFieldObjects(0, true);
+            m_Map.PlaceFieldObjects(ADDRESS_BOOK_VILLAGE, true);
             break;
         case 10:
             Start("BsMenuMapVillage", s_StateInfos, 6);

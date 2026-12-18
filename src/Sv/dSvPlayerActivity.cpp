@@ -330,3 +330,12 @@ u32 SvPlayerActivity::Get(u32 counter) const
     }
     return 0;
 }
+
+// 0x007713E4 (name is ours)
+u32 SvPlayerActivity::GetResult(bool isNewHidden) const
+{
+    if (result == SV_ACTIVITY_RESULT_NEW && isNewHidden) {
+        return 0;
+    }
+    return result;
+}

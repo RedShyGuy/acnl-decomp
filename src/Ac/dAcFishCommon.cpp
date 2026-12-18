@@ -12,10 +12,9 @@
 #include "ssys/ma/ma_Math.h"
 #include <cmath>
 
-namespace {
-
-// value turned towards target by step (or less, reaching the target); returns the turn made (name is ours)
-inline s16 TurnAngleStep(s16* value, s16 target, s16 step)
+// 0x001E922C (name is ours)
+// value turned towards target by step (or less, reaching the target); returns the turn made
+s16 TurnAngleStep(s16* value, s16 target, s16 step)
 {
     if (*value == target) {
         step = 0;
@@ -33,6 +32,8 @@ inline s16 TurnAngleStep(s16* value, s16 target, s16 step)
     }
     return step;
 }
+
+namespace {
 
 inline s16 Abs(s16 value)
 {

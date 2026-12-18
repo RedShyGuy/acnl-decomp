@@ -113,7 +113,7 @@ oml::framework::Result BsLightDiffuseBase::Initialize()
 // 0x002D750C (name is ours)
 oml::framework::Result BsLightDiffuseBase::Calc()
 {
-    if (Func1E83CC() && m_IsCalculated) {
+    if (env::IsPaused() && m_IsCalculated) {
         return oml::framework::RESULT_SUCCESS;
     }
     m_IsCalculated = true;

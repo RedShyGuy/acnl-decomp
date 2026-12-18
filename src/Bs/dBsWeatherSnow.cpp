@@ -438,7 +438,7 @@ s32 BsWeatherSnow::CalcFlakeCount() const
     if (stage::IsKind(stage::KIND_ISLAND_DEMO, stage::GetCurrent())) {
         f32 town = GetFlakeCountOf(weather::GetWeatherAt(time::GetNow()));
         f32 island = GetFlakeCountOf(weather::GetIslandWeatherAt(time::GetNow()));
-        return town + (island - town) * Func1E83F0();
+        return town + (island - town) * env::GetIslandWeatherFade();
     }
     s32 count = GetFlakeCountOf(weather::GetCurrentWeather());
     if (time::GetCurrentDate()->minute != 0 || time::GetCurrentDate()->second >= BLEND_SECONDS_SNOW) {

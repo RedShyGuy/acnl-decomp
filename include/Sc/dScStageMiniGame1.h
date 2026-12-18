@@ -9,7 +9,7 @@
 class ScStageMiniGame1 : public ::UtlBase<BsScene>
 {
 public:
-    ScStageMiniGame1(); // ctor candidate(s) 0x007F0430 (unverified)
+    ScStageMiniGame1(); // (inline in its factory Process::Create<ScStageMiniGame1> 0x007F042C; the class is not written yet)
     virtual ~ScStageMiniGame1(); // 0x002BCEB0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002BCEA0 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x002BCE5C slot 0x24 | slot vf_0x24 of oml::framework::Process

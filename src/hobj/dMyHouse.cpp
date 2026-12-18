@@ -18,7 +18,7 @@ const char* g_DoorShapeSuffixes[2] = {"a", "b"};
 
 inline void MyHouse::ApplyWallColor()
 {
-    const f32 brightness = Func1E7A5C();
+    const f32 brightness = env::GetParameter5();
     g3d::SetConstantColor(m_pWallMaterial, 2, static_cast<s32>(m_Color[3] * brightness),
                           static_cast<s32>(m_Color[2] * brightness), static_cast<s32>(m_Color[1] * brightness), -1);
 }
@@ -157,7 +157,7 @@ void MyHouse::UpdateColor(const void* houseData)
 {
     u8 color[4];
     Func720F9C(color, houseData);
-    if (color[3] == m_Color[3] && color[2] == m_Color[2] && color[1] == m_Color[1] && !Func1E8844()) {
+    if (color[3] == m_Color[3] && color[2] == m_Color[2] && color[1] == m_Color[1] && !env::IsParameter5Changed()) {
         return;
     }
     m_Color[3] = color[3];

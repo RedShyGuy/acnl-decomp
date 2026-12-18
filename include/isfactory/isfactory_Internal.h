@@ -5,6 +5,7 @@
 #include "field/dFdInfo.h"
 #include "field/dField.h"
 #include "field/dJmpBlock.h"
+#include "field/dStrcPlacer.h"
 #include "field/field_Extern.h"
 #include "sead/seadRandom.h"
 #include "Sv/dSvFgName.h"
@@ -86,13 +87,13 @@ DECOMP_ALWAYS_INLINE void PlacePitfalls(Field* field, sead::Random* random, u32 
     }
 }
 
-// the objects of the tour (the slot Setup20): Func1DC370 unless the state is 2, and with the items of the tour type the
+// the objects of the tour (the slot Setup20): the bridges (StrcPlacer::PlaceTourBridges) unless the state is 2, and with the items of the tour type the
 // kind 106 at a unit of the block of Func6FAD4C
 DECOMP_ALWAYS_INLINE void SetupTourObjects(TourData* tourData, sead::Random* random, s32 unitX, s32 unitZ)
 {
     if (tourData->m_State != 2) {
-        Unknown1DC370 object;
-        object.Func1DC370(random);
+        StrcPlacer placer;
+        placer.PlaceTourBridges(random);
     }
     if (tourData->Func76F678(GetTourType(tourData->m_Tour))) {
         Vector2i block;
@@ -100,7 +101,7 @@ DECOMP_ALWAYS_INLINE void SetupTourObjects(TourData* tourData, sead::Random* ran
         const Vector2i position(block);
         const Vector2i unit(unitX, unitZ);
         const Vector2i target = FdInfo::ToUnit(position, unit);
-        Func2427C8(target.x, target.y, 106);
+        PlaceTourStructure(target.x, target.y, 106);
     }
 }
 } // namespace isfactory

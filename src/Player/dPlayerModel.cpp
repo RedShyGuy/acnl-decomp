@@ -1,5 +1,6 @@
 #include "Player/dPlayerModel.h"
 #include "Player/dPlayerApi.h"
+#include "Ac/dAcPlayer.h"
 
 #include <cstddef>
 #include "Bank/bank_Extern.h"
@@ -337,11 +338,11 @@ void PlayerModel::SetAnimSpeed(u32 idx, f32 speed)
     }
 }
 
-// 0x001CF470
-bool Func1CF470(void* owner, u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames)
+// 0x001CF470 (name is ours, after the function it falls into)
+// (in the original only `add r0, r0, #0x1B4` followed by a nop that falls into PlayerModel::PlayToolBankAnim)
+bool AcPlayer::PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames)
 {
-    return reinterpret_cast<PlayerModel*>(static_cast<u8*>(owner) + 0x1B4)
-        ->PlayToolBankAnim(id, playMode, frame, speed, morphFrames);
+    return m_Model.PlayToolBankAnim(id, playMode, frame, speed, morphFrames);
 }
 
 // 0x001CF478

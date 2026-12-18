@@ -232,3 +232,7 @@ struct SvMovePlayerPls
     u8 pad_0xC8B1[7];       // 0xC8B1
 };
 ASSERT_SIZE(SvMovePlayerPls, 0xC8B8);
+
+// on the train of the first day (stage::NAME_TRAIN) the NPC of the loaded "Move In" data, else NULL (no caller in
+// code.bin; name is ours)
+netgame::NpcInfo* SvGetMovePlayerPlsNpcInfo(); // 0x001F3E44

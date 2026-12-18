@@ -286,7 +286,7 @@ DECOMP_ALWAYS_INLINE void ResetSaveData(SvGardenPlus* data)
     data->secureValue.saveInitialized = 0;
     data->secureValue.secureValue = static_cast<u64>(high) << 32 | low;
     data->data.Clear();
-    Func1DF9E8(&data->sharedData);
+    data->sharedData.Reset();
 }
 } // namespace
 
@@ -330,6 +330,12 @@ void SetSvDate(SvDate* date, u16 year, u8 month, u8 day)
 SvDate::SvDate(u16 year, u8 month, u8 day) : year(0), month(0), day(0)
 {
     SetSvDate(this, year, month, day);
+}
+
+// 0x00300148
+bool SvDate::IsValid() const
+{
+    return year != 0 && month != 0 && day != 0;
 }
 
 // 0x005CBA34 (name is ours)
@@ -392,8 +398,8 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     Func10DB4C(npcs, saveNo);
     SvPlayer* player = players.Get(saveNo);
     if (player != NULL) {
-        Func5BD3D0(&npcData.unk_0x172F8, &player->playerInfo);
-        Func5BD46C(&npcData.unk_0x172F8, &player->playerInfo);
+        npcData.sickness.RemoveMedicineGiver(&player->playerInfo);
+        npcData.sickness.RemoveVisitor(&player->playerInfo);
     }
     player = players.Get(saveNo);
     if (player != NULL) {
@@ -401,7 +407,7 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     }
     Func32CEB4(&townData.unk_0x1C7A8, saveNo);
     strcData.RemovePlayerHouse(saveNo);
-    Func2EC314(&townData.playerHouses, saveNo);
+    townData.playerHouses.SetUpNewOf(saveNo);
     Func1147C0(saveNo);
     if (saveNo != 0) {
         townData.history.RemovePlayer(saveNo);
@@ -417,7 +423,7 @@ void SvGardenData::SetupNewTown()
 {
     header.Initialize();
     strcData.SetupNewTown();
-    Func2EC334(&townData.playerHouses);
+    townData.playerHouses.ResetAll();
     Func52B20C(&townData.savedTime);
     townData.unk_0xEE28.InitRandom();
     townData.shops.Func10A2C8();
@@ -432,7 +438,7 @@ void SvGardenData::Clear()
     Func6142B0(&townData.townMap);
     strcData.Clear();
     Func27B044(&players);
-    Func2EC368(&townData.playerHouses);
+    townData.playerHouses.SetUpNewAll();
     townData.unk_0xEE28.Init();
     townData.shops.Clear();
     townData.museum.Init();
@@ -459,7 +465,7 @@ void SvGardenData::Clear()
     townData.unk_0x1DABC = 0;
     time::SvTimeClear(&townData.unk_0x1DABE);
     townData.unk_0x1DAC6 = 0;
-    netgame::ClearPersonalId(&townData.unk_0x1DACA);
+    ClearPersonalId(&townData.unk_0x1DACA);
     townData.unk_0x1DAC7 = 0;
     townData.unk_0x1DAC8 = 0;
     townData.townFlags.Init();

@@ -30,7 +30,7 @@ bool PlayerAcceBank::Initialize(const Keyword& keyword, u32 slot, bool isReady)
     loader->InitializeCgfx(allocator, Func536700(), true);
     loader->InitializeCgfx(allocator, NULL, true);
     g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0)),
-                          Func1E891C());
+                          env::GetLightSetIndexEntry());
     return m_Models[slot].Create(nw::gfx::res::ResSceneObject(loader->GetGraphicsFile().GetModels(0)), allocator,
                                  allocator, 0, true, 1);
 }

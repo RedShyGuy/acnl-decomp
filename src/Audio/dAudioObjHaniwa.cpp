@@ -25,7 +25,7 @@ AudioObjHaniwa::~AudioObjHaniwa()
 void AudioObjHaniwa::StartWithKind(u32 kind, const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(kind, world, &relative);
     m_IsStarted = true;
 }
@@ -34,7 +34,7 @@ void AudioObjHaniwa::StartWithKind(u32 kind, const nn::math::VEC3* world)
 f32 AudioObjHaniwa::UpdateDance(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     return m_Obj.UpdateDance(world, &relative);
 }
 

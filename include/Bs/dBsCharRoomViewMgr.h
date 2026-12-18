@@ -26,7 +26,7 @@ public:
                     const nn::math::VEC3* position, const nn::math::VEC3* scale, const s16* angle,
                     f32 height); // 0x001500F0 (ModuleIndoor +0x055CE4)
     void Finalize(); // 0x001500F8 (ModuleIndoor +0x05608C)
-    void SetColor(const u8* color, u8 value); // 0x00150100 (ModuleIndoor +0x055CA0)
+    void SetColor(const sead::Color4u8* color, u8 value); // 0x00150100 (ModuleIndoor +0x055CA0)
     void Draw(); // 0x00150120 (ModuleIndoor +0x055CD8)
     void Calc(const nn::fnd::DateTimeParameters* date, const nn::math::VEC3* position,
               const s16* angle); // 0x00150128 (ModuleIndoor +0x055F98)

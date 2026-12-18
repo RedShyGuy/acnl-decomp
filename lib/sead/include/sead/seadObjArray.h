@@ -50,8 +50,28 @@ class ObjArray : public PtrArrayImpl
 public:
     typedef s32 (*CompareCallback)(const T* element, const void* key);
 
+    // walks over the pointers (name is ours)
+    class iterator
+    {
+    public:
+        explicit iterator(void* const* ptr) : mPtr(ptr) {}
+        T& operator*() const { return *static_cast<T*>(*mPtr); }
+        T* operator->() const { return static_cast<T*>(*mPtr); }
+        iterator& operator++()
+        {
+            ++mPtr;
+            return *this;
+        }
+        bool operator!=(const iterator& other) const { return mPtr != other.mPtr; }
+
+    private:
+        void* const* mPtr;
+    };
+
     s32 size() const { return mPtrNum; }
     T* at(s32 index) const { return static_cast<T*>(mPtrs[index]); }
+    iterator begin() const { return iterator(mPtrs); }
+    iterator end() const { return iterator(mPtrs + mPtrNum); }
 
     // the first element that compares equal, -1 if there is none
     s32 search(const void* key, CompareCallback cmp) const
@@ -94,10 +114,16 @@ public:
     T* get(s32 index) const { return static_cast<u32>(index) < static_cast<u32>(mPtrNum) ? at(index) : nullptr; }
     // the first element (NULL if the array is empty)
     T* front() const { return get(0); }
-    void erase(s32 pos)
+    void erase(s32 pos) { erase(pos, 1); }
+    // takes count elements out at pos (only destroyed if they are all in the array)
+    void erase(s32 pos, s32 count)
     {
-        destroy(at(pos));
-        PtrArrayImpl::erase(pos, 1);
+        if (pos + count <= mPtrNum) {
+            for (s32 i = 0; i < count; i++) {
+                destroy(at(pos + i));
+            }
+        }
+        PtrArrayImpl::erase(pos, count);
     }
     void clear()
     {

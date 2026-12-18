@@ -10,10 +10,9 @@
 struct SvStrc;
 struct SvStrcData;
 
-// (game code, not decompiled; names are ours) a structure of the town (SvStrcData::strcs, index below 56), whether it
-// is none (id 252 or more) or can be demolished, the low byte of its id, the public works project of an id; the acre
+// (game code, not decompiled; names are ours) whether a structure of the town is none (id 252 or more) or can be
+// demolished, the low byte of its id, the public works project of an id; the acre
 // of a map position (x, y) of the town map from SvTownData::oceanSide on (the acres follow at +4)
-SvStrc* Func75A28C(SvStrcData* strcData, s32 index); // 0x0075A28C
 bool Func6CC848(const SvStrc* strc); // 0x006CC848
 u8 Func5CA270(u8 id); // 0x005CA270
 

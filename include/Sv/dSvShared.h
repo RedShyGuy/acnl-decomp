@@ -9,60 +9,75 @@
 #include "Sv/dSvCensus.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvMail.h"
+#include "Sv/dSvPersonalId.h"
 
+// The flags behind the player ID of SvSharedDataUnk0 (+0x22; the research put a 4-byte struct at +0x20, whose first two
+// bytes are the end of the player ID; the field names after the research, the others are ours). The original reads and
+// writes the word as a whole (ldrh/strh).
 struct SvSharedFlags {
-    /* 0x0000.0 */ u8 flag1 : 1;
-    /* 0x0000.1 */ u8 flag2 : 1;
-    /* 0x0000.2 */ u8 flag3 : 1;
-    /* 0x0000.3 */ u8 flag4 : 1;
-    /* 0x0000.4 */ u8 flag5 : 1;
-    /* 0x0000.5 */ u8 flag6 : 1;
-    /* 0x0000.6 */ u8 flag7 : 1;
-    /* 0x0000.7 */ u8 flag8 : 1;
-    /* 0x0001.0 */ u8 flag9 : 1;
-    /* 0x0001.1 */ u8 flag10 : 1;
-    /* 0x0001.2 */ u8 flag11 : 1;
-    /* 0x0001.3 */ u8 flag12 : 1;
-    /* 0x0001.4 */ u8 flag13 : 1;
-    /* 0x0001.5 */ u8 flag14 : 1;
-    /* 0x0001.6 */ u8 flag15 : 1;
-    /* 0x0001.7 */ u8 flag16 : 1;
-    /* 0x0002.0 */ u8 flag17 : 1;
-    /* 0x0002.1 */ u8 spotpassFeaturesEnabled : 1;
-    /* 0x0002.2 */ u8 spotpassFeaturesIntroduced : 1;
-    /* 0x0002.3 */ u8 flag20 : 1;
-    /* 0x0002.4 */ u8 flag21 : 1;
-    /* 0x0002.5 */ u8 flag22 : 1;
-    /* 0x0002.6 */ u8 flag23 : 1;
-    /* 0x0002.7 */ u8 flag24 : 1;
-    /* 0x0003.0 */ u8 flag25 : 1;
-    /* 0x0003.1 */ u8 flag26 : 1;
-    /* 0x0003.2 */ u8 amiiboCameraFeatureIntroduced : 1;
-    /* 0x0003.3 */ u8 flag28 : 1;
-    /* 0x0003.4 */ u8 flag29 : 1;
-    /* 0x0003.5 */ u8 flag30 : 1;
-    /* 0x0003.6 */ u8 flag31 : 1;
-    /* 0x0003.7 */ u8 flag32 : 1;
+    /* 0x0000.0 */ u16 hasTransferableId : 1; // the transferable ID of the console is stored (SetTransferableId)
+    /* 0x0000.1 */ u16 spotpassFeaturesEnabled : 1;
+    /* 0x0000.2 */ u16 spotpassFeaturesIntroduced : 1;
+    /* 0x0000.3 */ u16 unk_0x0_3 : 1;
+    /* 0x0000.4 */ u16 unk_0x0_4 : 1;
+    /* 0x0000.5 */ u16 unk_0x0_5 : 1;
+    /* 0x0000.6 */ u16 unk_0x0_6 : 1;
+    /* 0x0000.7 */ u16 unk_0x0_7 : 1;
+    /* 0x0001.0 */ u16 unk_0x1_0 : 1; // set with the transferable ID after the parental controls PIN (SetUnk_0x1_0)
+    /* 0x0001.1 */ u16 unk_0x1_1 : 1;
+    /* 0x0001.2 */ u16 amiiboCameraFeatureIntroduced : 1;
+    /* 0x0001.3 */ u16 unk_0x1_3 : 1;
+    /* 0x0001.4 */ u16 townPlayers : 4; // one bit per player of the town (0..3) that exists (MarkTownPlayers)
 };
-ASSERT_SIZE(SvSharedFlags, 0x4);
+ASSERT_SIZE(SvSharedFlags, 0x2);
 
 struct SvSharedDataUnk0 {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // the unique ID of the title (0x00040000 00086300) for nn::cfg::CTR::GetTransferableId (name is ours)
+    static const u32 TITLE_UNIQUE_ID = 0x863;
+
+    // (game code; names are ours) the constructor of the save data builds it / everything is cleared (also when a save
+    // is formatted; the call before the body was removed by armlink)
     SvSharedDataUnk0(); // 0x001E08D4
+    void Clear(); // 0x001E08AC
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
     DECOMP_NOINLINE void UpdateChecksum(); // 0x00710174
     DECOMP_NOINLINE bool IsChecksumValid(); // 0x00710198
 
+    // (names are ours) the bit of each player of the town whose personal ID is set is set / the bit of one player
+    // (nothing for index >= 4) / of all players is cleared
+    void MarkTownPlayers(); // 0x001E074C
+    void ClearTownPlayer(u32 index); // 0x001E07B0
+    void ClearTownPlayers(); // 0x001E07CC
+    // (names are ours) the transferable ID of the console is stored / cleared, with hasTransferableId. Set after the
+    // parental controls PIN was entered (BsMenuBestFriendListMgr) or by the flow event 93
+    void SetTransferableId(); // 0x001E07DC
+    void ClearTransferableId(); // 0x001E0844
+    // (name is ours; no caller in code.bin) unk_0x0_3..unk_0x0_7 and unk_0x1_1 are cleared
+    void ClearUnkFlags(); // 0x001E0808
+    // (names are ours) unk_0x1_0 is set / cleared
+    void SetUnk_0x1_0(); // 0x001E0860
+    void ClearUnk_0x1_0(); // 0x001E089C
+
     /* 0x0000 */ u32 checksum;
-    /* 0x0004 */ u8 unk_0x4[0x1C];
-    /* 0x0020 */ SvSharedFlags sharedFlags;
+    // the transferable ID of the console (nn::cfg; the high word first, as the original stores the result)
+    /* 0x0004 */ u32 transferableIdHigh;
+    /* 0x0008 */ u32 transferableIdLow;
+    /* 0x000C */ SvPlayerId playerId; // cleared by ClearPlayerId (0x00537AD8 before MarkTownPlayers); its meaning is open
+    /* 0x0022 */ SvSharedFlags sharedFlags;
 };
 ASSERT_SIZE(SvSharedDataUnk0, 0x24);
+
+// (names are ours) the transferable ID of the shared data is set (isSet) or cleared / unk_0x1_0 of the shared data
+// is set or cleared
+void SetSharedTransferableId(u32 isSet); // 0x001E0818
+void SetSharedUnk_0x1_0(u32 isSet); // 0x001E0870
 
 struct SvSharedDataUnk24 {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvSharedDataUnk24(); // 0x002D4538
+    // (game code, not decompiled yet; name is ours) some fields are cleared
+    void Func2D44E4(); // 0x002D44E4
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
     DECOMP_NOINLINE void UpdateChecksum(); // 0x007208A4
@@ -76,6 +91,8 @@ ASSERT_SIZE(SvSharedDataUnk24, 0xBE8);
 struct SvSecretStorage {
     // (game code, not decompiled yet; the constructor of the save data builds it)
     SvSecretStorage(); // 0x006CDB8C
+    // (game code, not decompiled yet; name is ours) all items are emptied
+    void Clear(); // 0x006CDB00
 
     /* 0x0000 */ SvFgName storageItems[0x168];
 };
@@ -112,35 +129,95 @@ struct SvSharedData;
 SvMailbox* GetCurrentMailbox(SvSharedData* shared); // 0x001DF990
 // the mailbox of the player of an index of the town (name is ours)
 SvMailbox* GetMailbox(SvSharedData* shared, u32 index); // 0x001DF830
+// (name is ours) the secret storage of the player of an index of the town
+SvSecretStorage* GetSecretStorage(SvSharedData* shared, u32 index); // 0x001DF90C
+// (name is ours; no caller in code.bin) the mailbox, the secret storage and the tourney records of a player of the town
+// are cleared (nothing for an index that is not a player of the town)
+void ClearSharedDataOfPlayer(SvSharedData* shared, u32 index); // 0x001DF84C
 
-// (types and member names ours) parts of the storage data that are built by their own constructors (game code, not
-// decompiled yet)
-// (a part of SvStorageDataUnk14CB4 that BsReturnSaveMgr keeps over a visit of the dream suite; names are ours)
-struct SvStorageDataUnk14E54 {
-    // (game code, not decompiled yet)
-    SvStorageDataUnk14E54(); // 0x002A769C
+// (types and member names ours; src/Sv/dSvStorageDataUnk14CB4.cpp) a record of a player of this town: the two types
+// below start with it. SetUnk1A0 fills it with the current player; the records unk_0x0 of SvStorageDataUnk14CB4 are
+// copied from records that the BOSS data function 0x00179B30 builds (AddRecord).
+struct SvStorageDataUnk14E54Head {
+    // (inline in the original, defined in the .cpp) the constructor clears the record
+    SvStorageDataUnk14E54Head();
+    // (inline in the original) cleared: no person, no date, no town, no villagers (0xFFFF), unk_0x60 -1
+    void Clear();
 
-    /* 0x0000 */ u32 unk_0x0; // (AcNpcNml::TalkRcpt 0x64AFA4 only uses the entries with 3)
-    /* 0x0004 */ SvPersonalId unk_0x4; // (a person: the talk sets their name, town and the number unk_0x60)
-    /* 0x0032 */ u8 unk_0x32[0x1A];
+    /* 0x0000 */ u32 unk_0x0; // 3 when the record is set (AcNpcNml::TalkRcpt 0x64AFA4 only uses those)
+    /* 0x0004 */ SvPersonalId unk_0x4; // the player (the talk sets their name, town and the impression unk_0x60)
+    /* 0x0032 */ SvDate unk_0x32;      // the real date when it was set (SetUnk1A0)
+    /* 0x0036 */ SvTownId unk_0x36;    // the town of the save data (AddRecord only takes records of it)
     /* 0x004C */ u16 unk_0x4C[10]; // (AcNpcNml 0x6321E0 writes the villager id by the index of the villager in the town,
                                    //  only in the dream suite; the talk 0x64AFA4 compares it with the villager)
-    /* 0x0060 */ u32 unk_0x60;
-    /* 0x0064 */ u8 unk_0x64[4];
+    /* 0x0060 */ u32 unk_0x60; // the SvActivityResult of the player (SvPlayerActivity::GetResult); -1 when cleared
 };
-ASSERT_OFFSET(SvStorageDataUnk14E54, unk_0x4C, 0x4C);
-ASSERT_OFFSET(SvStorageDataUnk14E54, unk_0x60, 0x60);
+ASSERT_OFFSET(SvStorageDataUnk14E54Head, unk_0x32, 0x32);
+ASSERT_OFFSET(SvStorageDataUnk14E54Head, unk_0x36, 0x36);
+ASSERT_OFFSET(SvStorageDataUnk14E54Head, unk_0x4C, 0x4C);
+ASSERT_OFFSET(SvStorageDataUnk14E54Head, unk_0x60, 0x60);
+ASSERT_SIZE(SvStorageDataUnk14E54Head, 0x64);
+
+// (a part of SvStorageDataUnk14CB4 that BsReturnSaveMgr keeps over a visit of the dream suite; names are ours)
+struct SvStorageDataUnk14E54 : SvStorageDataUnk14E54Head {
+    // (the members are constructed; also called by the BOSS data function 0x00179B30 and BsReturnSaveMgr)
+    DECOMP_NOINLINE SvStorageDataUnk14E54(); // 0x002A769C
+
+    /* 0x0064 */ u32 unk_0x64; // a value of SetUnk1A0 (passed on the stack, so no float); not cleared by the constructor
+};
 ASSERT_SIZE(SvStorageDataUnk14E54, 0x68);
 
+// (name is ours) a record of SvStorageDataUnk14CB4::unk_0x0 with the date when it was added
+struct SvStorageDataUnk14CB4Entry : SvStorageDataUnk14E54Head {
+    // (the members are constructed; the copy that __aeabi_vec_ctor calls)
+    DECOMP_NOINLINE SvStorageDataUnk14CB4Entry(); // 0x001DEEC8
+    // (inline in the original)
+    void Clear();
+
+    /* 0x0064 */ SvDate unk_0x64; // the date when it was added (AddRecord)
+};
+ASSERT_SIZE(SvStorageDataUnk14CB4Entry, 0x68);
+
+// (names are ours) the part of SvStorageDataUnk14CB4 that BsReturnSaveMgr keeps over a visit of the dream suite
+struct SvStorageDataUnk14CB4Unk208 {
+    /* 0x0000 */ SvS64 unk_0x0; // a value of SetUnk1A0; AddUnk208ToCurrentPlayer puts it into a list of the player
+    /* 0x0008 */ u8 unk_0x8;
+    /* 0x0009 */ u8 unk_0x9;         // 0xFF after AddUnk208ToCurrentPlayer
+    /* 0x000A */ u8 isSet : 1;       // set by SetUnk1A0
+    /* 0x000A */ u8 isUnk0Kept : 1;  // (a flag of SetUnk1A0) unk_0x0 is not put into the list of the player
+    /* 0x000A */ u8 unk_0xA_2 : 6;
+    /* 0x000B */ u8 unk_0xB;
+};
+ASSERT_SIZE(SvStorageDataUnk14CB4Unk208, 0xC);
+
 struct SvStorageDataUnk14CB4 {
+    // the records and the other data are cleared (Clear is called)
     SvStorageDataUnk14CB4(); // 0x001DF488
 
-    /* 0x0000 */ SvStorageDataUnk14E54 unk_0x0[4]; // (built per __aeabi_vec_ctor with the constructor copy 0x001DEEC8)
+    // (names are ours) a record of the town of the save data that is set is copied to the next of the four places (a
+    // ring), with the date; its bit in unk_0x219 is cleared
+    void AddRecord(const SvStorageDataUnk14E54* record, const nn::fnd::DateTime* date); // 0x001DEF58
+    // unk_0x208 is put into the list of 100 values of the current player (not twice; when it is full, the oldest one is
+    // dropped), unless unk_0x208.isUnk0Kept is set
+    void AddUnk208ToCurrentPlayer(); // 0x001DF050
+    // unk_0x1A0 and unk_0x208 are cleared and set with the current player, the real date and the town of the save data
+    void SetUnk1A0(s64 unk0, u32 unk64, bool isUnk0Kept); // 0x001DF0E4
+    void ClearUnk208(); // 0x001DF248
+    void ClearUnk1A0(); // 0x001DF26C
+    void ClearRecords(); // 0x001DF2E0
+    DECOMP_NOINLINE void Clear(); // 0x001DF37C
+
+    /* 0x0000 */ SvStorageDataUnk14CB4Entry unk_0x0[4]; // the records (AddRecord)
     /* 0x01A0 */ SvStorageDataUnk14E54 unk_0x1A0; // (kept by BsReturnSaveMgr)
-    /* 0x0208 */ u8 unk_0x208[0xC];              // (kept by BsReturnSaveMgr with unk_0x214)
+    /* 0x0208 */ SvStorageDataUnk14CB4Unk208 unk_0x208; // (kept by BsReturnSaveMgr with unk_0x214)
     /* 0x0214 */ u32 unk_0x214;
-    /* 0x0218 */ u8 unk_0x218[8];
+    /* 0x0218 */ u8 nextRecord;  // the place in unk_0x0 that AddRecord sets next (0..3)
+    /* 0x0219 */ u8 unk_0x219;   // a bit for each record of unk_0x0 (cleared when the record is set)
+    /* 0x021A */ u8 unk_0x21A[6];
 };
+ASSERT_OFFSET(SvStorageDataUnk14CB4, unk_0x1A0, 0x1A0);
+ASSERT_OFFSET(SvStorageDataUnk14CB4, unk_0x208, 0x208);
+ASSERT_OFFSET(SvStorageDataUnk14CB4, nextRecord, 0x218);
 ASSERT_SIZE(SvStorageDataUnk14CB4, 0x220);
 
 // (names are ours; src/Sv/dSvStorageDataUnk14ED4.cpp) a record with a letter, taken over from StreetPass data
@@ -223,6 +300,9 @@ struct SvStorageDataUnk153FC {
     SvStorageDataUnk153FC(); // 0x0027A4BC
     // (game code of the fishing part, not decompiled yet) everything is cleared
     void Func27A458(); // 0x0027A458
+    // (game code of the fishing part, not decompiled yet; name is ours) the entries of a player are cleared
+    // (unk_0x0.Func2EA2D4 and the entry of the fishing part)
+    void ClearPlayer(u32 index); // 0x0027A3F8
 
     /* 0x0000 */ SvStorageDataUnk153FCInsect unk_0x0;
     /* 0x0CA8 */ u8 unk_0xCA8[0xBC]; // four entries of 0x2C and three words (Func27A458)
@@ -233,21 +313,30 @@ struct SvStorageData {
     /* 0x0000 */ u32 checksum;
     /* 0x0004 */ SvMailbox playerMailBoxLetters[4];
     /* 0x6E24 */ SvSecretStorage playerSecretStorages[4];
-    /* 0x84A4 */ SvMail letterPool[0x50];
-    /* 0x14CA4 */ SvTime unk_0x14CA4;
-    /* 0x14CAC */ SvTime unk_0x14CAC;
+    /* 0x84A4 */ SvLetterPool letterPool;
     /* 0x14CB4 */ SvStorageDataUnk14CB4 unk_0x14CB4;
     /* 0x14ED4 */ SvStorageDataUnk14ED4 unk_0x14ED4;
     /* 0x15164 */ SvStorageDataUnk14ED4 unk_0x15164;
     /* 0x153F4 */ u8 unk_0x153F4[8];
     /* 0x153FC */ SvStorageDataUnk153FC unk_0x153FC;
     // (research: sharedData[4] (6 bytes each) at 0x15934 and 0x840 bytes; the record before is 0xD64 bytes long)
-    /* 0x16160 */ u8 unk_0x16160[0x2C];
+    /* 0x16160 */ u32 unk_0x16160;
+    /* 0x16164 */ u32 unk_0x16164; // (the words 0x16164..0x16178 except 0x1616C are cleared by SvSharedData::Reset)
+    /* 0x16168 */ u32 unk_0x16168;
+    /* 0x1616C */ u32 unk_0x1616C;
+    /* 0x16170 */ u32 unk_0x16170;
+    /* 0x16174 */ u32 unk_0x16174;
+    /* 0x16178 */ u32 unk_0x16178;
+    /* 0x1617C */ u8 unk_0x1617C[0x10];
 };
+ASSERT_OFFSET(SvStorageData, unk_0x16160, 0x16160);
 ASSERT_SIZE(SvStorageData, 0x1618C);
 
 // Starts at 0x71900
 struct SvSharedData {
+    // (name is ours) the parts are cleared for a new save: the mailboxes and the secret storages of all players, the
+    // letter pool, the census data, the tourney records and some words of the storage data (not unk_0x0, unk_0x14CB4)
+    void Reset(); // 0x001DF9E8
     // the checksums of all parts / all of them are right (names are ours)
     DECOMP_NOINLINE void UpdateChecksums(); // 0x0070FAA4
     DECOMP_NOINLINE bool IsValid(bool isLogged); // 0x0070FAF0

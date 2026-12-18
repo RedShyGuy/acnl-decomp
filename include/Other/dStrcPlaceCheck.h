@@ -7,6 +7,7 @@ namespace math {
 struct VEC3;
 } // namespace math
 } // namespace nn
+struct FieldRect;
 
 // the check whether a structure can be built at a unit (the tests give the reasons why it cannot; game code that is not
 // decompiled yet, only what the special NPCs use; class and function names are ours)
@@ -18,6 +19,8 @@ public:
 
     // the structure (stage StructureId) at the unit (mode 0..3, other values like 4)
     StrcPlaceCheck(s32 x, s32 z, u8 structure, u8 mode); // 0x0024A874
+    // the units of rect (relative to the unit) instead of those of a structure
+    StrcPlaceCheck(s32 x, s32 z, const FieldRect* rect, u8 mode); // 0x0024AA18
     ~StrcPlaceCheck(); // 0x0052F90C
 
     // the reasons why the structure cannot be built (true: the reason applies; the meanings are unknown)

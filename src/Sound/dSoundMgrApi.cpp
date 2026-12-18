@@ -198,7 +198,7 @@ void SoundMgr::SStopSubNow(s32 fadeFrames)
 // 0x00583F28
 void SoundMgr::SResetSub()
 {
-    s_pInstance->m_BgmMgr.ResetSub();
+    s_pInstance->m_BgmMgr.ResetSubEntry();
 }
 
 // 0x00583F40
@@ -1113,7 +1113,7 @@ void SoundMgr::SSetSpeechVoices(const sead::CheckedArray<u8, 4>& voices)
 void SoundMgr::SPlaySharedSound(u32 soundId, const nn::math::VEC3* world, const void* owner, bool isIgnoreMaster)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     s_pInstance->m_SharedObjMgr.PlaySound(soundId, world, &relative, owner, isIgnoreMaster);
 }
 
@@ -1121,7 +1121,7 @@ void SoundMgr::SPlaySharedSound(u32 soundId, const nn::math::VEC3* world, const 
 void SoundMgr::SPlaySharedSoundWithValue(u32 soundId, const nn::math::VEC3* world, const void* owner, s16 value, bool isIgnoreMaster)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     s_pInstance->m_SharedObjMgr.PlaySoundWithValue(soundId, world, &relative, owner, value, isIgnoreMaster);
 }
 
@@ -1153,7 +1153,7 @@ void SoundMgr::SStopSharedSounds(s32 fadeFrames)
 void SoundMgr::SSetSharedSoundPosition(const nn::math::VEC3* world, const void* owner)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     s_pInstance->m_SharedObjMgr.SetPosition(world, &relative, owner);
 }
 
@@ -1521,7 +1521,7 @@ void SoundMgr::SStopAllEntry()
 void SoundMgr::SHoldSharedSound(u32 soundId, const nn::math::VEC3* world, const void* owner)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     s_pInstance->m_SharedObjMgr.HoldSound(soundId, world, &relative, owner);
 }
 
@@ -1577,7 +1577,7 @@ void SoundMgr::SBeginStageEnter()
 }
 
 // 0x0058E13C
-void SoundMgr::SEndStageEnterEntry()
+void SoundMgr::SEndStageEnterEntry(u32)
 {
     SEndStageEnter();
 }
@@ -1627,7 +1627,7 @@ void SoundMgr::SBeginStageExit()
 }
 
 // 0x0058E238
-void SoundMgr::SEndStageExitEntry()
+void SoundMgr::SEndStageExitEntry(u32)
 {
     SEndStageExit();
 }

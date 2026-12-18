@@ -151,5 +151,5 @@ BsLightFixDemo::~BsLightFixDemo()
     // (only the members are destroyed)
 }
 
-// 0x007EEA40
+// 0x007EEA3C
 template oml::framework::Process* oml::framework::Process::Create<BsLightFixDemo>();

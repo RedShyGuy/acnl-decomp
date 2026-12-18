@@ -35,7 +35,7 @@ public:
     const char* GetName() override; // 0x00256AF8 slot 0x48
     // the light from m_Param (colors, direction), then ApplyValue
     virtual void ApplyParam(); // 0x00256868 slot 0x4C
-    // (scene 0) m_Param.value for Func1E7A90
+    // (scene 0) m_Param.value for env::SetShadowAlpha
     virtual void ApplyValue(); // 0x00256850 slot 0x50
 
     // the direction of m_Param (down, turned about x, then about y)

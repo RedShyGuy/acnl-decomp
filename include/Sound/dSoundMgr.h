@@ -283,11 +283,13 @@ public:
     static void SStopSharedSoundsOf(const void* owner, s32 fadeFrames); // 0x0058E058
     static s8 SIsReset(); // 0x0058E078
     static void SBeginStageEnter(); // 0x0058E088
-    static void SEndStageEnterEntry(); // 0x0058E13C
+    // (the faders pass their screen; the call that used it was removed by armlink, the nop falls into SEndStageEnter)
+    static void SEndStageEnterEntry(u32 screen); // 0x0058E13C
     static void SEndStageEnter(); // 0x0058E140
     static bool SIsStageGroupLoaded(); // 0x0058E194
     static void SBeginStageExit(); // 0x0058E1A4
-    static void SEndStageExitEntry(); // 0x0058E238
+    // (the same for SEndStageExit)
+    static void SEndStageExitEntry(u32 screen); // 0x0058E238
     static void SEndStageExit(); // 0x0058E23C
     static void SInitializeInterface(); // 0x0058E2A4
     static void SSetInterfaceFlag5(); // 0x0058E2D0

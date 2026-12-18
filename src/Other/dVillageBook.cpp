@@ -1,34 +1,26 @@
-#include "Other/dAddressBook.h"
 #include "Other/dVillageBook.h"
 
-// ctor candidate(s) 0x001E5E38 (unverified)
+// 0x001E5E38 (name is ours)
 VillageBook::VillageBook()
 {
+    // (only the vptr is set)
 }
 
-// 0x001E5E4C slot 0x00
+// 0x001E5E4C
 // 0x001E5E48 (deleting dtor)
 VillageBook::~VillageBook()
 {
     // empty (in the original too)
 }
 
-// 0x001E5E30 slot 0x08
-void VillageBook::vf_0x08()
+// 0x001E5E30
+void VillageBook::Build()
 {
+    // empty (in the original too: the entries are read from the save data)
 }
 
-// 0x001E5E34 slot 0x0C
-void VillageBook::vf_0x0C()
+// 0x001E5E34
+void VillageBook::Reset()
 {
-}
-
-// 0x00759EA8 slot 0x10
-void VillageBook::vf_0x10()
-{
-}
-
-// 0x0071248C slot 0x14
-void VillageBook::vf_0x14()
-{
+    // empty (in the original too)
 }

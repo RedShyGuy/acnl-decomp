@@ -1,4 +1,5 @@
 #include "Bs/dBsNpcMgr.h"
+#include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
 #include "Npc/dNpcFeeling.h"
 #include "weather/weather_Api.h"
@@ -59,6 +60,7 @@
 #include "Other/dForeachOnPlayerEndEmoticon.h"
 #include "Sv/dSvFgBlock.h"
 #include "Sv/dSvInsectConventionExtern.h"
+#include "Sv/dSvNpcSickness.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvProcExtern.h"
 #include "field/field_Extern.h"
@@ -449,7 +451,7 @@ bool BsNpcMgr::LoadAccessory(u8 kind)
     for (u32 i = 0; i < num; i++) {
         g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(
                                   m_AccessoryLoader.GetGraphicsFile().GetModels(i)),
-                              Func1E891C());
+                              env::GetLightSetIndexEntry());
     }
     m_LoadFlags.Set(LOAD_ACCESSORY, true);
     m_AccessoryKind = kind;
@@ -687,7 +689,7 @@ bool BsNpcMgr::LoadGuestModel(const char* model, bool isSpecial)
     for (u32 i = 0; i < num; i++) {
         g3d::SetLightSetIndex(
             static_cast<const nw::gfx::res::ResModelData*>(m_GstLoader.GetGraphicsFile().GetModels(i)),
-            Func1E891C());
+            env::GetLightSetIndexEntry());
     }
     m_LoadFlags.Set(LOAD_GUEST, true);
     if (sead::FixedSafeString<32>(sead::SafeStringBase<char>("seo")).isEqual(sead::SafeStringBase<char>(model))) {
@@ -930,10 +932,10 @@ void BsNpcMgr::Func698A38(u32 key, bool on, bool keep)
 }
 
 // 0x0017C1F8 (name is ours)
-bool IsPlaceMethod0Object(const FieldObjectEntry* entry)
+bool IsPlaceMethod0Object(const AddressBook::Entry* entry)
 {
-    const u8 kind = entry->kind;
-    if (Func6CB77C(kind)) {
+    const u8 kind = entry->structure;
+    if (IsVillagerHouseStructure(kind)) {
         const SvNpc* npc =
             static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, kind - 8));
         if (npc == NULL) {
@@ -945,9 +947,9 @@ bool IsPlaceMethod0Object(const FieldObjectEntry* entry)
 }
 
 // 0x00175178 (name is ours)
-bool IsPlaceMethod2Object(const FieldObjectEntry* entry)
+bool IsPlaceMethod2Object(const AddressBook::Entry* entry)
 {
-    const u8 kind = entry->kind;
+    const u8 kind = entry->structure;
     if (!Func5CAF84(kind) || !Func5CB03C(kind)) {
         return false;
     }
@@ -960,14 +962,14 @@ bool IsPlaceMethod2Object(const FieldObjectEntry* entry)
 
 // 0x00180784 (name is ours)
 bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
-                                bool (*test)(const FieldObjectEntry* entry))
+                                bool (*test)(const AddressBook::Entry* entry))
 {
-    FieldObjectList* list = GetFieldObjectList(0);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     const s32 objectNum = list->GetNum();
     s32 candidateNum = 0;
     bool isFound = false;
     for (s32 i = 0; i < objectNum; i++) {
-        FieldObjectEntry entry = list->Get(i);
+        AddressBook::Entry entry = list->Get(i);
         if (!test(&entry)) {
             continue;
         }
@@ -1710,7 +1712,7 @@ void BsNpcMgr::BuildWalkMap()
     GetGardenPlus();
     for (s32 blockZ = 0; static_cast<u32>(blockZ) < static_cast<u32>(field->GetBlockHeight()); blockZ++) {
         for (s32 blockX = 0; static_cast<u32>(blockX) < static_cast<u32>(field->GetBlockWidth()); blockX++) {
-            const bool isTown = Func6141C0(blockX, blockZ);
+            const bool isTown = IsInnerTownBlock(blockX, blockZ);
             // which quarters of the block are connected (the kinds 0..3 of the units): 1 = 0-1, 2 = 0-2, 4 = 1-3,
             // 8 = 2-3
             u8 links = 0;
@@ -2797,7 +2799,7 @@ bool BsNpcMgr::CreateWalkingVillagersF()
         PushUnit(units, x - 2, z + 3);
     } else {
         // in front of the sides of the rectangle of the structure
-        const s8* rect = Func5CAD04(kind);
+        const s8* rect = GetStructureFootprint(kind);
         const s32 left = rect[0] + x;
         const s32 right = rect[2] + x;
         const s32 front = rect[3] + z;
@@ -3460,8 +3462,8 @@ void BsNpcMgr::CreateStageVillagers()
 const char* BsNpcMgr::s_AnniversaryModels[6] = {"rci", "owl", "hgh", "mnk", "alw", "lrd"};
 
 namespace {
-// (inline) the villagers who may take part: not Func11B244/Func11A1E0 and not the one of Func30977C
-inline bool IsAnniversaryVillager(void* npcs, SvNpc* npc, s32 index)
+// (inline) the villagers who may take part: not Func11B244/Func11A1E0 and not the sick villager
+inline bool IsAnniversaryVillager(SvNpc* npcs, SvNpc* npc, s32 index)
 {
     if (Func11B244(npc)) {
         return false;
@@ -3469,7 +3471,7 @@ inline bool IsAnniversaryVillager(void* npcs, SvNpc* npc, s32 index)
     if (Func11A1E0(npc)) {
         return false;
     }
-    return Func30977C(npcs, 0) != index;
+    return GetSickVillager(npcs, false) != index;
 }
 } // namespace
 
@@ -3536,7 +3538,7 @@ bool BsNpcMgr::CreateAnniversaryNpcs()
         }
     }
     // a villager: of the ones that may take part, those with a date (0x250A) not before the date of the first
-    void* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
     s32 chosen = -1;
     {
         SearchCand<10> cand;
@@ -3805,7 +3807,8 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
     }
     const s32 index = villagers.PickRandom();
     SvNpc* npc = Func305AC0(npcs, index);
-    BitSet32 choices = states;
+    BitSet32 choices;
+    choices = states;
     if (npc == NULL) {
         return;
     }
@@ -3817,7 +3820,8 @@ void BsNpcMgr::Func6A0C98(BitSet32* set)
     }
     u8 state;
     if (choices.Test(5)) {
-        BitSet32 others = choices;
+        BitSet32 others;
+        others = choices;
         if (!Func11AB1C(npc, index)) {
             others.Remove(5);
         }
@@ -4240,7 +4244,8 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
         if (npc == NULL) {
             continue;
         }
-        BitSet32 choices = states;
+        BitSet32 choices;
+        choices = states;
         if (player != NULL) {
             const SvNpcHomeHistory* data = Func30A1C4(npc, &player->playerInfo);
             if (data == NULL || !data->unk_0xBC_7 || Func11A668(npc)) {
@@ -4249,7 +4254,8 @@ void BsNpcMgr::Func6A1F94(BitSet32* set)
         }
         u8 state;
         if (choices.Test(5)) {
-            BitSet32 others = choices;
+            BitSet32 others;
+            others = choices;
             if (!Func11AB1C(npc, index)) {
                 others.Remove(5);
             }
@@ -4775,8 +4781,8 @@ void CollectSettledVillagers(BitSet32* set, bool needsHostMemory)
     if (host == NULL) {
         return;
     }
-    void* npcs = GetGardenPlus()->data.npcData.npcs;
-    const s32 excluded = Func30977C(npcs, 0);
+    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    const s32 excluded = GetSickVillager(npcs, false);
     for (s32 i = 0; i < 10; i++) {
         if (i == excluded) {
             continue;

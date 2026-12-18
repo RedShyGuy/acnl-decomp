@@ -48,9 +48,19 @@ struct SvPersonalId {
 };
 ASSERT_SIZE(SvPersonalId, 0x2E);
 
+// (names are ours) two player names (9 characters) are the same word (compared with script::CmpEngine) / the same
+// player: the player id, the gender bit and the name (not the town)
+bool IsSamePlayerName(const char16* name, const char16* other); // 0x007137D8
+bool IsSamePlayer(const SvPlayerId* id, const SvPlayerId* other); // 0x00311B44
+// (name is ours) the same town: the town id, the region and the name
+bool IsSameTownId(const SvTownId* town, const SvTownId* other); // 0x002FF684
+
 // (game code, not decompiled yet; names are ours) a copy of a town id; two personal ids are the same player (player id, name,
 // gender and town id)
 void AssignTownId(SvTownId* town, const SvTownId* other); // 0x0030F69C
+// (names are ours) cleared: no town (tid 0, no name, region 10) / no player, no town and no country
+DECOMP_NOINLINE void ClearTownId(SvTownId* town); // 0x00305A94
+void ClearPersonalId(SvPersonalId* id); // 0x003053D4
 bool IsSamePersonalId(const SvPersonalId* id, const SvPersonalId* other); // 0x002FEBC4
 // (src/Sv/dSvPersonalId.cpp; name is ours) the id gets the town and the country/region of the console (the high two
 // bytes of nn::cfg::CTR::SimpleAddressId; the letter helper Func6BC774 uses it)

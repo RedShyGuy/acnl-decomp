@@ -5,7 +5,7 @@
 void AudioObjPlayer::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -52,7 +52,7 @@ void AudioObjPlayer::SetPosition(const nn::math::VEC3* world, bool isListener)
 {
     m_Obj.m_IsListener = isListener;
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

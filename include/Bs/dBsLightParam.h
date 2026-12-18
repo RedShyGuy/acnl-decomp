@@ -40,7 +40,7 @@ ASSERT_SIZE(BsLightAmbientParam, 0x18);
 struct BsLightFixParamData
 {
     u8 _unk0[2];
-    u8 value;                   // 0x02 (given to Func1E7A90)
+    u8 value;                   // 0x02 (given to env::SetShadowAlpha)
     u8 _unk3;
     BsLightColor diffuse;       // 0x04
     BsLightColor specular;      // 0x14 (specular 0 and 1)

@@ -25,7 +25,7 @@ public:
         FLAG_FADE_OUT_DONE = 1 << 1,
     };
 
-    FaderBase(u8 arg, s32 status); // 0x00566FC0
+    FaderBase(u8 screen, s32 status); // 0x00566FC0
     virtual ~FaderBase(); // 0x0056700C slot 0x00
     // only covered or clear
     virtual void SetStatus(s32 status); // 0x00566FB0 slot 0x08
@@ -37,7 +37,7 @@ public:
     virtual bool Calc(); // 0x00566EB8 slot 0x18
     virtual void Draw() = 0; // slot 0x1C
 
-    u8 _4;              // 0x4 (set by the constructor, not used here)
+    u8 m_Screen;        // 0x4 0 top, 1 bottom (the derived faders pick Fade/Wipe::s_pInstances by it)
     u8 m_Status;        // 0x5 Status
     u8 m_Flags;         // 0x6 Flag
     s32 m_Duration;     // 0x8 frames

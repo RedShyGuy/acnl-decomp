@@ -108,7 +108,7 @@ DECOMP_ALWAYS_INLINE bool DeliverLetterInline(const SvMail* letter)
 
 DECOMP_ALWAYS_INLINE bool IsLetterPoolFullInline()
 {
-    return Func711124(GetGardenPlus()->sharedData.storageBox.letterPool) == -1;
+    return GetGardenPlus()->sharedData.storageBox.letterPool.FindFreeLetter() == -1;
 }
 
 // a sent letter at the Post Office (see OnTownMailSent)
@@ -160,14 +160,14 @@ DECOMP_ALWAYS_INLINE void AddLettersToPoolInline()
 // the letters of the pool are delivered, the delivered ones leave it
 DECOMP_ALWAYS_INLINE void DeliverLetterPoolInline()
 {
-    SvMail* pool = GetSharedData()->storageBox.letterPool;
-    const s32 num = CompactLetterPool(pool);
+    SvLetterPool* pool = &GetSharedData()->storageBox.letterPool;
+    const s32 num = pool->Compact();
     for (s32 i = 0; i < num; i++) {
-        if (DeliverPoolLetter(GetLetterAt(pool, i))) {
-            ClearLetterAt(pool, i);
+        if (DeliverPoolLetter(pool->GetLetter(i))) {
+            pool->ClearLetter(i);
         }
     }
-    CompactLetterPool(pool);
+    pool->Compact();
 }
 
 // a guest sends the first letter of the mask to the host (STATE_DONE: none left)
@@ -255,12 +255,12 @@ bool HasFutureLetter()
 // 0x001BB528 (name is ours)
 bool AddLetterToPool(const SvMail* letter)
 {
-    SvMail* pool = GetSharedData()->storageBox.letterPool;
-    const s32 slot = Func711124(pool);
+    SvLetterPool* pool = &GetSharedData()->storageBox.letterPool;
+    const s32 slot = pool->FindFreeLetter();
     if (slot == -1) {
         return false;
     }
-    Func1E4904(pool, slot, letter);
+    pool->SetLetter(slot, letter);
     return true;
 }
 
@@ -381,8 +381,8 @@ const nn::fnd::DateTimeParameters* GetFutureLetterDate()
 void DeliverLetterPool(nn::fnd::DateTimeParameters date)
 {
     SvSharedData* shared = GetSharedData();
-    g_TownMailTime = shared->storageBox.unk_0x14CA4;
-    if (IsLetterPoolDeliveryDue(shared->storageBox.letterPool, date)) {
+    g_TownMailTime = shared->storageBox.letterPool.lastCheckTime;
+    if (shared->storageBox.letterPool.IsDeliveryDue(date)) {
         DeliverLetterPoolInline();
     }
 }
@@ -444,7 +444,7 @@ void SendTownMail(u32 mask)
         if (!IsLetterPoolFullInline()) {
             break;
         }
-        g_TownMailTime = GetSharedData()->storageBox.unk_0x14CA4;
+        g_TownMailTime = GetSharedData()->storageBox.letterPool.lastCheckTime;
         DeliverLetterPoolInline();
         if (IsLetterPoolFullInline()) {
             break;

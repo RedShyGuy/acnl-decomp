@@ -413,7 +413,7 @@ bool NpcModelBase::Load(const stage::NpcInfo* info, u16 modelIndex, bool skipCom
         const u32 num = m_ResourceLoader.m_GraphicsFile.ptr()->models.count;
         for (u32 i = 0; i < num; i++) {
             void* model = m_ResourceLoader.m_GraphicsFile.GetModels(i);
-            g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model), Func1E891C());
+            g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model), env::GetLightSetIndexEntry());
         }
         m_LoadState = LOAD_STATE_MODEL;
     }

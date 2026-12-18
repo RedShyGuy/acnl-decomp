@@ -21,11 +21,9 @@ class IDelegate1;
 // the first date is later than the second / a date goes on (a copy of time::Func30A5AC)
 bool Func2FB6DC(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters other); // 0x002FB6DC
 void Func312848(nn::fnd::DateTimeParameters* date, s32 days, s32 hours, s32 minutes, s32 seconds); // 0x00312848
-// checks of a villager (by its index / its data)
-s32 Func309D64(s32 index); // 0x00309D64
+// checks of a villager
 bool Func312888(const SvNpc* npc); // 0x00312888
 bool Func11A1E0(const SvNpc* npc); // 0x0011A1E0 (Thumb)
-bool Func118E3C(SvNpc* npcs, const SvNpc* npc); // 0x00118E3C (Thumb)
 void Func10F514(SvNpc* npcs); // 0x0010F514 (Thumb)
 // a message of the bulletin board is written from a label with a callback for the words (true: written)
 bool Func3020CC(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
@@ -59,8 +57,8 @@ struct BitSet32 {
     void Init(u32 num, bool isFull); // 0x00116EBC (Thumb)
     // the bits are set (the places stay; name is ours)
     void SetBits(u32 bits); // 0x00116E84 (Thumb)
-    BitSet32& operator=(const BitSet32& other); // 0x00116F32 (Thumb)
     // 0x00116EAA (copy)
+    BitSet32& operator=(const BitSet32& other); // 0x00116F32 (Thumb)
     s32 PickRandom() const; // 0x002FE468 (Thumb)
     // a random set index from random (-1: none)
     s32 PickRandom(math::Random* random) const; // 0x0011B4D6 (Thumb)

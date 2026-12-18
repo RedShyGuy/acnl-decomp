@@ -1779,10 +1779,10 @@ void Func6BC774(SvMail* mail, const SvTownId* town, SvPersonalId* player, u32 b)
     if (senderKind == 1 || senderKind == 3 || senderKind == 6) {
         sender = &mail->sender;
     }
-    if (receiver != NULL && Func311B44(&receiver->id, player)) {
+    if (receiver != NULL && IsSamePlayer(&receiver->id.playerData, &player->playerData)) {
         AssignPersonalIdTown(&receiver->id, town);
     }
-    if (sender != NULL && Func311B44(&sender->id, player)) {
+    if (sender != NULL && IsSamePlayer(&sender->id.playerData, &player->playerData)) {
         AssignPersonalIdTown(&sender->id, town);
     }
     mail->attachedItem.Func6BC820(b);
@@ -1966,6 +1966,49 @@ bool SvFgName::IsWeed() const
 {
     const u32 masked = id & ~0x8000;
     return masked == NAME_WEED_A || masked == NAME_WEED_B || masked == NAME_WEED_C || masked == NAME_WEED_D;
+}
+
+// 0x007693E8 (name is ours)
+bool SvFgName::IsMoneyTree() const
+{
+    const u32 masked = id & ~0x8000;
+    return masked == NAME_MONEY_TREE_GROWING_1 || masked == NAME_MONEY_TREE_GROWING_2 ||
+           masked == NAME_MONEY_TREE_GROWING_3 || masked == NAME_MONEY_TREE_GROWING_4 || masked == NAME_MONEY_TREE;
+}
+
+// 0x0076941C (name is ours)
+bool SvFgName::IsPatternedStump() const
+{
+    const u32 masked = id & ~0x8000;
+    return masked == NAME_TREE_STUMP_HEART || masked == NAME_TREE_STUMP_BUTTERFLY || masked == NAME_TREE_STUMP_CITRUS ||
+           masked == NAME_TREE_STUMP_REDDS_LEAF || masked == NAME_TREE_STUMP_CROSS ||
+           masked == NAME_TREE_STUMP_TRIFORCE || masked == NAME_CEDAR_STUMP_STAR || masked == NAME_CEDAR_STUMP_CAT ||
+           masked == NAME_CEDAR_STUMP_FLOWER || masked == NAME_CEDAR_STUMP_LEAF ||
+           masked == NAME_CEDAR_STUMP_MUSICAL_NOTE || masked == NAME_CEDAR_STUMP_CLOVER;
+}
+
+// 0x0076AFD4 (name is ours)
+bool SvFgName::IsBaseColorFlower() const
+{
+    const u32 masked = id & ~0x8000;
+    for (u32 i = 0; i < BASE_COLOR_FLOWER_NUM; i++) {
+        if (masked == s_BaseColorFlowers[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x0076B4C8 (name is ours)
+bool SvFgName::HasPerfectFruit() const
+{
+    return (flags & 0x388) != 0;
+}
+
+// 0x0076A2FC
+u16 SvFgName::Func76A2FC() const
+{
+    return item::GetParamFgEntry(*this)->unk_0x8;
 }
 
 // 0x0076A5CC (name is ours)

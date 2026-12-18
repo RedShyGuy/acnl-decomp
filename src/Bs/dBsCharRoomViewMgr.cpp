@@ -287,7 +287,7 @@ bool BsCharRoomViewMgr::EndInitialize()
                                 &angle, height);
     }
     if (stage::GetCurrent() == stage::NAME_CHIP_TUTORIAL) {
-        Func1E6844(1, stage::GetCurrent());
+        env::SetRoomLightOn(1, stage::GetCurrent());
     }
     UpdateLights();
     s_pInstance = this;
@@ -356,22 +356,22 @@ void BsCharRoomViewMgr::GetRoomRect(f32* minX, f32* minZ, f32* maxX, f32* maxZ)
 // 0x002C67B4 (name is ours)
 void BsCharRoomViewMgr::UpdateLights()
 {
-    u8 window0[4];
-    Func1E63B0(window0, 12);
-    u8 window1[4];
-    Func1E63B0(window1, 13);
+    sead::Color4u8 window0;
+    env::GetColor4u8(&window0, env::COLOR_WINDOW_0);
+    sead::Color4u8 window1;
+    env::GetColor4u8(&window1, env::COLOR_WINDOW_1);
     CharRoomWall& wall = m_Wall;
     if (wall.m_pWindowMaterialE != NULL) {
-        g3d::SetConstantColor(wall.m_pWindowMaterialE, 0, window0[3], window0[2], window0[1], -1);
-        g3d::SetConstantColor(wall.m_pWindowMaterialE, 1, window1[3], window1[2], window1[1], -1);
+        g3d::SetConstantColor(wall.m_pWindowMaterialE, 0, window0.r, window0.g, window0.b, -1);
+        g3d::SetConstantColor(wall.m_pWindowMaterialE, 1, window1.r, window1.g, window1.b, -1);
     }
     if (wall.m_pWindowMaterialW != NULL) {
-        g3d::SetConstantColor(wall.m_pWindowMaterialW, 0, window0[3], window0[2], window0[1], -1);
-        g3d::SetConstantColor(wall.m_pWindowMaterialW, 1, window1[3], window1[2], window1[1], -1);
+        g3d::SetConstantColor(wall.m_pWindowMaterialW, 0, window0.r, window0.g, window0.b, -1);
+        g3d::SetConstantColor(wall.m_pWindowMaterialW, 1, window1.r, window1.g, window1.b, -1);
     }
-    u8 object[4];
-    Func1E63B0(object, 1);
-    m_Sunshine.SetColor(object, Func1E839C());
+    sead::Color4u8 object;
+    env::GetColor4u8(&object, env::COLOR_UNKNOWN_1);
+    m_Sunshine.SetColor(&object, env::GetShadowAlpha8());
 }
 
 // 0x002C60B4 (name is ours)

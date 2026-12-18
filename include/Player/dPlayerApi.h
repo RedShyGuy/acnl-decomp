@@ -311,9 +311,12 @@ u32 PlayerStartSwimTalk(); // 0x005C61D8
 // the outfit of the own player becomes outfit; its unk_0x20 stays (false while the save data is written or without a
 // player; names are ours)
 bool PlayerSetOwnOutfit(const SvPlayerOutfit* outfit); // 0x005C63EC
-bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear,
+DECOMP_NOINLINE bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, const SvFgName& topWear,
                              const SvFgName& bottomWear, const SvFgName& socks, const SvFgName& shoes,
                              const SvFgName& heldItem); // 0x005C6578
+// the own player puts on the nightcap, the pajama shirt and the pajama bottoms: blue ones with gender 0 (or without a
+// player), else pink ones (the end of a visit of the dream suite, BsReturnSaveMgr::Finalize; name is ours)
+void PlayerPutOnPajamas(); // 0x001EDB70
 // PlayerWork::savedStates[to] becomes savedStates[from] (IslandMgr; name is ours)
 void PlayerCopySavedState(u32 from, u32 to); // 0x005C660C
 // PlayerOwnWork::unk_0x1C[0][to] becomes unk_0x3C[from], bit 0 of unk_0x1C4[to] is set (IslandMgr; meaning unknown)

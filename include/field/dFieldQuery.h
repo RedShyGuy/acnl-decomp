@@ -74,6 +74,9 @@ void Func6FA944(s32 x, s32 z, Field* field); // 0x006FA944
 bool GetRoomUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Name stage); // 0x006FACB8
 // (0x0024F3D0) the position of the way to the campground (GetAutoCampPosition) when the town has its acre
 void GetAutoCampPositionIfAny(nn::math::VEC3* out); // 0x006FAF80
+// (VillageSpBook::UpdateFenceLock) true in a dream town and on the first day of the current player (not finished; false
+// without a current player)
+bool IsDreamOrFirstDay(); // 0x006CC80C
 // (ModuleOutdoor) a rectangle of units (43, 10)..(43, 12) (meaning unknown)
 FieldRect Func6FB020(); // 0x006FB020
 // the position of the way to the campground (FindAutoCampAcrePosition) when the town has its acre (out unchanged else)

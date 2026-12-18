@@ -90,6 +90,11 @@ enum StructureId : u8
     STRUCTURE_VILLAGER_8_HOUSE = 0x0F,
     STRUCTURE_VILLAGER_9_HOUSE = 0x10,
     STRUCTURE_VILLAGER_10_HOUSE = 0x11,
+    // the 48 structures of the sections of the Happy Home Showcase (not in the building ID list; the fixed tables of
+    // ExhibitionEastBook 0x12..0x21, ExhibitionWestBook 0x22..0x31, ExhibitionNorthBook 0x32..0x41)
+    STRUCTURE_EXHIBITION_EAST_FIRST = 0x12,
+    STRUCTURE_EXHIBITION_WEST_FIRST = 0x22,
+    STRUCTURE_EXHIBITION_NORTH_FIRST = 0x32,
     // the huts of the island tours (the structures of the stages Island_Hut0..9 = stage - 63; "Invalid Villager House"
     // in the Building ID list; the Fossil Finder's Tour and the Scavenger Tour use them)
     STRUCTURE_TOUR_HUT_0 = 0x42,
@@ -149,7 +154,9 @@ enum StructureId : u8
     STRUCTURE_BRIDGE_LAST = 0xA7,
     STRUCTURE_CAMPSITE = 0xC6,
     STRUCTURE_PICNIC_BLANKET = 0xC7,
+    STRUCTURE_HAMMOCK = 0xC8,
     STRUCTURE_FIRE_PIT = 0xC9,
+    STRUCTURE_WATER_PUMP = 0xD2,
     STRUCTURE_CUSTOM_DESIGN_SIGN = 0xDC,
     STRUCTURE_FACE_CUTOUT_STANDEE = 0xDD,
     STRUCTURE_ILLUMINATED_TREE = 0xE7,
@@ -157,6 +164,8 @@ enum StructureId : u8
     STRUCTURE_LIGHTHOUSE = 0xEF,
     STRUCTURE_TOWER = 0xF0,
     STRUCTURE_FLOWER_CLOCK = 0xF9,
+    STRUCTURE_CAMPGROUND_FENCE_LOCK_1 = 0xFA,
+    STRUCTURE_CAMPGROUND_FENCE_LOCK_2 = 0xFB,
     STRUCTURE_EMPTY_SPACE = 0xFC,
 };
 bool IsStructurePlaced(u8 structure); // 0x0030940C
@@ -181,6 +190,10 @@ void TransitionToTownHall(); // 0x00695138
 void TransitionToPostOffice(); // 0x006951F4
 u8 GetStationStructure(); // 0x006CC734
 bool IsPlayerHouseStructure(u8 structure); // 0x006CB82C
+// the structure is the house of the player in the town slot (table 0x88F4DC: 0..3; name is ours)
+bool IsPlayerHouseStructureOf(u8 structure, u32 townSlot); // 0x006CB854
+// the structure is a villager house (table 0x88F4F4: STRUCTURE_VILLAGER_1_HOUSE..10; name is ours)
+bool IsVillagerHouseStructure(u8 structure); // 0x006CB77C
 // the model name of the Nookling General Stores on Main Street ("shop" .. "depart")
 const char* GetShopName(); // 0x006DD8A0
 // the name of the building of Shampoodle ("cut" or the renovation "rebuilding_01"; in the file of BsStrcMgr)
@@ -191,41 +204,6 @@ const char* GetKicksName(); // 0x006DDE48
 // the suffix of the region of the town for file names ("_JP", "_US_ENG" .. "_KR"; in the file of BsStrcMgr)
 const char* GetRegionSuffix(); // 0x006DD41C
 
-// the objects of the field: a registry of 14 lists
-struct FieldObject;
-// an object of a list: its unit and its kind (names are ours)
-struct FieldObjectEntry
-{
-    s32 unitX; // 0x0
-    s32 unitZ; // 0x4
-    u8 kind;   // 0x8
-    u8 _9[3];
-};
-// a list of objects of the field (the slots before 0x10 are not known; names are ours)
-struct FieldObjectList
-{
-    virtual void vf_0x00();
-    virtual void vf_0x04();
-    virtual void vf_0x08();
-    virtual void vf_0x0C();
-    virtual u32 GetNum(); // slot 0x10
-    virtual FieldObjectEntry Get(u32 index); // slot 0x14
-};
-struct FieldObjectIterator
-{
-    FieldObjectIterator(FieldObjectList* list); // 0x00314928 the first object
-    FieldObjectIterator& operator++(); // 0x003149E4
-    bool operator!=(const FieldObjectIterator& other) const; // 0x00314990
-
-    u32 index;              // 0x00
-    FieldObjectList* list;  // 0x04
-    s32 unitX;              // 0x08
-    s32 unitZ;              // 0x0C
-    u8 kind;                // 0x10
-    u8 _pad11[7];
-};
-FieldObjectList* GetFieldObjectList(u32 type); // 0x00314890
-FieldObjectIterator GetFieldObjectEnd(FieldObjectList* list); // 0x003148A8
 // the world position of a unit
 void UnitToWorld(nn::math::VEC3_* pPosition, s32 unitX, s32 unitZ); // 0x006A69E4
 

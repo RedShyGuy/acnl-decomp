@@ -106,7 +106,7 @@ public:
     // 0x123 or the held item is of kind 20
     bool Func70F210(u16 id); // 0x0070F210
     // an animation of the tool bank itself (see ToolBank::PlayAnim)
-    bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
+    DECOMP_NOINLINE bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
     // the speed / the frame / the play mode of slot idx (slot 0 also for the tool when its kind entry has the flag)
     void SetAnimSpeed(u32 idx, f32 speed); // 0x001CF3C0
     void SetAnimFrame(u32 idx, f32 frame); // 0x001CFBCC
@@ -226,5 +226,3 @@ inline ToolBank* PlayerModel::GetToolBank()
     return BsPlayerMgr::GetBankTables()->m_Tool.GetBank(&m_ToolHandle);
 }
 
-// (game code that falls into the functions of PlayerModel: the PlayerModel at +0x1B4 of a game object of the player)
-bool Func1CF470(void* owner, u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF470

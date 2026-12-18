@@ -172,8 +172,8 @@ void BsMenuCatalog::Order()
         switch (m_Kind) {
         case KIND_CATALOG: {
             SvFgName item(static_cast<SvFgName::ID>(static_cast<u16>(m_pList->GetSelectedId())));
-            SvMail* letters = GetSharedData()->storageBox.letterPool;
-            const s32 slot = Func711124(letters);
+            SvLetterPool* letters = &GetSharedData()->storageBox.letterPool;
+            const s32 slot = letters->FindFreeLetter();
             if (slot == -1) {
                 arg.labels[0] = SYS_2D_UI_CATALOG_DISTRIBUTION_FULL;
                 arg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
@@ -188,7 +188,7 @@ void BsMenuCatalog::Order()
                 mail.LoadPlayer("Mail_SP_Kodanuki", level, &player->playerInfo, &paper, s_OrderSenders[level],
                                 &BsMenuCatalog::OrderLetterCallback);
                 mail.Func769154(item, 0);
-                Func1E4904(letters, slot, &mail);
+                letters->SetLetter(slot, &mail);
                 arg.labels[0] = SYS_2D_UI_CATALOG_ORDER_PLACED;
                 spent = price;
                 s_Param.isOrdered = true;

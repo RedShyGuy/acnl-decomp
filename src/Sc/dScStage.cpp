@@ -164,7 +164,7 @@ oml::framework::Result ScStage::Calc()
     time::Update();
     if (m_IsGameStage) {
         weather::UpdateTownWeatherIfAllowed();
-        Func1E6488();
+        env::Update();
     }
     return oml::framework::RESULT_SUCCESS;
 }
@@ -213,7 +213,7 @@ bool ScStage::StartInitialize()
     m_IsGameStage = !stage::IsKind(stage::KIND_INCLUDE_SAVE | stage::KIND_SCREEN, stage::GetCurrent());
     if (m_IsGameStage) {
         weather::UpdateTownWeatherIfAllowed();
-        Func1E8AAC();
+        env::Reset();
     }
 
     const stage::Name current = stage::GetCurrent();
@@ -555,8 +555,8 @@ bool ScStage::EndFinalize()
     Func6E57E4(&g_HumanAnimTable);
     ftr::Reset();
     weather::ClearForcedWeather();
-    Func1E83DC();
-    Func1E8A48();
+    env::Resume();
+    env::EndAmbientScale();
     if (stage::IsKind(stage::KIND_EXHIBITION, stage::GetNext()) || HeapInit::s_pExhibitionParkHeap == NULL) {
         stage::SetLastStructure(STRUCTURE_EMPTY_SPACE);
     }

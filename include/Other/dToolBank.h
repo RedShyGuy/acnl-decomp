@@ -189,7 +189,7 @@ public:
     static void PlayFloatSplashOfPlayer(const netgame::PlayerNo& player); // 0x00720430
     static bool GetFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720450
     static bool GetFreeFloatPositionOfPlayer(const netgame::PlayerNo& player, nn::math::VEC3* out); // 0x00720490
-    // the kind of the field item at position (0: none, 1: kinds 0/2 of Func24066C, 2: other kinds)
+    // the kind of the bridge at position (0: none, 1: the designs 0/2 of GetBridgeDesign, 2: the other designs)
     static s32 GetFieldItemKind(const nn::math::VEC3* position); // 0x006BF644
     // the position in front of the hand of model (always true)
     static bool GetNetPosition(nn::math::VEC3* out, const HumanModel* model); // 0x006BFBEC

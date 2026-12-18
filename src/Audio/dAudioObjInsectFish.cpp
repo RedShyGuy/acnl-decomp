@@ -10,7 +10,7 @@ AudioObjInsectFish::AudioObjInsectFish() : m_IsStarted(false)
 void AudioObjInsectFish::Start(const nn::math::VEC3* world, u16 kind, f32 sizeScale)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative, kind, sizeScale);
     m_IsStarted = true;
 }
@@ -37,7 +37,7 @@ void AudioObjInsectFish::SetIsIgnoreMaster(bool isIgnoreMaster)
 void AudioObjInsectFish::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

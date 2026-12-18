@@ -199,6 +199,12 @@ void SoundBgmMgr::StopSubNow(s32 fadeFrames)
 }
 
 // 0x001D5BC4
+void SoundBgmMgr::ResetSubEntry()
+{
+    ResetSub();
+}
+
+// 0x001D5BC8
 void SoundBgmMgr::ResetSub()
 {
     m_SubHandles[0].Stop(0);

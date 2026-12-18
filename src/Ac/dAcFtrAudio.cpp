@@ -162,7 +162,7 @@ DECOMP_ALWAYS_INLINE void UpdatePlaying(AcFtrAudio* ftr)
 // 0x0094E758
 SvFgName AcFtrAudio::s_RequestedMusic;
 
-// 0x007EBD1C
+// 0x007EBD18
 template oml::framework::Process* oml::framework::Process::Create<AcFtrAudio>();
 
 // 0x005781E0 slot 0x00 (a nop that falls into AcFtr::~AcFtr)

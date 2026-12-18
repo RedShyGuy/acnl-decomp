@@ -19,7 +19,7 @@ bool AcNpcNml::EndInitialize()
     }
     // (a female personality)
     m_pRecept->SetUnknown208((entry->kinds >> 4) > 3);
-    m_Audio.Func1DA318(villager);
+    m_Audio.SetNpc(villager);
     m_Flags.Set(34, true);
     return true;
 }

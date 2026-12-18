@@ -121,7 +121,7 @@ oml::framework::Result BsNpcMgr::Initialize()
             const u32 num = m_PknLoader.m_GraphicsFile.ptr()->models.count;
             for (u32 i = 0; i < num; i++) {
                 g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(m_PknLoader.m_GraphicsFile.GetModels(i)),
-                                 Func1E891C());
+                                 env::GetLightSetIndexEntry());
             }
             m_LoadFlags.Set(LOAD_PKN, true);
         }
@@ -138,7 +138,7 @@ oml::framework::Result BsNpcMgr::Initialize()
             const u32 num = m_MkaLoader.m_GraphicsFile.ptr()->models.count;
             for (u32 i = 0; i < num; i++) {
                 g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(m_MkaLoader.m_GraphicsFile.GetModels(i)),
-                                 Func1E891C());
+                                 env::GetLightSetIndexEntry());
             }
             m_LoadFlags.Set(LOAD_MKA, true);
         }
@@ -299,7 +299,7 @@ void BsNpcMgr::Func117AD8()
     }
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
-        Func1E29AC(&player->playerFlags, 1);
+        player->playerFlags.SetUnk_0xA_6(1);
     }
 }
 

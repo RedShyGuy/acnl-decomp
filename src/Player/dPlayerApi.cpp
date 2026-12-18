@@ -284,7 +284,7 @@ SvFgName PlayerSwapTool(PlayerPocketSlot* pocketSlot, bool isNext)
                 }
             }
         } else {
-            netgame::ClearPersonalId(&pocketSlot->owner);
+            ClearPersonalId(&pocketSlot->owner);
         }
     }
     if (IsSaveIoOnMainData()) {
@@ -1031,7 +1031,7 @@ SvPlayerHouse* PlayerGetHouse(SvPlayer* player)
                 candidate = NULL;
             }
             if (candidate == player) {
-                return Func3180C8(&GetGardenData()->townData.playerHouses, save);
+                return GetGardenData()->townData.playerHouses.Get(save);
             }
         }
     }
@@ -3216,7 +3216,7 @@ SvPlayerHouse* PlayerGetOwnHouse()
     if (!SvIsValidPlayerSaveNo(save)) {
         return NULL;
     }
-    return Func3180C8(&GetGardenData()->townData.playerHouses, save);
+    return GetGardenData()->townData.playerHouses.Get(save);
 }
 
 namespace {
@@ -3525,6 +3525,21 @@ bool PlayerSetOwnOutfitItems(const SvFgName& hat, const SvFgName& accessory, con
 {
     const SvPlayerOutfit outfit(hat, accessory, topWear, bottomWear, socks, shoes, heldItem);
     return PlayerSetOwnOutfit(&outfit);
+}
+
+// 0x001EDB70 (name is ours)
+void PlayerPutOnPajamas()
+{
+    bool isBlue = true;
+    if (g_pSvCurrentPlayer != NULL) {
+        isBlue = (g_pSvCurrentPlayer->playerInfo.playerData.gender & 1) == 0;
+    }
+    const SvFgName hat(static_cast<SvFgName::ID>(isBlue ? SvFgName::NAME_BLUE_NIGHTCAP : SvFgName::NAME_PINK_NIGHTCAP));
+    const SvFgName topWear(static_cast<SvFgName::ID>(isBlue ? SvFgName::NAME_BLUE_PJ_SHIRT : SvFgName::NAME_PINK_PJ_SHIRT));
+    const SvFgName bottomWear(
+        static_cast<SvFgName::ID>(isBlue ? SvFgName::NAME_BLUE_PJ_BOTTOMS : SvFgName::NAME_PINK_PJ_BOTTOMS));
+    PlayerSetOwnOutfitItems(hat, SvFgName::s_Empty, topWear, bottomWear, SvFgName::s_Empty, SvFgName::s_Empty,
+                            SvFgName::s_Empty);
 }
 
 // 0x005C660C (name is ours)

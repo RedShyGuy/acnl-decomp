@@ -42,5 +42,5 @@ BsLightPointFix::~BsLightPointFix()
     // (only the members are destroyed)
 }
 
-// 0x007EF638
+// 0x007EF634
 template oml::framework::Process* oml::framework::Process::Create<BsLightPointFix>();

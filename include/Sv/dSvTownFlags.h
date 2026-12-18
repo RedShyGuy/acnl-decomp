@@ -101,6 +101,10 @@ enum SvTownFlagId : u8 {
 
 #pragma pack(push, 1)
 struct SvTownFlags {
+    // qrMachineUnlocked is set once a player of the town has befriended Sable (SvPlayerFlags::befriendSable 10; name is
+    // ours)
+    static void UnlockQrMachine(); // 0x001EDADC
+
     // (inline in the constructor of the save data) cleared, then Init
     SvTownFlags()
     {

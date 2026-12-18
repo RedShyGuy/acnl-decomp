@@ -692,7 +692,7 @@ void SetFragmentShader(nw::gfx::res::ResFragmentShader shader)
 void SetLightPositions(const nn::math::MTX34& view)
 {
     nw::gfx::SceneEnvironment& environment = g3d::GetRenderContext()->m_SceneEnvironment;
-    environment.SetActiveLightSet(Func1E891C());
+    environment.SetActiveLightSet(env::GetLightSetIndexEntry());
     const s32 count = environment.m_FragmentLightCount;
     for (s32 i = 0; i < count; i++) {
         nw::gfx::FragmentLight* light = static_cast<nw::gfx::FragmentLight*>(environment.m_FragmentLights[i]);
@@ -739,7 +739,7 @@ void SetLightPositions(const nn::math::MTX34& view)
 void SetupLights()
 {
     nw::gfx::SceneEnvironment& environment = g3d::GetRenderContext()->m_SceneEnvironment;
-    environment.SetActiveLightSet(Func1E891C());
+    environment.SetActiveLightSet(env::GetLightSetIndexEntry());
     const nw::gfx::AmbientLight* ambientLight = environment.m_pAmbientLight;
     if (ambientLight != NULL) {
         const nw::gfx::res::ResAmbientLightData* data =

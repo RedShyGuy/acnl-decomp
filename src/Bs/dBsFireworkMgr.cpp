@@ -92,7 +92,7 @@ const s32 DESIGN_SHOW_SLOTS = 40;
 const s32 COUNTDOWN_WAIT = 70;
 // the slots before a countdown without new shots
 const s32 COUNTDOWN_QUIET_SLOT = 570;
-// the flash of the light for a shot (Func1E6898: kind, then the frames; big shots for longer)
+// the flash of the light for a shot (env::StartFlash: kind, then the frames; big shots for longer)
 const s32 FLASH_FRAMES = 30;
 } // namespace
 
@@ -118,7 +118,7 @@ void BsFireworkMgr::FireYearDigit(s32 digitIndex)
     const u32 particleId = s_DigitParticles[year % 10];
     StartEffect(&m_Effects[index], particleId, &m_Positions[index]);
     const bool isBig = particleId == PARTICLE_CG_ENV_FIREWORKS_B || particleId == PARTICLE_CG_ENV_FIREWORKS_F;
-    Func1E6898(0, FLASH_FRAMES, isBig ? 80 : 40, isBig ? 130 : 90);
+    env::StartFlash(0, FLASH_FRAMES, isBig ? 80 : 40, isBig ? 130 : 90);
     StartSound(SE_ENV_FIREWORKS_BURST_S, index);
 }
 
@@ -320,7 +320,7 @@ inline s32 FindFree(const s32* timers, const SeadParticleHandle* effects)
 inline void FlashLight(s32 kind, u32 particleId)
 {
     const bool isBig = particleId == PARTICLE_CG_ENV_FIREWORKS_B || particleId == PARTICLE_CG_ENV_FIREWORKS_F;
-    Func1E6898(kind, FLASH_FRAMES, isBig ? 80 : 40, isBig ? 130 : 90);
+    env::StartFlash(kind, FLASH_FRAMES, isBig ? 80 : 40, isBig ? 130 : 90);
 }
 } // namespace
 
@@ -343,7 +343,7 @@ void BsFireworkMgr::FireDesign(s32 index)
     SvPlayer* svPlayer = GetGardenPlus()->data.players.Get(player & 0xFF);
     if (svPlayer != NULL && svPlayer->playerInfo.IsValid()) {
         const SvMyDesign* myDesign = Func713388(svPlayer->patterns, design);
-        Func1E6898(SvFgName::Func6BBA4C(myDesign->mainColors & 0xF) & 0xFF, FLASH_FRAMES, 40, 90);
+        env::StartFlash(SvFgName::Func6BBA4C(myDesign->mainColors & 0xF) & 0xFF, FLASH_FRAMES, 40, 90);
     }
     if (PlayerIsOwnSaveValid() && !GetGardenData()->townData.townFlags.unk_0xE_1) {
         for (s32 i = 0; i < Func725C1C(&GetGardenPlus()->data.townData.unk_0x1C7A8); i++) {
@@ -486,19 +486,19 @@ void BsFireworkMgr::FireShot(u32 particleId, s32 positionIndex)
     StartEffect(&m_Effects[slot], particleId, &m_Positions[slot]);
     switch (particleId) {
     case PARTICLE_CG_ENV_FIREWORKS_A:
-        Func1E6898(4, FLASH_FRAMES, 40, 90);
+        env::StartFlash(4, FLASH_FRAMES, 40, 90);
         StartSound(SE_ENV_FIREWORKS_BURST_S, slot);
         break;
     case PARTICLE_CG_ENV_FIREWORKS_B:
-        Func1E6898(8, FLASH_FRAMES, 80, 130);
+        env::StartFlash(8, FLASH_FRAMES, 80, 130);
         StartSound(SE_ENV_FIREWORKS_BURST_C, slot);
         break;
     case PARTICLE_CG_ENV_FIREWORKS_C:
-        Func1E6898(1, FLASH_FRAMES, 40, 90);
+        env::StartFlash(1, FLASH_FRAMES, 40, 90);
         StartSound(SE_ENV_FIREWORKS_BURST_L, slot);
         break;
     case PARTICLE_CG_ENV_FIREWORKS_D:
-        Func1E6898(8, FLASH_FRAMES, 40, 90);
+        env::StartFlash(8, FLASH_FRAMES, 40, 90);
         StartSound(SE_ENV_FIREWORKS_BURST_S, slot);
         break;
     default:

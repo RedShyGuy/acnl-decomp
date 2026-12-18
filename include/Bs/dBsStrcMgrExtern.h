@@ -14,15 +14,9 @@ class AcStrc;
 // cleared in EndInitialize outside the multiplayer
 extern u8 g_Unknown998C70[18];
 
-struct FieldObjectList;
-struct FieldObjectEntry;
-// the entry of the lists 12 and 13 of the field objects (meanings unknown)
-const FieldObjectEntry* Func7191A8(FieldObjectList* list, u32 index); // 0x007191A8
-const FieldObjectEntry* Func7128EC(FieldObjectList* list, u32 index); // 0x007128EC
 // the process of a structure kind (an actor of the structure)
 u16 Func5CA378(u8 kind); // 0x005CA378
-// tests of structure kinds (meanings unknown; Func6CB77C: in the table 0x0088F4F4)
-bool Func6CB77C(u8 kind); // 0x006CB77C
+// tests of structure kinds (meanings unknown)
 // the structure is STRUCTURE_ISLAND_STORAGE_BIN or STRUCTURE_DOCK
 bool Func6CD470(u8 kind); // 0x006CD470
 
@@ -65,7 +59,6 @@ bool Func5CB000(u8 kind); // 0x005CB000
 // the field gets a placed structure (meanings unknown)
 void Func6CD1A4(s32 x, s32 z, u8 kind); // 0x006CD1A4
 void Func242E44(s32 x, s32 z, u8 kind); // 0x00242E44
-void Func2425D8(s32 x, s32 z, u8 kind); // 0x002425D8
 void Func242D00(); // 0x00242D00
 struct FieldRect;
 void Func6FB77C(const FieldRect* rect, FieldName field); // 0x006FB77C

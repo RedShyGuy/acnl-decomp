@@ -56,7 +56,7 @@ void ssys::co::FaderBase::SetStatus(s32 status)
 }
 
 // 0x00566FC0 (name is ours)
-ssys::co::FaderBase::FaderBase(u8 arg, s32 status) : _4(arg), m_Flags(FLAG_FADE_OUT_DONE), m_Duration(20), m_FrameCount(0)
+ssys::co::FaderBase::FaderBase(u8 screen, s32 status) : m_Screen(screen), m_Flags(FLAG_FADE_OUT_DONE), m_Duration(20), m_FrameCount(0)
 {
     if (status == STATUS_COVERED || status == STATUS_CLEAR) {
         m_Status = status;

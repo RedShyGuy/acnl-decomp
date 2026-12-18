@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nstd/nstd_String.h"
 
 namespace sead {
 class Heap;
@@ -55,6 +56,17 @@ public:
         mPtrs[mPtrNum] = ptr;
         mPtrNum++;
         return true;
+    }
+    // takes the first pointer out (NULL if the array is empty; name is ours)
+    T* popFront()
+    {
+        if (mPtrNum <= 0) {
+            return nullptr;
+        }
+        T* ptr = at(0);
+        nnnstdMemMove(mPtrs, mPtrs + 1, mPtrNum * sizeof(void*) - sizeof(void*));
+        mPtrNum--;
+        return ptr;
     }
 };
 

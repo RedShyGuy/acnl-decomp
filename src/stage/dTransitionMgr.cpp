@@ -1,4 +1,5 @@
 #include "stage/dTransitionMgr.h"
+#include "Other/dAddressBook.h"
 #include "Bs/dBsScene.h"
 #include "Other/dActor.h"
 #include "Other/dProcMgr.h"
@@ -613,16 +614,16 @@ bool TransitionMgr::TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 fad
         position.x = 1864.0f;
         position.y = 112.0f;
         position.z = 528.0f;
-        FieldObjectList* objects = GetFieldObjectList(0);
-        FieldObjectIterator found = GetFieldObjectEnd(objects);
-        for (FieldObjectIterator it(objects); it != GetFieldObjectEnd(objects); ++it) {
-            if (it.kind == 79) {
+        AddressBook* objects = GetAddressBook(ADDRESS_BOOK_VILLAGE);
+        AddressBook::Iterator found = GetAddressBookEnd(objects);
+        for (AddressBook::Iterator it(objects); it != GetAddressBookEnd(objects); ++it) {
+            if (it->structure == 79) {
                 found = it;
                 break;
             }
         }
-        if (found != GetFieldObjectEnd(objects)) {
-            UnitToWorld(&position, found.unitX, found.unitZ);
+        if (found != GetAddressBookEnd(objects)) {
+            UnitToWorld(&position, found->unitX, found->unitZ);
         }
         math::Angle16Vec3 rotation = {0, 0, 0};
         return TransitionTo(NAME_VILLAGE, &position, &rotation, PLAYER_ACTION_IDLE, 0, 0, 1, 1);

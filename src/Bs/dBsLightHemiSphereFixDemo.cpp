@@ -153,5 +153,5 @@ BsLightHemiSphereFixDemo::~BsLightHemiSphereFixDemo()
     // (only the members are destroyed)
 }
 
-// 0x007F28F8
+// 0x007F28F4
 template oml::framework::Process* oml::framework::Process::Create<BsLightHemiSphereFixDemo>();

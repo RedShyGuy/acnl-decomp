@@ -86,7 +86,7 @@ public:
 
     // the icons: an icon at a unit, the field objects of a list, the structures
     void PlaceIcon(s32 unitX, s32 unitZ, MapIcon* icon, bool isTouchable); // 0x002202A0
-    void PlaceFieldObjects(u32 listType, bool isTouchable); // 0x00221250
+    void PlaceFieldObjects(u32 bookId, bool isTouchable); // 0x00221250 (bookId: AddressBookId)
     MapIcon* GetStructureIcon(u8 structure); // 0x002224F4
     void AddBuildingIcon(s32 unitX, s32 unitZ, u8 type, bool isTouchable); // 0x00221C88
     void UpdateTourPlayerIcons(); // 0x00220B40

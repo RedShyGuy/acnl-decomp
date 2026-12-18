@@ -63,6 +63,10 @@ extern void* g_pOutdoorViewMgr;
 extern void* g_pClubViewMgr;
 // the indoor view manager of ModuleIndoor (game code that many indoor functions call)
 void* Func285104(); // 0x00285104
+// (env, the light changed) a function of the outdoor view manager / of the indoor view manager (names after the thunk
+// addresses)
+void Func14FE28(void* outdoorViewMgr); // 0x0014FE28 (ModuleOutdoor +0x043D64)
+void Func14FE30(void* indoorViewMgr); // 0x0014FE30 (ModuleIndoor +0x0334A4)
 // (ModuleMiniGame0 +0x120550; data import, no address in code.bin) the esc::EscProjectionShadowModelMgr
 extern void* g_pEscProjectionShadowModelMgr;
 // (ModuleMiniGame1 +0x0399BC; data import, no address in code.bin) an object of the second minigame with its shadow casters

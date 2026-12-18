@@ -251,7 +251,7 @@ inline Forecast GetPatternForecast(u32 pattern, const nn::fnd::DateTimeParameter
         forecast = s_Forecasts[pattern];
         nn::fnd::DateTimeParameters day = date;
         time::Func308EF0(&day);
-        if (!IsIsland() && Func1E642C(time::GetSeasonPart(day), SEASON_COLUMN_SNOWFALL) == 1) {
+        if (!IsIsland() && env::GetSeasonValue(time::GetSeasonPart(day), SEASON_COLUMN_SNOWFALL) == 1) {
             if (forecast == FORECAST_RAIN) {
                 forecast = FORECAST_SNOW;
             } else if (forecast == FORECAST_CLOUDY_RAIN) {
@@ -510,13 +510,13 @@ Forecast GetForecast(const nn::fnd::DateTimeParameters& date)
 // 0x00630200
 bool IsSnowCoverSeasonPart(u8 part)
 {
-    return !IsIsland() && Func1E642C(part, SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
+    return !IsIsland() && env::GetSeasonValue(part, SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
 }
 
 // 0x00630244
 bool IsSnowCoverDate(const nn::fnd::DateTimeParameters& date)
 {
-    return !IsIsland() && Func1E642C(time::GetSeasonPart(date), SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
+    return !IsIsland() && env::GetSeasonValue(time::GetSeasonPart(date), SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
 }
 
 // 0x00630288
@@ -549,7 +549,7 @@ const sead::Color4f& GetColor89627C(Weather weather)
 // 0x0063061C
 bool IsSnowCoverSeason()
 {
-    return !IsIsland() && Func1E6444(SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
+    return !IsIsland() && env::GetCurrentSeasonValue(SEASON_COLUMN_GROUND) == SEASON_GROUND_SNOW;
 }
 
 // 0x00630510
@@ -603,7 +603,7 @@ Forecast GetTodayForecast()
 // 0x006305A0 (copy)
 bool IsLeafCoverSeason()
 {
-    return !IsIsland() && static_cast<u32>(Func1E6444(SEASON_COLUMN_GROUND) - SEASON_GROUND_LEAVES_FIRST) <=
+    return !IsIsland() && static_cast<u32>(env::GetCurrentSeasonValue(SEASON_COLUMN_GROUND) - SEASON_GROUND_LEAVES_FIRST) <=
                               SEASON_GROUND_LEAVES_LAST - SEASON_GROUND_LEAVES_FIRST;
 }
 
@@ -647,7 +647,7 @@ u8 GetTodayPattern()
 // 0x00630944
 bool IsSnowfallSeason()
 {
-    return !IsIsland() && Func1E6444(SEASON_COLUMN_SNOWFALL) == 1;
+    return !IsIsland() && env::GetCurrentSeasonValue(SEASON_COLUMN_SNOWFALL) == 1;
 }
 
 // 0x006308AC
@@ -727,7 +727,7 @@ u8 GetIslandPattern(const nn::fnd::DateTimeParameters& date)
 // 0x00630AF4
 bool IsCherryBlossomSeason()
 {
-    return !IsIsland() && Func1E6444(SEASON_COLUMN_BLOSSOM) == 1;
+    return !IsIsland() && env::GetCurrentSeasonValue(SEASON_COLUMN_BLOSSOM) == 1;
 }
 
 // 0x00630B28

@@ -152,7 +152,7 @@ bool SoundTvHandle::Load()
 void SoundTvHandle::Update(s32 frame, u16 program, const nn::math::VEC3* world)
 {
     nn::math::VEC3 position;
-    Func1E5E50(&position, world);
+    ToCameraSpace(&position, world);
     m_pTv->Update(frame, program, &position);
 }
 

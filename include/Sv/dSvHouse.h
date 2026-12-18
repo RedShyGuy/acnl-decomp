@@ -50,36 +50,16 @@ struct SvHouseExterior {
 ASSERT_SIZE(SvHouseExterior, 0x9);
 
 struct SvRoomState {
-    /* 0x0000 */ u8 brightLight; // or white light?
-    /* 0x0001 */ u8 unk_0x1;
-    /* 0x0002 */ u8 regularLight; // or yellow light?
-    /* 0x0003 */ u8 unk_0x3;
-    /* 0x0004 */ u8 unk_0x4; // lighting related
-    /* 0x0005 */ u8 unk_0x5;
-    /* 0x0006 */ u8 unk_0x6;
-    /* 0x0007 */ u8 unk_0x7;
-    /* 0x0008 */ u8 unk_0x8;
-    /* 0x0009 */ u8 unk_0x9;
-    /* 0x000A */ u8 unk_0xA;
-    /* 0x000B */ u8 unk_0xB;
-    /* 0x000C */ u8 unk_0xC;
-    /* 0x000D */ u8 unk_0xD;
-    /* 0x000E */ u8 lowLight; // dim light?
-    /* 0x000F */ u8 unk_0xF;
-    /* 0x0010 */ u8 unk_0x10; // lighting related
-    /* 0x0011 */ u8 unk_0x11;
-    /* 0x0012 */ u8 unk_0x12;
-    /* 0x0013 */ u8 unk_0x13;
-    /* 0x0014 */ u8 unk_0x14;
-    /* 0x0015 */ u8 unk_0x15;
-    /* 0x0016 */ u8 lightSwitchState; // 0 = Light OFF; 1 = Light ON
-    /* 0x0017 */ u8 unk_0x17;
-    /* 0x0018 */ u8 unk_0x18; // How often you went into the middle room???
-    /* 0x0019 */ u8 unk_0x19;
-    /* 0x001A */ u8 unk_0x1A; // lighting related
-    /* 0x001B */ u8 unk_0x1B; // lighting related
-    /* 0x001C */ u8 unk_0x1C; // lighting related
-    /* 0x001D */ u8 unk_0x1D;
+    // the lamps switched on in the room by kind (env: 0..9 the furniture lamps, 10 the fluorescent and 11 the
+    // incandescent room light; counted up/down by 0x002D52D0/0x002D52E4, read by 0x00720F90; the research names
+    // brightLight/regularLight/lowLight/lightSwitchState were bytes of these counts)
+    /* 0x0000 */ s16 lampCounts[12];
+    /* 0x0018 */ u16 lightFurnitureCount; // the furniture with a light set up in the room (SvRoom::CountLightFurniture)
+    // the color of the lamps (the sum of count * LampColor.bin entry of all kinds, limited to one; 0x002D51C0)
+    /* 0x001A */ u8 lampColorR;
+    /* 0x001B */ u8 lampColorG;
+    /* 0x001C */ u8 lampColorB;
+    /* 0x001D */ u8 lampColorA;
     /* 0x001E */ u8 roomSize;
     /* 0x001F */ bool isRoomUpgrading;
     /* 0x0020 */ u8 unk_0x20;
@@ -103,10 +83,13 @@ struct SvRoom {
     // (game code, not decompiled yet; names are ours)
     void SetWallpaper(const SvFgName& item); // 0x002D52FC
     void SetFlooring(const SvFgName& item); // 0x002D5750
-    // (the lamps: netgame PACKET_UNKNOWN_70) a counter of index (< 10, the u16 at index * 2 of flags) is counted up / down to
-    // 0, then 0x002D51C0
-    void Func2D52D0(u32 index); // 0x002D52D0
-    void Func2D52E4(u32 index); // 0x002D52E4
+    // (the lamps, env) the count of a lamp kind is counted up / down to 0, then the lamp color is updated
+    void TurnOnLamp(u32 kind); // 0x002D52D0
+    void TurnOffLamp(u32 kind); // 0x002D52E4
+    // the lamp color from the counts and LampColor.bin
+    void UpdateLampColor(); // 0x002D51C0
+    // a furniture with a light is set up in the room (env::CountLightFurniture)
+    void CountLightFurniture(); // 0x002D5170
     // the songs of the stereo (not a song: empty)
     void SetSongs(const SvFgName& playing, const SvFgName& next); // 0x002D5684
     // the item at the unit x, z of a layer (0: roomItems 10 x 10, 1: roomItemsPlacedOnOtherRoomItems 8 x 8; nothing
@@ -116,6 +99,7 @@ struct SvRoom {
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetWallpaper() const { return &wallpaper; } // 0x00720FD4
     DECOMP_NOINLINE DECOMP_NOIPA const SvFgName* GetFlooring() const { return &flooring; } // 0x007210A8
     DECOMP_NOINLINE DECOMP_NOIPA bool HasNextSong() const { return nextSong.GetKind() == item::KIND_MUSIC; } // 0x00720FE0
+    DECOMP_NOINLINE DECOMP_NOIPA s16 GetLampCount(u32 kind) const { return flags.lampCounts[kind]; } // 0x00720F90
 };
 ASSERT_SIZE(SvRoom, 0x302);
 
@@ -130,8 +114,10 @@ struct SvCockroachData {
     u32 GetNum(u32 room) const; // 0x001DED8C
     // the cockroach index (0, 1) of the room is there
     bool Has(u32 room, u32 index) const; // 0x001DEDB4
+    // (name is ours) no cockroaches, unk_0x2 0
+    SvCockroachData(); // 0x001DEEB8
     // no cockroaches; unk_0x2 becomes 30
-    void Clear(); // 0x001DEDF0
+    DECOMP_NOINLINE void Clear(); // 0x001DEDF0
 
     /* 0x0000 */ u16 cockroachAmount; // two bits per room (see above)
     /* 0x0002 */ u8 unk_0x2;
@@ -156,6 +142,10 @@ struct SvPlayerHouse {
     // (game code, not decompiled yet; name is ours) a new house: the default exterior (0x0032D254) and the wallpaper and
     // carpet of the six rooms from the tables 0x0095D2F8 by the argument (SvMovePlayerPls::SetUpNew passes 0)
     void SetUpNew(u32 index); // 0x0024E17C
+    // (names are ours) both exteriors get the values of SvHouseExterior::SetDefault / those and no cockroaches (the
+    // index is not used)
+    DECOMP_NOINLINE void SetDefaultExteriors(); // 0x0032D20C
+    DECOMP_NOINLINE void Reset(u32 index); // 0x001DEDD4
 
     /* 0x0000 */ u32 pad_0x0;
     /* 0x0004 */ SvHouseExterior exterior1;
@@ -164,7 +154,9 @@ struct SvPlayerHouse {
     // the size of a room (SvRoomState::roomSize)
     u8 GetRoomSize(u32 room) const; // 0x0072108C (name is ours)
     // (name is ours)
-    SvCockroachData* GetCockroachData(); // 0x0024DFF4
+    DECOMP_NOINLINE SvCockroachData* GetCockroachData(); // 0x0024DFF4
+    // (name is ours) the room (the first one for an index of 6 or more)
+    SvRoom* GetRoom(u8 index); // 0x003180E4
     // (game code, not decompiled yet; names are ours) the items of the parts of the exterior (the door by
     // exterior2.houseDoorShape and exterior1.houseDoor, the others of exterior1)
     SvFgName GetDoorItem() const; // 0x00725E34
@@ -194,9 +186,17 @@ struct SvPlayerHouseList {
     SvPlayerHouseList(); // 0x002EC3D8
 
     // the house of the player (the first one for an index of 4 or more)
-    SvPlayerHouse* Get(u32 index); // 0x0030F770 (name is ours)
+    DECOMP_NOINLINE SvPlayerHouse* Get(u32 index); // 0x0030F770 (name is ours)
+    // (names are ours) all houses are reset (SvGardenData::SetupNewTown) / set up new (SvGardenData::Clear) / the house
+    // of a removed player is set up new (nothing for an index of 4 or more)
+    void ResetAll(); // 0x002EC334
+    void SetUpNewAll(); // 0x002EC368
+    void SetUpNewOf(u32 index); // 0x002EC314
 
     /* 0x0000 */ SvPlayerHouse houses[4];
 };
 ASSERT_SIZE(SvPlayerHouseList, 0x48A0);
+
+// (name is ours) the first house (of the town data) has no cockroaches (SvApplyNewTownWithMovePlayer)
+void SvClearFirstHouseCockroaches(); // 0x001DEE04
 

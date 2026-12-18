@@ -14,6 +14,9 @@ struct SvNpcRef {
     /* 0x002C */ u16 villagerId; // Set to 0xFFFF in player ctor
     /* 0x002E */ u8 villagerPersonality; // Set to 0x8 in player ctor
     /* 0x002F */ u8 pad_0x2F; // Padding: Not set in ctor
+
+    // (name is ours) the villager id
+    u16 GetVillagerId() const; // 0x0030208C
 };
 ASSERT_SIZE(SvNpcRef, 0x30);
 

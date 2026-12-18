@@ -1,4 +1,5 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "Other/dAddressBook.h"
 #include "ftr/dFtrApi.h"
 #include "Player/dPlayerApi.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
@@ -62,6 +63,7 @@
 #include "Npc/dNpcModelBase.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvInsectConventionExtern.h"
+#include "Sv/dSvNpcSickness.h"
 #include "Sv/dSvPersonalId.h"
 #include "Sv/dSvShopZakkaExtern.h"
 #include <cstring>
@@ -2132,19 +2134,19 @@ s32 AcNpcNml::TalkRcpt::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& n
         bool isDone = false;
         switch (node.GetId()) {
         case EVENT_HISTORY_ON:
-            Func1E0224(flags, node.GetParam(), true);
+            flags->SetValue(node.GetParam(), true);
             isDone = true;
             break;
         case EVENT_HISTORY_OFF:
-            Func1E0224(flags, node.GetParam(), false);
+            flags->SetValue(node.GetParam(), false);
             isDone = true;
             break;
         case EVENT_HISTORY_12:
-            Func1DFF60(flags, 12, node.GetParam());
+            flags->AddValue(12, node.GetParam());
             isDone = true;
             break;
         case EVENT_HISTORY_13:
-            Func1DFF60(flags, 13, node.GetParam());
+            flags->AddValue(13, node.GetParam());
             isDone = true;
             break;
         }
@@ -2986,8 +2988,8 @@ void AcNpcNml::TalkRcpt::vf_0x104()
                     }
                 }
             }
-            if (Func118E3C(npcs, svNpc)) {
-                if ((GetGardenPlus()->data.npcData.unk_0x172F8.unk_0xAA & 0xF) == 0) {
+            if (IsSickVillager(npcs, svNpc)) {
+                if (GetGardenPlus()->data.npcData.sickness.GetState() == SvNpcSickness::STATE_SICK) {
                     SetFlow("Q11_Sick");
                     goto end;
                 }
@@ -3017,7 +3019,7 @@ void AcNpcNml::TalkRcpt::vf_0x104()
                     isEvent = Func309C6C(event, time::GetCurrentDate());
                     break;
                 }
-                if (!isEvent && Func309D64(GetNml(m_pNpc)->m_VillagerIndex) < 0) {
+                if (!isEvent && FindBirthdayVillager(GetNml(m_pNpc)->m_VillagerIndex) < 0) {
                     s32 index = Func11954C(npcs, svNpc, g_PlayerWork.own.pPlayer);
                     if (index != -1) {
                         SvNpcDataUnk1744CUnk0* capsule = Func5BBD70(GetGardenData()->GetNpcData()->unk_0x1744C, index);
@@ -4723,8 +4725,8 @@ void AcNpcNml::TalkRcpt::OnEnd()
         }
     } else {
         SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
-        const s32 villager = Func30977C(npcs, 0);
-        const u8 state = GetGardenPlus()->data.npcData.unk_0x172F8.unk_0xAB;
+        const s32 villager = GetSickVillager(npcs, false);
+        const u8 state = GetGardenPlus()->data.npcData.sickness.daysLeft;
         if (!npc->vf_0x180() && !npc->vf_0x184()) {
             if (npc->m_VillagerIndex != villager || state == 0 || state == 3) {
                 npc->m_Anims.waitId = 12;
@@ -6472,7 +6474,7 @@ bool AcNpcNml::TalkRcpt::Func63D804(s32* outA, s32* outB, s32 base)
     }
     SvNpcData* data = &GetGardenPlus()->data.npcData;
     u32 index;
-    if (Func118E3C(data->npcs, npc) && data->unk_0x172F8.unk_0xAB < 3) {
+    if (IsSickVillager(data->npcs, npc) && data->sickness.daysLeft < 3) {
         index = 0;
     } else if (Func11A1E0(npc)) {
         index = 1;
@@ -6864,7 +6866,7 @@ s32 AcNpcNml::TalkRcpt::BranchQ11After(u32* index, const libms::FlowNodeBranch& 
         return result;
     }
     const u32 param = node.GetParam();
-    SvNpcDataUnk172F8* data = &GetGardenPlus()->data.npcData.unk_0x172F8;
+    SvNpcSickness* data = &GetGardenPlus()->data.npcData.sickness;
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         return result;
@@ -6872,12 +6874,12 @@ s32 AcNpcNml::TalkRcpt::BranchQ11After(u32* index, const libms::FlowNodeBranch& 
     switch (param) {
     case 0: {
         const SvPersonalId* person = &player->playerInfo;
-        *index = Func757D4C(data, person) ^ 1;
+        *index = data->IsUnrewardedGiver(person) ^ 1;
         SvNpcHomeHistory* history = GetHomeHistory();
         if (history != NULL) {
             history->unk_0xBC_0 |= 0x10;
             if (*index == 0) {
-                const SvFgName item = Func757F08(data, person);
+                const SvFgName item = data->GetReward(person, history);
                 m_Work.q11.itemId = GetFgNameId(&item);
                 SetItemWord(&item, 0);
             }
@@ -6886,16 +6888,16 @@ s32 AcNpcNml::TalkRcpt::BranchQ11After(u32* index, const libms::FlowNodeBranch& 
         break;
     }
     case 1:
-        *index = Func757EB8(data, &player->playerInfo) ^ 1;
+        *index = data->IsVisitor(&player->playerInfo) ^ 1;
         result = RESULT_DONE;
         break;
     case 2: {
         const SvPersonalId* person = &player->playerInfo;
-        if (!Func757E54(data, person)) {
+        if (!data->HasOtherGiver(person)) {
             *index = 1;
         } else {
             *index = 0;
-            SetPlayerWord(Func757DD0(data, person), 0);
+            SetPlayerWord(reinterpret_cast<const SvPersonalId*>(data->PickOtherGiver(person)), 0);
         }
         result = RESULT_DONE;
         break;
@@ -9373,7 +9375,7 @@ void AcNpcNml::TalkRcpt::FlowEndQ11Sick()
 {
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL) {
-        Func27A930(&GetGardenData()->GetNpcData()->unk_0x172F8, &player->playerInfo);
+        GetGardenData()->GetNpcData()->sickness.AddVisitor(&player->playerInfo);
     }
 }
 
@@ -11330,7 +11332,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstD(script::TalkLabel* message)
     // kind: 0..5 (the days since date2: 2 below 7, 3 below 14, 4 below 30, 5 else)
     s32 kind;
     SvNpcData* npcData = &GetGardenPlus()->data.npcData;
-    if (Func118E3C(npcData->npcs, svNpc) && npcData->unk_0x172F8.unk_0xAB < 3) {
+    if (IsSickVillager(npcData->npcs, svNpc) && npcData->sickness.daysLeft < 3) {
         kind = 0;
     } else if (Func11A1E0(svNpc)) {
         kind = 1;
@@ -11498,7 +11500,7 @@ void AcNpcNml::TalkRcpt::MessageReFirstE(script::TalkLabel* message)
     }
     MessageReNewyearPatrick(message);
     s32 number;
-    if (Func118E3C(GetGardenPlus()->data.npcData.npcs, npc)) {
+    if (IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc)) {
         number = 6;
     } else {
         const bool flag = npc->status.unk_0x1_7;
@@ -11646,7 +11648,7 @@ void AcNpcNml::TalkRcpt::Slot108Q11After(const Event* event)
     Func64C9AC(&item, 0, true);
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL) {
-        Func5BD414(&GetGardenData()->GetNpcData()->unk_0x172F8, &player->playerInfo);
+        GetGardenData()->GetNpcData()->sickness.SetRewarded(&player->playerInfo);
     }
 }
 
@@ -12071,7 +12073,7 @@ bool AcNpcNml::TalkRcpt::Func64A0A0(s32* index)
     NpcViewBox box;
     new (&box) NpcViewBox(static_cast<const nn::math::VEC3*>(&g_Unknown986380),
                           static_cast<const nn::math::VEC3*>(&g_Unknown98638C));
-    FieldObjectList* list = GetFieldObjectList(0);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     // the public works project that is being built
     void* project = Func30CEDC();
     u32 building = STRUCTURE_EMPTY_SPACE;
@@ -12083,8 +12085,8 @@ bool AcNpcNml::TalkRcpt::Func64A0A0(s32* index)
     const u32 personality = GetPersonality();
     u32 structure = STRUCTURE_EMPTY_SPACE;
     for (s32 i = 0; i < num; i++) {
-        const FieldObjectEntry entry = list->Get(i);
-        const u32 kind = entry.kind;
+        const AddressBook::Entry entry = list->Get(i);
+        const u32 kind = entry.structure;
         if (kind == building && Func718E6C(project) == entry.unitX && Func718E90(project) == entry.unitZ) {
             continue;
         }
@@ -12312,7 +12314,7 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
     if (player == NULL) {
         return false;
     }
-    FieldObjectList* list = GetFieldObjectList(0);
+    AddressBook* list = GetAddressBook(ADDRESS_BOOK_VILLAGE);
     const s32 num = list->GetNum();
     const s32 villagerIndex = npc->m_VillagerIndex;
     SvPlayerData* players = &GetGardenPlus()->data.players;
@@ -12333,20 +12335,20 @@ bool AcNpcNml::TalkRcpt::Func64A828(u8* topic, s32* index, AcNpcNml* npc)
     }
     for (s32 i = 0; i < num; i++) {
         const s32 previous = message;
-        const FieldObjectEntry entry = list->Get(i);
+        const AddressBook::Entry entry = list->Get(i);
         nn::math::VEC3 position;
         FdInfo::ToCenterWorldWithUnitHeight(&position, entry.unitX, entry.unitZ);
         if (box.IsOutside(&position)) {
             continue;
         }
-        if (entry.kind == building) {
+        if (entry.structure == building) {
             continue;
         }
         count++;
         if (Func2FF638(count) != 0) {
             continue;
         }
-        const u32 kind = entry.kind;
+        const u32 kind = entry.structure;
         bool isValid = true;
         switch (kind) {
         case STRUCTURE_PLAYER_1_HOUSE:
@@ -12685,11 +12687,11 @@ void AcNpcNml::TalkRcpt::Func64AFA4(s32* index)
                 }
             }
         }
-        SvStorageDataUnk14E54* entries = GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0;
+        SvStorageDataUnk14CB4Entry* entries = GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0;
         const u16 villagerId = npc->npc.villagerId;
         const s32 villagerIndex = static_cast<AcNpcNml*>(m_pNpc)->m_VillagerIndex;
         for (u32 i = 0; i < 4; i++) {
-            SvStorageDataUnk14E54* entry = &entries[i];
+            SvStorageDataUnk14CB4Entry* entry = &entries[i];
             if (entry->unk_0x0 != 3 || entry->unk_0x4C[villagerIndex] != villagerId) {
                 continue;
             }
@@ -12750,14 +12752,14 @@ void AcNpcNml::TalkRcpt::Func64AFA4(s32* index)
         }
         break;
     case 16: {
-        SvStorageDataUnk14E54* entry = &GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0[entriesUnmarked.PickRandom()];
+        SvStorageDataUnk14CB4Entry* entry = &GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0[entriesUnmarked.PickRandom()];
         SetPlayerWord(&entry->unk_0x4, 0);
         SetTownWord(&entry->unk_0x4.townData, 0);
         SetImpressionWord(&entry->unk_0x4, entry->unk_0x60, 0);
         break;
     }
     case 17: {
-        SvStorageDataUnk14E54* entry = &GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0[entriesMarked.PickRandom()];
+        SvStorageDataUnk14CB4Entry* entry = &GetGardenPlus()->sharedData.storageBox.unk_0x14CB4.unk_0x0[entriesMarked.PickRandom()];
         SetPlayerWord(&entry->unk_0x4, 0);
         SetTownWord(&entry->unk_0x4.townData, 0);
         SetImpressionWord(&entry->unk_0x4, entry->unk_0x60, 0);
@@ -12905,7 +12907,8 @@ void AcNpcNml::TalkRcpt::Func64BC58(s32* index)
     s32 second;
     u32 relation;
     while (true) {
-        BitSet32 rest = villagers;
+        BitSet32 rest;
+        rest = villagers;
         first = rest.PickRandom();
         rest.Remove(first);
         second = rest.PickRandom();
@@ -13157,7 +13160,7 @@ void AcNpcNml::TalkRcpt::Func64C57C(s32* index)
     villagers[5] = 0;
     villagers[6] = 0;
     villagers[7] = 0;
-    villagers[1] = Func30977C(npcs, 0);
+    villagers[1] = GetSickVillager(npcs, false);
     if (villagers[1] != -1 && villagers[1] != self) {
         kinds.Add(1);
     }
@@ -13661,7 +13664,7 @@ bool AcNpcNml::TalkRcpt::Func761D7C()
     if (svNpc == NULL) {
         return false;
     }
-    const s32 other = Func30977C(GetGardenData()->GetNpcData()->npcs, 0);
+    const s32 other = GetSickVillager(GetGardenData()->GetNpcData()->npcs, false);
     const s32 self = npc->m_VillagerIndex;
     if (topic == 8) {
         if (Func51D530(svNpc->unk_0x2516, other, self)) {
@@ -13830,7 +13833,7 @@ bool AcNpcNml::TalkRcpt::Func762990()
         }
         break;
     }
-    if (Func309D64(GetNml(npc)->m_VillagerIndex) >= 0) {
+    if (FindBirthdayVillager(GetNml(npc)->m_VillagerIndex) >= 0) {
         return false;
     }
     AcNpcNml* nml = GetNml(m_pNpc);

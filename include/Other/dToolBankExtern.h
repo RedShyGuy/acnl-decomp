@@ -29,8 +29,9 @@ void Func240240(FieldItemInfo* out, s32 x, s32 z, u32 field); // 0x00240240
 u32 GetFieldItemKindAt(s32 x, s32 z); // 0x0024199C
 // a field item kind that some unit tests exclude (meaning unknown)
 const u32 FIELD_ITEM_KIND_UNKNOWN_92 = 92;
-// a group of the field item kind (0..5; 6: none)
-u32 Func24066C(u32 kind); // 0x0024066C
+// the design of a bridge structure (0..5 for 0x90..0xA7 in groups of four: cobblestone, suspension, brick, modern, zen,
+// fairy-tale; 6: not a bridge; name is ours)
+u32 GetBridgeDesign(u32 structure); // 0x0024066C
 
 // the position at distance in direction angle from from (onGround: at the height of the field)
 void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 angle, f32 distance,

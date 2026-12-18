@@ -8,8 +8,6 @@
 namespace {
 // the factors of the emitter records are 8.8 fixed point numbers
 const f32 FIXED_POINT_ONE = 256.0f;
-// the color of the light that the effects take (Func1E5EB8)
-const u32 LIGHT_COLOR_KIND = 28;
 // SetStartFrameMax
 const s32 START_FRAME_MAX = 0x7FFFFFFF;
 } // namespace
@@ -98,14 +96,14 @@ void SeadParticleHandle::UpdateAll()
     SeadParticleHandle* next;
     for (SeadParticleHandle* handle = static_cast<SeadParticleHandle*>(s_List.GetFirst()); handle != NULL; handle = next) {
         next = static_cast<SeadParticleHandle*>(handle->GetNext());
-        if (Func1E8A64() && (handle->m_Flags & FLAG_LIGHT_COLOR)) {
+        if (env::IsLightColorChanged() && (handle->m_Flags & FLAG_LIGHT_COLOR)) {
             handle->ApplyLightColor();
         }
         if ((handle->m_Flags & FLAG_IN_LIST) && (handle->m_Flags & FLAG_FADING) && !handle->IsAlive()) {
             handle->Kill();
         }
     }
-    Func1E8A74(false);
+    env::SetLightColorChanged(false);
 }
 
 // 0x002E64A4 (name is ours)
@@ -230,7 +228,7 @@ void SeadParticleHandle::ApplyLightColor()
 {
     sead::ptcl::EmitterSet* set = GetEmitterSet();
     if (set != NULL) {
-        const sead::Color4f color = Func1E5EB8(LIGHT_COLOR_KIND);
+        const sead::Color4f color = env::GetColor(env::COLOR_PARTICLE_LIGHT);
         set->mColor.r = color.r;
         set->mColor.g = color.g;
         set->mColor.b = color.b;

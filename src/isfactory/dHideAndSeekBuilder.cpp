@@ -2,6 +2,7 @@
 #include "Bs/dBsTourFieldResMgr.h"
 #include "field/dField.h"
 #include "field/dFieldBuilderUtil.h"
+#include "field/dStrcPlacer.h"
 #include "field/field_Extern.h"
 #include "isfactory/isfactory_Internal.h"
 #include "Other/dTourData.h"
@@ -45,17 +46,17 @@ void isfactory::HideAndSeekBuilder::Setup1C()
 // 0x007057AC slot 0x24 (name is ours)
 void isfactory::HideAndSeekBuilder::Setup24()
 {
-    Unknown1DC370 object;
-    object.Func1DC77C(66, m_pRandom);
-    object.Func1DC77C(67, m_pRandom);
-    object.Func1DC77C(68, m_pRandom);
-    object.Func1DC77C(69, m_pRandom);
-    object.Func1DC77C(70, m_pRandom);
-    object.Func1DC77C(PickRandomId(m_pRandom), m_pRandom);
-    object.Func1DC77C(PickRandomId(m_pRandom), m_pRandom);
-    object.Func1DC77C(PickRandomId(m_pRandom), m_pRandom);
-    object.Func1DC77C(PickRandomId(m_pRandom), m_pRandom);
-    object.Func1DC77C(PickRandomId(m_pRandom), m_pRandom);
+    StrcPlacer placer;
+    placer.PlaceInTourBlock(STRUCTURE_TOUR_HUT_0, m_pRandom);
+    placer.PlaceInTourBlock(STRUCTURE_TOUR_HUT_1, m_pRandom);
+    placer.PlaceInTourBlock(STRUCTURE_TOUR_HUT_2, m_pRandom);
+    placer.PlaceInTourBlock(STRUCTURE_TOUR_HUT_3, m_pRandom);
+    placer.PlaceInTourBlock(STRUCTURE_TOUR_HUT_4, m_pRandom);
+    placer.PlaceInTourBlock(PickRandomId(m_pRandom), m_pRandom);
+    placer.PlaceInTourBlock(PickRandomId(m_pRandom), m_pRandom);
+    placer.PlaceInTourBlock(PickRandomId(m_pRandom), m_pRandom);
+    placer.PlaceInTourBlock(PickRandomId(m_pRandom), m_pRandom);
+    placer.PlaceInTourBlock(PickRandomId(m_pRandom), m_pRandom);
 }
 
 // 0x007058A4 (name is ours)

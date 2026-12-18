@@ -524,7 +524,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x144(u32* index, u32 param)
 // 0x002100CC
 void AcNpcSpRollan::TalkRecept::Redecorate()
 {
-    SvRoom* room = static_cast<SvRoom*>(Func3180E4(PlayerGetOwnHouse(), 0));
+    SvRoom* room = PlayerGetOwnHouse()->GetRoom(0);
     if (!Func30F704(room->GetWallpaper())) {
         // the old wallpaper goes into the pocket
         SetPocketItemAndNotify(room->GetWallpaper(), 0);
@@ -563,7 +563,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         SvFgNameSet set;
         set.AddOfKind(item::KIND_DUMMY_WALL, wallpaperGroup, false);
         for (u8 i = 0; i < 6; i++) {
-            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
+            const SvRoom* other = PlayerGetOwnHouse()->GetRoom(i);
             if (other->flags.roomSize >= 2 && !other->GetWallpaper()->IsEmpty()) {
                 RemoveFgName(&set, other->GetWallpaper());
             }
@@ -577,7 +577,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         SvFgNameSet set;
         set.AddOfKind(item::KIND_CARPET, flooringGroup, false);
         for (u8 i = 0; i < 6; i++) {
-            const SvRoom* other = static_cast<const SvRoom*>(Func3180E4(PlayerGetOwnHouse(), i));
+            const SvRoom* other = PlayerGetOwnHouse()->GetRoom(i);
             if (other->flags.roomSize >= 2 && !other->GetFlooring()->IsEmpty()) {
                 RemoveFgName(&set, other->GetFlooring());
             }

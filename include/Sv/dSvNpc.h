@@ -5,6 +5,7 @@
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
 #include <cstring>
+#include <stddef.h>
 
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
@@ -14,12 +15,35 @@
 #include "Sv/dSvNpcRef.h"
 #include "Sv/dSvPersonalId.h"
 
+namespace nn {
+namespace fnd {
+struct DateTimeParameters;
+} // namespace fnd
+} // namespace nn
+
 #pragma pack(push, 1)
 // The bit fields of SvNpcHomeHistory at 0xB6 (10 bytes, names after the byte and the bit): the talk of the villagers
-// reads and writes them by the index of the field (0..40; 0x001DFF60, 0x001E0224, 0x0070FBA8, AcNpcNml::TalkRcpt).
-// The defaults are 0 except the field 11 (25).
+// reads and writes them by the index of the field (0..40; AddValue, SetValue, 0x0070FBA8, AcNpcNml::TalkRcpt).
+// The defaults are 0 except the field 11 (25). (src/Sv/dSvNpcHomeHistoryFlags.cpp; the out-of-line constructor
+// 0x001E0684 (memclr and ResetAll) is not written: a constructor would delete the one of the union in SvNpcHomeHistory)
 struct SvNpcHomeHistoryFlags {
     static const u32 FIELD_NUM = 41;
+
+    // (names are ours) all fields get their defaults (without the memset of SetDefaults)
+    void ResetAll(); // 0x001DFC58
+    // a value is added to a field with a number (0, 1, 5, 6, 9..13, 21): it stays between 0 and its largest value (14
+    // for the fields of 4 bits); false for the other fields
+    bool AddValue(u32 index, s32 value); // 0x001DFF60
+    // a field gets a value (the fields of one bit: value != 0); false for an index from FIELD_NUM on
+    bool SetValue(u32 index, u32 value); // 0x001E0224
+    // (names are ours; no caller in code.bin) the functions of single fields that AddValue/SetValue contain
+    void SetUnk0x0_6(bool on); // 0x001DFB08
+    void AddUnk0x0_0(s32 value); // 0x001DFB20
+    void AddUnk0x3_1(s32 value); // 0x001DFB54
+    void AddUnk0x4_1(s32 value); // 0x001DFBA4
+    void AddUnk0x0_3(s32 value); // 0x001DFBD8
+    void SetUnk0x6_7(bool on); // 0x001DFC0C
+    void AddUnk0x4_4(s32 value); // 0x001DFC24
 
     // (inline) all fields get their defaults
     void SetDefaults()
@@ -380,20 +404,72 @@ struct SvNpcDataUnk1764E {
 #pragma pack(pop)
 ASSERT_SIZE(SvNpcDataUnk1764E, 0xB);
 
-// One record per town (docs/census.md, value unk_0x550: maybe the sick villager; constructor 0x005BD5EC)
-struct SvNpcDataUnk172F8 {
-    /* 0x0000 */ SvTime unk_0x0;
-    /* 0x0008 */ SvPlayerId unk_0x8[3];
-    /* 0x004A */ SvPlayerId unk_0x4A[4];
-    /* 0x00A2 */ SvDate unk_0xA2; // set to today (0x5BD354)
-    /* 0x00A6 */ u8 unk_0xA6; // a villager index; 0xFF: none
-    /* 0x00A7 */ u8 unk_0xA7;
-    /* 0x00A8 */ s8 unk_0xA8; // -4 at the start; 0x5BD578 adds to it (range -4..40 or 60)
-    /* 0x00A9 */ u8 unk_0xA9; // counted up to 3 by 0x5BD5C0
-    /* 0x00AA */ u8 unk_0xAA; // flags (bit 4+i: entry i handled); 2 at the start
-    /* 0x00AB */ u8 unk_0xAB; // state; 3 at the start
+// The sick villager of the town (names are ours; the talk flow NNPC_Q11_Sick, the sounds SE_IND_SICK_*). Each day change
+// (UpdateSicknessDay) a villager may get sick (RollSickness): the chance in percent grows with the days, a sick villager
+// gets well after three days or earlier with medicine (one day per day with medicine), then the players who gave
+// medicine get a letter with a present (SendThanks).
+//
+// Bug of the game: UpdateSicknessDay looks the sick villager up in the list of villagers whose birthday is today
+// (FindBirthdayVillager, empty places are -1). With nobody sick the index is -1 too, so the record is reset (chance 0, the
+// time = now) on almost every day change, and RollSickness then counts 0 days since that time: nobody gets sick, except
+// on a day on which two villagers have their birthday.
+struct SvNpcSickness {
+    enum State : u8 {
+        STATE_SICK = 0,
+        // well again; the thanks are sent on the next day change
+        STATE_WELL = 1,
+        STATE_NONE = 2,
+    };
+
+    SvNpcSickness(); // 0x005BD5EC
+    // cleared: nobody sick, no time, the chance -4 (the start)
+    void Clear(); // 0x0030C48C
+    // cleared after a sickness or a cancel: the time = now, the chance 0
+    void Reset(const nn::fnd::DateTimeParameters* now); // 0x0030A3E4
+    // (called by ModuleIndoor) the day of the last medicine = today
+    void SetMedicineDate(); // 0x005BD354
+    // (called by ModuleIndoor) the player gave medicine for the current day
+    void AddMedicineGiver(const SvPlayerId* player); // 0x005BD3AC
+    // (a player leaves the town) the player is removed from both lists
+    void RemoveMedicineGiver(const SvPersonalId* player); // 0x005BD3D0
+    void RemoveVisitor(const SvPersonalId* player); // 0x005BD46C
+    // the present of the villager was given to the player
+    void SetRewarded(const SvPersonalId* player); // 0x005BD414
+    // the player talked with the sick villager (newest first)
+    void AddVisitor(const SvPersonalId* player); // 0x0027A930
+    // the villager gets sick
+    void Start(s32 villager); // 0x005BD4E8
+    // the chance grows by days (at least -4, at most 40; 60 in March, June, September and November)
+    void AddChance(s32 days, u32 month); // 0x005BD578
+    // a day of the sickness passed; after three the villager gets well even without medicine
+    void CountSickDay(); // 0x005BD5C0
+    // each player who gave medicine and got no present gets a letter with a present (more days with medicine: a better one)
+    void SendThanks(); // 0x005BD00C
+
+    // (copies in the collection area) the player gave medicine and got no present / the giver of a day / another giver (at
+    // random) / there is another giver / the player visited / the present for the player
+    bool IsUnrewardedGiver(const SvPersonalId* player) const; // 0x00757D4C
+    const SvPlayerId* GetMedicineGiver(u32 day) const; // 0x00757DB0
+    const SvPlayerId* PickOtherGiver(const SvPersonalId* player) const; // 0x00757DD0
+    bool HasOtherGiver(const SvPersonalId* player) const; // 0x00757E54
+    bool IsVisitor(const SvPersonalId* player) const; // 0x00757EB8
+    SvFgName GetReward(const SvPersonalId* player, const SvNpcHomeHistory* history) const; // 0x00757F08
+
+    State GetState() const { return static_cast<State>(state & 0xF); }
+    bool IsRewarded(u32 day) const { return (state >> (day + 4)) & 1; }
+
+    /* 0x0000 */ SvTime time; // the start or the last reset
+    /* 0x0008 */ SvPlayerId medicineGivers[3]; // by the days left
+    /* 0x004A */ SvPlayerId visitors[4];
+    /* 0x00A2 */ SvDate medicineDate;
+    /* 0x00A6 */ s8 villager; // -1: none
+    /* 0x00A7 */ u8 isWellAnyway; // three days passed
+    /* 0x00A8 */ s8 chance; // in percent
+    /* 0x00A9 */ u8 sickDays;
+    /* 0x00AA */ u8 state; // State in the low 4 bits; bit 4 + i: the giver i got the present
+    /* 0x00AB */ u8 daysLeft; // index of medicineGivers
 };
-ASSERT_SIZE(SvNpcDataUnk172F8, 0xAC);
+ASSERT_SIZE(SvNpcSickness, 0xAC);
 
 // constructor 0x00311418
 struct SvNpcDataUnk173A4 {
@@ -444,12 +520,22 @@ struct SvNpcData {
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
     DECOMP_NOINLINE void UpdateChecksum(); // 0x00119870 (Thumb)
     DECOMP_NOINLINE bool IsChecksumValid(bool isLogged); // 0x0011988C (Thumb)
+    // (name is ours) the data around the villagers: the game functions get &npcs[0] (the original has a type for
+    // 0x0004..0x1976C, see below)
+    static SvNpcData* FromNpcs(SvNpc* npcs)
+    {
+        return reinterpret_cast<SvNpcData*>(reinterpret_cast<u8*>(npcs) - offsetof(SvNpcData, npcs));
+    }
+    static const SvNpcData* FromNpcs(const SvNpc* npcs)
+    {
+        return reinterpret_cast<const SvNpcData*>(reinterpret_cast<const u8*>(npcs) - offsetof(SvNpcData, npcs));
+    }
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x22BC8 of this data
     /* 0x0004 */ SvNpc npcs[0xA];
     /* 0x172F4 */ u32 unk_0x172F4;
     // (the constructor 0x00111D5C builds npcs .. unk_0x196FE as one part: the original has a type for 0x0004..0x1976C)
-    /* 0x172F8 */ SvNpcDataUnk172F8 unk_0x172F8;
+    /* 0x172F8 */ SvNpcSickness sickness;
     /* 0x173A4 */ SvNpcDataUnk173A4 unk_0x173A4;
     /* 0x173CA */ SvNpcDataUnk173A4 unk_0x173CA;
     /* 0x173F0 */ SvNpcDataUnk173F0 unk_0x173F0;
@@ -476,4 +562,8 @@ struct SvNpcData {
     /* 0x22BCC */ u8 unk_0x22BCC[0x14];
 };
 ASSERT_SIZE(SvNpcData, 0x22BE0);
+
+// (Thumb; name is ours) the index of the villager in the villagers (villager id and both towns; -1: not found or not a
+// valid villager)
+s32 FindVillagerIndex(const SvNpcRef* npc, const SvNpc* npcs, u32 num); // 0x003088F4
 

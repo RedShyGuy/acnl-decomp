@@ -66,7 +66,7 @@ void BsTourMgr::SetState(State state)
         if (IsHideAndSeek(TourData::s_pInstance)) {
             Func150440(&g_ModuleTourHideAndSeekState);
         }
-        Func1E6384();
+        env::RequestUpdate();
         BsStrcMgr::ClearUnknown998C70Head();
         s_IsTimeWarned = false;
         break;

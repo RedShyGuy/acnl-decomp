@@ -23,7 +23,7 @@ const BsCommonDialog::StateInfo BsCommonDialog::s_StateInfos[5] = {
     {"待機閉じる", &BsCommonDialog::Enter_WaitClose, &BsCommonDialog::State_WaitClose},
 };
 
-// 0x007EE8C4
+// 0x007EE8C0
 template oml::framework::Process* oml::framework::Process::Create<BsCommonDialog>();
 
 // 0x00251E88 slot 0x00

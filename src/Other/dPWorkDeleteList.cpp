@@ -2,6 +2,7 @@
 #include "Bs/dBsStrcCatalog.h"
 #include "Bs/dBsTimeBelWindow.h"
 
+#include "Other/dAddressBook.h"
 #include "Other/dPaneVisible.h"
 #include "Other/dFormatBuffer.h"
 #include "Sv/dSvApi.h"
@@ -28,7 +29,7 @@ PWorkDeleteList::~PWorkDeleteList()
 // (inline) the map marks the structure of an item
 DECOMP_ALWAYS_INLINE void PWorkDeleteList::MarkStructure(s32 item)
 {
-    const SvStrc strc = *Func75A28C(&GetGardenPlus()->data.strcData, m_StrcIndices[item]);
+    const SvStrc strc = *GetGardenPlus()->data.strcData.GetStrc(m_StrcIndices[item]);
     m_Map.AddBuildingIcon(strc.xCoord, strc.yCoord, 8, true);
 }
 
@@ -61,7 +62,7 @@ u32 PWorkDeleteList::vf_0x2C()
         return 0;
     }
     SvStrcData* strcData = &GetGardenPlus()->data.strcData;
-    return Func5CACA4(Func75A28C(strcData, GetSelectedId())->GetId()) / 10;
+    return Func5CACA4(strcData->GetStrc(GetSelectedId())->GetId()) / 10;
 }
 
 // 0x0029EA84 slot 0x34
@@ -93,7 +94,7 @@ bool PWorkDeleteList::SetupItems()
                 m_Map.SetAcreTexture(g_FormatBuffer.getCString(), acre, 0);
             }
         }
-        m_Map.PlaceFieldObjects(0, true);
+        m_Map.PlaceFieldObjects(ADDRESS_BOOK_VILLAGE, true);
         break;
     }
     case 3: {
@@ -103,7 +104,7 @@ bool PWorkDeleteList::SetupItems()
         s32 num = 0;
         s32 found = 0;
         for (s32 i = 0; found < strcNum; i++) {
-            SvStrc* strc = Func75A28C(strcData, i);
+            SvStrc* strc = strcData->GetStrc(i);
             if (strc->IsEmpty()) {
                 continue;
             }

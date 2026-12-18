@@ -7,7 +7,7 @@ struct SvMail;
 
 // Sending letters at a mailbox or the Post Office (BsMenuSendMailLand) and letters to the future self (BsMenuSendMailMe).
 // The letters go into the letter pool of the town (SvStorageData::letterPool, 80 letters) and are delivered from there
-// to the mailboxes of the players and to the villagers of the town at the delivery times (IsLetterPoolDeliveryDue); a
+// to the mailboxes of the players and to the villagers of the town at the delivery times (SvLetterPool::IsDeliveryDue); a
 // letter to a player of another town, to an unknown player or to an unknown villager is refused. A guest of a network
 // game sends its letters to the host one by one (netgame::PACKET_TOWN_MAIL, answer PACKET_TOWN_MAIL_RESULT). Names are
 // ours.
@@ -44,7 +44,7 @@ struct TownMailSendState
 };
 ASSERT_SIZE(TownMailSendState, 0x10);
 
-// the time of the last check of the letter pool (a copy of SvStorageData::unk_0x14CA4 before DeliverLetterPool and before
+// the time of the last check of the letter pool (a copy of SvLetterPool::lastCheckTime before DeliverLetterPool and before
 // the pool is emptied while sending)
 extern SvTime g_TownMailTime;
 extern TownMailSendState g_TownMailSendState;

@@ -434,7 +434,7 @@ s32 BsWeatherRain::CalcDropCount() const
     if (stage::IsKind(stage::KIND_ISLAND_DEMO, stage::GetCurrent())) {
         f32 town = GetDropCountOf(weather::GetWeatherAt(time::GetNow()));
         f32 island = GetDropCountOf(weather::GetIslandWeatherAt(time::GetNow()));
-        return town + (island - town) * Func1E83F0();
+        return town + (island - town) * env::GetIslandWeatherFade();
     }
     s32 count = GetDropCountOf(weather::GetCurrentWeather());
     if (time::GetCurrentDate()->minute != 0 || time::GetCurrentDate()->second >= BLEND_SECONDS) {

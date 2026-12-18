@@ -549,7 +549,7 @@ oml::framework::Result BsShadowViewMgr::Initialize()
         m_SceneIdx = 2;
         ProcMgr::Create(PROC_BS_SHADOW_MAP_MGR, this, 0, PROC_TYPE_BASE);
     }
-    f32 alpha = Func1E83BC(m_IsIndoor) + ALPHA_OFFSET;
+    f32 alpha = env::GetShadowAlpha(m_IsIndoor) + ALPHA_OFFSET;
     if (stage::GetCurrent() == stage::NAME_MINI_GAME_0) {
         alpha = 1.0f;
     }

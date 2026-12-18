@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_Vector3.h"
 #include "nw/anim/res/anim_ResAnim.h"
@@ -81,9 +82,6 @@ u16 Func6E6050(const SvFgName* item); // 0x006E6050
 // (functions of the game that HumanModel calls; names after the addresses while the purpose is unknown)
 // the position of value between from and to as a factor 0..1 (1 when from == to; name is ours)
 f32 CalcClampedRatio(f32 value, f32 from, f32 to); // 0x005D505C
-// (two values of the object 0x009530CC)
-f32 Func1E65C8(); // 0x001E65C8
-f32 Func1E72C4(); // 0x001E72C4
 // the tilt of the curve of the world at a position (0 on stages without one)
 s16 Func52E760(const nn::math::VEC3* position); // 0x0052E760
 // the position on the curve of the world between the two curves (factor between 0 and 1)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "field/dFieldAttribute.h"
 #include "field/dFieldTypes.h"
 
 class SvFgName;
@@ -20,6 +21,7 @@ class ResourceLoader;
 } // namespace g3d
 struct FieldGrass;
 struct SvTownMap;
+struct SvGracieShop;
 
 // Functions of the game that the field code calls and that are not decompiled yet (names after the addresses until their
 // owners are known).
@@ -28,8 +30,9 @@ struct SvTownMap;
 void Func311860(SvFgName* item, SvFgName source, u32 orientation); // 0x00311860
 // !weather::IsSnowCoverSeason(): the camping villager has the tent (else the igloo; meaning unknown)
 bool Func6CC54C(); // 0x006CC54C
-// a state of the shop of Gracie (+0x14 >= 4 or the byte +1; the bargain room; meaning unknown)
-bool Func302940(const void* shop); // 0x00302940
+// a state of the shop of Gracie: SvGracieShop::unk_0x1 is set and the byte +0x14 of the object 0x00062250 of the garden
+// plus data is at least 4 (the bargain room; meaning unknown)
+bool Func302940(const SvGracieShop* shop); // 0x00302940
 // the house structures 18..65 of the players / their data (NULL: none)
 bool Func6CB818(u8 structure); // 0x006CB818
 void* Func6CC658(u8 structure); // 0x006CC658
@@ -103,21 +106,28 @@ u32 GetQuarterOfAngle(const u16* angle); // 0x00692070 (in the file of BsFtrMgr;
 // the angle of a quarter (0..3; others: 0)
 u16 GetAngleOfQuarter(u32 quarter); // 0x006947A0 (in the file of BsFtrMgr; name is ours)
 
-// (the tour builders, isfactory) an object without members whose function places something on the field 31 of the
-// island with the random numbers / the block of a position on the island (x, z) / something of the kind at a unit (the
-// kind 106 at the unit 7, 6 of that block) / something with the field of a village tour
-struct Unknown1DC370
-{
-    void Func1DC370(sead::Random* random); // 0x001DC370
-    // (the fossil dig: called with the pairs 66/67, 68/69, ... for each player)
-    void Func1DD618(u8 first, u8 second, sead::Random* random); // 0x001DD618
-    // (hide and seek: called for the ids 66..70 and five ids of HideAndSeekBuilder::PickRandomId)
-    void Func1DC77C(u8 id, sead::Random* random); // 0x001DC77C
-    // (the borrowing race: called for the ids 66..70, one for each hut)
-    void Func1DC910(u8 id, sead::Random* random); // 0x001DC910
-};
+// the block of a position on the island (x, z; meaning unknown)
 void Func6FAD4C(s32* x, s32* z); // 0x006FAD4C
-void Func2427C8(s32 unitX, s32 unitZ, u32 kind); // 0x002427C8 (the position by value)
+
+// (game code around 0x240000, not decompiled yet; names are ours) the placement of structures:
+// a structure is placed at a unit of the town (field 1; the field gets the structure, bridges become public works) /
+// of the tour (field 31; the position by value)
+void PlaceTownStructure(s32 x, s32 z, u8 structure); // 0x002425D8
+void PlaceTourStructure(s32 x, s32 z, u32 structure); // 0x002427C8
+// the number of objects of the list (0..13 of the 14 field object lists) in the block that are not of the kinds of
+// Func5CAF84 (strcbld allows a structure in a block with fewer than five)
+u32 CountStructuresInBlock(s32 blockX, s32 blockZ, u32 list); // 0x002418B8
+// the attribute is one of the eight river crossings 0x94..0x9B where a bridge can stand (table 0x888468) / the bridge
+// structure of the design (0..5) for such an attribute (STRUCTURE_EMPTY_SPACE for other attributes)
+bool IsBridgeAttribute(FieldAttribute attribute); // 0x002422AC
+u8 GetBridgeStructureOfAttribute(FieldAttribute attribute, u32 design); // 0x002435F4
+// the block is one of the 7 x 6 blocks of the town / one of the inner 5 x 4 blocks (1..5, 1..4)
+bool IsTownBlock(s32 blockX, s32 blockZ); // 0x006141AC
+bool IsInnerTownBlock(s32 blockX, s32 blockZ); // 0x006141C0
+// the units of a structure relative to its position: {min x, min z, max x, max z}
+const s8* GetStructureFootprint(u32 structure); // 0x005CAD04
+// a test of the acre of a block (table 0x90CD5C; meaning unknown)
+bool Func6CFDAC(s32 blockX, s32 blockZ, FieldName field); // 0x006CFDAC
 void Func6FAA84(Field* field); // 0x006FAA84
 // the kind of the fishing / insect tour of the tour data from TourData::m_Seed on (isfactory::CreateBuilder)
 s32 Func76FB3C(const u32* tourSeed); // 0x0076FB3C

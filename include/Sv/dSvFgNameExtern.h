@@ -25,5 +25,3 @@ bool Func304EA0(SvFgName* item, u32 a, u32 saveNo, u32 b); // 0x00304EA0
 // (copies of inline functions of the item headers) a value of the parameters of an item
 bool Func749394(const item::ParamItemEntry* entry); // 0x00749394
 
-// (the letter helper Func6BC774) the id is the given player
-bool Func311B44(const SvPersonalId* id, const SvPersonalId* player); // 0x00311B44

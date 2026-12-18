@@ -2,7 +2,7 @@
 #include "Bs/dBsScene.h"
 #include "Sc/dScStageMiniGame0.h"
 
-// ctor candidate(s) 0x007F03F4 (unverified)
+// (inline in its factory Process::Create<ScStageMiniGame0> 0x007F03F0; the class is not written yet)
 ScStageMiniGame0::ScStageMiniGame0()
 {
 }

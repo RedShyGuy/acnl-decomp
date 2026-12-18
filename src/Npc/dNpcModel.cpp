@@ -259,7 +259,7 @@ bool NpcModel::StartLoad(const stage::NpcInfo* info, u16 modelIndex)
     if (tables->m_Tool.m_Size != 0 && (m_ItemFlags & ITEM_FLAG_TOOL) && !tables->m_Tool.Alloc(&m_ToolHandle)) {
         return false;
     }
-    if ((m_ItemFlags & ITEM_FLAG_ACCESSORY) && !tables->m_Extra.Alloc(&m_AccessoryHandle)) {
+    if ((m_ItemFlags & ITEM_FLAG_ACCESSORY) && !tables->m_Accessory.Alloc(&m_AccessoryHandle)) {
         return false;
     }
     return true;
@@ -305,7 +305,7 @@ bool NpcModel::Unload()
         m_Accessory.m_Loader.Reset();
         m_Accessory.m_Model.Finalize();
         m_Accessory.m_State = NpcAccessoryModel::STATE_NONE;
-        tables->m_Extra.Free(&m_AccessoryHandle);
+        tables->m_Accessory.Free(&m_AccessoryHandle);
     }
     if (m_ToolHandle.m_pTable != NULL) {
         tables->m_Tool.Free(&m_ToolHandle);
@@ -321,7 +321,7 @@ bool NpcModel::SetupAccessory(u16 kind, const stage::NpcInfo* info)
 {
     m_ResourceLoader.m_GraphicsFile.GetModels(0);
     Bank<10240u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> >* bank =
-        m_pBankTables->m_Extra.GetBank(&m_AccessoryHandle);
+        m_pBankTables->m_Accessory.GetBank(&m_AccessoryHandle);
     return m_Accessory.Setup(kind, &bank->m_Allocators[0], &m_Model, info);
 }
 

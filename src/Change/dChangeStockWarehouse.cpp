@@ -79,7 +79,7 @@ const SvFgName* ChangeStockWarehouse::GetItem(s32 index)
 void ChangeStockWarehouse::SetItem(s32 index, const SvFgName* item)
 {
     const s32 slot = GetSlot(index);
-    void* storage = Func1DF90C(GetSharedData(), SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
+    void* storage = GetSecretStorage(GetSharedData(), SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
     Func6CDAC0(storage, m_Holder, m_Pages[m_Holder] - 1, slot, item);
 }
 

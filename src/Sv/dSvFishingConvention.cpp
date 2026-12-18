@@ -12,6 +12,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvInsectConventionExtern.h"
+#include "Sv/dSvNpcSickness.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvProcExtern.h"
@@ -37,7 +38,7 @@ public:
     FishingBbsNotice() : m_FishId(0)
     {
         for (u32 i = 0; i < 3; i++) {
-            netgame::ClearPersonalId(&m_Players[i]);
+            ClearPersonalId(&m_Players[i]);
             Func30836C(&m_Npcs[i]);
         }
     }
@@ -106,7 +107,7 @@ DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvFishingConvention* convention, u32
         convention->placeFish[1] = convention->placeFish[2];
         // fall through
     case 2:
-        netgame::ClearPersonalId(&convention->placePlayers[2]);
+        ClearPersonalId(&convention->placePlayers[2]);
         Func30836C(&convention->placeVillagers[2]);
         convention->placePoints[2] = 0;
         convention->placeFish[2] = SvFgName(SvFgName::s_Empty);
@@ -145,8 +146,8 @@ DECOMP_ALWAYS_INLINE s32 PickVillager(SvFishingConvention* convention, BitSet32*
             index = -1;
             for (s32 i = 0; i < 10; i++) {
                 SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i));
-                if (npc != NULL && Func309D64(i) < 0 && Func312888(npc) && !Func11A1E0(npc) &&
-                    !Func118E3C(GetGardenPlus()->data.npcData.npcs, npc)) {
+                if (npc != NULL && FindBirthdayVillager(i) < 0 && Func312888(npc) && !Func11A1E0(npc) &&
+                    !IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc)) {
                     index = i;
                     break;
                 }
@@ -223,7 +224,7 @@ DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, con
     if (points > placePoints[0]) {
         netgame::AssignPersonalId(&placePlayers[2], &placePlayers[1]);
         netgame::AssignPersonalId(&placePlayers[1], &placePlayers[0]);
-        netgame::ClearPersonalId(&placePlayers[0]);
+        ClearPersonalId(&placePlayers[0]);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         Func6148BC(&placeVillagers[1], &placeVillagers[0]);
         Func6148BC(&placeVillagers[0], npc);
@@ -235,7 +236,7 @@ DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, con
         placeFish[0] = *fish;
     } else if (placePoints[1] < points) {
         netgame::AssignPersonalId(&placePlayers[2], &placePlayers[1]);
-        netgame::ClearPersonalId(&placePlayers[1]);
+        ClearPersonalId(&placePlayers[1]);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         Func6148BC(&placeVillagers[1], npc);
         placePoints[2] = placePoints[1];
@@ -243,7 +244,7 @@ DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, con
         placeFish[2] = placeFish[1];
         placeFish[1] = *fish;
     } else if (placePoints[2] < points) {
-        netgame::ClearPersonalId(&placePlayers[2]);
+        ClearPersonalId(&placePlayers[2]);
         Func6148BC(&placeVillagers[2], npc);
         placePoints[2] = points;
         placeFish[2] = *fish;
@@ -451,9 +452,9 @@ void SvFishingConvention::Clear(bool isReset)
     time::SvTimeClear(&progressTime);
     time::SvTimeClear(&startTime);
     time::SvTimeClear(&endTime);
-    netgame::ClearPersonalId(&placePlayers[0]);
-    netgame::ClearPersonalId(&placePlayers[1]);
-    netgame::ClearPersonalId(&placePlayers[2]);
+    ClearPersonalId(&placePlayers[0]);
+    ClearPersonalId(&placePlayers[1]);
+    ClearPersonalId(&placePlayers[2]);
     Func30836C(&placeVillagers[0]);
     Func30836C(&placeVillagers[1]);
     Func30836C(&placeVillagers[2]);
@@ -545,13 +546,13 @@ DECOMP_NOINLINE bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a,
         return false;
     }
     if (a) {
-        if (npc->unk_0x250E != 1 || Func309D64(index) >= 0 || npc->unk_0x250F == 3) {
+        if (npc->unk_0x250E != 1 || FindBirthdayVillager(index) >= 0 || npc->unk_0x250F == 3) {
             return false;
         }
     } else if (npc->unk_0x250E != 0 || npc->unk_0x250F == 3) {
         return false;
     }
-    if (Func118E3C(GetGardenPlus()->data.npcData.npcs, npc) || Func11A1E0(npc) || !Func312888(npc)) {
+    if (IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc) || Func11A1E0(npc) || !Func312888(npc)) {
         return false;
     }
     if (!c) {

@@ -25,7 +25,7 @@ AudioObjFurniture::~AudioObjFurniture()
 void AudioObjFurniture::Start(const nn::math::VEC3* world, u32 kind, bool isOn)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative, kind, isOn);
     m_IsStarted = true;
 }
@@ -34,7 +34,7 @@ void AudioObjFurniture::Start(const nn::math::VEC3* world, u32 kind, bool isOn)
 void AudioObjFurniture::Update(const nn::math::VEC3* world, f32 frame)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Update(world, &relative, frame);
 }
 

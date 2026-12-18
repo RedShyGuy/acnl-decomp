@@ -43,7 +43,7 @@ public:
     virtual void SetColors(const BsLightColor& diffuse, const BsLightColor& specular, const BsLightColor& ambient); // 0x002D75AC slot 0x58
     // m_Param.rotationY for the time of the day (the module classes: UpdateRotationYA/B)
     virtual void UpdateRotation() = 0; // slot 0x5C
-    // the colors for the time of the day (the module classes: SetColors with the colors of Func1E5EB8)
+    // the colors for the time of the day (the module classes: SetColors with the colors of env::GetColor)
     virtual void UpdateColors() = 0; // slot 0x60
     // the direction: m_Direction turned about x by rotationY, about y by the time of the day and about x by rotationX and the
     // tilt of the world at the camera target
@@ -75,7 +75,7 @@ public:
     BsLightFixParamData m_Param;            // 0x6C
     nn::math::VEC3 m_Direction;             // 0xA8 (up)
     g3d::DirectionalFragmentLight m_Light;  // 0xB4
-    bool m_IsCalculated;                    // 0x1D0 (while the flag of Func1E83CC is set, the light is calculated once)
+    bool m_IsCalculated;                    // 0x1D0 (while the flag of env::IsPaused is set, the light is calculated once)
     u8 _pad1D1[3];
 };
 ASSERT_OFFSET(BsLightDiffuseBase, m_Param, 0x6C);

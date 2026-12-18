@@ -85,7 +85,7 @@ enum PacketId : u8
     PACKET_TOUR_SCORE = 67,             // a change of the score of a player on a tour (TourResult::ChangeScore)
     PACKET_TOUR_FINISHED = 68,          // the finish time of a tour (TourResult::m_FinishTime; the host sends it)
     PACKET_TOUR_HUT_MARKED = 69,        // a hut of a Fossil Finder's Tour is marked (TourResult::MarkHutIfFtrSame)
-    PACKET_UNKNOWN_70 = 70,
+    PACKET_LAMP = 70, // a lamp of a house is switched (env::LampPacket)
     PACKET_TRAMPLE = 71,                // fgobj::TramplePacket
     PACKET_BYTE_PAIR = 72,              // fgobj::BytePairPacket
     PACKET_WATER = 73,                  // fgobj::WaterPacket

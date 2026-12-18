@@ -1891,7 +1891,7 @@ void AcPlayer::UpdateTumble()
             PlaySe(SE_ACT_TAKEOUT_SPILL, true);
         }
         if (m_Model.IsAnimFramePassed(0, 10.0f)) {
-            Func1CF470(this, HumanAnimName::TS_TAKEOUTCOFFEE_TUMBLE_1, 0, 0.0f, 1.0f, 0.0f);
+            PlayToolBankAnim(HumanAnimName::TS_TAKEOUTCOFFEE_TUMBLE_1, 0, 0.0f, 1.0f, 0.0f);
         }
         if (m_Model.IsAnimFinished(0)) {
             m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
@@ -2360,13 +2360,13 @@ void AcPlayer::CreateScoopEffect(const nn::math::VEC3* position, math::Angle16 a
     const s32 blockIndex = model->materials.GetIndex(s_ScoopEffectNames[2]);
     nw::gfx::res::ResMaterialData* grassMaterial = effectModel->GetModel()->GetMaterial(grassIndex)->GetBuffer().ptr();
     nw::gfx::res::ResMaterialData* blockMaterial = effectModel->GetModel()->GetMaterial(blockIndex)->GetBuffer().ptr();
-    const s32 column = Func1E6444(0);
-    u8 color0[4];
-    Func1E89A0(color0, 26, column);
-    u8 color1[4];
-    Func1E89A0(color1, 27, column);
-    g3d::SetConstantColor(blockMaterial, 1, color0[3], color0[2], color0[1], -1);
-    g3d::SetConstantColor(blockMaterial, 2, color1[3], color1[2], color1[1], -1);
+    const s32 column = env::GetCurrentSeasonValue(SEASON_COLUMN_GROUND);
+    sead::Color4u8 color0;
+    env::GetSeasonColor4u8(&color0, env::COLOR_SEASON_1, column);
+    sead::Color4u8 color1;
+    env::GetSeasonColor4u8(&color1, env::COLOR_SEASON_2, column);
+    g3d::SetConstantColor(blockMaterial, 1, color0.r, color0.g, color0.b, -1);
+    g3d::SetConstantColor(blockMaterial, 2, color1.r, color1.g, color1.b, -1);
     g3d::SetConstantColor(grassMaterial, 0, -1, -1, -1, FdInfo::Func6C92C8(*position));
 }
 
@@ -7002,7 +7002,7 @@ void AcPlayer::UpdateNetSwing()
 
     if (isNet && bank->m_AnimIds[bank->GetCurrentSlot()] != HumanAnimName::TS_NET_INERTIA_1 &&
         anim == HumanAnimName::NET_SWING_1 && (m_Model.GetAnimSpeed(slot) == 0.0f || m_Model.IsAnimFinished(slot))) {
-        Func1CF470(this, HumanAnimName::TS_NET_INERTIA_1, 0, 0.0f, 1.0f, PLAYER_CONST_887C50);
+        PlayToolBankAnim(HumanAnimName::TS_NET_INERTIA_1, 0, 0.0f, 1.0f, PLAYER_CONST_887C50);
         nn::math::VEC3 position = m_Position;
         ToolBank::GetScoopPosition(&position, &m_Model);
         if (!m_ActionFlags.Test(ACTION_FLAG_NET_HIT_WATER)) {
@@ -8565,7 +8565,7 @@ void AcPlayer::UpdateChangeTool()
             if (!m_ActionFlags.Test(ACTION_FLAG_SANTA_SACK_EQUIPPED) && m_Model.GetAnimFrame(0) > 15.0f &&
                 GetHeldTool()->GetKind() == item::KIND_SANTA_SACK) {
                 m_ActionFlags.On(ACTION_FLAG_SANTA_SACK_EQUIPPED);
-                Func1CF470(this, HumanAnimName::TS_SANTA_BAG_EQUIP_1, 0, m_Model.GetAnimFrame(0) - 16.0f, 1.0f, 0.0f);
+                PlayToolBankAnim(HumanAnimName::TS_SANTA_BAG_EQUIP_1, 0, m_Model.GetAnimFrame(0) - 16.0f, 1.0f, 0.0f);
             }
             if (!m_ActionFlags.Test(ACTION_FLAG_IS_TOOL_LIGHT_PUT) && m_Model.GetAnimFrame(0) > 15.0f &&
                 Func2FE704(GetHeldTool(), m_Outfit.GetHeldItem())) {

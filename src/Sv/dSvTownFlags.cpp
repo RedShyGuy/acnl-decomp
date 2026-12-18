@@ -1,4 +1,7 @@
 #include "Sv/dSvTownFlags.h"
+#include "Sv/dSvApi.h"
+#include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvPlayer.h"
 
 // The town flags (all names are ours). The value IDs (SvTownFlagId) follow the fields in their order.
 
@@ -885,4 +888,20 @@ void SvTownFlags::SetUnk_0x4_7(u32 value)
 void SvTownFlags::SetUnk_0x10_1(u32 value)
 {
     unk_0x10_1 = value != 0;
+}
+
+// 0x001EDADC (name is ours)
+void SvTownFlags::UnlockQrMachine()
+{
+    SvTownFlags& flags = GetGardenData()->townData.townFlags;
+    if (flags.qrMachineUnlocked) {
+        return;
+    }
+    for (u32 i = 0; i < 4; i++) {
+        const SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(i));
+        if (player != NULL && player->playerFlags.befriendSable == 10) {
+            flags.qrMachineUnlocked = 1;
+            return;
+        }
+    }
 }

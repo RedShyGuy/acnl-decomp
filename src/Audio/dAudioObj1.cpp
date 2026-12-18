@@ -10,7 +10,7 @@ AudioObj1::AudioObj1() : m_IsStarted(false)
 void AudioObj1::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -52,7 +52,7 @@ void AudioObj1::SetIsIgnoreMaster(bool isIgnoreMaster)
 void AudioObj1::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SoundObj<1>::SetPosition(world, &relative);
 }
 

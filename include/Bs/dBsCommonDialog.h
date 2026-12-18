@@ -21,7 +21,7 @@ class IWord;
 class BsCommonDialog : public ::MenuBase, public ::state::Mode<BsCommonDialog>
 {
 public:
-    // (inline in Process::Create<BsCommonDialog> 0x007EE8C4)
+    // (inline in Process::Create<BsCommonDialog> 0x007EE8C0)
     BsCommonDialog() {}
     // 0x00251E5C (deleting dtor)
     ~BsCommonDialog() override; // 0x00251E88 slot 0x00

@@ -1,7 +1,7 @@
 #include "escape/dBsEscapeStageFishEvent.h"
 
 namespace escape {
-// ctor candidate(s) 0x007F4548 (unverified)
+// (inline in its factory Process::Create<escape::BsEscapeStageFishEvent> 0x007F4544; the class is not written yet)
 escape::BsEscapeStageFishEvent::BsEscapeStageFishEvent()
 {
 }

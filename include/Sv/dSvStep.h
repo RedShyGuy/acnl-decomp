@@ -84,23 +84,26 @@ public:
     SvStepInner m_Request;  // 0x28
 };
 
-// (game code, not decompiled yet; names after the addresses) prepare a request for the save in a network game / the
-// callback after the load of the whole save / discard the best friend data
-void Func1E5DA4(SvStepInner* request); // 0x001E5DA4
-bool Func1E5DCC(); // 0x001E5DCC
-void Func1E5DDC(SvStepInner* request); // 0x001E5DDC
+// (names are ours) the request for the save in a network game is prepared (Reset, then the save kind 3 with
+// FLAG_SAVE_FRIENDS) / the callback after the load of the whole save (calls Func5D05BC; true) / the best friend data of
+// BsPartsSaveMgr is freed (the request is not used)
+void PrepareNetSaveRequest(SvStepInner* request); // 0x001E5DA4
+bool OnSaveAllLoaded(); // 0x001E5DCC
+void DiscardBestFriendData(SvStepInner* request); // 0x001E5DDC
+// (game code, not decompiled yet; name after the address) called after the load of the whole save
+void Func5D05BC(); // 0x005D05BC
 
 template <typename T0, typename T1>
 void SvStep<T0, T1>::Step_InitializeNetSave()
 {
-    Func1E5DA4(&m_Request);
+    PrepareNetSaveRequest(&m_Request);
     this->Next();
 }
 
 template <typename T0, typename T1>
 void SvStep<T0, T1>::Step_DiscardBestFriendData()
 {
-    Func1E5DDC(&m_Request);
+    DiscardBestFriendData(&m_Request);
     this->Next();
 }
 
@@ -108,7 +111,7 @@ template <typename T0, typename T1>
 void SvStep<T0, T1>::Step_StartSaveAll()
 {
     m_Request.Reset();
-    m_Request.m_AfterLoad = Func1E5DCC;
+    m_Request.m_AfterLoad = OnSaveAllLoaded;
     m_Request.m_BeforeCommit = NULL;
     m_Request.m_OnEnd = NULL;
     m_Request.m_Flags = SvStepInner::FLAG_SAVE_FRIENDS | SvStepInner::FLAG_NO_COMMIT | SvStepInner::FLAG_EXTRA | (1 << 11);

@@ -19,7 +19,7 @@ class BsMenuLetterEditer;
 class BsMenuLetterMgr : public ::MenuBase, public ::state::Mode<BsMenuLetterMgr>
 {
 public:
-    // (inline in the factory 0x007EF7E8)
+    // (inline in the factory 0x007EF7E4)
     BsMenuLetterMgr()
         : m_pLetter(NULL), m_pEditer(NULL), m_Name(32), m_Unknown0x398(false), m_IsEditDone(false),
           m_IsLetterClosed(false), m_IsEditing(false), m_TextCheck(0)

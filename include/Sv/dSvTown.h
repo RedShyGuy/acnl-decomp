@@ -115,6 +115,9 @@ ASSERT_SIZE(SvTownWeather, 0xB);
 struct SvAcreGrass {
     DECOMP_EMIT_COPY SvAcreGrass() {} // 0x001E0928 (empty in the original too)
 
+    // (name is ours) the counter of a slot (x, z) goes up by one, at most 255 (the player walked on it)
+    void IncrementSlot(s32 x, s32 z); // 0x001E0910
+
     /* 0x0000 */ u8 slots[0x100];
 };
 ASSERT_SIZE(SvAcreGrass, 0x100);
@@ -209,6 +212,9 @@ ASSERT_SIZE(SvTownDataUnkEE28, 0x4);
 
 struct SvAbleDisplays {
     SvAbleDisplays(); // 0x001E0738
+    // all displays get the template of the town flag (22) / are cleared
+    void ResetToTemplate(); // 0x001E06A0
+    void Clear(); // 0x001E06D0
     // the display of index (the first one for 8 or more; name is ours)
     // 0x0071006C (copy)
     DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 index) // 0x00304CE0
@@ -358,13 +364,18 @@ struct SvInsectConvention {
 ASSERT_SIZE(SvInsectConvention, 0x146);
 
 struct SvTownDataUnk1CA92 {
+    // the number of the buildings of the island
+    static const u32 ISLAND_BUILDING_NUM = 2;
+
     SvTownDataUnk1CA92(); // 0x002EC2B0
+    // (name is ours) a building of the island (index 0 for 2 or more)
+    DECOMP_NOINLINE SvStrc* GetBuilding(u32 index); // 0x0072419C
 
     /* 0x0000 */ u8 islandGrassType; // [0-2]; 0: Triangle | 1: Circle | 2: Square;
     /* 0x0001 */ u8 pad_0x1;
     /* 0x0002 */ SvBgName islandAcres[0x10]; // 16 acres in total; 4 columns, 4 rows. Game reads Acre IDs as u16;
     /* 0x0022 */ SvFgBlock islandItems[4]; // Items only cover map acres (2*2)
-    /* 0x1022 */ SvStrc islandBuildings[2]; // Island Hut and Lloid
+    /* 0x1022 */ SvStrc islandBuildings[ISLAND_BUILDING_NUM]; // Island Hut and Lloid
 };
 ASSERT_SIZE(SvTownDataUnk1CA92, 0x102A);
 
@@ -426,6 +437,8 @@ struct SvTownHistory {
     // a kind without a player, a villager or one of KIND_FORTUNE_TELLER/KIND_DREAM_SUITE/KIND_MUSEUM_2F (the renewals
     // of the Nooklings' shop)
     void AddKind(u32 kind, const SvDate* date); // 0x001B6680
+    // (name is ours) AddKind with today's date (a copy of it outside the file)
+    void AddKindToday(u32 kind); // 0x00303720
     void AddPlayer(u32 saveNo); // 0x001B6BB8
     void AddVillager(u32 index); // 0x001B6818
     // the kind of a structure (s_StructureKinds; none: not added) with today's date
@@ -575,6 +588,39 @@ ASSERT_SIZE(SvCampground, 0x18);
 
 // The shops of the town (one object that the daily update and the loading get; names are ours). The Nooklings are the
 // first one.
+// The shop of Kicks (in SvTownShops; type and the names without research name are ours)
+struct SvKicksShop {
+    // an item is sold (index >= 6: nothing): it is marked as sold and, when the current stage is stage, replaced by
+    // the sold-out sign at the unit x, z (like SvCampground::SellShopItem)
+    void SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001E4CA4
+
+    /* 0x00 */ u8 unk_0x0[8];
+    /* 0x08 */ SvEncValue unk_0x8;
+    /* 0x10 */ u8 unlockStatus; // (research name kickUnlockStatus) 0 = locked; 1 = Being Built; 2 = Built/Unlocked
+    /* 0x11 */ u8 pad_0x11;
+    /* 0x12 */ SvFgName items[6]; // (research name kicksItems)
+    /* 0x2A */ u8 isItemSold[6];
+};
+ASSERT_SIZE(SvKicksShop, 0x30);
+
+// The shop of Gracie (in SvTownShops; type and the names without research name are ours)
+struct SvGracieShop {
+    // an item is sold (index >= 18: nothing): it is marked as sold and, when the current stage is stage, replaced by
+    // Gracie's sold-out sign (a wall item of Func303BD4: the wall sign) at the unit x, z
+    void SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001E4B34
+
+    /* 0x00 */ u8 unlockStatus; // (research name gracieUnlockStatus) 0 = locked??; 1 = Unlocked??
+    /* 0x01 */ u8 unk_0x1; // (Func302940 reads it: the bargain room of the shop, see there)
+    /* 0x02 */ SvFgName items[0x12]; // (research name gracieItems)
+    /* 0x4A */ u8 isItemSold[0x12]; // (the research took it for padding)
+};
+ASSERT_SIZE(SvGracieShop, 0x5C);
+
+// (name is ours) the unlock status of the Dream Suite (SvTownShops::dreamSuiteUnlockStatus) is set; for 1 also
+// SvTownFlags::unk_0x3_5, and the history of the town gets KIND_DREAM_SUITE through SvTownHistory::AddKindToday, which
+// leaves out this kind (so the entry is never added; as in the original)
+void SetDreamSuiteUnlockStatus(u8* status, u8 value); // 0x001E4AE0
+
 struct SvTownShops {
     // (game code of the shops, not decompiled yet; names are ours) the daily update of all shops / after a load with
     // the save number / (Thumb) / (Thumb) with a value
@@ -608,12 +654,7 @@ struct SvTownShops {
     /* 0x45B4 */ SvEncValue unk_0x133E0;
     /* 0x45BC */ SvEncValue unk_0x133E8;
     /* 0x45C4 */ SvEncValue unk_0x133F0;
-    /* 0x45CC */ u8 unk_0x133F8[8];
-    /* 0x45D4 */ SvEncValue unk_0x13400;
-    /* 0x45DC */ u8 kickUnlockStatus; // 0 = locked; 1 = Being Built; 2 = Built/Unlocked
-    /* 0x45DD */ u8 pad_0x13409;
-    /* 0x45DE */ SvFgName kicksItems[6];
-    /* 0x45F6 */ u8 unk_0x13422[6];
+    /* 0x45CC */ SvKicksShop kicks;
     /* 0x45FC */ SvFgName unk_0x13428[4]; // ctor does this and below separately, 4 at a time
     /* 0x460C */ SvFgName unk_0x13438[4];
     /* 0x461C */ u32 pad_0x13448;
@@ -637,10 +678,7 @@ struct SvTownShops {
     /* 0x8A7A */ u8 unk_0x178A6[4]; // likely padding
     /* 0x8A7E */ SvFgName nooksHomeItems[8];
     /* 0x8A9E */ u8 unk_0x178CA[8]; // likely padding
-    /* 0x8AA6 */ u8 gracieUnlockStatus; // 0 = locked??; 1 = Unlocked??
-    /* 0x8AA7 */ u8 pad_0x178D3;
-    /* 0x8AA8 */ SvFgName gracieItems[0x12];
-    /* 0x8AF0 */ u8 unk_0x1791C[0x12]; // likely padding
+    /* 0x8AA6 */ SvGracieShop gracie;
     /* 0x8B02 */ SvMannequin gracieMannequins[2]; // the mannequins in Gracie's shop (one array in the constructor)
     /* 0x8B32 */ SvClubLol clubLol;
     /* 0x8B52 */ u8 dreamSuiteUnlockStatus;
@@ -659,9 +697,16 @@ struct SvTownShops {
     /* 0x8C04 */ SvCampground campground;
     /* 0x8C1C */ SvDate unk_0x17A48;
     /* 0x8C20 */ SvDate unk_0x17A4C;
-    /* 0x8C24 */ u8 unk_0x17A50[0x44];
+    // 1 while the current player has finished the first day and it is 7:00 to 21:59 (SvUpdateShopsUnk17A50, at the
+    // daily update), else 0
+    /* 0x8C24 */ u32 unk_0x17A50;
+    /* 0x8C28 */ u32 unk_0x17A54[16];
 };
 ASSERT_SIZE(SvTownShops, 0x8C68);
+
+// (name is ours) SvTownShops::unk_0x17A50 of the garden data becomes 1 while the current player has finished the first
+// day and the hour is 7 to 21, else 0
+void SvUpdateShopsUnk17A50(); // 0x001CDEF0
 
 // (game code, not decompiled yet; names after the addresses) the clear functions of the shops that
 // SvTownShops::Clear calls, with the first field of each shop
@@ -670,12 +715,12 @@ void Func109FF4(SvFgName* items); // 0x00109FF4 (Thumb; ablesItems)
 void Func2A809C(SvFgName* items); // 0x002A809C (labellesItems)
 void Func10B38C(s32* data); // 0x0010B38C (Thumb; unk_0x132C0, before leifUnlockStatus)
 void Func10A7FC(SvFgName* items); // 0x0010A7FC (Thumb; reddItems)
-void Func108B54(u8* data); // 0x00108B54 (Thumb; unk_0x133F8, before kickUnlockStatus)
+void Func108B54(SvKicksShop* shop); // 0x00108B54 (Thumb; kicks)
 void Func20D8E4(SvFgName* items); // 0x0020D8E4 (unk_0x13428)
 void Func10AB28(SvFgName* items); // 0x0010AB28 (Thumb; reTailPremiumItems)
 void Func10AF5C(u8* data); // 0x0010AF5C (Thumb; museumShopUnlockState)
 void Func10B6CC(SvFgName* items); // 0x0010B6CC (Thumb; nooksHomeItems)
-void Func108A98(u8* data); // 0x00108A98 (Thumb; gracieUnlockStatus)
+void Func108A98(SvGracieShop* shop); // 0x00108A98 (Thumb; gracie)
 void Func108444(u8* data); // 0x00108444 (Thumb; dreamSuiteUnlockStatus)
 void Func10A4A4(u8* data); // 0x0010A4A4 (Thumb; fortuneTellerUnlockStatus)
 void Func10B438(u8* data); // 0x0010B438 (Thumb; unk_0x17981 + 0xB)

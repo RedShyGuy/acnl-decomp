@@ -170,7 +170,7 @@ DECOMP_ALWAYS_INLINE void ApplyTown()
 {
     Func20DE60(&GetGardenData()->townData.currentTime);
     GetGardenData()->SetupNewTown();
-    Func1E08AC(GetSharedData());
+    GetSharedData()->unk_0x0.Clear();
     Func51D3F4();
 }
 
@@ -313,7 +313,7 @@ void SvApplyNewResident()
     g_SvProc.FinishApply();
     SvNpcData* npcData = GetGardenData()->GetNpcData();
     Func30C97C(npcData->npcs, 0, 0);
-    Func30C48C(&npcData->unk_0x172F8);
+    npcData->sickness.Clear();
 }
 
 // 0x005CD7A4 (name is ours)
@@ -377,8 +377,8 @@ void SvReturnToLoad()
 void SvProc::ApplyMovePlayerPls()
 {
     SvCopyPlayer(GetGardenData()->players.Get(0), &GetMovePlayerPls()->player);
-    Func24E16C(Func3180C8(&GetGardenData()->townData.playerHouses, 0), &GetMovePlayerPls()->house);
-    Func6CDAB8(Func1DF90C(GetSharedData(), 0), &GetMovePlayerPls()->unk_0xB6B0);
+    Func24E16C(GetGardenData()->townData.playerHouses.Get(0), &GetMovePlayerPls()->house);
+    Func6CDAB8(GetSecretStorage(GetSharedData(), 0), &GetMovePlayerPls()->unk_0xB6B0);
     if (GetMovePlayerPls()->unk_0xC8B0) {
         GetGardenData()->townData.townFlags.unk_0xD_3 = 1;
         GetGardenData()->townData.townFlags.unk_0xD_7 = 1;
@@ -422,7 +422,7 @@ void SvApplyGameStart()
         }
         bool found = false;
         for (u32 j = 0; j < 6; j++) {
-            void* entry = Func3180E4(house, static_cast<u8>(j));
+            void* entry = house->GetRoom(static_cast<u8>(j));
             if (!Func305240(entry) || Func720FC0(entry)) {
                 found = true;
                 break;
@@ -460,7 +460,7 @@ void SvApplyNewTownWithMovePlayer()
     ApplyTown();
     g_SvProc.ApplyMovePlayerPls();
     Func1082E4(GetGardenData()->townData.bulletinBoard.bBoardMessages);
-    Func1DEE04();
+    SvClearFirstHouseCockroaches();
     ResetGameState();
     Func10F168(GetNpcs());
 }

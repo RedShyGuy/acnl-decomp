@@ -44,6 +44,10 @@ struct SvDate {
     // (names are ours) cleared / cleared and set (SetSvDate)
     constexpr SvDate() : year(0), month(0), day(0) {} // 0x003020B8
     SvDate(u16 year, u8 month, u8 day); // 0x005CBA08
+    // (name is ours) the date is set (like SetSvDate 0x005CB9F8, with another order of the stores)
+    DECOMP_NOINLINE void Set(u16 year, u8 month, u8 day); // 0x0020DE04
+    // (name is ours) the date is set (year, month and day not 0)
+    bool IsValid() const; // 0x00300148
 
     /* 0x0000 */ u16 year;
     /* 0x0002 */ u8 month;

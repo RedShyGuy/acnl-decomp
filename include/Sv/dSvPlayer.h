@@ -55,7 +55,7 @@ struct SvEmoticons {
 ASSERT_SIZE(SvEmoticons, 0x28);
 
 struct SvMannequin {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // (the constructor of the save data builds it) all parts are empty
     SvMannequin(); // 0x001DFA80
     // (game code) the item of the part if it fits there (else SvFgName::s_Empty; names are ours)
     const SvFgName* GetTops() const; // 0x0030313C
@@ -83,6 +83,14 @@ struct SvPlayerBadges {
 ASSERT_SIZE(SvPlayerBadges, 0xE8);
 
 struct SvHhaEvaluation {
+    // (names are ours; src/Sv/dSvHhaEvaluation.cpp) currentHouseTheme without a theme (the themes are 0..7,
+    // hha::THEME_NUM); the awards and the gold exteriors that the points unlock, and their smallest points (index 1..)
+    static const u8 THEME_NONE = 8;
+    static const u32 AWARD_NUM = 8;
+    static const u32 GOLD_EXTERIOR_NUM = 5;
+    static const u32 s_AwardPoints[AWARD_NUM + 1];
+    static const u32 s_GoldExteriorPoints[GOLD_EXTERIOR_NUM + 1];
+
     /* 0x0000 */ s32 hhaHousePoints;
     /* 0x0004 */ u16 hhaItem1; // Only used if no theme
     /* 0x0006 */ u16 hhaItem2; // Only used if no theme
@@ -117,23 +125,29 @@ struct SvHhaEvaluation {
     /* 0x002A */ u8 goldExteriorsApplied; // Not Verified; 5 is max
     /* 0x002B */ u8 houseUnk21;
 
-    // (inline copies in the shared code; names are ours) the house has a theme (currentHouseTheme 0..7; 8: none) /
+    // (names are ours) the house has a theme (currentHouseTheme 0..7; THEME_NONE: none; the copy in the shared code) /
     // the theme ends
     bool HasTheme() const; // 0x0070FA0C
     void ClearTheme(); // 0x001DF6FC
-    // (game code, not decompiled yet; name is ours) the house points of the evaluation; marks the evaluation as done
-    // (evaluationType bits 0/1) and unlocks the gold exteriors (with a theme) or the awards by the points
+    // (name is ours) the house points of the evaluation; marks the evaluation as done (evaluationType bits 0/1) and
+    // unlocks the gold exteriors (with a theme) or the awards by the points
     void SetHousePoints(u32 points); // 0x001DF708
-    // (game code, not decompiled yet; names are ours) the results of the evaluation are cleared (the items empty, the
-    // comment ranks 5 = none, ...) / the bits of houseUnk15: 1 a room of the theme challenge has deductions, 2 the
-    // necessities are there, 4 they are of one series (hha::EvaluateThemeChallenge)
+    // (names are ours) the results of the evaluation are cleared (the items empty, the comment ranks 5 = none, ...) /
+    // the bits of houseUnk15: 1 a room of the theme challenge has deductions, 2 the necessities are there, 4 they are
+    // of one series (hha::EvaluateThemeChallenge)
     void ResetResult(); // 0x001DF54C
     void SetDeductionFlag(); // 0x001DF53C
     void SetNecessitiesFlag(); // 0x001DF5BC
     void SetNecessitySeriesFlag(); // 0x001DF52C
-    // (game code, not decompiled yet; names are ours) hhaItem1 / houseUnk10 (hha::ChooseRuleComment/ChooseBonusComment)
+    // (names are ours) hhaItem1 / houseUnk10 (hha::ChooseRuleComment/ChooseBonusComment)
     void SetHhaItem1(u16 item); // 0x001DF5D4
     void SetHouseUnk10(u8 value); // 0x001DF5CC
+    // (names are ours) the theme, the points and the results are cleared (the awards and the gold exteriors are kept) /
+    // all of it with the awards and the gold exteriors (two functions with the same body; the player code calls
+    // Reset for one new player and Clear in two other places)
+    void ResetEvaluation(); // 0x001DF7B0
+    void Reset(); // 0x001DF5DC
+    void Clear(); // 0x001DF66C
 };
 ASSERT_SIZE(SvHhaEvaluation, 0x2C);
 
@@ -1088,7 +1102,9 @@ struct SvPlayerUnk8FD0 {
     // (game code, not decompiled yet) cleared
     SvPlayerUnk8FD0(); // 0x0024AB28
 
-    /* 0x0000 */ u8 data[0x320]; // Always 0?? Game just memclr's in player ctor
+    // (names are ours) SvStorageDataUnk14CB4::AddUnk208ToCurrentPlayer puts values here (not twice; when all are set,
+    // the oldest is dropped); 0 is a free place
+    /* 0x0000 */ SvS64 unk_0x0[100];
 };
 ASSERT_SIZE(SvPlayerUnk8FD0, 0x320);
 
@@ -1282,8 +1298,7 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8EE0 */ SvPlayerUnk8EE0 unk_0x8EE0;
     /* 0x8F0A */ SvFgName unk_0x8F0A;
     /* 0x8F0E */ SvFgName unk_0x8F0E;
-    /* 0x8F12 */ u8 unk_0x8F12[0xE];
-    /* 0x8F20 */ u8 unk_0x8F20[8];
+    /* 0x8F12 */ SvTownId unk_0x8F12; // (cleared by the constructor)
     /* 0x8F28 */ u16 unk_0x8F28; // a counter up to 0xFFFF (Func6BDF08)
     /* 0x8F2A */ u16 unk_0x8F2A = 2011; // Set to 0x7DB in player ctor
     /* 0x8F2C */ u16 unk_0x8F2C = 2011; // Set to 0x7DB in player ctor
@@ -1298,7 +1313,7 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8F9A */ u16 pad_0x8F9A;
     /* 0x8F9C */ u32 addedSongs[3]; // Bitfield for added songs
     /* 0x8FA8 */ SvFgName santaBagInv[0xA];
-    /* 0x8FD0 */ SvPlayerUnk8FD0 filledWithZero; // Always 0?? Game just memclr's in player ctor
+    /* 0x8FD0 */ SvPlayerUnk8FD0 unk_0x8FD0; // (cleared by the constructor)
     /* 0x92F0 */ SvFgName dressers[0xB4]; // Each dresser is 60 long
     /* 0x95C0 */ char16 bDayWish[0x22];
     /* 0x9604 */ SvPlayerUnk9604 unk_0x9604;
@@ -1367,7 +1382,6 @@ void Func20CABC(SvPlayer* player); // 0x0020CABC
 void Func5C7230(); // 0x005C7230
 void Func24E2D0(SvEmoticons* emoticons); // 0x0024E2D0
 void Func24CE90(SvPlayerSpecialMail* mail); // 0x0024CE90
-void Func305A94(u8* data); // 0x00305A94
 void Func5BDB2C(SvPlayerUnk8D4C* data); // 0x005BDB2C
 void Func5BDD70(SvPlayerUnk8D5C* data); // 0x005BDD70
 void Func5BE334(SvPlayerUnk8D6C* data); // 0x005BE334

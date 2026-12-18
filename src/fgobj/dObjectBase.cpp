@@ -315,7 +315,7 @@ void fgobj::ObjectBase::SetupItem(s32 x, s32 z, bool useObjectHeight)
     }
     const char* name = GetModelName(modelID, s_IsOutdoor);
     const void* model = GetItemModel(name);
-    s32 lightSetIndex = Func1E8920();
+    s32 lightSetIndex = env::GetLightSetIndex();
     if (lightSetIndex != 0) {
         g3d::SetLightSetIndex(static_cast<const nw::gfx::res::ResModelData*>(model), lightSetIndex);
     }

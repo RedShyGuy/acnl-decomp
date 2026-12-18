@@ -17,7 +17,7 @@ SoundObjCar::~SoundObjCar()
 void SoundObjCar::Begin(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     SoundObjBase::Start(world, &relative);
     m_IsStarted = true;
 }
@@ -32,7 +32,7 @@ sead::SoundHandle* SoundObjCar::Hold(u32 soundId)
 void SoundObjCar::SetWorldPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     SoundObj<3>::SetPosition(world, &relative);
 }
 

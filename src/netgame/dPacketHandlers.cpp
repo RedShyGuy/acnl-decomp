@@ -1805,7 +1805,7 @@ void OnPlayerMii(u32 sender, const void* data, u32, u32, u32)
 
 // (the lamps of the houses) bit 15: on, bits 8..14: the index (below 10: a counter of the room of the stage)
 // 0x001E72D4 (name is ours)
-void OnUnknown70(u32, const void* data, u32, u32, u32 stage)
+void OnLamp(u32, const void* data, u32, u32, u32 stage)
 {
     const u16 value = *static_cast<const u16*>(data);
     const u32 index = (value >> 8) & 0x7F;
@@ -1814,21 +1814,21 @@ void OnUnknown70(u32, const void* data, u32, u32, u32 stage)
             if (stage::IsKind(stage::KIND_PLAYER_HOUSE, static_cast<stage::Name>(stage))) {
                 SvRoom* room = Func6FA758(stage);
                 if (room != NULL) {
-                    room->Func2D52D0(index);
+                    room->TurnOnLamp(index);
                 }
             }
         } else {
-            Func1E65D8(index, false, static_cast<stage::Name>(stage), false, index == 10);
+            env::TurnOnLamp(index, false, static_cast<stage::Name>(stage), false, index == 10);
         }
     } else if (index < 10) {
         if (stage::IsKind(stage::KIND_PLAYER_HOUSE, static_cast<stage::Name>(stage))) {
             SvRoom* room = Func6FA758(stage);
             if (room != NULL) {
-                room->Func2D52E4(index);
+                room->TurnOffLamp(index);
             }
         }
     } else {
-        Func1E73B0(index, false, static_cast<stage::Name>(stage), false);
+        env::TurnOffLamp(index, false, static_cast<stage::Name>(stage), false);
     }
 }
 

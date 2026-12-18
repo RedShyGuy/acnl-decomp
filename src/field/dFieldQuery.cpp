@@ -327,7 +327,7 @@ SvPlayerHouse* GetHouseOfStage(stage::Name name)
 {
     const FieldName field = GetFieldName(name);
     if (IsPlayerHouseField(field)) {
-        return Func3180C8(&GetGardenData()->townData.playerHouses, g_FieldHouses[field]);
+        return GetGardenData()->townData.playerHouses.Get(g_FieldHouses[field]);
     }
     if (stage::IsKind(stage::KIND_MODEL_HOUSE, name)) {
         ModelHouseData* house = static_cast<ModelHouseData*>(Func6CC658(stage::GetLastStructure()));
@@ -667,7 +667,7 @@ SvRoom* Func6FA758(u32 stage)
     if (IsPlayerHouseField(field)) {
         const u8 house = g_FieldHouses[field];
         const u8 room = g_FieldRooms[field];
-        return static_cast<SvRoom*>(Func3180E4(Func3180C8(&GetGardenData()->townData.playerHouses, house), room));
+        return GetGardenData()->townData.playerHouses.Get(house)->GetRoom(room);
     }
     if (stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, static_cast<stage::Name>(stage))) {
         const u8 index = stage - stage::NAME_MUSEUM_SHOWROOM_1;
@@ -696,7 +696,7 @@ SvRoom* Func6FA758(u32 stage)
                 room = 5;
                 break;
             }
-            return static_cast<SvRoom*>(Func3180E4(&house->house, room));
+            return house->house.GetRoom(room);
         }
     }
     return NULL;
@@ -1247,8 +1247,8 @@ bool GetEastDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Na
     const u32 room = Func6FBB80(stage);
     if (room == SV_ROOM_MAIN) {
         const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = Func3180C8(&GetGardenData()->townData.playerHouses, owner);
-        if (!Func305240(Func3180E4(house, SV_ROOM_RIGHT))) {
+        SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+        if (!Func305240(house->GetRoom(SV_ROOM_RIGHT))) {
             return false;
         }
     } else if (room != SV_ROOM_LEFT) {
@@ -1270,8 +1270,8 @@ bool GetWestDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::Na
     const u32 room = Func6FBB80(stage);
     if (room == SV_ROOM_MAIN) {
         const u32 owner = GetHouseOwnerOf(stage);
-        SvPlayerHouse* house = Func3180C8(&GetGardenData()->townData.playerHouses, owner);
-        if (!Func305240(Func3180E4(house, SV_ROOM_LEFT))) {
+        SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+        if (!Func305240(house->GetRoom(SV_ROOM_LEFT))) {
             return false;
         }
     } else if (room != SV_ROOM_RIGHT) {
@@ -1300,8 +1300,8 @@ bool GetNorthDoorUnitBounds(s32* minX, s32* minZ, s32* maxX, s32* maxZ, stage::N
         return false;
     }
     const u32 owner = GetHouseOwnerOf(stage);
-    SvPlayerHouse* house = Func3180C8(&GetGardenData()->townData.playerHouses, owner);
-    if (!Func305240(Func3180E4(house, SV_ROOM_BACK))) {
+    SvPlayerHouse* house = GetGardenData()->townData.playerHouses.Get(owner);
+    if (!Func305240(house->GetRoom(SV_ROOM_BACK))) {
         return false;
     }
     *minX = 7;
@@ -1401,4 +1401,17 @@ void RefreshFgObjectAt(s32 x, s32 z, Field* field)
     if (field->GetFg(x, z, 0) != NULL && fgobj::Proc::Exists()) {
         fgobj::RefreshUnit(x, z, true);
     }
+}
+
+// 0x006CC80C (name is ours)
+bool IsDreamOrFirstDay()
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        return true;
+    }
+    SvPlayer* player = SvGetCurrentPlayer();
+    if (player == NULL || player->playerFlags.finishedFirstDay) {
+        return false;
+    }
+    return true;
 }

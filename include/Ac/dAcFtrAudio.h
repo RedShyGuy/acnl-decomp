@@ -55,7 +55,7 @@ public:
     // SetMusicState: no start time
     static const u64 START_TIME_NONE = static_cast<u64>(-1);
 
-    // (inline in Process::Create<AcFtrAudio> 0x007EBD1C)
+    // (inline in Process::Create<AcFtrAudio> 0x007EBD18)
     AcFtrAudio()
     {
         m_DayNight.m_Num = 0;

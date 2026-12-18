@@ -111,7 +111,7 @@ SvPlayer* SvPlayerData::Get(u32 index)
 SvPlayer* SvPlayerData::Find(const SvPersonalId* id)
 {
     for (SvPlayer* player = players; player < &players[4]; player++) {
-        if (Func311B44(&player->playerInfo, id)) {
+        if (IsSamePlayer(&player->playerInfo.playerData, &id->playerData)) {
             return player;
         }
     }
@@ -243,9 +243,9 @@ s32 SvPlayer::SellPocketsToBank()
 // 0x006BDC0C (name is ours)
 void SvPlayer::SendCampgroundOrders()
 {
-    SvMail* letters = GetSharedData()->storageBox.letterPool;
+    SvLetterPool* letters = &GetSharedData()->storageBox.letterPool;
     for (s32 i = 0; i < 3; i++) {
-        const s32 index = Func711124(letters);
+        const s32 index = letters->FindFreeLetter();
         if (index > -1) {
             SvMail mail;
             SvFgName* item = &campgroundOrders[i].item;
@@ -254,7 +254,7 @@ void SvPlayer::SendCampgroundOrders()
                 const SvFgName paper(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPGROUND_PAPER));
                 if (mail.LoadPlayer("Mail_SP_Autocamp", 1, &playerInfo, &paper, 32, &SetMailItemWord)) {
                     mail.Func769154(*item, 0);
-                    Func1E4904(letters, index, &mail);
+                    letters->SetLetter(index, &mail);
                     *item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY));
                     campgroundOrders[i].unk_0x4 = 0;
                 }
@@ -504,7 +504,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     Func24CE90(&specialMail);
     unk_0x8F0A = SvFgName::s_Empty;
     unk_0x8F0E = SvFgName::s_Empty;
-    Func305A94(unk_0x8F12);
+    ClearTownId(&unk_0x8F12);
     unk_0x8F28 = 0;
     Func5BDB2C(&unk_0x8D4C);
     Func5BDD70(&unk_0x8D5C);
@@ -602,7 +602,7 @@ void SvPlayer::Func6BE9F4(const SvTownId* town, u32 b, u8 c)
     Func3238AC(&inventory, b);
     Func6CD8D0(dressers, b);
     Func2D5004(islandBox, b);
-    Func6CDB2C(Func1DF90C(GetSharedData(), c), b);
+    Func6CDB2C(GetSecretStorage(GetSharedData(), c), b);
     Func332E88(&unk_0x9604, town, &playerInfo, b);
     for (u32 i = 0; i < 0xA; i++) {
         if (letters[i].letterType & 0x80) {

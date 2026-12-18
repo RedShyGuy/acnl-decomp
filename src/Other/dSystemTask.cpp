@@ -8,6 +8,7 @@
 #include "g3d/g3d_System.h"
 #include "math/dRandom.h"
 #include "net/dAcConnection.h"
+#include "Other/dProcessTables.h"
 #include "net/dNet.h"
 #include "netgame/dNetGameMgr.h"
 #include "netgame/netgame_Api.h"

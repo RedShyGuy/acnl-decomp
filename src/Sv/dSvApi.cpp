@@ -112,6 +112,41 @@ SvMailbox* GetMailbox(SvSharedData* shared, u32 index)
     return &shared->storageBox.playerMailBoxLetters[index];
 }
 
+// 0x001DF84C (name is ours)
+void ClearSharedDataOfPlayer(SvSharedData* shared, u32 index)
+{
+    if (!SvIsValidPlayerSaveNo(static_cast<PlayerSaveNumber>(index))) {
+        return;
+    }
+    shared->storageBox.playerMailBoxLetters[index].Clear();
+    shared->storageBox.playerSecretStorages[index].Clear();
+    shared->storageBox.unk_0x153FC.ClearPlayer(index);
+}
+
+// 0x001DF90C (name is ours)
+SvSecretStorage* GetSecretStorage(SvSharedData* shared, u32 index)
+{
+    return &shared->storageBox.playerSecretStorages[index];
+}
+
+// 0x001DF9E8 (name is ours)
+void SvSharedData::Reset()
+{
+    unk_0x24.Func2D44E4();
+    for (s32 i = 0; i < 4; i++) {
+        storageBox.playerMailBoxLetters[i].Clear();
+        storageBox.playerSecretStorages[i].Clear();
+    }
+    storageBox.letterPool.Clear();
+    playerStats.Clear();
+    storageBox.unk_0x153FC.Func27A458();
+    storageBox.unk_0x16170 = 0;
+    storageBox.unk_0x16164 = 0;
+    storageBox.unk_0x16168 = 0;
+    storageBox.unk_0x16174 = 0;
+    storageBox.unk_0x16178 = 0;
+}
+
 // 0x001DF8B4 | libgarden [tier A]
 SvBestFriendList* SvGetBestFriendList()
 {

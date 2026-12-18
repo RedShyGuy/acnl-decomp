@@ -1,7 +1,7 @@
 #include "Bs/dBsScene.h"
 #include "Sc/dScBoot.h"
 
-// ctor candidate(s) 0x007F2F80 (unverified)
+// (inline in its factory Process::Create<ScBoot> 0x007F2F7C; the class is not written yet)
 ScBoot::ScBoot()
 {
 }

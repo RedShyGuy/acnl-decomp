@@ -8,6 +8,7 @@
 #include "Sv/dSvSaveIo.h"
 #include "sead/seadExpHeap.h"
 #include "sead/seadNew.h"
+#include "stage/stage_Api.h"
 
 // The files of the "Move In" character from another town (game code; names are ours).
 
@@ -73,4 +74,13 @@ SvMovePlayerPls::SvMovePlayerPls()
 SvMovePlayerPls::~SvMovePlayerPls()
 {
     // (only the members are destroyed)
+}
+
+// 0x001F3E44 (name is ours)
+netgame::NpcInfo* SvGetMovePlayerPlsNpcInfo()
+{
+    if (stage::GetCurrent() == stage::NAME_TRAIN && g_SvHasMovePlayerPls && g_pSvMovePlayerPls != NULL) {
+        return &g_pSvMovePlayerPls->unk_0xB6B0.npcInfo;
+    }
+    return NULL;
 }

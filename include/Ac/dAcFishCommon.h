@@ -18,6 +18,10 @@ struct MTX34;
 // vtable 0x0083F2D8 (vptr 0x0083F2E0), offset_to_top 0, 39 entries
 // vtable 0x0083F0A8 (vptr 0x0083F0B0), offset_to_top -396, 11 entries
 // vtable 0x0083F498 (vptr 0x0083F4A0), offset_to_top -524, 11 entries
+// value turned towards target by step (or less, reaching the target); returns the turn made (also imported by
+// ModuleMusFish)
+s16 TurnAngleStep(s16* value, s16 target, s16 step); // 0x001E922C
+
 class AcFishCommon : public ::AcObjectBase
 {
 public:

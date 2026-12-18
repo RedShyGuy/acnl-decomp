@@ -257,7 +257,7 @@ public:
     // the NPCs of the current stage by its kind (the modules, the shops, the village, the houses ...; false: not all of
     // them could be created)
     bool CreateStageNpcs(); // 0x0011788C (Thumb)
-    // (meaning unknown) in a player house Func1E29AC on the flags of the player
+    // (meaning unknown) in a player house SvPlayerFlags::SetUnk_0xA_6 of the current player
     static void Func117AD8(); // 0x00117AD8 (Thumb)
     // (in a dream town) the resident who owns the player house stands in its main room as AcNpcPlayerGhost, on a free
     // unit found by a road search (not when the bit of the house in VisitorLocalInfo::GetByte42 is set; meaning open)
@@ -477,7 +477,7 @@ public:
         u8 unk08;
         u8 unk09;
         u8 unk0A;
-        u8 unk0B;
+        s8 unk0B; // 0x0B (NpcSpBankTables::Create: tools in the village)
         u8 unk0C;
         u8 unk0D; // 0x0D (0xFC: none)
         u8 unk0E;
@@ -488,7 +488,7 @@ public:
         u8 unk13;
         u8 unk14;
         u8 unk15;
-        u8 unk16;
+        s8 unk16; // 0x16 (NpcNmlBankTables::Create: tools once, then cleared)
         u8 unk17;
     };
 

@@ -162,7 +162,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
             const u8 other = check.m_Unknown12;
             m_BuildStructure = other;
             bool flag = true;
-            if (Func6CB77C(other)) {
+            if (IsVillagerHouseStructure(other)) {
                 const SvNpc* npc =
                     static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, other - 8));
                 if (npc == NULL || Func11B244(npc)) {

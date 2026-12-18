@@ -18,7 +18,7 @@ void BsFtrMgr::ThereminSound::Update(const nn::math::VEC3* position, f32 distanc
 {
     // (the position relative to the camera)
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, position);
+    ToCameraSpace(&relative, position);
     SoundObjTheremin::Update(&relative, distance);
 }
 

@@ -295,51 +295,51 @@ s32 IFlowRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node)
     SvPlayerFlags* playerFlags = &player->playerFlags;
     switch (node.GetId()) {
     case 49:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x0_0, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x0_0, node.GetParam());
         result = RESULT_DONE;
         break;
     case 50:
-        playerFlags->SetFlag(node.GetParam(), true);
+        playerFlags->SetValue(node.GetParam(), true);
         result = RESULT_DONE;
         break;
     case 51:
-        playerFlags->SetFlag(node.GetParam(), false);
+        playerFlags->SetValue(node.GetParam(), false);
         result = RESULT_DONE;
         break;
     case 52:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x9_5, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x9_5, node.GetParam());
         result = RESULT_DONE;
         break;
     case 53:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0xC_0, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0xC_0, node.GetParam());
         result = RESULT_DONE;
         break;
     case 54:
-        playerFlags->SetValue(PLAYER_FLAG_BEFRIEND_SABLE, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_BEFRIEND_SABLE, node.GetParam());
         result = RESULT_DONE;
         break;
     case 55:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x16_4, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x16_4, node.GetParam());
         result = RESULT_DONE;
         break;
     case 56:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x1B_4, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x1B_4, node.GetParam());
         result = RESULT_DONE;
         break;
     case 57:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x1C_3, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x1C_3, node.GetParam());
         result = RESULT_DONE;
         break;
     case 58:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x1D_2, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x1D_2, node.GetParam());
         result = RESULT_DONE;
         break;
     case 59:
-        playerFlags->SetValue(PLAYER_FLAG_PERMIT_POINTS, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_PERMIT_POINTS, node.GetParam());
         result = RESULT_DONE;
         break;
     case 60:
-        playerFlags->SetValue(PLAYER_FLAG_UNK_0x22_1, node.GetParam());
+        playerFlags->AddValue(PLAYER_FLAG_UNK_0x22_1, node.GetParam());
         result = RESULT_DONE;
         break;
     }
@@ -2200,7 +2200,7 @@ s32 IFlowRecept::Branch31(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 param;
     node.GetParam(&param);
-    *index = Func75A27C(&GetGardenData()->strcData) < param ? 1 : 0;
+    *index = GetGardenData()->strcData.GetTownTreeSize() < param ? 1 : 0;
     return RESULT_DONE;
 }
 
@@ -2278,11 +2278,11 @@ s32 IFlowRecept::Event93(libms::Flow* flow, const libms::FlowNodeEvent& node)
     (void)flow;
     switch (node.GetParam()) {
     case 0:
-        Func1E0818(1);
+        SetSharedTransferableId(1);
         return RESULT_DONE;
     case 1:
-        Func1E0818(0);
-        Func1E0870(0);
+        SetSharedTransferableId(0);
+        SetSharedUnk_0x1_0(0);
         return RESULT_DONE;
     }
     return RESULT_NONE;

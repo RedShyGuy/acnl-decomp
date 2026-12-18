@@ -724,6 +724,8 @@ public:
     bool Func64E4AC(); // 0x0064E4AC
     // HumanAnimName::NML_WAIT_1 with the blend frames (name is ours)
     void PlayNmlWaitAnim(f32 frame); // 0x0064E760
+    // m_Model.PlayToolBankAnim (name is ours, after the function it falls into)
+    bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF470
     // walks towards target (and turns to angle when it is not NULL): far away (more than 8 units) the player is put
     // there at once (true); below s_ArriveDistance it stops there (with turnOnArrival it turns at most 6144 per frame and
     // gives false, else it turns in place and gives true once it faces angle); else it walks (false; slower within 0.7

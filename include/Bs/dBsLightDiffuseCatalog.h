@@ -17,7 +17,7 @@ public:
     virtual oml::framework::Result Calc(); // 0x003259A4 slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x00325924 slot 0x30 | slot vf_0x30 of oml::framework::Process
     const char* GetName() override; // 0x003259CC slot 0x48
-    // (empty: no value for Func1E7A90)
+    // (empty: no value for env::SetShadowAlpha)
     void ApplyValue() override; // 0x00325920 slot 0x50
 
     static const char* s_Name;

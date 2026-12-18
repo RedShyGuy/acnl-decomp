@@ -67,7 +67,19 @@ struct Vector2i {
         return *this;
     }
 
-    // (a copy in the shared area of the inline functions)
+    // (copies in the shared area of the inline functions)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE bool operator==(const Vector2i& other) const // 0x00748DF0
+    {
+        return other.x == x && other.y == y;
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i operator-(const Vector2i& other) const // 0x00748E1C
+    {
+        return Vector2i(x - other.x, y - other.y);
+    }
+    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i operator+(const Vector2i& other) const // 0x00748E74
+    {
+        return Vector2i(x + other.x, y + other.y);
+    }
     DECOMP_EMIT_COPY DECOMP_NOINLINE bool operator!=(const Vector2i& other) const // 0x00748E44
     {
         return !(other.x == x && other.y == y);

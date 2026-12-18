@@ -19,9 +19,6 @@ bool Func5CF6F8(); // 0x005CF6F8
 // (on g_UnknownAC2930 with a reason 0..2; the first call records the system tick and counts under a lock)
 void Func11F1F4(UnknownAC2930* object, u32 reason); // 0x0011F1F4
 
-// the tables of all processes of the game (oml::framework::ProcessManager::SetTables with the infos 0x00954FD0, the
-// factories 0x00956DC4 and 0x29D entries)
-void SetProcessTables(); // 0x001D3B28
 // (with the current heap: g3d::Initialize(heap, 1024, 1), then more of the graphics; purpose not checked)
 void Func617968(sead::Heap* heap); // 0x00617968
 void Func5D102C(); // 0x005D102C

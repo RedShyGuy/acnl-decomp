@@ -428,7 +428,8 @@ struct ParamFgEntry
 {
     s16 unk_0x0;    // 0x0 the field object that stays after a shake or cut (fgobj::PlaceSwing; 254 and more: the empty one)
     u16 unk_0x2;    // 0x2 for the fruit trees the name of their fruit (SvFgName::GrowFruit)
-    u8 unk_0x4[6];
+    u8 unk_0x4[4];
+    u16 unk_0x8;    // 0x8 an item name (SvFgName::Func76A2FC; NAME_EMPTY or a fruit for the trees)
     u8 fgKind;      // 0xA SvFgName::FgKind
     u8 unk_0xB;
     u8 fgModel;     // 0xC the index of the model of the field object in the table of the fgobj::Proc (fgobj::FgModel)

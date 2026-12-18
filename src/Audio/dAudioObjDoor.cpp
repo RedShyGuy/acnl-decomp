@@ -13,7 +13,7 @@ AudioObjDoor::AudioObjDoor() : m_IsStarted(false)
 void AudioObjDoor::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -31,7 +31,7 @@ void AudioObjDoor::Stop()
 void AudioObjDoor::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SoundObjWithMelody::SetPosition(world, &relative);
 }
 

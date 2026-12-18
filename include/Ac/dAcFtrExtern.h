@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 #include "math/dAngle16.h"
 #include "nn/math/math_MTX34.h"
 #include "nn/math/math_Vector3.h"
@@ -48,11 +49,6 @@ f32 Func150448(); // 0x00150448 (ModuleFtr +0x008E10)
 void Func150298(void* object, const nn::math::VEC3* position, math::Angle16 angle, bool isFromBack); // 0x00150298 (ModuleDream +0x005E58)
 void Func1502A0(void* object, const nn::math::VEC3* position, math::Angle16 angle, bool isFromBack); // 0x001502A0 (ModuleDream +0x004B78)
 extern void* g_pUnknown94EDE8;
-
-// --- the lamps of the houses (game code around 0x001E65D8, an object at 0x009530CC)
-void Func1E65D8(u8 index, bool unknown, stage::Name stage, bool unknown2, bool unknown3); // 0x001E65D8
-void Func1E7244(stage::Name stage); // 0x001E7244
-void Func1E73B0(u8 index, bool unknown, stage::Name stage, bool unknown2); // 0x001E73B0
 
 // --- the music box (AcFtrRemakeOrgel) of a stage: its data and its unit (NULL: none; Func203C18 is the nop entry of 0x00203C1C)
 struct OrgelData

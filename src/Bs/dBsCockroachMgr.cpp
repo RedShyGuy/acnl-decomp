@@ -59,7 +59,7 @@ DECOMP_ALWAYS_INLINE SvCockroachData* GetRoomData(u8* room)
 {
     const FieldName field = ::GetFieldName(stage::GetCurrent());
     *room = Func6FBC1C(field);
-    return Func3180C8(&GetGardenData()->townData.playerHouses, Func6FB278(field))->GetCockroachData();
+    return GetGardenData()->townData.playerHouses.Get(Func6FB278(field))->GetCockroachData();
 }
 
 // the first netgame state of the room of the current stage
@@ -237,7 +237,7 @@ bool BsCockroachMgr::RemoveCockroach(u32* total, u32 /* sender */, u8 stage, u32
 {
     const FieldName field = ::GetFieldName(static_cast<stage::Name>(stage));
     const u8 room = Func6FBC1C(field);
-    SvCockroachData* data = Func3180C8(&GetGardenData()->townData.playerHouses, Func6FB278(field))->GetCockroachData();
+    SvCockroachData* data = GetGardenData()->townData.playerHouses.Get(Func6FB278(field))->GetCockroachData();
     data->Remove(room, index);
     *total = data->GetTotalNum();
     if (*total == 0) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 
 class SvFgName;
 struct SvTownDataUnk1C7A8;
@@ -29,7 +30,6 @@ void Func1193A0(void* object); // 0x001193A0
 u32 Func319750(const SvFgName* item); // 0x00319750
 void Func319770(s32 x, s32 z, u8 layer, u32 value, u32 stage); // 0x00319770
 
-void Func1E8AAC(); // 0x001E8AAC
 void Func52E1B8(u32 mode); // 0x0052E1B8 (0 normal, 1 Downtown, 2 exhibition, 3 island demo, 4 LobbyIsland)
 void Func4DF0D0(); // 0x004DF0D0 (village, auto camps and the Reset Centre; not in multiplayer)
 void Func25D018(); // 0x0025D018 (title)
@@ -37,8 +37,6 @@ void Func25D018(); // 0x0025D018 (title)
 // LoadSceneResources
 
 // EndFinalize
-void Func1E83DC(); // 0x001E83DC
-void Func1E8A48(); // 0x001E8A48
 void Func133CB8(script::StrMgr* strMgr); // 0x00133CB8 (the scene group of the strings is freed)
 void Func4DEDC4(); // 0x004DEDC4
 // (the items of SvTownShops::unk_0x13428 when the next stage is RecycleShop)
@@ -52,5 +50,4 @@ void Func6D4128(); // 0x006D4128
 // Calc
 void Func52E654(); // 0x0052E654
 void Func4DEC78(); // 0x004DEC78
-void Func1E6488(); // 0x001E6488
 

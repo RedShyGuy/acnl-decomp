@@ -108,21 +108,21 @@ void PlayFieldItemRemoveEffect(const SvFgName* fg, s32 x, s32 z, bool isDug)
     if (fgKind == SvFgName::FG_KIND_WEED) {
         nn::math::VEC3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
-        const s32 season = Func1E6444(SEASON_COLUMN_BUSH);
+        const s32 season = env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH);
         const u32 index = GetFgNameId(fg) - SvFgName::NAME_WEED_A;
         position.x += fgobj::s_WeedEffectOffsetX[index];
         position.z += fgobj::s_WeedEffectOffsetZ[index];
         StartGrassEffect(season, &position);
         if (!isDug) {
-            SeadParticle::Start(fgobj::s_SoilParticles[Func1E6444(SEASON_COLUMN_GROUND)], &position, &ANGLE16_VEC3_ZERO,
+            SeadParticle::Start(fgobj::s_SoilParticles[env::GetCurrentSeasonValue(SEASON_COLUMN_GROUND)], &position, &ANGLE16_VEC3_ZERO,
                                 &VEC3_ONE, true, 0);
         }
     } else if (fgKind == SvFgName::FG_KIND_CLOVER) {
         nn::math::VEC3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
-        StartGrassEffect(Func1E6444(SEASON_COLUMN_BUSH), &position);
+        StartGrassEffect(env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH), &position);
         if (!isDug) {
-            SeadParticle::Start(fgobj::s_SoilParticles[Func1E6444(SEASON_COLUMN_GROUND)], &position, &ANGLE16_VEC3_ZERO,
+            SeadParticle::Start(fgobj::s_SoilParticles[env::GetCurrentSeasonValue(SEASON_COLUMN_GROUND)], &position, &ANGLE16_VEC3_ZERO,
                                 &VEC3_ONE, true, 0);
         }
     }

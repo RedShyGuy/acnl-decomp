@@ -439,10 +439,10 @@ oml::framework::Result BsLightMgr::Initialize()
             switch (stage::GetLightKind(stage::GetCurrent()) & 0xFF) {
             case stage::LIGHT_KIND_MUSEUM_ENTRANCE:
             case stage::LIGHT_KIND_INDOOR_INCANDESCENT:
-                Func1E7A6C(1, stage::GetCurrent());
+                env::TurnOnIncandescentLight(1, stage::GetCurrent());
                 break;
             case stage::LIGHT_KIND_INDOOR_FLUORESCENT:
-                Func1E7554(1, stage::GetCurrent());
+                env::TurnOnFluorescentLight(1, stage::GetCurrent());
                 break;
             default:
                 break;

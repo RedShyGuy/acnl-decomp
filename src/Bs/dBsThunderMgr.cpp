@@ -29,7 +29,7 @@ namespace {
 // the stages without thunder (kinds without a name yet)
 const stage::Kind KIND_NO_THUNDER_A = static_cast<stage::Kind>(1 << 11);
 const stage::Kind KIND_NO_THUNDER_B = static_cast<stage::Kind>(1 << 21);
-// the flash of the light (Func1E6898)
+// the flash of the light (env::StartFlash)
 const s32 FLASH_KIND = 1;
 const s32 FLASH_FRAMES = 10;
 const s32 FLASH_STRENGTH = 100;
@@ -94,7 +94,7 @@ oml::framework::Result BsThunderMgr::Calc()
         }
         if (m_IsThunderSecond[second]) {
             m_IsThunderSecond[second] = false;
-            Func1E6898(FLASH_KIND, 0, FLASH_FRAMES, FLASH_STRENGTH);
+            env::StartFlash(FLASH_KIND, 0, FLASH_FRAMES, FLASH_STRENGTH);
             if (SoundMgr::SIsRainAudible()) {
                 SoundMgr::PlaySound(stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) ? SE_ENV_THUNDER_OUTDOOR
                                                                                              : SE_ENV_THUNDER_INDOOR,

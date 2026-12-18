@@ -1,11 +1,29 @@
 #include "Audio/dAudioObjNpc.h"
 #include "Sound/sound_Extern.h"
 
+// 0x001DA714
+AudioObjNpc::~AudioObjNpc()
+{
+    // (only the members are destroyed)
+}
+
+// 0x001DA298 (name is ours, after the function it falls into)
+void AudioObjNpc::SetFootstepSize(u32 size)
+{
+    m_Obj.SetFootstepSize(size);
+}
+
+// 0x001DA318 (name is ours, after the function it falls into)
+void AudioObjNpc::SetNpc(u16 npcId)
+{
+    m_Obj.SetNpc(npcId);
+}
+
 // 0x001C0DCC
 void AudioObjNpc::Start(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.Start(world, &relative);
     m_IsStarted = true;
 }
@@ -45,7 +63,7 @@ void AudioObjNpc::HoldSound(u32 soundId)
 void AudioObjNpc::SetPosition(const nn::math::VEC3* world)
 {
     nn::math::VEC3 relative;
-    Func1E5E50(&relative, world);
+    ToCameraSpace(&relative, world);
     m_Obj.SetPosition(world, &relative);
 }
 

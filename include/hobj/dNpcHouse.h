@@ -5,6 +5,7 @@
 #include "mutil/dResourceLoaderMgr.h"
 #include "nn/math/math_MTX34.h"
 #include "nn/math/math_Vector3.h"
+#include "sead/seadColor4f.h"
 #include "ssys/ma/dHeapAllocator.h"
 
 namespace nw {
@@ -30,7 +31,7 @@ public:
     // the files of the model and of its textures are loaded (true when all have a key)
     bool Load(); // 0x005353B4
     // the model at world: the textures in the materials "m_roof" and "m_wall", the matrix and the position of the
-    // smoke, the color of the walls (Func1E63B0 with 20)
+    // smoke, the color of the walls (env::COLOR_NPC_HOUSE)
     void Build(const nn::math::VEC3* world); // 0x00534CE8
     // the path of the roof texture of kind and roof in the texture folder of the season
     static void FormatRoofPath(sead::BufferedSafeStringBase<char>* path, s32 kind, s32 roof); // 0x00530708
@@ -49,7 +50,7 @@ public:
     nn::math::MTX34 m_SmokeMatrix;                                // 0x4D8 the bone "smoke" (local)
     nn::math::VEC3 m_SmokePosition;                               // 0x508 the bone "smoke" at world
     u8 m_Unknown514[0x548 - 0x514];                               // 0x514 (used by the module)
-    u8 m_Color[4];                                                // 0x548 from Func1E63B0 (1..3: blue, green, red)
+    sead::Color4u8 m_Color;                                       // 0x548 from env::GetColor4u8
 };
 ASSERT_SIZE(NpcHouse, 0x54C);
 } // namespace hobj

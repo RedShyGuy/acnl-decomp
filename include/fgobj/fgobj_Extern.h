@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvApi.h"
@@ -15,8 +16,6 @@ struct SvPlayer;
 // Functions of the game that the field object code calls and that are not decompiled yet (names after the addresses
 // until their owners are known).
 
-// the light set of the models of the items on the current stage (0: none)
-s32 Func1E8920(); // 0x001E8920
 // the kinds of ground of GetGroundKind (names are ours, after the hole particles HOLESOIL/HOLESAND)
 enum GroundKind : s32
 {
@@ -110,12 +109,6 @@ enum SeasonGround
     SEASON_GROUND_LEAVES_LAST = 7,
     SEASON_GROUND_SNOW = 9,
 };
-// a value of the table 0x0095314C (ten columns) in the row of a season part (time::GetSeasonPart) / of the season part of
-// the current date; the field objects take the index of their effects from it
-s32 Func1E642C(u8 part, s32 column); // 0x001E642C
-s32 Func1E6444(s32 column); // 0x001E6444
-// a color of the table 0x0085F50C (index, column from Func1E6444; out 1..3: blue, green, red like Func1E63B0)
-void Func1E89A0(u8* out, s32 index, s32 column); // 0x001E89A0
 
 namespace fgobj {
 class ObjectBase;

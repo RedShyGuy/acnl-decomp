@@ -191,7 +191,7 @@ void BsMenuPassportForFriend::SetPassportData()
     const script::WordCPtrSv text(entry->tpcText, 33);
     static_cast<script::IWord&>(comment).Copy(text);
     m_Passport.SetComment(&comment, false);
-    netgame::ClearPersonalId(&m_FriendId);
+    ClearPersonalId(&m_FriendId);
     netgame::AssignPersonalId(&m_FriendId, friendId);
 }
 

@@ -3,6 +3,7 @@
 class BsStrcMgr;
 
 #include "decomp.h"
+#include "env/dEnvironment.h"
 
 namespace g3d {
 class Model;
@@ -31,9 +32,3 @@ void Func4DBE3C(g3d::Model* model, g3d::ResourceLoader* modelFile, g3d::Resource
 
 // the color of the house in the house data (its bytes +26..+29 in reverse order: out[1..3] = blue, green, red)
 void Func720F9C(u8* out, const void* houseData); // 0x00720F9C
-// the brightness of the light for the house colors
-f32 Func1E7A5C(); // 0x001E7A5C
-// whether the light has changed (the house colors are set again)
-bool Func1E8844(); // 0x001E8844
-// a color of the environment (index 20: the color of the walls of the villager houses; same byte order as Func720F9C)
-void Func1E63B0(u8* out, s32 index); // 0x001E63B0

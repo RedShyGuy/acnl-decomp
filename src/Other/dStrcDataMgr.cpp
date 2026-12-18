@@ -296,7 +296,7 @@ u8* SobjMgr::Get(u8 structure)
             sead::StringFormatter formatter(&path);
             formatter.append("Strc/data/sobj_symboltree_pre.bin").flush();
         } else {
-            const u32 size = Func75A27C(&GetGardenData()->strcData);
+            const u32 size = GetGardenData()->strcData.GetTownTreeSize();
             sead::StringFormatter formatter(&path);
             formatter.append("Strc/data/sobj_symboltree%02d.bin").appendValue(size).flush();
         }

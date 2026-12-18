@@ -82,6 +82,12 @@ void SvTownHistory::AddKind(u32 kind, const SvDate* date)
     Add(kind, -1, date);
 }
 
+// 0x00303720 (name is ours)
+void SvTownHistory::AddKindToday(u32 kind)
+{
+    AddKind(kind, NULL);
+}
+
 // 0x001B66B8 (name is ours)
 void SvTownHistory::RemovePlayer(u32 saveNo)
 {

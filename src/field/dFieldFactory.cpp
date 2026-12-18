@@ -940,7 +940,7 @@ ElmFieldBuilder::~ElmFieldBuilder()
 void ShopGraceBuilder::SetupBlocks()
 {
     SvBgName name = BG_NAME_IDR_GRACE_NORMAL;
-    const u8* shop = &GetGardenPlus()->data.townData.shops.gracieUnlockStatus;
+    const SvGracieShop* shop = &GetGardenPlus()->data.townData.shops.gracie;
     if (shop != NULL && Func302940(shop)) {
         name = BG_NAME_IDR_GRACE_BARGAIN;
     }

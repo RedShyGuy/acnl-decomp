@@ -8,7 +8,7 @@ namespace escape {
 class BsEscapeStageFishEvent
 {
 public:
-    BsEscapeStageFishEvent(); // ctor candidate(s) 0x007F4548 (unverified)
+    BsEscapeStageFishEvent(); // (inline in its factory Process::Create<escape::BsEscapeStageFishEvent> 0x007F4544; the class is not written yet)
     virtual void vf_0x00(); // 0x005D28E0 slot 0x00 | virtual slot, introduced by escape::BsEscapeStageFishEvent
     virtual void vf_0x04(); // 0x005D28D0 slot 0x04 | virtual slot, introduced by escape::BsEscapeStageFishEvent
     virtual void CanInitialize() const; // 0x0052A438 slot 0x08 | libgarden

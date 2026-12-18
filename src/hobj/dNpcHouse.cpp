@@ -79,13 +79,10 @@ void NpcHouse::Build(const nn::math::VEC3* world)
     m_SmokePosition.y += world->y;
     m_SmokePosition.z += world->z;
 
-    u8 color[4];
-    Func1E63B0(color, 20);
-    m_Color[3] = color[3];
-    m_Color[2] = color[2];
-    m_Color[1] = color[1];
-    m_Color[0] = color[0];
-    g3d::SetConstantColor(m_pWallMaterial, 2, m_Color[3], m_Color[2], m_Color[1], -1);
+    sead::Color4u8 color;
+    env::GetColor4u8(&color, env::COLOR_NPC_HOUSE);
+    m_Color = color;
+    g3d::SetConstantColor(m_pWallMaterial, 2, m_Color.r, m_Color.g, m_Color.b, -1);
 }
 
 // 0x005353B4 (name is ours)
