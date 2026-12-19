@@ -1265,7 +1265,7 @@ void NpcTalkRecept::GetWord228(script::WordKey<9, int>* words, u32 index)
     mySearchCand<256> cand;
     cand.m_Num = VILLAGER_NUM;
     cand.Clear();
-    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = 0; i < VILLAGER_NUM; i++) {
         if (event::Func300928(npcs, i) != NULL) {
             cand.Add(i);
@@ -1925,7 +1925,7 @@ DECOMP_ALWAYS_INLINE bool NpcTalkRecept::SetVillagerIdWordInline(u16 villagerId,
 // 0x00239468 (name is ours)
 bool NpcTalkRecept::SetVillagerWord(const SvNpcRef* villager, u32 index)
 {
-    if (!Func302050(villager)) {
+    if (!villager->Func302050()) {
         return false;
     }
     return SetVillagerIdWordInline(villager->villagerId, index);
@@ -1972,8 +1972,8 @@ bool NpcTalkRecept::SetItemWord(const SvFgName* item, u32 index)
 // 0x00239730 (name is ours)
 bool NpcTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
 {
-    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, villager));
-    if (npc == NULL || !Func302050(&npc->npc)) {
+    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager));
+    if (npc == NULL || !npc->npc.Func302050()) {
         return false;
     }
     return SetVillagerIdWordInline(npc->npc.villagerId, index);

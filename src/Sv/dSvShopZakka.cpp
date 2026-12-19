@@ -19,6 +19,11 @@
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "Sv/dSvPlayer.h"
+#include "Ac/dAcFtr.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "Sv/dSvNpc.h"
+#include "Other/dHelpers30.h"
 
 namespace {
 // the items of the bulletin board of the Nooklings (the labels are the level + 5, + 8 or the time service labels)
@@ -34,7 +39,7 @@ const s32 s_RenewalValues[5] = {7, 10, 21, 30, 0};
 DECOMP_ALWAYS_INLINE SvFgName GetShopItem(const SvShopZakka* shop, u32 index)
 {
     if (shop->unk_0x80[index]) {
-        if (Func303BD4(&shop->nooklingsItems[index])) {
+        if (shop->nooklingsItems[index].Func303BD4()) {
             return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL));
         }
         return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN));
@@ -48,7 +53,7 @@ DECOMP_ALWAYS_INLINE s32 GetDaysToToday(const SvTime* time)
     nn::fnd::DateTimeParameters now;
     time::Func3004A8(&now);
     const nn::fnd::DateTimeParameters today = now;
-    return Func303850(time, &today, 1, 1);
+    return time->Func303850(&today, 1, 1);
 }
 
 // (inline) the town flags of the save data
@@ -89,8 +94,8 @@ void SvShopZakka::BuyItem(u32 stage, u32 index, s32 x, s32 z, bool isIgnoreMaste
     if (stage::GetCurrent() != static_cast<stage::Name>(stage)) {
         return;
     }
-    if (Func30B658(&item)) {
-        if (Func303BD4(&item)) {
+    if (item.Func30B658()) {
+        if (item.Func303BD4()) {
             ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_NOOKLINGS_WALL, isIgnoreMaster);
         } else {
             ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_GENERAL, isIgnoreMaster);
@@ -131,7 +136,7 @@ void SvShopZakka::Upgrade(u8 level)
     switch (level) {
     case 0:
         if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 0) {
-            Func30607C(&GetGardenData()->townData.shops.leif, 0);
+            GetGardenData()->townData.shops.leif.Func30607C(0);
         }
         unk_0x98 = 15;
         break;
@@ -145,14 +150,14 @@ void SvShopZakka::Upgrade(u8 level)
         break;
     case 3:
         if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 3) {
-            Func30607C(&GetGardenData()->townData.shops.leif, 3);
+            GetGardenData()->townData.shops.leif.Func30607C(3);
         }
         GetTownFlags()->unk_0x2_7 = 1;
         GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TIY, &day);
         break;
     case 4:
         if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 4) {
-            Func30607C(&GetGardenData()->townData.shops.leif, 4);
+            GetGardenData()->townData.shops.leif.Func30607C(4);
         }
         GetTownFlags()->unk_0x3_0 = 1;
         GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TT_EMPORIUM, &day);
@@ -206,7 +211,7 @@ DECOMP_NOINLINE void SvShopZakka::UpdateUpgrade(s32 days)
         if (days < 0) {
             time::SvTimeSetNow(&renovationDate);
             time::SvTimeNormalize(&renovationDate);
-        } else if (Func303850(&renovationDate, time::GetCurrentDate(), 1, 1) > 0) {
+        } else if (renovationDate.Func303850(time::GetCurrentDate(), 1, 1) > 0) {
             Upgrade(nooklingStateUnknown);
         }
     }
@@ -235,7 +240,7 @@ void SvShopZakka::UpdateDay(s32 days)
             time::Func3004A8(&now);
             const nn::fnd::DateTimeParameters today = now;
             time = renovationDate;
-            if (Func303850(&time, &today, 1, 1) == -1) {
+            if (time.Func303850(&today, 1, 1) == -1) {
                 isOpen = false;
             }
         }
@@ -246,7 +251,7 @@ void SvShopZakka::UpdateDay(s32 days)
                 time::Func3004A8(&now);
                 const nn::fnd::DateTimeParameters today = now;
                 time = renovationDate;
-                if (Func303850(&time, &today, 1, 1) == 1) {
+                if (time.Func303850(&today, 1, 1) == 1) {
                     isOpen = false;
                 }
             }
@@ -275,7 +280,7 @@ void SvShopZakka::PostNotices()
         time::Func3004A8(&now);
         const nn::fnd::DateTimeParameters today = now;
         time = renovationDate;
-        if (Func303850(&time, &today, 1, 1) == -1) {
+        if (time.Func303850(&today, 1, 1) == -1) {
             NoticeRenewal notice;
             SvBulletinBoardMessage message;
             nn::fnd::DateTimeParameters date;
@@ -285,7 +290,7 @@ void SvShopZakka::PostNotices()
             GetGardenData()->townData.bulletinBoard.Func302120(&message);
         }
     }
-    if (!IsRenovationDay() && time::SvTimeIsValid(&timeServiceTime) && Func75A6C8(&timeServiceTime, 1)) {
+    if (!IsRenovationDay() && time::SvTimeIsValid(&timeServiceTime) && timeServiceTime.Func75A6C8(1)) {
         NoticeTimeService notice;
         SvBulletinBoardMessage message;
         s32 label;
@@ -349,7 +354,7 @@ bool SvShopZakka::IsDayAfterRenovation() const
     time::Func3004A8(&now);
     const nn::fnd::DateTimeParameters today = now;
     time = renovationDate;
-    return Func303850(&time, &today, 1, 1) == 1;
+    return time.Func303850(&today, 1, 1) == 1;
 }
 
 // 0x00711C7C (name is ours)
@@ -363,7 +368,7 @@ bool SvShopZakka::IsDayBeforeRenovation() const
     time::Func3004A8(&now);
     const nn::fnd::DateTimeParameters today = now;
     time = renovationDate;
-    return Func303850(&time, &today, 1, 1) == -1;
+    return time.Func303850(&today, 1, 1) == -1;
 }
 
 // 0x00711D04 (name is ours)
@@ -377,13 +382,13 @@ DECOMP_NOINLINE bool SvShopZakka::IsRenovationDay() const
     time::Func3004A8(&now);
     const nn::fnd::DateTimeParameters today = now;
     time = renovationDate;
-    return Func303850(&time, &today, 1, 1) == 0;
+    return time.Func303850(&today, 1, 1) == 0;
 }
 
 // 0x00711DE0 (name is ours)
 bool SvShopZakka::IsTimeService() const
 {
-    return time::SvTimeIsValid(&timeServiceTime) && Func75A6C8(&timeServiceTime, 1);
+    return time::SvTimeIsValid(&timeServiceTime) && timeServiceTime.Func75A6C8(1);
 }
 
 // 0x0071228C (name is ours)
@@ -417,7 +422,7 @@ u32 SvShopZakka::GetTimeServiceHour() const
 }
 
 // 0x00759E24 (name is ours)
-bool SvShopZakka::IsNightOwlOrdinance() const
+DECOMP_NOINLINE bool SvShopZakka::IsNightOwlOrdinance() const
 {
     return GetGardenPlus()->data.townData.townFlags.nightOwlOrdinance;
 }
@@ -438,3 +443,10 @@ NoticeTimeService::~NoticeTimeService()
     // (only the base is destroyed)
 }
 } // namespace
+
+// 0x00759E00
+bool SvShopZakka::IsEarlyBirdOrdinance() const
+{
+    return GetGardenPlus()->data.townData.townFlags.earlyBirdOrdinance;
+}
+

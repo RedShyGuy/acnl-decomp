@@ -27,7 +27,7 @@ void SvTownWeather::Clear()
 // 0x00118AAC
 bool SvTownWeather::Update()
 {
-    if (time::SvTimeIsValid(&lastUpdate) && Func75A6C8(&lastUpdate, 1)) {
+    if (time::SvTimeIsValid(&lastUpdate) && lastUpdate.Func75A6C8(1)) {
         return false;
     }
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {

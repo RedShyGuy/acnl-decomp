@@ -2,7 +2,16 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvCensus.h"
 #include "Item/item_Api.h"
-
+#include "Other/dAddressBook.h"
+#include "Other/dHelpers31.h"
+#include "Sv/dSvHouse.h"
+#include "Sv/dSvPlayer.h"
+#include "Player/dPlayerWork.h"
+#include "Sv/dSvInitiative.h"
+#include "Sv/dSvStrc.h"
+#include "netgame/netgame_Api.h"
+#include "script/dScriptExtern.h"
+#include "Ac/dAcFtr.h"
 
 // 0x00724DF4 (name is ours)
 bool SvPlayerInventory::ContainsKind(item::Kind kind, ItemAppearance appearance) const
@@ -25,7 +34,7 @@ SvPlayerInventory::ItemAppearance SvPlayerInventory::GetAppearance(u32 index) co
 }
 
 // 0x007250DC | libgarden [tier A]
-const SvFgName* SvPlayerInventory::GetItem(unsigned int index, ItemAppearance* pAppearance) const
+DECOMP_NOINLINE const SvFgName* SvPlayerInventory::GetItem(unsigned int index, ItemAppearance* pAppearance) const
 {
     ItemAppearance appearance = ITEM_APPEARANCE_DEFAULT;
     if (pAppearance == NULL) {
@@ -94,4 +103,73 @@ DECOMP_NOINLINE bool SvPlayerInventory::SetItem(unsigned int index, const SvFgNa
         *pNewItem = newItem;
     }
     return true;
+}
+
+// 0x0023E72C (name is ours)
+bool SvPlayerInventory::HasAmuletInPockets() const
+{
+    for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
+        SvPlayerInventory::ItemAppearance appearance;
+        const SvFgName* item = GetItem(i, &appearance);
+        if (appearance == SvPlayerInventory::ITEM_APPEARANCE_DEFAULT && item->IsUsual() &&
+            item->GetKind() == item::KIND_AMULET) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x002BFF98 (the item into the slot of the pockets, as an unwrapped / wrapped item by appearance; isUnlocked: the new and
+// the old item become unlocked; the own player with a usual amulet in the pockets gets progress on the initiative
+// LuckyItem, not in a dream town)
+bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b)
+{
+    SvFgName oldItem;
+    if (!inventory->SetItem(slot, *item, static_cast<SvPlayerInventory::ItemAppearance>(a), &oldItem)) {
+        return false;
+    }
+    if (b != 0) {
+        // (the unlocked items follow the pockets in SvPlayer)
+        SvPlayerUnlockedItems* unlockedItems = reinterpret_cast<SvPlayerUnlockedItems*>(inventory + 1);
+        unlockedItems->Unlock(oldItem, false);
+        unlockedItems->Unlock(*item, false);
+    }
+    SvPlayer* own = g_PlayerWork.own.pPlayer;
+    if (own != NULL && &own->inventory == inventory) {
+        Func5C7230();
+        if (netgame::GetNetgameType() != netgame::TYPE_DREAM && inventory->HasAmuletInPockets()) {
+            SvPlayer* player = SvGetCurrentPlayer();
+            if (player != NULL) {
+                player->initiative.AddProgress(SvInitiative::LuckyItem, 1);
+            }
+        }
+    }
+    return true;
+}
+
+// 0x00323894
+bool SvPlayerInventory::SetAppearance(u32 index, ItemAppearance appearance)
+{
+    if (index < SIZE) {
+        appearances[index] = appearance;
+        return true;
+    }
+    return false;
+}
+
+// (the number of the free slots of the inventory: empty, or with an item that cannot be in the inventory)
+// 0x0072519C
+u32 SvPlayerInventory::Func72519C() const
+{
+    u32 count = 0;
+    for (u32 i = 0; i < 16; i++) {
+        const SvFgName* item = &items[i];
+        if (!item->IsEmpty() && !item->CanBeInInventory()) {
+            item = &SvFgName::s_Empty;
+        }
+        if (item->IsEmpty()) {
+            count++;
+        }
+    }
+    return count;
 }

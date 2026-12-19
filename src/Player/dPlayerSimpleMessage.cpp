@@ -245,7 +245,7 @@ void PlayerSimpleMessage::GetWord2C0(script::IWord* word, u32 index)
     {
         return;
     }
-    if (m_Item.IsUsual() || Func769190(&m_Item))
+    if (m_Item.IsUsual() || m_Item.Func769190())
     {
         script::WordFix<33> name = m_Item.GetName(NULL);
         word->Copy(name);

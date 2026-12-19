@@ -396,7 +396,7 @@ oml::framework::Result ScStage::UpdateInitialize()
                             const FgPlacement placement = Func71FF94(info, j);
                             if (placement.item.IsUsual()) {
                                 const u32 stage = i == 0 ? stage::NAME_CAMPING_CAR_A : stage::NAME_CAMPING_CAR_B;
-                                Func319770(placement.x, placement.z, placement.layer, Func319750(&placement.item),
+                                Func319770(placement.x, placement.z, placement.layer, placement.item.Func319750(),
                                            stage);
                             }
                         }
@@ -410,7 +410,7 @@ oml::framework::Result ScStage::UpdateInitialize()
 
         if (!(m_InitFlags & INIT_OFFSET_X)) {
             if (stage::GetOffsetX() != 0) {
-                Func1193A0(GetGardenPlus()->data.npcData.npcs);
+                GetGardenPlus()->data.npcData.villagers.Func1193A0();
             }
             m_InitFlags |= INIT_OFFSET_X;
         }
@@ -419,14 +419,14 @@ oml::framework::Result ScStage::UpdateInitialize()
         if (!(m_InitFlags & INIT_NPC_INFO)) {
             if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
                 stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent())) {
-                SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, m_NpcIndex);
+                SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(m_NpcIndex);
                 if (npc != NULL && !npc->status.unk_0x2_2) {
                     u8* entry = GetNpcEntry(npc->npc.villagerId);
                     if (entry != NULL) {
                         entry[15] = '\0';
                         const char* model = reinterpret_cast<const char*>(entry + 10);
                         if (m_NpcLoader.Load(model != NULL ? model : "wol04", NULL, 1)) {
-                            Func1134AC(npc, m_NpcLoader.m_pData);
+                            npc->Func1134AC(m_NpcLoader.m_pData);
                         }
                     }
                 } else if (m_NpcLoader.Cancel()) {
@@ -589,7 +589,7 @@ bool ScStage::EndFinalize()
     time::StartPlayTimer();
 
     if (!netgame::IsMultiPlayer() && stage::GetNext() == stage::NAME_RECYCLE_SHOP) {
-        Func20D838(&GetGardenData()->townData.shops.unk_0x13428);
+        GetGardenData()->townData.shops.unk_0x13428.Func20D838();
     }
     Func6D401C();
     if (HeapInit::s_pMyDesignWorkHeap != NULL) {
@@ -654,12 +654,12 @@ SvFgName ScStage::GetRandomRequestedItem()
     for (u32 i = 0; i < TicketList::ITEM_MAX; i++) {
         const SvFgName item = GetRequestedItem(i);
         if (item.IsUsual()) {
-            Func302F80(&items, &item);
+            items.Func302F80(&item);
             num++;
         }
     }
     if (num != 0) {
-        const SvFgName item = PickFgName(&items);
+        const SvFgName item = items.PickFgName();
         if (item.IsUsual()) {
             return item;
         }

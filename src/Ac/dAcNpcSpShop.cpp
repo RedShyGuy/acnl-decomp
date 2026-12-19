@@ -419,8 +419,8 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
     }
     const u8 kind = Func5652BC(unitX, unitZ);
     SvFgName found = Func6FABF0(unitX, unitZ);
-    if (kind == UNIT_KIND_COUNTER && (GetFgNameId(&found) == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_BOX ||
-                                      GetFgNameId(&found) == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_SIGN)) {
+    if (kind == UNIT_KIND_COUNTER && (found.GetFgNameId() == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_BOX ||
+                                      found.GetFgNameId() == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_SIGN)) {
         const SvFgName* items = GetGardenPlus()->data.townData.shops.unk_0x13428.items;
         if (items != NULL) {
             found = Func713BA4(items, Func564C4C(unitX, unitZ));
@@ -430,7 +430,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
         return false;
     }
     s32 value = 0;
-    if (!Func769190(&found)) {
+    if (!found.Func769190()) {
         if (!found.IsUsual()) {
             return false;
         }

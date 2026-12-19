@@ -10,6 +10,16 @@
 #include "net/dNet.h"
 #include "nn/os/os_Api.h"
 #include <cstring>
+#include "Bs/dBsNpcMgrExtern.h"
+#include "Other/dAddressBook.h"
+#include "Sv/dSvShared.h"
+#include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvHouse.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvNpc.h"
+#include "netgame/dSaveBlock.h"
+#include "netgame/netgame_Api.h"
+#include "time/time_Api.h"
 
 namespace netgame {
 
@@ -325,7 +335,7 @@ bool netgame::NetGameMgr::ConnectFriendMatch()
         m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_FRIEND_MATCH)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_FRIEND_MATCH;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -399,7 +409,7 @@ bool netgame::NetGameMgr::ConnectLocal()
         m_ConnectMgr.Connect(ConnectMgr::CONNECTION_LOCAL) && m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_LOCAL)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_LOCAL;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -497,7 +507,7 @@ void netgame::NetGameMgr::CheckReceiveCounter(PlayerNo player, u8 counter, bool 
 void netgame::NetGameMgr::ResetSaveBlock()
 {
     m_SaveBlock.Reset();
-    ClearVillager(&m_SaveBlock.m_Npc);
+    m_SaveBlock.m_Npc.ClearVillager();
     m_SaveBlock.m_Flags = 0;
 }
 
@@ -687,7 +697,7 @@ bool netgame::NetGameMgr::ConnectRandomMatch()
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_RANDOM_MATCH;
         m_IsConnectRandomMatch = true;
-        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.villagers.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -969,3 +979,9 @@ bool netgame::NetGameMgr::IsInSession(PlayerNo player, bool skipSelf) const
     return m_AvatarMgr.IsInSession(player, skipSelf);
 }
 } // namespace netgame
+
+// 0x001ADC04 (name is ours)
+void netgame::NetGameMgr::BuildKeptVillagerBlock()
+{
+    m_SaveBlock.BuildFromKeptVillager();
+}

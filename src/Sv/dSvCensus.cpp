@@ -8,6 +8,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "netgame/netgame_Api.h"
+#include "Sv/dSvPlayer.h"
 
 namespace {
 // (inline) value + add, kept in [0, max] (the stored value counts as signed)
@@ -2331,4 +2332,31 @@ void SvCensus::Clear()
         seaCreatureCatchCountsPerPlayer[i][2] = 0;
         seaCreatureCatchCountsPerPlayer[i][3] = 0;
     }
+}
+
+// 0x002FE758 (name is ours)
+void SvCensus::AddPerfectFruitGrownTotal(s32 value)
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        return;
+    }
+    perfectFruitGrown.totalPlayerStat = AddCapped(perfectFruitGrown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+}
+
+// 0x002FE7A8 (name is ours)
+void SvCensus::AddFruitGrownTotal(s32 value)
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        return;
+    }
+    fruitGrown.totalPlayerStat = AddCapped(fruitGrown.totalPlayerStat, value, CENSUS_COUNT_MAX);
+}
+
+// 0x002FE7F8 (name is ours)
+void SvCensus::AddFruitsGrownOnTheBeachTotal(s32 value)
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        return;
+    }
+    fruitsGrownOnTheBeach.totalPlayerStat = AddCapped(fruitsGrownOnTheBeach.totalPlayerStat, value, CENSUS_COUNT_MAX);
 }

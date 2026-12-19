@@ -56,6 +56,22 @@
 #include "Sv/dSvNpcGifts.h"
 #include "math/dRandom.h"
 #include "stage/stage_Extern.h"
+#include "Other/dAddressBook.h"
+#include "Other/dCatalogList.h"
+#include "Sv/dSvShared.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvPersonalId.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvNpcRef.h"
+#include "Sv/dSvPlayerInventory.h"
+#include "netgame/dNetGameMgr.h"
+#include "Sv/dSvTown.h"
+#include "Ac/dAcFtr.h"
+#include "Bs/dBsMenuItemExtern.h"
+#include "decomp.h"
+#include "event/dEventBase.h"
+#include "field/dFieldAttribute.h"
+#include "Sv/dSvFgName.h"
 
 namespace {
 
@@ -93,9 +109,9 @@ DECOMP_ALWAYS_INLINE void SpoilLostItemInPockets(SvNpcDataUnk1764E* data)
                 if (item.ChangeKind(item::KIND_LOST_QUEST, item::KIND_LOST_QUEST_DUST)) {
                     Func2BFF98(&player->inventory, slot, &item, 0, 1);
                 }
-                SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, data->villager);
+                SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(data->villager);
                 if (npc != NULL) {
-                    Func112FB0(npc, -2, player, 1);
+                    npc->Func112FB0(-2, player, 1);
                 }
                 return;
             }
@@ -113,63 +129,63 @@ DECOMP_ALWAYS_INLINE void ResetLostItem(SvNpcDataUnk1764E* data)
 } // namespace
 
 // 0x005BC7D4 (name is ours)
-void Func5BC7D4(SvNpcDataUnk173F0* data, s32 days)
+void SvNpcDataUnk173F0::Func5BC7D4(s32 days)
 {
     if (days == 0) {
-        if (data->unk_0x46.unk_0x8 < 33 && data->unk_0x46.unk_0x9 < 4) {
-            ClearNpcDataUnk173F0(data);
+        if (unk_0x46.unk_0x8 < 33 && unk_0x46.unk_0x9 < 4) {
+            ClearNpcDataUnk173F0();
         }
         return;
     }
     if (days > 0) {
-        s32 value = static_cast<s8>(data->unk_0x59) + days;
+        s32 value = static_cast<s8>(unk_0x59) + days;
         if (value < -2) {
             value = -2;
         } else if (value > 10) {
             value = 10;
         }
-        data->unk_0x59 = value;
+        unk_0x59 = value;
     }
-    if (data->unk_0x46.unk_0x8 < 33) {
-        ClearNpcDataUnk173F0(data);
+    if (unk_0x46.unk_0x8 < 33) {
+        ClearNpcDataUnk173F0();
     }
 }
 
 // 0x005BC830 (name is ours)
-void Func5BC830(SvNpcDataUnk173F0* data, u32 index, u8 value)
+void SvNpcDataUnk173F0::Func5BC830(u32 index, u8 value)
 {
     if (index < 3) {
-        data->unk_0x56[index] = value;
+        unk_0x56[index] = value;
     }
 }
 
 // 0x005BC840 (name is ours)
-void Func5BC840(SvNpcDataUnk173F0* data, u32 index)
+void SvNpcDataUnk173F0::Func5BC840(u32 index)
 {
     if (index < 3) {
-        data->unk_0x5A[1] |= 1 << index;
+        unk_0x5A[1] |= 1 << index;
     }
 }
 
 // 0x005BC85C
 SvNpcDataUnk173F0::SvNpcDataUnk173F0()
 {
-    ClearNpcDataUnk173F0(this);
+    this->ClearNpcDataUnk173F0();
     unk_0x59 = 0xFE;
     unk_0x46.unk_0x9 = 5;
 }
 
 // 0x005BC8C8 (name is ours)
-void Func5BC8C8(SvNpcDataUnk1764E* data)
+void SvNpcDataUnk1764E::Func5BC8C8()
 {
-    data->unk_0x8 = 33;
-    time::SvTimeClear(&data->time);
-    data->unk_0x9 = 0xFF;
-    data->unk_0xA = 9;
-    time::SvTimeSet(&data->time, *time::GetCurrentDate());
-    data->unk_0x8 = 33;
-    data->villager = -1;
-    data->unk_0x9 = 2;
+    unk_0x8 = 33;
+    time::SvTimeClear(&this->time);
+    unk_0x9 = 0xFF;
+    unk_0xA = 9;
+    time::SvTimeSet(&this->time, *time::GetCurrentDate());
+    unk_0x8 = 33;
+    villager = -1;
+    unk_0x9 = 2;
 }
 
 // 0x005BC914 (name is ours)
@@ -179,17 +195,17 @@ bool Func5BC914(SvNpcDataUnk1764E* /* data */)
 }
 
 // 0x005BC9B0 (name is ours)
-void Func5BC9B0(SvNpcDataUnk1764E* data)
+void SvNpcDataUnk1764E::Func5BC9B0()
 {
-    SpoilLostItemInPockets(data);
+    SpoilLostItemInPockets(this);
 }
 
 // 0x005BCAE0 (name is ours)
-void Func5BCAE0(SvNpcDataUnk1764E* record, s32 villager)
+void SvNpcDataUnk1764E::Func5BCAE0(s32 villager)
 {
-    record->unk_0x8 = 33;
-    record->unk_0x9 = 1;
-    record->villager = -1;
+    unk_0x8 = 33;
+    unk_0x9 = 1;
+    this->villager = -1;
     Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         return;
@@ -211,17 +227,17 @@ void Func5BCAE0(SvNpcDataUnk1764E* record, s32 villager)
         if (index >= 0) {
             s32 z = index / units.m_Width;
             s32 x = index % units.m_Width;
-            record->unk_0x8 = 13;
-            record->unk_0x9 = 0;
+            unk_0x8 = 13;
+            unk_0x9 = 0;
             const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
             if (now != NULL) {
-                time::SvTimeSet(&record->time, *now);
+                time::SvTimeSet(&this->time, *now);
             }
-            record->unk_0xA = 3;
-            record->villager = villager;
+            unk_0xA = 3;
+            this->villager = villager;
             SvFgNameSet set;
-            Func302978(&set, item::KIND_LOST_QUEST);
-            SvFgName item = PickFgName(&set);
+            set.Func302978(item::KIND_LOST_QUEST);
+            SvFgName item = set.PickFgName();
             field->PlaceItem(item, x + blockX, z + blockZ, 0);
             return;
         }
@@ -238,26 +254,26 @@ SvNpcDataUnk1764E::SvNpcDataUnk1764E()
 }
 
 // 0x005BCCCC (name is ours)
-void Func5BCCCC(SvNpcDataUnk1764E* data)
+void SvNpcDataUnk1764E::Func5BCCCC()
 {
     nn::fnd::DateTimeParameters today = *time::GetCurrentDate();
     time::Func308EF0(&today);
-    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&data->time);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&this->time);
     time::Func308EF0(&date);
     s32 days = time::Func2FD4D8(&today, &date, true);
-    if (data->villager == -1) {
+    if (villager == -1) {
         if (days < 0) {
-            time::SvTimeSet(&data->time, today);
+            time::SvTimeSet(&this->time, today);
         }
         return;
     }
     if (days >= 2) {
         RemoveLostItemFromField();
-        SpoilLostItemInPockets(data);
-        ResetLostItem(data);
+        SpoilLostItemInPockets(this);
+        ResetLostItem(this);
     } else if (days == 1) {
         if (RemoveLostItemFromField()) {
-            ResetLostItem(data);
+            ResetLostItem(this);
         }
     }
 }
@@ -277,7 +293,7 @@ DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, 
 
 DECOMP_ALWAYS_INLINE SvTimeCapsuleList* GetTimeCapsules()
 {
-    return &GetGardenData()->GetNpcData()->unk_0x1744C;
+    return &GetGardenData()->GetNpcData()->villagers.unk_0x17448;
 }
 
 // the time of the record becomes now (if there is a date)
@@ -291,10 +307,10 @@ DECOMP_ALWAYS_INLINE void SetTimeNow(SvTime* time)
 } // namespace
 
 // 0x005BBCF0 (name is ours)
-void Func5BBCF0(SvTimeCapsuleList* data, u32 saveNo)
+void SvTimeCapsuleList::Func5BBCF0(u32 saveNo)
 {
     for (s32 i = 0; i < 2; i++) {
-        Func5BAB68(&data->capsules[saveNo][i]);
+        capsules[saveNo][i].Func5BAB68();
     }
 }
 
@@ -323,7 +339,7 @@ void Func5BBD8C(SvTimeCapsuleList* capsules, s32 days)
 {
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 2; j++) {
-            Func5BADA0(&capsules->capsules[i][j], days);
+            capsules->capsules[i][j].Func5BADA0(days);
         }
     }
 }
@@ -345,65 +361,6 @@ void BuryTimeCapsule(s32 index, s32 x, s32 z)
     Func2C0608(player->letters, index);
 }
 
-// 0x005BBEFC (name is ours)
-void Func5BBEFC(SvMail* mail)
-{
-    if (mail->letterType & 0x20) {
-        return;
-    }
-    SvNpcData* npcData = GetGardenData()->GetNpcData();
-    SvTimeCapsuleList* capsules = &npcData->unk_0x1744C;
-    svqst::TimeCapsule* capsule = CapsuleAt(capsules, mail->letterType & 7);
-    if (!(mail->letterType & 8) || !(mail->letterType & 0x20)) {
-        u8 state = capsule->unk_0x9;
-        if (state < 3 || state >= 9) {
-            return;
-        }
-        if (state < 4) {
-            nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&capsule->time);
-            event::AddDays(&date, capsule->days);
-            if (!event::IsNotBefore(*time::GetCurrentDate(), date)) {
-                return;
-            }
-        }
-    }
-    s32 owner = -1;
-    for (s32 i = 0; i < 4; i++) {
-        if (&capsules->capsules[i][0] == capsule || &capsules->capsules[i][1] == capsule) {
-            owner = i;
-            break;
-        }
-    }
-    if (GetGardenPlus()->data.players.GetIndex(g_PlayerWork.own.pPlayer) == static_cast<u32>(owner)) {
-        SvNpc* npc = FindNpc(npcData->npcs, &capsule->npc);
-        if (npc != NULL) {
-            Func112FB0(npc, -4, NULL, 1);
-        }
-    }
-    Func5BAB68(capsule);
-}
-
-// 0x005BC064 (name is ours)
-void SendMysteryCatLetter(SvPlayer* player)
-{
-    SvMail mail;
-    SvFgName paper(SvFgName::NAME_BUTTERFLY_PAPER);
-    mail.Func306374("Mail_SP_Mysterycat", 1, &player->playerInfo, &paper, 25, NULL);
-    mail.Func769154(SvFgName(SvFgName::NAME_PIC_OF_BLANCA), 1);
-    if (!mail.Func2FF418(3, 0, NULL)) {
-        // (399: no villager)
-        Func30D960(&player->filledWithFF, 9, NPC_ID_VILLAGER_NUM, 0, 0);
-    }
-}
-
-// 0x005BC13C
-SvFgName GetTimeCapsuleItem(const SvMail* mail)
-{
-    SvFgName item(SvFgName::NAME_TIME_CAPSULE);
-    item.Func6BB828(mail->letterType & 7);
-    return item;
-}
-
 // 0x005BC160 (name is ours)
 bool Func5BC160(const SvFgName* item)
 {
@@ -416,7 +373,7 @@ bool Func5BC160(const SvFgName* item)
         return false;
     }
     svqst::TimeCapsule* capsule = CapsuleAt(capsules, Func76BD80(item));
-    Func5BA488(capsule, player);
+    capsule->Func5BA488(player);
     if (capsule->unk_0x9 == 6) {
         capsule->unk_0x9 = 10;
     } else {
@@ -433,13 +390,13 @@ DECOMP_ALWAYS_INLINE s32 PickFreeVillager()
 {
     s32 num = 0;
     s32 found = -1;
-    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = 0; i < 10; i++) {
         SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
         if (npc == NULL || npc->unk_0x250E != 0) {
             continue;
         }
-        Bits64 bits = Func30E90C(npcs, npc, 2, 1, 0, 0);
+        Bits64 bits = SvVillagers::FromNpcs(npcs)->Func30E90C(npc, 2, 1, 0, 0);
         u32 count = 0;
         for (u32 bit = 0; bit < 33; bit++) {
             if (((reinterpret_cast<const u8*>(&bits)[bit >> 3] >> (bit & 7)) & 1) == 1) {
@@ -465,35 +422,35 @@ u32 Func5BC218()
 }
 
 // 0x005BC320 (name is ours)
-void Func5BC320(SvPlayerUnk8DFA* data)
+void SvPlayerUnk8DFA::Func5BC320()
 {
-    if (data->unk_0xC >= 0) {
+    if (unk_0xC >= 0) {
         return;
     }
     s32 villager = PickFreeVillager();
     if (static_cast<u32>(villager) < 10) {
-        data->unk_0xC = villager;
+        unk_0xC = villager;
     }
 }
 
 // 0x005BC43C (name is ours)
-void Func5BC43C(SvPlayerUnk8DFA* data, u8 value)
+void SvPlayerUnk8DFA::Func5BC43C(u8 value)
 {
-    s8 old = data->unk_0xC;
-    data->unk_0x8 = 33;
-    time::SvTimeClear(&data->time);
-    data->unk_0x9 = 0xFF;
-    data->unk_0xA = 9;
-    data->villager = -1;
-    data->unk_0xC = old;
+    s8 old = unk_0xC;
+    unk_0x8 = 33;
+    time::SvTimeClear(&this->time);
+    unk_0x9 = 0xFF;
+    unk_0xA = 9;
+    villager = -1;
+    unk_0xC = old;
     if (Func51D8A4() == old) {
         Func2FE520(-1);
     }
-    data->unk_0x8 = 4;
-    data->unk_0x9 = 0;
-    SetTimeNow(&data->time);
-    data->unk_0xA = 3;
-    data->villager = value;
+    unk_0x8 = 4;
+    unk_0x9 = 0;
+    SetTimeNow(&this->time);
+    unk_0xA = 3;
+    villager = value;
 }
 
 // 0x005BC4C0
@@ -515,14 +472,14 @@ SvPlayerUnk8DFA::~SvPlayerUnk8DFA()
 }
 
 // 0x005BC520 (name is ours)
-bool Func5BC520(SvNpcDataUnk173F0* data, bool fromRecord, SvPlayer* player)
+bool SvNpcDataUnk173F0::Func5BC520(bool fromRecord, SvPlayer* player)
 {
     // (a name that is built and not used: a removed debug output)
     sead::FixedSafeString<32> name(sead::SafeStringBase<char>("_%s_Q10"));
-    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     SvNpc* npc;
     if (fromRecord) {
-        npc = static_cast<SvNpc*>(event::Func300928(npcs, static_cast<s8>(data->unk_0x56[0])));
+        npc = static_cast<SvNpc*>(event::Func300928(npcs, static_cast<s8>(unk_0x56[0])));
     } else {
         npc = Func119114(npcs, player->filledWithFF.villagerIds[4]);
     }
@@ -530,40 +487,40 @@ bool Func5BC520(SvNpcDataUnk173F0* data, bool fromRecord, SvPlayer* player)
         return false;
     }
     SvMail mail;
-    Func30D044(&mail, npc->npc.villagerId, &player->playerInfo, 4,
+    mail.Func30D044(npc->npc.villagerId, &player->playerInfo, 4,
                SvFgName::s_Empty, -1);
     u8 result;
     if (mail.Func2FF418(6, !fromRecord, &result)) {
         return true;
     }
-    Func30D960(&player->filledWithFF, 4, npc->npc.villagerId, 0, 0);
+    player->filledWithFF.Func30D960(4, npc->npc.villagerId, 0, 0);
     return false;
 }
 
 // 0x005BC708 (name is ours)
-void Func5BC708(SvNpcDataUnk173F0* data, AcNpcNml* a, AcNpcNml* b, AcNpcNml* c, const SvPlayerId* player)
+void SvNpcDataUnk173F0::Func5BC708(AcNpcNml* a, AcNpcNml* b, AcNpcNml* c, const SvPlayerId* player)
 {
-    ClearNpcDataUnk173F0(data);
-    SvNpcDataUnk1764E* record = &data->unk_0x46;
+    ClearNpcDataUnk173F0();
+    SvNpcDataUnk1764E* record = &unk_0x46;
     record->unk_0x8 = 18;
     record->unk_0x9 = 0;
     SetTimeNow(&record->time);
     record->unk_0xA = 9;
-    data->unk_0x46.unk_0x9 = 0;
+    unk_0x46.unk_0x9 = 0;
     if (a != NULL) {
-        data->unk_0x56[0] = a->m_VillagerIndex;
+        unk_0x56[0] = a->m_VillagerIndex;
     }
     if (b != NULL) {
-        data->unk_0x56[1] = b->m_VillagerIndex;
+        unk_0x56[1] = b->m_VillagerIndex;
     }
     if (c != NULL) {
-        data->unk_0x56[2] = c->m_VillagerIndex;
+        unk_0x56[2] = c->m_VillagerIndex;
     }
-    netgame::AssignPlayerId(&data->unk_0x0, player);
+    netgame::AssignPlayerId(&unk_0x0, player);
     // (an empty loop over the three villagers: its body was removed)
     for (s32 i = 0; i < 3; i++) {
     }
-    data->unk_0x5A[0] = GetRandom(2) * 5 + 10;
+    unk_0x5A[0] = GetRandom(2) * 5 + 10;
 }
 
 namespace {
@@ -591,7 +548,7 @@ DECOMP_ALWAYS_INLINE void StartRequestHead(T* data, u8 topic)
 // the signature is set to the villager
 DECOMP_ALWAYS_INLINE void SetSignature(SvPetitionSignature* signature, const SvNpc* npc)
 {
-    AssignTownId(&signature->town, &npc->npc.townData1);
+    signature->town.AssignTownId(&npc->npc.townData1);
     signature->villagerId = npc->npc.villagerId;
 }
 
@@ -612,7 +569,7 @@ DECOMP_ALWAYS_INLINE void ClearAppointment(SvNpcDataUnk173A4* data)
 DECOMP_ALWAYS_INLINE void SendItemResult(const SvFgName* item, u8 value)
 {
     ItemResultPayload payload;
-    payload.itemId = GetFgNameId(item);
+    payload.itemId = item->GetFgNameId();
     payload.value = value;
     Func7D20C8(4, &payload);
 }
@@ -647,15 +604,15 @@ bool Func5BA114(s32* value, u32 topic)
 }
 
 // 0x005BD6CC (name is ours)
-void Func5BD6CC(SvPlayerUnk8E08* data, SvPlayer* player)
+void SvPlayerUnk8E08::Func5BD6CC(SvPlayer* player)
 {
-    data->unk_0x8 = 33;
-    time::SvTimeClear(&data->time);
-    data->unk_0x9 = 0xFF;
-    data->unk_0xA = 9;
-    time::SvTimeSet(&data->time, *time::GetCurrentDate());
-    Func5BD8D4(data, player);
-    data->unk_0x9 = 4;
+    unk_0x8 = 33;
+    time::SvTimeClear(&this->time);
+    unk_0x9 = 0xFF;
+    unk_0xA = 9;
+    time::SvTimeSet(&this->time, *time::GetCurrentDate());
+    Func5BD8D4(player);
+    unk_0x9 = 4;
 }
 
 // 0x005BD720 (name is ours)
@@ -688,36 +645,36 @@ bool Func5BD720(SvPlayer* player)
 }
 
 // 0x005BD81C (name is ours)
-void Func5BD81C(SvPlayerUnk8E08* data, s32 days, SvPlayer* player)
+void SvPlayerUnk8E08::Func5BD81C(s32 days, SvPlayer* player)
 {
-    switch (data->unk_0x9) {
+    switch (unk_0x9) {
     case 0:
         if (days > 0) {
-            if (Func7578D8(data, NULL)) {
-                data->unk_0x9 = 2;
+            if (Func7578D8(this, NULL)) {
+                unk_0x9 = 2;
             }
         } else if (days != 0) {
-            Func5BD8D4(data, player);
+            Func5BD8D4(player);
         }
         break;
     case 1:
         SvAddActivityOf(SV_ACTIVITY_VILLAGER_FAVOR, &player->playerInfo.playerData, 1);
         if (player != NULL) {
-            Func24BE64(&player->badges, 22, 1);
+            player->badges.Func24BE64(22, 1);
         }
         // fall through
     case 2:
         if (days != 0) {
-            Func5BD8D4(data, player);
+            Func5BD8D4(player);
         }
         break;
     }
 }
 
 // 0x005BD8D4 (name is ours)
-void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player)
+void SvPlayerUnk8E08::Func5BD8D4(SvPlayer* player)
 {
-    if (player != NULL && player->playerInfo.IsValid() && data->unk_0x8 < 33 && data->unk_0x9 < 3) {
+    if (player != NULL && player->playerInfo.IsValid() && unk_0x8 < 33 && unk_0x9 < 3) {
         SvPlayerInventory* inventory = &player->inventory;
         for (u32 slot = 0; slot < 16; slot++) {
             SvFgName item(*inventory->GetItem(slot));
@@ -727,9 +684,9 @@ void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player)
             }
         }
     }
-    data->unk_0x8 = 33;
-    data->unk_0x9 = 3;
-    SvPlayerUnk8E08* petition = data;
+    unk_0x8 = 33;
+    unk_0x9 = 3;
+    SvPlayerUnk8E08* petition = this;
     ClearTownId(&petition->asker.town);
     petition->asker.villagerId = 0xFFFF;
     for (u32 i = 0; i < 6; i++) {
@@ -740,26 +697,26 @@ void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player)
 }
 
 // 0x005BD9F4 (name is ours)
-void Func5BD9F4(SvPlayerUnk8E08* data, SvPlayer* player, AcNpcNml* npc)
+void SvPlayerUnk8E08::Func5BD9F4(SvPlayer* player, AcNpcNml* npc)
 {
-    Func5BD8D4(data, player);
-    SvPlayerUnk8E08* petition = data;
+    Func5BD8D4(player);
+    SvPlayerUnk8E08* petition = this;
     petition->unk_0xB4 = Func51DE28();
     SvNpc* svNpc = npc->m_pSvNpc;
     NpcNmlRecord* record = npc->m_pRecord;
     if (record != NULL && svNpc != NULL) {
-        StartRequestHead(data, record->unk_0x24);
+        StartRequestHead(this, record->unk_0x24);
         SetSignature(&petition->asker, svNpc);
     }
 }
 
 // 0x005BDA70 (name is ours)
-void Func5BDA70(SvPlayerUnk8E08* data, AcNpcNml* npc)
+void SvPlayerUnk8E08::Func5BDA70(AcNpcNml* npc)
 {
-    if (npc->m_pSvNpc == NULL || !Func302050(&npc->m_pSvNpc->npc)) {
+    if (npc->m_pSvNpc == NULL || !npc->m_pSvNpc->npc.Func302050()) {
         return;
     }
-    SvPlayerUnk8E08* petition = data;
+    SvPlayerUnk8E08* petition = this;
     for (u32 i = 0; i < 6; i++) {
         SvPetitionSignature* signature = &petition->signatures[i];
         if (!signature->town.IsValid()) {
@@ -782,51 +739,51 @@ SvPlayerUnk8E08::~SvPlayerUnk8E08()
 }
 
 // 0x005BDB2C (name is ours)
-void Func5BDB2C(SvPlayerUnk8D4C* data)
+void SvPlayerUnk8D4C::Func5BDB2C()
 {
-    ClearRequestHead(data);
-    data->unk_0xC = 0;
-    data->unk_0xE = 6;
-    data->unk_0xF = 0xFF;
+    ClearRequestHead(this);
+    unk_0xC = 0;
+    unk_0xE = 6;
+    unk_0xF = 0xFF;
 }
 
 // 0x005BDB70 (name is ours)
-void Func5BDB70(SvPlayerUnk8D4C* data, u8 kind, u32 value, s32 villager)
+void SvPlayerUnk8D4C::Func5BDB70(u8 kind, u32 value, s32 villager)
 {
     if (kind >= 6) {
         return;
     }
-    Func5BDB2C(data);
-    StartRequestHead(data, 1);
-    data->unk_0xE = kind;
-    data->unk_0xF = villager;
+    Func5BDB2C();
+    StartRequestHead(this, 1);
+    unk_0xE = kind;
+    unk_0xF = villager;
     if ((kind == 2 && value >= 5) || (kind == 5 && value >= 2)) {
-        Func5BDB2C(data);
+        Func5BDB2C();
         return;
     }
-    data->unk_0xC = value;
+    unk_0xC = value;
 }
 
 // 0x005BDC5C (name is ours)
-void Func5BDC5C(SvPlayerUnk8D4C* data, s32 days)
+void SvPlayerUnk8D4C::Func5BDC5C(s32 days)
 {
     if (days == 0) {
-        if (!time::IsFlagBit3() || data->unk_0x8 >= 33 || data->unk_0x9 != 0) {
+        if (!time::IsFlagBit3() || unk_0x8 >= 33 || unk_0x9 != 0) {
             return;
         }
-        const nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&data->time);
+        const nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&this->time);
         if (Func2FB6DC(*time::GetCurrentDate(), date)) {
             return;
         }
     }
-    Func5BDB2C(data);
+    Func5BDB2C();
 }
 
 // 0x005BDD04
 SvPlayerUnk8D4C::SvPlayerUnk8D4C()
 {
     // (after the constructor of SvNpcDataUnk1764E the record is cleared)
-    Func5BDB2C(this);
+    this->Func5BDB2C();
 }
 
 // 0x005BDD6C
@@ -836,45 +793,45 @@ SvPlayerUnk8D4C::~SvPlayerUnk8D4C()
 }
 
 // 0x005BDD70 (name is ours)
-void Func5BDD70(SvPlayerUnk8D5C* data)
+void SvPlayerUnk8D5C::Func5BDD70()
 {
-    ClearRequestHead(data);
-    data->unk_0xC = SvFgName::NAME_EMPTY;
-    data->unk_0xE = 4;
-    data->unk_0xF = 0xFF;
+    ClearRequestHead(this);
+    unk_0xC = SvFgName::NAME_EMPTY;
+    unk_0xE = 4;
+    unk_0xF = 0xFF;
 }
 
 // 0x005BDDB8 (name is ours)
-void Func5BDDB8(SvPlayerUnk8D5C* data, u8 kind, const SvFgName& item, s32 villager)
+void SvPlayerUnk8D5C::Func5BDDB8(u8 kind, const SvFgName& item, s32 villager)
 {
     if (kind >= 4) {
         return;
     }
-    Func5BDD70(data);
-    StartRequestHead(data, 2);
-    data->unk_0xC = GetFgNameId(&item);
-    data->unk_0xE = kind;
-    data->unk_0xF = villager;
+    Func5BDD70();
+    StartRequestHead(this, 2);
+    unk_0xC = item.GetFgNameId();
+    unk_0xE = kind;
+    unk_0xF = villager;
 }
 
 // 0x005BDE58 (name is ours)
-void Func5BDE58(SvPlayerUnk8D5C* data, s32 days)
+void SvPlayerUnk8D5C::Func5BDE58(s32 days)
 {
     if (days == 0) {
         return;
     }
-    if (data->unk_0x8 < 33 && days == 1 && data->unk_0x9 == 0) {
-        data->unk_0x9 = 1;
+    if (unk_0x8 < 33 && days == 1 && unk_0x9 == 0) {
+        unk_0x9 = 1;
         return;
     }
-    Func5BDD70(data);
+    Func5BDD70();
 }
 
 // 0x005BDECC
 SvPlayerUnk8D5C::SvPlayerUnk8D5C()
 {
     // (after the constructor of SvNpcDataUnk1764E the record is cleared)
-    Func5BDD70(this);
+    this->Func5BDD70();
 }
 
 // 0x005BDF38
@@ -884,30 +841,29 @@ SvPlayerUnk8D5C::~SvPlayerUnk8D5C()
 }
 
 // 0x005BDF3C (name is ours)
-void Func5BDF3C(SvNpcDataUnk173A4* data)
+void SvNpcDataUnk173A4::Func5BDF3C()
 {
     const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
-    data->unk_0x22 = now->hour;
-    data->unk_0x23 = now->minute;
+    unk_0x22 = now->hour;
+    unk_0x23 = now->minute;
 }
 
 // 0x005BDF5C (name is ours)
-void Func5BDF5C(SvNpcDataUnk173A4* data, u8 topic, const SvPersonalId* player, s32 villagerIndex, u8 hour, u8 minute,
-                const nn::fnd::DateTimeParameters* now)
+void SvNpcDataUnk173A4::Func5BDF5C(u8 topic, const SvPersonalId* player, s32 villagerIndex, u8 hour, u8 minute, const nn::fnd::DateTimeParameters* now)
 {
-    ClearAppointment(data);
-    data->unk_0x16.unk_0x8 = topic;
-    data->unk_0x16.unk_0x9 = 0;
-    time::SvTimeSet(&data->unk_0x16.time, *now);
-    data->unk_0x16.unk_0xA = 8;
-    netgame::AssignPlayerId(&data->unk_0x0, &player->playerData);
-    data->unk_0x16.villager = villagerIndex;
+    ClearAppointment(this);
+    unk_0x16.unk_0x8 = topic;
+    unk_0x16.unk_0x9 = 0;
+    time::SvTimeSet(&unk_0x16.time, *now);
+    unk_0x16.unk_0xA = 8;
+    netgame::AssignPlayerId(&unk_0x0, &player->playerData);
+    unk_0x16.villager = villagerIndex;
     if (topic == 15 || topic == 17) {
         // in an hour
         nn::fnd::DateTimeParameters date = *now;
         Func312848(&date, 0, 1, 0, 0);
-        data->unk_0x22 = date.hour;
-        data->unk_0x23 = date.minute;
+        unk_0x22 = date.hour;
+        unk_0x23 = date.minute;
         return;
     }
     NpcNmlRecord* record = Func2FE4A0(villagerIndex);
@@ -918,116 +874,116 @@ void Func5BDF5C(SvNpcDataUnk173A4* data, u8 topic, const SvPersonalId* player, s
             record->unk_0x44 |= 2;
         }
     }
-    if (Func305AC0(GetGardenData()->GetNpcData()->npcs, villagerIndex) != NULL) {
-        data->unk_0x22 = hour;
-        data->unk_0x23 = minute;
+    if (GetGardenData()->GetNpcData()->villagers.Func305AC0(villagerIndex) != NULL) {
+        unk_0x22 = hour;
+        unk_0x23 = minute;
         return;
     }
-    ClearAppointment(data);
+    ClearAppointment(this);
 }
 
 // 0x005BE0E4 (name is ours)
-void Func5BE0E4(SvNpcDataUnk173A4* data)
+DECOMP_NOINLINE void SvNpcDataUnk173A4::Func5BE0E4()
 {
-    SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, data->unk_0x16.villager);
-    SvPlayer* player = GetGardenData()->players.Find(&data->unk_0x0);
+    SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(unk_0x16.villager);
+    SvPlayer* player = GetGardenData()->players.Find(&unk_0x0);
     if (npc != NULL && player != NULL) {
-        const u8 topic = data->unk_0x16.unk_0x8;
+        const u8 topic = unk_0x16.unk_0x8;
         bool isLate;
         if (topic == 14 || topic == 15) {
-            isLate = data->unk_0x16.unk_0x9 < 2;
+            isLate = unk_0x16.unk_0x9 < 2;
         } else if (topic == 16 || topic == 17) {
-            isLate = data->unk_0x16.unk_0x9 < 3;
+            isLate = unk_0x16.unk_0x9 < 3;
         } else {
             isLate = false;
         }
         if (isLate) {
-            const u8 state = data->unk_0x16.unk_0x9;
-            const bool isBit2 = (data->unk_0x24 >> 2) & 1;
+            const u8 state = unk_0x16.unk_0x9;
+            const bool isBit2 = (unk_0x24 >> 2) & 1;
             if (topic == 14 || topic == 15) {
                 if (state == 1) {
-                    Func112FB0(npc, -2, player, 1);
+                    npc->Func112FB0(-2, player, 1);
                 } else if (!isBit2) {
-                    Func112FB0(npc, -5, player, 1);
+                    npc->Func112FB0(-5, player, 1);
                 }
             } else if (state == 1 || !isBit2) {
-                Func112FB0(npc, -3, player, 1);
+                npc->Func112FB0(-3, player, 1);
             }
         }
     }
-    ClearAppointment(data);
+    ClearAppointment(this);
 }
 
 // 0x005BE20C (name is ours)
-void Func5BE20C(SvNpcDataUnk173A4* data, u32 bit)
+void SvNpcDataUnk173A4::Func5BE20C(u32 bit)
 {
-    data->unk_0x24 |= 1 << bit;
+    unk_0x24 |= 1 << bit;
 }
 
 // 0x005BE220 (name is ours)
-void Func5BE220(SvPlayerUnk8D6C* data, u32 value)
+void SvPlayerUnk8D6C::Func5BE220(u32 value)
 {
-    SendItemResult(&data->unk_0xC, value);
-    data->unk_0x9 = value != 0 ? 1 : 2;
+    SendItemResult(&unk_0xC, value);
+    unk_0x9 = value != 0 ? 1 : 2;
 }
 
 // 0x005BE25C (name is ours)
-void Func5BE25C(SvPlayerUnk8D6C* data)
+void SvPlayerUnk8D6C::Func5BE25C()
 {
-    if (data->unk_0x9 != 2) {
+    if (unk_0x9 != 2) {
         return;
     }
-    SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, data->unk_0x14);
+    SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(unk_0x14);
     if (npc != NULL) {
-        const s32 index = data->unk_0x16;
-        SvFgName item(data->unk_0xC);
-        SvFgName old = Func310880(npc, index);
+        const s32 index = unk_0x16;
+        SvFgName item(unk_0xC);
+        SvFgName old = npc->Func310880(index);
         if (!old.IsEmpty()) {
-            Func11262C(npc, &old);
+            npc->Func11262C(&old);
         }
-        Func112D48(npc, index, &item, 1);
-        Func1138BC(npc, index);
+        npc->Func112D48(index, &item, 1);
+        npc->Func1138BC(index);
     }
-    SendItemResult(&data->unk_0xC, 1);
-    data->unk_0x9 = 1;
+    SendItemResult(&unk_0xC, 1);
+    unk_0x9 = 1;
 }
 
 // 0x005BE334 (name is ours)
-void Func5BE334(SvPlayerUnk8D6C* data)
+void SvPlayerUnk8D6C::Func5BE334()
 {
-    ClearRequestHead(data);
-    data->unk_0xC = data->unk_0x10 = SvFgName::s_Empty;
-    data->unk_0x14 = 0xFF;
-    data->unk_0x15 = 7;
-    data->unk_0x16 = -1;
+    ClearRequestHead(this);
+    unk_0xC = unk_0x10 = SvFgName::s_Empty;
+    unk_0x14 = 0xFF;
+    unk_0x15 = 7;
+    unk_0x16 = -1;
 }
 
 // 0x005BE390 (name is ours)
-void Func5BE390(SvPlayerUnk8D6C* data, s32 index)
+void SvPlayerUnk8D6C::Func5BE390(s32 index)
 {
     NpcNmlRecord* record = Func2FE4A0(index);
     if (record == NULL) {
         return;
     }
-    Func5BE334(data);
-    StartRequestHead(data, 5);
-    data->unk_0x14 = index;
-    data->unk_0x15 = record->unk_0x4D;
-    data->unk_0x16 = record->unk_0x4C;
+    Func5BE334();
+    StartRequestHead(this, 5);
+    unk_0x14 = index;
+    unk_0x15 = record->unk_0x4D;
+    unk_0x16 = record->unk_0x4C;
 }
 
 // 0x005BE444 (name is ours)
-void Func5BE444(SvPlayerUnk8D6C* data)
+void SvPlayerUnk8D6C::Func5BE444()
 {
-    Func5BE25C(data);
-    Func5BE334(data);
+    Func5BE25C();
+    Func5BE334();
 }
 
 // 0x005BE570
 SvPlayerUnk8D6C::SvPlayerUnk8D6C()
 {
     // (after the constructor of SvNpcDataUnk1764E the record is cleared)
-    Func5BE334(this);
+    this->Func5BE334();
 }
 
 // 0x005BE604 (name is ours)
@@ -1039,7 +995,7 @@ u32 Func5BE604(u32 value)
 // 0x005BE63C (name is ours)
 u32 Func5BE63C(u32 villagerIndex)
 {
-    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, villagerIndex));
+    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villagerIndex));
     if (npc == NULL) {
         return 33;
     }
@@ -1075,7 +1031,7 @@ s32 Func5BE704(u32 topic, AcNpcNml* npc)
     }
     BitSet32 villagers;
     villagers.Init(10, true);
-    const s32 sick = GetSickVillager(GetGardenData()->GetNpcData()->npcs, false);
+    const s32 sick = GetSickVillager(GetGardenData()->GetNpcData()->villagers.npcs, false);
     const s32 self = npc->m_VillagerIndex;
     for (s32 i = 0; i < 10; i++) {
         if (!Func51D530(i, sick, self)) {
@@ -1089,11 +1045,11 @@ s32 Func5BE704(u32 topic, AcNpcNml* npc)
 }
 
 // 0x005BE840 (name is ours)
-bool Func5BE840(SvPlayerUnk8D84* data, AcNpc* npc, u32 value)
+bool SvPlayerUnk8D84::Func5BE840(AcNpc* npc, u32 value)
 {
     // (true when the request is started; the callers do not read it)
     AcNpcNml* nml = static_cast<AcNpcNml*>(npc);
-    Func5BEBCC(data);
+    Func5BEBCC();
     NpcNmlRecord* record = nml->m_pRecord;
     SvNpc* svNpc = nml->m_pSvNpc;
     if (record == NULL || svNpc == NULL) {
@@ -1117,12 +1073,12 @@ bool Func5BE840(SvPlayerUnk8D84* data, AcNpc* npc, u32 value)
     const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
     // (by day: 5:00 to 21:59)
     const u8 kind = static_cast<u32>(now->hour - 5) < 17 ? 2 : 4;
-    Func6148BC(&data->mini1, &svNpc->npc);
-    SvNpc* other = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, value));
+    Func6148BC(&mini1, &svNpc->npc);
+    SvNpc* other = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, value));
     if (other == NULL) {
         return false;
     }
-    Func6148BC(&data->mini2, &other->npc);
+    Func6148BC(&mini2, &other->npc);
     SvFgNameSet set;
     set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, true, false);
     set.KeepClothesSex(item::CLOTHES_SEX_ANY);
@@ -1133,56 +1089,56 @@ bool Func5BE840(SvPlayerUnk8D84* data, AcNpc* npc, u32 value)
         set.AddOfKind(item::KIND_FRUIT, 0, false);
     }
     SvFgName shirt(other->shirt);
-    RemoveFgName(&set, &shirt);
-    data->unk_0x6C = PickFgName(&set);
-    data->unk_0x8 = topic;
-    data->unk_0x9 = 0;
-    time::SvTimeSet(&data->time, *now);
-    data->unk_0xA = kind;
+    set.RemoveFgName(&shirt);
+    unk_0x6C = set.PickFgName();
+    unk_0x8 = topic;
+    unk_0x9 = 0;
+    time::SvTimeSet(&this->time, *now);
+    unk_0xA = kind;
     return true;
 }
 
 // 0x005BEB3C (name is ours)
-void Func5BEB3C(SvPlayerUnk8D84* data, SvPlayer* player)
+void SvPlayerUnk8D84::Func5BEB3C(SvPlayer* player)
 {
     if (player != NULL) {
         SvPlayerInventory* inventory = &player->inventory;
         for (u32 slot = 0; slot < 16; slot++) {
             if (inventory->GetAppearance(slot) == SvPlayerInventory::ITEM_APPEARANCE_MAIL &&
-                Func2FE704(inventory->GetItem(slot), &data->unk_0x6C)) {
+                Func2FE704(inventory->GetItem(slot), &unk_0x6C)) {
                 inventory->SetAppearance(slot, SvPlayerInventory::ITEM_APPEARANCE_WRAP_PRESENT);
                 break;
             }
         }
     }
-    Func5BEBCC(data);
+    Func5BEBCC();
 }
 
 // 0x005BEBCC (name is ours)
-void Func5BEBCC(SvPlayerUnk8D84* data)
+void SvPlayerUnk8D84::Func5BEBCC()
 {
-    ClearRequestHead(data);
+    ClearRequestHead(this);
     for (u32 i = 0; i < 2; i++) {
-        Func30836C(&(&data->mini1)[i]);
+        (&(&mini1)[i])->Func30836C();
     }
-    data->unk_0x6C = SvFgName::s_Empty;
-    data->unk_0x74 = 0;
-    data->unk_0x75 = 0;
+    unk_0x6C = SvFgName::s_Empty;
+    unk_0x74 = 0;
+    unk_0x75 = 0;
 }
 
 // 0x005BEC34 (name is ours)
-void Func5BEC34(SvPlayerUnk8D84* data, u32 bit)
+void SvPlayerUnk8D84::Func5BEC34(u32 bit)
 {
     if (bit < 5) {
-        data->unk_0x74 |= 1 << bit;
+        unk_0x74 |= 1 << bit;
     }
 }
 
 // 0x005BEC50 (name is ours)
-void Func5BEC50(SvPlayerUnk8D84* data, u32 bit)
+void SvPlayerUnk8D84::Func5BEC50(u32 bit)
 {
     if (bit < 6) {
-        data->unk_0x75 |= 1 << bit;
+        unk_0x75 |= 1 << bit;
     }
 }
 
@@ -1190,11 +1146,11 @@ void Func5BEC50(SvPlayerUnk8D84* data, u32 bit)
 SvPlayerUnk8D84::SvPlayerUnk8D84()
 {
     // (after the constructor of SvNpcDataUnk1764E the record is cleared)
-    Func5BEBCC(this);
+    this->Func5BEBCC();
 }
 
 // 0x005BECC4 (name is ours)
-void Func5BECC4(SvPlayerUnk8EBE* data, SvPlayer* player, u8 index, s32 days)
+void SvPlayerUnk8EBE::Func5BECC4(SvPlayer* player, u8 index, s32 days)
 {
     if (player == NULL) {
         return;
@@ -1203,7 +1159,7 @@ void Func5BECC4(SvPlayerUnk8EBE* data, SvPlayer* player, u8 index, s32 days)
     if (!person->IsValid() || index >= 11) {
         return;
     }
-    SvPlayerUnk8EBE* letters = data;
+    SvPlayerUnk8EBE* letters = this;
     u16* villager = &letters->villagerIds[index];
     if (*villager == 0xFFFF) {
         return;
@@ -1303,9 +1259,9 @@ void Func5BECC4(SvPlayerUnk8EBE* data, SvPlayer* player, u8 index, s32 days)
             SvMail mail;
             u8 personality = entry->kinds >> 4;
             SvNpcRef npc;
-            SetNpcRef(&npc, &letters->villagerIds[10], &personality, &GetGardenPlus()->data.townData.townData1);
+            npc.SetNpcRef(&letters->villagerIds[10], &personality, &GetGardenPlus()->data.townData.townData1);
             SvFgName paper = Func30DE0C(personality);
-            Func30DFEC(&mail, "Mail_MoveCancel", personality + 1, &npc, person, &paper, NULL);
+            mail.Func30DFEC("Mail_MoveCancel", personality + 1, &npc, person, &paper, NULL);
             if (!mail.Func2FF418(3, 1, NULL)) {
                 return;
             }
@@ -1319,16 +1275,16 @@ void Func5BECC4(SvPlayerUnk8EBE* data, SvPlayer* player, u8 index, s32 days)
     bool isSent;
     u8 result;
     if (isFromNpc) {
-        SvNpc* npc = FindNpcByVillagerId(GetGardenData()->GetNpcData()->npcs, *villager);
+        SvNpc* npc = GetGardenData()->GetNpcData()->villagers.FindNpcByVillagerId(*villager);
         if (npc == NULL) {
             return;
         }
         SvMail mail;
-        Func30D044(&mail, npc->npc.villagerId, person, mailKind, present, value);
-        isSent = Func30D88C(npc, &mail, person, sendKind, sendValue, &result);
+        mail.Func30D044(npc->npc.villagerId, person, mailKind, present, value);
+        isSent = npc->Func30D88C(&mail, person, sendKind, sendValue, &result);
     } else {
         SvMail mail;
-        Func30D044(&mail, letters->villagerIds[7], person, mailKind, present, value);
+        mail.Func30D044(letters->villagerIds[7], person, mailKind, present, value);
         isSent = mail.Func2FF418(sendKind, sendValue, &result);
     }
     letters->flags[index] &= ~1;
@@ -1338,11 +1294,11 @@ void Func5BECC4(SvPlayerUnk8EBE* data, SvPlayer* player, u8 index, s32 days)
 }
 
 // 0x005BF314 (name is ours)
-void Func5BF314(SvPlayerUnk8EBE* data, u16 villagerId)
+void SvPlayerUnk8EBE::Func5BF314(u16 villagerId)
 {
     for (u32 i = 0; i < 11; i++) {
-        if (data->villagerIds[i] == villagerId) {
-            data->villagerIds[i] = 0xFFFF;
+        if (villagerIds[i] == villagerId) {
+            villagerIds[i] = 0xFFFF;
         }
     }
 }
@@ -1380,7 +1336,7 @@ namespace {
 // the index of a time capsule (Func757774: player index * 2 + slot)
 DECOMP_ALWAYS_INLINE u32 GetCapsuleIndex(const svqst::TimeCapsule* capsule)
 {
-    return Func757774(&GetGardenPlus()->data.npcData.unk_0x1744C, capsule);
+    return Func757774(&GetGardenPlus()->data.npcData.villagers.unk_0x17448, capsule);
 }
 
 // the time capsule to its empty state (as the constructor)
@@ -1390,7 +1346,7 @@ DECOMP_ALWAYS_INLINE void ResetCapsule(svqst::TimeCapsule* capsule)
     time::SvTimeClear(&capsule->time);
     capsule->unk_0x9 = 0xFF;
     capsule->unk_0xA = 9;
-    Func30836C(&capsule->npc);
+    capsule->npc.Func30836C();
     capsule->unitZ = -1;
     capsule->unitX = -1;
     capsule->days = 14;
@@ -1398,18 +1354,18 @@ DECOMP_ALWAYS_INLINE void ResetCapsule(svqst::TimeCapsule* capsule)
 } // namespace
 
 // 0x005BA178 (name is ours)
-void Func5BA178(svqst::TimeCapsule* data, const SvPersonalId* person)
+void svqst::TimeCapsule::Func5BA178(const SvPersonalId* person)
 {
-    svqst::TimeCapsule* capsule = data;
-    SvNpc* npcs = GetGardenData()->GetNpcData()->npcs;
-    SvNpc* npc = Func305AC0(npcs, Func118CB4(npcs, &capsule->npc));
+    svqst::TimeCapsule* capsule = this;
+    SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
+    SvNpc* npc = SvVillagers::FromNpcs(npcs)->Func305AC0(SvVillagers::FromNpcs(npcs)->Func118CB4(&capsule->npc));
     if (npc != NULL) {
         SvMail mail;
-        Func30D044(&mail, npc->npc.villagerId, person, 0, SvFgName::s_Empty, -1);
-        if (!Func30D88C(npc, &mail, person, 6, 0, NULL)) {
+        mail.Func30D044(npc->npc.villagerId, person, 0, SvFgName::s_Empty, -1);
+        if (!npc->Func30D88C(&mail, person, 6, 0, NULL)) {
             SvPlayer* player = GetGardenData()->players.Find(&person->playerData);
             if (player != NULL) {
-                Func30D960(&player->filledWithFF, 0, npc->npc.villagerId, 0, 0);
+                player->filledWithFF.Func30D960(0, npc->npc.villagerId, 0, 0);
             }
         }
     }
@@ -1417,13 +1373,13 @@ void Func5BA178(svqst::TimeCapsule* data, const SvPersonalId* person)
 }
 
 // 0x005BA264 (name is ours)
-bool Func5BA264(svqst::TimeCapsule* data, s32* outX, s32* outZ)
+bool svqst::TimeCapsule::Func5BA264(s32* outX, s32* outZ)
 {
     Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         return false;
     }
-    svqst::TimeCapsule* capsule = data;
+    svqst::TimeCapsule* capsule = this;
     bool isBuried = false;
     s32 num = 0;
     s32 pickX = -1;
@@ -1460,7 +1416,7 @@ bool Func5BA264(svqst::TimeCapsule* data, s32* outX, s32* outZ)
         if (pickX != -1 && pickZ != -1) {
             SvFgName item(SvFgName::NAME_TIME_CAPSULE);
             item.SetBuried();
-            item.Func6BB828(Func757774(&GetGardenPlus()->data.npcData.unk_0x1744C, data));
+            item.Func6BB828(Func757774(&GetGardenPlus()->data.npcData.villagers.unk_0x17448, this));
             field->PlaceItem(item, pickX, pickZ, 0);
             *outX = pickX;
             isBuried = true;
@@ -1472,9 +1428,9 @@ bool Func5BA264(svqst::TimeCapsule* data, s32* outX, s32* outZ)
 }
 
 // 0x005BA488 (name is ours)
-void Func5BA488(svqst::TimeCapsule* data, SvPlayer* player)
+void svqst::TimeCapsule::Func5BA488(SvPlayer* player)
 {
-    svqst::TimeCapsule* capsule = data;
+    svqst::TimeCapsule* capsule = this;
     SvMail* letters = player->letters;
     Func71E954(letters);
     const u32 personality = Func2FE510(&capsule->npc);
@@ -1486,7 +1442,7 @@ void Func5BA488(svqst::TimeCapsule* data, SvPlayer* player)
         set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, false);
         set.KeepPriceBelow(2000);
         set.KeepPriceAtLeast(1);
-        present = PickFgName(&set);
+        present = set.PickFgName();
     }
     SvMail mail;
     sead::FixedSafeString<32> name;
@@ -1499,9 +1455,9 @@ void Func5BA488(svqst::TimeCapsule* data, SvPlayer* player)
     }
     g_TimeCapsuleLetterDelegate.mObject = capsule;
     g_TimeCapsuleLetterDelegate.mMethod = &svqst::TimeCapsule::OnPhrase;
-    Func30DFEC(&mail, name.getCString(), label, &capsule->npc, &player->playerInfo, &paper, &g_TimeCapsuleLetterDelegate);
+    mail.Func30DFEC(name.getCString(), label, &capsule->npc, &player->playerInfo, &paper, &g_TimeCapsuleLetterDelegate);
     mail.Func769154(present, 0);
-    const u32 index = GetCapsuleIndex(data);
+    const u32 index = GetCapsuleIndex(this);
     const u8 state = capsule->unk_0x9;
     bool isDue;
     if (state == 2 || state == 6) {
@@ -1519,7 +1475,7 @@ void Func5BA488(svqst::TimeCapsule* data, SvPlayer* player)
     if (capsule->unk_0x9 <= 1) {
         isEarly = true;
     } else if (capsule->unk_0x9 == 3) {
-        isEarly = Func75A6C8(&capsule->time, 1);
+        isEarly = capsule->time.Func75A6C8(1);
     } else {
         isEarly = false;
     }
@@ -1533,14 +1489,14 @@ void Func5BA488(svqst::TimeCapsule* data, SvPlayer* player)
 }
 
 // 0x005BA798 (name is ours)
-bool Func5BA798(svqst::TimeCapsule* data, s32* outX, s32* outZ)
+bool svqst::TimeCapsule::Func5BA798(s32* outX, s32* outZ)
 {
     Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field == NULL) {
         return false;
     }
-    svqst::TimeCapsule* capsule = data;
-    const u32 index = GetCapsuleIndex(data);
+    svqst::TimeCapsule* capsule = this;
+    const u32 index = GetCapsuleIndex(this);
     SvFgName item(SvFgName::NAME_TIME_CAPSULE);
     for (s32 z = 16; z < 80; z++) {
         for (s32 x = 16; x < 96; x++) {
@@ -1570,14 +1526,14 @@ void svqst::TimeCapsule::OnPhrase(script::Phrase* phrase)
 }
 
 // 0x005BA9B0 (name is ours)
-void Func5BA9B0(svqst::TimeCapsule* data)
+void svqst::TimeCapsule::Func5BA9B0()
 {
-    svqst::TimeCapsule* capsule = data;
-    SvTimeCapsuleList* capsules = &GetGardenData()->GetNpcData()->unk_0x1744C;
-    SvNpc* npcs = GetGardenData()->GetNpcData()->npcs;
+    svqst::TimeCapsule* capsule = this;
+    SvTimeCapsuleList* capsules = &GetGardenData()->GetNpcData()->villagers.unk_0x17448;
+    SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
     s32 owner = -1;
     for (s32 i = 0; i < 4; i++) {
-        if (&capsules->capsules[i][0] == data || &capsules->capsules[i][1] == data) {
+        if (&capsules->capsules[i][0] == this || &capsules->capsules[i][1] == this) {
             owner = i;
             break;
         }
@@ -1586,9 +1542,9 @@ void Func5BA9B0(svqst::TimeCapsule* data)
     if (player != NULL) {
         SvNpc* npc = FindNpc(npcs, &capsule->npc);
         if (npc != NULL) {
-            Func112FB0(npc, -4, player, 1);
+            npc->Func112FB0(-4, player, 1);
         }
-        const u32 index = GetCapsuleIndex(data);
+        const u32 index = GetCapsuleIndex(this);
         SvMail* letters = player->letters;
         for (s32 i = 0; i < 10; i++) {
             const SvMail* letter = Func71E994(letters, i);
@@ -1604,7 +1560,7 @@ void Func5BA9B0(svqst::TimeCapsule* data)
             }
         }
     }
-    Func5BAB68(data);
+    Func5BAB68();
 }
 
 // 0x005BAAFC (name is ours)
@@ -1623,16 +1579,16 @@ void Func5BAAFC(SvTimeCapsuleList* capsules, u32 index)
         capsule->unk_0x9 = 8;
         break;
     case 6:
-        Func5BAB68(capsule);
+        capsule->Func5BAB68();
         break;
     }
 }
 
 // 0x005BAB68 (name is ours)
-void Func5BAB68(svqst::TimeCapsule* data)
+void svqst::TimeCapsule::Func5BAB68()
 {
-    svqst::TimeCapsule* capsule = data;
-    const u32 index = GetCapsuleIndex(data);
+    svqst::TimeCapsule* capsule = this;
+    const u32 index = GetCapsuleIndex(this);
     SvPlayerData* players = &GetGardenData()->players;
     const u8 type = (index & 7) | 0xB0;
     for (u32 i = 0; i < 4; i++) {
@@ -1675,10 +1631,10 @@ void Func5BAB68(svqst::TimeCapsule* data)
 }
 
 // 0x005BAD04 (name is ours)
-void Func5BAD04(svqst::TimeCapsule* data, AcNpc* npc)
+void svqst::TimeCapsule::Func5BAD04(AcNpc* npc)
 {
-    svqst::TimeCapsule* capsule = data;
-    Func5BAB68(data);
+    svqst::TimeCapsule* capsule = this;
+    Func5BAB68();
     nn::fnd::DateTimeParameters date = *time::GetCurrentDate();
     time::Func308EF0(&date);
     capsule->unk_0x8 = 3;
@@ -1696,21 +1652,21 @@ void Func5BAD04(svqst::TimeCapsule* data, AcNpc* npc)
 }
 
 // 0x005BADA0 (name is ours)
-void Func5BADA0(svqst::TimeCapsule* data, s32 days)
+void svqst::TimeCapsule::Func5BADA0(s32 days)
 {
-    svqst::TimeCapsule* capsule = data;
+    svqst::TimeCapsule* capsule = this;
     s32 x;
     s32 z;
     switch (capsule->unk_0x9) {
     case 0:
     case 1:
-        if (Func5BA798(data, &x, &z)) {
+        if (Func5BA798(&x, &z)) {
             if (days > 0) {
                 capsule->unk_0x9 = 3;
             }
             capsule->unitX = x;
             capsule->unitZ = z;
-            const s32 index = GetCapsuleIndex(data);
+            const s32 index = GetCapsuleIndex(this);
             if (index >= 0 && (index >> 1) >= 0) {
                 GetCensus()->AddUnk0x564ForSlot(index >> 1, 1);
             }
@@ -1723,23 +1679,23 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
                 goto check_date;
             }
             SvPlayer* player = g_PlayerWork.own.pPlayer;
-            SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.unk_0x1744C;
+            SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
             if (player != NULL &&
-                Func318ED4(capsules, &capsule->npc, player) == data &&
-                Func5BA264(data, &x, &z)) {
+                Func318ED4(capsules, &capsule->npc, player) == this &&
+                Func5BA264(&x, &z)) {
                 capsule->unitX = x;
                 capsule->unitZ = z;
             }
             return;
         }
         if (days != 1) {
-            Func5BA9B0(data);
+            Func5BA9B0();
             return;
         }
         {
             capsule->unk_0x9 = 2;
             SvPlayerData* players = &GetGardenData()->players;
-            const u32 index = GetCapsuleIndex(data);
+            const u32 index = GetCapsuleIndex(this);
             for (u32 i = 0; i < 4; i++) {
                 SvPlayer* player = players->Get(static_cast<u8>(i));
                 if (player == NULL || !player->playerInfo.IsValid()) {
@@ -1761,7 +1717,7 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
         nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&capsule->time);
         time::Func308EF0(&date);
         if (!event::IsNotBefore(*now, date)) {
-            Func5BA9B0(data);
+            Func5BA9B0();
             return;
         }
         if (capsule->unk_0x9 == 2) {
@@ -1771,7 +1727,7 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
     }
     case 2:
         if (days != 0) {
-            Func5BA9B0(data);
+            Func5BA9B0();
         }
         return;
     case 3:
@@ -1782,14 +1738,14 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
             return;
         }
         SvPlayer* player = g_PlayerWork.own.pPlayer;
-        SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.unk_0x1744C;
-        const bool isFound = Func5BA798(data, &x, &z);
+        SvTimeCapsuleList* capsules = &GetGardenPlus()->data.npcData.villagers.unk_0x17448;
+        const bool isFound = Func5BA798(&x, &z);
         if (player == NULL ||
-            Func318ED4(capsules, &capsule->npc, player) != data) {
+            Func318ED4(capsules, &capsule->npc, player) != this) {
             return;
         }
         if (!isFound) {
-            const u32 index = GetCapsuleIndex(data);
+            const u32 index = GetCapsuleIndex(this);
             for (s32 i = 0; i < 10; i++) {
                 const SvMail* letter = Func71E994(player->letters, i);
                 if (letter != NULL && (letter->letterType & 0x80) && !(letter->letterType & 0x20) &&
@@ -1812,12 +1768,12 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
                 return;
             }
         }
-        if (!Func5BA264(data, &x, &z)) {
+        if (!Func5BA264(&x, &z)) {
             return;
         }
         capsule->unitX = x;
         capsule->unitZ = z;
-        if (Func118CB4(GetGardenPlus()->data.npcData.npcs, &capsule->npc) >= 0) {
+        if (GetGardenPlus()->data.npcData.villagers.Func118CB4(&capsule->npc) >= 0) {
             if (capsule->unk_0x9 == 3) {
                 capsule->unk_0x9 = 4;
             }
@@ -1826,17 +1782,17 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
         // the villager has moved away: a letter of the capsule goes to its owner
         s32 owner;
         for (owner = 0; owner < 4; owner++) {
-            if (&capsules->capsules[owner][0] == data || &capsules->capsules[owner][1] == data) {
+            if (&capsules->capsules[owner][0] == this || &capsules->capsules[owner][1] == this) {
                 break;
             }
         }
         if (owner >= 4) {
-            Func5BAB68(data);
+            Func5BAB68();
             return;
         }
         SvPlayer* ownerPlayer = Func302030(&GetGardenPlus()->data.players, static_cast<u8>(owner));
         if (ownerPlayer == NULL) {
-            Func5BAB68(data);
+            Func5BAB68();
             return;
         }
         SvMail mail;
@@ -1844,7 +1800,7 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
         name.format(name.getCString(), AcNpcNml::TalkRcpt::s_PersonalityCodes[Func2FE510(&capsule->npc)]);
         SvFgName paper = Func30DE0C(Func2FE510(&capsule->npc));
         const s32 label = Func2FF638(2) + 1;
-        Func30DFEC(&mail, name.getCString(), label, &capsule->npc, &ownerPlayer->playerInfo, &paper, NULL);
+        mail.Func30DFEC(name.getCString(), label, &capsule->npc, &ownerPlayer->playerInfo, &paper, NULL);
         if (mail.Func2FF418(1, 1, NULL)) {
             capsule->unk_0x9 = 6;
         }
@@ -1852,16 +1808,16 @@ void Func5BADA0(svqst::TimeCapsule* data, s32 days)
     }
     case 9:
     case 10:
-        Func5BAB68(data);
+        Func5BAB68();
         return;
     }
 }
 
 // 0x005BB450 (name is ours)
-void Func5BB450(svqst::TimeCapsule* data)
+void svqst::TimeCapsule::Func5BB450()
 {
-    if (data->unk_0x9 == 4) {
-        data->unk_0x9 = 5;
+    if (unk_0x9 == 4) {
+        unk_0x9 = 5;
     }
 }
 
@@ -1895,9 +1851,9 @@ DECOMP_ALWAYS_INLINE bool IsPictureChance(s32 value)
 DECOMP_ALWAYS_INLINE void AddRareInteriorItems(SvFgNameSet* set)
 {
     set->AddInteriorOfPick(SvFgNameSet::PICK_RANK_3, false, true, true, true);
-    SetupFgNameSet(set, item::GROUP_FEATURED_FURNITURE);
-    Func2FC32C(set);
-    SetupFgNameSet(set, item::GROUP_UNKNOWN_28);
+    set->SetupFgNameSet(item::GROUP_FEATURED_FURNITURE);
+    set->Func2FC32C();
+    set->SetupFgNameSet(item::GROUP_UNKNOWN_28);
 }
 } // namespace
 
@@ -1917,7 +1873,7 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
         if (Func1141BC(value) <= 1 && IsPictureChance(value)) {
             SvFgName picture(static_cast<SvFgName::ID>(villager + SvFgName::NAME_PIC_OF_CYRANO));
             if (picture.GetKind() == item::KIND_BROMIDE) {
-                Func302F80(&set, &picture);
+                set.Func302F80(&picture);
                 break;
             }
         }
@@ -1932,7 +1888,7 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
     case 1:
         set.AddInteriorOfPick(SvFgNameSet::PICK_RANK_1, false, true, true, true);
         set.AddInteriorOfPick(SvFgNameSet::PICK_RANK_2, false, true, true, true);
-        Func2FC32C(&set);
+        set.Func2FC32C();
         set.KeepPriceBelow(3000);
         break;
     case 2:
@@ -1949,7 +1905,7 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
         if (Func1141BC(value) == 0 && IsPictureChance(value)) {
             SvFgName picture(static_cast<SvFgName::ID>(villager + SvFgName::NAME_PIC_OF_CYRANO));
             if (picture.GetKind() == item::KIND_BROMIDE) {
-                Func302F80(&set, &picture);
+                set.Func302F80(&picture);
                 break;
             }
         }
@@ -1988,13 +1944,13 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
     case 9:
         set.AddFurnitureOfType(1);
         set.AddFurnitureOfType(2);
-        Func302A90(&set, SvFgNameSet::PICK_RANK_0);
+        set.Func302A90(SvFgNameSet::PICK_RANK_0);
         break;
     case 10:
-        AddTownFurniture(&set, 1, SvFgNameSet::PICK_RANK_1);
-        AddTownFurniture(&set, 2, SvFgNameSet::PICK_RANK_1);
-        AddTownFurniture(&set, 1, SvFgNameSet::PICK_RANK_2);
-        AddTownFurniture(&set, 2, SvFgNameSet::PICK_RANK_2);
+        set.AddTownFurniture(1, SvFgNameSet::PICK_RANK_1);
+        set.AddTownFurniture(2, SvFgNameSet::PICK_RANK_1);
+        set.AddTownFurniture(1, SvFgNameSet::PICK_RANK_2);
+        set.AddTownFurniture(2, SvFgNameSet::PICK_RANK_2);
         break;
     case 11:
         set.AddFurnitureOfType(0);
@@ -2002,10 +1958,10 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
         set.AddFurnitureOfType(2);
         set.AddFurnitureOfType(3);
         set.AddFurnitureOfType(4);
-        Func302A90(&set, SvFgNameSet::PICK_RANK_0);
+        set.Func302A90(SvFgNameSet::PICK_RANK_0);
         break;
     case 12:
-        SetupFgNameSet(&set, item::GROUP_WALL_FURNITURE);
+        set.SetupFgNameSet(item::GROUP_WALL_FURNITURE);
         break;
     case 13: {
         const s32 value = GetHistoryValueB9(history);
@@ -2023,7 +1979,7 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
                 set.KeepPriceAtLeast(2000);
             }
             const SvFgName excluded(static_cast<SvFgName::ID>(static_cast<u16>(villager)));
-            RemoveFgName(&set, &excluded);
+            set.RemoveFgName(&excluded);
         }
         break;
     }
@@ -2042,11 +1998,11 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
                 if (list[i].IsEmpty()) {
                     break;
                 }
-                RemoveFgName(&set, &list[i]);
+                set.RemoveFgName(&list[i]);
             }
         }
     }
-    return PickFgName(&set);
+    return set.PickFgName();
 }
 
 // 0x005BBDCC
@@ -2064,445 +2020,9 @@ SvTimeCapsuleList::SvTimeCapsuleList()
 // small villager setters
 
 // 0x005B7B28 (name is ours)
-u8* Func5B7B28(SvNpcDataUnk1767A* data)
+u8* SvNpcDataUnk1767A::Func5B7B28()
 {
-    return data->unk_0xF50;
-}
-
-// 0x005B7F10 (name is ours)
-void Func5B7F10(SvNpc* npcs, u32 player, u16 year)
-{
-    SvNpcData::FromNpcs(npcs)->unk_0x196F6[player] = year;
-}
-
-// 0x005B8184 (name is ours)
-void Func5B8184(SvNpc* npc, s32 days)
-{
-    if (days < 0) {
-        days = 1;
-    }
-    const s32 value = npc->status.unk_0x1_3 + days;
-    if (value < 7) {
-        npc->status.unk_0x1_3 = value;
-    } else {
-        npc->status.unk_0x1_3 = 7;
-    }
-}
-
-namespace {
-// the room item slot of the villager changed (g_UnknownAD655C, one bit per slot)
-DECOMP_ALWAYS_INLINE void MarkNpcRoomItemChanged(s32 villager, s32 index)
-{
-    if (static_cast<u32>(villager) < 10) {
-        g_UnknownAD655C[villager] |= 1 << index;
-    }
-}
-
-// the item of the room slot is replaced by item; the old one goes to the list unk_0x8D6
-DECOMP_ALWAYS_INLINE void ReplaceNpcRoomItem(SvNpc* npc, s32 index, const SvFgName* item, s32 isSend, s32 villager)
-{
-    SvFgName old = Func310880(npc, index);
-    Func11262C(npc, &old);
-    Func112D48(npc, index, item, isSend);
-    MarkNpcRoomItemChanged(villager, index);
-}
-} // namespace
-
-// 0x005B81BC (name is ours)
-void PlaceItemInNpcRoom(SvNpc* npc, const SvFgName* item, s32 isSend)
-{
-    if (item->IsEmpty() || !Func30B658(item) || !Func76BFD8(item)) {
-        return;
-    }
-    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, &npc->npc);
-    const u32 kind = Func3054B8(item);
-    if (kind >= 3) {
-        return;
-    }
-    SvFgName current;
-
-    if (Func303BD4(item)) {
-        // the two slots 10 and 11
-        const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(npc->npc.villagerId);
-        bool isFirst = false;
-        bool isKept;
-        if (kind != 0) {
-            current = SvFgName(npc->furniture[15]);
-            isKept = Func112798(entry);
-        } else {
-            current = SvFgName(npc->furniture[14]);
-            isKept = Func1127A6(entry);
-            isFirst = true;
-        }
-        if (Func2FE704(&current, item)) {
-            return;
-        }
-        if (isKept) {
-            if (current.IsEmpty()) {
-                return;
-            }
-            if (!IsFurnitureOfType(&current, GetFurnitureType(item))) {
-                return;
-            }
-        }
-        const s32 index = isFirst ? 10 : 11;
-        Func112D48(npc, index, item, isSend);
-        MarkNpcRoomItemChanged(villager, index);
-        if (current.PrepareForInventory()) {
-            Func11262C(npc, &current);
-        }
-        Func113CBC(npc, item);
-        return;
-    }
-
-    const u32 type = GetFurnitureType(item);
-    const s8* range = s_NpcRoomItemRanges[kind][npc->roomLayout >= 49 ? 1 : 0];
-    const s32 start = range[0];
-    const s32 end = range[1];
-    const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(npc->npc.villagerId);
-
-    // a random slot with furniture of the same type
-    {
-        s32 found = -1;
-        u32 num = 0;
-        bool isInRoom = false;
-        bool isSkipped = false;
-        for (s32 i = start; i < end; i++) {
-            current = Func310880(npc, i);
-            const bool isSame = Func2FE704(&current, item);
-            if (!isInRoom) {
-                isInRoom = isSame;
-            }
-            if (Func310588(entry, i) && !current.IsEmpty() && IsFurnitureOfType(&current, type)) {
-                if (isSame) {
-                    if (type == 0 || type == 1 || type == 2 || type == 3 || type == 4) {
-                        return;
-                    }
-                    isSkipped = true;
-                    break;
-                }
-                num++;
-                if (math::GetRandomF32(static_cast<f32>(num)) < 1.0f) {
-                    found = i;
-                }
-            }
-        }
-        if (!isSkipped && found >= 0) {
-            ReplaceNpcRoomItem(npc, found, item, isSend, villager);
-            Func113CBC(npc, item);
-            return;
-        }
-
-        // a random empty slot
-        found = -1;
-        num = 0;
-        for (s32 i = start; i < end; i++) {
-            if (!Func310588(entry, i)) {
-                SvFgName slot = Func310880(npc, i);
-                if (slot.IsEmpty()) {
-                    num++;
-                    if (math::GetRandomF32(static_cast<f32>(num)) < 1.0f) {
-                        found = i;
-                    }
-                }
-            }
-        }
-        if (found >= 0) {
-            SetNpcFurnitureA(npc, found, item);
-            MarkNpcRoomItemChanged(villager, found);
-            Func113CBC(npc, item);
-            return;
-        }
-        if (isInRoom) {
-            return;
-        }
-    }
-
-    // a random free slot with furniture of the same type
-    {
-        s32 found = -1;
-        u32 num = 0;
-        for (s32 i = start; i < end; i++) {
-            if (!Func310588(entry, i)) {
-                current = Func310880(npc, i);
-                if (IsFurnitureOfType(&current, type)) {
-                    num++;
-                    if (math::GetRandomF32(static_cast<f32>(num)) < 1.0f) {
-                        found = i;
-                    }
-                }
-            }
-        }
-        if (found >= 0) {
-            ReplaceNpcRoomItem(npc, found, item, isSend, villager);
-            Func113CBC(npc, item);
-            return;
-        }
-    }
-
-    // the items of the slots that came from the former homes of the villager (unk_0x82[0])
-    BitSet32 free(10, ((1 << (end - start)) - 1) << start);
-    SvFgName homeItems[5];
-    s32 homeItemNum = 0;
-    for (u32 h = 0; h < 16; h++) {
-        SvNpcHomeHistory* home = GetNpcHomeHistory(npc, h);
-        if (home == NULL || !home->unk_0x0.IsValid()) {
-            continue;
-        }
-        SvFgName homeItem(home->unk_0x82[0]);
-        if (homeItem.IsEmpty()) {
-            continue;
-        }
-        for (s32 i = start; i < end; i++) {
-            SvFgName slot = Func310880(npc, i);
-            if (!Func2FE704(&homeItem, &slot)) {
-                continue;
-            }
-            if (free.Test(i)) {
-                homeItems[homeItemNum] = homeItem;
-                homeItemNum++;
-                free.Remove(i);
-            } else {
-                for (s32 k = 0; k < homeItemNum; k++) {
-                    if (Func2FE704(&homeItem, &homeItems[k])) {
-                        // (the original takes the home history of the index k of homeItems and drops the result)
-                        SvNpcHomeHistory* other = GetNpcHomeHistory(npc, k);
-                        if (other != NULL && other->unk_0x0.IsValid() && time::SvTimeIsValid(&other->unk_0xD6)) {
-                            Func2FB6DC(time::SvTimeToParameters(&home->unk_0xD6),
-                                       time::SvTimeToParameters(&other->unk_0xD6));
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    for (s32 i = start; i < end; i++) {
-        if (Func310588(entry, i)) {
-            free.Remove(i);
-        }
-    }
-    if (free.count > 0) {
-        const s32 index = free.PickRandom();
-        ReplaceNpcRoomItem(npc, index, item, isSend, villager);
-        Func113CBC(npc, item);
-        return;
-    }
-
-    // the oldest of them (the home history of the index of homeItems; no time counts as the oldest)
-    nn::fnd::DateTimeParameters oldest = time::MakeDate(2150, 12, 31, 0, 0, 0);
-    s32 oldestIndex = -1;
-    for (s32 k = 0; k < homeItemNum; k++) {
-        SvNpcHomeHistory* home = GetNpcHomeHistory(npc, k);
-        if (home == NULL || !home->unk_0x0.IsValid()) {
-            continue;
-        }
-        if (!time::SvTimeIsValid(&home->unk_0xD6)) {
-            oldestIndex = k;
-        } else if (Func2FB6DC(oldest, time::SvTimeToParameters(&home->unk_0xD6))) {
-            oldestIndex = k;
-            oldest = time::SvTimeToParameters(&home->unk_0xD6);
-        }
-    }
-    if (oldestIndex < 0) {
-        return;
-    }
-    SvFgName target(homeItems[oldestIndex]);
-    s32 found = -1;
-    u32 num = 0;
-    for (s32 i = start; i < end; i++) {
-        if (!Func310588(entry, i)) {
-            current = Func310880(npc, i);
-            if (Func2FE704(&current, &target)) {
-                num++;
-                if (math::GetRandomF32(static_cast<f32>(num)) < 1.0f) {
-                    found = i;
-                }
-            }
-        }
-    }
-    if (found >= 0) {
-        ReplaceNpcRoomItem(npc, found, item, isSend, villager);
-        Func113CBC(npc, item);
-    }
-}
-
-// 0x005B8C58 (name is ours)
-void Func5B8C58(SvNpc* npc)
-{
-    npc->status.movingToAnotherTown = 1;
-}
-
-// 0x005B8C70 (name is ours)
-void Func5B8C70(SvNpc* npc)
-{
-    npc->status.unk_0x1_1 = 0;
-}
-
-// 0x005B8C88 (name is ours)
-void Func5B8C88(SvNpc* npc, bool isSet)
-{
-    npc->status.unk_0x1_7 = isSet ? 1 : 0;
-}
-
-// 0x005B8CA8 (name is ours)
-void Func5B8CA8(SvNpc* npc)
-{
-    npc->status.unk_0x2_2 = 1;
-}
-
-// 0x005B8CC0 (name is ours)
-void Func5B8CC0(SvNpc* npc, u16 year)
-{
-    npc->unk_0x2490 = year;
-}
-
-// 0x005B8CCC (name is ours)
-void Func5B8CCC(SvNpc* npc)
-{
-    npc->status.unk_0x0_3 = 0;
-}
-
-// 0x005B8CE4 (name is ours)
-void Func5B8CE4(SvNpc* npc, s32 value)
-{
-    if (!Func302050(&npc->npc)) {
-        return;
-    }
-    if (!netgame::IsHost()) {
-        return;
-    }
-    if (!netgame::IsStageControl()) {
-        return;
-    }
-    if (npc->status.isBoxed) {
-        return;
-    }
-
-    // at half of the times one of the songs of the list unk_0x8C6 (at random) becomes the song of the villager
-    SvFgName* song = &npc->song;
-    SvFgName old(*song);
-    SvFgName newSong;
-    if (math::GetRandomF32(100.0f) < 50.0f) {
-        SvFgName chosen(SvFgName::s_Empty);
-        u32 num = 0;
-        for (s32 i = 0; i < 4; i++) {
-            SvFgName* got = Func113D14(npc, i);
-            if (got->IsUsual() && !Func2FE704(got, &old) && got->GetKind() == item::KIND_MUSIC) {
-                num++;
-                if (!(math::GetRandomF32(num * 100.0f) > 100.0f)) {
-                    chosen = *got;
-                }
-            }
-        }
-        newSong = chosen;
-        if (!newSong.IsEmpty()) {
-            *song = newSong;
-            Func113CBC(npc, &newSong);
-            Func11262C(npc, &old);
-            if (value != 0) {
-                SendNpcItemPacket(npc, &newSong, -1);
-            }
-        }
-    }
-
-    // the furniture of the list unk_0x8C6 in three groups (ARMCC calls the implicit constructor of the arrays, a Thumb
-    // copy at 0x0010C654 that builds the four SvFgName with __aeabi_vec_ctor_nocookie_nodtor; GCC inlines it, so the
-    // copy has no counterpart here)
-    sead::CheckedArray<SvFgName, 4> slotItems;
-    sead::CheckedArray<SvFgName, 4> slotRoomItems;
-    sead::CheckedArray<SvFgName, 4> roomItems;
-    u32 slotItemNum = 0;
-    u32 slotRoomItemNum = 0;
-    u32 roomItemNum = 0;
-    for (s32 i = 0; i < 4; i++) {
-        SvFgName* got = Func113D14(npc, i);
-        if (got == NULL || !Func30B658(got) || !Func1126A0(got)) {
-            continue;
-        }
-        if (Func31B2A0(got) && Func3054B8(got) == 0) {
-            if (Func76BFD8(got)) {
-                slotRoomItems[slotRoomItemNum++] = *got;
-            } else {
-                slotItems[slotItemNum++] = *got;
-            }
-        } else if (Func76BFD8(got)) {
-            roomItems[roomItemNum++] = *got;
-        }
-    }
-
-    // the first two groups may go into one of the four slots 12..15 (Func31082C)
-    const s32 villager = Func118CB4(GetGardenPlus()->data.npcData.npcs, &npc->npc);
-    for (s32 pass = 0; pass < 2; pass++) {
-        SvFgName* items;
-        s32 num;
-        if (pass == 0) {
-            items = &slotItems[0];
-            num = slotItemNum;
-        } else {
-            items = &slotRoomItems[0];
-            num = slotRoomItemNum;
-        }
-        for (s32 i = 0; i < num; i++) {
-            SvFgName* entry = &items[i];
-            SvFgName item(*entry);
-            BitSet32 places;
-            places.Init(4, false);
-            for (s32 j = 0; j < 4; j++) {
-                SvFgName slot = Func31082C(npc, j);
-                if (!Func2FE704(&slot, &item)) {
-                    // (the original adds the index of the item, not the one of the slot)
-                    places.Add(i);
-                }
-            }
-            s32 index;
-            if (places.count - 4 == 0) {
-                index = FindNpcFreeSlot(npc);
-                if (index < 0) {
-                    index = Func2FF638(4);
-                    if (index < 0) {
-                        continue;
-                    }
-                }
-            } else {
-                if (!(math::GetRandomF32(static_cast<f32>(places.count - 4 + 1)) < 1.0f)) {
-                    continue;
-                }
-                index = FindNpcFreeSlot(npc);
-                if (index < 0) {
-                    index = places.PickRandom();
-                    if (index < 0) {
-                        continue;
-                    }
-                }
-            }
-            old = Func31082C(npc, index);
-            Func112D48(npc, index + 12, &item, value);
-            *entry = SvFgName::s_Empty;
-            Func11262C(npc, &old);
-            if (static_cast<u32>(villager) < 10 && static_cast<u32>(index + 12) < 16) {
-                g_UnknownAD655C[villager] |= 1 << (index + 12);
-            }
-            Func113CBC(npc, &item);
-        }
-    }
-
-    // the room items (the second group again, then the third)
-    for (u32 i = 0; i < slotRoomItemNum; i++) {
-        PlaceItemInNpcRoom(npc, &slotRoomItems[i], value);
-    }
-    for (u32 i = 0; i < roomItemNum; i++) {
-        PlaceItemInNpcRoom(npc, &roomItems[i], value);
-    }
-
-    // the rest of the list unk_0x8C6 goes to the list unk_0x8D6
-    for (s32 i = 0; i < 4; i++) {
-        SvFgName* got = &npc->unk_0x8C6[i];
-        if (!got->IsEmpty()) {
-            Func11262C(npc, got);
-            *got = SvFgName::s_Empty;
-        }
-    }
+    return unk_0xF50;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2517,8 +2037,8 @@ DECOMP_ALWAYS_INLINE bool SendLetterReply(SvMail* mail, const SvFgName& present,
     if (!present.IsEmpty()) {
         mail->Func769154(present, 1);
     }
-    Func112FB0(npc, 2, player, 0);
-    return Func30D88C(npc, mail, id, 2, 1, NULL);
+    npc->Func112FB0(2, player, 0);
+    return npc->Func30D88C(mail, id, 2, 1, NULL);
 }
 
 // the names of a copy of the item and of the other one are the same (Func2FE704)
@@ -2627,10 +2147,10 @@ bool AnswerPlayerLetters(SvNpcPlayerLetter* letters, s32 days, u8 band, SvNpc* n
             if (label != 3) {
                 SvFgNameSet set;
                 set.AddOfKind(item::KIND_TOPS, item::GROUP_CLOTHES, false);
-                RemoveFgName(&set, &item);
-                present = PickFgName(&set);
+                set.RemoveFgName(&item);
+                present = set.PickFgName();
             }
-        } else if (GetItemEatKind(&item)) {
+        } else if (item.GetItemEatKind()) {
             label = 8;
         } else if (kind == item::KIND_PICTURE) {
             label = 14;
@@ -2641,20 +2161,20 @@ bool AnswerPlayerLetters(SvNpcPlayerLetter* letters, s32 days, u8 band, SvNpc* n
         } else if (kind == item::KIND_PAPER) {
             label = 15;
             paper = item;
-        } else if (Func30B658(&item)) {
+        } else if (item.Func30B658()) {
             if (item::GetParamItemEntry(item) == NULL) {
                 label = 7;
-            } else if (Func303BD4(&item)) {
+            } else if (item.Func303BD4()) {
                 label = 20;
-            } else if (HasNpcItem(npc, &item)) {
+            } else if (npc->HasNpcItem(&item)) {
                 label = 7;
             } else {
                 label = Func2FF638(3) + 4;
                 if (label != 6) {
                     SvFgNameSet set;
                     set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, false);
-                    RemoveFgName(&set, &item);
-                    present = PickFgName(&set);
+                    set.RemoveFgName(&item);
+                    present = set.PickFgName();
                 }
             }
         } else if (kind == item::KIND_SEED) {
@@ -2665,7 +2185,7 @@ bool AnswerPlayerLetters(SvNpcPlayerLetter* letters, s32 days, u8 band, SvNpc* n
             label = 11;
         } else if (kind == item::KIND_MUSIC) {
             label = 12;
-        } else if (Func30BB68(&item)) {
+        } else if (item.Func30BB68()) {
             label = 13;
         } else if (kind == item::KIND_CARPET && !IsSameItemName(npc->carpet, &item)) {
             label = 17;
@@ -2811,156 +2331,538 @@ void Func5BA100()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// the camper of the campsite (SvNpcData::unk_0x1767A)
+// the villagers who move in and out
 
+namespace {
+// the players of the town
+const u32 TOWN_PLAYER_NUM = 4;
 
-// 0x005B7CA4 (name is ours)
-void Func5B7CA4(SvNpc* npcs, s32 days)
+// (IsSameTownId 0x002FF684, which ARMCC inlines here)
+inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
 {
-    if (!IsStructurePlaced(STRUCTURE_CAMPSITE) && !IsStructurePlaced(STRUCTURE_CAMPERS_TENT)) {
-        return;
-    }
-    SvNpcData* data = SvNpcData::FromNpcs(npcs);
-    SvNpcDataUnk1767A* camper = &data->unk_0x1767A;
-    // (the days without a camper, 0..5)
-    s8* daysWithout = &data->unk_0x1976A;
-    if (Func302050(&camper->unk_0x0)) {
-        if (Func11926C(npcs)) {
-            return;
-        }
-        if (*daysWithout < 1 && days >= 0) {
-            const s32 value = *daysWithout + days;
-            if (value < 1) {
-                *daysWithout = value;
-                return;
+    return town->tid == other->tid && town->region == other->region &&
+           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
+}
+
+// (inline) the group of a request topic (index of the first limit above it; 12: none)
+DECOMP_ALWAYS_INLINE u8 GetRequestTopicGroup(u32 topic)
+{
+    if (topic < 33) {
+        for (s32 i = 0; i < REQUEST_TOPIC_GROUP_NUM; i++) {
+            if (static_cast<s32>(topic) < s_RequestTopicLimits[i]) {
+                return i;
             }
-            ClearNpcDataUnk1767A(camper);
-            const s32 old = *daysWithout;
-            *daysWithout = 0;
-            days -= 1 - old;
-            data->unk_0x172F4_2 = 2;
-        } else {
-            ClearNpcDataUnk1767A(camper);
         }
     }
-    if (days > 0) {
-        const s32 value = *daysWithout + days;
-        *daysWithout = value >= 5 ? 5 : value;
-    }
-    if (IsEventTodayOrTomorrow()) {
-        return;
-    }
-    if (Func302050(&camper->unk_0x0)) {
-        return;
-    }
-    f32 chance;
-    if (data->unk_0x172F4_2 == 1) {
-        chance = 100.0f;
-    } else {
-        chance = (*daysWithout - 1) * 5.0f;
-    }
-    if (!(math::GetRandomF32(100.0f) < chance)) {
-        return;
-    }
-    const UnknownA8449C* table = &g_UnknownA8449C;
-    u16 pick = 0xFFFF;
-    u32 count = 0;
-    for (const UnknownA8449CEntry* const* it = table->list; it != table->list + 399; it++) {
-        const u16 id = (*it)->id;
-        if (static_cast<u32>(FindVillagerIndexById(id, npcs, 10)) < 10) {
-            continue;
+    return REQUEST_TOPIC_GROUP_NUM;
+}
+
+// a mail item of the inventory that is the item of the record becomes a wrapped present
+inline void WrapRecordItem(SvPlayerUnk8D84* data, SvPlayerInventory* inventory)
+{
+    for (u32 i = 0; i < 16; i++) {
+        if (inventory->GetAppearance(i) == SvPlayerInventory::ITEM_APPEARANCE_MAIL
+            && Func2FE704(inventory->GetItem(i), &data->unk_0x6C)) {
+            inventory->SetAppearance(i, SvPlayerInventory::ITEM_APPEARANCE_WRAP_PRESENT);
+            break;
         }
-        if (IsVillagerBitSet(id, data->unk_0x19700)) {
-            continue;
-        }
-        if (event::g_UnknownA84AEC.entries[id][0x1C] & 15) {
-            continue;
-        }
-        count++;
-        if (math::GetRandomF32(static_cast<f32>(count)) < 1.0f) {
-            pick = id;
-        }
-    }
-    if (pick != 0xFFFF) {
-        Func10C888(camper, pick);
     }
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// the villagers who move in and out
-
-// 0x005B7F24 (name is ours)
-bool Func5B7F24(SvNpc* npcs, s32 days)
+inline void ChangeMinis(SvPlayerUnk8D84* data, SvPlayer* player)
 {
-    if (days <= 0) {
-        days = 1;
+    SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
+    SvNpc* npc = SvVillagers::FromNpcs(npcs)->FindNpcByVillagerId(data->mini1.villagerId);
+    if (npc != NULL) {
+        npc->Func112FB0(-7, player, 1);
     }
-    UpdateMovedInVillagers(npcs, days);
-    Func10F134(npcs, days);
-    const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
-    const bool isDecember23 = now->month == 12 && now->day == 23;
-    if (RemoveMovingOutVillager(npcs)) {
-        if (!isDecember23) {
-            Func10CB0C(npcs, days, false);
+    npc = SvVillagers::FromNpcs(npcs)->FindNpcByVillagerId(data->mini2.villagerId);
+    if (npc != NULL) {
+        npc->Func112FB0(-1, player, 1);
+    }
+}
+
+// (inline) the kinds of unk_0x16 (unk_0x8) the bit 2 of unk_0x24 belongs to: 14 with unk_0x9 below 2, 16 with unk_0x9
+// below 3 (15 and 17 pass the first tests, but not the last)
+DECOMP_ALWAYS_INLINE bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, bool is14)
+{
+    if (kind >= 33) {
+        return false;
+    }
+    if (kind == 14 || kind == 15) {
+        if (data->unk_0x16.unk_0x9 >= 2) {
+            return false;
         }
-        Func10D754(npcs, days);
+        if (kind == 14) {
+            return is14;
+        }
+    } else if (kind == 16 || kind == 17) {
+        if (data->unk_0x16.unk_0x9 >= 3) {
+            return false;
+        }
+    } else {
+        return false;
+    }
+    return kind == 16;
+}
+
+// (inline; like Func30A834) the request is cleared
+DECOMP_ALWAYS_INLINE void ClearRequest(SvPlayerUnk8DFA* data)
+{
+    data->unk_0x8 = 33;
+    time::SvTimeClear(&data->time);
+    data->unk_0x9 = 0xFF;
+    data->unk_0xA = 9;
+    data->villager = -1;
+    data->unk_0xC = -1;
+}
+} // namespace
+
+// 0x00112E48 (name is ours)
+void SvPlayerUnk8DFA::Func112E48(s32 days, s32 player)
+{
+    const u8 state = unk_0x9;
+    if (state == 11) {
+        ClearRequest(this);
+        return;
+    }
+    if (days != 0) {
+        if (state < 3) {
+            SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(villager);
+            if (npc != NULL) {
+                npc->Func112FB0(-2, NULL, 1);
+            }
+        }
+        ClearRequest(this);
+        return;
+    }
+    if (time::IsFlagBit3() && unk_0x8 < 33 && unk_0x9 != 3) {
+        nn::fnd::DateTimeParameters end = time::SvTimeToParameters(&this->time);
+        if (!Func2FB6DC(*time::GetCurrentDate(), end)) {
+            ClearRequest(this);
+            return;
+        }
+    }
+    if (state == 1) {
+        unk_0x9 = 6;
+        SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(unk_0xC);
+        if (npc != NULL) {
+            npc->Func112FB0(-1, NULL, 1);
+        }
+    }
+}
+
+// 0x003097A8 (name is ours)
+bool SvNpcDataUnk1764E::Func3097A8() const
+{
+    return Func309DC8() && unk_0x9 != 3;
+}
+
+// 0x003097CC
+DECOMP_NOINLINE bool SvNpcDataUnk173A4::Func3097CC() const
+{
+    switch (unk_0x16.unk_0x8) {
+    case 14:
+    case 15:
+        return unk_0x16.unk_0x9 >= 2;
+    case 16:
+    case 17:
+        return unk_0x16.unk_0x9 >= 3;
+    default:
         return true;
     }
-    SvNpcData* data = SvNpcData::FromNpcs(npcs);
-    // (SvNpcData::unk_0x19764: a counter)
-    s8* counter = &data->unk_0x19764;
-    bool result = false;
-    if (!isDecember23) {
-        bool flag = false;
-        const s32 num = Func118C8C(npcs);
-        if (num < 8) {
-            s32 i;
-            for (i = 0; i < 10; i++) {
-                SvNpc* npc = &npcs[i];
-                if (Func302050(&npc->npc) && npc->status.hasMoved) {
-                    break;
-                }
-            }
-            if (i == 10) {
-                flag = true;
-            }
-        } else if (num == 8) {
-            if (math::GetRandomF32(100.0f) < *counter * 12.5f) {
-                flag = true;
-            }
+}
+
+// 0x00309DC8
+DECOMP_NOINLINE bool SvNpcDataUnk1764E::Func309DC8() const
+{
+    return unk_0x8 < 33;
+}
+
+// 0x00309DDC
+bool SvNpcDataUnk173A4::Func309DDC()
+{
+    const SvPlayer* player = g_pSvCurrentPlayer;
+    if (player == NULL || !IsSamePlayer(&player->playerInfo.playerData, &unk_0x0)) {
+        return false;
+    }
+    const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
+    if (!Func75863C(date, static_cast<u32>(-15))) {
+        return false;
+    }
+    return !Func75863C(date, 15);
+}
+
+// 0x0030A834
+void SvPlayerUnk8DFA::Func30A834()
+{
+    unk_0x8 = 33;
+    time::SvTimeClear(&this->time);
+    unk_0x9 = 0xFF;
+    unk_0xA = 9;
+    villager = -1;
+    unk_0xC = -1;
+}
+
+// 0x0030AAE4 (name is ours)
+void SvNpcDataUnk173A4::Func30AAE4(bool flag)
+{
+    SvNpcDataUnk1764E* entry = &unk_0x16;
+    if (entry->unk_0x8 >= 33) {
+        return;
+    }
+    if (entry->unk_0x9 == 3 || (unk_0x24 & 1)) {
+        Func5BE0E4();
+        return;
+    }
+    const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
+    if (!Func2FB6DC(*now, time::SvTimeToParameters(&entry->time))
+        || FindBirthdayVillager(unk_0x16.villager) >= 0) {
+        Func5BE0E4();
+        return;
+    }
+    if (Func75863C(time::GetCurrentDate(), 15)) {
+        if (flag) {
+            Func5BE0E4();
+            return;
         }
-        result = Func10CB0C(npcs, days, flag);
-    }
-    const s32 state = Func10D754(npcs, days);
-    if (state != 0) {
-        return state == 2;
-    }
-    Func30916C(npcs);
-    if (static_cast<u32>(static_cast<s8>(data->unk_0x19766)) < 10) {
-        return result;
-    }
-    SvPlayer* player = netgame::Func3038EC(0);
-    if (player == NULL || !player->playerFlags.unk_0x5_2) {
-        return result;
-    }
-    const u32 count = *counter;
-    const s32 num = Func118C8C(npcs);
-    f32 chance;
-    if (num == 10) {
-        chance = count * 12.5f;
-    } else if (num == 9) {
-        if (count >= 12) {
-            goto remove;
+        switch (entry->unk_0x8) {
+        case 14:
+        case 15:
+            if (entry->unk_0x9 < 2) {
+                Func30B944(0);
+            }
+            break;
+        case 16:
+        case 17:
+            if (entry->unk_0x9 < 3) {
+                Func30B944(0);
+            }
+            break;
         }
-        chance = count * 100.0f * (1.0f / 12.0f);
     } else {
-        return result;
+        unk_0x24 &= ~4;
     }
-    if (!(math::GetRandomF32(100.0f) < chance)) {
-        return result;
+    if (((entry->unk_0x8 == 14 || entry->unk_0x8 == 15) && entry->unk_0x9 == 1)
+        || ((entry->unk_0x8 == 16 || entry->unk_0x8 == 17) && entry->unk_0x9 == 1)) {
+        Func30B944(0);
     }
-remove:
-    Func110448(npcs);
-    *counter = 0;
-    return true;
+}
+
+// 0x0030AC84 (name is ours)
+void SvPlayerUnk8D84::Func30AC84(SvPlayer* player, s32 days)
+{
+    if (days == 0) {
+        return;
+    }
+    u8 state = unk_0x9;
+    if (state >= 5) {
+        return;
+    }
+    if (days < 0) {
+        if (player != NULL) {
+            WrapRecordItem(this, &player->inventory);
+        }
+        if (state == 0) {
+            ChangeMinis(this, player);
+        }
+    } else {
+        SvTime now(netgame::GetClock());
+        if (!Func758858(&now)) {
+            return;
+        }
+        if (state == 0 && player != NULL) {
+            WrapRecordItem(this, &player->inventory);
+            SvTime time = this->time;
+            time::SvTimeNormalize(&time);
+            time::SvTimeAdd(&time, 0, 18, 0, 0);
+            if (unk_0xA == 4) {
+                time::SvTimeAdd(&time, 1, 0, 0, 0);
+            }
+            nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&time);
+            time::Func308EF0(&date);
+            time::Func30A5AC(&date, 1, 0, 0, 0);
+            if (!Func2FB6DC(*time::GetCurrentDate(), date)) {
+                return;
+            }
+            ChangeMinis(this, player);
+        }
+    }
+    Func5BEBCC();
+}
+
+// 0x0030B260 (name is ours)
+void SvNpcDataUnk173F0::ClearNpcDataUnk173F0()
+{
+    netgame::ClearPlayerId(&unk_0x0);
+    unk_0x16.Func30836C();
+    unk_0x46.unk_0x8 = 33;
+    time::SvTimeClear(&unk_0x46.time);
+    unk_0x46.unk_0x9 = 0xFF;
+    unk_0x46.unk_0xA = 9;
+    for (s32 i = 0; i < 3; i++) {
+        if (static_cast<u8>(i) < 3) {
+            unk_0x56[static_cast<u8>(i)] = 0xFF;
+        }
+    }
+    unk_0x5A[0] = 0;
+    unk_0x59 = 0;
+    unk_0x5A[1] = 0;
+    unk_0x52 = SvFgName::s_Empty;
+}
+
+// 0x0030B3B4 (name is ours)
+void SvNpcDataUnk173A4::Func30B3B4()
+{
+    if (!IsKind14Or16(this, unk_0x16.unk_0x8, true)) {
+        return;
+    }
+    if (Func75863C(time::GetCurrentDate(), 0)) {
+        Func30B944(0);
+        return;
+    }
+    unk_0x24 |= 4;
+}
+
+// 0x0030B4E8 (name is ours)
+void SvNpcDataUnk173A4::Func30B4E8()
+{
+    if (!IsKind14Or16(this, unk_0x16.unk_0x8, false)) {
+        return;
+    }
+    unk_0x24 &= ~4;
+}
+
+// 0x0030B8DC (name is ours)
+void SvNpcDataUnk173A4::ClearNpcDataUnk173A4()
+{
+    unk_0x16.unk_0x8 = 33;
+    time::SvTimeClear(&unk_0x16.time);
+    unk_0x16.unk_0x9 = 0xFF;
+    unk_0x16.unk_0xA = 9;
+    netgame::ClearPlayerId(&unk_0x0);
+    unk_0x16.villager = -1;
+    unk_0x22 = 0;
+    unk_0x23 = 0;
+    unk_0x24 = 0;
+}
+
+// 0x0030B92C (name is ours)
+bool SvNpcDataUnk173A4::IsNpcDataUnk173A4Bit(u32 bit) const
+{
+    if (bit < 8) {
+        return (unk_0x24 >> bit) & 1;
+    }
+    return false;
+}
+
+// 0x0030B944 (name is ours)
+DECOMP_NOINLINE void SvNpcDataUnk173A4::Func30B944(s32 value)
+{
+    if (value != 0) {
+        if (value == 1) {
+            unk_0x24 |= 4;
+        } else {
+            const SvPlayerId* player = &unk_0x0;
+            SvAddActivityOf(15, player, 1);
+            SvPlayer* found = GetGardenData()->players.Find(player);
+            if (found != NULL) {
+                found->badges.Func24BE64(22, 1);
+            }
+            unk_0x24 &= ~8;
+        }
+    }
+    NpcNmlRecord* record = Func2FE4A0(unk_0x16.villager);
+    if (record != NULL) {
+        if (unk_0x16.unk_0x8 == 16) {
+            record->unk_0x44 &= ~4;
+        } else if (unk_0x16.unk_0x8 == 14) {
+            record->unk_0x44 &= ~2;
+        }
+    }
+    unk_0x16.unk_0x9 = 3;
+}
+
+// 0x0030C538 (name is ours)
+void SvNpcDataUnk173F0::ResetNpcDataUnk173F0()
+{
+    ClearNpcDataUnk173F0();
+    unk_0x59 = 0xFE;
+    unk_0x46.unk_0x9 = 5;
+}
+
+// 0x0030C55C (name is ours)
+void ClearNpcDataUnk1744C(SvTimeCapsuleList* list)
+{
+    for (s32 i = 0; i < 4; i++) {
+        for (s32 j = 0; j < 2; j++) {
+            svqst::TimeCapsule* entry = &list->capsules[i][j];
+            entry->unk_0x8 = 33;
+            time::SvTimeClear(&entry->time);
+            entry->unk_0x9 = 0xFF;
+            entry->unk_0xA = 9;
+            entry->npc.Func30836C();
+            entry->unitZ = -1;
+            entry->unitX = -1;
+            entry->days = 14;
+        }
+    }
+    list->unk_0x200 = -1;
+}
+
+// 0x0030C5E4 (name is ours)
+void SvNpcDataUnk1764E::Func30C5E4()
+{
+    unk_0x8 = 33;
+    unk_0x9 = 1;
+    villager = -1;
+}
+
+// (a present of the villager is kept for the player: the villager id of the kind and the byte of the kind (bit 0 value,
+// from bit 1 the present: 4 bits for the kinds 2/3, 2 bits for 1/5/6/8, 1 bit for 7))
+// 0x0030D960 (name is ours)
+DECOMP_NOINLINE void SvPlayerUnk8EBE::Func30D960(u32 kind, u16 villagerId, u32 present, u32 value)
+{
+    u8* flags = this->flags;
+    villagerIds[kind] = villagerId;
+    switch (kind) {
+    case 2:
+    case 3:
+        flags[kind] = (((flags[kind] & ~1) | value) & ~0x1E) | ((present << 1) & 0x1E);
+        break;
+    case 1:
+    case 5:
+    case 6:
+    case 8:
+        flags[kind] = (((flags[kind] & ~1) | value) & ~6) | ((present << 1) & 6);
+        break;
+    case 7:
+        flags[kind] = (((flags[kind] & ~1) | value) & ~2) | ((present << 1) & 2);
+        break;
+    default:
+        flags[kind] = (flags[kind] & ~1) | value;
+        break;
+    }
+}
+
+// 0x0030E498 (name is ours)
+bool SvNpcDataUnk1764E::Func30E498()
+{
+    return Func309DC8() && unk_0x9 == 0;
+}
+
+// 0x0030E4C4 (name is ours)
+bool SvNpcDataUnk1764E::Func30E4C4()
+{
+    return Func309DC8() && unk_0x9 < 2;
+}
+
+// 0x0030E838 (name is ours)
+bool SvNpcDataUnk1764E::Func30E838()
+{
+    return Func309DC8() && unk_0x9 < 3;
+}
+
+// (the villager who asked for the signatures of the petition)
+// 0x0030E864 (name is ours)
+bool SvPlayerUnk8E08::IsVillagerOfPlayerUnk8E08(const SvNpcRef* npc) const
+{
+    const SvPetitionSignature* asker = &this->asker;
+    if (npc->townData1.tid == asker->town.tid && npc->townData1.region == asker->town.region &&
+        memcmp(npc->townData1.dataTownName, asker->town.dataTownName, sizeof(asker->town.dataTownName)) == 0 &&
+        npc->villagerId == asker->villagerId) {
+        return true;
+    }
+    return false;
+}
+
+// 0x00318A5C
+DECOMP_NOINLINE u8 SvNpcDataUnk1764E::Func318A5C() const
+{
+    const u8 value = unk_0x8;
+    for (s32 i = 0; i < REQUEST_TOPIC_GROUP_NUM; i++) {
+        if (value < s_RequestTopicLimits[i]) {
+            return i;
+        }
+    }
+    return REQUEST_TOPIC_GROUP_NUM;
+}
+
+// 0x00318A94
+s8 SvNpcDataUnk173F0::Func318A94(u32 index) const
+{
+    if (index < 3) {
+        return static_cast<s8>(unk_0x56[index]);
+    }
+    return -1;
+}
+
+// 0x00318ED4 (the time capsule of the player for the villager; NULL: none)
+svqst::TimeCapsule* Func318ED4(SvTimeCapsuleList* capsules, const SvNpcRef* npc, SvPlayer* player)
+{
+    const u32 index = GetGardenPlus()->data.players.GetIndex(player);
+    if (index < TOWN_PLAYER_NUM) {
+        for (s32 i = 0; i < 2; i++) {
+            svqst::TimeCapsule* capsule = &capsules->capsules[index][i];
+            const SvNpcRef* ref = &capsule->npc;
+            if (ref->villagerId == npc->villagerId && IsSameTownIdInline(&ref->townData1, &npc->townData1) &&
+                IsSameTownIdInline(&ref->townData2, &npc->townData2)) {
+                return capsule;
+            }
+        }
+    }
+    return NULL;
+}
+
+// 0x00318FB4
+bool svqst::TimeCapsule::Func318FB4() const
+{
+    if (unk_0x9 <= 1) {
+        return true;
+    }
+    if (unk_0x9 != 3) {
+        return false;
+    }
+    return time.Func75A6C8(1);
+}
+
+// (the date is at least value minutes after the time of the data at the hour unk_0x22 and minute unk_0x23; with bit 0 of
+// unk_0x24 a day later if that hour is before the time)
+// 0x0075863C
+DECOMP_NOINLINE bool SvNpcDataUnk173A4::Func75863C(const nn::fnd::DateTimeParameters* date, u32 value)
+{
+    const nn::fnd::DateTimeParameters base = time::SvTimeToParameters(&unk_0x16.time);
+    nn::fnd::DateTimeParameters start =
+        time::MakeDate(base.year, base.month, base.day, unk_0x22, unk_0x23, base.second);
+    if ((unk_0x24 & 1) && !Func2FB6DC(start, base)) {
+        event::AddDays(&start, 1);
+    }
+    nn::fnd::DateTimeParameters end = start;
+    time::AddMinutes(&end, value);
+    return Func2FB6DC(*date, end);
+}
+
+// (true unless the topic is of group 5 with an item unk_0x6C and the time is still before 18:00 of the day of unk_0x0
+// (with unk_0xA 4 a day later))
+// 0x00758858
+bool SvPlayerUnk8D84::Func758858(const SvTime* time)
+{
+    if (GetRequestTopicGroup(unk_0x8) != 5 || unk_0x6C.IsEmpty()) {
+        return true;
+    }
+    SvTime limit = this->time;
+    time::SvTimeNormalize(&limit);
+    time::SvTimeAdd(&limit, 0, 18, 0, 0);
+    if (unk_0xA == 4) {
+        time::SvTimeAdd(&limit, 1, 0, 0, 0);
+    }
+    const nn::fnd::DateTimeParameters limitDate = time::SvTimeToParameters(&limit);
+    const nn::fnd::DateTimeParameters date = time::SvTimeToParameters(time);
+    return Func2FB6DC(date, limitDate);
+}
+
+// 0x00758A74
+SvNpcRef* SvPlayerUnk8D84::GetMini(u32 index)
+{
+    return &mini1 + index;
 }

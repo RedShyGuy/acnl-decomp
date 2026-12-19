@@ -1,4 +1,9 @@
 #include "script/dWordNumDigit.h"
+#include "Other/dHelpers31.h"
+#include "Bs/dBsFtrMgrExtern.h"
+#include "Item/item_Api.h"
+#include "event/dEventBase.h"
+#include "script/dNumberFormat.h"
 
 namespace script {
 // 0x00312C58 (name after the RTTI)
@@ -22,3 +27,12 @@ void WordNumDigit::Clear()
     m_Value = 0;
 }
 } // namespace script
+
+// 0x00312CD4 (name is ours)
+void script::WordNumDigit::Func312CD4(s32 value, u32 a, u32 b, u32 c)
+{
+    NumberFormat format;
+    format.Format(this, value, a, b, c);
+    m_Value = value;
+    m_Kind = 0;
+}

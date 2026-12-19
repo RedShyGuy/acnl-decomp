@@ -25,7 +25,7 @@ DECOMP_ALWAYS_INLINE void RemoveShopItems(SvShopZakka* shop, SvFgNameSet* set)
     for (s32 i = 0; i < 24; i++) {
         SvFgName* item = &shop->nooklingsItems[i];
         if (!item->IsEmpty()) {
-            RemoveFgName(set, item);
+            set->RemoveFgName(item);
         }
     }
 }
@@ -66,30 +66,30 @@ void SvShopZakka::Restock()
     SvTime time = renovationDate;
     if (time::SvTimeIsValid(&time)) {
         time = renovationDate;
-        if (Func303850(&time, &today, 1, 1) == 0) {
+        if (time.Func303850(&today, 1, 1) == 0) {
             return;
         }
     }
     SvFgName* items = nooklingsItems;
     if (nooklingState != 0) {
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_NET_ROD_SHOVEL);
+        set.SetupFgNameSet(item::GROUP_NET_ROD_SHOVEL);
         Func30031C(&items[0], GetNumItems<0>(), &set);
     } else {
         if (event::IsActive(event::EVENT_ID_HARVEST_FESTIVAL)) {
             items[0] = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_FISHING_ROD));
         } else {
             SvFgNameSet set;
-            SetupFgNameSet(&set, item::GROUP_NET_ROD_SHOVEL);
+            set.SetupFgNameSet(item::GROUP_NET_ROD_SHOVEL);
             const SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_SHOVEL));
-            RemoveFgName(&set, &item);
+            set.RemoveFgName(&item);
             Func30031C(&items[0], 1, &set);
         }
         items[1] = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_SHOVEL));
     }
     {
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_SLINGSHOT_MEGAPHONE_TIMER);
+        set.SetupFgNameSet(item::GROUP_SLINGSHOT_MEGAPHONE_TIMER);
         Func30031C(&items[2], GetNumItems<1>(), &set);
     }
     {
@@ -124,11 +124,11 @@ void SvShopZakka::Restock()
     }
     {
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_6);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_7);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_8);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_9);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_10);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_6);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_7);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_8);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_9);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_10);
         // the K.K. songs (ten groups) are only sold when a player has them
         for (u32 id = SvFgName::NAME_KK_CHORALE; id <= SvFgName::NAME_KK_BIRTHDAY; id++) {
             const SvFgName item(static_cast<SvFgName::ID>(id));
@@ -140,14 +140,14 @@ void SvShopZakka::Restock()
                 }
             }
             if (!isUnlocked) {
-                RemoveFgName(&set, &item);
+                set.RemoveFgName(&item);
             }
         }
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_1);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_2);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_3);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_4);
-        SetupFgNameSet(&set, item::GROUP_KK_SONGS_5);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_1);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_2);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_3);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_4);
+        set.SetupFgNameSet(item::GROUP_KK_SONGS_5);
         Func30031C(&items[13], GetNumItems<7>(), &set);
     }
     {
@@ -155,26 +155,26 @@ void SvShopZakka::Restock()
         // the items of the season: December (New Year's countdown), February 1..3 in the region 0 (Setsubun), October
         // (Halloween), August (fireworks); else the fortune cookie
         if (today.month == 12) {
-            SetupFgNameSet(&set, item::GROUP_PARTY_POPPER_AND_GLOW_WANDS);
+            set.SetupFgNameSet(item::GROUP_PARTY_POPPER_AND_GLOW_WANDS);
         }
         if (today.month == 2 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
-            SetupFgNameSet(&set, item::GROUP_BEANS_AND_GOOD_LUCK_ROLL);
+            set.SetupFgNameSet(item::GROUP_BEANS_AND_GOOD_LUCK_ROLL);
         }
         if (today.month == 10) {
-            SetupFgNameSet(&set, item::GROUP_CANDY);
+            set.SetupFgNameSet(item::GROUP_CANDY);
         }
         if (today.month == 8) {
-            SetupFgNameSet(&set, item::GROUP_FIREWORKS);
+            set.SetupFgNameSet(item::GROUP_FIREWORKS);
         }
-        if (Func302FC0(&set) == 0 || GetNumItems<8>() >= 2) {
-            SetupFgNameSet(&set, item::GROUP_FORTUNE_COOKIE);
+        if (set.Func302FC0() == 0 || GetNumItems<8>() >= 2) {
+            set.SetupFgNameSet(item::GROUP_FORTUNE_COOKIE);
         }
         Func30031C(&items[15], GetNumItems<8>(), &set);
     }
     SvFgName* place17 = &items[17];
     {
         SvFgNameSet set;
-        Func2FC32C(&set);
+        set.Func2FC32C();
         Func30031C(place17, GetNumItems<9>(), &set);
     }
     {
@@ -211,9 +211,9 @@ void SvShopZakka::Restock()
             set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_JINGLE_SERIES, false);
             if (GetRegionIndex() != REGION_INDEX_AMERICAS) {
                 const SvFgName itemA(static_cast<SvFgName::ID>(SvFgName::NAME_FESTIVE_FLAG));
-                RemoveFgName(&set, &itemA);
+                set.RemoveFgName(&itemA);
                 const SvFgName itemB(static_cast<SvFgName::ID>(SvFgName::NAME_FESTIVE_CANDLE));
-                RemoveFgName(&set, &itemB);
+                set.RemoveFgName(&itemB);
             }
         }
         if (today.month == 10) {
@@ -228,14 +228,14 @@ void SvShopZakka::Restock()
         if (today.month == 5 && today.day >= 1 && today.day <= 5 && GetRegionIndex() == REGION_INDEX_JAPAN) {
             set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_CARP_BANNER, false);
         }
-        if (Func302FC0(&set) < GetNumItems<12>()) {
+        if (set.Func302FC0() < GetNumItems<12>()) {
             set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, false);
             RemoveShopItems(this, &set);
         }
         SvFgName item(SvFgName::s_Empty);
         Func30031C(&item, GetNumItems<12>(), &set);
         if (!item.IsEmpty()) {
-            if (Func303BD4(&item)) {
+            if (item.Func303BD4()) {
                 *place17 = item;
             } else {
                 *place23 = item;
@@ -250,7 +250,7 @@ void SvShopZakka::Restock()
         // the featured item: a furniture of the shop group 9 (covered wagon, moon, garden gnome, ...)
         set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_FEATURED_FURNITURE, false);
         Func30031C(&item, 1, &set);
-        if (Func303BD4(&item)) {
+        if (item.Func303BD4()) {
             if (GetNumItems<9>()) {
                 *place17 = item;
             }
@@ -285,9 +285,9 @@ void SvShopZakka::Restock()
             if (b->IsEmpty()) {
                 continue;
             }
-            if (GetFtrShape(a) < GetFtrShape(b)) {
+            if (a->GetFtrShape() < b->GetFtrShape()) {
                 SwapItems(a, b);
-            } else if (GetFtrShape(a) == GetFtrShape(b) && !Func303C2C(a) && Func303C2C(b)) {
+            } else if (a->GetFtrShape() == b->GetFtrShape() && !Func303C2C(a) && Func303C2C(b)) {
                 SwapItems(a, b);
             }
         }

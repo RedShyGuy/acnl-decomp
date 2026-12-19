@@ -37,7 +37,7 @@ bool AcNpcDemoDoll::LoadModel()
     if (!m_Model.Prepare(&m_Info, 0)) {
         return false;
     }
-    void* npcs = GetGardenPlus()->data.npcData.npcs;
+    void* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     const SvNpc* npc = NULL;
     if (m_Info.kind == stage::NpcInfo::KIND_ID && IsTownVillager(&m_Info.villager.id)) {
         npc = static_cast<SvNpc*>(event::Func300928(npcs, static_cast<s8>(m_Info.villager.netValue)));

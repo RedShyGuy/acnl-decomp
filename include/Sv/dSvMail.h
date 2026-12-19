@@ -26,8 +26,6 @@ class IDelegate1;
 // below 0x18F, the personality below 8) / a text of a player is checked / the attached item is checked
 struct SvNpcRef;
 void Func6148BC(SvNpcRef* dst, const SvNpcRef* src); // 0x006148BC
-bool Func302050(const SvNpcRef* npc); // 0x00302050
-bool Func769190(const SvFgName* item); // 0x00769190
 struct SvMail;
 // (game code, not decompiled yet) a check of a letter (the sender, its kind 7; SvStorageDataUnk14ED4::TakeOver passes 0)
 bool Func7596D0(const SvMail* mail, u32 a); // 0x007596D0
@@ -154,6 +152,19 @@ struct SvMail {
                     void (*callback)(script::Phrase*)); // 0x005CCDC4
     bool LoadPlayer(const char* file, s32 toLabel, s32 bodyLabel, s32 fromLabel, const SvPersonalId* player,
                     const SvFgName* paper, u8 senderString, void (*callback)(script::Phrase*)); // 0x005CCE74
+
+    void Func30D044(u16 villagerId, const SvPersonalId* player, u32 kind, SvFgName present, s32 value); // 0x0030D044
+    // the letter of the villager is written with MailLoadAdapt::LoadNpc (the callback gets the phrase first, then the words of
+    // the villager are set); true: written
+    bool Func30DFEC(const char* file, s32 label, const void* npc, const SvPersonalId* player, const SvFgName* paper, sead::IDelegate1<script::Phrase*>* callback); // 0x0030DFEC
+    // (ARM, in another part; a getter that ARMCC kept out of line) &mail->attachedItem
+    const SvFgName* Func311B8C() const; // 0x00311B8C
+    // the sender of a letter when it is a player (sender.kind 1, 3 or 6), else NULL
+    const SvPersonalId* Func311C40() const; // 0x00311C40
+    void Func5BBEFC(); // 0x005BBEFC
+    // the time capsule of a letter of the mailbox (NAME_TIME_CAPSULE with the capsule index from letterType) as an item
+    // (name is ours)
+    SvFgName GetTimeCapsuleItem() const; // 0x005BC13C
 
     /* 0x0000 */ SvMailPerson receiver;
     /* 0x0031 */ u8 pad_0x31[3];

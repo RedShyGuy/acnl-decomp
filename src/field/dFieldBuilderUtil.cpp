@@ -69,8 +69,8 @@ void BlockItemsSetter::operator()(const Vector2i& block)
     for (u32 i = 0; i < num; i++) {
         const FgDataItem& entry = m_Items[i];
         SvFgName item(static_cast<SvFgName::ID>(entry.id));
-        if (Func30B658(&item)) {
-            Func311860(&item, SvFgName(static_cast<SvFgName::ID>(entry.id)), entry.flags >> 14);
+        if (item.Func30B658()) {
+            item.Func311860(SvFgName(static_cast<SvFgName::ID>(entry.id)), entry.flags >> 14);
         }
         bg->SetFg(item, entry.x, entry.z, 0);
     }

@@ -1018,17 +1018,17 @@ bool fgobj::Proc::CreateFieldObject(s32 x, s32 z, bool isUpper)
     if (!fg->IsFg()) {
         if (fg->IsUsual()) {
             // indoors the items of Func30B658 are only shown in the police station
-            if (s_IsIndoor && Func30B658(fg) && !stage::IsPolice(stage::GetCurrent())) {
+            if (s_IsIndoor && fg->Func30B658() && !stage::IsPolice(stage::GetCurrent())) {
                 if (!isUpper) {
                     m_FieldBit.Set(x, z);
                 }
                 return false;
             }
-            if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) && Func30B658(fg)) {
+            if (stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) && fg->Func30B658()) {
                 m_FieldBit.Set(x, z);
                 return false;
             }
-        } else if (!Func769190(fg)) {
+        } else if (!fg->Func769190()) {
             if (!isUpper) {
                 m_FieldBit.Set(x, z);
             }
@@ -1173,7 +1173,7 @@ oml::framework::Result fgobj::Proc::Initialize()
         u32 index = 0;
         for (u32 player = 0; player < MyDesignTextures::PLAYER_NUM; player++) {
             for (u32 design = 0; design < MyDesignTextures::DESIGN_NUM; design++) {
-                Func304EA0(&pattern, 0, player, design);
+                pattern.Func304EA0(0, player, design);
                 isLoaded &= textures.m_Loaders[index].Func536B74(&pattern, heap, 4, 1, 0, 1, 0);
                 index++;
             }

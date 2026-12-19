@@ -71,16 +71,9 @@ bool Func119FE4(const SvNpc* npc); // 0x00119FE4
 bool Func11B260(SvNpc* npc, s32 value); // 0x0011B260
 // (Thumb) the index of the villager in npcs (-1: none)
 s32 Func11954C(SvNpc* npcs, const SvNpc* npc, SvPlayer* player); // 0x0011954C
-// (Thumb) the number of something of the villagers (shown in "_FreeD_Moving")
-s32 Func119320(SvNpc* npcs); // 0x00119320
 
 // the state of a reaction of the villager (the result is the case of the branch 99 of NNPC_Re)
 s32 Func760CCC(AcNpc* npc, s32* value); // 0x00760CCC
-void Func5BAB68(svqst::TimeCapsule* data); // 0x005BAB68
-void Func5BB450(svqst::TimeCapsule* data); // 0x005BB450
-// the requests Q01/Q02 of the villager are kept for the player
-void Func5BDB70(SvPlayerUnk8D4C* data, u8 kind, u32 value, s32 villager); // 0x005BDB70
-void Func5BDDB8(SvPlayerUnk8D5C* data, u8 kind, const SvFgName& item, s32 villager); // 0x005BDDB8
 
 // (the file of the message of the villager is noted for the personality)
 void Func51D420(u32 personality, const sead::SafeStringBase<char>* file, s32 message); // 0x0051D420
@@ -126,8 +119,6 @@ u32 Func75817C(const SvPlayerUnk8E08* data); // 0x0075817C
 // bit 3 of byte 0x1F of the entry of a villager (NULL: false)
 // a value of the villager other for the villager npc (0 if one is NULL; Func520078)
 u32 Func51D96C(const SvNpc* npc, const SvNpc* other); // 0x0051D96C
-// (writes the petition up to unk_0xB4)
-void Func5BD9F4(SvPlayerUnk8E08* data, SvPlayer* player, AcNpcNml* npc); // 0x005BD9F4
 // the index of a topic in its group of the table 0x0089036C (false: no group)
 bool Func5BA114(s32* value, u32 topic); // 0x005BA114
 // the index of a villager in the town for a topic of the table 0x0089036C
@@ -143,15 +134,8 @@ bool Func7578D8(const SvNpcDataUnk1764E* request, const nn::fnd::DateTimeParamet
 u32 Func7577F4(SvTimeCapsuleList* capsules, const SvNpc* npc, SvPlayer* player); // 0x007577F4
 // (a test of the date of unk_0x8DFA of the player against the current date; meaning unknown)
 bool Func7579F0(const SvPlayerUnk8DFA* data); // 0x007579F0
-// (meaning unknown) a value 0..2 of an item (BranchQ05Give: the kinds of the request of unk_0x8D6C)
-u32 Func3054B8(const SvFgName* item); // 0x003054B8
 // (Thumb) the item can go into the room of the villager (NNPC_Q05_Give; the value is kept in m_Work.q05.state)
 u8 Func11B008(SvNpc* npc, const SvFgName* item); // 0x0011B008
-// (Thumb) the item of the room layout of the villager at the index / another item of it at the index
-SvFgName Func30B5A8(SvNpc* npc, s32 index); // 0x0030B5A8
-SvFgName Func31082C(SvNpc* npc, s32 index); // 0x0031082C
-// (meaning unknown) a test of an item
-bool Func31B2A0(const SvFgName* item); // 0x0031B2A0
 // (netgame, not decompiled yet) the sub-packet 21 of PACKET_UNKNOWN_65 with a value to target (in a multiplayer game;
 // NNPC_Ev_Xmas: the index of the villager that got a present)
 void Func7D245C(s32 target, const u8* value); // 0x007D245C
@@ -172,10 +156,6 @@ bool Func11B5BC(const Bits64* bits, s32 first, s32 end); // 0x0011B5BC (Thumb)
 // a float of the object 0x00976408 (the time capsule flow: compared with 0.5)
 f32 Func5666E4(); // 0x005666E4
 
-// (NNPC_Q08/Q09_Req, BranchQ08Q09Req: the appointment with the villager at hour:minute; topic = NpcNmlRecord::unk_0x24,
-// data = SvNpcData::unk_0x173A4 for the topic 14, otherwise unk_0x173CA; name after the address)
-void Func5BDF5C(SvNpcDataUnk173A4* data, u8 topic, const SvPersonalId* player, s32 villagerIndex, u8 hour, u8 minute,
-                const nn::fnd::DateTimeParameters* now); // 0x005BDF5C
 
 // (Thumb) bits of the villager entry (meaning unknown)
 bool Func1127A6(const VillagerEntry* entry); // 0x001127A6
@@ -194,13 +174,8 @@ SvFgName PickVillagerGift(u32 kind, const SvNpcHomeHistory* history, u32 village
 SvFgName PickInteriorItemForHistory(const SvNpcHomeHistory* history); // 0x0017676C
 bool Func7583DC(SvPlayerUnk8E08* data, AcNpc* npc); // 0x007583DC
 bool Func758230(SvPlayerUnk8E08* data, AcNpc* npc); // 0x00758230
-void Func5BDA70(SvPlayerUnk8E08* data, AcNpcNml* npc); // 0x005BDA70
 // 6 for unk_0x8 20, 21 and 22, else 4
 s32 Func758020(const SvPlayerUnk8E08* data); // 0x00758020
-// the gender of the villager by its personality: 0 male (0..3, or 8 and more), 1 female (4..7)
-u32 GetNpcGender(const SvNpcRef* npc); // 0x0030E3B4
-// (Thumb) a test of the villager and the player
-bool Func11A60C(const SvNpc* npc, const SvPlayer* player); // 0x0011A60C
 // the index of a public works project in the table 0x0088EA4D (0: none)
 u8 Func5CAEE0(u8 pwp); // 0x005CAEE0
 bool Func6CB870(); // 0x006CB870
@@ -209,20 +184,12 @@ SvPlayerUnk8D4C* Func76EC30(SvPlayer* player, SvNpc* npc); // 0x0076EC30
 SvPlayerUnk8D6C* Func76ED18(SvPlayer* player, SvNpc* npc); // 0x0076ED18
 // (Thumb) the item is one of the 8 items
 bool Func11B480(const SvFgName* items, const SvFgName* item); // 0x0011B480
-// (Thumb) clears a bit of the records of the villagers
-void Func110DD4(SvNpc* npcs); // 0x00110DD4
 // the number of the entries of unk_0x56 below 10
 u32 Func757BEC(const SvNpcDataUnk173F0* data); // 0x00757BEC
 // (Thumb) the step (0..) of unk_0xB9_1 of the record by the table 0x0088FC68
 u32 Func11B3EC(const SvNpcHomeHistory* history); // 0x0011B3EC
-// (Thumb) the place (x, z, orientation) of the item index (12..15) of the room of the villager
-bool Func11AC64(const SvNpc* npc, s32* x, s32* z, s32* kind, u32 index, bool flag); // 0x0011AC64
-// sets the bit (0..5) of the flags at +0x75
-void Func5BEC50(SvPlayerUnk8D84* data, u32 bit); // 0x005BEC50
 // the days (unit 1) between the date and today
 s32 Func758C90(const SvDate* date, const nn::fnd::DateTimeParameters* today, u32 unit); // 0x00758C90
-// (Thumb) a test of the villager and the person (BranchApproach, NNPC_Approach 1)
-bool Func11AFA0(const SvNpc* npc, const SvPersonalId* person); // 0x0011AFA0
 // (Thumb) a person the villager knows that is not the given one (NULL: none; BranchApproach, NNPC_Approach 5)
 const SvPersonalId* Func11ABE0(const SvNpc* npc, const SvPersonalId* person); // 0x0011ABE0
 // a topic (0..32) of the villager of the index (33: none)
@@ -230,16 +197,10 @@ u32 Func5BE63C(u32 villagerIndex); // 0x005BE63C
 // the index (0..11; 12: none) of the first entry of the table 0x0089036C greater than the value
 u32 Func5BE604(u32 value); // 0x005BE604
 bool Func5BD720(SvPlayer* player); // 0x005BD720
-// the person is set into the time capsule (BranchQ03GiveC when the pockets are full)
-void Func5BA178(svqst::TimeCapsule* capsule, const SvPersonalId* person); // 0x005BA178
 // 0, 1 or 2 by the two villagers (BranchQ06BCloth)
 s32 Func51D814(SvNpcRef* a, SvNpcRef* b); // 0x0051D814
-// sets the bit (0..4) of the flags at +0x74
-void Func5BEC34(SvPlayerUnk8D84* data, u32 bit); // 0x005BEC34
 // a value of the item (compared with VillagerEntry::fashionLooks)
 u32 Func769284(const SvFgName* item); // 0x00769284
-// (Thumb) the villager is moving out (EventReMoveout)
-void Func113480(SvNpc* npc); // 0x00113480
 // sends a packet of the talk to the target (EventReMoveout: the villager index)
 void Func7D2150(s32 target, u8* packet); // 0x007D2150
 // the index (-1: none) of the letter of the time capsule in the letters of the player (FlowEndQ03Give)
@@ -257,10 +218,6 @@ s8 Func1ADB70(); // 0x001ADB70
 bool Func62D6EC(u16 villagerId); // 0x0062D6EC
 // a value (0..12) of the parameters of the item (byte 23, the high four bits; EventEvXmasHint)
 u32 Func76C268(const SvFgName* item); // 0x0076C268
-// (Thumb) the number of the items unk_0x8D6[4] of the villager that are not empty / the item of an index (0..3; else
-// NULL)
-s32 Func11A1B8(const SvNpc* npc); // 0x0011A1B8
-SvFgName* Func119910(SvNpc* npc, s32 index); // 0x00119910
 // the time capsule of the index (capsules[index / 2].unk_0x0[index % 2]; index >= 8: capsules)
 svqst::TimeCapsule* Func31954C(SvTimeCapsuleList* capsules, u32 index); // 0x0031954C
 // (name is ours; layout from Func641CF8) the data of the tool slot of an NPC model in its ToolBank
@@ -303,7 +260,6 @@ bool Func758108(const SvPlayerUnk8E08* data, AcNpc* npc); // 0x00758108
 bool Func758700(const SvNpcDataUnk173A4* data); // 0x00758700
 // tests of the time capsule records (meaning unknown)
 bool Func7571C8(const svqst::TimeCapsule* capsule); // 0x007571C8
-bool Func318FB4(const svqst::TimeCapsule* capsule); // 0x00318FB4
 svqst::TimeCapsule* Func318ED4(SvTimeCapsuleList* capsules, const SvNpcRef* npc, SvPlayer* player); // 0x00318ED4
 
 // (name is ours) values of the talk of the villagers that the text callbacks of the game (0x00169xxx..0x00180xxx) read;
@@ -348,29 +304,15 @@ extern SvFgName g_NpcNmlTalkItem;
 // text callbacks of the game (NpcTalkRecept::TextCallback)
 void Func275FF8(SearchCandCore* cand); // 0x00275FF8
 
-void Func30B944(SvNpcDataUnk173A4* data, s32 value); // 0x0030B944
-void Func5BE0E4(SvNpcDataUnk173A4* data); // 0x005BE0E4
 // a byte-identical copy of GetMailboxLetter 0x002C05F8 (the letter at index, the first one for an index >= 10)
 SvMail* Func71E994(SvMail* letters, u32 index); // 0x0071E994
-bool Func758858(SvPlayerUnk8D84* data, const SvTime* time); // 0x00758858
 bool Func758A84(SvPlayerUnk8D84* data, s32 value); // 0x00758A84
-// true when the request is started
-bool Func5BE840(SvPlayerUnk8D84* data, AcNpc* npc, u32 value); // 0x005BE840
-// (Thumb)
-void Func112FB0(SvNpc* npc, s32 value, SvPlayer* player, s32 c); // 0x00112FB0
-// (Thumb) the index of the villager of a reference in npcs (-1: none)
-s32 Func118CB4(SvNpc* npcs, const SvNpcRef* npc); // 0x00118CB4
 // (Thumb; names are ours) the villager of a reference in npcs (NULL: none or not valid) / a villager gets a letter (it
 // is kept at SvNpc+0x2210)
 SvNpc* FindNpc(SvNpc* npcs, const SvNpcRef* npc); // 0x0010CAD8
 void ReceiveLetter(SvNpc* npc, const SvMail* letter); // 0x001127C0
-void Func5BE390(SvPlayerUnk8D6C* data, s32 index); // 0x005BE390
-// (Thumb) an item of the villager by an index
-SvFgName Func310880(SvNpc* npc, s32 index); // 0x00310880
 // (Thumb) 0, 1 or 2 for the index
 s32 Func11B350(SvNpc* npc, s32 index); // 0x0011B350
-// (Thumb)
-s32 Func319CC8(SvNpc* npc, s32 index); // 0x00319CC8
 // (Thumb) adds the item to a list of 8 items (SvNpcHomeHistory::unk_0x62 / unk_0x82)
 void Func11438C(SvFgName* items, const SvFgName* item); // 0x0011438C
 // (Thumb)
@@ -378,24 +320,17 @@ s32 Func113A28(SvNpc* npc, SvFgName item, s32 value); // 0x00113A28
 void Func112728(SvNpc* npc, const SvFgName* item); // 0x00112728
 // (meaning unknown) a value of the system 0x0051Dxxx (s8 at 0x00A8439C)
 s8 Func51D33C(); // 0x0051D33C
-// (Thumb) an index of SvNpc::home for Func1198E8
-s32 Func11AF60(SvNpc* npc); // 0x0011AF60
 // (Thumb) a record of the villager about a former home or player (SvNpc::home)
 SvNpcHomeHistory* Func1198E8(SvNpc* npc, s32 index); // 0x001198E8 (&npc->home[index], NULL for index >= 16)
 // the player lives in the town (SvPlayerData::Find)
 bool Func2FF70C(SvPlayerData* players, const SvPlayerId* player); // 0x002FF70C
-void Func5BC320(SvPlayerUnk8DFA* data); // 0x005BC320
 // a slot of the pockets
 u32 Func757CD0(SvNpcDataUnk1764E* data); // 0x00757CD0
-void Func30C5E4(SvNpcDataUnk1764E* data); // 0x0030C5E4
 s32 Func7580A0(SvPlayerUnk8E08* data); // 0x007580A0
 // the time capsule of the player (NULL: none; one of the two entries of the player with unk_0x8 >= 33)
 svqst::TimeCapsule* Func5BBD14(SvTimeCapsuleList* capsules, SvPlayer* player); // 0x005BBD14
 // the time capsule index (player * 2 + slot; >= 8: the array itself)
 svqst::TimeCapsule* Func5BBD70(SvTimeCapsuleList* capsules, u32 index); // 0x005BBD70
-// (sets the date of the time capsule and unk_0x8 = 3)
-void Func5BAD04(svqst::TimeCapsule* capsule, AcNpc* npc); // 0x005BAD04
-void Func5BA488(svqst::TimeCapsule* capsule, SvPlayer* player); // 0x005BA488
 // clears letters[index]
 void Func2C0608(SvMail* letters, u32 index); // 0x002C0608
 // (Thumb) bytes 6 and 7 of the entry of a villager (0: no entry)
@@ -404,13 +339,6 @@ u8 Func112FFE(const VillagerEntry* entry); // 0x00112FFE
 // (values of an item, compared with Func112FF6 / Func112FFE of the villager)
 u32 Func7699C0(const SvFgName* item); // 0x007699C0
 bool Func769EA8(const SvFgName* item, u32 value); // 0x00769EA8
-bool Func76BFD8(const SvFgName* item); // 0x0076BFD8
-// sends packet 4 {the id of unk_0xC, value} and sets unk_0x9 (1: value != 0, else 2)
-void Func5BE220(SvPlayerUnk8D6C* data, u32 value); // 0x005BE220
-// (Thumb) items of the room of the villager
-void Func11262C(SvNpc* npc, const SvFgName* item); // 0x0011262C
-void Func112D48(SvNpc* npc, s32 index, const SvFgName* item, s32 value); // 0x00112D48
-void Func1138BC(SvNpc* npc, s32 index); // 0x001138BC
 // the entry of a personality (0..7) in the table 0x00A84108 (48 bytes each; starts with a string of its talk files)
 // the file of the last talk of a personality (8 entries at 0x00A84108; names are ours)
 struct NpcNmlTalkFile
@@ -419,18 +347,8 @@ struct NpcNmlTalkFile
     s32 index;                      // 0x2C the topic of the file (FreeB_Obj: the structure topic + 1)
 };
 NpcNmlTalkFile* Func51D36C(u32 personality); // 0x0051D36C
-// (a date of a record and a value; meaning unknown)
-bool IsSvDateToday(const SvDate* date, s32 value); // 0x00300174
-// (Thumb) a letter of the player to the villager (NULL: none)
-SvMail* Func113840(SvNpc* npc, SvPlayer* player); // 0x00113840
-// sets SvNpcData::unk_0x19765 if it is not set (< 0): -1 without a valid villager unk_0x19766, else (10 with Func30AA74,
-// else 7) - unk_0x19764 (npcs: SvNpcData::npcs)
-void Func10EEE8(SvNpc* npcs); // 0x0010EEE8 (Thumb)
-// (Thumb; meaning unknown, 0 or not)
-s32 Func30AA74(SvNpc* npc); // 0x0030AA74
 // the number of items of a villager / the item at index (Thumb; names are ours)
 s32 Func119928(SvNpc* npc); // 0x00119928
-SvFgName* Func113D14(SvNpc* npc, s32 index); // 0x00113D14
 // the topic of a structure for a personality (-1: none; table 0x0088EBB2 [structure][personality])
 s32 Func5CAEBC(u32 personality, u32 structure); // 0x005CAEBC
 // the public works project that is being built (BsMenuMapBase)
@@ -445,10 +363,6 @@ u8 Func112E0C(const VillagerEntry* entry); // 0x00112E0C (Thumb)
 // how two villagers of the town get along: 0 (Func520078 200 or more), 1 (61..199), 2 (less, or one is missing)
 u32 Func51D838(s32 villagerA, s32 villagerB); // 0x0051D838
 
-// (Thumb) the letter of a villager to the player of an index (letter[index], NULL for index >= 4)
-SvMail* Func11A068(SvNpc* npc, u32 playerIndex); // 0x0011A068
-// the sender of a letter when it is a player (sender.kind 1, 3 or 6), else NULL
-const SvPersonalId* Func311C40(const SvMail* mail); // 0x00311C40
 // (Thumb) the band 0..5 of a value by the six limits of the table 0x0088FC68
 u8 Func1141BC(u32 value); // 0x001141BC
 
@@ -460,8 +374,6 @@ u32 Func757774(SvTimeCapsuleList* capsules, const svqst::TimeCapsule* capsule); 
 // (BranchApproach and its tests Func761758..Func762ACC; names after the addresses, meanings unknown)
 // the number of something (Func761758: at most 9)
 u32 Func5BC218(); // 0x005BC218
-// a test of the appointment data (Func761A88)
-bool Func3097CC(const SvNpcDataUnk173A4* data); // 0x003097CC
 // (Thumb) a test of a villager of the town (Func761A88 counts them)
 bool Func11A6F0(const void* npc); // 0x0011A6F0 (Thumb)
 // a test of two villagers of the town and a third one (Func761D7C)

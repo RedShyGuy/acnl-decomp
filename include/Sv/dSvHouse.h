@@ -68,6 +68,9 @@ struct SvRoomState {
 ASSERT_SIZE(SvRoomState, 0x22);
 
 struct SvRoom {
+    // the item of a unit of a room (layer 0: 10 x 10, layer 1: 8 x 8)
+    const SvFgName* Func721010(s32 x, s32 z, u32 layer) const; // 0x00721010
+
     /* 0x0000 */ SvRoomState flags;
     /* 0x0022 */ SvRoomActiveLayers activeStates;
     /* 0x0062 */ SvFgName roomItems[0x64];
@@ -146,6 +149,13 @@ struct SvPlayerHouse {
     // index is not used)
     DECOMP_NOINLINE void SetDefaultExteriors(); // 0x0032D20C
     DECOMP_NOINLINE void Reset(u32 index); // 0x001DEDD4
+
+    // (Thumb, in another part) the day change of a player house
+    // (Thumb, src/Sv/dSvDayChangeBThumb.cpp) the day change of a player house: Func10BA08 and the six rooms (Func10B9AC);
+    // a finished upgrade unlocks the secret storage (unk_0x7_6 without unk_0x7_7); with the loan repaid (and not
+    // bit 7 of unk_0x11_4) a built room 1 with one of the rooms 2..5 or a size above 2 sets unk_0x30_5; then the cockroaches
+    // (none in the own house when the town flag unk_0xE_0 is set)
+    void Func10A1A0(u32 player, s32 days); // 0x0010A1A0 (Thumb)
 
     /* 0x0000 */ u32 pad_0x0;
     /* 0x0004 */ SvHouseExterior exterior1;

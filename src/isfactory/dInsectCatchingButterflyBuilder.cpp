@@ -21,8 +21,8 @@ void isfactory::InsectCatchingButterflyBuilder::Setup1C()
 {
     // flowers on 5 % of the free soil units of all blocks but one
     SvFgNameSet flowers;
-    Func302978(&flowers, item::KIND_FLOWER);
-    Func302A90(&flowers, 74);
+    flowers.Func302978(item::KIND_FLOWER);
+    flowers.Func302A90(74);
     const FieldRect& units = m_pField->GetUnitBounds();
     Vector2i excluded;
     Func6FAD4C(&excluded.x, &excluded.y);

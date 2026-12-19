@@ -137,15 +137,15 @@ void isfactory::FlowerPickingBuilder::Setup1C()
         const SvFgName target(m_pTourData->m_TourItem);
         if (target.IsEmpty()) {
             flowers.Clear();
-            Func302978(&flowers, item::KIND_FLOWER);
-            Func302A90(&flowers, 74);
+            flowers.Func302978(item::KIND_FLOWER);
+            flowers.Func302A90(74);
         } else if (target.GetKind() == item::KIND_FLOWER) {
             flowers.Clear();
-            Func302F80(&flowers, &target);
+            flowers.Func302F80(&target);
         } else {
             flowers.Clear();
-            Func302978(&flowers, item::KIND_FLOWER);
-            Func302A90(&flowers, 74);
+            flowers.Func302978(item::KIND_FLOWER);
+            flowers.Func302A90(74);
             const u8 value = Func769264(&target);
             if (value == 111) {
                 flowers.KeepColor(Func769828(&target));
@@ -161,8 +161,8 @@ void isfactory::FlowerPickingBuilder::Setup1C()
         const u32 count = GetFlowerCount() * 2;
         SvFgNameSet flowers;
         flowers.Clear();
-        Func302978(&flowers, item::KIND_FLOWER);
-        Func302A90(&flowers, 74);
+        flowers.Func302978(item::KIND_FLOWER);
+        flowers.Func302A90(74);
         PlaceFlowers(m_pField, units, &flowers, m_pRandom, count);
     }
 }

@@ -148,10 +148,10 @@ void AddressSelectWindow::BuildEntries()
         }
     }
     m_Count = playerNum;
-    SvNpc* npcs = garden->npcData.npcs;
+    SvNpc* npcs = garden->npcData.villagers.npcs;
     for (s32 i = 0; i < static_cast<s32>(VILLAGER_NUM); i++) {
         SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
-        if (npc != NULL && Func302050(&npc->npc)) {
+        if (npc != NULL && npc->npc.Func302050()) {
             const SvNpcHomeHistory* memory = Func309D90(npc, &me->playerInfo);
             if (memory != NULL && memory->unk_0xBC_7 != 0) {
                 m_Entries[m_Count] = i + ENTRY_VILLAGER;
@@ -233,7 +233,7 @@ void AddressSelectWindow::Refresh()
                 node.m_SeOk = m_IsChangeAddressee == 1 ? SE_SYS_WIN_LETTER_DECIDE_ADDRESS : SE_SYS_WIN_SELECT_ITEM_DECIDE;
                 node.m_OkSoundEnabled = true;
             } else if (entry < ENTRY_CANCEL) {
-                const void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, entry - ENTRY_VILLAGER);
+                const void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, entry - ENTRY_VILLAGER);
                 script::WordFix<9> word;
                 Func56E310(&word, npc);
                 m_pRenders[i]->SetText(&word);

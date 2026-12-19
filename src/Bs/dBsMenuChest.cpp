@@ -385,7 +385,7 @@ oml::framework::Result BsMenuChest::Initialize()
         // the pockets with items that cannot be stored are disabled
         for (u32 i = 0; i < POCKET_SLOT_NUM; i++) {
             const SvFgName* item = GetItem(i);
-            if ((!item->IsEmpty() && !Func769230(item) && !Func769190(item)) || m_Window.GetAppearance(i) != 0) {
+            if ((!item->IsEmpty() && !Func769230(item) && !item->Func769190()) || m_Window.GetAppearance(i) != 0) {
                 m_Window.SetIconDisabled(i, true);
             }
         }

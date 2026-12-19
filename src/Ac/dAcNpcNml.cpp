@@ -88,9 +88,9 @@ void AcNpcNml::vf_0x120()
 void AcNpcNml::vf_0x19C()
 {
     m_VillagerIndex = static_cast<s8>(m_Info.villager.netValue);
-    m_pSvNpc = Func305AC0(GetGardenData()->GetNpcData()->npcs, m_VillagerIndex);
+    m_pSvNpc = GetGardenData()->GetNpcData()->villagers.Func305AC0(m_VillagerIndex);
     if (m_pSvNpc != NULL) {
-        m_pRecord = FindNpcNmlRecord(m_pSvNpc);
+        m_pRecord = m_pSvNpc->FindNpcNmlRecord();
     }
 }
 
@@ -114,7 +114,7 @@ void AcNpcNml::ClearRecordCounter()
 void AcNpcNml::vf_0x15C()
 {
     if (m_pSvNpc != NULL) {
-        Func112E1C(m_pSvNpc, &SvFgName::s_Empty);
+        m_pSvNpc->Func112E1C(&SvFgName::s_Empty);
         vf_0x158();
     }
 }
@@ -123,7 +123,7 @@ void AcNpcNml::vf_0x15C()
 void AcNpcNml::vf_0x160()
 {
     if (m_pSvNpc != NULL) {
-        Func112E1C(m_pSvNpc, &SvFgName::s_Empty);
+        m_pSvNpc->Func112E1C(&SvFgName::s_Empty);
         vf_0x158();
     }
 }
@@ -151,7 +151,7 @@ void AcNpcNml::vf_0x11C()
 // 0x00632140 slot 0x198 | virtual slot, introduced by AcNpcNml
 void AcNpcNml::vf_0x198()
 {
-    Func112E1C(m_pSvNpc, &SvFgName::s_Empty); // (through the veneer 0x00112E14)
+    m_pSvNpc->Func112E1C(&SvFgName::s_Empty); // (through the veneer 0x00112E14)
 }
 
 // 0x00632154 slot 0x150 | virtual slot, introduced by AcNpc
@@ -201,7 +201,7 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
     }
     SvNpcHomeHistory* data = Func30A1C4(npc, &player->playerInfo);
     if (data != NULL) {
-        Func30869C(data, player, flag5, notFlag6, NULL, NULL);
+        data->Func30869C(player, flag5, notFlag6, NULL, NULL);
     } else {
         data = Func113008(npc, player, flag5);
         if (data == NULL) {
@@ -221,7 +221,7 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
 skipHost:
     if (flag5) {
         data->unk_0xBC_7 = true;
-        Func113EE4(data, npc);
+        data->Func113EE4(npc);
         if (netgame::IsHost()) {
             player->Func6BDBCC(npc->npc.villagerId);
         }
@@ -625,8 +625,8 @@ bool AcNpcNml::FeelingCtrl::CanShow()
     if (player != NULL) {
         // the villager of the house of the stage (in its house the feeling is always shown)
         const s32 villager = Func31336C(stage::GetCurrent());
-        void* npc = event::Func300928(&GetGardenPlus()->data.npcData.npcs, villager);
-        if (npc == NULL || !Func11A3A8(static_cast<SvNpc*>(npc))) {
+        void* npc = event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, villager);
+        if (npc == NULL || !static_cast<SvNpc*>(npc)->Func11A3A8()) {
             const SvPlayerUnk8F77& unk = player->unk_0x8F77;
             const bool isSame = unk.unk_0x11_6 && !unk.unk_0x11_7 && villager == unk.unk_0x11_2;
             if (!isSame && !player->playerFlags.unk_0x5_2 && npc != NULL && Func11A7F6(npc, netgame::GetDefaultSaveNo(4))) {

@@ -151,12 +151,12 @@ bool RemakeTexLoader::LoadFabric(const SvFgName* item, sead::Heap* heap, bool fl
         if (stage::IsOwnHouseRoom(stage::GetCurrent()) || stage::IsOwnShowroom(stage)) {
             Func304E74(&shirt, slot);
         } else if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) || stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
-            Func304EA0(&shirt, 0, player, slot);
+            shirt.Func304EA0(0, player, slot);
         } else if (stage == stage::NAME_RECYCLE_SHOP) {
             if (isPlayer) {
-                Func304EA0(&shirt, 0, player, slot);
+                shirt.Func304EA0(0, player, slot);
             } else {
-                Func304EA0(&shirt, 3, 0, slot);
+                shirt.Func304EA0(3, 0, slot);
             }
         } else if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
             SvPlayer* owner = Func6FB8CC();
@@ -251,12 +251,12 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
         if (stage::IsOwnHouseRoom(stage) || stage::IsOwnShowroom(stage)) {
             Func304E74(&shirt, slot);
         } else if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage) || stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, stage)) {
-            Func304EA0(&shirt, 0, player, slot);
+            shirt.Func304EA0(0, player, slot);
         } else if (stage == stage::NAME_RECYCLE_SHOP) {
             if (isPlayer) {
-                Func304EA0(&shirt, 0, player, slot);
+                shirt.Func304EA0(0, player, slot);
             } else {
-                Func304EA0(&shirt, 3, 0, slot);
+                shirt.Func304EA0(3, 0, slot);
             }
         } else if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
             SvPlayer* owner = Func6FB8CC();

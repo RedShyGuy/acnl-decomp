@@ -103,7 +103,7 @@ bool MailLoadAdapt::LoadPlayer(SvMail* mail, const char* file, s32 toLabel, s32 
                                const SvPersonalId* player, const SvFgName* paper, u8 senderString)
 {
     TakeLetter(this, mail);
-    Func30836C(&m_Npc);
+    m_Npc.Func30836C();
     netgame::AssignPersonalId(&m_Player, player);
     mail->Clear();
     SetupNormal(&m_Header, &m_Body, &m_Signature, &m_NameIndent, file, toLabel, file, bodyLabel, file, fromLabel);
@@ -188,7 +188,7 @@ s32 MailLoadAdapt::GetValue88(u8 gender)
 s32 MailLoadAdapt::GetSex()
 {
     s32 sex = 4;
-    if (Func302050(&m_Npc)) {
+    if (m_Npc.Func302050()) {
         script::WordFix<9> name;
         Func56E310(&name, &m_Npc);
         const script::WordInfo* info = static_cast<const script::IWord&>(name).GetInfo();

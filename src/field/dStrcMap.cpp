@@ -1137,8 +1137,8 @@ void UpdatePublicWorks(bool isNewDay)
             SvPwpProject* project = &GetGardenData()->townData.nextPwpToBuild;
             if (project->strcs.GetId() == STRUCTURE_CAMPSITE) {
                 SvNpcData* npcData = GetGardenData()->GetNpcData();
-                if (npcData->unk_0x172F4_2 == 0) {
-                    npcData->unk_0x172F4_2 = 1;
+                if (npcData->villagers.unk_0x172F0_2 == 0) {
+                    npcData->villagers.unk_0x172F0_2 = 1;
                 }
             }
             SvTownData& townData = GetGardenData()->townData;
@@ -1202,7 +1202,7 @@ void UpdatePublicWorks(bool isNewDay)
                 SetDreamSuiteUnlockStatus(&GetGardenData()->townData.shops.dreamSuiteUnlockStatus, 1);
                 break;
             case STRUCTURE_MUSEUM:
-                SetMuseumShopUnlockState(&GetGardenData()->townData.shops.museumShop, 1);
+                GetGardenData()->townData.shops.museumShop.SetMuseumShopUnlockState(1);
                 break;
             }
             project->AdvanceFromState2();
@@ -1212,10 +1212,10 @@ void UpdatePublicWorks(bool isNewDay)
         }
     }
     // the camper's tent and the campsite
-    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     AddressBook* village = GetBook(ADDRESS_BOOK_VILLAGE);
-    if (Func302050(&SvNpcData::FromNpcs(npcs)->unk_0x1767A.unk_0x0) &&
-        (!Func11926C(npcs) || SvNpcData::FromNpcs(npcs)->unk_0x172F4_0 == 2)) {
+    if (SvVillagers::FromNpcs(npcs)->unk_0x17676.unk_0x0.Func302050() &&
+        (!SvVillagers::FromNpcs(npcs)->Func11926C() || SvVillagers::FromNpcs(npcs)->unk_0x172F0_0 == 2)) {
         const AddressBook::Iterator site = FindEntryIf(AddressBook::Iterator(village), GetAddressBookEnd(village),
                                                        EntryOfStructure(STRUCTURE_CAMPSITE));
         if (site != GetAddressBookEnd(village)) {

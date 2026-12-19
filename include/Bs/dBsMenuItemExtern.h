@@ -12,12 +12,8 @@ struct SvPlayerSpecialMail;
 
 // (game code that the item menu calls, not decompiled yet; names after the addresses unless the use is clear, then ours)
 
-// the time capsule of a letter of the mailbox (NAME_TIME_CAPSULE with the capsule index from letterType) as an item
-// (name is ours)
-SvFgName GetTimeCapsuleItem(const SvMail* mail); // 0x005BC13C
 // the time capsule of the letter of an index of the mailbox is buried at a unit (name is ours)
 void BuryTimeCapsule(s32 index, s32 x, s32 z); // 0x005BBE6C
-void Func5BBEFC(SvMail* mail); // 0x005BBEFC
 // the item can be attached to a letter
 bool Func76A810(const SvFgName* item); // 0x0076A810
 // the item can be wrapped

@@ -51,6 +51,16 @@ struct SvTime {
     // (defaulted, so that it stays trivial: a user-provided body made GCC copy SvTime members one by one everywhere)
     SV_COMMON_EMIT_COPY SvTime& operator=(const SvTime& other) = default; // 0x00307F1C
 
+    // the days between a time and a date (the last two arguments are always 1)
+    s32 Func303850(const nn::fnd::DateTimeParameters* date, s32 a, s32 b) const; // 0x00303850
+    // (game code, not decompiled yet; name after the address) a comparison of the time with another time (a, b: two values;
+    // the result -1/0/1 like Func303850)
+    s32 Func75A408(s64 other, s32 a, s32 b) const; // 0x0075A408
+    // (name after the address; in dDayHelpers2.cpp) the seconds from a time to now (the second argument is the wrap flag of
+    // time::GetDifferenceInSeconds, 1 at the only caller)
+    s64 Func75A580(u32 a) const; // 0x0075A580
+    bool Func75A6C8(s32 a) const; // 0x0075A6C8
+
     /* 0x0000 */ SvS64 value;
 };
 ASSERT_SIZE(SvTime, 0x8);
@@ -64,6 +74,9 @@ struct SvDate {
     DECOMP_NOINLINE void Set(u16 year, u8 month, u8 day); // 0x0020DE04
     // (name is ours) the date is set (year, month and day not 0)
     bool IsValid() const; // 0x00300148
+
+    // (a date of a record and a value; meaning unknown)
+    bool IsSvDateToday(s32 value) const; // 0x00300174
 
     /* 0x0000 */ u16 year;
     /* 0x0002 */ u8 month;

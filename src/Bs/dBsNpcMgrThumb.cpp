@@ -68,12 +68,12 @@ oml::framework::Result BsNpcMgr::Initialize()
             m_GstAllocator.CreateExpHeap(0x15E00, HeapInit::s_pStageHeap, sead::SafeStringBase<char>("NPCGstResAllocator"),
                                          sead::Heap::HEAP_DIRECTION_FORWARD, false);
         }
-        SvNpc* npcs = GetGardenData()->GetNpcData()->npcs;
+        SvNpc* npcs = GetGardenData()->GetNpcData()->villagers.npcs;
         const stage::Name current = stage::GetCurrent();
         if (current == stage::NAME_DOWNTOWN && !netgame::IsMultiPlayer() && netgame::IsHost()) {
             Func30B458(0);
         }
-        Func111064(npcs);
+        SvVillagers::FromNpcs(npcs)->Func111064();
         Func699540();
         SetupStageVillagers();
         if (stage::IsKind(stage::KIND_INDOOR, current)) {

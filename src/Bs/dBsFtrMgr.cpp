@@ -256,9 +256,9 @@ bool BsFtrMgr::StartInitialize()
         const SvFgName paveEndTable(static_cast<SvFgName::ID>(SvFgName::NAME_PAVE_END_TABLE));
         const SvFgName labChair(static_cast<SvFgName::ID>(SvFgName::NAME_LAB_CHAIR));
         SvFgName labChairTurned3;
-        Func311860(&labChairTurned3, labChair, 3);
+        labChairTurned3.Func311860(labChair, 3);
         SvFgName labChairTurned1;
-        Func311860(&labChairTurned1, labChair, 1);
+        labChairTurned1.Func311860(labChair, 1);
         const SvFgName amazingMachine(static_cast<SvFgName::ID>(SvFgName::NAME_AMAZING_MACHINE));
         const SvFgName lavaLamp(static_cast<SvFgName::ID>(SvFgName::NAME_LAVA_LAMP));
         const SvFgName grapefruitTable(static_cast<SvFgName::ID>(SvFgName::NAME_GRAPEFRUIT_TABLE));
@@ -380,7 +380,7 @@ bool BsFtrMgr::EndInitialize()
                     for (s32 unitZ = 0; unitZ < UNITS_PER_BLOCK; unitZ++) {
                         for (s32 unitX = 0; unitX < UNITS_PER_BLOCK; unitX++) {
                             const SvFgName* item = field->GetFg(blockX, blockZ, unitX, unitZ, layer);
-                            if (item != NULL && Func30B658(item)) {
+                            if (item != NULL && item->Func30B658()) {
                                 CreateFtrArg arg;
                                 s32 x, z;
                                 FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
@@ -600,7 +600,7 @@ s32 BsFtrMgr::SearchFtr(SearchResult* out, const nn::math::VEC3* position, math:
         if (item == NULL) {
             continue;
         }
-        if (!item->IsUsual() && !Func769190(item)) {
+        if (!item->IsUsual() && !item->Func769190()) {
             continue;
         }
         nn::math::VEC3 center;
@@ -745,7 +745,7 @@ s32 BsFtrMgr::SearchFtrAtUnit(SearchResult* out, s32 x, s32 z, u8 layer, const n
     if (item == NULL) {
         return -1;
     }
-    if (!item->IsUsual() && !Func769190(item)) {
+    if (!item->IsUsual() && !item->Func769190()) {
         return -1;
     }
     if (step == 4 && !DoesFtrCoverHalfway(x, z, &center, position)) {
@@ -974,7 +974,7 @@ bool FtrPreview::Show(const SvFgName& name)
     if (kind == item::KIND_DUMMY_WALL || kind == item::KIND_CARPET || kind == item::KIND_PAPER) {
         item.SetName(SvFgName::NAME_UNKNOWN_WALLPAPER);
     }
-    if (m_pProcess == NULL && (Func30B658(&item) || Func76D474(&item))) {
+    if (m_pProcess == NULL && (item.Func30B658() || Func76D474(&item))) {
         const BsFtrMgr::CreateFtrArg arg(item, 0, 0, 0, 0, BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE);
         m_Name = name;
         m_pProcess = BsFtrMgr::CreateFtrActor(arg);
@@ -1124,7 +1124,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
     if (!ftr::CanArrange2() && !stage::IsCampingCar(stage::GetCurrent())) {
         return PLACE_RESULT_NO_ROOM;
     }
-    if (Func303BD4(item) && stage::IsTent(stage::GetCurrent())) {
+    if (item->Func303BD4() && stage::IsTent(stage::GetCurrent())) {
         return PLACE_RESULT_TENT_WALL;
     }
     // the shape of the item: 0/1 one unit (1: turned toward the player), 2 four units, 3 six units, 4 three units
@@ -1198,7 +1198,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
             for (u16 turn = 0; turn < 4; turn++) {
                 u32 rotation = (s_FtrPlaceTurns[turn] + facing) & 3;
                 SvFgName rotated;
-                Func311860(&rotated, *item, rotation);
+                rotated.Func311860(*item, rotation);
                 const FtrUnits units(&rotated, 4);
                 const s16 rotationAngle = static_cast<s16>(rotation << 14);
                 for (u32 k = 0; k < unitNum; k++) {
@@ -1231,7 +1231,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
                     }
                     const s32 check = CheckPlace(out, unitX, unitZ, rotation, item, layer, playerX, playerZ,
                                                  direction, step);
-                    if (!Func303BD4(item)) {
+                    if (!item->Func303BD4()) {
                         result = check;
                     } else if (layer == 0) {
                         if (check == PLACE_RESULT_CANNOT_HANG) {
@@ -1250,7 +1250,7 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
             }
         }
     }
-    if (Func303BD4(item) && (wallMissing | wallNotFront) != 0) {
+    if (item->Func303BD4() && (wallMissing | wallNotFront) != 0) {
         return wallNotFront > wallMissing ? PLACE_RESULT_CANNOT_HANG : PLACE_RESULT_WALL_FULL;
     }
     return result;
@@ -1287,7 +1287,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
         isAtPlayer = (roomParam[4] >> 2) & 1;
     }
     SvFgName rotated;
-    Func311860(&rotated, *item, rotation);
+    rotated.Func311860(*item, rotation);
     const FtrUnits units(&rotated, 4);
     const u32 num = units.GetNum();
     nn::math::VEC3 playerCenter;
@@ -1380,7 +1380,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 s32 frontX, frontZ;
                 FdInfo::ToUnit(frontX, frontZ, frontPosition);
                 SvFgName frontItem(*ftr::GetFgAt(frontX, frontZ, 0, FdInfo::GetCurrentField(), 0));
-                if (Func30B658(&frontItem) && Func303C2C(&frontItem)) {
+                if (frontItem.Func30B658() && Func303C2C(&frontItem)) {
                     return PLACE_RESULT_WALL_FULL;
                 }
                 s32 minX, minZ, maxX, maxZ;
@@ -1947,7 +1947,7 @@ bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::m
         return false;
     }
     const SvFgName item = *ftr->GetItem();
-    if (GetFtrShape(&item) == 0) {
+    if (item.GetFtrShape() == 0) {
         return false;
     }
     AcFtr::FtrUnitList units;

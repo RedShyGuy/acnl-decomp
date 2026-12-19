@@ -583,7 +583,7 @@ void AcFtr::SetupLight()
     if (stage::IsKind(stage::KIND_NPC_HOUSE, stage)) {
         m_CanSwitch = false;
         const s32 index = stage::GetNpcHouseIndex(stage::GetCurrent());
-        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(&GetGardenPlus()->data.npcData.npcs, index));
+        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, index));
         const bool isAtHome = npc != NULL && npc->unk_0x250F == 2;
         m_WasOn = isAtHome;
         m_IsOn = isAtHome;
@@ -3060,12 +3060,12 @@ void AcFtr::UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 a
         sead::Vector3CalcCtr<f32>::rotate(forward, mtx, s_Forward);
         const u16 direction = math::Angle16::Atan2(forward.x, forward.z).value;
         SvFgName oriented;
-        Func311860(&oriented, m_CreateArg.item, GetQuarterOfAngle(&direction));
+        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(&direction));
         item = oriented;
     } else {
         const u16 direction = m_Rotation.y.value + angle.value;
         SvFgName oriented;
-        Func311860(&oriented, m_CreateArg.item, GetQuarterOfAngle(&direction));
+        oriented.Func311860(m_CreateArg.item, GetQuarterOfAngle(&direction));
         item = oriented;
     }
     for (u32 i = 0; i < list.num; i++) {
@@ -3454,7 +3454,7 @@ bool AcFtr::Slots::Setup(AcFtr* ftr)
         const s32 x = list.units[i].x;
         const s32 z = list.units[i].z;
         const SvFgName* fg = field->GetFg(x, z, 1);
-        if (fg == NULL || (!Func76910C(fg) && !Func769190(fg))) {
+        if (fg == NULL || (!Func76910C(fg) && !fg->Func769190())) {
             continue;
         }
         nn::math::VEC3 world;
@@ -3569,7 +3569,7 @@ void AcFtr::UpdateBg()
     if (GetLayer() == LAYER_ON_FTR && center.y < 16.0f) {
         center.y = FdInfo::GetHeightOrBgHeight(center, FIELD_NAME_CURRENT) + 16.0f;
     }
-    if (GetFgNameId(&m_CreateArg.item) == SvFgName::NAME_RV_RADIO_INVISIBLE &&
+    if (m_CreateArg.item.GetFgNameId() == SvFgName::NAME_RV_RADIO_INVISIBLE &&
         stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage::GetCurrent())) {
         center.y = FdInfo::GetUnitHeight(m_CreateArg.x + 1, m_CreateArg.y, FIELD_NAME_CURRENT);
     }
@@ -3760,7 +3760,7 @@ const SvFgName* AcFtr::GetOrientedItem()
     // 0x0094E6CC (guard 0x0094E6C8)
     static SvFgName s_OrientedItem;
     u16 angle = GetAngleOf(this);
-    Func311860(&s_OrientedItem, m_CreateArg.item, GetQuarterOfAngle(&angle));
+    s_OrientedItem.Func311860(m_CreateArg.item, GetQuarterOfAngle(&angle));
     return &s_OrientedItem;
 }
 

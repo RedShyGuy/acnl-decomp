@@ -197,13 +197,13 @@ void SelectBase::SortNames(SvFgName* names, s32 num)
 {
     const u16* keys = reinterpret_cast<const u16*>(s_SortLoader.m_pData);
     for (s32 i = 0; i < num - 1; i++) {
-        u16 key = keys[GetFgNameId(&names[i]) - SORT_FIRST_ID];
+        u16 key = keys[names[i].GetFgNameId() - SORT_FIRST_ID];
         for (s32 j = i + 1; j < num; j++) {
-            if (keys[GetFgNameId(&names[j]) - SORT_FIRST_ID] < key) {
+            if (keys[names[j].GetFgNameId() - SORT_FIRST_ID] < key) {
                 const SvFgName tmp(names[i]);
                 names[i] = names[j];
                 names[j] = tmp;
-                key = keys[GetFgNameId(&names[i]) - SORT_FIRST_ID];
+                key = keys[names[i].GetFgNameId() - SORT_FIRST_ID];
             }
         }
     }
@@ -304,7 +304,7 @@ s32 SelectBase::CollectIds(u16* ids, u8 kind, bool isDesignerOnly)
     for (s32 i = 0; i < num; i++) {
         SvFgName name(list.GetName(kind, i));
         if (Func76A66C(&name)) {
-            *ids++ = GetFgNameId(&name);
+            *ids++ = name.GetFgNameId();
             count++;
         }
     }

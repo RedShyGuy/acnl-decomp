@@ -190,7 +190,7 @@ void SvNpcSickness::CountSickDay()
 // 0x005BD00C
 void SvNpcSickness::SendThanks()
 {
-    SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, villager);
+    SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(villager);
     if (npc == NULL) {
         return;
     }
@@ -241,8 +241,8 @@ void SvNpcSickness::SendThanks()
             kind = 2;
         }
         SvMail mail;
-        Func30D044(&mail, npc->npc.villagerId, &history->unk_0x0, 5, present, -1);
-        if (Func30D88C(npc, &mail, &history->unk_0x0, 1, 1, NULL)) {
+        mail.Func30D044(npc->npc.villagerId, &history->unk_0x0, 5, present, -1);
+        if (npc->Func30D88C(&mail, &history->unk_0x0, 1, 1, NULL)) {
             for (s32 j = 0; j < 3; j++) {
                 if (IsSamePlayer(&medicineGivers[j], giver)) {
                     netgame::ClearPlayerId(&medicineGivers[j]);
@@ -251,7 +251,7 @@ void SvNpcSickness::SendThanks()
         } else {
             SvPlayer* player = players->Find(giver);
             if (player != NULL && npc != NULL) {
-                Func30D960(&player->filledWithFF, 5, npc->npc.villagerId, kind, 0);
+                player->filledWithFF.Func30D960(5, npc->npc.villagerId, kind, 0);
             }
         }
         SvAddActivityOf(SV_ACTIVITY_VILLAGER_FAVOR, giver, 1);
@@ -332,7 +332,7 @@ SvFgName SvNpcSickness::GetReward(const SvPersonalId* player, const SvNpcHomeHis
     if (days == 2) {
         item = PickVillagerGift(1, history, 0);
     } else if (days == 3) {
-        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, villager));
+        const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager));
         if (npc != NULL) {
             item = PickVillagerGift(0, history, npc->npc.villagerId);
         } else {
@@ -361,7 +361,7 @@ void RollSickness(SvNpc* npcs, BitSet32* candidates, s32 days)
     if (static_cast<u32>(GetSickVillager(npcs, true)) < 10) {
         return;
     }
-    SvNpcSickness* sickness = &SvNpcData::FromNpcs(npcs)->sickness;
+    SvNpcSickness* sickness = &SvVillagers::FromNpcs(npcs)->sickness;
     if (time::SvTimeIsValid(&sickness->time)) {
         const nn::fnd::DateTimeParameters since = time::SvTimeToParameters(&sickness->time);
         const s32 passed = time::Func2FD4D8(time::GetCurrentDate(), &since, true);
@@ -380,7 +380,7 @@ void RollSickness(SvNpc* npcs, BitSet32* candidates, s32 days)
         return;
     }
     const s32 index = set.PickRandom();
-    if (Func305AC0(npcs, index) == NULL) {
+    if (SvVillagers::FromNpcs(npcs)->Func305AC0(index) == NULL) {
         return;
     }
     sickness->Start(index);

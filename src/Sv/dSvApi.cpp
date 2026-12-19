@@ -13,7 +13,7 @@ u8 g_SvIsSaveMemoryLocked;
 SvPlayer* g_pSvCurrentPlayer;
 
 // 0x002FB344 (name is ours)
-SvGardenPlus* GetGardenPlus()
+DECOMP_NOINLINE SvGardenPlus* GetGardenPlus()
 {
     return g_SvSaveMemory.pData;
 }

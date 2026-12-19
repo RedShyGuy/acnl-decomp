@@ -15,6 +15,25 @@
 #include "script/dScriptExtern.h"
 #include "script/dWordFix.h"
 #include "time/time_Api.h"
+#include "Other/dDayHelpers.h"
+#include "Ac/dAcFtrExtern.h"
+#include "Other/dAddressBook.h"
+#include "Other/dDayHelpers2.h"
+#include "Other/dHelpers31.h"
+#include "Sv/dSvShared.h"
+#include "Sv/dSvFgNameSet.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvPersonalId.h"
+#include "Sv/dSvMyDesign.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvTown.h"
+#include "Ac/dAcFtr.h"
+#include "ftr/dRemakeTexLoader.h"
+#include "stage/stage_Api.h"
+#include "decomp.h"
+#include "Ac/dAcNpcNml_TalkRcpt.h"
+#include <cstring>
+#include "Bank/bank_Extern.h"
 
 namespace {
 // the icon files of the items, by ParamItemEntry::iconID (name is ours)
@@ -559,14 +578,14 @@ SvFgName::SvFgName(SvFgName::ID name)
 }
 
 // 0x002FC9C4
-SvFgName::SvFgName(const SvFgName& other)
+DECOMP_NOINLINE SvFgName::SvFgName(const SvFgName& other)
 {
     id = other.id;
     flags = other.flags;
 }
 
 // 0x002FC978
-SvFgName& SvFgName::operator=(const SvFgName& other)
+DECOMP_NOINLINE SvFgName& SvFgName::operator=(const SvFgName& other)
 {
     id = other.id;
     flags = other.flags;
@@ -1628,9 +1647,9 @@ void SvFgName::Func6BC46C(u32 value)
 {
     const PlayerSaveNumber saveNo = SvGetPlayerSaveNo();
     if (saveNo < 8) {
-        Func304EA0(this, 0, saveNo, value);
+        this->Func304EA0(0, saveNo, value);
     } else {
-        Func304EA0(this, 0, 0, value);
+        this->Func304EA0(0, 0, value);
     }
 }
 
@@ -1672,12 +1691,12 @@ SvFgName SvFgName::Func6BC580(u32 amount, bool roundUp, u32* rest)
     *rest = 0;
     if (roundUp) {
         money = SvFgName(static_cast<ID>(NAME_99_000_BELLS));
-        if (static_cast<u32>(GetItemPrice(&money)) < amount) {
+        if (static_cast<u32>(money.GetItemPrice()) < amount) {
             return s_Empty;
         }
         for (s32 name = NAME_100_BELLS; name <= NAME_99_000_BELLS; name++) {
             money = SvFgName(static_cast<ID>(name));
-            const u32 price = GetItemPrice(&money);
+            const u32 price = money.GetItemPrice();
             if (amount <= price) {
                 *rest = price - amount;
                 return money;
@@ -1685,12 +1704,12 @@ SvFgName SvFgName::Func6BC580(u32 amount, bool roundUp, u32* rest)
         }
     } else {
         money = SvFgName(static_cast<ID>(NAME_100_BELLS));
-        if (static_cast<u32>(GetItemPrice(&money)) > amount) {
+        if (static_cast<u32>(money.GetItemPrice()) > amount) {
             return s_Empty;
         }
         for (s32 name = NAME_99_000_BELLS; name >= NAME_100_BELLS; name--) {
             money = SvFgName(static_cast<ID>(name));
-            const u32 price = GetItemPrice(&money);
+            const u32 price = money.GetItemPrice();
             if (amount >= price) {
                 *rest = amount - price;
                 return money;
@@ -2114,4 +2133,643 @@ u32 GetFortuneCookieIndex(const SvFgName* item)
 u32 GetFortuneTsunekichiIndex(const SvFgName* item)
 {
     return item->GetKind() == item::KIND_FORTUNE_TSUNEKICHI ? GetUniqueBits(item) : 0;
+}
+
+namespace {
+// (inline) the kind of the parameters of the item is kind (false without parameters or for a kind of KIND_END or more)
+DECOMP_ALWAYS_INLINE bool IsParamKind(const SvFgName* item, u8 kind)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    return entry != NULL && entry->kind < item::KIND_END && entry->kind == kind;
+}
+
+// (inline) the group of the parameters of the item is group (false without parameters)
+DECOMP_ALWAYS_INLINE bool IsParamGroup(const SvFgName* item, u8 group)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    return entry != NULL && entry->group < item::GROUP_NUM && entry->group == group;
+}
+
+// (inline) the fabric value of the item: the low ten bits of the flags (0 without a remake entry)
+DECOMP_ALWAYS_INLINE u32 GetFabricValue(const SvFgName* item)
+{
+    if (!item->Func7694C0()) {
+        return 0;
+    }
+    const u32 value = item->flags & 0x3FF;
+    return value < 1024 ? value : 0;
+}
+
+// (inline) the number of fruits of a basket of fruits (KIND_MT_FRUIT / KIND_GOOD_MT_FRUIT: the item bits + 1, 2..9;
+// 0 otherwise)
+DECOMP_ALWAYS_INLINE u32 GetMtFruitCount(const SvFgName* item)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    if (entry == NULL) {
+        return 0;
+    }
+    const u32 kind = entry->kind;
+    if (kind >= item::KIND_END || (kind != item::KIND_MT_FRUIT && kind != item::KIND_GOOD_MT_FRUIT)) {
+        return 0;
+    }
+    const u32 count = (item->flags & ~0xC000) + 1;
+    if (count - 2 > 7) {
+        return 0;
+    }
+    return count;
+}
+
+// the kind of the item (KIND_END without parameters; GetKind inline)
+DECOMP_ALWAYS_INLINE u32 GetKindOf(const SvFgName* item)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    if (entry == NULL || entry->kind >= item::KIND_END) {
+        return item::KIND_END;
+    }
+    return entry->kind;
+}
+} // namespace
+
+// 0x002FCFF4 (name is ours)
+void SvFgName::SetName(u16 name)
+{
+    id = (id & 0x8000) | (name & 0x7FFF);
+}
+
+// 0x002FE724 (name is ours)
+s32 SvFgName::GetPerfectFruitCount() const
+{
+    if (!Func76BFA4()) {
+        return 0;
+    }
+    if (flags & 8) {
+        return 3;
+    }
+    return (flags & 0x388) != 0 ? 1 : 0;
+}
+
+// 0x002FF5E8 (name is ours)
+bool SvFgName::IsGrownFruitTree() const
+{
+    const u32 name = id & 0x7FFF;
+    return name == SvFgName::NAME_APPLE_TREE || name == SvFgName::NAME_ORANGE_TREE ||
+           name == SvFgName::NAME_PEAR_TREE || name == SvFgName::NAME_PEACHES_TREE ||
+           name == SvFgName::NAME_CHERRY_TREE || name == SvFgName::NAME_DURIAN_TREE ||
+           name == SvFgName::NAME_LEMON_TREE || name == SvFgName::NAME_MANGO_TREE ||
+           name == SvFgName::NAME_LYCHEE_TREE || name == SvFgName::NAME_PERSIMMONS_TREE;
+}
+
+// (the shape of a furniture item: the low four bits of ParamItemEntry::shape, 0..4; 5 without parameters)
+// 0x00302EDC
+u32 SvFgName::GetFtrShape() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return 5;
+    }
+    const u32 shape = entry->shape & 0xF;
+    return shape < 5 ? shape : 0;
+}
+
+// (the sex of clothes: the low two bits of ParamItemEntry::inventoryActionFlags, 0..2; 2 without parameters)
+// 0x00302F58
+u32 SvFgName::GetClothesSex() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return 2;
+    }
+    const u32 sex = entry->inventoryActionFlags & 3;
+    return sex < 3 ? sex : 0;
+}
+
+// 0x00303184 (name is ours)
+bool SvFgName::IsNotDressOrBottoms() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    u32 paramKind = 0;
+    if (entry != NULL) {
+        paramKind = entry->paramKind;
+        if (paramKind >= item::PARAM_KIND_NUM) {
+            paramKind = 0;
+        }
+    }
+    switch (paramKind) {
+    case item::PARAM_KIND_DRESS_LONG_SLEEVES:
+    case item::PARAM_KIND_DRESS_SHORT_SLEEVES:
+    case item::PARAM_KIND_DRESS_SLEEVELESS:
+    case item::PARAM_KIND_PANTS:
+    case item::PARAM_KIND_SHORTS:
+    case item::PARAM_KIND_SKIRT:
+        return false;
+    default:
+        return true;
+    }
+}
+
+// (false for accessories, the headwear of the kinds 43, 45, 47 and 48 and the Mii mask; otherwise true)
+// 0x00303238
+bool SvFgName::Func303238() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    u32 paramKind = 0;
+    if (entry != NULL) {
+        paramKind = entry->paramKind;
+        if (paramKind >= item::PARAM_KIND_NUM) {
+            paramKind = 0;
+        }
+    }
+    switch (paramKind) {
+    case item::PARAM_KIND_ACCESSORY:
+    case item::PARAM_KIND_HEADWEAR_NO_HEAD:
+    case item::PARAM_KIND_HEADWEAR_BALD_EAR_1:
+    case item::PARAM_KIND_HEADWEAR_BALD_1:
+    case item::PARAM_KIND_HEADWEAR_UNKNOWN_48:
+        return false;
+    }
+    return (id & ~0x8000) != SvFgName::NAME_MII_MASK;
+}
+
+// (an item with Func749394 and Func7491EC)
+// 0x00303BD4
+bool SvFgName::Func303BD4() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return false;
+    }
+    return Func7491EC(item::GetParamItemEntry(*this));
+}
+
+// (the item bits of an item of Func30F704 become (a << 8) | (b << 4) | c, the two top bits kept; a 0..6, b and c
+// within limits per a; false otherwise)
+// 0x00304EA0
+bool SvFgName::Func304EA0(u32 a, u32 saveNo, u32 b)
+{
+    if (!Func30F704()) {
+        return false;
+    }
+    if (a >= 7) {
+        return false;
+    }
+    switch (a) {
+    case 0:
+        if (saveNo >= 8) {
+            return false;
+        }
+        break;
+    case 1:
+        if (saveNo >= 10) {
+            return false;
+        }
+        break;
+    case 4:
+        if (saveNo >= 4) {
+            return false;
+        }
+        break;
+    default:
+        if (saveNo != 0) {
+            return false;
+        }
+        break;
+    }
+    switch (a) {
+    case 0:
+        if (b >= 10) {
+            return false;
+        }
+        break;
+    case 2:
+    case 3:
+    case 6:
+        if (b >= 8) {
+            return false;
+        }
+        break;
+    default:
+        if (b != 0) {
+            return false;
+        }
+        break;
+    }
+    flags = (((a << 8) | (saveNo << 4) | b) & ~0xC000) | (flags & 0xC000);
+    return true;
+}
+
+// 0x00305414 (name is ours)
+u32 SvFgName::GetByte13OfFunc749394Item() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return 0;
+    }
+    const u32 value = item::GetParamItemEntry(*this)->unk_0x12[1];
+    return value < 34 ? value : 0;
+}
+
+// (the shape of a furniture item as GetFtrShape, but 0 for items that are no furniture (Func749394))
+// 0x003054B8
+u32 SvFgName::Func3054B8() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return 0;
+    }
+    const u32 shape = item::GetParamItemEntry(*this)->shape & 0xF;
+    return shape < 5 ? shape : 0;
+}
+
+// (the orientation of a furniture item goes into the bits 14..15 of the flags; an orientation from 4 on clears them)
+// 0x00305544
+void SvFgName::SetFtrOrientation(u32 orientation)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return;
+    }
+    // (the original tests the this a second time and does not use the result)
+    const item::ParamItemEntry* again = item::GetParamItemEntry(*this);
+    if (again != NULL) {
+        Func749394(again);
+    }
+    flags &= ~0xC000;
+    if (orientation < 4) {
+        flags = (flags & ~0xC000) | orientation << 14;
+    }
+}
+
+// (the price of the parameters; the native fruit of the town sells for a fifth, a basket of fruits for the price of
+// all its fruits)
+// 0x003055C8
+s32 SvFgName::GetItemPrice() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return 0;
+    }
+    s32 price = item::GetPriceOfEntry(entry);
+    const u32 kind = entry->kind;
+    if (kind >= item::KIND_END) {
+        return price;
+    }
+    if (kind != item::KIND_FRUIT && kind != item::KIND_GOOD_FRUIT && kind != item::KIND_MT_FRUIT &&
+        kind != item::KIND_GOOD_MT_FRUIT) {
+        return price;
+    }
+    if (item::GetIndex(GetGardenPlus()->data.townData.dayInfo.townFruit) == item::GetIndex(*this)) {
+        price /= 5;
+    }
+    if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT) {
+        return GetMtFruitCount(this) * price;
+    }
+    return price;
+}
+
+// 0x0030B658 (name is ours)
+bool SvFgName::Func30B658() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return false;
+    }
+    return Func749394(entry);
+}
+
+// 0x0030B678 (name is ours)
+u32 SvFgName::GetFurnitureType() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry != NULL && Func749394(entry)) {
+        u32 type = item::GetParamItemEntry(*this)->type & 0xF;
+        if (type >= 14) {
+            type = 0;
+        }
+        return type;
+    }
+    return 13;
+}
+
+// 0x0030B6BC (name is ours)
+u16 SvFgName::GetFgNameId() const
+{
+    return id & 0x7FFF;
+}
+
+// 0x0030BB68 (name is ours)
+bool SvFgName::Func30BB68() const
+{
+    const item::OutfitParam* param = item::GetOutfitParam(this);
+    if (param == NULL) {
+        return false;
+    }
+    if (param->part >= item::CLOTHES_PART_NUM) {
+        return false;
+    }
+    return param->part == item::CLOTHES_PART_TOOL;
+}
+
+// 0x0030F704 (name is ours)
+bool SvFgName::Func30F704() const
+{
+    if (GetKindOf(this) == item::KIND_MY_DESIGN_TEXTURE || GetKindOf(this) == item::KIND_MY_DESIGN_OBJECT) {
+        return true;
+    }
+    return (id & 0x7FFF) == SvFgName::NAME_PATTERN;
+}
+
+// 0x003107F4 (name is ours)
+bool SvFgName::Func3107F4() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return true;
+    }
+    return Func749288(entry);
+}
+
+// 0x00311860 (name is ours)
+void SvFgName::Func311860(SvFgName source, u32 orientation)
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(source);
+    if (entry == NULL || !Func749394(entry)) {
+        return;
+    }
+    id = source.id;
+    flags = source.flags;
+    entry = item::GetParamItemEntry(*this);
+    if (entry != NULL) {
+        Func749394(entry);
+    }
+    flags &= ~0xC000;
+    if (orientation < 4) {
+        flags = (flags & ~0xC000) | (orientation << 14);
+    }
+}
+
+// 0x003196E0 (name is ours) an item with a furniture actor of the type 1 of Func7493C4 that is no seat
+bool SvFgName::Func3196E0() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry) || Func7493C4(item::GetParamItemEntry(*this)) != 1) {
+        return false;
+    }
+    entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return false;
+    }
+    return !IsSeatFurniture(item::GetParamItemEntry(*this));
+}
+
+// 0x00319750
+u32 SvFgName::Func319750() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return true;
+    }
+    return !Func749260(entry);
+}
+
+// 0x0031B2A0 (an item with a furniture actor that can carry items on top, Func749354)
+bool SvFgName::Func31B2A0() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return false;
+    }
+    return Func749354(item::GetParamItemEntry(*this));
+}
+
+// (bits 2..3 of ParamItemEntry::inventoryActionFlags, 0 for 3 or without parameters: 0 the item cannot be eaten, 1 it is
+// eaten (MENU_EAT_1), 2 it is eaten as a delicious item (MENU_EAT_2, PlayerActionEatItem::KIND_EAT_2))
+// 0x00768FF8 (name is ours)
+u32 SvFgName::GetItemEatKind() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL) {
+        return 0;
+    }
+    const u32 kind = (entry->inventoryActionFlags >> 2) & 3;
+    return kind < 3 ? kind : 0;
+}
+
+// (the item is wrapped: bits 13..14 of the name are 2)
+// 0x00769190
+bool SvFgName::Func769190() const
+{
+    return (id & 0x6000) == 0x4000;
+}
+
+// (the parameters of the item have a furniture kind and a remake entry 1..607)
+// 0x007694C0
+DECOMP_NOINLINE bool SvFgName::Func7694C0() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return false;
+    }
+    const u16 remakeIndex = item::GetParamItemEntry(*this)->remakeIndex;
+    return remakeIndex < 608 && remakeIndex != 0;
+}
+
+// (the price Re-Tail pays for the item: a quarter of the price (-100 for fakes), with value twice that for a premium item,
+// with the Bell Boom ordinance 6/5 of it except for turnips and the group 115)
+// 0x0076A6D0
+DECOMP_NOINLINE s32 SvFgName::Func76A6D0(u32 value) const
+{
+    s32 price = GetItemPrice();
+    if (IsParamKind(this, item::KIND_FAKE_PICTURE) || IsParamKind(this, item::KIND_FAKE_SCULPTURE)) {
+        price = -100;
+    } else if (price > 0) {
+        price /= 4;
+    }
+    if (value != 0 && GetGardenPlus()->data.townData.shops.reTail.IsReTailPremiumItem(this)) {
+        return price * 2;
+    }
+    if (IsParamKind(this, item::KIND_KABU) || IsParamGroup(this, item::GROUP_HALLOWEEN_MASKS)) {
+        return price;
+    }
+    if (GetGardenPlus()->data.townData.townFlags.bellBoomOrdinance) {
+        price = price * 6 / 5;
+    }
+    return price;
+}
+
+// 0x0076A85C (name is ours)
+bool SvFgName::CanBeInInventory() const
+{
+    if ((id & 0x6000) == 0x4000) {
+        return true;
+    }
+    const item::KindParamEntry* entry = item::GetKindParamEntry(*this);
+    return entry != NULL && (entry->flags1 & 0x10);
+}
+
+// (the parameters of the item have a furniture kind and Func749310 holds)
+// 0x0076BFD8
+bool SvFgName::Func76BFD8() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry == NULL || !Func749394(entry)) {
+        return false;
+    }
+    return Func749310(item::GetParamItemEntry(*this));
+}
+
+// 0x0076CB50
+DECOMP_NOINLINE u32 SvFgName::Func76CB50() const
+{
+    if (!Func7694C0()) {
+        return ftr::FABRIC_KIND_NONE;
+    }
+    const u32 value = flags & 0x3FF;
+    if (value >= 1024 || value == 0) {
+        return ftr::FABRIC_KIND_NONE;
+    }
+    if (value <= 7) {
+        return ftr::FABRIC_KIND_UNKNOWN_1;
+    }
+    if (value <= 700) {
+        return ftr::FABRIC_KIND_TOPS;
+    }
+    return value < 976 ? ftr::FABRIC_KIND_DRESS : ftr::FABRIC_KIND_DESIGN;
+}
+
+// the museum room of the item (by the high two bits of the byte 0x1B of its parameters: the fish and sea creatures, the
+// insects and the fossils in the three rooms of their gallery, the pictures and sculptures in the two of the art
+// gallery); NAME_NONE for other items
+// 0x0076CCA0 (name is ours)
+stage::Name SvFgName::GetMuseumRoomOfItem() const
+{
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*this);
+    if (entry != NULL) {
+        const u32 room = entry->unk_0x1B[0] >> 6;
+        const u8 kind = entry->kind < item::KIND_END ? entry->kind : static_cast<u8>(item::KIND_DEFAULT);
+        switch (kind) {
+        case item::KIND_FISH:
+        case item::KIND_DIVE_FISH:
+            if (room < 3) {
+                return static_cast<stage::Name>(stage::NAME_MUSEUM_FISH_0 + room);
+            }
+            break;
+        case item::KIND_INSECT:
+            if (room < 3) {
+                return static_cast<stage::Name>(stage::NAME_MUSEUM_INSECT_0 + room);
+            }
+            break;
+        case item::KIND_FOSSIL:
+            if (room < 3) {
+                return static_cast<stage::Name>(stage::NAME_MUSEUM_FOSSIL_0 + room);
+            }
+            break;
+        case item::KIND_PICTURE:
+        case item::KIND_SCULPTURE:
+            if (room < 2) {
+                return static_cast<stage::Name>(stage::NAME_MUSEUM_PICTURE_0 + room);
+            }
+            break;
+        }
+    }
+    return stage::NAME_NONE;
+}
+
+// 0x0076D1C0 (name is ours)
+DECOMP_NOINLINE u32 SvFgName::GetFabricIndex() const
+{
+    const u32 value = GetFabricValue(this);
+    switch (Func76CB50()) {
+    case ftr::FABRIC_KIND_UNKNOWN_1:
+        return value;
+    case ftr::FABRIC_KIND_TOPS:
+        return value - 8;
+    case ftr::FABRIC_KIND_DRESS:
+        return value - 701;
+    case ftr::FABRIC_KIND_DESIGN:
+        return value - 976;
+    default:
+        return 0;
+    }
+}
+
+namespace item {
+// 0x002FE6CC (name is ours)
+bool IsMoney(const SvFgName& item)
+{
+    const ParamItemEntry* entry = GetParamItemEntry(item);
+    if (entry == NULL) {
+        return false;
+    }
+    // (the kind without the default of GetKind: a kind from KIND_END on is no money)
+    return entry->kind < KIND_END && entry->kind == KIND_MONEY;
+}
+} // namespace item
+
+// 0x002FE704 (name is ours)
+bool Func2FE704(const SvFgName* a, const SvFgName* b)
+{
+    return (a->id & 0x7FFF) == (b->id & 0x7FFF);
+}
+
+// 0x003105F8 (name is ours)
+bool Func3105F8(const SvFgName* item, u8 appearance)
+{
+    if (appearance != 0) {
+        return false;
+    }
+    if (static_cast<u32>((item->id & 0x7FFF) - SvFgName::USUAL_BEGIN) >= SvFgName::USUAL_COUNT) {
+        return false;
+    }
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
+    if (entry == NULL || (entry->unk_0x1B[1] >> 7)) {
+        return false;
+    }
+    if (item->Func76A6D0(1) < 0) {
+        return false;
+    }
+    u32 kind = GetKindOf(item);
+    if (kind == item::KIND_MONEY || kind == item::KIND_INSECT || kind == item::KIND_FISH ||
+        kind == item::KIND_DIVE_FISH) {
+        return false;
+    }
+    entry = item::GetParamItemEntry(*item);
+    u32 shape = 0;
+    if (entry != NULL) {
+        if (!Func749394(entry)) {
+            goto design;
+        }
+        shape = item::GetParamItemEntry(*item)->shape & 0xF;
+        if (shape >= 5) {
+            goto design;
+        }
+    }
+    // (the furniture shapes 3 and 4)
+    if (shape == 3 || shape == 4) {
+        return false;
+    }
+design:
+    if (!item->Func7694C0() || (item->flags & 0x3FFF) == 0 || item->Func76CB50() != ftr::FABRIC_KIND_DESIGN) {
+        return true;
+    }
+    {
+        u32 index = 0;
+        if (item->Func76CB50() == ftr::FABRIC_KIND_DESIGN) {
+            u32 fabric = item->GetFabricIndex();
+            if (fabric < 48) {
+                index = fabric >= 40 ? fabric - 40 : fabric % 10;
+            }
+        }
+        const SvPlayer* player = g_pSvCurrentPlayer;
+        if (player == NULL) {
+            return false;
+        }
+        const SvMyDesign* design = Func7133B4(player->patterns, index);
+        if (design == NULL || !design->creatorData.IsSamePersonalId(&player->playerInfo)) {
+            return false;
+        }
+        const SvTownId* town = &design->creatorData.townData;
+        const SvTownId* other = &player->playerInfo.townData;
+        return town->tid == other->tid && town->region == other->region &&
+               std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
+    }
 }

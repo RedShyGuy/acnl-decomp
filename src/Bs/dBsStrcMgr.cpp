@@ -1697,7 +1697,7 @@ bool BsStrcMgr::GetDoorSounds(u32* knock, u32* open, u32* close, u32* melody, bo
         if (GetInsideStageOfStructure(i) != current) {
             continue;
         }
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i - VILLAGER_HOUSE_FIRST));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, i - VILLAGER_HOUSE_FIRST));
         if (npc == NULL) {
             continue;
         }

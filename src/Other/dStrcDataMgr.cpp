@@ -527,7 +527,7 @@ u8* StrcDataMgr::GetNpcHouseData(u8 structure)
 {
     u8 kind = 0;
     const SvNpc* npc = static_cast<const SvNpc*>(
-        event::Func300928(&GetGardenPlus()->data.npcData.npcs, structure - STRUCTURE_VILLAGER_1_HOUSE));
+        event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, structure - STRUCTURE_VILLAGER_1_HOUSE));
     if (npc != NULL) {
         const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(npc->npc.villagerId);
         if (entry != NULL) {

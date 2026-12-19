@@ -1,6 +1,13 @@
 #include "Sv/dFlowerGenes.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvFgNameExtern.h"
+#include "Other/dHelpers2F.h"
+#include "Item/item_Api.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvPlayer.h"
+#include "Sv/dSvTownFlags.h"
+#include "field/dFieldGrowth.h"
+#include "Ac/dAcNpcNml_TalkRcpt.h"
 
 namespace {
 
@@ -114,4 +121,21 @@ u16 BreedFlowerGenes(u8 genesA, u8 genesB)
         shift += 2;
     }
     return genes;
+}
+
+// 0x002FA3D8 (name is ours)
+void InitFurnitureFlowerGenes(SvFgName* shirt)
+{
+    // (the items from the fifth one: SvNpc::furniture[0..13])
+    for (u32 i = 5; i < 5 + 14; i++) {
+        SvFgName item = shirt[i];
+        item.InitFlowerGenes();
+        shirt[i] = item;
+    }
+}
+
+// 0x00314AF4 (name is ours)
+const u16* GetBaseColorFlowers()
+{
+    return SvFgName::s_BaseColorFlowers;
 }

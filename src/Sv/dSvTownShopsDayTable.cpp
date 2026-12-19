@@ -21,39 +21,39 @@ const u8 s_LeifItemNum890486[5] = {0, 0, 0, 0, 1};
 } // namespace
 
 // 0x0071D1EC (name is ours)
-u8 GetLeifItemNum890468(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum890468() const
 {
-    return s_LeifItemNum890468[shop->unlockStatus];
+    return s_LeifItemNum890468[unlockStatus];
 }
 
 // 0x0071D2C4 (name is ours)
-u8 GetLeifItemNum89046D(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum89046D() const
 {
-    return s_LeifItemNum89046D[shop->unlockStatus];
+    return s_LeifItemNum89046D[unlockStatus];
 }
 
 // 0x0071D200 (name is ours)
-u8 GetLeifItemNum890472(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum890472() const
 {
-    return s_LeifItemNum890472[shop->unlockStatus];
+    return s_LeifItemNum890472[unlockStatus];
 }
 
 // 0x0071CFE8 (name is ours)
-u8 GetLeifItemNum89047C(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum89047C() const
 {
-    return s_LeifItemNum89047C[shop->unlockStatus];
+    return s_LeifItemNum89047C[unlockStatus];
 }
 
 // 0x0071CFFC (name is ours)
-u8 GetLeifItemNum890481(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum890481() const
 {
-    return s_LeifItemNum890481[shop->unlockStatus];
+    return s_LeifItemNum890481[unlockStatus];
 }
 
 // 0x0071D064 (name is ours)
-u8 GetLeifItemNum890486(const SvLeifShop* shop)
+u8 SvLeifShop::GetLeifItemNum890486() const
 {
-    return s_LeifItemNum890486[shop->unlockStatus];
+    return s_LeifItemNum890486[unlockStatus];
 }
 
 // the two hats of the New Year (Func2A80D4; the pair is picked per year)

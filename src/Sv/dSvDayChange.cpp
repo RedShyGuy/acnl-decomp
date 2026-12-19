@@ -43,26 +43,6 @@ void BeginDayChangeWhilePlaying()
     g_IsDayChangeWhilePlaying = 1;
 }
 
-// 0x0062DAE4 (name is ours; no caller in code.bin)
-// the personality (high four bits of VillagerEntry::kinds) of the villager is 0..3; also true without an entry
-bool IsVillagerPersonalityLow(u32 villagerId)
-{
-    const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(villagerId);
-    if (entry == NULL) {
-        return true;
-    }
-    switch (entry->kinds >> 4) {
-    case 0:
-    case 1:
-        return true;
-    case 2:
-    case 3:
-        return true;
-    default:
-        return false;
-    }
-}
-
 // (meaning unknown; cleared by the day change when it runs after loading)
 // 0x0094EDD3
 u8 g_Unknown94EDD3;

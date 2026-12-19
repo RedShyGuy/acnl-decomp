@@ -350,11 +350,11 @@ void BsStrcCatalog::LoadModel()
         }
         if (structures[m_Next] == STRUCTURE_CUSTOM_DESIGN_SIGN) {
             SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-            Func304EA0(&item, 6, 0, Func27A5C0(GetGardenData()->strcData.stands));
+            item.Func304EA0(6, 0, Func27A5C0(GetGardenData()->strcData.stands));
             isLoaded = m_DesignFiles[m_Next].Load(&item, m_TexAllocator.m_pHeap, DESIGN_KIND_SIGN, 0, NULL, true, 0);
         } else if (structures[m_Next] == STRUCTURE_FACE_CUTOUT_STANDEE) {
             SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-            Func304EA0(&item, 6, 0, Func27A5C0(GetGardenData()->strcData.stands));
+            item.Func304EA0(6, 0, Func27A5C0(GetGardenData()->strcData.stands));
             isLoaded = m_DesignFiles[m_Next].Load(&item, m_TexAllocator.m_pHeap, DESIGN_KIND_STANDEE, 0, NULL, true, 0);
         }
         isLoaded &= m_ModelFiles[m_Next].Load(modelPath.getCString(), heap, 128);

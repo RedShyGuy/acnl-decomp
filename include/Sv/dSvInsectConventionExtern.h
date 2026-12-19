@@ -24,11 +24,7 @@ bool Func2FB6DC(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters ot
 void Func312848(nn::fnd::DateTimeParameters* date, s32 days, s32 hours, s32 minutes, s32 seconds); // 0x00312848
 // checks of a villager
 bool Func312888(const SvNpc* npc); // 0x00312888
-bool Func11A1E0(const SvNpc* npc); // 0x0011A1E0 (Thumb)
 void Func10F514(SvNpc* npcs); // 0x0010F514 (Thumb)
-// a message of the bulletin board is written from a label with a callback for the words (true: written)
-bool Func3020CC(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
-                const script::IWord* a, const script::IWord* b, sead::IDelegate1<script::Phrase*>* callback); // 0x003020CC (Thumb)
 // a check of an object of an actor (KameyamaForeachFunction)
 bool Func753588(const void* object); // 0x00753588
 // a paper item of a group (the prize letters of the Bug-Off use 41 and 16)

@@ -130,7 +130,7 @@ void BsMenuMyDesignSelect::UpdateDisabled()
     while (m_FieldUnit != end) {
         const Vector2i& unit = *m_FieldUnit;
         const SvFgName* item = field->GetFg(unit.x, unit.y, 0);
-        if (item != NULL && Func30F704(item)) {
+        if (item != NULL && item->Func30F704()) {
             const void* design = Func76AD48(item);
             for (u32 i = 0; i < DESIGN_NUM; i++) {
                 const u32 bit = 1 << i;

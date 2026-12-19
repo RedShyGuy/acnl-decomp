@@ -249,10 +249,10 @@ void BsNameWindow::UpdateInput()
         const s32 region = GetRegion();
         SvTownId town;
         MakeNewTownId(&town, GetText(), region);
-        AssignTownId(&GetGardenData()->townData.townData1, &town);
+        GetGardenData()->townData.townData1.AssignTownId(&town);
         SvPlayer* player = SvGetCurrentPlayer();
         if (SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO) < 4) {
-            AssignTownId(&player->playerInfo.townData, &town);
+            player->playerInfo.townData.AssignTownId(&town);
         }
         break;
     }

@@ -167,7 +167,7 @@ void ForEachTownItem(FieldItemFunc func, void* arg)
     SvTownMap* map = &GetGardenData()->townData.townMap;
     for (s32 blockZ = 0; blockZ < static_cast<s32>(RandomPlacer::BLOCK_ROW_NUM); blockZ++) {
         for (s32 blockX = 0; blockX < static_cast<s32>(RandomPlacer::BLOCK_COLUMN_NUM); blockX++) {
-            SvFgBlock* block = Func2FAECC(map, blockX, blockZ);
+            SvFgBlock* block = map->Func2FAECC(blockX, blockZ);
             if (block == NULL) {
                 continue;
             }

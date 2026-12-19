@@ -62,7 +62,7 @@ DECOMP_ALWAYS_INLINE Receiver GetReceiver(const SvMail* letter)
         return RECEIVER_UNKNOWN;
     }
     if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
-        if (Func118CB4(GetGardenPlus()->data.npcData.npcs, npc) != -1) {
+        if (GetGardenPlus()->data.npcData.villagers.Func118CB4(npc) != -1) {
             return RECEIVER_NPC;
         }
     }
@@ -101,7 +101,7 @@ DECOMP_ALWAYS_INLINE bool DeliverLetterInline(const SvMail* letter)
     }
     if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
         // (the result is not used: the code after it was removed)
-        Func118CB4(GetGardenPlus()->data.npcData.npcs, npc);
+        GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
     }
     return false;
 }
@@ -500,7 +500,7 @@ DECOMP_NOINLINE bool DeliverPoolLetter(const SvMail* letter)
         return DeliverLetterInline(letter);
     case RECEIVER_NPC:
         if (const SvNpcRef* npc = letter->GetReceiverNpc()) {
-            SvNpc* villager = FindNpc(GetGardenData()->GetNpcData()->npcs, npc);
+            SvNpc* villager = FindNpc(GetGardenData()->GetNpcData()->villagers.npcs, npc);
             if (villager != NULL) {
                 ReceiveLetter(villager, letter);
             }

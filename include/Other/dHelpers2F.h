@@ -68,8 +68,6 @@ extern s32 g_UnknownA8438C;
 void InitFurnitureFlowerGenes(SvFgName* shirt); // 0x002FA3D8
 // a word is set (callers: Thumb 0x1039FA, 0x118380; meaning unknown)
 void Func2FAE94(u32* word, u32 value); // 0x002FAE94
-// the umbrella of a villager (SvNpc::umbrella; falls into the copy constructor of SvFgName)
-SvFgName GetNpcUmbrella(const SvNpc* npc); // 0x002FC9B8
 // (the ordinance setters 0x002FB98C..0x002FB9D4 are SvTownFlags::Set*Ordinance, Sv/dSvTownFlags.h)
 // the town is evaluated (object: a TownEvaluation; Func2FAF88 is declared in Sv/dSvDayChange.h)
 // the turnips of the town, the islands, the players (inventory, island box, dressers, secret storage), the houses and
@@ -80,5 +78,3 @@ void SpoilAllTurnips(); // 0x002FB714 (Thumb)
 // none of the two units north of a unit has the attribute FIELD_ATTRIBUTE_UNKNOWN_03 (tested twice in the original)
 // and the attribute of the unit has GetAttribute95EB3C 0
 bool Func2FE848(s32 x, s32 z, FieldName field); // 0x002FE848
-// the item (without bit 15) is one of the ten grown fruit trees (apple .. persimmon)
-bool IsGrownFruitTree(const SvFgName* item); // 0x002FF5E8

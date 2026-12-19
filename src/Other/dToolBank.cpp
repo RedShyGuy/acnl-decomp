@@ -286,7 +286,7 @@ u32 ToolBank::GetRodKindOfPlayer(const netgame::PlayerNo& player)
     if (bank == NULL) {
         return 0;
     }
-    const u16 id = GetFgNameId(&bank->m_Keywords[bank->GetCurrentSlot()].m_Name);
+    const u16 id = bank->m_Keywords[bank->GetCurrentSlot()].m_Name.GetFgNameId();
     if (id == SvFgName::NAME_SILVER_ROD) {
         return 1;
     }

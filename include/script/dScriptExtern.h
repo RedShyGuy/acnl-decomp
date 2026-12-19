@@ -52,12 +52,6 @@ f32 Func5D2A6C(u16 value); // 0x005D2A6C
 // a random number in [0, max)
 u32 GetRandom(u32 max); // 0x002FF63C
 
-// (SvFgNameSet, a set of item names to pick from at random, is in Sv/dSvFgNameSet.h)
-void SetupFgNameSet(SvFgNameSet* set, s32 group); // 0x002FC334 (item::Group)
-// the item leaves the set unless it is its last one (false: not removed)
-bool RemoveFgName(SvFgNameSet* set, const SvFgName* name); // 0x002FED0C
-SvFgName PickFgName(SvFgNameSet* set); // 0x002FED5C
-u16 GetFgNameId(const SvFgName* name); // 0x0030B6BC
 
 // The game functions the branch tags of TalkSeq call (the tags pick a label by their result; purposes unknown unless
 // noted).
@@ -74,9 +68,6 @@ bool Func76A518(const SvFgName* item); // 0x0076A518
 u32 GetUnlockedPercentOfKind(const SvPlayerUnlockedItems* items, u8 kind); // 0x00770F68
 bool Func713404(SvPlayer* player); // 0x00713404
 s32 Func713798(const SvPlayerAppearance* appearance); // 0x00713798
-// (in src/Other/dDayHelpers2.cpp) how the item is eaten: 0 not at all, 1 MENU_EAT_1, 2 MENU_EAT_2 (bits 2..3 of
-// ParamItemEntry::inventoryActionFlags)
-u32 GetItemEatKind(const SvFgName* item); // 0x00768FF8
 // (inline functions of the item code with copies in the shared code; names are ours)
 bool IsFortuneCookie(const SvFgName* item); // 0x0076A620
 bool IsEgg(const SvFgName* item); // 0x0076932C
@@ -87,7 +78,6 @@ u32 GetFortuneTsunekichiIndex(const SvFgName* item); // 0x0076D424
 // FashionForward/CurbAppeal want at least 2)
 s32 Func717120(const SvPlayerHouse* house); // 0x00717120
 u32 Func71E70C(const SvPlayerInventory* inventory); // 0x0071E70C
-u32 Func72519C(const SvPlayerInventory* inventory); // 0x0072519C
 bool Func76BA8C(const SvFgName* item); // 0x0076BA8C
 // (bit 4 of byte 1 of the second item parameters; the tool in the hand goes into the pockets when the tools are
 // swapped, else it is dropped; meaning unknown)
@@ -148,7 +138,6 @@ bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u3
 void Func2C00A8(SvPlayerInventory* inventory, u32 value); // 0x002C00A8
 void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
 bool Func305240(void* entry); // 0x00305240
-bool Func3107F4(const SvFgName* item); // 0x003107F4
 bool Func350D40(); // 0x00350D40
 s32 Func606170(void* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
 bool Func710100(); // 0x00710100

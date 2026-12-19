@@ -75,16 +75,6 @@ bool HasSnowedYesterday(const nn::fnd::DateTimeParameters* date)
     return result;
 }
 
-// 0x00614180 (name is ours)
-// 0x0075EB88 (copy)
-SvAcreGrass* SvTownMap::GetGrassToday(u32 x, u32 z)
-{
-    if (x >= ITEM_ACRE_COLUMN_NUM || z >= ITEM_ACRE_ROW_NUM) {
-        return &mapGrassToday[0];
-    }
-    return &mapGrassToday[z * ITEM_ACRE_COLUMN_NUM + x];
-}
-
 // 0x007101C8 (name is ours)
 u8 SvAcreGrass::GetSlot(u32 x, u32 z) const
 {
@@ -101,7 +91,7 @@ u8* GetFieldGrassData(FieldGrass* grass)
 void UpdatePlayerHousesDay(SvPlayerHouseList* houses, s32 days)
 {
     for (u32 i = 0; i < PLAYER_HOUSE_NUM; i++) {
-        Func10A1A0(&houses->houses[i], i, days);
+        houses->houses[i].Func10A1A0(i, days);
     }
 }
 

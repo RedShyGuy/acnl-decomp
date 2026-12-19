@@ -114,7 +114,7 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
             const SvNewYearHats* hats = &GetGardenPlus()->data.townData.shops.newYearHats;
             if (hats != NULL) {
                 SvFgName hat = Func71CE28(hats, value <= 3);
-                switch (GetFgNameId(&hat)) {
+                switch (hat.GetFgNameId()) {
                 case SvFgName::NAME_RED_NEW_YEARS_HAT:
                     break;
                 case SvFgName::NAME_Y_NEW_YEARS_HAT:

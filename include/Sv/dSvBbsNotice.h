@@ -160,9 +160,6 @@ bool SmallBitArrayGet(const SmallBitArray<N>* bits, s32 index);
 
 // ---- the functions of the day change (Thumb) ----
 
-// the campground on a new day: two new items of the shop, the camping cars (the first one after the villager of the
-// day), three values picked with weights
-void UpdateCampgroundDay(SvCampground* campground); // 0x00106994 (Thumb; declared in Sv/dSvTown.h)
 // the event notices of the days since the last day change (at most the last 31 days up to today): the fixed days, the
 // notices before events, holidays (Father's Day etc.), the birthdays of the players and villagers, and the meteor
 // shower of today
@@ -181,7 +178,6 @@ void PostPwpCompletedNotice(s32 days, const nn::fnd::DateTimeParameters* today);
 // the daily stock of Gracie's shop (and its two mannequins; declared in Sv/dSvTown.h) / of Kicks' shop / the days for
 // the shop of Kicks (counted down by the days; declared in Sv/dSvTown.h)
 void UpdateGracieStock(SvGracieShop* gracie, u32 isForced); // 0x00108450
-void UpdateKicksStock(SvKicksShop* kicks); // 0x00108ADC
 void UpdateKicksUnlock(SvKicksShop* kicks, s32 days); // 0x00108B84
 
 // ---- game code that the notices call (not decompiled yet; names after the addresses) ----

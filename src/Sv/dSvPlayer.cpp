@@ -21,7 +21,34 @@
 #include "Other/dMailLoadAdapt.h"
 #include "script/dMailPhrase.h"
 #include "script/dWordFix.h"
-
+#include "Other/dDayHelpers.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "Npc/dNpcId.h"
+#include "Other/dAddressBook.h"
+#include "Other/dDayHelpers2.h"
+#include "Other/dHelpers31.h"
+#include "Sv/dSvDayChange.h"
+#include "Sv/dSvGardenPlus.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvPersonalId.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvNpcRef.h"
+#include "Sv/dSvNpcMove.h"
+#include "Sv/dSvPlayerInventory.h"
+#include "Sv/dSvInitiative.h"
+#include "event/event_Extern.h"
+#include "Ac/dAcFtr.h"
+#include "Sv/dSvCensus.h"
+#include "Sv/dSvFgName.h"
+#include "nn/fnd/fnd_DateTime.h"
+#include "Sv/dSvPlayerActivity.h"
+#include "event/dEventBase.h"
+#include "field/dFieldGrowth.h"
+#include "decomp.h"
+#include "Player/dPlayerWork.h"
+#include "Bs/dBsGrowUpExtern.h"
+#include "hha/dHha.h"
+#include "netgame/dGameFunctions.h"
 
 // 0x0088FF58
 extern const u32 SV_HAIR_COLOR_NUM = 16;
@@ -383,7 +410,7 @@ void SvPlayer::Func6BE090()
 // 0x006BE0A0 (name is ours)
 SvPlayerUnk8D84* SvPlayer::Func6BE0A0(const SvNpcRef* npc, s32 index)
 {
-    if (Func76EE94(this, npc, index)) {
+    if (this->Func76EE94(npc, index)) {
         return &unk_0x8D84;
     }
     return NULL;
@@ -506,12 +533,12 @@ void SvPlayer::Clear(bool keepBunnyDayYear)
     unk_0x8F0E = SvFgName::s_Empty;
     ClearTownId(&unk_0x8F12);
     unk_0x8F28 = 0;
-    Func5BDB2C(&unk_0x8D4C);
-    Func5BDD70(&unk_0x8D5C);
-    Func5BE334(&unk_0x8D6C);
-    Func5BEBCC(&unk_0x8D84);
-    Func30A834(&unk_0x8DFA);
-    Func5BD6CC(&unk_0x8E08, this);
+    unk_0x8D4C.Func5BDB2C();
+    unk_0x8D5C.Func5BDD70();
+    unk_0x8D6C.Func5BE334();
+    unk_0x8D84.Func5BEBCC();
+    unk_0x8DFA.Func30A834();
+    unk_0x8E08.Func5BD6CC(this);
     filledWithFF.Func5BF34C();
     Func20C3D8(&unk_0x8EE0);
     unk_0x8F2A = 2011;
@@ -621,12 +648,12 @@ void SvPlayer::Func6BE9F4(const SvTownId* town, u32 b, u8 c)
     }
     unk_0x8F28 = 0;
     unk_0x8F2A = 2011;
-    Func5BDB2C(&unk_0x8D4C);
-    Func5BDD70(&unk_0x8D5C);
-    Func5BE334(&unk_0x8D6C);
-    Func5BEBCC(&unk_0x8D84);
-    Func30A834(&unk_0x8DFA);
-    Func5BD8D4(&unk_0x8E08, this);
+    unk_0x8D4C.Func5BDB2C();
+    unk_0x8D5C.Func5BDD70();
+    unk_0x8D6C.Func5BE334();
+    unk_0x8D84.Func5BEBCC();
+    unk_0x8DFA.Func30A834();
+    unk_0x8E08.Func5BD8D4(this);
     filledWithFF.Func5BF34C();
     std::memset(unk_0x8F3C, 0, sizeof(unk_0x8F3C));
     activity.ClearCounts();
@@ -690,7 +717,7 @@ const SvFgName* SvPlayerOutfit::GetShoes() const
 // 0x0071B394 (name is ours)
 const SvFgName* SvPlayerOutfit::GetHeldItem() const
 {
-    return Func30BB68(&heldItem) ? &heldItem : &SvFgName::s_Empty;
+    return heldItem.Func30BB68() ? &heldItem : &SvFgName::s_Empty;
 }
 
 // 0x005838A0 (name is ours)
@@ -816,4 +843,371 @@ SvPlayerLetterTexts::SvPlayerLetterTexts()
     std::memset(this, 0, sizeof(*this));
     defaultFutureLtrReceiverNameIndent = 0xFF;
     defaultLtrReceiverNameIndent = 0xFF;
+}
+
+namespace {
+// the players of the town
+const u32 TOWN_PLAYER_NUM = 4;
+
+// (inline; IsSameTownId 0x002FF684) the same town
+DECOMP_ALWAYS_INLINE bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
+{
+    return town->tid == other->tid && town->region == other->region &&
+           std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
+}
+
+// (inline) the same villager of the same towns
+DECOMP_ALWAYS_INLINE bool IsSameNpcRef(const SvNpcRef* npc, const SvNpcRef* other)
+{
+    return npc->villagerId == other->villagerId && IsSameTownIdInline(&npc->townData1, &other->townData1) &&
+           IsSameTownIdInline(&npc->townData2, &other->townData2);
+}
+} // namespace
+
+// 0x0024BE64
+void SvPlayerBadges::Func24BE64(u32 index, u32 value)
+{
+    if (index < 24) {
+        badgeValues[index].Add(value, 0xFFFFFFFF);
+    }
+}
+
+// 0x0024BE84 (name is ours; no caller in code.bin)
+// the first badge whose value reaches the threshold of its next level goes up one level (at most gold, 3)
+void RaiseFirstReachedBadgeLevel(SvPlayerBadges* badges)
+{
+    for (s32 i = 0; i < 24; i++) {
+        if (IsBadgeLevelReached(badges, i)) {
+            const u8 index = i;
+            if (index < 24 && badges->badges[index] < 3) {
+                badges->badges[index]++;
+            }
+            return;
+        }
+    }
+}
+
+// 0x0024BEE0 (name is ours; no caller in code.bin)
+// unk_0xE0 goes up by value; once it reaches unk_0xD8, unk_0xD8 is taken from it and unk_0xD8 becomes 0
+void SvPlayerBadges::AddBadgesUnkE0(u32 value)
+{
+    unk_0xE0.Add(value, 0xFFFFFFFF);
+    if (unk_0xE0.Get() >= unk_0xD8.Get()) {
+        unk_0xE0.Sub(unk_0xD8.Get());
+        unk_0xD8.Set(0);
+    }
+}
+
+// 0x0027AAB0
+void Func27AAB0(SvPlayerData* players, s32 days, const nn::fnd::DateTimeParameters* today)
+{
+    Func5C7230();
+    for (u32 i = 0; i < TOWN_PLAYER_NUM; i++) {
+        SvPlayer* player = &players->players[i];
+        if (player->playerInfo.IsValid()) {
+            Func6BD5A8(player, days, today, static_cast<u8>(i));
+        }
+    }
+}
+
+// 0x0027AC80
+SvPlayer* Func27AC80(SvPlayerData* players, const SvNpcRef* npc)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (s32 i = 0; i < static_cast<s32>(TOWN_PLAYER_NUM); i++) {
+        SvPlayer* player = players->Get(static_cast<u8>(i));
+        if (player == NULL || !npc->Func302050()) {
+            continue;
+        }
+        SvPlayerUnk8E08* data = &player->unk_0x8E08;
+        if (data->Func309DC8() && data->unk_0x9 < 3 && data->IsVillagerOfPlayerUnk8E08(npc) && data != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0027AD3C
+SvPlayer* Func27AD3C(SvPlayerData* players, const SvNpcRef* npc)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (s32 i = 0; i < static_cast<s32>(TOWN_PLAYER_NUM); i++) {
+        SvPlayer* player = players->Get(static_cast<u8>(i));
+        if (player == NULL || !npc->Func302050()) {
+            continue;
+        }
+        const s32 villager = GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
+        SvPlayerUnk8D4C* data = &player->unk_0x8D4C;
+        if (data->Func309DC8() && data->unk_0x9 == 0 && data->unk_0xF == villager && data != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0027AE14
+SvPlayer* Func27AE14(SvPlayerData* players, const SvNpcRef* npc)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (s32 i = 0; i < static_cast<s32>(TOWN_PLAYER_NUM); i++) {
+        SvPlayer* player = players->Get(static_cast<u8>(i));
+        if (player == NULL || !npc->Func302050()) {
+            continue;
+        }
+        const s32 villager = GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
+        SvPlayerUnk8D5C* data = &player->unk_0x8D5C;
+        if (data->Func309DC8() && data->unk_0x9 < 2 && data->unk_0xF == villager && data != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0027AEEC (the test of Func309DC8 is called, its result not used)
+SvPlayer* Func27AEEC(SvPlayerData* players, const SvNpcRef* npc)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (s32 i = 0; i < static_cast<s32>(TOWN_PLAYER_NUM); i++) {
+        SvPlayer* player = players->Get(static_cast<u8>(i));
+        if (player == NULL || !npc->Func302050()) {
+            continue;
+        }
+        const s32 villager = GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
+        SvPlayerUnk8D6C* data = &player->unk_0x8D6C;
+        data->Func309DC8();
+        if (data->unk_0x9 != 1 && data->unk_0x14 == villager && data != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0027AFB8
+SvPlayer* Func27AFB8(SvPlayerData* players, const SvNpcRef* npc, u32 index)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (s32 i = 0; i < static_cast<s32>(TOWN_PLAYER_NUM); i++) {
+        SvPlayer* player = players->Get(static_cast<u8>(i));
+        if (player == NULL) {
+            continue;
+        }
+        if (player->Func76EE94(npc, index) && &player->unk_0x8D84 != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0027B07C
+void Func27B07C(SvPlayerData* players, s32 days, const nn::fnd::DateTimeParameters* today)
+{
+    Func5C7230();
+    for (u32 i = 0; i < TOWN_PLAYER_NUM; i++) {
+        SvPlayer* player = &players->players[i];
+        if (player->playerInfo.IsValid()) {
+            Func1187E4(player, days, today, static_cast<u8>(i));
+        }
+    }
+}
+
+// 0x002FF70C (name is ours)
+bool Func2FF70C(SvPlayerData* players, const SvPlayerId* player)
+{
+    return players->Find(player) != NULL;
+}
+
+// 0x0030EBF0 (name is ours)
+SvPlayer* Func30EBF0(SvPlayerData* players, const SvNpcRef* npc)
+{
+    if (!npc->Func302050()) {
+        return NULL;
+    }
+    for (u32 i = 0; i < 4; i++) {
+        SvPlayer* player = static_cast<u8>(i) < 4 ? &players->players[static_cast<u8>(i)] : NULL;
+        if (player == NULL || !npc->Func302050()) {
+            continue;
+        }
+        SvPlayerUnk8DFA* record = &player->unk_0x8DFA;
+        if (!record->Func309DC8() || record->unk_0x9 == 3) {
+            continue;
+        }
+        s32 index = GetGardenPlus()->data.npcData.villagers.Func118CB4(npc);
+        if ((record->villager == index || record->unk_0xC == index) && record != NULL) {
+            return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0030FA34 (name is ours)
+bool IsPlayerBirthday(const SvPlayer* player, const nn::fnd::DateTimeParameters* date)
+{
+    if (!player->playerFlags.unk_0x5_3) {
+        return false;
+    }
+    if (player->birthDay == 29 && player->birthMonth == 2 && !event::IsLeapYear(date->year)) {
+        // the 29th of February counts as the 28th in other years
+        return date->day == 28 && date->month == 2;
+    }
+    return player->birthMonth == date->month && player->birthDay == date->day;
+}
+
+// 0x005BC064 (name is ours)
+void SvPlayer::SendMysteryCatLetter()
+{
+    SvMail mail;
+    SvFgName paper(SvFgName::NAME_BUTTERFLY_PAPER);
+    mail.Func306374("Mail_SP_Mysterycat", 1, &playerInfo, &paper, 25, NULL);
+    mail.Func769154(SvFgName(SvFgName::NAME_PIC_OF_BLANCA), 1);
+    if (!mail.Func2FF418(3, 0, NULL)) {
+        // (399: no villager)
+        filledWithFF.Func30D960(9, NPC_ID_VILLAGER_NUM, 0, 0);
+    }
+}
+
+// 0x007168FC (name is ours)
+bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index)
+{
+    if (badges->badges[index] >= 3) {
+        return false;
+    }
+    const u32 level = badges->badges[index];
+    const SvPlayer* player = g_pSvCurrentPlayer;
+    if (player == NULL) {
+        return false;
+    }
+    const u32 threshold = GetBadgeParameterFile()->entries[index].thresholds[level];
+    switch (index) {
+    case 0:
+    case 1:
+    case 2:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 19:
+    case 22:
+    case 23:
+        return threshold != 0 && threshold <= badges->badgeValues[index].Get();
+    case 3:
+        // the share of the fish in the encyclopedia
+        return GetUnlockedPercentOfKind(&player->unlockedItems, item::KIND_FISH) >= threshold;
+    case 4:
+        return GetUnlockedPercentOfKind(&player->unlockedItems, item::KIND_INSECT) >= threshold;
+    case 5:
+        return GetUnlockedPercentOfKind(&player->unlockedItems, item::KIND_DIVE_FISH) >= threshold;
+    case 10:
+        return g_pSvCurrentPlayer->bankAmount.Get() >= threshold;
+    case 11:
+        return threshold != 0 && threshold <= badges->unk_0xE0.Get();
+    case 18:
+        return GetUnlockedMarkedPercent(&player->unlockedItems, NULL, NULL) >= threshold;
+    case 20: {
+        // the awards of the Happy Home Academy (the level is not compared with the threshold)
+        const u8 awards = player->hhaHouse.hhaAwardsUnlocked;
+        if (level == 2) {
+            return awards >= 8;
+        }
+        if (level == 1) {
+            return awards >= 7;
+        }
+        if (level == 0) {
+            return awards >= 4;
+        }
+        return false;
+    }
+    case 21:
+        // the play time in hours
+        return player->playtime / 3600 >= static_cast<s64>(threshold);
+    }
+    return false;
+}
+
+// (the villager is mini1 (index 0), mini2 (1) or one of both (2) of unk_0x8D84 of the player; false if Func302050 or
+// Func309DC8 does not hold)
+// 0x0076EE94
+DECOMP_NOINLINE bool SvPlayer::Func76EE94(const SvNpcRef* npc, s32 index)
+{
+    if (!npc->Func302050()) {
+        return false;
+    }
+    SvPlayerUnk8D84* data = &unk_0x8D84;
+    if (!data->Func309DC8()) {
+        return false;
+    }
+    for (s32 i = 0; i < 2; i++) {
+        if (index == 2 || index == i) {
+            if (IsSameNpcRef(data->GetMini(static_cast<u8>(i)), npc)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+namespace netgame {
+// (the player of a save number: of the town or a copy of a player of another town; NULL for others)
+// 0x003038EC
+SvPlayer* Func3038EC(u32 saveNo)
+{
+    const PlayerSaveNumber save = static_cast<PlayerSaveNumber>(saveNo);
+    if (SvIsValidPlayerSaveNo(save)) {
+        return Func302030(&GetGardenPlus()->data.players, saveNo);
+    }
+    if (SvIsNetPlayerSaveNo(save)) {
+        const u32 slot = SvGetNetPlayerSlot(save);
+        if (slot < 4) {
+            return &g_PlayerWork.netPlayerList.players.players[slot];
+        }
+    }
+    return NULL;
+}
+} // namespace netgame
+
+// 0x003091E4
+PlayerOwnWork* Func3091E4()
+{
+    return &g_PlayerWork.own;
+}
+
+// 0x003091F0
+SvPlayer* Func3091F0(PlayerOwnWork* work)
+{
+    return work->pPlayer;
+}
+
+// 0x0030A1FC
+u32 SvPlayerData::GetIndex(const SvPlayer* player)
+{
+    if (player != NULL) {
+        if (&players[0] == player) {
+            return 0;
+        }
+        if (&players[1] == player) {
+            return 1;
+        }
+        if (&players[2] == player) {
+            return 2;
+        }
+        if (&players[3] == player) {
+            return 3;
+        }
+    }
+    return 4;
 }

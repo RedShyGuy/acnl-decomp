@@ -16,6 +16,11 @@
 #include "Sv/dSvMail.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvShopZakkaExtern.h"
+#include "decomp.h"
+#include "Other/dCatalogList.h"
+#include "Sv/dSvTown.h"
+#include "Npc/dNpcVillager.h"
+#include "Npc/dNpcFeeling.h"
 
 // The globals of the file (names are ours; one base literal 0x00953C14 in the original). The static initializer builds
 // the unused f32, the feng shui counts of the players and the three totals.
@@ -77,7 +82,7 @@ const u8 s_Categories[] = {
 // the item of a unit of a room
 DECOMP_ALWAYS_INLINE const SvFgName* GetItem(SvRoom* room, s32 x, s32 z, u32 layer)
 {
-    return Func721010(room, x, z, layer);
+    return room->Func721010(x, z, layer);
 }
 
 // a mannequin: the function for each of its six clothes (those of the mannequin of the player); false: no mannequin
@@ -130,7 +135,7 @@ struct HappyItemCollector {
     void operator()(const SvFgName* item)
     {
         if (IsHappyItem(item, saveNo) && num < MAX) {
-            ids[num++] = GetFgNameId(item);
+            ids[num++] = item->GetFgNameId();
         }
     }
 
@@ -198,7 +203,7 @@ DECOMP_ALWAYS_INLINE u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveN
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
         for (s32 z = 0; z < FLOOR_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 0);
-            if (!ForEachClothes(item, saveNo, add) && Func30B658(item)) {
+            if (!ForEachClothes(item, saveNo, add) && item->Func30B658()) {
                 themes->Add(item);
             }
         }
@@ -206,7 +211,7 @@ DECOMP_ALWAYS_INLINE u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveN
     for (s32 x = 0; x < TABLE_UNITS; x++) {
         for (s32 z = 0; z < TABLE_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 1);
-            if (item->IsUsual() && Func30B658(item)) {
+            if (item->IsUsual() && item->Func30B658()) {
                 themes->Add(item);
             }
         }
@@ -216,7 +221,7 @@ DECOMP_ALWAYS_INLINE u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveN
     themes->Add(wallpaper);
     const SvFgName* flooring = room->GetFlooring();
     themes->Add(flooring);
-    if (wallpaper->IsName(GetFgNameId(flooring))) {
+    if (wallpaper->IsName(flooring->GetFgNameId())) {
         isMatching = 1;
     }
     return isMatching;
@@ -228,7 +233,7 @@ DECOMP_ALWAYS_INLINE void AddCommentItem(u16 (*ids)[COMMENT_ITEM_MAX], u32* coun
     SvFgName copy(*item);
     copy.Func6BB17C();
     const item::ParamItemEntry* entry = item::GetParamItemEntry(copy);
-    if (entry == NULL || !Func30B658(&copy)) {
+    if (entry == NULL || !copy.Func30B658()) {
         return;
     }
     u32 value = Func74926C(entry);
@@ -247,7 +252,7 @@ DECOMP_ALWAYS_INLINE void AddCommentItem(u16 (*ids)[COMMENT_ITEM_MAX], u32* coun
         return;
     }
     if (counts[rank] < COMMENT_ITEM_MAX) {
-        ids[rank][counts[rank]++] = GetFgNameId(item);
+        ids[rank][counts[rank]++] = item->GetFgNameId();
     }
 }
 
@@ -291,9 +296,9 @@ DECOMP_ALWAYS_INLINE u32 GetCategoryOfEntry(const item::ParamItemEntry* entry)
 struct ColorItemCollector {
     void operator()(const SvFgName* item)
     {
-        if (item->IsUsual() && !Func30F704(item) && (Func769828(item) == color || Func7699C0(item) == color) &&
+        if (item->IsUsual() && !item->Func30F704() && (Func769828(item) == color || Func7699C0(item) == color) &&
             num < COMMENT_ITEM_MAX) {
-            ids[num++] = GetFgNameId(item);
+            ids[num++] = item->GetFgNameId();
         }
     }
 
@@ -305,12 +310,12 @@ struct ColorItemCollector {
 // the furniture of a category for a comment
 DECOMP_ALWAYS_INLINE void AddCategoryItem(u16* ids, u32* num, const SvFgName* item, u32 category)
 {
-    if (!item->IsUsual() || !Func30B658(item)) {
+    if (!item->IsUsual() || !item->Func30B658()) {
         return;
     }
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry != NULL && GetCategoryOfEntry(entry) == category && *num < COMMENT_ITEM_MAX) {
-        ids[(*num)++] = GetFgNameId(item);
+        ids[(*num)++] = item->GetFgNameId();
     }
 }
 
@@ -319,7 +324,7 @@ DECOMP_ALWAYS_INLINE bool IsFacingWall(const SvFgName* item, SvPlayerHouse* hous
 {
     SvFgName copy(*item);
     bool isFacingWall = false;
-    if (copy.IsUsual() && Func30B658(&copy)) {
+    if (copy.IsUsual() && copy.Func30B658()) {
         const item::ParamItemEntry* entry = item::GetParamItemEntry(copy);
         if (entry != NULL && (entry->unk_0x1B[2] & 2) != 0) {
             u8 direction = Func76A388(&copy);
@@ -494,7 +499,7 @@ void EvaluateColor(RoomPoints* points, SvRoom* room, u32 saveNo)
     for (s32 x = 0; x < TABLE_UNITS; x++) {
         for (s32 z = 0; z < TABLE_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 1);
-            if (item->IsUsual() && Func30B658(item)) {
+            if (item->IsUsual() && item->Func30B658()) {
                 colors.Add(item);
             }
         }
@@ -693,7 +698,7 @@ void EvaluateAll()
         for (u32 x = left; x < right; x++) {
             for (u32 z = top; z < bottom; z++) {
                 const SvFgName* item = GetItem(room, x, z, 0);
-                if (!item->IsUsual() || !Func30B658(item)) {
+                if (!item->IsUsual() || !item->Func30B658()) {
                     continue;
                 }
                 const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
@@ -755,23 +760,23 @@ void EvaluateThemeChallenge(SvHhaEvaluation* evaluation, u32 saveNo)
     u32 exteriorNum = 0;
     SvFgName part = house->GetDoorItem();
     if (IsItemOfTheme(&part, theme)) {
-        exteriorIds[exteriorNum++] = GetFgNameId(&part);
+        exteriorIds[exteriorNum++] = part.GetFgNameId();
     }
     part = house->GetWallItem();
     if (IsItemOfTheme(&part, theme)) {
-        exteriorIds[exteriorNum++] = GetFgNameId(&part);
+        exteriorIds[exteriorNum++] = part.GetFgNameId();
     }
     part = house->GetRoofItem();
     if (IsItemOfTheme(&part, theme)) {
-        exteriorIds[exteriorNum++] = GetFgNameId(&part);
+        exteriorIds[exteriorNum++] = part.GetFgNameId();
     }
     part = house->GetFenceItem();
     if (IsItemOfTheme(&part, theme)) {
-        exteriorIds[exteriorNum++] = GetFgNameId(&part);
+        exteriorIds[exteriorNum++] = part.GetFgNameId();
     }
     part = house->GetMailboxItem();
     if (IsItemOfTheme(&part, theme)) {
-        exteriorIds[exteriorNum++] = GetFgNameId(&part);
+        exteriorIds[exteriorNum++] = part.GetFgNameId();
     }
     if (exteriorNum != 0) {
         evaluation->itemExterior = exteriorIds[GetRandom(exteriorNum)];
@@ -976,7 +981,7 @@ void EvaluateCategories(RoomPoints* points, SvRoom* room)
         for (s32 x = 0; x < FLOOR_UNITS; x++) {
             for (s32 z = 0; z < FLOOR_UNITS; z++) {
                 const SvFgName* item = GetItem(room, x, z, 0);
-                if (item->IsUsual() && Func30B658(item)) {
+                if (item->IsUsual() && item->Func30B658()) {
                     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
                     if (entry != NULL) {
                         u32 itemCategory = entry->type & 15;
@@ -993,7 +998,7 @@ void EvaluateCategories(RoomPoints* points, SvRoom* room)
         for (s32 x = 0; x < TABLE_UNITS; x++) {
             for (s32 z = 0; z < TABLE_UNITS; z++) {
                 const SvFgName* item = GetItem(room, x, z, 1);
-                if (item->IsUsual() && Func30B658(item)) {
+                if (item->IsUsual() && item->Func30B658()) {
                     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
                     if (entry != NULL) {
                         u32 itemCategory = entry->type & 15;
@@ -1047,7 +1052,7 @@ void EvaluateClutter(RoomPoints* points, SvRoom* room, bool isStrict, SvPlayerHo
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
         for (s32 z = 0; z < FLOOR_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 0);
-            if (item->IsUsual() && !Func30B658(item)) {
+            if (item->IsUsual() && !item->Func30B658()) {
                 if (isStrict) {
                     points->clutterDeduction += 100;
                 } else {
@@ -1056,7 +1061,7 @@ void EvaluateClutter(RoomPoints* points, SvRoom* room, bool isStrict, SvPlayerHo
             }
             SvFgName copy(*item);
             bool isFacingWall = false;
-            if (copy.IsUsual() && Func30B658(&copy)) {
+            if (copy.IsUsual() && copy.Func30B658()) {
                 const item::ParamItemEntry* entry = item::GetParamItemEntry(copy);
                 if (entry != NULL && (entry->unk_0x1B[2] & 2) != 0) {
                     u8 direction = Func76A388(&copy);
@@ -1298,7 +1303,7 @@ void ChooseBonusComment(SvHhaEvaluation* evaluation, SvPlayerHouse* house, u32 s
                 for (s32 z = 0; z < FLOOR_UNITS; z++) {
                     const SvFgName* unitItem = GetItem(room, x, z, 0);
                     if (IsNecessityOfSeries(unitItem, necessitySeries) && idNum < CHOICE_ITEM_MAX) {
-                        ids[idNum++] = GetFgNameId(unitItem);
+                        ids[idNum++] = unitItem->GetFgNameId();
                     }
                 }
             }
@@ -1333,8 +1338,8 @@ void ChooseBonusComment(SvHhaEvaluation* evaluation, SvPlayerHouse* house, u32 s
                 for (s32 x = 0; x < FLOOR_UNITS; x++) {
                     for (s32 z = 0; z < FLOOR_UNITS; z++) {
                         const SvFgName* unitItem = GetItem(room, x, z, 0);
-                        if (unitItem->IsUsual() && !Func30B658(unitItem) && idNum < CHOICE_ITEM_MAX) {
-                            floorIds[idNum] = GetFgNameId(unitItem);
+                        if (unitItem->IsUsual() && !unitItem->Func30B658() && idNum < CHOICE_ITEM_MAX) {
+                            floorIds[idNum] = unitItem->GetFgNameId();
                             floorRooms[idNum] = i;
                             idNum++;
                         }
@@ -1361,7 +1366,7 @@ void ChooseBonusComment(SvHhaEvaluation* evaluation, SvPlayerHouse* house, u32 s
                     for (s32 z = 0; z < FLOOR_UNITS; z++) {
                         const SvFgName* unitItem = GetItem(room, x, z, 0);
                         if (IsFacingWall(unitItem, house, i, x, z) && idNum < CHOICE_ITEM_MAX) {
-                            wallIds[idNum] = GetFgNameId(unitItem);
+                            wallIds[idNum] = unitItem->GetFgNameId();
                             wallRooms[idNum] = i;
                             idNum++;
                         }
@@ -1440,7 +1445,7 @@ void EvaluateItemPoints(RoomPoints* points, SvRoom* room, u32 saveNo)
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
         for (s32 z = 0; z < FLOOR_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 0);
-            if (!ForEachClothes(item, saveNo, add) && item->IsUsual() && Func30B658(item)) {
+            if (!ForEachClothes(item, saveNo, add) && item->IsUsual() && item->Func30B658()) {
                 add(item);
             }
         }
@@ -1448,7 +1453,7 @@ void EvaluateItemPoints(RoomPoints* points, SvRoom* room, u32 saveNo)
     for (s32 x = 0; x < TABLE_UNITS; x++) {
         for (s32 z = 0; z < TABLE_UNITS; z++) {
             const SvFgName* item = GetItem(room, x, z, 1);
-            if (item->IsUsual() && Func30B658(item)) {
+            if (item->IsUsual() && item->Func30B658()) {
                 add(item);
             }
         }
@@ -1570,7 +1575,7 @@ void CountFengShuiArea(u16* count, SvRoom* room, u32 saveNo, s32 x0, s32 z0, s32
         for (s32 x = x0; x < x1; x++) {
             const SvFgName* item = GetItem(room, x, z, layer);
             FengShuiCounter counter = {count, color, x, z, x0, z0, x1, z1};
-            if (!ForEachClothes(item, saveNo, counter) && Func30B658(item)) {
+            if (!ForEachClothes(item, saveNo, counter) && item->Func30B658()) {
                 counter(item);
             }
         }
@@ -1580,7 +1585,7 @@ void CountFengShuiArea(u16* count, SvRoom* room, u32 saveNo, s32 x0, s32 z0, s32
 // 0x00700BE4 (name is ours)
 void CountFengShuiItem(u16* count, const SvFgName* item, u32 color, s32 x, s32 z, s32 x0, s32 z0, s32 x1, s32 z1)
 {
-    if (!item->IsUsual() || Func30F704(item)) {
+    if (!item->IsUsual() || item->Func30F704()) {
         return;
     }
     ftr::FtrUnits units(item, 4);
@@ -1673,3 +1678,9 @@ void RecountFengShui(s32 days)
 }
 
 } // namespace hha
+
+// 0x00303C0C (name is ours)
+const hha::FengShuiCounts* GetFengShuiAverage()
+{
+    return &hha::g_FengShuiAverage;
+}

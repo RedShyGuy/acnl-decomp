@@ -607,13 +607,13 @@ void BsSnowBallMgr::RequestSnowmanLetter(u32 letter, s32 snowman)
     if (letter == SNOWMAN_LETTER_SNOWBOY_GIFT) {
         // a random item of the snowman series
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
+        set.SetupFgNameSet(item::GROUP_SNOWMAN_SERIES);
         if (!set.RemoveUnlocked(NULL)) {
             set.Clear();
-            SetupFgNameSet(&set, item::GROUP_SNOWMAN_SERIES);
+            set.SetupFgNameSet(item::GROUP_SNOWMAN_SERIES);
         }
-        const SvFgName gift = Func1AD37C(GetRandom(Func302FC0(&set)), &set);
-        player->specialMail.snowmanGift.id = GetFgNameId(&gift);
+        const SvFgName gift = Func1AD37C(GetRandom(set.Func302FC0()), &set);
+        player->specialMail.snowmanGift.id = gift.GetFgNameId();
     }
 }
 

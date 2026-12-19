@@ -26,9 +26,6 @@ bool IsInVillageField(s32 x, s32 z); // 0x006141F0
 // (SinIdx/CosIdx about x and z) -> 0 rest; 5 waits a number of frames -> 6 wobble -> 0 (names are ours)
 void StartMagicLampRise(AcFtr* lamp); // 0x001501A0 (ModuleFtr +0x00ED9C)
 void StartMagicLampShake(AcFtr* lamp); // 0x001501A8 (ModuleFtr +0x015D00)
-// the orientation (bits 14..15) of an item with a furniture actor of its own (Func749394) is set (cleared for 4 or
-// more; name is ours)
-void SetFtrOrientation(SvFgName* item, u32 orientation); // 0x00305544
 // the index 0..3 of a museum showroom field (FIELD_NAME_MUSEUM_SHOWROOM_1..4; 0 for others; name is ours)
 u32 GetMuseumShowroomIndex(FieldName field); // 0x006FA904
 // the rooms of the house of the player saveNo other than stage and the museum exhibition rooms of the player whose

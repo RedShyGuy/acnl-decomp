@@ -70,7 +70,7 @@ inline void BuryTreasures(Field* field, PlaceArray* places, SvFgNameSet* set, se
             }
             places->erase(0);
         }
-        RemoveFgName(set, &treasure);
+        set->RemoveFgName(&treasure);
     }
 }
 } // namespace
@@ -213,19 +213,19 @@ void isfactory::TreasureHuntBuilder::Setup1C()
     BuryTreasures(m_pField, &places, &treasures, m_pRandom, count0);
     // gyroids without the Brewstoids
     treasures.Clear();
-    Func302978(&treasures, item::KIND_HANIWA);
+    treasures.Func302978(item::KIND_HANIWA);
     const u16 brewstoids[] = {
         SvFgName::NAME_MEGA_BREWSTOID, SvFgName::NAME_MINI_BREWSTOID, SvFgName::NAME_TALL_BREWSTOID,
         SvFgName::NAME_BREWSTOID,
     };
     for (u32 i = 0; i < sizeof(brewstoids) / sizeof(brewstoids[0]); i++) {
         const SvFgName gyroid(static_cast<SvFgName::ID>(brewstoids[i]));
-        RemoveFgName(&treasures, &gyroid);
+        treasures.RemoveFgName(&gyroid);
     }
     BuryTreasures(m_pField, &places, &treasures, m_pRandom, count1);
     // fossils
     treasures.Clear();
-    Func302978(&treasures, item::KIND_FOSSIL);
+    treasures.Func302978(item::KIND_FOSSIL);
     BuryTreasures(m_pField, &places, &treasures, m_pRandom, count2);
 }
 

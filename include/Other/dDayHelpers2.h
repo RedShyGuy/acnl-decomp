@@ -99,24 +99,9 @@ bool Func749310(const item::ParamItemEntry* entry); // 0x00749310
 
 struct SvReTailShop;
 struct SvFgName;
-// the item is a premium item of Re-Tail (one of the active premiumItems has its kind or its name; Func76A6D0 doubles
-// the price then)
-bool IsReTailPremiumItem(const SvReTailShop* shop, const SvFgName* item); // 0x00718644 (name is ours)
-// (names are ours; only called by the CRO modules) the number of the counted premium items; the first slot with the
-// sold-out sign; the kind of a premium item matched by its kind (KIND_END else); the slots without the sold-out sign;
-// a premium item matched by its name (s_Empty else); a premium item matches by its kind; the price of a slot
-// (GetReTailPremiumItemNum 0x007189CC is an inline function of src/Other/dDayHelpers2.cpp)
-s32 FindReTailSoldOutSlot(const SvReTailShop* shop); // 0x0071888C
-u32 GetReTailPremiumItemKind(const SvReTailShop* shop, s32 index); // 0x00718A30
-s32 CountReTailItems(const SvReTailShop* shop); // 0x00718B60
-SvFgName GetReTailPremiumNameItem(const SvReTailShop* shop, s32 index); // 0x00718BA0
-bool IsReTailPremiumKindItem(const SvReTailShop* shop, s32 index); // 0x00718CE4
-u32 GetReTailItemPrice(const SvReTailShop* shop, u32 slot); // 0x00718DA4
 // (only called by the CRO modules; meaning of the values unknown) 97, 14..16, 20 or -1 by the hour and the ordinances
 s32 Func7188D4(); // 0x007188D4
 
 namespace stage {
 enum Name : u8;
 }
-// the museum room in which the item is shown (stage::NAME_MUSEUM_FISH_0..NAME_MUSEUM_PICTURE_1; NAME_NONE for others)
-stage::Name GetMuseumRoomOfItem(const SvFgName* item); // 0x0076CCA0 (name is ours)

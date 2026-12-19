@@ -145,7 +145,7 @@ void NpcDemoDollTalkRecept::GetWord238(script::IWord* word)
     }
     if (info.kind == stage::NpcInfo::KIND_ID && IsTownVillager(&info.villager.id)) {
         SvNpc* npc = static_cast<SvNpc*>(
-            event::Func300928(GetGardenPlus()->data.npcData.npcs, static_cast<s8>(info.villager.netValue)));
+            event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, static_cast<s8>(info.villager.netValue)));
         if (npc != NULL) {
             const SvNpcHomeHistory* record = Func309D90(npc, person);
             // (bit fields of the record; meanings unknown)

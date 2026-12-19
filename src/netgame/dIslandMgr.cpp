@@ -126,7 +126,7 @@ void netgame::IslandMgr::Process()
         if (stage::GetCurrent() == stage::NAME_SEA_DEPARTURE) {
             Func1AD28C(g_pUnknown954238, 0);
             Func6A76AC();
-            ::Func10DEA0(GetGardenData()->GetNpcData()->npcs);
+            GetGardenData()->GetNpcData()->villagers.Func10DEA0();
             if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
                 m_State = 3;
             } else {

@@ -237,7 +237,7 @@ oml::framework::Result BsMenuRentalHaniwa::Initialize()
         for (u32 i = 0; i < ChangeStockRental::ICON_NUM; i++) {
             const SvFgName* item = GetItem(STOCK_FIRST_INDEX + i);
             if (!item->IsEmpty()) {
-                switch (GetFgNameId(item)) {
+                switch (item->GetFgNameId()) {
                 case SvFgName::NAME_RENTAL_WET_SUIT:
                     m_ToolsInBox |= TOOL_WET_SUIT;
                     break;
@@ -308,7 +308,7 @@ oml::framework::Result BsMenuRentalHaniwa::Finalize()
     for (u32 i = 0; i < ChangeStockRental::ICON_NUM; i++) {
         const SvFgName* item = GetItem(STOCK_FIRST_INDEX + i);
         if (!item->IsEmpty()) {
-            switch (GetFgNameId(item)) {
+            switch (item->GetFgNameId()) {
             case SvFgName::NAME_RENTAL_WET_SUIT:
                 m_ToolsInBox &= ~TOOL_WET_SUIT;
                 break;

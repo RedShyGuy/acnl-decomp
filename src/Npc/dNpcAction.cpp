@@ -1995,10 +1995,10 @@ bool NpcAction::BeginState18()
     bool hasTool = false;
     if (npcModel != NULL) {
         npcModel->StopToolAnim(m_StartArgs.morphFrames);
-        hasTool = Func30BB68(GetShownTool(npcModel));
+        hasTool = GetShownTool(npcModel)->Func30BB68();
     } else if (playerModel != NULL) {
         playerModel->StopToolAnim(m_StartArgs.morphFrames);
-        hasTool = Func30BB68(playerModel->m_Outfit.GetHeldItem());
+        hasTool = playerModel->m_Outfit.GetHeldItem()->Func30BB68();
     }
     if (hasTool) {
         // (the old tool is put away first; an umbrella is closed)

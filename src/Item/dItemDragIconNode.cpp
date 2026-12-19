@@ -68,7 +68,7 @@ void ItemDragIconNode::SetItem(const SvFgName& item, s32 mode)
         icon = g_ItemDragIconNames[1];
     } else if (item.Func76CD48()) {
         icon = g_ItemDragIconNames[0];
-    } else if (Func769190(&item)) {
+    } else if (item.Func769190()) {
         icon = g_ItemDragIconNames[2];
     } else {
         icon = item.GetIconName();

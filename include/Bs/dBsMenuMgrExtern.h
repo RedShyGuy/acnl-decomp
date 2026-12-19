@@ -66,7 +66,5 @@ extern sead::IDelegate* g_pUnknown950D98;
 // (a second delegate of the same kind: BsMenuMain invokes it before the save and waits until it is NULL again; Resetti
 // sets AcNpcSpResetsan::m_SaveDelegate)
 extern sead::IDelegate* g_pUnknown950D9C;
-// (on a villager: its id is below 399, its personality below 8 and both town ids of its SvNpcRef are set)
-bool Func2FE4C0(const SvNpc* npc); // 0x002FE4C0
 // (BsMenuSetupTime, the clock set on the stage PlayerSelect) the new date goes to ModulePlSelect
 void Func150068(const nn::fnd::DateTimeParameters* date); // 0x00150068 (ModulePlSelect.cro +0x003614)

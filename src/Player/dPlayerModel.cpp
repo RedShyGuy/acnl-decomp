@@ -1015,10 +1015,10 @@ u32 PlayerModel::Func70F240(bool isMale) const
 {
     (void)isMale;
     if (Func76B4D8(m_Outfit.GetTopWear())) {
-        return GetClothesSex(m_Outfit.GetTopWear()) != 0 ? 1 : 0;
+        return m_Outfit.GetTopWear()->GetClothesSex() != 0 ? 1 : 0;
     }
     if (Func71AEF8(&m_Outfit)->GetKind() != item::KIND_BOTTOMS) {
         return 1;
     }
-    return GetClothesSex(Func71AEF8(&m_Outfit)) != 0 ? 1 : 0;
+    return (Func71AEF8(&m_Outfit))->GetClothesSex() != 0 ? 1 : 0;
 }

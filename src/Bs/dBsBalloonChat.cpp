@@ -890,7 +890,7 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
 // 0x00215D14 (name is ours)
 void BsBalloonChat::ShowVillager(s32 villager, s32 reply)
 {
-    const void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, villager);
+    const void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager);
     if (npc == NULL) {
         return;
     }
@@ -948,7 +948,7 @@ void BsBalloonChat::UpdateItem()
                 m_IsItemShown = false;
                 return;
             }
-            if (GetFgNameId(&g_BalloonItem) == GetFgNameId(&item)) {
+            if (g_BalloonItem.GetFgNameId() == item.GetFgNameId()) {
                 m_IsItemShown = true;
             } else {
                 m_IsItemShown = false;

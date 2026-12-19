@@ -317,8 +317,8 @@ DECOMP_ALWAYS_INLINE bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId,
 // 0x0023BC24 (name is ours)
 bool ObjTalkRecept::SetTownVillagerWord(s32 villager, u32 index)
 {
-    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, villager));
-    if (npc == NULL || !Func302050(&npc->npc)) {
+    const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, villager));
+    if (npc == NULL || !npc->npc.Func302050()) {
         return false;
     }
     return SetVillagerIdWordInline(npc->npc.villagerId, index);

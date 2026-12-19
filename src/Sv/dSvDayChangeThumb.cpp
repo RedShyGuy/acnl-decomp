@@ -108,92 +108,6 @@ void Func114E28()
     }
 }
 
-// 0x00107534 (name is ours)
-void BeginBulletinBoardPostCount()
-{
-    g_BulletinBoardPostCount = 0;
-}
-
-// 0x00107540 (name is ours)
-void SvBulletinBoard::SortPostedMessages()
-{
-    s32 num;
-    for (num = 0; num < MESSAGE_NUM; num++) {
-        if (!(bBoardMessages[num].usedFlag & 1)) {
-            break;
-        }
-    }
-    s32 first = num - g_BulletinBoardPostCount;
-    if (first < 0) {
-        first = 0;
-    }
-    SvBulletinBoardMessage message;
-    // (an insertion sort of the posted messages, which are the last ones)
-    for (s32 i = first + 1; i < num; i++) {
-        const SvDate& date = bBoardMessages[i].messageDate;
-        if (event::CompareSvDate(&bBoardMessages[i - 1].messageDate, date.year, date.month, date.day) > 0) {
-            message = bBoardMessages[i];
-            bBoardMessages[i] = bBoardMessages[i - 1];
-            s32 j = i - 1;
-            while (j > first) {
-                if (event::CompareSvDate(&bBoardMessages[j - 1].messageDate, message.messageDate.year,
-                                  message.messageDate.month, message.messageDate.day) <= 0) {
-                    break;
-                }
-                bBoardMessages[j] = bBoardMessages[j - 1];
-                j--;
-            }
-            bBoardMessages[j] = message;
-        }
-    }
-}
-
-// 0x00107630 (name is ours)
-void SvBulletinBoard::RemoveMessage(s32 index)
-{
-    if (static_cast<u32>(index) >= MESSAGE_NUM) {
-        return;
-    }
-    SvBulletinBoardMessage* last = &bBoardMessages[index];
-    for (s32 i = index + 1; i < MESSAGE_NUM; i++) {
-        if (!(bBoardMessages[i].usedFlag & 1)) {
-            break;
-        }
-        *last = bBoardMessages[i];
-        last = &bBoardMessages[i];
-    }
-    memset(last, 0, sizeof(*last));
-}
-
-// 0x00107678 (name is ours)
-void EndBulletinBoardPostCount()
-{
-    g_BulletinBoardPostCount = -1;
-}
-
-// 0x001083F8 (name is ours)
-void SortPostedBulletinBoardMessages()
-{
-    if (g_BulletinBoardPostCount > 1) {
-        GetGardenData()->townData.bulletinBoard.SortPostedMessages();
-    }
-}
-
-// 0x0010841C (name is ours)
-SvBulletinBoardMessage* SvBulletinBoard::GetMessage(s32 index)
-{
-    if (static_cast<u32>(index) >= MESSAGE_NUM) {
-        return NULL;
-    }
-    return &bBoardMessages[index];
-}
-
-// 0x00108430 (name is ours)
-SvBulletinBoard::SvBulletinBoard()
-{
-    // (only the members are built)
-}
-
 namespace {
 // (inline) the town flags that the day change clears on a new day
 inline bool IsDailyTownFlag(u32 id)
@@ -241,7 +155,7 @@ inline bool IsDailyTownFlag(u32 id)
 } // namespace
 
 // 0x00103E34 (name is ours)
-void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
+DECOMP_NOINLINE void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
                 const nn::fnd::DateTimeParameters* last, bool isFirst)
 {
     GetGardenData()->townData.lostAndFound.ClearCommonAll();
@@ -286,7 +200,7 @@ void Func103E34(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters
     Func27B07C(&GetGardenData()->players, days, today);
     Func24C7A4(days);
     Func5833B4();
-    Func10F0AC(GetGardenData()->GetNpcData()->npcs, days, isWhilePlaying);
+    GetGardenData()->GetNpcData()->villagers.Func10F0AC(days, isWhilePlaying);
     Func2FC0DC(Func2FC0D0());
     GetGardenData()->strcData.UpdateTownTreeSize();
     UpdatePublicWorks(days);
@@ -305,7 +219,7 @@ DECOMP_ALWAYS_INLINE bool IsAnyTownItem(bool (*func)(SvFgName*, void*, SvFgBlock
     SvTownMap* map = &GetGardenData()->townData.townMap;
     for (s32 blockZ = 0; blockZ < 4; blockZ++) {
         for (s32 blockX = 0; blockX < 5; blockX++) {
-            SvFgBlock* block = Func2FAECC(map, blockX, blockZ);
+            SvFgBlock* block = map->Func2FAECC(blockX, blockZ);
             if (block == NULL) {
                 continue;
             }
@@ -324,7 +238,7 @@ DECOMP_ALWAYS_INLINE bool IsAnyTownItem(bool (*func)(SvFgName*, void*, SvFgBlock
 } // namespace
 
 // 0x00103A18 (name is ours)
-void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
+DECOMP_NOINLINE void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters* today,
                 const nn::fnd::DateTimeParameters* last)
 {
     if (BsGrowUp::s_Unknown953BAC != 0) {
@@ -348,10 +262,10 @@ void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters
     hha::RecountFengShui(days);
     Func2A7220(&GetGardenData()->townData.weedingFlags, days, isWhilePlaying);
     Func27AAB0(&GetGardenData()->players, days, today);
-    Func10EA0C(GetGardenData()->GetNpcData()->npcs, days, isWhilePlaying);
+    GetGardenData()->GetNpcData()->villagers.Func10EA0C(days, isWhilePlaying);
     BsNpcMgr::BuildWalkMap();
     GetGardenData()->townData.shops.UpdateTurnipWeek(today, last);
-    Func32CE3C(&GetGardenData()->townData.unk_0x1C7A8);
+    GetGardenData()->townData.unk_0x1C7A8.Func32CE3C();
     GetGardenData()->townData.unk_0x1C7A8.fishingConvention.UpdateResults(days);
     GetGardenData()->townData.insectConvention.UpdateResults(days);
     PostEventNotices(days, today);
@@ -442,109 +356,3 @@ void Func103A18(bool isWhilePlaying, s32 days, const nn::fnd::DateTimeParameters
     }
 }
 
-// 0x001144A0 (name is ours)
-void SvTownShops::UpdateStock(u32 isForced)
-{
-    SvDate* date = &unk_0x17A4C;
-    const bool isNewDay = !date->IsValid() || !IsSvDateToday(date, 1);
-    const u32 isUpdated = isForced | isNewDay;
-    if (isUpdated != 0) {
-        event::GetTodaySvDate(date, true);
-        shopZakka.Restock();
-        Func109DA4(&ableSisters);
-        Func2A7C8C(&labelle);
-        Func10B20C(&leif);
-        Func10A4B4(&redd);
-        UpdateKicksStock(&kicks);
-        Func24E690(&reTail);
-        Func10ACB4(&museumShop);
-        Func10B540(&nooksHomes);
-        UpdateGracieStock(&gracie, isForced);
-        Func20D450(islandShopItems, 0);
-        Func2A80D4(&newYearHats);
-    }
-    UpdateCampgroundDay(&campground);
-    if (isUpdated == 0) {
-        return;
-    }
-    // the stock of the seasons
-    nn::fnd::DateTimeParameters now;
-    time::Func3004A8(&now);
-    if (now.month == 3 && now.day >= 1 && now.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
-        Func2A7FE0(&labelle);
-        return;
-    }
-    if (now.month == 10) {
-        shopZakka.SetSpookyItems();
-        Func2A7F68(&labelle);
-        return;
-    }
-    if (now.month == 11 && IsEventInDays(event::EVENT_ID_HARVEST_FESTIVAL, now, 0, 30, 1)) {
-        shopZakka.SetHarvestItems();
-        return;
-    }
-    if (IsEventInDays(event::EVENT_ID_FESTIVALE, now, 1, 7, 1)) {
-        if (GetRandom(4) != 0) {
-            Func20DBBC(&ableSisters);
-        } else {
-            Func2A7ECC(&labelle);
-        }
-        return;
-    }
-    if (IsEventInDays(event::EVENT_ID_FESTIVALE, now, 0, 0, 1)) {
-        Func2A7FB0(&labelle);
-        Func20DD38(&ableSisters);
-        return;
-    }
-    if (now.month != 12) {
-        return;
-    }
-    if (now.day <= 23) {
-        shopZakka.SetJingleItems();
-        if (GetRandom(2) == 0) {
-            Func313B28(&kicks);
-        }
-        if (GetRandom(4) < 2) {
-            Func2A7EFC(&labelle);
-        } else {
-            Func20DC64(&ableSisters);
-        }
-    } else if (now.day == 24) {
-        Func313B28(&kicks);
-        Func20DDB0(&ableSisters);
-        Func2A8048(&labelle);
-    }
-}
-
-// 0x001146AC (name is ours)
-void SvTownShops::UpdateTurnipWeek(const nn::fnd::DateTimeParameters* today, const nn::fnd::DateTimeParameters* last)
-{
-    nn::fnd::DateTimeParameters todayWeek = *today;
-    nn::fnd::DateTimeParameters lastWeek = *last;
-    time::Func3140E4(&todayWeek);
-    time::Func3140E4(&lastWeek);
-    if (!event::Func314104(todayWeek, lastWeek)) {
-        Func31416C(&turnipPrices);
-    }
-    if (!Func2FB6DC(*today, *last)) {
-        Func31416C(&turnipPrices);
-    }
-}
-
-// 0x00114714 (name is ours)
-void SvTownShops::UpdateDay(s32 days)
-{
-    shopZakka.UpdateDay(days);
-    Func10B3AC(&leif, days);
-    Func10A83C(&redd, days);
-    UpdateKicksUnlock(&kicks, days);
-    Func10AF6E(&museumShop, days);
-    if (!netgame::IsMultiPlayer()) {
-        Func20D838(&unk_0x13428);
-    }
-    Func10ABC4(&reTail, days);
-    Func10B6D8(&nooksHomes, days);
-    Func10A448(&clubLol, days);
-    // (two calls with dreamSuiteUnlockStatus and fortuneTellerUnlockStatus were removed by armlink)
-    Func10B444(&shampoodle, days);
-}

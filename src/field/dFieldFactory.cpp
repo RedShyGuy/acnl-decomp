@@ -272,8 +272,8 @@ struct MuseumFossilItemsSetter
                 id = SvFgName::NAME_2X2_MUSEUM_ITEM_STAND_DINOSAURS;
             }
             SvFgName item(static_cast<SvFgName::ID>(id));
-            if (!item.IsEmpty() && Func30B658(&item)) {
-                Func311860(&item, SvFgName(static_cast<SvFgName::ID>(id)), entry.flags >> 14);
+            if (!item.IsEmpty() && item.Func30B658()) {
+                item.Func311860(SvFgName(static_cast<SvFgName::ID>(id)), entry.flags >> 14);
             }
             bg->SetFg(item, entry.x, entry.z, 0);
         }
@@ -307,8 +307,8 @@ struct MuseumPictureItemsSetter
                 id = SvFgName::NAME_EMPTY;
             }
             SvFgName item(static_cast<SvFgName::ID>(id));
-            if (!item.IsEmpty() && Func30B658(&item)) {
-                Func311860(&item, SvFgName(static_cast<SvFgName::ID>(id)), entry.flags >> 14);
+            if (!item.IsEmpty() && item.Func30B658()) {
+                item.Func311860(SvFgName(static_cast<SvFgName::ID>(id)), entry.flags >> 14);
             }
             bg->SetFg(item, entry.x, entry.z, 0);
         }
@@ -354,16 +354,16 @@ Field* FieldFactory::Create(stage::Name name)
         }
         layer0->Clear();
         layer1->Clear();
-        SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, value);
+        SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(value);
         if (npc != NULL) {
-            if (Func11A3A8(npc)) {
+            if (npc->Func11A3A8()) {
                 FgDataItem items[7];
                 Func6E5698(items, sizeof(items), Func2FE510(npc));
                 Func11A818(npc, items, layer0, layer1);
             } else {
                 FgDataItem items[12];
                 Func318FDC(items, sizeof(items), npc->roomLayout);
-                Func1199C4(npc, items, layer0, layer1);
+                npc->Func1199C4(items, layer0, layer1);
             }
         }
         CopyBlocks(field, layer0, layer1);
@@ -942,7 +942,7 @@ void ShopGraceBuilder::SetupBlocks()
 {
     SvBgName name = BG_NAME_IDR_GRACE_NORMAL;
     const SvGracieShop* shop = &GetGardenPlus()->data.townData.shops.gracie;
-    if (shop != NULL && Func302940(shop)) {
+    if (shop != NULL && shop->Func302940()) {
         name = BG_NAME_IDR_GRACE_BARGAIN;
     }
     if (m_pField == NULL) {
@@ -1052,12 +1052,12 @@ void ModelHouseFieldBuilder::SetupItems()
     // the 10 x 10 units of layer 0 from unit 3, 4 on, the 8 x 8 units of layer 1 from unit 4, 5 on
     for (s32 z = 0; z < 10; z++) {
         for (s32 x = 0; x < 10; x++) {
-            bg->SetFg(*Func721010(room, x, z, 0), x + 3, z + 4, 0);
+            bg->SetFg(*room->Func721010(x, z, 0), x + 3, z + 4, 0);
         }
     }
     for (s32 z = 0; z < 8; z++) {
         for (s32 x = 0; x < 8; x++) {
-            bg->SetFg(*Func721010(room, x, z, 1), x + 4, z + 5, 1);
+            bg->SetFg(*room->Func721010(x, z, 1), x + 4, z + 5, 1);
         }
     }
 }
@@ -1096,7 +1096,7 @@ void VillagePrologueBuilder::SetupItems()
     for (FieldRect::iterator it = blocks.begin(); it != blocks.end(); ++it) {
         if (Func6141DC((*it).x, (*it).y)) {
             // (the blocks of the map lie one block inside of the field)
-            SvFgBlock* items = Func2FAECC(map, (*it).x, (*it).y);
+            SvFgBlock* items = map->Func2FAECC((*it).x, (*it).y);
             BgInfo* bg = m_pField->GetBg((*it).x + 1, (*it).y + 1);
             if (bg != NULL) {
                 bg->SetBlocks(items, NULL);

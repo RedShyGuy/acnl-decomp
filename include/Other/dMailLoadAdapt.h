@@ -64,8 +64,5 @@ public:
 };
 ASSERT_SIZE(MailLoadAdapt, 0x138);
 
-// (game code, not decompiled yet; names after the addresses) the villager of a letter person is cleared / its kind /
-// the value of the kind and the gender
-void Func30836C(SvNpcRef* npc); // 0x0030836C
 u32 Func2FE510(const void* npc); // 0x002FE510
 s32 Func632534(u32 kind, u8 gender); // 0x00632534

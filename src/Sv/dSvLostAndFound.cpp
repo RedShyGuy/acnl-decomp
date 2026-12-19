@@ -200,13 +200,13 @@ bool SvLostAndFound::SetAt(u32 index, const SvFgName& item, u8 value)
         stored.ClearUnkFlag0();
     }
     if (item.GetKind() == item::KIND_LOST_QUEST) {
-        Func30C5E4(&GetGardenData()->GetNpcData()->unk_0x1764E);
+        GetGardenData()->GetNpcData()->villagers.unk_0x1764A.Func30C5E4();
         return false;
     }
     if (index >= SLOT_NUM) {
         return false;
     }
-    if (Func769190(&item)) {
+    if (item.Func769190()) {
         lostAndFoundItems[index] = stored;
         lostAndFoundItems[index].ClearCommon();
         values[index] = value;

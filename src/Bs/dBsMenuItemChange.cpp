@@ -126,7 +126,7 @@ bool BsMenuItemChange::BuildChoices(u32 slot)
     const char file[12] = "SYS_2D_UI";
     s32 num = 0;
     script::ChoiceItemData choices[script::ChoiceStandardItem::ITEM_NUM];
-    const u16 id = GetFgNameId(item);
+    const u16 id = item->GetFgNameId();
     if (m_ItemWindow.Func26FEA0(item, appearance)) {
         choices[num].SetLabel(file, SYS_2D_UI_SWAP, 0, 0, ACTION_SWAP, script::ChoiceItem::KIND_SELECT_ITEM);
         m_Choice.m_Window.m_KeepCursorMask |= 1;
@@ -139,7 +139,7 @@ bool BsMenuItemChange::BuildChoices(u32 slot)
     }
     if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP && !item->IsEmpty() && stage::IsKind(stage::KIND_OUTDOOR,
                                                                                               stage::GetCurrent()) &&
-        (Func76D49C(item) || Func769190(item))) {
+        (Func76D49C(item) || item->Func769190())) {
         choices[num].SetLabel(file, SYS_2D_UI_BURY, 0, 0, ACTION_BURY, script::ChoiceItem::KIND_SELECT_ITEM);
         m_Choice.m_Window.m_KeepCursorMask |= 1 << num;
         num++;
@@ -217,7 +217,7 @@ void BsMenuItemChange::Action_Plant()
 void BsMenuItemChange::Action_Swap()
 {
     const SvFgName* item = m_ItemWindow.GetItem(m_Slot);
-    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent()) && Func30B658(item)) {
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, stage::GetCurrent()) && item->Func30B658()) {
         BsMenuMgr::s_Result = false;
         Change(&BsMenuItemChange::State_Out);
         return;
@@ -595,7 +595,7 @@ void BsMenuItemChange::SetupDisabledSlots()
                 isDisabled = PlayerIsSwimming(PLAYER_SELF);
             }
             if (m_Kind == BsMenuMgr::MENU_ITEM_CHANGE_THROW_SWAP && !item->IsEmpty() &&
-                stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && (Func76D49C(item) || Func769190(item))) {
+                stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) && (Func76D49C(item) || item->Func769190())) {
                 const item::Kind kind = item->GetKind();
                 isDisabled = kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT;
             }

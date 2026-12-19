@@ -382,7 +382,7 @@ void fgobj::Packet::ProcessShakeItemTree()
 {
     SvFgName item;
     bool isPicked = false;
-    switch (GetFgNameId(&replace)) {
+    switch (replace.GetFgNameId()) {
     case SvFgName::NAME_TREE_MONEY_1:
     case SvFgName::NAME_TREE_MONEY_2:
     case SvFgName::NAME_CEDAR_MONEY_1:
@@ -405,7 +405,7 @@ void fgobj::Packet::ProcessShakeItemTree()
         } else {
             set.AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_BY_SHARE, true, false);
         }
-        item = PickFgName(&set);
+        item = set.PickFgName();
         isPicked = true;
         break;
     }

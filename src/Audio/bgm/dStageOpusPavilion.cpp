@@ -11,8 +11,8 @@
 // 0x00587B8C
 void audio::bgm::StageOpusPavilion::Setup(stage::Name)
 {
-    // the villager of npcData.unk_0x1767A (an entry of the table 0xA8449C)
-    u16 index = GetGardenPlus()->data.npcData.unk_0x1767A.unk_0x0.villagerId;
+    // the villager of npcData.villagers.unk_0x17676 (an entry of the table 0xA8449C)
+    u16 index = GetGardenPlus()->data.npcData.villagers.unk_0x17676.unk_0x0.villagerId;
     UnknownA8449CEntry* entries = g_UnknownA8449C.entries;
     UnknownA8449CEntry* entry;
     if (entries != NULL && index < 0x18F && (entry = &entries[index]) != NULL) {

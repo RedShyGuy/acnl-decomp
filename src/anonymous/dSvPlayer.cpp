@@ -101,8 +101,8 @@ void Func6BD5A8(SvPlayer* player, s32 days, const nn::fnd::DateTimeParameters* t
     }
     if (isShopUpgraded) {
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_HAPPY_HOME_DESIGNER);
-        const u32 num = Func302FC0(&set);
+        set.SetupFgNameSet(item::GROUP_HAPPY_HOME_DESIGNER);
+        const u32 num = set.Func302FC0();
         SvFgName* items = static_cast<SvFgName*>(HeapInit::s_pWorkHeap->tryAlloc(num * sizeof(SvFgName), 4));
         Func30031C(items, num, &set);
         for (u32 i = 0; i < num; i++) {

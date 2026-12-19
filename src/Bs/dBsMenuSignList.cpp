@@ -97,7 +97,7 @@ void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
     script::UiMgr::s_pInstance->Begin(NULL);
     if (kind == PERSONALITY_TOWN_TITLE && index == 0) {
         SvTownId town;
-        AssignTownId(&town, &GetPetition()->asker.town);
+        town.AssignTownId(&GetPetition()->asker.town);
         script::WordFix<9> name;
         MakeTownName(&name, &town);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(name, 0);
@@ -112,7 +112,7 @@ void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
 void BsMenuSignList::SetupVillagerPetition()
 {
     SvPlayerUnk8E08* petition = GetPetition();
-    if (!Func309DC8(petition)) {
+    if (!petition->Func309DC8()) {
         return;
     }
     if (petition->unk_0x9 >= PETITION_STAGE_NUM) {

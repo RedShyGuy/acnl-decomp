@@ -7,6 +7,16 @@
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 #include "field/dStrcMap.h"
+#include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvTown.h"
+#include "sead/seadFileDevice.h"
+#include "Sv/dSvPlayer.h"
+#include "Other/dAddressBook.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "Sv/dSvShopZakkaExtern.h"
+#include "decomp.h"
+#include "event/dEventBase.h"
+#include "Sound/sound_Extern.h"
 
 namespace event {
 // 0x009534E4
@@ -411,7 +421,7 @@ bool IsAnniversary(const nn::fnd::DateTimeParameters& date)
 }
 
 // 0x0058F1D0 (name is ours)
-bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
+DECOMP_NOINLINE bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
 {
     if (date == NULL) {
         return false;
@@ -792,3 +802,74 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
     }
 }
 } // namespace event
+
+namespace {
+// (inline) two dates are on the same day
+DECOMP_ALWAYS_INLINE bool IsSameDay(const nn::fnd::DateTimeParameters& a, const nn::fnd::DateTimeParameters& b)
+{
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+} // namespace
+
+// (the event id is on one of the days from date + from to date + to (both included; the order does not matter);
+// isGameDate as for event::IsEventOnDate; never in the dream town)
+// 0x0030141C
+bool IsEventInDays(u32 id, nn::fnd::DateTimeParameters date, s32 from, s32 to, s32 isGameDate)
+{
+    if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
+        return false;
+    }
+    s32 first;
+    s32 last;
+    if (from < to) {
+        first = from;
+        last = to;
+    } else {
+        first = to;
+        last = from;
+    }
+    event::AddDays(&date, first);
+    for (s32 i = first; i <= last; i++) {
+        nn::fnd::DateTimeParameters day = date;
+        if (netgame::GetNetgameType() != netgame::TYPE_DREAM) {
+            if (isGameDate) {
+                time::Func308EF0(&day);
+            }
+            for (s32 j = 0; j < event::EVENT_NUM; j++) {
+                event::EventBase* event = event::s_Events[j];
+                if (event->m_Info.id == id && event->IsOnDate(day.year, day.month, day.day)) {
+                    return true;
+                }
+            }
+        }
+        event::AddDays(&date, 1);
+    }
+    return false;
+}
+
+// 0x0030F6DC (name is ours)
+DECOMP_NOINLINE void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from)
+{
+    date->year = from->year;
+    date->month = from->month;
+    date->day = from->day;
+}
+
+// 0x00314104 (name is ours)
+DECOMP_NOINLINE bool event::Func314104(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters other)
+{
+    return date.year == other.year && date.month == other.month && date.day == other.day;
+}
+
+// (the date (normalized) is not today)
+// 0x00750EFC
+bool event::Func750EFC(const nn::fnd::DateTimeParameters* date)
+{
+    SvTime time;
+    time::SvTimeSet(&time, *date);
+    time::SvTimeNormalize(&time);
+    nn::fnd::DateTimeParameters today;
+    time::Func3004A8(&today);
+    const nn::fnd::DateTimeParameters other = time::SvTimeToParameters(&time);
+    return !IsSameDay(today, other);
+}

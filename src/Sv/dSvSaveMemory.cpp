@@ -194,7 +194,7 @@ void Func5CB2EC()
     AttachStageHeap();
     Func6A6EE0();
     BgJmpData::GetInstance()->UnloadIndoor();
-    Func10E7A8(GetGardenDataInline()->GetNpcData()->npcs);
+    GetGardenDataInline()->GetNpcData()->villagers.Func10E7A8();
     ResetEventStructures();
     Func2D5E14();
     Func6FA9E4(1);
@@ -212,7 +212,7 @@ void Func5CB2EC()
 // 0x005CB49C (name is ours)
 void Func5CB49C()
 {
-    Func1192A0(g_SvSaveMemory.pData->data.npcData.npcs);
+    g_SvSaveMemory.pData->data.npcData.villagers.Func1192A0();
 }
 
 // 0x005CB4B4 (name is ours)
@@ -232,7 +232,7 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     netgame::Func582F4C();
     netgame::Func30048C(1, 1);
     SvPlayer* player = g_PlayerWork.own.pPlayer;
-    Func2FC8A4(&GetGardenDataInline()->townData.shops.nooksHomes, &player->unk_0x8F0A);
+    GetGardenDataInline()->townData.shops.nooksHomes.Func2FC8A4(&player->unk_0x8F0A);
     SvGetCurrentPlayer()->unk_0x8F0A = SvFgName::s_Empty;
     SoundMgr::SUpdateTownMelody();
     SvTownData& town = GetGardenDataInline()->townData;
@@ -377,7 +377,7 @@ void SvGardenData::Func5CBADC(u32 saveNo)
         return;
     }
     IsSaveIoOnNpcData();
-    Func10D640(npcData.npcs, saveNo);
+    Func10D640(npcData.villagers.npcs, saveNo);
     if (saveNo != 0) {
         townData.history.AddPlayer(saveNo);
     }
@@ -392,14 +392,14 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     townData.shops.Func20D640(saveNo);
     townData.museum.RemovePlayer(saveNo);
     IsSaveIoOnNpcData();
-    SvNpc* npcs = npcData.npcs;
-    Func10DF18(npcs, saveNo);
-    Func5BBCF0(&npcData.unk_0x1744C, saveNo);
-    Func10DB4C(npcs, saveNo);
+    SvNpc* npcs = npcData.villagers.npcs;
+    SvVillagers::FromNpcs(npcs)->Func10DF18(saveNo);
+    npcData.villagers.unk_0x17448.Func5BBCF0(saveNo);
+    SvVillagers::FromNpcs(npcs)->Func10DB4C(saveNo);
     SvPlayer* player = players.Get(saveNo);
     if (player != NULL) {
-        npcData.sickness.RemoveMedicineGiver(&player->playerInfo);
-        npcData.sickness.RemoveVisitor(&player->playerInfo);
+        npcData.villagers.sickness.RemoveMedicineGiver(&player->playerInfo);
+        npcData.villagers.sickness.RemoveVisitor(&player->playerInfo);
     }
     player = players.Get(saveNo);
     if (player != NULL) {
@@ -443,7 +443,7 @@ void SvGardenData::Clear()
     townData.shops.Clear();
     townData.museum.Init();
     townData.weather.Clear();
-    Func112550(&npcData);
+    npcData.Func112550();
     Func2BFA34(&minigameData);
     Func2D4B08(&unk_0x52BB0);
     townData.dayInfo.Clear();

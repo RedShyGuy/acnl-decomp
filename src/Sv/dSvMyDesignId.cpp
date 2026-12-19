@@ -83,7 +83,7 @@ SvMyDesign* GetDesign(u16 id)
     case DESIGN_KIND_PLAYER:
         return static_cast<SvMyDesign*>(Func20C50C(SvGetPlayer(static_cast<PlayerSaveNumber>(sub))->patterns, index));
     case DESIGN_KIND_VILLAGER:
-        return &Func305AC0(GetGardenData()->GetNpcData()->npcs, sub)->pattern;
+        return &GetGardenData()->GetNpcData()->villagers.Func305AC0(sub)->pattern;
     case DESIGN_KIND_DISPLAY:
         return GetGardenData()->townData.shops.ableSisters.displays.GetDesign(index);
     case DESIGN_KIND_RETAIL:
@@ -142,7 +142,7 @@ u16 FindDesignId(const SvMyDesign* design)
         }
     }
     for (u16 i = 0; i < 10; i++) {
-        SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, i);
+        SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(i);
         if (npc != NULL && &npc->pattern == design) {
             return (DESIGN_KIND_VILLAGER << 8) | (i << 4);
         }

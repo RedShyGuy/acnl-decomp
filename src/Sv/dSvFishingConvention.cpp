@@ -28,6 +28,14 @@
 #include "svfscnve/dUomasaForeachFunction.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "decomp.h"
+#include "Other/dHelpers30.h"
+#include "event/dEventBase.h"
+#include "Item/item_Api.h"
+#include "Other/dCatalogList.h"
+#include "Player/dPlayerWork.h"
+#include "Sv/dSvFgName.h"
+#include "Sv/dSvNpc.h"
 
 namespace svfscnve {
 // the result notice of the Fishing Tourney: the message, the fish of the tourney (0: any fish) and the three places
@@ -39,7 +47,7 @@ public:
     {
         for (u32 i = 0; i < 3; i++) {
             ClearPersonalId(&m_Players[i]);
-            Func30836C(&m_Npcs[i]);
+            m_Npcs[i].Func30836C();
         }
     }
 
@@ -108,7 +116,7 @@ DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvFishingConvention* convention, u32
         // fall through
     case 2:
         ClearPersonalId(&convention->placePlayers[2]);
-        Func30836C(&convention->placeVillagers[2]);
+        convention->placeVillagers[2].Func30836C();
         convention->placePoints[2] = 0;
         convention->placeFish[2] = SvFgName(SvFgName::s_Empty);
         break;
@@ -145,9 +153,9 @@ DECOMP_ALWAYS_INLINE s32 PickVillager(SvFishingConvention* convention, BitSet32*
         } else {
             index = -1;
             for (s32 i = 0; i < 10; i++) {
-                SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i));
-                if (npc != NULL && FindBirthdayVillager(i) < 0 && Func312888(npc) && !Func11A1E0(npc) &&
-                    !IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc)) {
+                SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, i));
+                if (npc != NULL && FindBirthdayVillager(i) < 0 && Func312888(npc) && !npc->Func11A1E0() &&
+                    !IsSickVillager(GetGardenPlus()->data.npcData.villagers.npcs, npc)) {
                     index = i;
                     break;
                 }
@@ -212,7 +220,7 @@ SvPersonalId* SvFishingConvention::GetPlacePlayer(s32 place)
 // 0x0030096C (name is ours)
 DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* fish, u16 points)
 {
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return false;
     }
     if (points >= 16384) {
@@ -264,7 +272,7 @@ void SvFishingConvention::EnterPlayer(const SvPersonalId* player, const SvFgName
         netgame::AssignPersonalId(&placePlayers[0], player);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         Func6148BC(&placeVillagers[1], &placeVillagers[0]);
-        Func30836C(&placeVillagers[0]);
+        placeVillagers[0].Func30836C();
         placePoints[2] = placePoints[1];
         placePoints[1] = placePoints[0];
         placePoints[0] = points;
@@ -275,14 +283,14 @@ void SvFishingConvention::EnterPlayer(const SvPersonalId* player, const SvFgName
         netgame::AssignPersonalId(&placePlayers[2], &placePlayers[1]);
         netgame::AssignPersonalId(&placePlayers[1], player);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
-        Func30836C(&placeVillagers[1]);
+        placeVillagers[1].Func30836C();
         placePoints[2] = placePoints[1];
         placePoints[1] = points;
         placeFish[2] = placeFish[1];
         placeFish[1] = *fish;
     } else if (placePoints[2] < points) {
         netgame::AssignPersonalId(&placePlayers[2], player);
-        Func30836C(&placeVillagers[2]);
+        placeVillagers[2].Func30836C();
         placePoints[2] = points;
         placeFish[2] = *fish;
     }
@@ -294,7 +302,7 @@ DECOMP_NOINLINE bool SvFishingConvention::VillagerCatch(const SvNpcRef* npc)
     if (npc == NULL) {
         return false;
     }
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return false;
     }
     u8 kind = 0;
@@ -338,7 +346,7 @@ DECOMP_NOINLINE void SvFishingConvention::VillagerCatchAtTime(const SvNpcRef* np
     if (npc == NULL) {
         return;
     }
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return;
     }
     const u32 random = GetRandom(1000);
@@ -433,7 +441,7 @@ DECOMP_NOINLINE void SvFishingConvention::AdvanceTime(bool a, bool b, bool c)
             if (index == -2) {
                 index = -1;
             }
-            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
             if (npc != NULL) {
                 VillagerCatchAtTime(&npc->npc, &step, c);
             }
@@ -448,16 +456,16 @@ DECOMP_NOINLINE void SvFishingConvention::AdvanceTime(bool a, bool b, bool c)
 void SvFishingConvention::Clear(bool isReset)
 {
     flags &= 0x70;
-    Func10F514(GetGardenData()->GetNpcData()->npcs);
+    Func10F514(GetGardenData()->GetNpcData()->villagers.npcs);
     time::SvTimeClear(&progressTime);
     time::SvTimeClear(&startTime);
     time::SvTimeClear(&endTime);
     ClearPersonalId(&placePlayers[0]);
     ClearPersonalId(&placePlayers[1]);
     ClearPersonalId(&placePlayers[2]);
-    Func30836C(&placeVillagers[0]);
-    Func30836C(&placeVillagers[1]);
-    Func30836C(&placeVillagers[2]);
+    placeVillagers[0].Func30836C();
+    placeVillagers[1].Func30836C();
+    placeVillagers[2].Func30836C();
     placePoints[0] = 0;
     placePoints[1] = 0;
     placePoints[2] = 0;
@@ -519,13 +527,13 @@ void SvFishingConvention::Start()
     villagers.Init(10, true);
     bool isNext = false;
     s32 failures = 0;
-    while (!Func302050(&placeVillagers[2])) {
+    while (!placeVillagers[2].Func302050()) {
         const s32 index = PickVillager(this, &villagers, !isNext, false);
         if (index < 0 || failures > 45) {
             return;
         }
         villagers.Remove(index);
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
         if (npc != NULL && !VillagerCatch(&npc->npc)) {
             villagers.Add(index);
             failures++;
@@ -541,7 +549,7 @@ DECOMP_NOINLINE bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a,
     if (static_cast<u32>(index) >= 10) {
         return false;
     }
-    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
     if (npc == NULL) {
         return false;
     }
@@ -552,7 +560,7 @@ DECOMP_NOINLINE bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a,
     } else if (npc->unk_0x250E != 0 || npc->unk_0x250F == 3) {
         return false;
     }
-    if (IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc) || Func11A1E0(npc) || !Func312888(npc)) {
+    if (IsSickVillager(GetGardenPlus()->data.npcData.villagers.npcs, npc) || npc->Func11A1E0() || !Func312888(npc)) {
         return false;
     }
     if (!c) {
@@ -659,18 +667,18 @@ DECOMP_NOINLINE void SvFishingConvention::PostResultNotice()
     SvBulletinBoard* board = &GetGardenData()->townData.bulletinBoard;
     svfscnve::FishingBbsNotice notice;
     if (!targetFish.IsEmpty()) {
-        notice.m_FishId = GetFgNameId(&targetFish);
+        notice.m_FishId = targetFish.GetFgNameId();
     }
     for (u32 i = 0; i < 3; i++) {
         if (placePlayers[i].IsValid()) {
             notice.SetPlayer(i, &placePlayers[i]);
-        } else if (Func302050(&placeVillagers[i])) {
+        } else if (placeVillagers[i].Func302050()) {
             notice.SetNpc(i, &placeVillagers[i]);
         }
     }
     s_FishingNoticeDelegate.mObject = &notice;
     s_FishingNoticeDelegate.mMethod = s_FishingNoticeMethod;
-    if (Func3020CC(&notice.m_Message, "BBS_Event", label, &date, NULL, NULL, &s_FishingNoticeDelegate)) {
+    if (notice.m_Message.Func3020CC("BBS_Event", label, &date, NULL, NULL, &s_FishingNoticeDelegate)) {
         board->Func302120(&notice.m_Message);
     }
     s_FishingNoticeDelegate.mObject = NULL;
@@ -712,3 +720,39 @@ void svfscnve::FishingBbsNotice::SetWords(script::Phrase* phrase)
 template void sead::Delegate1<svfscnve::FishingBbsNotice, script::Phrase*>::invoke(script::Phrase*);
 // 0x0082A2F0 slot 0x04
 template sead::IDelegate1<script::Phrase*>* sead::Delegate1<svfscnve::FishingBbsNotice, script::Phrase*>::clone(sead::Heap*) const;
+
+namespace {
+// (inline) the next Fishing Tourney from a date: the next Saturday on the day of the event
+DECOMP_ALWAYS_INLINE nn::fnd::DateTimeParameters GetNextFishingDay(const nn::fnd::DateTimeParameters* from)
+{
+    nn::fnd::DateTimeParameters date = *from;
+    time::Func308EF0(&date);
+    if (event::IsEventOnDate(event::EVENT_ID_FISHING_TOURNEY, date, true)) {
+        event::AddDays(&date, 7);
+    }
+    while (date.dayOfWeek != 6) {
+        event::AddDays(&date, 1);
+    }
+    while (!event::IsEventOnDate(event::EVENT_ID_FISHING_TOURNEY, date, true)) {
+        event::AddDays(&date, 7);
+    }
+    return date;
+}
+} // namespace
+
+// (the twin of SvInsectConvention::UpdateResults)
+// 0x00300848 (name is ours)
+void SvFishingConvention::UpdateResults(u32 value)
+{
+    AdvanceTime(1, 0, 0);
+    GivePrizes(value);
+    if ((flags & 1) && !(flags & 0x80)) {
+        PostResultNotice();
+    }
+}
+
+// 0x00302E18 (name is ours)
+nn::fnd::DateTimeParameters SvFishingConventionGetNextDay(const nn::fnd::DateTimeParameters* from)
+{
+    return GetNextFishingDay(from);
+}

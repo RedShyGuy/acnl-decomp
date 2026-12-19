@@ -11,6 +11,12 @@
 #include "Sv/dSvShopZakkaExtern.h"
 #include "field/dField.h"
 #include "ftr/ftr_Extern.h"
+#include "Sv/dSvTown.h"
+#include "sead/seadFileDevice.h"
+#include "Sv/dSvPlayer.h"
+#include "Player/dPlayerWork.h"
+#include "Ac/dAcFtr.h"
+#include "Other/dCatalogList.h"
 
 // 0x0072108C (name is ours)
 u8 SvPlayerHouse::GetRoomSize(u32 room) const
@@ -118,7 +124,7 @@ void Func318104(u32 room, u32 player)
         for (s32 z = 9; z <= 11; z++) {
             if (z == 9) {
                 const SvFgName* item = src->GetFg(12, z, 0);
-                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                if (item != NULL && item->Func30B658() && item->GetFtrShape() == 0) {
                     continue;
                 }
             }
@@ -129,7 +135,7 @@ void Func318104(u32 room, u32 player)
         for (s32 z = 12; z >= 10; z--) {
             if (z == 12) {
                 const SvFgName* item = src->GetFg(3, z, 0);
-                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                if (item != NULL && item->Func30B658() && item->GetFtrShape() == 0) {
                     continue;
                 }
             }
@@ -140,7 +146,7 @@ void Func318104(u32 room, u32 player)
         for (s32 x = 6; x <= 8; x++) {
             if (x == 6) {
                 const SvFgName* item = src->GetFg(x, 4, 0);
-                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                if (item != NULL && item->Func30B658() && item->GetFtrShape() == 0) {
                     continue;
                 }
             }
@@ -358,4 +364,24 @@ SvRoomActiveLayers* Func5831D0(u32 stage)
         }
     }
     return NULL;
+}
+
+// (the item at a unit of a room: layer 0 the 10 x 10 units on the floor, layer 1 the 8 x 8 units on the furniture; the
+// first item of the floor otherwise)
+// 0x00721010
+const SvFgName* SvRoom::Func721010(s32 x, s32 z, u32 layer) const
+{
+    switch (layer) {
+    case 0:
+        if (static_cast<u32>(x) < 10 && static_cast<u32>(z) < 10) {
+            return &roomItems[z * 10 + x];
+        }
+        break;
+    case 1:
+        if (static_cast<u32>(x) < 8 && static_cast<u32>(z) < 8) {
+            return &roomItemsPlacedOnOtherRoomItems[z * 8 + x];
+        }
+        break;
+    }
+    return &roomItems[0];
 }

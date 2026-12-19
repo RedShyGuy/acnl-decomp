@@ -114,7 +114,7 @@ DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgNa
     if (item->IsEmpty()) {
         return;
     }
-    if (Func30F704(item)) {
+    if (item->Func30F704()) {
         AddDesign(static_cast<const SvMyDesign*>(Func76AD48(item)));
         return;
     }
@@ -205,21 +205,21 @@ void BsMenuMyDesignDreamPresent::CollectHouseDesigns()
                 continue;
             }
             const SvFgName* wallpaper = static_cast<const SvRoom*>(room)->GetWallpaper();
-            if (Func30F704(wallpaper)) {
+            if (wallpaper->Func30F704()) {
                 AddDesign(static_cast<const SvMyDesign*>(Func76AD48(wallpaper)));
             }
             const SvFgName* flooring = static_cast<const SvRoom*>(room)->GetFlooring();
-            if (Func30F704(flooring)) {
+            if (flooring->Func30F704()) {
                 AddDesign(static_cast<const SvMyDesign*>(Func76AD48(flooring)));
             }
             for (s32 x = 0; x < ROOM_UNITS_0; x++) {
                 for (s32 z = 0; z < ROOM_UNITS_0; z++) {
-                    AddItemDesign(Func721010(static_cast<const SvRoom*>(room), x, z, 0));
+                    AddItemDesign(static_cast<const SvRoom*>(room)->Func721010(x, z, 0));
                 }
             }
             for (s32 x = 0; x < ROOM_UNITS_1; x++) {
                 for (s32 z = 0; z < ROOM_UNITS_1; z++) {
-                    AddItemDesign(Func721010(static_cast<const SvRoom*>(room), x, z, 1));
+                    AddItemDesign(static_cast<const SvRoom*>(room)->Func721010(x, z, 1));
                 }
             }
         }
@@ -303,7 +303,7 @@ void BsMenuMyDesignDreamPresent::AddDesign(const SvMyDesign* design)
     }
     for (u32 i = 0; i < TOWN_PLAYER_NUM; i++) {
         SvPlayer* player = netgame::Func3038EC(static_cast<u8>(i));
-        if (player == NULL || !IsSamePersonalId(&player->playerInfo, &design->creatorData)) {
+        if (player == NULL || !player->playerInfo.IsSamePersonalId(&design->creatorData)) {
             continue;
         }
         for (u32 j = 0; j < s_DesignNum; j++) {
@@ -531,21 +531,21 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
         for (u32 z = 0; z < height; z++) {
             for (u32 x = 0; x < width; x++) {
                 const SvFgName* item = field->GetFg(x, z, 0);
-                if (item != NULL && Func30F704(item)) {
+                if (item != NULL && item->Func30F704()) {
                     AddDesign(static_cast<const SvMyDesign*>(Func76AD48(item)));
                 }
             }
         }
     }
     // the shirts of the villagers
-    u8* npcs = reinterpret_cast<u8*>(GetGardenPlus()->data.npcData.npcs);
+    u8* npcs = reinterpret_cast<u8*>(GetGardenPlus()->data.npcData.villagers.npcs);
     for (s32 i = 0; i < VILLAGER_NUM; i++) {
         SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
         if (npc == NULL) {
             continue;
         }
         const SvFgName shirt(npc->shirt);
-        if (!shirt.IsEmpty() && Func30F704(&shirt)) {
+        if (!shirt.IsEmpty() && shirt.Func30F704()) {
             AddDesign(static_cast<const SvMyDesign*>(Func76AD48(&shirt)));
         }
     }

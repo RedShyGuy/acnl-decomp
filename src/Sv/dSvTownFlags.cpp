@@ -2,6 +2,9 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
+#include "Npc/dNpcFeeling.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvTown.h"
 
 // The town flags (all names are ours). The value IDs (SvTownFlagId) follow the fields in their order.
 
@@ -904,4 +907,58 @@ void SvTownFlags::UnlockQrMachine()
             return;
         }
     }
+}
+
+// 0x002FAF70 (name is ours)
+void SvTownFlags::SetUnk_0xF_7(u32 value)
+{
+    unk_0xF_7 = value != 0;
+}
+
+// 0x002FB98C (name is ours)
+void SvTownFlags::SetEarlyBirdOrdinance(u32 value)
+{
+    earlyBirdOrdinance = value != 0;
+}
+
+// 0x002FB9A4 (name is ours)
+void SvTownFlags::SetNightOwlOrdinance(u32 value)
+{
+    nightOwlOrdinance = value != 0;
+}
+
+// 0x002FB9BC (name is ours)
+void SvTownFlags::SetBellBoomOrdinance(u32 value)
+{
+    bellBoomOrdinance = value != 0;
+}
+
+// 0x002FB9D4 (name is ours)
+void SvTownFlags::SetBeautifulOrdinance(u32 value)
+{
+    beautifulOrdinance = value != 0;
+}
+
+// 0x002FBF54 (name is ours)
+void SvTownFlags::SetUnk_0xB_0(u32 value)
+{
+    unk_0xB_0 = value != 0;
+}
+
+// 0x002FBF98 (name is ours)
+void SvTownFlags::SetUnk_0xB_4(u32 value)
+{
+    unk_0xB_4 = value != 0;
+}
+
+// 0x002FC01C (name is ours)
+void SvTownFlags::SetUnk_0xD_7(u32 value)
+{
+    unk_0xD_7 = value != 0;
+}
+
+// 0x002FC034 (name is ours)
+void SvTownFlags::SetUnk_0xE_0(u32 value)
+{
+    unk_0xE_0 = value != 0;
 }

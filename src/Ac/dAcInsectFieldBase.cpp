@@ -217,7 +217,7 @@ u32 AcInsectFieldBase::Func2C3494(const SvFgName* item)
     if (item->GetFgKind() == FG_KIND_6) {
         return 4;
     }
-    return GetFgNameId(item) - KIND_2_FIRST_ID <= KIND_2_LAST_ID - KIND_2_FIRST_ID ? 2 : 1;
+    return item->GetFgNameId() - KIND_2_FIRST_ID <= KIND_2_LAST_ID - KIND_2_FIRST_ID ? 2 : 1;
 }
 
 // 0x002C34D8 (name is ours)

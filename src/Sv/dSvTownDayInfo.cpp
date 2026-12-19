@@ -5,6 +5,10 @@
 #include "script/dScriptExtern.h"
 #include "Sv/dSvDayChange.h"
 #include "time/time_Extern.h"
+#include "Npc/dNpcFeeling.h"
+#include "Sv/dSvFgName.h"
+#include "Sv/dSvFgNameSet.h"
+#include "Other/dHelpers31.h"
 
 // The day state of the town data (all names are ours).
 
@@ -88,4 +92,33 @@ void SvTownDayInfo::Clear()
     bytePairIndex = 0;
     flags = 0;
     unk_0xE = 0;
+}
+
+namespace {
+// the trees of the five native fruits (SvTownDayInfo::townFruit by its index)
+const u32 TOWN_FRUIT_NUM = 5;
+
+// 0x0095CFE8 (name is ours)
+const u16 s_TownFruitTrees[TOWN_FRUIT_NUM] = {
+    SvFgName::NAME_APPLE_TREE, SvFgName::NAME_ORANGE_TREE, SvFgName::NAME_PEAR_TREE, SvFgName::NAME_PEACHES_TREE,
+    SvFgName::NAME_CHERRY_TREE,
+};
+} // namespace
+
+// 0x002FE6FC (name is ours)
+SvFgName* SvTownDayInfo::GetTownFruit()
+{
+    return &townFruit;
+}
+
+// 0x00314AA8 (name is ours)
+u16 SvTownDayInfo::GetTownFruitTree()
+{
+    if (townFruit.GetKind() == item::KIND_FRUIT) {
+        const s32 index = item::GetIndex(townFruit);
+        if (index >= 0 && index < static_cast<s32>(TOWN_FRUIT_NUM)) {
+            return s_TownFruitTrees[index];
+        }
+    }
+    return SvFgName::NAME_APPLE_TREE;
 }

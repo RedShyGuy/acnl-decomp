@@ -63,7 +63,7 @@ DECOMP_ALWAYS_INLINE ITalkRecept* GetActorTalkRecept(DemoActor* actor)
 // (inline) the villagers of the town (GetGardenPlus() + 0x292A4)
 DECOMP_ALWAYS_INLINE SvNpc* GetTownNpcs()
 {
-    return GetGardenPlus()->data.npcData.npcs;
+    return GetGardenPlus()->data.npcData.villagers.npcs;
 }
 
 // (inline) the flag of the visited town by its number (-1: none)
@@ -1693,7 +1693,7 @@ s32 IFlowRecept::Branch44(u32* index, const libms::FlowNodeBranch& node)
     node.GetParam(&param);
     u32 value = 1;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && player->playerInfo.IsValid() && param <= Func72519C(&player->inventory)) {
+    if (player != NULL && player->playerInfo.IsValid() && param <= player->inventory.Func72519C()) {
         value = 0;
     }
     *index = value;
@@ -2350,7 +2350,7 @@ s32 IFlowRecept::BranchSelectedItem(u32* index, const libms::FlowNodeBranch& nod
     }
     switch (node.GetParam()) {
     case 0:
-        *index = Func3107F4(item) ? 0 : 1;
+        *index = item->Func3107F4() ? 0 : 1;
         break;
     case 1:
         *index = Func76A650(item) ? 1 : 0;
@@ -2359,10 +2359,10 @@ s32 IFlowRecept::BranchSelectedItem(u32* index, const libms::FlowNodeBranch& nod
         *index = Func769774(item) ? 0 : 1;
         break;
     case 3:
-        *index = GetItemEatKind(item) ? 0 : 1;
+        *index = item->GetItemEatKind() ? 0 : 1;
         break;
     case 4:
-        *index = GetItemEatKind(item) == 2 ? 0 : 1;
+        *index = item->GetItemEatKind() == 2 ? 0 : 1;
         break;
     }
     return RESULT_DONE;

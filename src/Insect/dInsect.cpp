@@ -387,7 +387,7 @@ bool FindFgAround(nn::math::VEC3* position, u32* id, const nn::math::VEC3* cente
             const SvFgName* fg = field->GetFg(x, z, 0);
             if (fg != NULL && test(fg)) {
                 if (id != NULL) {
-                    *id = GetFgNameId(fg);
+                    *id = fg->GetFgNameId();
                 }
                 FdInfo::ToCenterWorld(position, x, z);
                 return true;

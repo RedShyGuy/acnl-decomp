@@ -358,8 +358,8 @@ u8 audio::bgm::StageOpusMgr::SelectOpus(stage::Name stage)
         return 44;
     }
     s32 value = Func31336C(stage::GetCurrent());
-    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(&GetGardenPlus()->data.npcData.npcs, value));
-    if ((npc != NULL && Func11A3A8(npc)) || g_Unknown951157) {
+    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, value));
+    if ((npc != NULL && npc->Func11A3A8()) || g_Unknown951157) {
         return 46;
     }
     if (stage::IsKind(stage::KIND_VILLAGE, stage)) {

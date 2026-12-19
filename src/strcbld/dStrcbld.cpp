@@ -299,7 +299,7 @@ bool PlaceStructureInBlockBest(const Vector2i& block, u8 structure, sead::Random
         FieldRect area(footprint);
         area += position;
         Field* field = stage::GetField(FIELD_NAME_TOWN);
-        const u16 townFruit = GetFgNameId(&GetGardenPlus()->data.townData.dayInfo.townFruit);
+        const u16 townFruit = GetGardenPlus()->data.townData.dayInfo.townFruit.GetFgNameId();
         u32 value = 0;
         const FieldRect::iterator areaEnd = area.end();
         for (FieldRect::iterator it = area.begin(); it != areaEnd; ++it) {

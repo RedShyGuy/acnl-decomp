@@ -35,7 +35,7 @@ DECOMP_ALWAYS_INLINE SvNpcHomeHistory* GetHomeHistoryAt(SvNpc* npc, u32 index)
 // 0x003088F4
 s32 FindVillagerIndex(const SvNpcRef* npc, const SvNpc* npcs, u32 num)
 {
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return -1;
     }
     for (u32 i = 0; i < num; i++, npcs++) {
@@ -50,7 +50,7 @@ s32 FindVillagerIndex(const SvNpcRef* npc, const SvNpc* npcs, u32 num)
 // 0x0030977C
 s32 GetSickVillager(const SvNpc* npcs, bool isWellToo)
 {
-    const SvNpcSickness* sickness = &SvNpcData::FromNpcs(npcs)->sickness;
+    const SvNpcSickness* sickness = &SvVillagers::FromNpcs(npcs)->sickness;
     if (sickness->GetState() == SvNpcSickness::STATE_SICK ||
         (isWellToo && sickness->GetState() == SvNpcSickness::STATE_WELL)) {
         return sickness->villager;
@@ -65,14 +65,14 @@ bool IsSickVillager(SvNpc* npcs, const SvNpc* npc)
     if (index >= VILLAGER_NUM) {
         return false;
     }
-    const SvNpcSickness* sickness = &SvNpcData::FromNpcs(npcs)->sickness;
+    const SvNpcSickness* sickness = &SvVillagers::FromNpcs(npcs)->sickness;
     return sickness->GetState() != SvNpcSickness::STATE_NONE && sickness->villager == static_cast<s32>(index);
 }
 
 // 0x00309AE4
 bool IsVillagerBirthday(const SvNpc* npc, const nn::fnd::DateTimeParameters* date)
 {
-    if (!Func302050(&npc->npc)) {
+    if (!npc->npc.Func302050()) {
         return false;
     }
     nn::fnd::DateTimeParameters day;
@@ -99,11 +99,11 @@ bool UpdateSicknessRecovery(SvNpc* npcs, const nn::fnd::DateTimeParameters* date
         return false;
     }
     SvNpc* npc = &npcs[index];
-    if (npc == NULL || !Func2FE4C0(npc)) {
+    if (npc == NULL || !npc->Func2FE4C0()) {
         return false;
     }
 
-    SvNpcSickness* sickness = &SvNpcData::FromNpcs(npcs)->sickness;
+    SvNpcSickness* sickness = &SvVillagers::FromNpcs(npcs)->sickness;
     if (sickness->GetState() == SvNpcSickness::STATE_WELL) {
         sickness->SendThanks();
         sickness->Reset(date);
@@ -129,10 +129,10 @@ bool UpdateSicknessRecovery(SvNpc* npcs, const nn::fnd::DateTimeParameters* date
     }
 
     // the flag 26 of the records of all villagers is cleared
-    SvNpc* villagers = GetGardenData()->GetNpcData()->npcs;
+    SvNpc* villagers = GetGardenData()->GetNpcData()->villagers.npcs;
     for (s32 i = 0; i < static_cast<s32>(VILLAGER_NUM); i++) {
         SvNpc* villager = GetVillagerAt(villagers, i);
-        if (villager == NULL || !Func2FE4C0(villager)) {
+        if (villager == NULL || !villager->Func2FE4C0()) {
             continue;
         }
         for (u32 j = 0; j < 0x10; j++) {
@@ -148,7 +148,7 @@ bool UpdateSicknessRecovery(SvNpc* npcs, const nn::fnd::DateTimeParameters* date
 // 0x0010D450
 void UpdateSicknessDay(SvNpc* npcs, s32 days)
 {
-    SvNpcSickness* sickness = &SvNpcData::FromNpcs(npcs)->sickness;
+    SvNpcSickness* sickness = &SvVillagers::FromNpcs(npcs)->sickness;
     if (days <= 0) {
         // the same day (or the clock was set back)
         if (static_cast<u32>(GetSickVillager(npcs, false)) >= VILLAGER_NUM) {

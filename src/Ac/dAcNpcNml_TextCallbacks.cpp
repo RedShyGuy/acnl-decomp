@@ -286,7 +286,7 @@ void SelectTextDreamField(SearchCandCore* cand)
     SvPlayer* player;
     SvNpc* npc;
     if (g_NpcNmlTalkValues.villagerId != 0xFFFF && (player = g_PlayerWork.own.pPlayer) != NULL &&
-        (npc = Func119114(GetGardenPlus()->data.npcData.npcs, g_NpcNmlTalkValues.villagerId)) != NULL) {
+        (npc = Func119114(GetGardenPlus()->data.npcData.villagers.npcs, g_NpcNmlTalkValues.villagerId)) != NULL) {
         const u16 villagerId = npc->npc.villagerId;
         if (Func10E35C(villagerId) && Func76EA14(player, villagerId)) {
             cand->Add(1);
@@ -403,7 +403,7 @@ bool RemoveHistoryItems(SvFgNameSet* set, const SvNpcHomeHistory* history)
             if (item->IsEmpty()) {
                 break;
             }
-            if (set->IsSet(*item) && !RemoveFgName(set, item)) {
+            if (set->IsSet(*item) && !set->RemoveFgName(item)) {
                 return false;
             }
         }
@@ -412,12 +412,12 @@ bool RemoveHistoryItems(SvFgNameSet* set, const SvNpcHomeHistory* history)
             if (item->IsEmpty()) {
                 break;
             }
-            if (set->IsSet(*item) && !RemoveFgName(set, item)) {
+            if (set->IsSet(*item) && !set->RemoveFgName(item)) {
                 return false;
             }
         }
     }
-    return Func302FC0(set) != 0;
+    return set->Func302FC0() != 0;
 }
 
 // 0x001711A8 (name is ours)
@@ -470,14 +470,14 @@ SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isF
                 }
                 break;
             case item::KIND_DUMMY_FTR:
-                if (Func3107F4(&item) || isNoFurniture) {
+                if (item.Func3107F4() || isNoFurniture) {
                     continue;
                 }
                 break;
             case item::KIND_DUMMY_WALL:
             case item::KIND_CARPET:
             case item::KIND_TOPS:
-                if (Func3107F4(&item)) {
+                if (item.Func3107F4()) {
                     continue;
                 }
                 break;
@@ -504,15 +504,15 @@ SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isF
         return *inventory->GetItem(slot);
     }
     SvFgNameSet set;
-    if (Func11A1B8(npc) > 0) {
+    if (npc->Func11A1B8() > 0) {
         for (s32 i = 0; i < 4; i++) {
-            const SvFgName* item = Func119910(npc, i);
-            if (item != NULL && !item->IsEmpty() && !Func3107F4(item)) {
-                Func302F80(&set, item);
+            const SvFgName* item = npc->Func119910(i);
+            if (item != NULL && !item->IsEmpty() && !item->Func3107F4()) {
+                set.Func302F80(item);
             }
         }
-        if (RemoveHistoryItems(&set, history) && RemoveFgName(&set, notItem)) {
-            return PickFgName(&set);
+        if (RemoveHistoryItems(&set, history) && set.RemoveFgName(notItem)) {
+            return set.PickFgName();
         }
     }
     set.Clear();
@@ -523,9 +523,9 @@ SvFgName PickApproachCItem(SvNpc* npc, const SvNpcHomeHistory* history, bool isF
     set.AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_BY_SHARE, true, false);
     set.AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_BY_SHARE, true, false);
     if (RemoveHistoryItems(&set, history)) {
-        RemoveFgName(&set, notItem);
+        set.RemoveFgName(notItem);
     }
-    return PickFgName(&set);
+    return set.PickFgName();
 }
 
 // the monster word of a villager by its race and personality (MonsterWord; MONSTER_WORD_NUM is never stored)
@@ -580,9 +580,9 @@ const u32 INTERIOR_ITEM_MIN_PRICE = 2000;
 DECOMP_ALWAYS_INLINE void AddInteriorItems(SvFgNameSet* set)
 {
     set->AddInteriorOfPick(8, false, true, true, true);
-    Func2FC32C(set);
-    SetupFgNameSet(set, item::GROUP_FEATURED_FURNITURE);
-    SetupFgNameSet(set, item::GROUP_UNKNOWN_28);
+    set->Func2FC32C();
+    set->SetupFgNameSet(item::GROUP_FEATURED_FURNITURE);
+    set->SetupFgNameSet(item::GROUP_UNKNOWN_28);
 }
 } // namespace
 
@@ -604,11 +604,11 @@ SvFgName PickInteriorItemForHistory(const SvNpcHomeHistory* history)
                 if (list[i].IsEmpty()) {
                     break;
                 }
-                RemoveFgName(&set, &list[i]);
+                set.RemoveFgName(&list[i]);
             }
         }
     }
-    return PickFgName(&set);
+    return set.PickFgName();
 }
 
 // 0x0016F0BC (name is ours)

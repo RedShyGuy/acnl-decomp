@@ -29,6 +29,20 @@
 #include "stage/stage_Extern.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "Bs/dBsNpcMgrExtern.h"
+#include "Item/item_Api.h"
+#include "Other/dAddressBook.h"
+#include "Other/dCatalogList.h"
+#include "Other/dDayHelpers2.h"
+#include "Other/dHelpers31.h"
+#include "Other/dHelpers30.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvPersonalId.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvNpcRef.h"
+#include "Sv/dSvPlayer.h"
+#include "netgame/dNetGameMgr.h"
+#include "Ac/dAcFtr.h"
 
 namespace {
 // (inline) two towns / villager references are the same
@@ -67,7 +81,7 @@ DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvInsectConvention* convention, u32 
         // fall through
     case 2:
         ClearPersonalId(&convention->placePlayers[2]);
-        Func30836C(&convention->placeVillagers[2]);
+        convention->placeVillagers[2].Func30836C();
         convention->placePoints[2] = 0;
         convention->placeInsects[2] = SvFgName(SvFgName::s_Empty);
         break;
@@ -123,7 +137,7 @@ void SvInsectConvention::UpdateResults(u32 value)
 // 0x002EA6D8 (name is ours)
 DECOMP_NOINLINE bool SvInsectConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* item, u16 points)
 {
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return false;
     }
     if (points >= 1024) {
@@ -187,7 +201,7 @@ void SvInsectConvention::EnterPlayer(const SvPersonalId* player, const SvFgName*
         netgame::AssignPersonalId(&placePlayers[0], player);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
         Func6148BC(&placeVillagers[1], &placeVillagers[0]);
-        Func30836C(&placeVillagers[0]);
+        placeVillagers[0].Func30836C();
         placePoints[2] = placePoints[1];
         placePoints[1] = placePoints[0];
         placePoints[0] = points;
@@ -198,14 +212,14 @@ void SvInsectConvention::EnterPlayer(const SvPersonalId* player, const SvFgName*
         netgame::AssignPersonalId(&placePlayers[2], &placePlayers[1]);
         netgame::AssignPersonalId(&placePlayers[1], player);
         Func6148BC(&placeVillagers[2], &placeVillagers[1]);
-        Func30836C(&placeVillagers[1]);
+        placeVillagers[1].Func30836C();
         placePoints[2] = placePoints[1];
         placePoints[1] = points;
         placeInsects[2] = placeInsects[1];
         placeInsects[1] = *item;
     } else if (placePoints[2] < points) {
         netgame::AssignPersonalId(&placePlayers[2], player);
-        Func30836C(&placeVillagers[2]);
+        placeVillagers[2].Func30836C();
         placePoints[2] = points;
         placeInsects[2] = *item;
     }
@@ -223,7 +237,7 @@ DECOMP_NOINLINE bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
     if (npc == NULL) {
         return false;
     }
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return false;
     }
     const u32 random = GetRandom(100);
@@ -266,7 +280,7 @@ DECOMP_NOINLINE void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc
     if (npc == NULL) {
         return;
     }
-    if (!Func302050(npc)) {
+    if (!npc->Func302050()) {
         return;
     }
     const u32 random = GetRandom(1000);
@@ -403,7 +417,7 @@ public:
     {
         for (u32 i = 0; i < 3; i++) {
             ClearPersonalId(&m_Players[i]);
-            Func30836C(&m_Npcs[i]);
+            m_Npcs[i].Func30836C();
             m_Points[i] = -1;
         }
     }
@@ -482,9 +496,9 @@ DECOMP_ALWAYS_INLINE s32 PickVillager(SvInsectConvention* convention, BitSet32* 
         } else {
             index = -1;
             for (s32 i = 0; i < 10; i++) {
-                SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i));
-                if (npc != NULL && FindBirthdayVillager(i) < 0 && Func312888(npc) && !Func11A1E0(npc) &&
-                    IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc)) {
+                SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, i));
+                if (npc != NULL && FindBirthdayVillager(i) < 0 && Func312888(npc) && !npc->Func11A1E0() &&
+                    IsSickVillager(GetGardenPlus()->data.npcData.villagers.npcs, npc)) {
                     index = i;
                     break;
                 }
@@ -536,7 +550,7 @@ DECOMP_NOINLINE void SvInsectConvention::AdvanceTime(bool a, bool b, bool c)
             if (index == -2) {
                 index = -1;
             }
-            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+            SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
             if (npc != NULL) {
                 VillagerCatchAtTime(&npc->npc, &step, c);
             }
@@ -551,16 +565,16 @@ DECOMP_NOINLINE void SvInsectConvention::AdvanceTime(bool a, bool b, bool c)
 void SvInsectConvention::Clear(bool isReset)
 {
     flags &= 0x70;
-    Func10F514(GetGardenData()->GetNpcData()->npcs);
+    Func10F514(GetGardenData()->GetNpcData()->villagers.npcs);
     time::SvTimeClear(&progressTime);
     time::SvTimeClear(&startTime);
     time::SvTimeClear(&endTime);
     ClearPersonalId(&placePlayers[0]);
     ClearPersonalId(&placePlayers[1]);
     ClearPersonalId(&placePlayers[2]);
-    Func30836C(&placeVillagers[0]);
-    Func30836C(&placeVillagers[1]);
-    Func30836C(&placeVillagers[2]);
+    placeVillagers[0].Func30836C();
+    placeVillagers[1].Func30836C();
+    placeVillagers[2].Func30836C();
     placePoints[0] = 0;
     placePoints[1] = 0;
     placePoints[2] = 0;
@@ -603,13 +617,13 @@ void SvInsectConvention::Start()
     BitSet32 villagers;
     villagers.Init(10, true);
     bool isNext = false;
-    while (!Func302050(&placeVillagers[2])) {
+    while (!placeVillagers[2].Func302050()) {
         const s32 index = PickVillager(this, &villagers, !isNext, false);
         if (index < 0) {
             return;
         }
         villagers.Remove(index);
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
         if (npc != NULL && !VillagerCatch(&npc->npc)) {
             villagers.Add(index);
         }
@@ -624,7 +638,7 @@ DECOMP_NOINLINE bool SvInsectConvention::CanVillagerTakePart(s32 index, bool a, 
     if (static_cast<u32>(index) >= 10) {
         return false;
     }
-    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, index));
+    SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, index));
     if (npc == NULL) {
         return false;
     }
@@ -635,7 +649,7 @@ DECOMP_NOINLINE bool SvInsectConvention::CanVillagerTakePart(s32 index, bool a, 
     } else if (npc->unk_0x250F == 3 || npc->unk_0x250E != 0) {
         return false;
     }
-    if (IsSickVillager(GetGardenPlus()->data.npcData.npcs, npc) || Func11A1E0(npc) || !Func312888(npc)) {
+    if (IsSickVillager(GetGardenPlus()->data.npcData.villagers.npcs, npc) || npc->Func11A1E0() || !Func312888(npc)) {
         return false;
     }
     if (!c) {
@@ -736,14 +750,14 @@ DECOMP_NOINLINE void SvInsectConvention::PostResultNotice()
     for (u32 i = 0; i < 3; i++) {
         if (placePlayers[i].IsValid()) {
             netgame::AssignPersonalId(&notice.m_Players[i], &placePlayers[i]);
-        } else if (Func302050(&placeVillagers[i])) {
+        } else if (placeVillagers[i].Func302050()) {
             Func6148BC(&notice.m_Npcs[i], &placeVillagers[i]);
         }
         notice.m_Points[i] = placePoints[i];
     }
     s_NoticeDelegate.mObject = &notice;
     s_NoticeDelegate.mMethod = s_NoticeMethod;
-    if (Func3020CC(&notice.m_Message, "BBS_Event", 63, &date, NULL, NULL, &s_NoticeDelegate)) {
+    if (notice.m_Message.Func3020CC("BBS_Event", 63, &date, NULL, NULL, &s_NoticeDelegate)) {
         board->Func302120(&notice.m_Message);
     }
     s_NoticeDelegate.mObject = NULL;
@@ -751,7 +765,7 @@ DECOMP_NOINLINE void SvInsectConvention::PostResultNotice()
 }
 
 // 0x002EA2BC (name is ours)
-SvStorageDataUnk153FCC90::SvStorageDataUnk153FCC90()
+DECOMP_NOINLINE SvStorageDataUnk153FCC90::SvStorageDataUnk153FCC90()
 {
     unk_0x0 = 0;
     unk_0x2 = 0;
@@ -813,7 +827,7 @@ void InsectBbsNotice::SetWords(script::Phrase* phrase)
             script::WordFix<9> name;
             MakePlayerName(&name, m_Players[i].playerData.playerName, m_Players[i].playerData.gender & 1);
             phrase->SetWord2B4(name, index);
-        } else if (Func302050(&m_Npcs[i])) {
+        } else if (m_Npcs[i].Func302050()) {
             script::WordFix<9> name;
             Func56E310(&name, &m_Npcs[i]);
             phrase->SetWord2B4(name, index);
@@ -841,3 +855,89 @@ void KameyamaForeachFunction::Invoke(AcNpc* npc)
 template void sead::Delegate1<InsectBbsNotice, script::Phrase*>::invoke(script::Phrase*);
 // 0x0082A218 slot 0x04
 template sead::IDelegate1<script::Phrase*>* sead::Delegate1<InsectBbsNotice, script::Phrase*>::clone(sead::Heap*) const;
+
+namespace {
+// (inline) a character is a digit or a latin letter
+DECOMP_ALWAYS_INLINE bool IsAlphanumericChar(s8 c)
+{
+    return static_cast<u32>(c - '0') <= 9 || static_cast<u32>(c - 'a') <= 25 || static_cast<u32>(c - 'A') <= 25;
+}
+} // namespace
+
+// 0x002A7578 (name is ours)
+void SvStorageDataUnk153FCCA8::Set(const char* text, const SvStorageDataUnk153FCCB8* data, u8 value)
+{
+    if (IsAlphanumeric16(text)) {
+        code.CopyAlphanumeric16(text);
+        unk_0x10 = *data;
+        unk_0x27 = 1;
+        unk_0x26 = value;
+    }
+}
+
+// 0x002A75E8 (name is ours)
+void SvStorageDataUnk153FCCA8::Clear()
+{
+    code.Clear();
+    unk_0x10.Clear();
+    unk_0x26 = 0;
+    unk_0x27 = 0;
+    unk_0x28 = 0;
+}
+
+// 0x002A7610 (name is ours)
+// (the original calls Clear of code directly: ARMCC has inlined its constructor)
+SvStorageDataUnk153FCCA8::SvStorageDataUnk153FCCA8()
+{
+    unk_0x26 = 0;
+    unk_0x27 = 0;
+    unk_0x28 = 0;
+}
+
+// 0x00615F88 (name is ours)
+DECOMP_NOINLINE void SvStorageDataUnk153FC968::CopyAlphanumeric16(const char* src)
+{
+    u8* dst = unk_0x0;
+    for (u32 i = 0; i < 16; i++) {
+        const s8 c = src[i];
+        if (!IsAlphanumericChar(c)) {
+            for (; i < 16; i++) {
+                dst[i] = 0;
+            }
+            return;
+        }
+        dst[i] = c;
+    }
+}
+
+// 0x00615FE0
+DECOMP_NOINLINE void SvStorageDataUnk153FC968::Clear()
+{
+    std::memset(unk_0x0, 0, sizeof(unk_0x0));
+}
+
+// 0x00615FF8 (name is ours)
+SvStorageDataUnk153FC968::SvStorageDataUnk153FC968()
+{
+    Clear();
+}
+
+// 0x0061600C (name is ours)
+void SvStorageDataUnk153FCCB8::Clear()
+{
+    for (u32 i = 0; i < 5; i++) {
+        unk_0x0[i] = 0;
+    }
+    unk_0x14 = 0;
+}
+
+// 0x0075EC5C (name is ours)
+DECOMP_NOINLINE bool IsAlphanumeric16(const char* text)
+{
+    for (u32 i = 0; i < 16; i++) {
+        if (!IsAlphanumericChar(text[i])) {
+            return false;
+        }
+    }
+    return true;
+}

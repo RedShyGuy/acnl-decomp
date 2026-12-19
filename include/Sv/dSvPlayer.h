@@ -103,6 +103,10 @@ struct SvPlayerMannequins {
 ASSERT_SIZE(SvPlayerMannequins, 0x62);
 
 struct SvPlayerBadges {
+    void AddBadgesUnkE0(u32 value); // 0x0024BEE0
+    // (game code, not decompiled yet; called with 15 and the player) a value of a player is changed
+    void Func24BE64(u32 index, u32 value); // 0x0024BE64
+
     /* 0x0000 */ SvEncValue badgeValues[0x18]; // 24 badges
     /* 0x00C0 */ u8 badges[0x18]; // 24 badges
     /* 0x00D8 */ SvEncValue unk_0xD8;
@@ -343,6 +347,11 @@ struct SvPlayerUnk8D4C : SvNpcDataUnk1764E {
     SvPlayerUnk8D4C(); // 0x005BDD04
     ~SvPlayerUnk8D4C(); // 0x005BDD6C
 
+    void Func5BDB2C(); // 0x005BDB2C
+    // the requests Q01/Q02 of the villager are kept for the player
+    void Func5BDB70(u8 kind, u32 value, s32 villager); // 0x005BDB70
+    void Func5BDC5C(s32 days); // 0x005BDC5C
+
     // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ u16 unk_0xC; // ???; Set to 0x0000 in player ctor
     /* 0x000E */ u8 unk_0xE; // ???; Set to 0x6 in player ctor
@@ -356,6 +365,10 @@ struct SvPlayerUnk8D5C : SvNpcDataUnk1764E {
     SvPlayerUnk8D5C(); // 0x005BDECC
     ~SvPlayerUnk8D5C(); // 0x005BDF38
 
+    void Func5BDD70(); // 0x005BDD70
+    void Func5BDDB8(u8 kind, const SvFgName& item, s32 villager); // 0x005BDDB8
+    void Func5BDE58(s32 days); // 0x005BDE58
+
     // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ u16 unk_0xC; // ???; Set to 0x7ffe in player ctor
     /* 0x000E */ u8 unk_0xE; // ???; Set to 0x4 in player ctor
@@ -368,6 +381,15 @@ ASSERT_SIZE(SvPlayerUnk8D5C, 0x10);
 struct SvPlayerUnk8D6C : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8D6C(); // 0x005BE570
+
+    // sends packet 4 {the id of unk_0xC, value} and sets unk_0x9 (1: value != 0, else 2)
+    void Func5BE220(u32 value); // 0x005BE220
+    // (tail-called by 0x0051E240) the item of a finished request (state 2) goes to the villager (unk_0x14) at the index
+    // unk_0x16 (an item there is given back first), the result 1 is sent and the state becomes 1
+    void Func5BE25C(); // 0x005BE25C
+    void Func5BE334(); // 0x005BE334
+    void Func5BE390(s32 index); // 0x005BE390
+    void Func5BE444(); // 0x005BE444
 
     // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ SvFgName unk_0xC; // ???; Set to 0x00007ffe (empty) in player ctor; an item (the villager talk places it in the room, 0x0063D4F4)
@@ -387,6 +409,20 @@ struct SvPlayerUnk8D84 : SvNpcDataUnk1764E {
     // (game code) mini1 (index 0) or mini2 (index 1) (name is ours)
     SvNpcRef* GetMini(u32 index); // 0x00758A74
 
+    // the day change of the record of a player (days since the last update): a mail item of the inventory that is the item
+    // of the record is wrapped (appearance 3) and both minis get Func112FB0 (-7 and -1) - at once when going back in time,
+    // otherwise only after 18 hours (one day more with unk_0xA 4) from the time of the record; then Func5BEBCC
+    void Func30AC84(SvPlayer* player, s32 days); // 0x0030AC84
+    // true when the request is started
+    bool Func5BE840(AcNpc* npc, u32 value); // 0x005BE840
+    void Func5BEB3C(SvPlayer* player); // 0x005BEB3C
+    void Func5BEBCC(); // 0x005BEBCC
+    // sets the bit (0..4) of the flags at +0x74
+    void Func5BEC34(u32 bit); // 0x005BEC34
+    // sets the bit (0..5) of the flags at +0x75
+    void Func5BEC50(u32 bit); // 0x005BEC50
+    bool Func758858(const SvTime* time); // 0x00758858
+
     // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ SvNpcRef mini1;
     /* 0x003C */ SvNpcRef mini2;
@@ -404,6 +440,14 @@ struct SvPlayerUnk8DFA : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8DFA(); // 0x005BC4C0
     ~SvPlayerUnk8DFA(); // 0x005BC51C
+
+    // (ARM, in the Thumb area) the day change of the request unk_0x8DFA of the player of the index
+    void Func112E48(s32 days, s32 player); // 0x00112E48
+    void Func30A834(); // 0x0030A834
+    void Func5BC320(); // 0x005BC320
+    // (called by ModuleIndoor) the request unk_0x8DFA is started (the state bytes 4, 0, 3; the time now; the value at
+    // unk_0xB); a villager index of the old request that equals Func51D8A4 is given up (Func2FE520(-1))
+    void Func5BC43C(u8 value); // 0x005BC43C
 
     // (0x000B: SvNpcDataUnk1764E::villager, set to -1 by the constructor)
     /* 0x000C */ s8 unk_0xC; // ???; Set to 0xFF in player ctor (a villager index, read signed)
@@ -433,6 +477,15 @@ struct SvPlayerUnk8E08 : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8E08(); // 0x005BDAEC
     ~SvPlayerUnk8E08(); // 0x005BDB28
+
+    void Func5BD6CC(SvPlayer* player); // 0x005BD6CC
+    void Func5BD81C(s32 days, SvPlayer* player); // 0x005BD81C
+    void Func5BD8D4(SvPlayer* player); // 0x005BD8D4
+    // (writes the petition up to unk_0xB4)
+    void Func5BD9F4(SvPlayer* player, AcNpcNml* npc); // 0x005BD9F4
+    void Func5BDA70(AcNpcNml* npc); // 0x005BDA70
+    // the villager is the one of the data unk_0x8E08 of a player (its town and villager id after the state)
+    bool IsVillagerOfPlayerUnk8E08(const SvNpcRef* npc) const; // 0x0030E864
 
     // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ SvPetitionSignature asker; // the villager who asked for the signatures
@@ -706,6 +759,12 @@ struct SvPlayerUnk8EBE {
     SvPlayerUnk8EBE(); // 0x005BF390
     ~SvPlayerUnk8EBE(); // 0x005BF3D4
     void Func5BF34C(); // 0x005BF34C
+
+    void Func30D960(u32 kind, u16 villagerId, u32 present, u32 value); // 0x0030D960
+    // (ARM, in another part; no function start in symbols.json) per player and index 0..10 of the data unk_0x8EBE
+    void Func5BECC4(SvPlayer* player, u8 index, s32 days); // 0x005BECC4
+    // the kept letters of the villager are given up (every kind with the villager becomes 0xFFFF)
+    void Func5BF314(u16 villagerId); // 0x005BF314
 
     /* 0x0000 */ u16 villagerIds[11]; // the constructor sets all to 0xFFFF ([3]: AcNpcNml::TalkRcpt::BranchApproach
     //                                   compares it with the villager id of AcNpc::m_Info)
@@ -1296,6 +1355,14 @@ struct SvPlayer : SvPlayerUnk0 {
     // both checksums (a copy in the shared area; name is ours)
     DECOMP_EMIT_COPY DECOMP_NOINLINE void UpdateChecksums(u32 index); // 0x0076F0B4
 
+    // the flag of each mannequin the player has received (playerFlags) but owns no more (pockets, island box, dressers,
+    // first layer of the rooms) is set
+    void FindLostMannequins(void* rooms); // 0x002A7988 (name is ours)
+    bool Func76EE94(const SvNpcRef* npc, s32 index); // 0x0076EE94
+    // the letter of Blanca ("_SP_Mysterycat", the paper NAME_BUTTERFLY_PAPER, with NAME_PIC_OF_BLANCA) is sent to the player;
+    // not sent: kept with kind 9 (called through the veneer 0x0030CCB0)
+    void SendMysteryCatLetter(); // 0x005BC064
+
     /* 0x6B88 */ u32 checksum2;
     /* 0x6B8C */ SvEncValue bankAmount;
     /* 0x6B94 */ SvEncValue debtAmount;
@@ -1416,7 +1483,6 @@ u8 Func61643C(const SvFgName& item); // 0x0061643C
 void Func617740(s32* index, item::Kind* kind, s32 id); // 0x00617740
 // (open) the item kind (item::Kind, as a word) and index of an insect id (the insect counterpart of Func617740)
 void Func702540(s32* index, s32* kind, u8 id); // 0x00702540
-bool Func76EE94(SvPlayer* player, const SvNpcRef* npc, s32 index); // 0x0076EE94
 u16 Func76981C(const SvFgName& item); // 0x0076981C
 void Func20C8AC(SvPlayer* player, u32 a, u32 b, u32 c, const SvTownId* town, u32 townSlot); // 0x0020C8AC
 void Func24E2B4(SvEmoticons* emoticons); // 0x0024E2B4
@@ -1426,12 +1492,6 @@ void Func20CABC(SvPlayer* player); // 0x0020CABC
 void Func5C7230(); // 0x005C7230
 void Func24E2D0(SvEmoticons* emoticons); // 0x0024E2D0
 void Func24CE90(SvPlayerSpecialMail* mail); // 0x0024CE90
-void Func5BDB2C(SvPlayerUnk8D4C* data); // 0x005BDB2C
-void Func5BDD70(SvPlayerUnk8D5C* data); // 0x005BDD70
-void Func5BE334(SvPlayerUnk8D6C* data); // 0x005BE334
-void Func5BEBCC(SvPlayerUnk8D84* data); // 0x005BEBCC
-void Func30A834(SvPlayerUnk8DFA* data); // 0x0030A834
-void Func5BD6CC(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD6CC
 void Func20C3D8(SvPlayerUnk8EE0* data); // 0x0020C3D8
 void Func6CD8A4(SvFgName* dressers); // 0x006CD8A4
 // (game code, not decompiled yet; name is ours) points towards the mayor permit (up to 100; with isBonus 2 more; nothing
@@ -1466,7 +1526,6 @@ s32 Func76FE90(const SvFgName* dressers, u32 holder, u32 page); // 0x0076FE90
 SvFgName Func6CD864(SvFgName* dressers, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CD864
 s32 Func76FFE4(void* storage, u32 holder, u32 page); // 0x0076FFE4
 struct SvSecretStorage;
-SvFgName Func6CDAC0(SvSecretStorage* storage, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
 void Func2D5004(SvFgName* islandBox, u32 b); // 0x002D5004
 // (game code, not decompiled yet; names are ours) the island box of a player (islandBox, pages of ten items): an item
 // (the empty item for an invalid one), the first empty slot of a page (-1: none) and an item is put into a slot (false:
@@ -1481,7 +1540,6 @@ void Func332E88(SvPlayerUnk9604* data, const SvTownId* town, SvPersonalId* playe
 bool Func332DD4(SvPlayerUnk9604* data, const SvPersonalId* player, const SvFgName* item); // 0x00332DD4
 void Func6BC774(SvMail* mail, const SvTownId* town, SvPersonalId* player, u32 b); // 0x006BC774
 void Func24DD34(SvPlayerSpecialMail* mail); // 0x0024DD34
-void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4
 // (checks of a player for the initiative 32, AcPlayer::EndInitialize: the first reads the date and +0x55BA, the second
 // the outfit, the third the inventory; NULL is passed to the second and third without a player)
 bool Func23DF58(SvPlayer* player); // 0x0023DF58

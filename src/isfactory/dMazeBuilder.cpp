@@ -213,7 +213,7 @@ void isfactory::MazeBuilder::Setup1C()
     fruits.Clear();
     for (u32 i = 0; i < sizeof(s_MazeFruits) / sizeof(s_MazeFruits[0]); i++) {
         const SvFgName fruit(static_cast<SvFgName::ID>(s_MazeFruits[i]));
-        Func302F80(&fruits, &fruit);
+        fruits.Func302F80(&fruit);
     }
     u32 rest = Func6E1510() > 2 ? 50 : 30;
     // each item of the tour as often as the level says
@@ -231,7 +231,7 @@ void isfactory::MazeBuilder::Setup1C()
                 continue;
             }
             const SvFgName item(static_cast<SvFgName::ID>(tourItems[i]));
-            RemoveFgName(&fruits, &item);
+            fruits.RemoveFgName(&item);
             for (u32 j = 0; j < count; j++) {
                 PlaceAtNext(m_pField, &places, item);
             }

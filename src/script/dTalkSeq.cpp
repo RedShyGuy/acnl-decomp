@@ -1340,7 +1340,7 @@ void TalkSeq::Tag10_5(const Tag* tag)
 {
     u16 labels[6];
     GetTagArgs(tag, labels, 6);
-    u32 value = Func118C8C(GetGardenPlus()->data.npcData.npcs);
+    u32 value = Func118C8C(GetGardenPlus()->data.npcData.villagers.npcs);
     if (value < 5) {
         value = 5;
     } else if (value > 10) {
@@ -1702,7 +1702,7 @@ void TalkSeq::Tag10_27(const Tag* tag)
     GetTagArgs(tag, labels, 3);
     u32 index = 2;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && player->playerInfo.IsValid() && labels[0] <= Func72519C(&player->inventory)) {
+    if (player != NULL && player->playerInfo.IsValid() && labels[0] <= player->inventory.Func72519C()) {
         index = 1;
     }
     Branch(labels[index]);
@@ -1727,7 +1727,7 @@ void TalkSeq::Tag10_29(const Tag* tag)
     if (player != NULL && player->playerInfo.IsValid()) {
         for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
             const SvFgName* item = player->inventory.GetItem(i);
-            u32 kind = GetItemEatKind(item);
+            u32 kind = item->GetItemEatKind();
             if (kind == 1 || kind == 2) {
                 index = 0;
             }

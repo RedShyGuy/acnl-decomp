@@ -86,7 +86,7 @@ inline const SvFgName* OutfitAccessor::GetAccessory() const
 
 inline const SvFgName* OutfitAccessor::GetHeldItem() const
 {
-    if (m_pOutfit != NULL && Func30BB68(&m_pOutfit->heldItem)) {
+    if (m_pOutfit != NULL && m_pOutfit->heldItem.Func30BB68()) {
         return &m_pOutfit->heldItem;
     }
     return &SvFgName::s_Empty;

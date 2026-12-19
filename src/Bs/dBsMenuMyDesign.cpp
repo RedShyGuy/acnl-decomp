@@ -269,13 +269,13 @@ void BsMenuMyDesign::State_MiiEquip()
         return;
     }
     // the hat and the accessory go into the pockets
-    const u32 freeNum = Func72519C(inventory);
+    const u32 freeNum = inventory->Func72519C();
     u32 needed = 0;
     bool isHatKept;
     if (hat->IsEmpty()) {
         isHatKept = true;
     } else {
-        isHatKept = Func30F704(hat);
+        isHatKept = hat->Func30F704();
     }
     const bool isAccessoryEmpty = accessory->IsEmpty();
     if (!isHatKept) {
@@ -354,23 +354,23 @@ void BsMenuMyDesign::Action_Wear()
     u32 freeNum;
     if (part == item::CLOTHES_PART_TOPS) {
         const SvFgName* tops = outfit->GetTopWear();
-        if (!tops->IsEmpty() && Func76BD8C(tops) && !Func30F704(tops)) {
+        if (!tops->IsEmpty() && Func76BD8C(tops) && !tops->Func30F704()) {
             goto replace;
         }
-        freeNum = Func72519C(inventory);
+        freeNum = inventory->Func72519C();
     } else if (part == item::CLOTHES_PART_HAT) {
         const SvFgName* hat = outfit->GetHat();
-        if (!hat->IsEmpty() && Func76BD8C(hat) && !Func30F704(hat)) {
+        if (!hat->IsEmpty() && Func76BD8C(hat) && !hat->Func30F704()) {
             goto replace;
         }
-        freeNum = Func72519C(inventory);
+        freeNum = inventory->Func72519C();
     } else {
-        freeNum = Func72519C(inventory);
+        freeNum = inventory->Func72519C();
     }
     goto wear;
 replace:
     // the worn item goes into the pockets
-    freeNum = Func72519C(inventory);
+    freeNum = inventory->Func72519C();
     if (static_cast<s32>(freeNum) <= 0) {
         m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
         Change(&BsMenuMyDesign::State_Warning);
@@ -385,7 +385,7 @@ wear:
             if (Func76B4D8(&item)) {
                 // the design covers the bottoms: they come off as well
                 s32 needed = bottom->IsEmpty() ? 1 : 2;
-                if (Func30F704(tops) || tops->IsEmpty()) {
+                if (tops->Func30F704() || tops->IsEmpty()) {
                     needed--;
                 }
                 if (Func76BD8C(Func71AEF8(outfit)) && needed > static_cast<s32>(freeNum)) {
@@ -610,7 +610,7 @@ void BsMenuMyDesign::Action_SpreadWall()
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    Func304EA0(&item, 0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -707,9 +707,9 @@ void BsMenuMyDesign::DecideSpread()
         if (inventory->FindEmptySlot() < 0) {
             // the item that comes off needs a free slot
             if (((item->m_Data == SPREAD_FLOOR || item->m_Data == SPREAD_FLOOR_ROTATED) && !flooring.IsEmpty() &&
-                 !Func30F704(&flooring)) ||
+                 !flooring.Func30F704()) ||
                 ((item->m_Data == SPREAD_WALL || item->m_Data == SPREAD_WALL_ROTATED) && !wallpaper.IsEmpty() &&
-                 !Func30F704(&wallpaper))) {
+                 !wallpaper.Func30F704())) {
                 m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
                 Change(&BsMenuMyDesign::State_Warning);
                 return;
@@ -776,7 +776,7 @@ void BsMenuMyDesign::Action_SpreadFloor()
         Func2BFDE0(inventory, flooring, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    Func304EA0(&item, 0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -985,7 +985,7 @@ void BsMenuMyDesign::Action_SpreadWallRotated()
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    Func304EA0(&item, 0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1031,7 +1031,7 @@ void BsMenuMyDesign::Action_SpreadFloorRotated()
         Func2BFDE0(inventory, flooring, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    Func304EA0(&item, 0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }

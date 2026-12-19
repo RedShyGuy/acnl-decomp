@@ -13,14 +13,10 @@ struct ParamItemEntry;
 
 // a random number in [0, max) (from a random float of the game)
 s32 Func2FC2EC(s32 max); // 0x002FC2EC
-// the price of an item (item::GetPrice falls into it with a nop; OrderList::vf_0x2C gives it * 1.2; name is ours)
-s32 GetItemPrice(const SvFgName* name); // 0x003055C8
 // the item of an index in a set of item names
 SvFgName Func1AD37C(s32 index, SvFgNameSet* set); // 0x001AD37C
 // the item at 0x5E4 of an object of the game (two callers in the code around 0x692B00, which call its slot 0x90 first)
 SvFgName Func6BB164(const void* object); // 0x006BB164
-// sets a value of the flags of an item from the player data (the value of GetDefaultSaveNo or 0)
-bool Func304EA0(SvFgName* item, u32 a, u32 saveNo, u32 b); // 0x00304EA0
 
 // (Func749394, the furniture kind of an item is not the default one, is declared in Bs/dBsFtrMgrExtern.h)
 

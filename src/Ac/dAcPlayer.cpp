@@ -1881,7 +1881,7 @@ bool AcPlayer::StartEatItem(const SvFgName* item, SvFgName* result, u8 unknown)
     memcpy(&data->result, &SvFgName::s_Empty, sizeof(data->result));
     data->cameraAngle = GetCameraAngleY().value >> 8;
     if (!IsFortuneCookie(item) && !IsEgg(item) && !IsFortuneTsunekichi(item)) {
-        data->kind = GetItemEatKind(item) == 2 ? PlayerActionEatItem::KIND_EAT_2 : PlayerActionEatItem::KIND_EAT_1;
+        data->kind = item->GetItemEatKind() == 2 ? PlayerActionEatItem::KIND_EAT_2 : PlayerActionEatItem::KIND_EAT_1;
         return DoAction(PlayerAction::EAT_ITEM, state, false);
     }
     data->kind = PlayerActionEatItem::KIND_EVENT_ITEM;

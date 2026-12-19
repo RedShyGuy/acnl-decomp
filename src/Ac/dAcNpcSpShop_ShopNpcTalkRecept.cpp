@@ -41,7 +41,7 @@ DECOMP_ALWAYS_INLINE u32 GetShopIndex()
     case stage::NAME_DEPARTMENT_STORE_2F:
         return 3;
     case stage::NAME_DEPARTMENT_STORE_3F:
-        return Func302940(&GetGardenPlus()->data.townData.shops.gracie) ? 3 : 4;
+        return GetGardenPlus()->data.townData.shops.gracie.Func302940() ? 3 : 4;
     case stage::NAME_CONVENIENCE_STORE:
     default:
         return 0;
@@ -417,7 +417,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::FocusOnItem()
     } else {
         Func53615C(&position, m_ItemX, m_ItemZ);
     }
-    if (Func303BD4(&m_Item)) {
+    if (m_Item.Func303BD4()) {
         position.y += g_Unknown94EDCC;
     }
     camera::FocusOnWith(&position, m_pNpc != NULL ? static_cast<const nn::math::VEC3*>(&m_pNpc->m_Position) : NULL);
@@ -464,7 +464,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::SetItem(const SvFgName* item, s32 x, s32 z,
     } else {
         Func53615C(&m_ItemPosition, x, z);
     }
-    if (Func303BD4(&m_Item)) {
+    if (m_Item.Func303BD4()) {
         m_ItemPosition.y += g_Unknown94EDCC;
     }
     m_ItemPosition.y = m_ItemPosition.y > 12.0f ? m_ItemPosition.y : 12.0f;

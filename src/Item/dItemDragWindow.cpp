@@ -97,7 +97,7 @@ inline void ItemDragWindow::SetPartsActive(bool active)
 // 0x0026D494 (name is ours)
 void ItemDragWindow::GetItemName(script::IWord* word, u32 slot)
 {
-    if (Func769190(SvGetCurrentPlayer()->inventory.GetItem(slot))) {
+    if (SvGetCurrentPlayer()->inventory.GetItem(slot)->Func769190()) {
         script::UiMgr* ui = script::UiMgr::s_pInstance;
         ui->Begin(NULL);
         ui->ReadWord(word, "SYS_2D_UI", SYS_2D_UI_ITEM_NAME_PRESENT, 0);
@@ -293,7 +293,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
             if (!Func2BFF98(inventory, slot, accessory, 0, 1)) {
                 Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
             }
-        } else if (hat->IsEmpty() || Func303238(hat)) {
+        } else if (hat->IsEmpty() || hat->Func303238()) {
             Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
         } else {
             if (!Func2BFF98(inventory, slot, hat, 0, 1)) {
@@ -320,7 +320,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         const SvFgName* accessory = outfit->GetAccessory();
         SvFgName newAccessory(*outfit->GetAccessory());
         bool isAccessoryOff = false;
-        if (Func303238(&item)) {
+        if (item.Func303238()) {
             if (!Func2BFF98(inventory, slot, hat, 0, 1)) {
                 Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
             }
@@ -331,8 +331,8 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
         } else {
             // the hat and the accessory both go into the pockets
             s32 needed = 1;
-            const s32 free = Func72519C(inventory) + 1;
-            if (!hat->IsEmpty() && !Func30F704(hat)) {
+            const s32 free = inventory->Func72519C() + 1;
+            if (!hat->IsEmpty() && !hat->Func30F704()) {
                 needed = 2;
             }
             if (free < needed) {
@@ -340,11 +340,11 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
                 return false;
             }
             s32 accessorySlot = inventory->FindEmptySlot();
-            if (accessorySlot < 0 || hat->IsEmpty() || Func30F704(hat)) {
+            if (accessorySlot < 0 || hat->IsEmpty() || hat->Func30F704()) {
                 accessorySlot = slot;
             }
             if (!hat->IsEmpty()) {
-                if (Func30F704(hat) || !Func2BFF98(inventory, slot, hat, 0, 1)) {
+                if (hat->Func30F704() || !Func2BFF98(inventory, slot, hat, 0, 1)) {
                     Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
                 }
             }
@@ -387,14 +387,14 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
             if (Func76A68C(&oldTops) || oldTops.IsEmpty() || Func76BEB0(&oldTops)) {
                 if (Func76B4D8(&item)) {
                     s32 bottomSlot = inventory->FindEmptySlot();
-                    if (bottomSlot < 0 && (oldTops.IsEmpty() || Func30F704(&oldTops) || bottom->IsEmpty())) {
+                    if (bottomSlot < 0 && (oldTops.IsEmpty() || oldTops.Func30F704() || bottom->IsEmpty())) {
                         bottomSlot = slot;
                     }
                     if (Func76BD8C(outfit->GetBottom()) && bottomSlot < 0) {
                         m_Message = isOtherMessage ? 24 : 4;
                         return false;
                     }
-                    if (oldTops.IsEmpty() || Func30F704(&oldTops)) {
+                    if (oldTops.IsEmpty() || oldTops.Func30F704()) {
                         if (bottom->IsEmpty()) {
                             Func2BFF98(inventory, slot, &SvFgName::s_Empty, 0, 1);
                             goto apply;
@@ -411,7 +411,7 @@ bool ItemDragWindow::Equip(u32 slot, OutfitAccessor* outfit, bool isMenuUpdate, 
                         isBottomOff = true;
                     }
                 }
-            } else if (Func76B4D8(&oldTops) || Func30F704(&oldTops)) {
+            } else if (Func76B4D8(&oldTops) || oldTops.Func30F704()) {
                 if (Func76A68C(&item)) {
                     newBottom = SvFgName::s_Empty;
                 }
@@ -509,7 +509,7 @@ bool ItemDragWindow::IsInsectOutdoors(const SvFgName* item)
 bool ItemDragWindow::Func26E894(const SvFgName* item)
 {
     bool result = false;
-    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && Func30B658(item)) {
+    if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent()) && item->Func30B658()) {
         result = Func76B29C(item);
     }
     return result;

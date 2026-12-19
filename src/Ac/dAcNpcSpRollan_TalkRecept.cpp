@@ -96,8 +96,8 @@ void AcNpcSpRollan::TalkRecept::vf_0x104()
     }
     }
     const SvRoom* room = static_cast<const SvRoom*>(Func30521C(PlayerGetOwnHouse2(), 0));
-    m_IsWallpaperUnknown = Func30F704(room->GetWallpaper());
-    m_IsFlooringUnknown = Func30F704(room->GetFlooring());
+    m_IsWallpaperUnknown = room->GetWallpaper()->Func30F704();
+    m_IsFlooringUnknown = room->GetFlooring()->Func30F704();
     m_Timer = 0;
 }
 
@@ -526,13 +526,13 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x144(u32* index, u32 param)
 void AcNpcSpRollan::TalkRecept::Redecorate()
 {
     SvRoom* room = PlayerGetOwnHouse()->GetRoom(0);
-    if (!Func30F704(room->GetWallpaper())) {
+    if (!room->GetWallpaper()->Func30F704()) {
         // the old wallpaper goes into the pocket
         SetPocketItemAndNotify(room->GetWallpaper(), 0);
         m_ItemCtrl.m_Item = *room->GetWallpaper();
         m_ItemCtrl.m_Wrap = 0;
     }
-    if (!Func30F704(room->GetFlooring())) {
+    if (!room->GetFlooring()->Func30F704()) {
         SetPocketItemAndNotify(room->GetFlooring(), 0);
         m_ItemCtrl.m_Item = *room->GetFlooring();
         m_ItemCtrl.m_Wrap = 0;
@@ -566,7 +566,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         for (u8 i = 0; i < 6; i++) {
             const SvRoom* other = PlayerGetOwnHouse()->GetRoom(i);
             if (other->flags.roomSize >= 2 && !other->GetWallpaper()->IsEmpty()) {
-                RemoveFgName(&set, other->GetWallpaper());
+                set.RemoveFgName(other->GetWallpaper());
             }
         }
         Func30031C(&item, 1, &set);
@@ -580,7 +580,7 @@ void AcNpcSpRollan::TalkRecept::Redecorate()
         for (u8 i = 0; i < 6; i++) {
             const SvRoom* other = PlayerGetOwnHouse()->GetRoom(i);
             if (other->flags.roomSize >= 2 && !other->GetFlooring()->IsEmpty()) {
-                RemoveFgName(&set, other->GetFlooring());
+                set.RemoveFgName(other->GetFlooring());
             }
         }
         Func30031C(&item, 1, &set);

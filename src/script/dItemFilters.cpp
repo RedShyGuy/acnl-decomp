@@ -62,7 +62,7 @@ bool FilterEatable(const SvFgName* item, u32 appearance)
 {
     if (appearance == APPEARANCE_DEFAULT && item->IsUsual()) {
         const item::Kind kind = item->GetKind();
-        if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT || GetItemEatKind(item) != 0) {
+        if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT || item->GetItemEatKind() != 0) {
             return false;
         }
     }
@@ -190,9 +190,9 @@ bool FilterTsunekichiPaper(const SvFgName* item, u32 appearance)
 // NNPC_Ev_Harvest: not wrapped, eatable (GetItemEatKind), fish or sea creatures
 bool FilterHarvestFood(const SvFgName* item, u32 appearance)
 {
-    if (appearance == APPEARANCE_DEFAULT && !Func769190(item) && item->IsUsual()) {
+    if (appearance == APPEARANCE_DEFAULT && !item->Func769190() && item->IsUsual()) {
         const item::Kind kind = item->GetKind();
-        if (GetItemEatKind(item) != 0 || kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH) {
+        if (item->GetItemEatKind() != 0 || kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH) {
             return false;
         }
     }
@@ -240,14 +240,14 @@ bool Func17F168(const SvFgName* item, u32 appearance)
 {
     return AcPlayer::IsGoldenTool(item) || AcPlayer::IsSilverTool(item) || !Func76A83C(item) ||
            appearance == SvPlayerInventory::ITEM_APPEARANCE_PRESENT ||
-           appearance == SvPlayerInventory::ITEM_APPEARANCE_MAIL || Func769190(item);
+           appearance == SvPlayerInventory::ITEM_APPEARANCE_MAIL || item->Func769190();
 }
 
 // 0x0017F244 (name is ours)
 // NNPC_Ev_HalloweenA
 bool FilterCandy(const SvFgName* item, u32 appearance)
 {
-    if (appearance == APPEARANCE_DEFAULT && !Func769190(item) && item->IsUsual() &&
+    if (appearance == APPEARANCE_DEFAULT && !item->Func769190() && item->IsUsual() &&
         (item->GetKind() == item::KIND_CANDY || item->GetKind() == item::KIND_LOLLIPOP)) {
         return false;
     }
@@ -258,7 +258,7 @@ bool FilterCandy(const SvFgName* item, u32 appearance)
 // NNPC_Q01_Give: the item the villager asked for (SvPlayer::unk_0x8D4C of the player of the console)
 bool FilterQ01RequestedItem(const SvFgName* item, u32 appearance)
 {
-    if (appearance == APPEARANCE_DEFAULT && !Func769190(item)) {
+    if (appearance == APPEARANCE_DEFAULT && !item->Func769190()) {
         SvPlayer* player = g_PlayerWork.own.pPlayer;
         if (player != NULL) {
             switch (player->unk_0x8D4C.unk_0xE) {
@@ -292,7 +292,7 @@ bool FilterQ01RequestedItem(const SvFgName* item, u32 appearance)
 // NNPC_Q02_Give: not wrapped; creatures, fruit, turnips, mushrooms or the birthday cake
 bool FilterQ02Give(const SvFgName* item, u32 appearance)
 {
-    if (appearance == APPEARANCE_DEFAULT && !Func769190(item)) {
+    if (appearance == APPEARANCE_DEFAULT && !item->Func769190()) {
         switch (item->GetKind()) {
         case item::KIND_INSECT:
         case item::KIND_FISH:
@@ -320,7 +320,7 @@ bool FilterQ02Give(const SvFgName* item, u32 appearance)
 // SvFgName::Func3132A8
 bool FilterQ05Give(const SvFgName* item, u32 appearance)
 {
-    if (appearance != APPEARANCE_DEFAULT || Func769190(item)) {
+    if (appearance != APPEARANCE_DEFAULT || item->Func769190()) {
         return true;
     }
     bool isAccepted;
@@ -353,7 +353,7 @@ bool FilterQ05Give(const SvFgName* item, u32 appearance)
 // letter
 bool FilterQ06TalkItem(const SvFgName* item, u32 appearance)
 {
-    if (!Func2FE704(item, &g_NpcNmlTalkItem) || Func769190(item)) {
+    if (!Func2FE704(item, &g_NpcNmlTalkItem) || item->Func769190()) {
         return true;
     }
     if (g_NpcNmlTalkValues.unk_0x0 == 0 || appearance == SvPlayerInventory::ITEM_APPEARANCE_MAIL) {
@@ -373,7 +373,7 @@ bool FilterLostQuest(const SvFgName* item, u32)
 // NNPC_Q11_Sick (the appearance is not tested)
 bool FilterMedicine(const SvFgName* item, u32)
 {
-    if (!Func769190(item) && item->IsName(SvFgName::NAME_MEDICINE)) {
+    if (!item->Func769190() && item->IsName(SvFgName::NAME_MEDICINE)) {
         return false;
     }
     return true;

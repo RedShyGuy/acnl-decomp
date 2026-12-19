@@ -170,8 +170,8 @@ void SvCampground::SellShopItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnore
     if (isShopItemSold[index] == 0) {
         isShopItemSold[index] = 1;
         if (stage::GetCurrent() == stage) {
-            if (Func30B658(&item)) {
-                if (Func303BD4(&item)) {
+            if (item.Func30B658()) {
+                if (item.Func303BD4()) {
                     ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_NOOKLINGS_WALL, isIgnoreMaster);
                 } else {
                     ftr::PutSoldOutSign(x, z, ftr::SOLD_OUT_SIGN_GENERAL, isIgnoreMaster);

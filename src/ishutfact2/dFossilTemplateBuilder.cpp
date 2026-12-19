@@ -30,7 +30,7 @@ inline u32 GetFossilHutIndex(FieldName hut)
 // an item is added to the set
 inline void AddToSet(SvFgNameSet* set, const SvFgName& item)
 {
-    Func302F80(set, &item);
+    set->Func302F80(&item);
 }
 
 // the next part of a fossil in the direction (0: north, 1: west, 2: south, 3: east)
@@ -81,7 +81,7 @@ DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector
         if (id == PLACEHOLDER_FOSSIL) {
             const SvFgName fossil = Func1AD2E0(&fossils, m_pRandom->getU32());
             bg->SetFg(fossil, entry.x, entry.z, 0);
-            RemoveFgName(&fossils, &fossil);
+            fossils.RemoveFgName(&fossil);
         }
         switch (id) {
         case PLACEHOLDER_FOSSIL2_FIRST:
@@ -95,8 +95,8 @@ DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector
             const u16* parts = isfactory::s_Fossils2[m_pRandom->getU32(4)];
             SvFgName first;
             SvFgName second;
-            Func311860(&first, SvFgName(static_cast<SvFgName::ID>(parts[0])), orientation);
-            Func311860(&second, SvFgName(static_cast<SvFgName::ID>(parts[1])), orientation);
+            first.Func311860(SvFgName(static_cast<SvFgName::ID>(parts[0])), orientation);
+            second.Func311860(SvFgName(static_cast<SvFgName::ID>(parts[1])), orientation);
             s32 x = entry.x;
             s32 z = entry.z;
             bg->SetFg(first, x, z, 0);
@@ -116,9 +116,9 @@ DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector
             SvFgName first;
             SvFgName second;
             SvFgName third;
-            Func311860(&first, SvFgName(static_cast<SvFgName::ID>(parts[0])), orientation);
-            Func311860(&second, SvFgName(static_cast<SvFgName::ID>(parts[1])), orientation);
-            Func311860(&third, SvFgName(static_cast<SvFgName::ID>(parts[2])), orientation);
+            first.Func311860(SvFgName(static_cast<SvFgName::ID>(parts[0])), orientation);
+            second.Func311860(SvFgName(static_cast<SvFgName::ID>(parts[1])), orientation);
+            third.Func311860(SvFgName(static_cast<SvFgName::ID>(parts[2])), orientation);
             s32 x = entry.x;
             s32 z = entry.z;
             bg->SetFg(first, x, z, 0);
@@ -195,7 +195,7 @@ void ishutfact2::FossilTemplateBuilder::SetupGrass()
         }
         fossils[num].x = (*it).x;
         fossils[num].z = (*it).y;
-        fossils[num].item = GetFgNameId(item);
+        fossils[num].item = item->GetFgNameId();
         fossils[num].unk_0xA = Func76A388(item);
         num++;
     }

@@ -263,7 +263,7 @@ void PlaceShell(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPlac
     }
     {
         SvFgNameSet set;
-        SetupFgNameSet(&set, item::GROUP_SHELLS);
+        set.SetupFgNameSet(item::GROUP_SHELLS);
         item = Func1AD37C(i, &set);
     }
     if (netgame::IsMultiplePlayer()) {
@@ -1687,8 +1687,8 @@ void PlaceMushFtr(RandomPlacerUsual& usual, RandomPlacer& placer, const RandomPl
     placer.Remove(info);
     usual.empty.bits[info.index] &= ~info.bit;
     SvFgNameSet set;
-    Func302978(&set, item::KIND_MUSH_FTR);
-    SvFgName ftr = PickFgName(&set);
+    set.Func302978(item::KIND_MUSH_FTR);
+    SvFgName ftr = set.PickFgName();
     BsGrowUp::GetCurrentField()->PlaceItem(ftr, info.x, info.z, 0);
 }
 
@@ -1962,8 +1962,8 @@ void BuryRandomGroupItem(RandomPlacerUsual&, RandomPlacer& placer, const RandomP
 {
     placer.Remove(info);
     SvFgNameSet set;
-    SetupFgNameSet(&set, item::GROUP_GYROIDS);
-    SvFgName item = PickFgName(&set);
+    set.SetupFgNameSet(item::GROUP_GYROIDS);
+    SvFgName item = set.PickFgName();
     Field* field = BsGrowUp::GetCurrentField();
     item.SetBuried();
     field->PlaceItem(item, info.x, info.z, 0);

@@ -1899,7 +1899,7 @@ void OnFishingConvention(u32, const void* data, u32, u32 target, u32)
             return;
         }
         for (s32 i = 0; i < 3; i++) {
-            if (IsSamePersonalId(&player->playerInfo, convention.GetPlacePlayer(i))) {
+            if (player->playerInfo.IsSamePersonalId(convention.GetPlacePlayer(i))) {
                 convention.RemovePlace(i);
             }
         }
@@ -1907,7 +1907,7 @@ void OnFishingConvention(u32, const void* data, u32, u32 target, u32)
         convention.EnterPlayer(&player->playerInfo, &fish, packet.points);
     } else {
         SvNpc* npc = static_cast<SvNpc*>(
-            event::Func300928(GetGardenPlus()->data.npcData.npcs, packet.flags >> ConventionPacket::INDEX_SHIFT));
+            event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, packet.flags >> ConventionPacket::INDEX_SHIFT));
         if (npc == NULL) {
             return;
         }
@@ -1941,7 +1941,7 @@ void OnInsectConvention(u32, const void* data, u32, u32 target, u32)
             return;
         }
         for (s32 i = 0; i < 3; i++) {
-            if (IsSamePersonalId(&player->playerInfo, convention.GetPlacePlayer(i))) {
+            if (player->playerInfo.IsSamePersonalId(convention.GetPlacePlayer(i))) {
                 convention.RemovePlace(i);
             }
         }
@@ -1949,7 +1949,7 @@ void OnInsectConvention(u32, const void* data, u32, u32 target, u32)
         convention.EnterPlayer(&player->playerInfo, &insect, packet.points);
     } else {
         SvNpc* npc = static_cast<SvNpc*>(
-            event::Func300928(GetGardenPlus()->data.npcData.npcs, packet.flags >> ConventionPacket::INDEX_SHIFT));
+            event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, packet.flags >> ConventionPacket::INDEX_SHIFT));
         if (npc == NULL) {
             return;
         }

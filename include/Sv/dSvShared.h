@@ -94,6 +94,8 @@ struct SvSecretStorage {
     // (game code, not decompiled yet; name is ours) all items are emptied
     void Clear(); // 0x006CDB00
 
+    SvFgName Func6CDAC0(u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
+
     /* 0x0000 */ SvFgName storageItems[0x168];
 };
 ASSERT_SIZE(SvSecretStorage, 0x5A0);

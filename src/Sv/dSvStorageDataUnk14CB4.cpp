@@ -116,7 +116,7 @@ void SvStorageDataUnk14CB4::SetUnk1A0(s64 unk0, u32 unk64, bool isUnk0Kept)
     netgame::AssignPersonalId(&unk_0x1A0.unk_0x4, &player->playerInfo);
     const nn::fnd::DateTimeParameters* date = time::GetRealDate();
     unk_0x1A0.unk_0x32.Set(date->year, date->month, date->day);
-    AssignTownId(&unk_0x1A0.unk_0x36, &GetGardenPlus()->data.townData.townData1);
+    unk_0x1A0.unk_0x36.AssignTownId(&GetGardenPlus()->data.townData.townData1);
     unk_0x1A0.unk_0x60 = player->activity.GetResult(player->playerFlags.playerSetNameAndTownName);
     unk_0x1A0.unk_0x64 = unk64;
     unk_0x208.unk_0x0 = unk0;

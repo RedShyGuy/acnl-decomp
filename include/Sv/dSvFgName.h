@@ -350,6 +350,64 @@ public:
     static const u32 BASE_COLOR_FLOWER_NUM = 18;
     static const u16 s_BaseColorFlowers[BASE_COLOR_FLOWER_NUM];
 
+    // the item is furniture (Func30B658) of one of the kinds KIND_DUMMY_FTR, KIND_TOPS, KIND_CAP, KIND_ACCE, KIND_UMBRELLA,
+    // KIND_INSECT, KIND_FISH, KIND_FOSSIL, KIND_HANIWA, KIND_FRUIT, KIND_SHELL, KIND_FLOWER, KIND_PICTURE, KIND_FAKE_PICTURE,
+    // KIND_SCULPTURE, KIND_FAKE_SCULPTURE (meaning of the group unknown)
+    bool Func1126A0() const; // 0x001126A0 (Thumb)
+    // tests of the item that the item window makes before it is put on or used (meaning unknown)
+    bool Func303238() const; // 0x00303238
+    // the item hangs on a wall (it becomes the sold-out sign for walls) / a check before the item is replaced on the field
+    bool Func303BD4() const; // 0x00303BD4
+    // sets a value of the flags of an item from the player data (the value of GetDefaultSaveNo or 0)
+    bool Func304EA0(u32 a, u32 saveNo, u32 b); // 0x00304EA0
+    // (meaning unknown) a value 0..2 of an item (BranchQ05Give: the kinds of the request of unk_0x8D6C)
+    u32 Func3054B8() const; // 0x003054B8
+    bool Func30B658() const; // 0x0030B658
+    bool Func30BB68() const; // 0x0030BB68
+    bool Func30F704() const; // 0x0030F704
+    bool Func3107F4() const; // 0x003107F4
+    // item takes over source with the orientation of the usual items (bits 14..15 of the flags)
+    void Func311860(SvFgName source, u32 orientation); // 0x00311860
+    // an item with a furniture actor of the type 1 of Func7493C4 that is no seat (IsSeatFurniture; meaning of the type unknown)
+    bool Func3196E0() const; // 0x003196E0
+    // places item (the value of Func319750) at unit x/z of layer of the stage (a camping car, CampingCarA/B)
+    u32 Func319750() const; // 0x00319750
+    // (meaning unknown) a test of an item
+    bool Func31B2A0() const; // 0x0031B2A0
+    bool Func769190() const; // 0x00769190
+    // (game code, not decompiled yet; calls GetItemPrice) a value of the item (negative: the item is excluded by Func3105F8)
+    s32 Func76A6D0(u32 value) const; // 0x0076A6D0
+    bool Func76BFD8() const; // 0x0076BFD8
+    // the value of byte 0x13 of the item parameters (values 0..33, else 0) of an item with Func749394 (0 for others)
+    u32 GetByte13OfFunc749394Item() const; // 0x00305414
+    // the low two bits of ParamItemEntry::inventoryActionFlags (3 gives 0; 2 without an entry; meaning unknown,
+    // PlayerModel::Func70F240 tests it for 0)
+    u32 GetClothesSex() const; // 0x00302F58
+    u16 GetFgNameId() const; // 0x0030B6BC
+    // (name is ours) the shape of a furniture item (the low four bits of ParamItemEntry::shape, 0..4; 5 without
+    // parameters); the last places are sorted by it and a flag
+    u32 GetFtrShape() const; // 0x00302EDC
+    // the furniture type of the item (ParamItemEntry::type, low four bits; 14 and more count as 0); 13 for an item without
+    // Func749394
+    u32 GetFurnitureType() const; // 0x0030B678
+    // (in src/Other/dDayHelpers2.cpp) how the item is eaten: 0 not at all, 1 MENU_EAT_1, 2 MENU_EAT_2 (bits 2..3 of
+    // ParamItemEntry::inventoryActionFlags)
+    u32 GetItemEatKind() const; // 0x00768FF8
+    // the price of an item (item::GetPrice falls into it with a nop; OrderList::vf_0x2C gives it * 1.2; name is ours)
+    s32 GetItemPrice() const; // 0x003055C8
+    // the museum room in which the item is shown (stage::NAME_MUSEUM_FISH_0..NAME_MUSEUM_PICTURE_1; NAME_NONE for others)
+    stage::Name GetMuseumRoomOfItem() const; // 0x0076CCA0 (name is ours)
+    // the item is furniture (Func30B658) of the furniture type type (GetFurnitureType; never for the type 13)
+    bool IsFurnitureOfType(u32 type) const; // 0x00111F84 (Thumb)
+    // the item (without bit 15) is one of the ten grown fruit trees (apple .. persimmon)
+    bool IsGrownFruitTree() const; // 0x002FF5E8
+    // whether the item is neither a dress (item::PARAM_KIND_DRESS_*) nor bottoms (PANTS/SHORTS/SKIRT); a dress put on as
+    // a costume takes off the bottoms (name is ours)
+    bool IsNotDressOrBottoms() const; // 0x00303184
+    // the orientation (bits 14..15) of an item with a furniture actor of its own (Func749394) is set (cleared for 4 or
+    // more; name is ours)
+    void SetFtrOrientation(u32 orientation); // 0x00305544
+
     /* 0x0 */ u16 id;    // SvFgName::Name
     /* 0x2 */ u16 flags;
 
@@ -382,18 +440,8 @@ u32 GetMiiMaskMii(const SvFgName* item); // 0x0076BE38
 item::ParamKind GetItemParamKind(const SvFgName* item); // 0x00311840
 // the part of the outfit the item is worn as (item::ClothesPart; name is ours)
 item::ClothesPart GetItemClothesPart(const SvFgName* item); // 0x0076BB44
-// tests of the item that the item window makes before it is put on or used (meaning unknown)
-bool Func303238(const SvFgName* item); // 0x00303238
-// whether the item is neither a dress (item::PARAM_KIND_DRESS_*) nor bottoms (PANTS/SHORTS/SKIRT); a dress put on as
-// a costume takes off the bottoms (name is ours)
-bool IsNotDressOrBottoms(const SvFgName* item); // 0x00303184
-bool Func30BB68(const SvFgName* item); // 0x0030BB68
-bool Func30F704(const SvFgName* item); // 0x0030F704
 bool Func76B29C(const SvFgName* item); // 0x0076B29C
 bool Func76B4D8(const SvFgName* item); // 0x0076B4D8
-// the low two bits of ParamItemEntry::inventoryActionFlags (3 gives 0; 2 without an entry; meaning unknown,
-// PlayerModel::Func70F240 tests it for 0)
-u32 GetClothesSex(const SvFgName* item); // 0x00302F58
 bool Func76B814(const SvFgName* item); // 0x0076B814
 bool Func76BD8C(const SvFgName* item); // 0x0076BD8C
 bool Func76BEB0(const SvFgName* item); // 0x0076BEB0

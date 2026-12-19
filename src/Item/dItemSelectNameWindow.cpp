@@ -100,7 +100,7 @@ void ItemSelectNameWindow::Open(const SvFgName* item, nw::lyt::Pane* pane)
         return;
     }
     m_pPane = pane;
-    if (Func769190(item)) {
+    if (item->Func769190()) {
         script::WordCPtr word(PRESENT_NAME, 6);
         m_Render.SetText(&word);
     } else {

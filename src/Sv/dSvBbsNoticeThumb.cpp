@@ -11,6 +11,7 @@
 #include "event/event_Extern.h"
 #include "field/field_Extern.h"
 #include "script/dCopyExcludeKanjiEngine.h"
+#include "script/dMailPhrase.h"
 #include "script/dPhrase.h"
 #include "script/dScriptExtern.h"
 #include "script/dStrMgr.h"
@@ -30,49 +31,28 @@
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 #include "weather/weather_Api.h"
+#include "Other/dHelpers30.h"
+#include "Other/dNoticeLoadAdapt.h"
+#include "Sv/dSvDayChange.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvTown.h"
+#include "sead/seadIDelegate1.h"
+#include "Sv/dSvNpcRef.h"
+#include "Other/dHelpers31.h"
+#include "Bs/dBsInsectFieldMgr.h"
+#include "Bs/dBsNpcMgr.h"
 
 // The notices of the bulletin board and the daily stock of the campground and of the shops of Gracie and Kicks (the
 // Thumb code 0x106994..0x108C40 and 0x10A0C8..0x10A1A0; all names are ours, the class names after the RTTI).
 
-extern const s32 g_CampgroundWeights[3][8];
-
 namespace {
-// (inline) an index 0..7 picked with the weights (7 when the random value lies beyond them)
-DECOMP_ALWAYS_INLINE void PickWeighted(u8* out, const s32* weights)
-{
-    s32 sum = 0;
-    for (s32 i = 0; i < 8; i++) {
-        sum += weights[i];
-    }
-    const s32 value = GetRandom(sum);
-    s32 limit = 0;
-    *out = 7;
-    for (u8 i = 0; i < 8; i++) {
-        limit += weights[i];
-        if (value < limit) {
-            *out = i;
-            break;
-        }
-    }
-}
-
 // (inline) a notice is written from BBS_Event and posted
 DECOMP_ALWAYS_INLINE void PostEventMessage(SvBulletinBoard* board, SvBulletinBoardMessage* message, s32 label,
                                            const nn::fnd::DateTimeParameters* date,
                                            sead::IDelegate1<script::Phrase*>* callback)
 {
-    Func3020CC(message, "BBS_Event", label, date, NULL, NULL, callback);
+    message->Func3020CC("BBS_Event", label, date, NULL, NULL, callback);
     board->Func302120(message);
-}
-
-// (inline) the two items are swapped when the first one has the smaller furniture shape
-DECOMP_ALWAYS_INLINE void SortByShape(SvFgName* a, SvFgName* b)
-{
-    if (!a->IsEmpty() && !b->IsEmpty() && GetFtrShape(a) < GetFtrShape(b)) {
-        SvFgName tmp(*a);
-        *a = *b;
-        *b = tmp;
-    }
 }
 
 // (inline) the date of a month day in the year, at 6:00
@@ -81,46 +61,6 @@ DECOMP_ALWAYS_INLINE nn::fnd::DateTimeParameters MakeDay(s32 year, s32 month, s3
     return event::MakeDateTime(year, month, day, 6, 0, 0, 0);
 }
 } // namespace
-
-// 0x00106994 (name is ours)
-void UpdateCampgroundDay(SvCampground* campground)
-{
-    SvDate* date = &campground->date;
-    if (date->IsValid() && IsSvDateToday(date, 1)) {
-        return;
-    }
-    event::GetTodaySvDate(date, true);
-    for (s32 i = 0; i < 2; i++) {
-        campground->shopItems[i] = SvFgName::s_Empty;
-        campground->isShopItemSold[i] = 0;
-    }
-    {
-        SvFgNameSet set;
-        set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_CAMPGROUND, false);
-        Func30031C(campground->shopItems, 2, &set);
-    }
-
-    stage::SetOffset(0, 1);
-    campground->campingCars[1] = campground->campingCars[0] = 0xFFFF;
-    nn::fnd::DateTimeParameters today;
-    time::Func3004A8(&today);
-    const char* name = Func75EB24(&GetGardenPlus()->data.townData.unk_0x1AE50, today);
-    for (u32 id = NPC_ID_OTHER_FIRST; id < NPC_ID_NOT_FOUND; id++) {
-        u32 npcId;
-        Func1B6328(&npcId, id);
-        sead::FixedSafeString<7> model(sead::SafeStringBase<char>(Func70CBE8(&npcId)));
-        model.trim(3);
-        if (model.isEqual(sead::SafeStringBase<char>(name))) {
-            campground->campingCars[0] = id;
-            break;
-        }
-    }
-    Func4DE31C(1);
-
-    PickWeighted(&campground->unk_0x14[0], g_CampgroundWeights[0]);
-    PickWeighted(&campground->unk_0x14[1], g_CampgroundWeights[1]);
-    PickWeighted(&campground->unk_0x14[2], g_CampgroundWeights[2]);
-}
 
 // 0x00106D0C (name is ours)
 void EvBbsNotice::SetWords(script::Phrase* phrase)
@@ -135,7 +75,7 @@ void EvBbsNotice::SetWords(script::Phrase* phrase)
         phrase->SetDay(m_Day, 0);
     }
     if (m_Villager < 10) {
-        const void* npc = event::Func300928(&GetGardenPlus()->data.npcData.npcs, m_Villager);
+        const void* npc = event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, m_Villager);
         if (npc != NULL) {
             script::WordFix<9> word = Func56E43C(npc);
             phrase->SetWord2B8(word, 0);
@@ -276,13 +216,13 @@ void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today)
             }
         }
     }
-    void* npcs = &GetGardenPlus()->data.npcData.npcs;
+    void* npcs = &GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = 0; i < 10; i++) {
         const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(npcs, i));
-        if (npc == NULL || !Func302050(&npc->npc)) {
+        if (npc == NULL || !npc->npc.Func302050()) {
             continue;
         }
-        if (Func119900(npc) && !Func11A1E0(npc)) {
+        if (npc->Func119900() && !npc->Func11A1E0()) {
             continue;
         }
         const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(npc->npc.GetVillagerId());
@@ -470,7 +410,7 @@ void PostNewMayorNotice(const nn::fnd::DateTimeParameters* today)
     SvBulletinBoard* board = &GetGardenData()->townData.bulletinBoard;
     StrcBbsNotice notice;
     BindStrcBbsNotice(&g_StrcBbsNoticeDelegate, &notice, g_StrcBbsNoticeSetMayorWord);
-    if (Func3020CC(&notice.m_Message, "BBS_Pworks", BBS_PWORKS_NEW_MAYOR, today, NULL, NULL,
+    if (notice.m_Message.Func3020CC("BBS_Pworks", BBS_PWORKS_NEW_MAYOR, today, NULL, NULL,
                    &g_StrcBbsNoticeDelegate)) {
         flags->SetUnk_0xB_0(1);
         board->Func302120(&notice.m_Message);
@@ -498,7 +438,7 @@ void PostClubLolOpenedNotice(s32 days, const nn::fnd::DateTimeParameters* today)
     }
     SvBulletinBoard* board = &GetGardenData()->townData.bulletinBoard;
     StrcBbsNotice notice;
-    if (Func3020CC(&notice.m_Message, "BBS_Pworks", BBS_PWORKS_CLUB_LOL_OPENED, today, NULL, NULL, NULL)) {
+    if (notice.m_Message.Func3020CC("BBS_Pworks", BBS_PWORKS_CLUB_LOL_OPENED, today, NULL, NULL, NULL)) {
         board->Func302120(&notice.m_Message);
     }
 }
@@ -553,7 +493,7 @@ void PostOrdinanceNotice(s32 days, const nn::fnd::DateTimeParameters* today)
         // no ordinance any more: no notice
         return;
     }
-    if (Func3020CC(&notice.m_Message, "BBS_Pworks", label, today, NULL, NULL, NULL)) {
+    if (notice.m_Message.Func3020CC("BBS_Pworks", label, today, NULL, NULL, NULL)) {
         board->Func302120(&notice.m_Message);
     }
 }
@@ -605,7 +545,7 @@ void PostPwpFundraisingNotice(s32 days, const nn::fnd::DateTimeParameters* today
         BindStrcBbsNotice(&g_StrcBbsNoticeDelegate, &notice, g_StrcBbsNoticeSetStructureWord);
         break;
     }
-    if (Func3020CC(&notice.m_Message, "BBS_Pworks", label, today, NULL, NULL, &g_StrcBbsNoticeDelegate)) {
+    if (notice.m_Message.Func3020CC("BBS_Pworks", label, today, NULL, NULL, &g_StrcBbsNoticeDelegate)) {
         board->Func302120(&notice.m_Message);
     }
     UnbindStrcBbsNotice(&g_StrcBbsNoticeDelegate);
@@ -660,310 +600,9 @@ void PostPwpCompletedNotice(s32 days, const nn::fnd::DateTimeParameters* today)
         break;
     }
     // (unlike PostPwpFundraisingNotice the delegate is only cleared after a written notice)
-    if (Func3020CC(&notice.m_Message, "BBS_Pworks", label, today, NULL, NULL, &g_StrcBbsNoticeDelegate)) {
+    if (notice.m_Message.Func3020CC("BBS_Pworks", label, today, NULL, NULL, &g_StrcBbsNoticeDelegate)) {
         board->Func302120(&notice.m_Message);
         UnbindStrcBbsNotice(&g_StrcBbsNoticeDelegate);
-    }
-}
-
-// 0x00108450 (name is ours)
-void UpdateGracieStock(SvGracieShop* gracie, u32 isForced)
-{
-    if (GetGardenPlus()->data.townData.shops.shopZakka.nooklingState < 4) {
-        return;
-    }
-    if (isForced) {
-        gracie->unlockStatus = 1;
-    }
-    if (Func711270()) {
-        if (gracie->unlockStatus) {
-            gracie->unk_0x1 = 1;
-        }
-    } else {
-        gracie->unlockStatus = 1;
-        gracie->unk_0x1 = 0;
-    }
-
-    // the group of the season (item::GROUP_GRACIE_SPRING..WINTER; the group + 5 is its extra furniture item)
-    u32 season = 0;
-    nn::fnd::DateTimeParameters today;
-    time::Func3004A8(&today);
-    switch (today.month) {
-    case 3:
-    case 4:
-    case 5:
-        season = item::GROUP_GRACIE_SPRING;
-        break;
-    case 6:
-    case 7:
-    case 8:
-        season = item::GROUP_GRACIE_SUMMER;
-        break;
-    case 9:
-    case 10:
-    case 11:
-        season = item::GROUP_GRACIE_AUTUMN;
-        break;
-    case 1:
-    case 2:
-    case 12:
-        season = item::GROUP_GRACIE_WINTER;
-        break;
-    }
-
-    for (s32 i = 0; i < 18; i++) {
-        gracie->items[i] = SvFgName::s_Empty;
-        gracie->isItemSold[i] = 0;
-    }
-    if (Func302940(gracie)) {
-        // with the bargain room
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, season, false);
-            Func30031C(&gracie->items[0], 2, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, static_cast<u8>(season + 5), false);
-            Func30031C(&gracie->items[2], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            Func302978(&set, item::KIND_DUMMY_WALL);
-            Func302978(&set, item::KIND_CARPET);
-            Func302A90(&set, season);
-            Func30031C(&gracie->items[3], 1, &set);
-        }
-        FillGracieShopItems(gracie, 4, 2, item::KIND_ACCE, season);
-        FillGracieShopItems(gracie, 6, 2, item::KIND_SHOES, season);
-        {
-            SvFgNameSet set;
-            Func302978(&set, item::KIND_TOPS);
-            Func302978(&set, item::KIND_ONE_PIECE_OUTFIT);
-            Func302A90(&set, season);
-            Func30031C(&gracie->items[8], 2, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_BOTTOMS, season, false);
-            Func30031C(&gracie->items[10], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_CARD_SERIES, false);
-            Func30031C(&gracie->items[11], 2, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_CARD_WALL_CLOCK, false);
-            Func30031C(&gracie->items[13], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            Func302978(&set, item::KIND_DUMMY_WALL);
-            Func302978(&set, item::KIND_CARPET);
-            Func302978(&set, item::KIND_UMBRELLA);
-            Func302A90(&set, item::GROUP_CARD_SERIES);
-            Func30031C(&gracie->items[14], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            Func302978(&set, item::KIND_TOPS);
-            Func302978(&set, item::KIND_ONE_PIECE_OUTFIT);
-            Func302A90(&set, item::GROUP_CARD_SERIES);
-            Func30031C(&gracie->items[15], 2, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_BOTTOMS, item::GROUP_CARD_SERIES, false);
-            Func30031C(&gracie->items[17], 1, &set);
-        }
-        // the bargains: during the sale the first 11 items are marked by the discount, with time::IsFlagBit2 all
-        if (time::IsFlagBit2()) {
-            std::memset(gracie->isItemSold, 1, 11);
-        } else {
-            for (s32 i = 0; i < 11; i++) {
-                if (static_cast<s32>(GetRandom(100)) < static_cast<s32>(Func7111F8())) {
-                    gracie->isItemSold[i] = 1;
-                }
-            }
-        }
-    } else {
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, season, false);
-            Func30031C(&gracie->items[0], 4, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_FTR, static_cast<u8>(season + 5), false);
-            Func30031C(&gracie->items[4], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_DUMMY_WALL, season, false);
-            Func30031C(&gracie->items[5], 1, &set);
-        }
-        {
-            SvFgNameSet set;
-            set.AddOfKind(item::KIND_CARPET, season, false);
-            Func30031C(&gracie->items[6], 1, &set);
-        }
-        FillGracieShopItems(gracie, 7, 2, item::KIND_ACCE, season);
-        FillGracieShopItems(gracie, 9, 2, item::KIND_SHOES, season);
-        FillGracieShopItems(gracie, 11, 4, item::KIND_TOPS, season);
-        FillGracieShopItems(gracie, 15, 2, item::KIND_BOTTOMS, season);
-    }
-
-    // the furniture with the larger shape first
-    if (Func302940(gracie)) {
-        SortByShape(&gracie->items[0], &gracie->items[1]);
-        SortByShape(&gracie->items[11], &gracie->items[12]);
-    } else {
-        for (s32 i = 0; i < 3; i++) {
-            if (gracie->items[i].IsEmpty()) {
-                continue;
-            }
-            for (s32 j = i + 1; j < 4; j++) {
-                if (!gracie->items[j].IsEmpty() && GetFtrShape(&gracie->items[i]) < GetFtrShape(&gracie->items[j])) {
-                    SvFgName tmp(gracie->items[i]);
-                    gracie->items[i] = gracie->items[j];
-                    gracie->items[j] = tmp;
-                }
-            }
-        }
-    }
-
-    // the two mannequins wear unsold clothes of the shop (0: GetClothesSex 1 or 2, 1: 0 or 2)
-    for (s32 k = 0; k < 2; k++) {
-        SvMannequin* mannequin = &gracie->mannequins[k];
-        mannequin->Clear();
-        SvFgNameSet set;
-        for (s32 j = 0; j < 18; j++) {
-            SvFgName item = Func711584(gracie, j);
-            if (!item.IsEmpty() && !Func711604(gracie, j)) {
-                bool isFit;
-                if (k != 0) {
-                    isFit = GetClothesSex(&item) == 0 || GetClothesSex(&item) == 2;
-                } else {
-                    isFit = GetClothesSex(&item) == 1 || GetClothesSex(&item) == 2;
-                }
-                if (isFit) {
-                    Func302F80(&set, &item);
-                }
-            }
-        }
-        while (Func302FC0(&set) > 1) {
-            SvFgName item = PickFgName(&set);
-            RemoveFgName(&set, &item);
-            switch (item.GetKind()) {
-            case item::KIND_TOPS:
-            case item::KIND_ONE_PIECE_OUTFIT:
-                if (mannequin->GetTops()->IsEmpty() &&
-                    (mannequin->GetBottom()->IsEmpty() || IsNotDressOrBottoms(&item))) {
-                    mannequin->topWear = item;
-                }
-                break;
-            case item::KIND_BOTTOMS:
-                if (mannequin->GetBottom()->IsEmpty() &&
-                    (mannequin->GetTops()->IsEmpty() || IsNotDressOrBottoms(mannequin->GetTops()))) {
-                    mannequin->bottomWear = item;
-                }
-                break;
-            case item::KIND_ACCE:
-                if (mannequin->GetAccessory()->IsEmpty() &&
-                    (mannequin->GetHat()->IsEmpty() || Func303238(mannequin->GetHat()))) {
-                    mannequin->accessory = item;
-                }
-                break;
-            case item::KIND_CAP:
-                if (mannequin->GetHat()->IsEmpty() &&
-                    (mannequin->GetAccessory()->IsEmpty() || Func303238(&item))) {
-                    mannequin->hat = item;
-                }
-                break;
-            case item::KIND_SHOES:
-                if (mannequin->GetShoes()->IsEmpty()) {
-                    mannequin->shoes = item;
-                }
-                break;
-            case item::KIND_SOCKS:
-                if (mannequin->GetSocks()->IsEmpty()) {
-                    mannequin->socks = item;
-                }
-                break;
-            default:
-                break;
-            }
-        }
-    }
-}
-
-// 0x00108ADC (name is ours)
-void UpdateKicksStock(SvKicksShop* kicks)
-{
-    for (s32 i = 0; i < 6; i++) {
-        kicks->items[i] = SvFgName::s_Empty;
-        kicks->isItemSold[i] = 0;
-    }
-    {
-        SvFgNameSet set;
-        set.AddOfKind(item::KIND_SHOES, item::GROUP_KICKS, false);
-        Func30031C(&kicks->items[0], 4, &set);
-    }
-    {
-        SvFgNameSet set;
-        set.AddOfKind(item::KIND_SOCKS, item::GROUP_KICKS, false);
-        Func30031C(&kicks->items[4], 2, &set);
-    }
-}
-
-// 0x00108B84 (name is ours)
-void UpdateKicksUnlock(SvKicksShop* kicks, s32 days)
-{
-    if (kicks == NULL) {
-        return;
-    }
-    switch (kicks->unlockStatus) {
-    case 0: {
-        // locked: the days count down; built once the Able Sisters and Labelle took 8000 Bells
-        if (days > 0 && kicks->unk_0x0 > 0) {
-            kicks->unk_0x0 -= days;
-            if (kicks->unk_0x0 <= 0) {
-                kicks->unk_0x0 = 0;
-            }
-        }
-        u64 total = 0;
-        const SvTownShops* shops = &GetGardenData()->townData.shops;
-        if (shops != NULL) {
-            total = static_cast<s32>(shops->ableSisters.unk_0x34.Get());
-        }
-        if (shops != NULL) {
-            total += shops->labelle.unk_0x24.Get();
-        }
-        if (total >= 8000 && kicks->unk_0x0 <= 0) {
-            kicks->SetUnlockStatus(1);
-        }
-        break;
-    }
-    case 1:
-        // being built: done when the days have passed
-        if (days > 0 && kicks->unk_0x0 > 0) {
-            kicks->unk_0x0 -= days;
-            if (kicks->unk_0x0 <= 0) {
-                kicks->unk_0x0 = 0;
-                kicks->SetUnlockStatus(2);
-            }
-        }
-        break;
-    case 2:
-        if (days > 0 && kicks->unk_0x4 > 0) {
-            kicks->unk_0x4 -= days;
-            if (kicks->unk_0x4 <= 0) {
-                kicks->unk_0x4 = 0;
-            }
-        }
-        break;
     }
 }
 
@@ -1011,5 +650,138 @@ void StrcBbsNotice::SetMayorWord(script::Phrase* phrase)
     if (mayor != 4) {
         script::WordFix<9> word = Func300AF4(mayor);
         phrase->SetWord2B4(word, 0);
+    }
+}
+
+// 0x00107534 (name is ours)
+void BeginBulletinBoardPostCount()
+{
+    g_BulletinBoardPostCount = 0;
+}
+
+// 0x00107540 (name is ours)
+void SvBulletinBoard::SortPostedMessages()
+{
+    s32 num;
+    for (num = 0; num < MESSAGE_NUM; num++) {
+        if (!(bBoardMessages[num].usedFlag & 1)) {
+            break;
+        }
+    }
+    s32 first = num - g_BulletinBoardPostCount;
+    if (first < 0) {
+        first = 0;
+    }
+    SvBulletinBoardMessage message;
+    // (an insertion sort of the posted messages, which are the last ones)
+    for (s32 i = first + 1; i < num; i++) {
+        const SvDate& date = bBoardMessages[i].messageDate;
+        if (event::CompareSvDate(&bBoardMessages[i - 1].messageDate, date.year, date.month, date.day) > 0) {
+            message = bBoardMessages[i];
+            bBoardMessages[i] = bBoardMessages[i - 1];
+            s32 j = i - 1;
+            while (j > first) {
+                if (event::CompareSvDate(&bBoardMessages[j - 1].messageDate, message.messageDate.year,
+                                  message.messageDate.month, message.messageDate.day) <= 0) {
+                    break;
+                }
+                bBoardMessages[j] = bBoardMessages[j - 1];
+                j--;
+            }
+            bBoardMessages[j] = message;
+        }
+    }
+}
+
+// 0x00107630 (name is ours)
+void SvBulletinBoard::RemoveMessage(s32 index)
+{
+    if (static_cast<u32>(index) >= MESSAGE_NUM) {
+        return;
+    }
+    SvBulletinBoardMessage* last = &bBoardMessages[index];
+    for (s32 i = index + 1; i < MESSAGE_NUM; i++) {
+        if (!(bBoardMessages[i].usedFlag & 1)) {
+            break;
+        }
+        *last = bBoardMessages[i];
+        last = &bBoardMessages[i];
+    }
+    memset(last, 0, sizeof(*last));
+}
+
+// 0x00107678 (name is ours)
+void EndBulletinBoardPostCount()
+{
+    g_BulletinBoardPostCount = -1;
+}
+
+// 0x001083F8 (name is ours)
+void SortPostedBulletinBoardMessages()
+{
+    if (g_BulletinBoardPostCount > 1) {
+        GetGardenData()->townData.bulletinBoard.SortPostedMessages();
+    }
+}
+
+// 0x0010841C (name is ours)
+SvBulletinBoardMessage* SvBulletinBoard::GetMessage(s32 index)
+{
+    if (static_cast<u32>(index) >= MESSAGE_NUM) {
+        return NULL;
+    }
+    return &bBoardMessages[index];
+}
+
+// 0x00108430 (name is ours)
+SvBulletinBoard::SvBulletinBoard()
+{
+    // (only the members are built)
+}
+
+// 0x003011F4 (name is ours)
+DECOMP_NOINLINE SvBulletinBoardMessage::SvBulletinBoardMessage() : playerName(), townName(), message(), messageDate(), usedFlag(0)
+{
+}
+
+// (a message of the bulletin board is written: the receiver of the mail system writes it from the label of the file;
+// the callback gets the phrase first to set its words; a and b are the name and the town of the writer, see
+// NoticeLoadAdapt::Load)
+// 0x003020CC
+DECOMP_NOINLINE bool SvBulletinBoardMessage::Func3020CC(const char* file, s32 label, const nn::fnd::DateTimeParameters* date, const script::IWord* a, const script::IWord* b, sead::IDelegate1<script::Phrase*>* callback)
+{
+    NoticeLoadAdapt adapt;
+    adapt.Begin();
+    if (callback != NULL) {
+        callback->invoke(adapt.GetPhrase());
+    }
+    adapt.Load(this, file, label, date, a, b);
+    adapt.End();
+    return adapt.IsDone();
+}
+
+// (the message goes into the first unused place; when all are used, the oldest one is dropped and the others move up)
+// 0x00302120 (name is ours)
+DECOMP_NOINLINE void SvBulletinBoard::Func302120(const SvBulletinBoardMessage* message)
+{
+    s32 i = 0;
+    do {
+        if (!(bBoardMessages[i].usedFlag & 1)) {
+            break;
+        }
+        i++;
+    } while (i < MESSAGE_NUM);
+    SvBulletinBoardMessage* place;
+    if (i < MESSAGE_NUM) {
+        place = &bBoardMessages[i];
+    } else {
+        for (s32 j = 1; j < MESSAGE_NUM; j++) {
+            bBoardMessages[j - 1] = bBoardMessages[j];
+        }
+        place = &bBoardMessages[MESSAGE_NUM - 1];
+    }
+    *place = *message;
+    if (g_BulletinBoardPostCount >= 0) {
+        g_BulletinBoardPostCount++;
     }
 }

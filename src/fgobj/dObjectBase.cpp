@@ -285,7 +285,7 @@ void fgobj::ObjectBase::Setup(const SvFgName& item, s32 x, s32 z, bool useObject
         SetupItem(x, z, useObjectHeight);
         return;
     }
-    if (Func769190(&item)) {
+    if (item.Func769190()) {
         const void* model;
         if (s_IsOutdoor) {
             model = GetItemModel("fg_wrapping_out");
@@ -534,7 +534,7 @@ void fgobj::ObjectBase::InitializeShadow()
         }
         return;
     }
-    if (m_Item.IsUsual() || Func769190(&m_Item)) {
+    if (m_Item.IsUsual() || m_Item.Func769190()) {
         m_Flags |= FLAG_HAS_SHADOW;
         m_ShadowSize = ITEM_SHADOW_SIZE;
         m_ShadowKind = 0;
@@ -656,7 +656,7 @@ void fgobj::ObjectBase::PlayLandSound(bool isNormal)
 {
     if (isNormal) {
         u32 sound = SE_OBJ_ITEM_CMN_LAND;
-        if (!Func769190(&m_Item)) {
+        if (!m_Item.Func769190()) {
             if (!m_Item.IsUsual()) {
                 return;
             }

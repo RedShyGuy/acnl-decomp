@@ -7,9 +7,6 @@
 
 struct SvNpc;
 
-// (Thumb) once per villager (status bit unk_0x2_2): when the camping car info data belongs to the model of the villager,
-// its furniture items 0..15 are replaced by the equal items of the info (see TakeCampingCarItem)
-void Func1134AC(SvNpc* npc, const void* data); // 0x001134AC
 
 // (game code that AcNpc calls, not decompiled yet; names after the addresses, meanings unknown)
 namespace stage {

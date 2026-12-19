@@ -58,8 +58,6 @@ void UpdateGrassAndHouseRoomsDay(s32 days, const nn::fnd::DateTimeParameters* to
                 u32 zero); // 0x001182C8 (Thumb)
 void Func2A7220(u8* weedingFlags, s32 days, bool isWhilePlaying); // 0x002A7220
 void Func27AAB0(SvPlayerData* players, s32 days, const nn::fnd::DateTimeParameters* today); // 0x0027AAB0
-void Func10EA0C(SvNpc* npcs, s32 days, bool isWhilePlaying); // 0x0010EA0C (Thumb; rebuilds g_BirthdayVillagers)
-void Func32CE3C(SvTownDataUnk1C7A8* data); // 0x0032CE3C
 void PostEventNotices(s32 days, const nn::fnd::DateTimeParameters* today); // 0x00107688 (Thumb)
 void Func6144D4(SvTime* time, s32 days); // 0x006144D4
 void Func5D4578(const nn::fnd::DateTimeParameters* today, s32 days); // 0x005D4578
@@ -75,7 +73,6 @@ struct SvTownShops;
 struct TownEvaluation;
 void PostTownNotices(s32 days, const nn::fnd::DateTimeParameters* today); // 0x00107F80 (Thumb)
 void PostClubLolOpenedNotice(s32 days, const nn::fnd::DateTimeParameters* today); // 0x00107FA8 (Thumb)
-void Func10F0AC(SvNpc* npcs, s32 days, bool isWhilePlaying); // 0x0010F0AC (Thumb)
 void Func24C7A4(s32 days); // 0x0024C7A4
 void Func27B07C(SvPlayerData* players, s32 days, const nn::fnd::DateTimeParameters* today); // 0x0027B07C
 void Func2A77F8(); // 0x002A77F8

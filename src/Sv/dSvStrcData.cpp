@@ -5,6 +5,10 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "stage/stage_Extern.h"
+#include "decomp.h"
+#include "Bs/dBsNpcMgrExtern.h"
+#include "Other/dCatalogList.h"
+#include "Sv/dSvTown.h"
 
 namespace {
 // the number of the normal / event structures (name is ours)
@@ -376,4 +380,11 @@ void SvTownDataUnk1AE90::Clear()
 bool SvTownDataUnk1AE90::HasStructure() const
 {
     return !strc.IsEmpty();
+}
+
+// (Func302704 falls through it into SvStrc::GetId)
+// 0x003026FC (name is ours)
+SvStrc* SvPwpProject::GetStrc()
+{
+    return &strcs;
 }

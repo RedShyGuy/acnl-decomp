@@ -66,12 +66,6 @@ bool HasSnowedYesterday(const nn::fnd::DateTimeParameters* date); // 0x0016924C
 u8* GetFieldGrassData(FieldGrass* grass); // 0x00614384
 // (ARM) the day change of the four player houses (Func10A1A0 for each)
 void UpdatePlayerHousesDay(SvPlayerHouseList* houses, s32 days); // 0x002EC39C
-// (Thumb, in another part) the day change of a player house
-// (Thumb, src/Sv/dSvDayChangeBThumb.cpp) the day change of a player house: Func10BA08 and the six rooms (Func10B9AC);
-// a finished upgrade unlocks the secret storage (unk_0x7_6 without unk_0x7_7); with the loan repaid (and not
-// bit 7 of unk_0x11_4) a built room 1 with one of the rooms 2..5 or a size above 2 sets unk_0x30_5; then the cockroaches
-// (none in the own house when the town flag unk_0xE_0 is set)
-void Func10A1A0(SvPlayerHouse* house, u32 player, s32 days); // 0x0010A1A0 (Thumb)
 struct SvRoom;
 struct SvCockroachData;
 // (Thumb, in another part, not written; names after the address) the day change of the exterior of a house / of a room
@@ -105,25 +99,3 @@ extern const s8 s_RoomSlotOffsets2B[4][2];
 s32 Func118C8C(const SvNpc* npcs); // 0x00118C8C (Thumb)
 // an event (event::IsEventDay2) is today or tomorrow (no callers in code.bin)
 bool IsEventTodayOrTomorrow(); // 0x0011941C (Thumb)
-// the item is one of the ten furniture items (Func30B5A8) of the villager or of its four slots (Func31082C; then the
-// result of Func11AC64 for the slot); no callers in code.bin
-bool HasNpcItem(SvNpc* npc, const SvFgName* item); // 0x00119950 (Thumb)
-// the index 0..15 of the item in the list Func310880 of the villager, -1 if not there or empty (no callers in code.bin)
-s32 FindNpcItemIndex(SvNpc* npc, const SvFgName* item); // 0x0011A1EE (Thumb)
-// the villager has something left to give (furniture 14/15 unless the villager entry forbids it, else one of the ten
-// furniture items that is not bound to a slot, an insect/fish, worth 10000 or more or Func3132A8); no callers in code.bin
-bool HasNpcGivableItem(SvNpc* npc); // 0x0011A230 (Thumb)
-// Func2FB6DC(date, the time unk_0x8BE of the villager; date NULL: the current date); no callers in code.bin
-bool IsAfterNpcTime(SvNpc* npc, const nn::fnd::DateTimeParameters* date); // 0x0011A41C (Thumb)
-// within 14 days of the date date2 of the villager (now and the current date), with unk_0x2508, the mail checker of the
-// letter scores more than a random number below 100
-bool Func11A458(SvNpc* npc, script::MailChecker* checker, u32 unused, const nn::fnd::DateTimeParameters* now); // 0x0011A458 (Thumb)
-// the furniture item index (Func30B5A8) is empty and of furniture type 0 / 11 / 8 (as in the original: an empty item has
-// no furniture type, so these are always false); no callers in code.bin
-bool IsNpcItemType0(SvNpc* npc, s32 index); // 0x0011A504 (Thumb)
-bool IsNpcItemType11(SvNpc* npc, s32 index); // 0x0011A56A (Thumb)
-bool IsNpcItemType8(SvNpc* npc, s32 index); // 0x0011A59E (Thumb)
-// the first empty slot 0..3 (Func31082C) of the villager, -1 if all are used (called by the requests 0x5B..)
-s32 FindNpcFreeSlot(SvNpc* npc); // 0x0011A538 (Thumb)
-// the shirt of the villager is a top or a one piece outfit; no callers in code.bin
-bool IsNpcShirtClothes(SvNpc* npc); // 0x0011A5D2 (Thumb)

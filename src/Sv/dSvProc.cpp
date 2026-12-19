@@ -157,7 +157,7 @@ DECOMP_ALWAYS_INLINE void InitializeTownMap()
 
 DECOMP_ALWAYS_INLINE SvNpc* GetNpcs()
 {
-    return GetGardenData()->GetNpcData()->npcs;
+    return GetGardenData()->GetNpcData()->villagers.npcs;
 }
 
 // (inline) the data counts as loaded
@@ -198,7 +198,7 @@ DECOMP_ALWAYS_INLINE void ApplyKind7()
     Func10F168(GetNpcs());
     Func116D0C();
     g_SvProc.FinishApply();
-    Func30C97C(GetNpcs(), 0, 0);
+    SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
 }
 
 DECOMP_ALWAYS_INLINE SvMovePlayerPls* GetMovePlayerPls()
@@ -219,7 +219,7 @@ void SvApplyBeforeGrowup()
     ftr::RefreshPocketDesigns();
     Func51D910();
     g_SvProc.FinishApply();
-    Func10CCA8(GetNpcs());
+    SvVillagers::FromNpcs(GetNpcs())->Func10CCA8();
 }
 
 // 0x005CD154 (name is ours)
@@ -265,7 +265,7 @@ void SvApplyTitleDemoTown()
     event::RequestReset();
     Func116D0C();
     g_SvProc.FinishApply();
-    Func30C97C(GetNpcs(), 0, 0);
+    SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
 }
 
 // 0x005CD478 (name is ours)
@@ -286,7 +286,7 @@ void SvApplyKind9()
 {
     Func116D0C();
     g_SvProc.FinishApply();
-    Func30C97C(GetNpcs(), 0, 0);
+    SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
     MarkLoaded();
     for (u32 i = 0; i < 4; i++) {
         SvPlayer* player = GetGardenData()->players.Get(static_cast<u8>(i));
@@ -314,8 +314,8 @@ void SvApplyNewResident()
     Func537EF8();
     g_SvProc.FinishApply();
     SvNpcData* npcData = GetGardenData()->GetNpcData();
-    Func30C97C(npcData->npcs, 0, 0);
-    npcData->sickness.Clear();
+    npcData->villagers.Func30C97C(0, 0);
+    npcData->villagers.sickness.Clear();
 }
 
 // 0x005CD7A4 (name is ours)
@@ -340,7 +340,7 @@ void SvApplyKind3()
     Func10F168(GetNpcs());
     Func116D0C();
     g_SvProc.FinishApply();
-    Func30C97C(GetNpcs(), 0, 0);
+    SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
     MarkLoaded();
 }
 
@@ -352,7 +352,7 @@ void SvApplyKind2()
 {
     Func116D0C();
     g_SvProc.FinishApply();
-    Func30C97C(GetNpcs(), 0, 0);
+    SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
     MarkLoaded();
 }
 

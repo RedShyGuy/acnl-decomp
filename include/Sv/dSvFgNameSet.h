@@ -169,6 +169,33 @@ private:
     // (inline in the original) a name of a town group (item::GROUP_TOWN_0..3) is added with the share of its group in
     // percent (GetRandom(100) below it); other groups are not added
     DECOMP_ALWAYS_INLINE void AddNameByShare(u32 group, u32 name, u32 share0, u32 share1, u32 share2, u32 share3);
+
+public:
+    // (name is ours) furniture (item::KIND_DUMMY_FTR) of a ParamItemEntry::type (low four bits) is added to the set by the
+    // item groups of the town (SvTownDataUnkEE28; outside of a Japanese town without the Japan-only items): mode 1 each
+    // item of the groups GROUP_TOWN_0..3 by the share of its group in percent, without the group of the rarest rank;
+    // 2 the same with all four groups; 3 one of the modes 5..7 at random; 4 the modes 5, 6 and 7; 5..8 all items of the
+    // group of the rank 0..3; other modes all items of the group with the number of the mode. When the set stays empty,
+    // mode 5 is tried (modes 1 and 2), then the first item of the type (of the group). The modes 3..8 are the values of
+    // SvFgNameSet::Pick, but 1 and 2 are swapped against PICK_BY_SHARE / PICK_BY_SHARE_NOT_RAREST (checked against
+    // SvFgNameSet::AddOfKindByShare 0x006F376C, where 2 leaves out the rarest group)
+    void AddTownFurniture(u32 type, u32 mode); // 0x0031A1D4
+    void Func2FC32C(); // 0x002FC32C
+    // all items of an item kind are added to the set (the item name range of the kind)
+    void Func302978(u8 kind); // 0x00302978
+    bool Func302A90(u32 pick); // 0x00302A90 (the flower picking passes 74; meaning unknown)
+    // an item is added to the set / one of the set at random (the random number scaled to the items in it)
+    void Func302F80(const SvFgName* item); // 0x00302F80
+    u32 Func302FC0() const; // 0x00302FC0
+    // only the items of the set whose value of the high four bits of byte 0x15 of the item parameters (values 0..6) is
+    // value stay (isWith4: also those of the value 4); false when none stays (then a random item of the set is kept)
+    bool KeepByte15High(u32 value, bool isWith4); // 0x00304B2C
+    SvFgName PickFgName(); // 0x002FED5C
+    // the item leaves the set unless it is its last one (false: not removed)
+    bool RemoveFgName(const SvFgName* name); // 0x002FED0C
+    // (SvFgNameSet, a set of item names to pick from at random, is in Sv/dSvFgNameSet.h)
+    void SetupFgNameSet(s32 group); // 0x002FC334 (item::Group)
+
 };
 ASSERT_SIZE(SvFgNameSet, 0x2E8);
 

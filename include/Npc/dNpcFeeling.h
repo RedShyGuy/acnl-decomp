@@ -91,8 +91,14 @@ struct NpcNmlRecord
     static void Func1AF1EC(u8* bits, bool on); // 0x001AF1EC
     // (a bit of the bit set at +0; name after the address)
     static void Func309828(void* bits, u32 bit, bool on); // 0x00309828
+    void ClearNpcNmlRecordFlag(u32 bit); // 0x0030E8F8
+    // a bit (0..28) of the bit set at the start of the record (NpcNmlRecord::Func309828 sets it)
+    bool IsNpcNmlRecordBit(u32 bit) const; // 0x0030E8C4
+    // the bit of unk_0x44 of a record of a villager on the field
+    bool IsNpcNmlRecordUnk44Bit(u32 bit) const; // 0x00309A00
+    // a bit of unk_0x44 of the record is set / cleared
+    void SetNpcNmlRecordFlag(u32 bit); // 0x0030E8E4
+
 };
 ASSERT_SIZE(NpcNmlRecord, 0x50);
 
-// the record of npc (NULL: the villager has none)
-NpcNmlRecord* FindNpcNmlRecord(const SvNpc* npc); // 0x0030C75C

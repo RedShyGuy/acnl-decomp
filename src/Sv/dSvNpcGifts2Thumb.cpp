@@ -34,7 +34,7 @@ SvFgName PickReplyPresent(const SvFgName* exclude)
         set.AddOfKind(item::KIND_FRUIT, 0, false);
     }
     if (!exclude->IsEmpty()) {
-        RemoveFgName(&set, exclude);
+        set.RemoveFgName(exclude);
     }
-    return PickFgName(&set);
+    return set.PickFgName();
 }

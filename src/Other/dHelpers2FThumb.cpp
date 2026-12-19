@@ -53,7 +53,7 @@ void Func2FAF88(TownEvaluation* result)
     SvTownMap* map = &GetGardenPlus()->data.townData.townMap;
     for (u32 blockZ = 0; blockZ < 4; blockZ++) {
         for (u32 blockX = 0; blockX < 5; blockX++) {
-            SvFgName* item = Func2FAECC(map, blockX, blockZ)->GetFg(0, 0);
+            SvFgName* item = map->Func2FAECC(blockX, blockZ)->GetFg(0, 0);
             for (u32 z = 0; z < 16; z++) {
                 for (u32 x = 0; x < 16; x++, item++) {
                     if (item->IsUsual()) {
@@ -180,107 +180,3 @@ void Func2FAF88(TownEvaluation* result)
     }
 }
 
-// 0x002FB714 (Thumb) (name is ours)
-void SpoilAllTurnips()
-{
-    ForEachTownItem(SpoilTownTurnip, NULL);
-    ForEachIslandItem(SpoilTownTurnip, NULL);
-    const SvFgName spoiled(SvFgName::NAME_SPOILED_TURNIPS);
-    SvPlayerData* players = &GetGardenData()->players;
-    for (u32 i = 0; i < 4; i++) {
-        SvPlayer* player = players->Get(static_cast<u8>(i));
-        if (!player->playerInfo.IsValid()) {
-            continue;
-        }
-        for (u32 slot = 0; slot < 16; slot++) {
-            if (player->inventory.GetItem(slot)->GetKind() == item::KIND_KABU) {
-                Func2BFF98(&player->inventory, slot, &spoiled, 0, 1);
-            }
-        }
-        for (u32 index = 0; index < 40; index++) {
-            if (Func720E88(player->islandBox, index)->GetKind() == item::KIND_KABU) {
-                Func2D4FA4(player->islandBox, index, spoiled);
-            }
-        }
-        for (u32 holder = 0; holder < 3; holder++) {
-            for (u32 page = 0; page < 6; page++) {
-                for (u32 slot = 0; slot < 10; slot++) {
-                    if (Func76FEE0(player->dressers, holder, page, slot)->GetKind() == item::KIND_KABU) {
-                        Func6CD864(player->dressers, holder, page, slot, &spoiled);
-                    }
-                }
-            }
-        }
-        SvSecretStorage* storage = GetSecretStorage(GetSharedData(), static_cast<u8>(i));
-        for (u32 holder = 0; holder < 4; holder++) {
-            for (u32 page = 0; page < 9; page++) {
-                for (u32 slot = 0; slot < 10; slot++) {
-                    if (GetSecretStorageItem(storage, holder, page, slot)->GetKind() == item::KIND_KABU) {
-                        Func6CDAC0(storage, holder, page, slot, &spoiled);
-                    }
-                }
-            }
-        }
-    }
-    // the houses of the players and the rooms of the museum
-    for (s32 name = FIELD_NAME_PLAYER_HOUSE_0_1F; name < FIELD_NAME_MUSEUM_SHOWROOM_1; name++) {
-        Field* field = stage::GetField(static_cast<FieldName>(static_cast<u8>(name)));
-        if (field == NULL) {
-            continue;
-        }
-        for (s32 z = 0; z < 16; z++) {
-            for (s32 x = 0; x < 16; x++) {
-                const SvFgName* item = field->GetFg(x, z, 0);
-                if (item != NULL && item->GetKind() == item::KIND_KABU) {
-                    field->PlaceItem(spoiled, x, z, 0);
-                }
-                item = field->GetFg(x, z, 1);
-                if (item != NULL && item->GetKind() == item::KIND_KABU) {
-                    field->PlaceItem(spoiled, x, z, 1);
-                }
-            }
-        }
-    }
-    for (s32 name = FIELD_NAME_MUSEUM_SHOWROOM_1; name <= FIELD_NAME_MUSEUM_SHOWROOM_4; name++) {
-        Field* field = stage::GetField(static_cast<FieldName>(static_cast<u8>(name)));
-        if (field == NULL) {
-            continue;
-        }
-        for (s32 z = 0; z < 16; z++) {
-            for (s32 x = 0; x < 16; x++) {
-                const SvFgName* item = field->GetFg(x, z, 0);
-                if (item != NULL && item->GetKind() == item::KIND_KABU) {
-                    field->PlaceItem(spoiled, x, z, 0);
-                }
-                item = field->GetFg(x, z, 1);
-                if (item != NULL && item->GetKind() == item::KIND_KABU) {
-                    field->PlaceItem(spoiled, x, z, 1);
-                }
-            }
-        }
-    }
-    // the lost and found
-    SvLostAndFound* lostAndFound = &GetGardenData()->townData.lostAndFound;
-    for (u32 index = 0; index < 16; index++) {
-        if (GetLostAndFoundItem(lostAndFound, index)->GetKind() == item::KIND_KABU) {
-            lostAndFound->SetAtKeepValue(index, spoiled);
-        }
-    }
-}
-
-// 0x002FE468 (Thumb) (name is ours)
-s32 BitSet32::PickRandom() const
-{
-    if (count != 0) {
-        u32 n = Func2FF638(count);
-        for (s32 i = 0; i < static_cast<s32>(num); i++) {
-            if (bits & (1u << i)) {
-                if (n == 0) {
-                    return i;
-                }
-                n--;
-            }
-        }
-    }
-    return -1;
-}

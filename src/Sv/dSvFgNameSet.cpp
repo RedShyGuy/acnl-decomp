@@ -11,6 +11,14 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
+#include "Other/dAddressBook.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "field/dFieldBuilderUtil.h"
+#include "Sv/dSvTown.h"
+#include "Sv/dSvFgName.h"
+#include "decomp.h"
+#include "hha/dHha.h"
+#include "Sv/dSvShopZakkaExtern.h"
 
 // The filters of the sets of item names (the code from 0x006F10C8, the constructor and copies in the shared code;
 // all names are ours).
@@ -677,7 +685,7 @@ void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isAnyRegion)
 }
 
 // 0x006F3458 (name is ours)
-void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion)
+DECOMP_NOINLINE void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion)
 {
     if (pick == PICK_BY_SHARE_NOT_RAREST || pick == PICK_BY_SHARE) {
         if (isWithoutFunc749288) {
@@ -899,4 +907,406 @@ bool SvFgNameSet::KeepParamKind(u32 paramKind)
         }
     }
     return KeepIfEmpty(kept);
+}
+
+namespace {
+// (inline) the ParamItemEntry::type of an entry (14 and more count as 0)
+DECOMP_ALWAYS_INLINE u32 GetFurnitureType(const item::ParamItemEntry* entry)
+{
+    u32 type = entry->type & 0xF;
+    if (type >= 14) {
+        type = 0;
+    }
+    return type;
+}
+
+// (inline) the item::Group of an entry (GROUP_NUM and more count as 0)
+DECOMP_ALWAYS_INLINE u32 GetFurnitureGroup(const item::ParamItemEntry* entry)
+{
+    return entry->group < item::GROUP_NUM ? entry->group : 0;
+}
+
+// (inline) the item id is added to the set (only a usual item)
+DECOMP_ALWAYS_INLINE void AddFurnitureId(SvFgNameSet* set, u32 id)
+{
+    if (id <= SvFgName::USUAL_BEGIN + SvFgName::USUAL_COUNT - 1) {
+        const u32 index = id - SvFgName::USUAL_BEGIN;
+        set->bits[index >> 5] |= 1u << (index & 31);
+    }
+}
+} // namespace
+
+// 0x002FC32C (name is ours)
+void SvFgNameSet::Func2FC32C()
+{
+    SetupFgNameSet(item::GROUP_WALL_FURNITURE);
+}
+
+// 0x002FC334 (name is ours)
+void SvFgNameSet::SetupFgNameSet(s32 group)
+{
+    if (group == SvFgNameSet::PICK_RANK_0_TO_2) {
+        AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_0, false, false);
+        AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_1, false, false);
+        AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_2, false, false);
+        AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_0, false, false);
+        AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_1, false, false);
+        AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_2, false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_0, false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_1, false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_2, false, false);
+        return;
+    }
+    if (group == SvFgNameSet::PICK_RANDOM_RANK_0_TO_2) {
+        switch (GetRandom(3)) {
+        case 0:
+            AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_0, false, false);
+            AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_0, false, false);
+            AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_0, false, false);
+            break;
+        case 1:
+            AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_1, false, false);
+            AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_1, false, false);
+            AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_1, false, false);
+            break;
+        case 2:
+            AddOfKind(item::KIND_DUMMY_WALL, SvFgNameSet::PICK_RANK_2, false, false);
+            AddOfKind(item::KIND_CARPET, SvFgNameSet::PICK_RANK_2, false, false);
+            AddOfKind(item::KIND_DUMMY_FTR, SvFgNameSet::PICK_RANK_2, false, false);
+            break;
+        }
+        return;
+    }
+    if (group == SvFgNameSet::PICK_BY_SHARE || group == SvFgNameSet::PICK_BY_SHARE_NOT_RAREST) {
+        AddOfKind(item::KIND_DUMMY_WALL, group, false, false);
+        AddOfKind(item::KIND_CARPET, group, false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, group, false, false);
+        return;
+    }
+    const SvTownDataUnkEE28 ranks(GetGardenData()->townData.unk_0xEE28);
+    if (group == SvFgNameSet::PICK_RANK_0) {
+        AddOfKind(item::KIND_DUMMY_WALL, ranks.GetGroupOfRank0(item::KIND_DUMMY_WALL), false, false);
+        AddOfKind(item::KIND_CARPET, ranks.GetGroupOfRank0(item::KIND_CARPET), false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, ranks.GetGroupOfRank0(item::KIND_DUMMY_FTR), false, false);
+    } else if (group == SvFgNameSet::PICK_RANK_1) {
+        AddOfKind(item::KIND_DUMMY_WALL, ranks.GetGroupOfRank1(item::KIND_DUMMY_WALL), false, false);
+        AddOfKind(item::KIND_CARPET, ranks.GetGroupOfRank1(item::KIND_CARPET), false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, ranks.GetGroupOfRank1(item::KIND_DUMMY_FTR), false, false);
+    } else if (group == SvFgNameSet::PICK_RANK_2) {
+        AddOfKind(item::KIND_DUMMY_WALL, ranks.GetGroupOfRank2(item::KIND_DUMMY_WALL), false, false);
+        AddOfKind(item::KIND_CARPET, ranks.GetGroupOfRank2(item::KIND_CARPET), false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, ranks.GetGroupOfRank2(item::KIND_DUMMY_FTR), false, false);
+    } else if (group == SvFgNameSet::PICK_RANK_3) {
+        AddOfKind(item::KIND_DUMMY_WALL, ranks.GetGroupOfRank3(item::KIND_DUMMY_WALL), false, false);
+        AddOfKind(item::KIND_CARPET, ranks.GetGroupOfRank3(item::KIND_CARPET), false, false);
+        AddOfKind(item::KIND_DUMMY_FTR, ranks.GetGroupOfRank3(item::KIND_DUMMY_FTR), false, false);
+    } else {
+        // all items of the group (outside of a Japanese town without the items only for Japan)
+        const SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
+        const item::ParamItemEntry* entry = item::GetParamItemEntry(first);
+        const bool isJapan = (GetGardenData()->townData.region >> 4) == 0;
+        for (u32 i = 0; i < SvFgName::USUAL_COUNT; i++, entry++) {
+            u32 entryGroup = entry->group;
+            if (entryGroup >= item::GROUP_NUM) {
+                entryGroup = 0;
+            }
+            if (entryGroup == static_cast<u32>(group) && (isJapan || !(entry->unk_0x1B[0] & 1))) {
+                SetBit(i);
+            }
+        }
+    }
+}
+
+// 0x002FED0C (name is ours)
+bool SvFgNameSet::RemoveFgName(const SvFgName* name)
+{
+    if (Count() <= 1) {
+        return false;
+    }
+    return Reset(*name);
+}
+
+// 0x002FED5C (name is ours)
+SvFgName SvFgNameSet::PickFgName()
+{
+    const u32 count = Func302FC0();
+    if (count != 0) {
+        return SvFgName(static_cast<SvFgName::ID>(GetNthBit(GetRandom(count)) + SvFgName::USUAL_BEGIN));
+    }
+    return SvFgName::s_Empty;
+}
+
+// (all items of a kind are added; outside of a Japanese town without the items only for Japan)
+// 0x00302978
+void SvFgNameSet::Func302978(u8 kind)
+{
+    const ItemNameRange* range = Func5360A8(kind);
+    const u16 first = range->first;
+    const u16 last = range->last;
+    const u32 count = range->count;
+    const s32 begin = first - SvFgName::USUAL_BEGIN;
+    const s32 end = last - SvFgName::USUAL_BEGIN;
+    const s32 beginWord = begin >> 5;
+    const s32 endWord = end >> 5;
+    bits[beginWord] |= 0xFFFFFFFFu << (begin & 31);
+    for (u32 i = beginWord + 1; i < static_cast<u32>(endWord); i++) {
+        bits[i] = 0xFFFFFFFFu;
+    }
+    const u32 endMask = 0xFFFFFFFFu >> (31 - (end & 31));
+    if (beginWord != endWord) {
+        bits[endWord] |= endMask;
+    } else {
+        bits[endWord] &= endMask;
+    }
+    if ((GetGardenData()->townData.region >> 4) == 0) {
+        return;
+    }
+    SvFgName firstName(static_cast<SvFgName::ID>(first));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(firstName);
+    for (u32 i = 0; i < count; i++, entry++) {
+        if (entry->unk_0x1B[0] & 1) {
+            const u32 name = first + i;
+            if (name <= SvFgName::USUAL_BEGIN + SvFgName::USUAL_COUNT - 1) {
+                const u32 index = name - SvFgName::USUAL_BEGIN;
+                bits[index >> 5] &= ~(1u << (index & 31));
+            }
+        }
+    }
+}
+
+// (only the items of a group stay: pick is SvFgNameSet::PICK_RANK_0..3 for the walls, carpets and furniture by the ranks
+// of the town, otherwise a group; a random item is kept when none stays. The group of the last wall, carpet or
+// furniture also applies to the following items of other kinds, as in the original; false when none stays)
+// 0x00302A90
+bool SvFgNameSet::Func302A90(u32 pick)
+{
+    const u32 num = Count();
+    const SvTownDataUnkEE28 ranks(GetGardenData()->townData.unk_0xEE28);
+    const s32 kept = GetNthBit(GetRandom(num));
+    u32 group = pick;
+    SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(first);
+    for (u32 i = 0; i < SvFgName::USUAL_COUNT; i++, entry++) {
+        const u32 kind = entry->kind;
+        if (kind < item::KIND_END &&
+            (kind == item::KIND_DUMMY_WALL || kind == item::KIND_CARPET || kind == item::KIND_DUMMY_FTR)) {
+            if (pick == SvFgNameSet::PICK_RANK_0) {
+                group = ranks.GetGroupOfRank0(kind);
+            } else if (pick == SvFgNameSet::PICK_RANK_1) {
+                group = ranks.GetGroupOfRank1(kind);
+            } else if (pick == SvFgNameSet::PICK_RANK_2) {
+                group = ranks.GetGroupOfRank2(kind);
+            } else if (pick == SvFgNameSet::PICK_RANK_3) {
+                group = ranks.GetGroupOfRank3(kind);
+            } else {
+                group = pick;
+            }
+        }
+        u32 entryGroup = entry->group;
+        if (entryGroup >= item::GROUP_NUM) {
+            entryGroup = 0;
+        }
+        if (entryGroup != group) {
+            ResetBit(i);
+        }
+    }
+    return KeepIfEmpty(kept);
+}
+
+// (the item is added to the set; the usual names up to 0x372A)
+// 0x00302F80
+void SvFgNameSet::Func302F80(const SvFgName* item)
+{
+    const u32 name = item->GetFgNameId();
+    if (name <= SvFgName::USUAL_BEGIN + SvFgName::USUAL_COUNT - 1) {
+        const u32 index = name - SvFgName::USUAL_BEGIN;
+        bits[index >> 5] |= 1u << (index & 31);
+    }
+}
+
+// (the number of items of the set)
+// 0x00302FC0
+DECOMP_NOINLINE u32 SvFgNameSet::Func302FC0() const
+{
+    return Count();
+}
+
+// 0x00304B2C (name is ours)
+bool SvFgNameSet::KeepByte15High(u32 value, bool isWith4)
+{
+    const s32 kept = PickRandomIndex();
+    SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(first);
+    if (isWith4) {
+        for (u32 i = 0; i < SvFgName::USUAL_COUNT; i++, entry++) {
+            u32 entryValue = entry->unk_0x12[3] >> 4;
+            if (entryValue >= 7) {
+                entryValue = 0;
+            }
+            if (entryValue != value && entryValue != 4) {
+                ResetBit(i);
+            }
+        }
+    } else {
+        for (u32 i = 0; i < SvFgName::USUAL_COUNT; i++, entry++) {
+            u32 entryValue = entry->unk_0x12[3] >> 4;
+            if (entryValue >= 7) {
+                entryValue = 0;
+            }
+            if (entryValue != value) {
+                ResetBit(i);
+            }
+        }
+    }
+    return KeepIfEmpty(kept);
+}
+
+// 0x0031A1D4 (name is ours)
+void SvFgNameSet::AddTownFurniture(u32 type, u32 mode)
+{
+    if (mode == 4) {
+        AddTownFurniture(type, 5);
+        AddTownFurniture(type, 6);
+        AddTownFurniture(type, 7);
+        return;
+    }
+    if (mode == 3) {
+        switch (GetRandom(3)) {
+        case 0:
+            AddTownFurniture(type, 5);
+            break;
+        case 1:
+            AddTownFurniture(type, 6);
+            break;
+        case 2:
+            AddTownFurniture(type, 7);
+            break;
+        }
+        return;
+    }
+
+    const SvTownDataUnkEE28 groups = GetGardenData()->townData.unk_0xEE28;
+    const ItemNameRange* range = Func5360A8(item::KIND_DUMMY_FTR);
+    const u16 first = range->first;
+    const u32 count = range->count;
+    SvFgName name(static_cast<SvFgName::ID>(first));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(name);
+    const bool isJapan = (GetGardenData()->townData.region >> 4) == 0;
+    if (mode == 1 || mode == 2) {
+        u32 shares[4];
+        shares[0] = groups.GetShareOfGroup0(item::KIND_DUMMY_FTR);
+        shares[1] = groups.GetShareOfGroup1(item::KIND_DUMMY_FTR);
+        shares[2] = groups.GetShareOfGroup2(item::KIND_DUMMY_FTR);
+        shares[3] = groups.GetShareOfGroup3(item::KIND_DUMMY_FTR);
+        const u32 rarest = mode == 1 ? groups.GetGroupOfRank3(item::KIND_DUMMY_FTR) : 0;
+        for (u32 i = 0; i < count; i++, entry++) {
+            if (GetFurnitureType(entry) != type || (!isJapan && (entry->unk_0x1B[0] & 1))) {
+                continue;
+            }
+            if (mode == 1 && GetFurnitureGroup(entry) == rarest) {
+                continue;
+            }
+            const u32 group = GetFurnitureGroup(entry);
+            if (group < item::GROUP_TOWN_0 || group > item::GROUP_TOWN_3) {
+                continue;
+            }
+            if (GetRandom(100) < shares[group - item::GROUP_TOWN_0]) {
+                AddFurnitureId(this, first + i);
+            }
+        }
+        if (Count() != 0) {
+            return;
+        }
+        AddTownFurniture(type, 5);
+        if (Count() != 0) {
+            return;
+        }
+        const item::ParamItemEntry* fallback = item::GetParamItemEntry(name);
+        if (fallback == NULL) {
+            return;
+        }
+        for (u32 i = 0; i < count; i++, fallback++) {
+            if (GetFurnitureType(fallback) == type && (isJapan || !(fallback->unk_0x1B[0] & 1))) {
+                AddFurnitureId(this, first + i);
+                return;
+            }
+        }
+        return;
+    }
+
+    u32 group;
+    if (mode == 5) {
+        group = groups.GetGroupOfRank0(item::KIND_DUMMY_FTR);
+    } else if (mode == 6) {
+        group = groups.GetGroupOfRank1(item::KIND_DUMMY_FTR);
+    } else if (mode == 7) {
+        group = groups.GetGroupOfRank2(item::KIND_DUMMY_FTR);
+    } else if (mode == 8) {
+        group = groups.GetGroupOfRank3(item::KIND_DUMMY_FTR);
+    } else {
+        group = mode;
+    }
+    for (u32 i = 0; i < count; i++, entry++) {
+        if (GetFurnitureType(entry) == type && GetFurnitureGroup(entry) == group &&
+            (isJapan || !(entry->unk_0x1B[0] & 1))) {
+            AddFurnitureId(this, first + i);
+        }
+    }
+    if (Count() != 0) {
+        return;
+    }
+    const item::ParamItemEntry* fallback = item::GetParamItemEntry(name);
+    if (fallback == NULL) {
+        return;
+    }
+    for (u32 i = 0; i < count; i++, fallback++) {
+        if (GetFurnitureType(fallback) == type && GetFurnitureGroup(fallback) == group) {
+            AddFurnitureId(this, first + i);
+            return;
+        }
+    }
+}
+
+namespace {
+// (inline) an item of the set at random is taken out of the set into item
+DECOMP_ALWAYS_INLINE void TakeRandomItem(SvFgName* item, SvFgNameSet* set, u32 count)
+{
+    const s32 index = set->GetNthBit(GetRandom(count));
+    const SvFgName name(static_cast<SvFgName::ID>(index + SvFgName::USUAL_BEGIN));
+    *item = name;
+    set->RemoveFgName(item);
+}
+} // namespace
+
+// (the items are taken out of the set at random; with fewer items in the set than places, the remaining places get
+// copies of the taken items; with an empty set all places are emptied first, and then, as in the original, num more
+// places behind the items are written)
+// 0x0030031C
+void Func30031C(SvFgName* items, u32 num, SvFgNameSet* set)
+{
+    const u32 count = set->Func302FC0();
+    if (count == 0) {
+        for (u32 i = 0; i < num; i++) {
+            *items = SvFgName::s_Empty;
+            items++;
+        }
+    }
+    if (num > count) {
+        SvFgName* taken = items;
+        for (u32 left = count; left != 0; left--) {
+            TakeRandomItem(items, set, left);
+            items++;
+            num--;
+        }
+        for (; num != 0; num--) {
+            *items = taken[GetRandom(count)];
+            items++;
+        }
+    } else {
+        for (u32 left = count; num != 0; left--) {
+            TakeRandomItem(items, set, left);
+            items++;
+            num--;
+        }
+    }
 }

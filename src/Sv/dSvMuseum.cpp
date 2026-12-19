@@ -11,6 +11,18 @@
 #include "script/dStrMgr.h"
 #include "script/dStrCommonLabel.h"
 #include <cstring>
+#include "Sv/dSvTown.h"
+#include "script/dScriptExtern.h"
+#include "Sv/dSvPlayer.h"
+#include "Other/dAddressBook.h"
+#include "Sv/dSvMyDesign.h"
+#include "Sv/dSvHouse.h"
+#include "script/dIWord.h"
+#include "Ac/dAcFtr.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "stage/stage_Api.h"
+#include "decomp.h"
+#include "hha/dHha.h"
 
 namespace {
 // (inline) the place of an item of a donated kind in the arrays (-1 for other kinds)
@@ -435,4 +447,70 @@ SvMuseumExhibit::SvMuseumExhibit()
 SvRoom* SvMuseumExhibit::GetRoom()
 {
     return &museumRoom;
+}
+
+namespace {
+// (inline) an item of the kind (index 0..num-1) that is shown in the room has a donation
+DECOMP_ALWAYS_INLINE bool HasDonationOfKindInRoom(const SvMuseum* museum, u8 kind, u32 num, u8 room)
+{
+    for (u32 i = 0; i < num; i++) {
+        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        if (item.GetMuseumRoomOfItem() == room && museum->GetDonor(item) != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// (inline) the number of donated items of a kind (as in dSvMuseum.cpp)
+DECOMP_ALWAYS_INLINE u32 CountDonatedOfKind(const SvMuseum* museum, u8 kind, u32 count)
+{
+    u32 donated = 0;
+    for (u32 i = 0; i < count; i++) {
+        const SvFgName item = SvFgName::MakeOfKind(kind, i);
+        if (museum->GetDonor(item) != 0) {
+            donated++;
+        }
+    }
+    return donated;
+}
+} // namespace
+
+// 0x00305B98 (name is ours)
+u32 SvMuseum::CountDonatedInsects() const
+{
+    return CountDonatedOfKind(this, item::KIND_INSECT, 72);
+}
+
+// 0x00305BEC (name is ours)
+u32 SvMuseum::CountDonatedFish() const
+{
+    const u32 fish = CountDonatedOfKind(this, item::KIND_FISH, 72);
+    return fish + CountDonatedOfKind(this, item::KIND_DIVE_FISH, 30);
+}
+
+// 0x00305C84 (name is ours)
+u32 SvMuseum::CountDonatedFossils() const
+{
+    return CountDonatedOfKind(this, item::KIND_FOSSIL, 67);
+}
+
+// 0x0076DEE0
+bool SvMuseum::HasDonationInRoom(u8 room)
+{
+    if (room >= stage::NAME_MUSEUM_INSECT_0 && room < stage::NAME_MUSEUM_INSECT_0 + 3) {
+        return HasDonationOfKindInRoom(this, item::KIND_INSECT, 72, room);
+    }
+    if (room >= stage::NAME_MUSEUM_FISH_0 && room < stage::NAME_MUSEUM_FISH_0 + 3) {
+        return HasDonationOfKindInRoom(this, item::KIND_FISH, 72, room) ||
+               HasDonationOfKindInRoom(this, item::KIND_DIVE_FISH, 30, room);
+    }
+    if (room >= stage::NAME_MUSEUM_FOSSIL_0 && room < stage::NAME_MUSEUM_FOSSIL_0 + 3) {
+        return HasDonationOfKindInRoom(this, item::KIND_FOSSIL, 67, room);
+    }
+    if (room >= stage::NAME_MUSEUM_PICTURE_0 && room < stage::NAME_MUSEUM_PICTURE_0 + 2) {
+        return HasDonationOfKindInRoom(this, item::KIND_PICTURE, 25, room) ||
+               HasDonationOfKindInRoom(this, item::KIND_SCULPTURE, 8, room);
+    }
+    return false;
 }

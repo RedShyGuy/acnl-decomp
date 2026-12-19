@@ -35,8 +35,6 @@ const u32 KIND_NUM = 155;
 } // namespace item
 
 
-// the pockets hold a usual amulet (item::KIND_AMULET) that is not wrapped (ITEM_APPEARANCE_DEFAULT)
-bool HasAmuletInPockets(const SvPlayerInventory* inventory); // 0x0023E72C
 
 // (game code of the player at the day change, not decompiled yet; meaning unknown) called for each player with a valid
 // personal id (index: its number 0..3), after Func6BD5A8 (Sv/dSvPlayer.h)
@@ -48,13 +46,7 @@ struct ParamItemEntry;
 // (a copy in the shared area, in src/Other/dDayHelpers2.cpp) the item has a furniture actor (ParamItemEntry::ftr 1..85) of the type 2
 // or 3 of ParamItemEntry::type (bits 4..7; Func7493C4: it can carry items on top)
 bool Func749354(const item::ParamItemEntry* entry); // 0x00749354
-// an item with a furniture actor of the type 1 of Func7493C4 that is no seat (IsSeatFurniture; meaning of the type unknown)
-bool Func3196E0(const SvFgName* item); // 0x003196E0
 struct SvNpcRef;
-// (Thumb) the bit of the villager in the word +0x8 of g_NpcDayState is set to isOn (nothing for a villager that is not in
-// the town); when it changes, every spot of both layers of the room of the current stage becomes active and
-// g_UnknownAD655C of the villager is cleared (meaning unknown)
-void Func319650(const SvNpcRef* npc, bool isOn); // 0x00319650 (Thumb)
 
 struct SvNpc;
 #include "sead/seadCheckedArray.h"
@@ -62,7 +54,6 @@ struct SvNpc;
 // fair pair, 0 a bad pair, 32 otherwise; 0 for an invalid race) and the sum of the values of their personalities,
 // the elements of their star signs and their races (0 if one of them is not set)
 u32 GetRaceCompatibility(u32 race, u32 other); // 0x0051FF20
-u32 GetVillagerCompatibility(const SvNpc* npc, const SvNpc* other); // 0x00520078
 
 struct SvPlayerMannequins;
 struct SvMannequin;
@@ -74,9 +65,6 @@ SvMannequin* GetHostMannequin(u32 index); // 0x002A7720
 // a letter "Mail_SP_Museum" with the mannequin is sent to the first player for each flag (the flag is cleared when it
 // was sent)
 void SendMannequinLetters(SvPlayerMannequins* mannequins); // 0x002A783C (name is ours)
-// the flag of each mannequin the player has received (playerFlags) but owns no more (pockets, island box, dressers,
-// first layer of the rooms) is set
-void FindLostMannequins(SvPlayer* player, void* rooms); // 0x002A7988 (name is ours)
 
 // (game globals cleared by Func1ADB80; meanings unknown, names after the addresses) four villagers (0x00177FF0 uses
 // them too), two s32 per entry and a byte
@@ -88,12 +76,3 @@ extern u8 g_Unknown9545F1;
 extern s8 g_Unknown9545F0;
 
 struct SvFgNameSet;
-// (name is ours) furniture (item::KIND_DUMMY_FTR) of a ParamItemEntry::type (low four bits) is added to the set by the
-// item groups of the town (SvTownDataUnkEE28; outside of a Japanese town without the Japan-only items): mode 1 each
-// item of the groups GROUP_TOWN_0..3 by the share of its group in percent, without the group of the rarest rank;
-// 2 the same with all four groups; 3 one of the modes 5..7 at random; 4 the modes 5, 6 and 7; 5..8 all items of the
-// group of the rank 0..3; other modes all items of the group with the number of the mode. When the set stays empty,
-// mode 5 is tried (modes 1 and 2), then the first item of the type (of the group). The modes 3..8 are the values of
-// SvFgNameSet::Pick, but 1 and 2 are swapped against PICK_BY_SHARE / PICK_BY_SHARE_NOT_RAREST (checked against
-// SvFgNameSet::AddOfKindByShare 0x006F376C, where 2 leaves out the rarest group)
-void AddTownFurniture(SvFgNameSet* set, u32 type, u32 mode); // 0x0031A1D4

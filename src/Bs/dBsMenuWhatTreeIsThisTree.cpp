@@ -109,14 +109,14 @@ void BsMenuWhatTreeIsThisTree::RollResidents()
         }
     }
     for (s32 i = m_VillagerIndex; i < VILLAGER_NUM; i++) {
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, i));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, i));
         if (npc == NULL) {
             continue;
         }
         const u8* table = event::g_UnknownA84AEC.table;
         const u16 id = npc->npc.villagerId;
         const u8* info = table != NULL && id < 399 ? table + id * 34 : NULL;
-        if (!(Func2FE4C0(npc) && info != NULL)) {
+        if (!(npc->Func2FE4C0() && info != NULL)) {
             continue;
         }
         if (!Func312888(npc)) {
@@ -287,10 +287,10 @@ void BsMenuWhatTreeIsThisTree::State_RollHistory()
         return;
     }
     case SvTownHistory::KIND_VILLAGER_MOVED_IN: {
-        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, entry->index));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, entry->index));
         if (npc != NULL) {
             // (the result is not used, in the original too)
-            Func2FE4C0(npc);
+            npc->Func2FE4C0();
         }
         script::WordFix<RollTextHistory::TEXT_LENGTH> text;
         script::WordFix<9> name;

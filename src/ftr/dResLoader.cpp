@@ -48,7 +48,7 @@ bool ftr::ResLoader::MakePath(sead::BufferedSafeStringBase<char>* path, const Sv
 // 0x004EA88C
 bool ftr::ResLoader::LoadAsync(const SvFgName* item, sead::Heap* heap, bool isPreview)
 {
-    if (!isPreview && !Func30B658(item)) {
+    if (!isPreview && !item->Func30B658()) {
         return true;
     }
     sead::FixedSafeString<64> path;
@@ -82,7 +82,7 @@ void ftr::ResLoader::SetupColor(const SvFgName* item)
 // 0x004EAA48
 bool ftr::ResLoader::Load(const SvFgName* item, sead::Heap* heap, bool isPreview)
 {
-    if (!isPreview && !Func30B658(item)) {
+    if (!isPreview && !item->Func30B658()) {
         return true;
     }
     sead::FixedSafeString<64> path;

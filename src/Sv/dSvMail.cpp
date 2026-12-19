@@ -15,6 +15,28 @@
 #include "script/dMailPhrase.h"
 #include "script/dScriptExtern.h"
 #include "script/dWordFix.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "Bs/dBsNpcMgrExtern.h"
+#include "Other/dAddressBook.h"
+#include "Other/dHelpers2F.h"
+#include "Other/dHelpers31.h"
+#include "Sv/dSvShared.h"
+#include "Sv/dSvNpcDay.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvNpcRef.h"
+#include "Sv/dSvNpcMove.h"
+#include "Player/dPlayerWork.h"
+#include "netgame/dNetGameMgr.h"
+#include "time/time_Extern.h"
+#include "Npc/dNpcVillager.h"
+#include "time/time_Api.h"
+#include "fgobj/fgobj_Extern.h"
+#include "Other/dTownMailSend.h"
+#include "Sv/dSvFgName.h"
+#include "Sv/dSvTownTune.h"
+#include "decomp.h"
+#include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "sead/seadFixedSafeString.h"
 
 // The functions of a letter (game code; all names are ours except the classes; the file name is from the RTTI of
 // SimpleFuncDelegate).
@@ -72,8 +94,8 @@ void SvMail::InitPlayerLetter(const SvFgName& paper)
 // 0x005CC804 (name is ours)
 void SvMail::SetReceiverNpc(s32 npcIndex)
 {
-    void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, npcIndex);
-    if (npc != NULL && Func302050(static_cast<const SvNpcRef*>(npc))) {
+    void* npc = event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, npcIndex);
+    if (npc != NULL && static_cast<const SvNpcRef*>(npc)->Func302050()) {
         receiver.kind = 2;
         // (the person holds a villager reference in place of the player)
         Func6148BC(reinterpret_cast<SvNpcRef*>(&receiver.id), static_cast<const SvNpcRef*>(npc));
@@ -153,7 +175,7 @@ void SvMail::FinishWriting()
     if ((letterFlag & 7) == 3) {
         letterFlag = (letterFlag & ~7) | 1;
     }
-    if (!Func769190(&attachedItem)) {
+    if (!attachedItem.Func769190()) {
         letterFlag = (letterFlag & ~0x18) | 8;
     }
 }
@@ -275,7 +297,7 @@ inline void SimpleFuncDelegate::invoke(script::Phrase* phrase)
 } // namespace
 
 // 0x005CCA48 (name is ours)
-void SvMail::WriteFromPhrase(script::Phrase* phrase, const void* npc)
+DECOMP_NOINLINE void SvMail::WriteFromPhrase(script::Phrase* phrase, const void* npc)
 {
     script::WordFix<9> name;
     Func56E310(&name, npc);
@@ -353,4 +375,418 @@ bool SvMail::LoadPlayer(const char* file, s32 toLabel, s32 bodyLabel, s32 fromLa
     adapt.LoadPlayer(this, file, toLabel, bodyLabel, fromLabel, player, paper, senderString);
     adapt.End();
     return adapt.IsDone();
+}
+
+namespace {
+// the time capsule of an index (0..7: player index * 2 + slot; others: the first)
+DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, u32 index)
+{
+    if (index < 8) {
+        return &capsules->capsules[index >> 1][index & 1];
+    }
+    return capsules->capsules[0];
+}
+} // namespace
+
+// 0x002C0468
+DECOMP_NOINLINE bool AddMailboxLetter(SvMail* letters, const SvMail* mail)
+{
+    for (u32 i = 0; i < 10; i++) {
+        if (letters[i].Func759120()) {
+            letters[i] = *mail;
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x002F77EC (name is ours)
+SvMail::~SvMail()
+{
+    // (only the members are destroyed)
+}
+
+// 0x002FF2AC (name is ours)
+SvMail::SvMail()
+{
+    Clear();
+}
+
+// 0x002FF34C (name is ours)
+void SvMail::Clear()
+{
+    receiver = SvMailPerson();
+    sender = SvMailPerson();
+    std::memset(header, 0, sizeof(header));
+    std::memset(body, 0, sizeof(body));
+    std::memset(signature, 0, sizeof(signature));
+    receiverNameIndent = 0;
+    paperId = 0;
+    letterFlag = 0;
+    stringIdOfSender = 0;
+    letterType = 0;
+    attachedItem = SvFgName::s_Empty;
+    InitTownTune(reinterpret_cast<u8*>(melody.data));
+}
+
+// 0x002FF418 (name is ours)
+bool SvMail::Func2FF418(u32 a, u32 b, u8* result)
+{
+    // (result gets the kind: 3, or 1 / 2 when the letter could not be sent)
+    bool isSent = true;
+    u8 kind = 3;
+    switch (a) {
+    case 0:
+        isSent = DeliverLetter(this);
+        break;
+    case 1:
+        if (!(isSent = DeliverLetter(this)) && !(isSent = AddLetterToPool(this))) {
+            kind = 1;
+        }
+        break;
+    case 2:
+        isSent = AddLetterToPool(this);
+        break;
+    case 3:
+        if (!(isSent = DeliverLetter(this)) && !(isSent = AddLetterToPool(this))) {
+            kind = 2;
+        }
+        break;
+    case 4: {
+        SvPlayer* player = SvGetCurrentPlayer();
+        if (player == NULL) {
+            break;
+        }
+        if (Func71E954(player->letters) >= 0) {
+            AddMailboxLetter(player->letters, this);
+            break;
+        }
+        if (!(isSent = DeliverLetter(this))) {
+            kind = 2;
+        }
+        break;
+    }
+    case 5:
+        if (!(isSent = DeliverLetter(this))) {
+            isSent = AddLetterToPool(this);
+        }
+        break;
+    case 6:
+        if (b == 1) {
+            if (!(isSent = DeliverLetter(this))) {
+                isSent = AddLetterToPool(this);
+            }
+        } else if (b == 0) {
+            if (!(isSent = AddLetterToPool(this))) {
+                kind = 1;
+            }
+        }
+        break;
+    case 7:
+        if (!(isSent = AddLetterToPool(this))) {
+            kind = 2;
+        }
+        break;
+    case 8:
+        if (!(isSent = DeliverLetter(this))) {
+            kind = 2;
+        }
+        break;
+    }
+    if (result != NULL) {
+        *result = kind;
+    }
+    return isSent;
+}
+
+// (the letter is written from a label of a file to a player on a paper with the sender string; the callback gets the
+// phrase first; true: written. TODO(merge): the last parameter is a sead::IDelegate1<script::Phrase*>* (the callers
+// pass 0))
+// 0x00306374
+bool SvMail::Func306374(const char* file, s32 label, const SvPersonalId* player, const SvFgName* paper, u32 a,
+                        sead::IDelegate1<script::Phrase*>* callback)
+{
+    MailLoadAdapt adapt;
+    adapt.Begin();
+    if (callback != NULL) {
+        callback->invoke(adapt.GetPhrase());
+    }
+    adapt.LoadPlayer(this, file, label, player, paper, a);
+    adapt.End();
+    return adapt.IsDone();
+}
+
+// (a letter of the villager to the player: the file "Mail_<personality>_<suffix>" of the kind (NpcLetterKind), the label
+// and the present (PickVillagerGift) by the kind and the value, a paper of Func30DE0C; nothing for an unknown villager)
+// 0x0030D044 (name is ours)
+void SvMail::Func30D044(u16 villagerId, const SvPersonalId* player, u32 kind, SvFgName present, s32 value)
+{
+    SvNpc* npc = GetGardenData()->GetNpcData()->villagers.FindNpcByVillagerId(villagerId);
+    const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(villagerId);
+    if (entry == NULL) {
+        return;
+    }
+    u8 personality = entry->kinds >> 4;
+    sead::FixedSafeString<32> file;
+    s32 label;
+    const char* const code = AcNpcNml::TalkRcpt::s_PersonalityCodes[personality];
+    switch (kind) {
+    case NPC_LETTER_Q03:
+        file.format("Mail_%s_Q03", code);
+        label = Func2FF638(3) + 12;
+        if (Func2FF638(100) < 80) {
+            present = PickVillagerGift(2, NULL, 0);
+        } else {
+            const SvNpcHomeHistory* record;
+            if (npc != NULL && Func2FF638(100) < 20 && (record = Func30A1C4(npc, player)) != NULL) {
+                present = PickVillagerGift(0, record, villagerId);
+            } else {
+                present = PickVillagerGift(1, NULL, 0);
+            }
+        }
+        break;
+    case NPC_LETTER_Q04: {
+        file.format("Mail_%s_Q04", code);
+        label = Func2FF638(3);
+        const SvNpcHomeHistory* record;
+        if (value == 0) {
+            if (npc != NULL && (record = Func30A1C4(npc, player)) != NULL) {
+                present = PickVillagerGift(0, record, villagerId);
+            } else {
+                present = PickVillagerGift(2, NULL, 0);
+            }
+        } else if (value == 1) {
+            present = PickVillagerGift(1, NULL, 0);
+        } else {
+            present = PickVillagerGift(2, NULL, 0);
+        }
+        break;
+    }
+    case NPC_LETTER_Q08: {
+        file.format("Mail_%s_Q08", code);
+        label = value;
+        const SvNpcHomeHistory* record;
+        if (npc != NULL && static_cast<u32>(label) < 12 && (record = Func30A1C4(npc, player)) != NULL) {
+            present = PickVillagerGift(s_Q08PresentKinds[label], record, villagerId);
+        }
+        if (present.IsEmpty()) {
+            label = 12;
+            present = PickVillagerGift(14, NULL, 0);
+        }
+        break;
+    }
+    case NPC_LETTER_Q09: {
+        file.format("Mail_%s_Q09", code);
+        label = value;
+        const SvNpcHomeHistory* record;
+        if (npc != NULL && label < 3 && (record = Func30A1C4(npc, player)) != NULL) {
+            present = PickVillagerGift(0, record, villagerId);
+        }
+        if (present.IsEmpty()) {
+            present = PickVillagerGift(14, NULL, 0);
+        }
+        break;
+    }
+    case NPC_LETTER_Q10:
+        file.format("Mail_%s_Q10", code);
+        label = Func2FF638(3);
+        present = PickVillagerGift(1, NULL, 0);
+        break;
+    case NPC_LETTER_Q11: {
+        file.format("Mail_%s_Q11", code);
+        label = Func2FF638(3);
+        const SvNpcHomeHistory* record;
+        if (value == 0) {
+            if (npc != NULL && (record = Func30A1C4(npc, player)) != NULL) {
+                present = PickVillagerGift(0, record, villagerId);
+            } else {
+                present = PickVillagerGift(1, NULL, 0);
+            }
+        } else if (value == 1) {
+            present = PickVillagerGift(1, NULL, 0);
+        } else {
+            present = PickVillagerGift(2, NULL, 0);
+        }
+        break;
+    }
+    case NPC_LETTER_NPC_BDAY: {
+        file.format("Mail_%s_Npcbday", code);
+        const SvNpcHomeHistory* record;
+        if (npc != NULL && value == 0 && (record = Func30A1C4(npc, player)) != NULL) {
+            present = PickVillagerGift(0, record, villagerId);
+            label = Func2FF638(3) + 3;
+        } else {
+            present = PickVillagerGift(2, NULL, 0);
+            label = Func2FF638(3) + 6;
+        }
+        break;
+    }
+    case NPC_LETTER_PC_BDAY:
+        file.format("Mail_%s_Pcbday", code);
+        label = static_cast<u32>(value) > 2 ? 2 : value;
+        if (present.IsEmpty()) {
+            if (value == 0) {
+                switch (Func2FF638(4)) {
+                case 0:
+                    present = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_TABLE));
+                    break;
+                case 1:
+                    present = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_CANDLES));
+                    break;
+                case 2:
+                    present = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_HAT));
+                    break;
+                default:
+                    present = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_SIGN));
+                    break;
+                }
+            } else if (value == 1) {
+                present = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BIRTHDAY_CAKE));
+            } else {
+                present = PickVillagerGift(1, NULL, 0);
+            }
+        }
+        break;
+    case NPC_LETTER_MOVE:
+        file.format("Mail_%s_Move", code);
+        if (!present.IsEmpty()) {
+            label = Func2FF638(3) + 3;
+        } else {
+            label = Func2FF638(3);
+        }
+        break;
+    case NPC_LETTER_VALENTINE:
+        file.format("Mail_%s_Valentine", code);
+        label = value;
+        break;
+    default:
+        return;
+    }
+
+    SvFgName paper = Func30DE0C(personality);
+    SvNpcRef sender;
+    if (npc != NULL) {
+        Func6148BC(&sender, &npc->npc);
+    } else {
+        sender.SetNpcRef(&villagerId, &personality, &GetGardenPlus()->data.townData.townData1);
+    }
+    Func30DFEC(file.getCString(), label + 1, &sender, player, &paper, NULL);
+    if (!present.IsEmpty()) {
+        Func769154(present, 1);
+        if (kind != NPC_LETTER_PC_BDAY && npc != NULL) {
+            Func112730(npc, &present);
+        }
+    }
+}
+
+// 0x0030DFEC (name is ours)
+bool SvMail::Func30DFEC(const char* file, s32 label, const void* npc, const SvPersonalId* player, const SvFgName* paper, sead::IDelegate1<script::Phrase*>* callback)
+{
+    MailLoadAdapt adapt;
+    adapt.Begin();
+    if (callback != NULL) {
+        callback->invoke(adapt.GetPhrase());
+    }
+    WriteFromPhrase(adapt.GetPhrase(), npc);
+    adapt.LoadNpc(this, file, label, npc, player, paper);
+    adapt.End();
+    return adapt.IsDone();
+}
+
+// 0x00311B8C (name is ours)
+const SvFgName* SvMail::Func311B8C() const
+{
+    return &attachedItem;
+}
+
+// 0x00311C40 (name is ours)
+const SvPersonalId* SvMail::Func311C40() const
+{
+    u8 kind = sender.kind;
+    if (kind == 1 || kind == 3 || kind == 6) {
+        return &sender.id;
+    }
+    return NULL;
+}
+
+// 0x005BBEFC (name is ours)
+void SvMail::Func5BBEFC()
+{
+    if (letterType & 0x20) {
+        return;
+    }
+    SvNpcData* npcData = GetGardenData()->GetNpcData();
+    SvTimeCapsuleList* capsules = &npcData->villagers.unk_0x17448;
+    svqst::TimeCapsule* capsule = CapsuleAt(capsules, letterType & 7);
+    if (!(letterType & 8) || !(letterType & 0x20)) {
+        u8 state = capsule->unk_0x9;
+        if (state < 3 || state >= 9) {
+            return;
+        }
+        if (state < 4) {
+            nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&capsule->time);
+            event::AddDays(&date, capsule->days);
+            if (!event::IsNotBefore(*time::GetCurrentDate(), date)) {
+                return;
+            }
+        }
+    }
+    s32 owner = -1;
+    for (s32 i = 0; i < 4; i++) {
+        if (&capsules->capsules[i][0] == capsule || &capsules->capsules[i][1] == capsule) {
+            owner = i;
+            break;
+        }
+    }
+    if (GetGardenPlus()->data.players.GetIndex(g_PlayerWork.own.pPlayer) == static_cast<u32>(owner)) {
+        SvNpc* npc = FindNpc(npcData->villagers.npcs, &capsule->npc);
+        if (npc != NULL) {
+            npc->Func112FB0(-4, NULL, 1);
+        }
+    }
+    capsule->Func5BAB68();
+}
+
+// 0x005BC13C
+SvFgName SvMail::GetTimeCapsuleItem() const
+{
+    SvFgName item(SvFgName::NAME_TIME_CAPSULE);
+    item.Func6BB828(letterType & 7);
+    return item;
+}
+
+// (the first of the 10 letters for which Func759120 holds; -1: none)
+// 0x0071E954
+DECOMP_NOINLINE s32 Func71E954(const SvMail* letters)
+{
+    for (u32 i = 0; i < 10; i++) {
+        if (letters[i].Func759120()) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// 0x00759120
+bool SvMail::Func759120() const
+{
+    return (letterFlag & 7) == 0;
+}
+
+// (the attached item and its appearance (bits 3..4 of letterFlag) are set; the original falls through into Func769190
+// with the item: true when the item is wrapped)
+// 0x00769154
+bool SvMail::Func769154(const SvFgName& item, u32 value)
+{
+    attachedItem = item;
+    letterFlag = (letterFlag & ~0x18) | ((value << 3) & 0x18);
+    return item.Func769190();
+}
+
+// 0x00311C60
+DECOMP_NOINLINE SvMailMelody& SvMailMelody::operator=(const SvMailMelody& other)
+{
+    data[0] = other.data[0];
+    data[1] = other.data[1];
+    return *this;
 }

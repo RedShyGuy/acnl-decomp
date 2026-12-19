@@ -18,7 +18,7 @@ const f32 DISTANCE_FACTOR = 0.3f;
 // the item passes the tests of Func27F978 (ARMCC inlines this test at every use)
 DECOMP_ALWAYS_INLINE bool IsAllowedItem(const SvFgName* item)
 {
-    return !item->IsEmpty() && Func769264(item) != ITEM_PARAM_EXCLUDED && !Func3107F4(item) && !Func76A650(item) &&
+    return !item->IsEmpty() && Func769264(item) != ITEM_PARAM_EXCLUDED && !item->Func3107F4() && !Func76A650(item) &&
            !Func76BBF0(item);
 }
 
@@ -112,8 +112,8 @@ s32 Func27FCC4()
     slots.Init(SvPlayerInventory::SIZE, false);
     for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
         const SvFgName* item = inventory->GetItem(i, NULL);
-        if (item->IsUsual() && !item->IsName(SvFgName::NAME_JACK_IN_THE_BOX) && !Func3107F4(item) &&
-            !Func76A650(item) && !Func30BB68(item) && !IsHalloweenCostume(item)) {
+        if (item->IsUsual() && !item->IsName(SvFgName::NAME_JACK_IN_THE_BOX) && !item->Func3107F4() &&
+            !Func76A650(item) && !item->Func30BB68() && !IsHalloweenCostume(item)) {
             slots.Add(i);
         }
     }

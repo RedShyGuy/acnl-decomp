@@ -190,7 +190,7 @@ const SvFgName* GetFgAt(s32 x, s32 z, u8 layer, Field* field, bool keepMarker)
                 continue;
             }
             const SvFgName* other = field->GetFg(x + dx, z + dz, layer);
-            if (other == NULL || !Func30B658(other)) {
+            if (other == NULL || !other->Func30B658()) {
                 continue;
             }
             FtrUnits units(other, 4);
@@ -718,11 +718,11 @@ bool StartStereoMusic(const SvFgName* song, bool isRandom, bool isAll)
             const u32* owned = owner->addedSongs;
             const u32 count = CountOwnedSongs(owned);
             SvFgNameSet set;
-            Func302978(&set, item::KIND_MUSIC);
+            set.Func302978(item::KIND_MUSIC);
             for (u32 n = 0; n < AcFtrAudio::SONG_NUM; n++) {
                 if (!HasSong(owned, n)) {
                     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_KK_CHORALE + n));
-                    RemoveFgName(&set, &item);
+                    set.RemoveFgName(&item);
                 }
             }
             if (count < 3) {
@@ -1146,7 +1146,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
     if (!stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent())) {
         return false;
     }
-    if (!Func30B658(item)) {
+    if (!item->Func30B658()) {
         return false;
     }
     if (g_FtrActors.GetFreeNum() == 0) {
@@ -1185,13 +1185,13 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
     }
 
     SvFgName rotated(*item);
-    SetFtrOrientation(&rotated, rotation);
+    rotated.SetFtrOrientation(rotation);
     FtrUnits units(&rotated, 4);
     for (u32 i = 0; i < units.GetNum(); i++) {
         const s32 unitX = units.GetOffset(i)[0] + x;
         const s32 unitZ = units.GetOffset(i)[1] + z;
         const SvFgName* top = field->GetFg(unitX, unitZ, 1);
-        if (Func303BD4(item) && IsNextToFg303C2C(unitX, unitZ)) {
+        if (item->Func303BD4() && IsNextToFg303C2C(unitX, unitZ)) {
             return false;
         }
         if (Func303C2C(item)) {
@@ -1202,7 +1202,7 @@ bool CanPlaceInNpcHouse(const SvFgName* item, s32 x, s32 z, u32 rotation)
                 }
             }
         }
-        if (top == NULL || top->IsUsual() || Func769190(top)) {
+        if (top == NULL || top->IsUsual() || top->Func769190()) {
             return false;
         }
         if (unitX == playerX && unitZ == playerZ) {
@@ -1330,7 +1330,7 @@ void GetFtrOriginUnit(s32* outX, s32* outZ, s32 x, s32 z, u8 layer, Field* field
             const s32 unitX = x + dx;
             const s32 unitZ = z + dz;
             const SvFgName* other = field->GetFg(unitX, unitZ, layer);
-            if (other == NULL || !Func30B658(other)) {
+            if (other == NULL || !other->Func30B658()) {
                 continue;
             }
             FtrUnits units(other, 4);
@@ -1379,12 +1379,12 @@ bool IsFtrSameAsPreviousStage(stage::Name stage)
         for (s32 x = minX; x <= maxX; x++) {
             const SvFgName* expected = previous->GetFg(x, z, 0);
             const SvFgName* fg = field->GetFg(x, z, 0);
-            if (expected != NULL && Func30B658(expected)) {
-                if (fg == NULL || !Func30B658(fg) || !Func2FE704(expected, fg) ||
+            if (expected != NULL && expected->Func30B658()) {
+                if (fg == NULL || !fg->Func30B658() || !Func2FE704(expected, fg) ||
                     Func76A388(expected) != Func76A388(fg)) {
                     return false;
                 }
-            } else if (fg != NULL && (fg->IsUsual() || Func769190(fg))) {
+            } else if (fg != NULL && (fg->IsUsual() || fg->Func769190())) {
                 return false;
             }
         }
@@ -1663,7 +1663,7 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
                         s32 frontZ;
                         FdInfo::ToUnit(frontX, frontZ, front);
                         const SvFgName* fg = field->GetFg(frontX, frontZ, 0);
-                        if (fg == NULL || (Func30B658(fg) && !IsItemRoomParamFlag2(fg))) {
+                        if (fg == NULL || (fg->Func30B658() && !IsItemRoomParamFlag2(fg))) {
                             continue;
                         }
                         if (count == 0 || 1.0f / count > GetRandomF01()) {
@@ -1685,7 +1685,7 @@ bool FindNpcHouseSeat(s32* outX, s32* outZ, u8* outRotation)
                             s32 frontZ;
                             FdInfo::ToUnit(frontX, frontZ, front);
                             const SvFgName* fg = field->GetFg(frontX, frontZ, 0);
-                            if (fg == NULL || (Func30B658(fg) && !IsItemRoomParamFlag2(fg))) {
+                            if (fg == NULL || (fg->Func30B658() && !IsItemRoomParamFlag2(fg))) {
                                 isFree = false;
                                 break;
                             }
@@ -2477,9 +2477,9 @@ void SetupStageFtr()
             const SvFgName stump(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_TREE_STUMP_INVISIBLE));
             field->PlaceItem(stump, 8, 14, 0);
             SvFgName log0(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_LOG_SEAT_INVISIBLE));
-            SetFtrOrientation(&log0, 3);
+            log0.SetFtrOrientation(3);
             SvFgName log1(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_LOG_SEAT_INVISIBLE));
-            SetFtrOrientation(&log1, 0);
+            log1.SetFtrOrientation(0);
             field->PlaceItem(log0, 11, 11, 0);
             field->PlaceItem(log1, 8, 9, 0);
             break;
@@ -2490,9 +2490,9 @@ void SetupStageFtr()
             const SvFgName stump(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_TREE_STUMP_INVISIBLE));
             field->PlaceItem(stump, 7, 14, 0);
             SvFgName log0(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_LOG_SEAT_INVISIBLE));
-            SetFtrOrientation(&log0, 1);
+            log0.SetFtrOrientation(1);
             SvFgName log1(static_cast<SvFgName::ID>(SvFgName::NAME_CAMPSITE_LOG_SEAT_INVISIBLE));
-            SetFtrOrientation(&log1, 0);
+            log1.SetFtrOrientation(0);
             field->PlaceItem(log0, 4, 12, 0);
             field->PlaceItem(log1, 6, 9, 0);
             break;
@@ -2516,7 +2516,7 @@ void SetupStageFtr()
                 for (s32 unitZ = 0; unitZ < static_cast<s32>(UNIT_BASE_NUM); unitZ++) {
                     for (s32 unitX = 0; unitX < static_cast<s32>(UNIT_BASE_NUM); unitX++) {
                         const SvFgName* item = field->GetFg(blockX, blockZ, unitX, unitZ, layer);
-                        if (item == NULL || !Func30B658(item)) {
+                        if (item == NULL || !item->Func30B658()) {
                             continue;
                         }
                         s32 x;
@@ -2537,14 +2537,14 @@ void SetupStageFtr()
             for (s32 unitZ = 0; unitZ < static_cast<s32>(UNIT_BASE_NUM); unitZ++) {
                 for (s32 unitX = 0; unitX < static_cast<s32>(UNIT_BASE_NUM); unitX++) {
                     const SvFgName* item = field->GetFg(blockX, blockZ, unitX, unitZ, 0);
-                    if (item == NULL || item->IsEmpty() || !Func303BD4(item)) {
+                    if (item == NULL || item->IsEmpty() || !item->Func303BD4()) {
                         continue;
                     }
                     s32 x;
                     s32 z;
                     FdInfo::ToUnit(x, z, blockX, blockZ, unitX, unitZ);
                     if (!IsNextToFg303C2C(x, z)) {
-                        if (Func3054B8(item) != AcFtr::SHAPE_2X1) {
+                        if (item->Func3054B8() != AcFtr::SHAPE_2X1) {
                             continue;
                         }
                         const FtrUnits units(item, 4);
@@ -2556,7 +2556,7 @@ void SetupStageFtr()
                     const SvFgName removed(*item);
                     Field* current = FdInfo::GetCurrentField();
                     current->PlaceItem(SvFgName::s_Empty, blockX, blockZ, unitX, unitZ, 0);
-                    if (Func3054B8(&removed) == AcFtr::SHAPE_2X1) {
+                    if (removed.Func3054B8() == AcFtr::SHAPE_2X1) {
                         const FtrUnits units(&removed, 4);
                         const s32* offset = units.GetOffset(1);
                         current->PlaceItem(SvFgName::s_Empty, offset[0] + x, offset[1] + z, 0);
@@ -2814,7 +2814,7 @@ bool AddWallClothesInitiative(const SvFgName* item)
     }
     const u8 kind = entry->kind;
     if (!(kind < item::KIND_END && (kind == item::KIND_TOPS_WALL || kind == item::KIND_ONE_PIECE_WALL))) {
-        const u32 id = GetFgNameId(item);
+        const u32 id = item->GetFgNameId();
         if (id - SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL >
             static_cast<u32>(SvFgName::NAME_CUSTOM_DESIGN_LONG_SLEEVE_DRESS_WALL -
                              SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL)) {
@@ -3203,7 +3203,7 @@ AcFtr* FtrRef::Get()
 bool IsUnitBlocked(s32 x, s32 z, bool isWallItemBlocking)
 {
     const SvFgName item(*GetFgAt(x, z, 0, FdInfo::GetCurrentField(), false));
-    if (!isWallItemBlocking && Func303BD4(&item)) {
+    if (!isWallItemBlocking && item.Func303BD4()) {
         return false;
     }
     return !IsItemRoomParamFlag2(&item);
@@ -3256,7 +3256,7 @@ AcFtr* FtrActors::Get(s32 index)
 // 0x004E9C3C (name is ours)
 FtrUnits::FtrUnits(const SvFgName* item, u32 rotation)
 {
-    shape = Func3054B8(item);
+    shape = item->Func3054B8();
     if (rotation >= 4) {
         rotation = Func76A388(item);
     }

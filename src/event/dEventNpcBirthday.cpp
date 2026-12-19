@@ -15,7 +15,7 @@ event::EventNpcBirthday::EventNpcBirthday()
 // 0x00754340 slot 0x00 (name is ours)
 bool event::EventNpcBirthday::IsActive(const nn::fnd::DateTimeParameters& date) const
 {
-    if (!Func119504(GetGardenPlus()->data.npcData.npcs)) {
+    if (!Func119504(GetGardenPlus()->data.npcData.villagers.npcs)) {
         return false;
     }
     return IsBeforeEnd(date);
@@ -24,7 +24,7 @@ bool event::EventNpcBirthday::IsActive(const nn::fnd::DateTimeParameters& date) 
 // 0x007543BC slot 0x04 (name is ours)
 bool event::EventNpcBirthday::IsOnDate(s32 /* year */, s32 month, s32 day) const
 {
-    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.villagers.npcs;
     for (s32 i = Func118C8C(npcs) - 1; i >= 0; i--) {
         u8* npc = static_cast<u8*>(Func300928(npcs, i));
         if (npc != NULL) {

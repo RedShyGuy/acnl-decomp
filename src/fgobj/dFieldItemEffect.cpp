@@ -46,7 +46,7 @@ void ReplaceFieldItem(s32 x, s32 z, u8 layer, stage::Name stage, const SvFgName&
 // 0x001703C0 (name is ours)
 void PlayFlowerStepEffect(const SvFgName* fg, s32 x, s32 z, bool isTrampled)
 {
-    const u16 id = GetFgNameId(fg);
+    const u16 id = fg->GetFgNameId();
     if (static_cast<u32>(id - SvFgName::NAME_RED_TULIPS_009F) >= FLOWER_STEP_NUM) {
         return;
     }
@@ -109,7 +109,7 @@ void PlayFieldItemRemoveEffect(const SvFgName* fg, s32 x, s32 z, bool isDug)
         nn::math::VEC3 position;
         fgobj::GetObjectPosition(&position, *fg, x, z, false);
         const s32 season = env::GetCurrentSeasonValue(SEASON_COLUMN_BUSH);
-        const u32 index = GetFgNameId(fg) - SvFgName::NAME_WEED_A;
+        const u32 index = fg->GetFgNameId() - SvFgName::NAME_WEED_A;
         position.x += fgobj::s_WeedEffectOffsetX[index];
         position.z += fgobj::s_WeedEffectOffsetZ[index];
         StartGrassEffect(season, &position);

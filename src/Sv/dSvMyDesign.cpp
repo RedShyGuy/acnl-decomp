@@ -16,6 +16,20 @@
 #include "sead/seadFixedSafeString.h"
 #include "sead/seadStringFormatter.h"
 #include "ssys/ma/dFileData.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
+#include "Bs/dBsStrcMgrExtern.h"
+#include "Other/dAddressBook.h"
+#include "Other/dCatalogList.h"
+#include "Sv/dSvDayChange.h"
+#include "Bs/dBsTimeBelWindow.h"
+#include "Sv/dSvPersonalId.h"
+#include "Sv/dSvNpc.h"
+#include "Sv/dSvStrc.h"
+#include "netgame/dNetGameMgr.h"
+#include "Sv/dSvTown.h"
+#include "sead/seadFileDevice.h"
+#include "Bank/bank_Extern.h"
+#include "Ac/dAcFtr.h"
 
 // 0x0095D030
 u16 SvMyDesign::s_Colors[256] = {0xFFFF};
@@ -554,7 +568,7 @@ void SvMyDesign::ResetToTemplate(u32 /* kind */)
     const u32 kind = (id >> 8) & 15;
     MakeTownId(&s_TemplateTown, s_TemplateName, GetRegion());
     netgame::MakePersonalId(&creatorData, s_TemplateName, netgame::UNKNOWN_PLAYER_ID, 0, NULL);
-    AssignTownId(&creatorData.townData, &s_TemplateTown);
+    creatorData.townData.AssignTownId(&s_TemplateTown);
     switch (kind) {
     case 0: {
         sead::FixedSafeString<30> path;
@@ -675,8 +689,8 @@ void SvMyDesign::LoadFile(const char* path)
 // 0x001B4E98
 void SvMyDesign::UpdateCreatorTown(const SvPersonalId* player, const SvTownId* town)
 {
-    if (IsSamePersonalId(&creatorData, player)) {
-        AssignTownId(&creatorData.townData, town);
+    if (creatorData.IsSamePersonalId(player)) {
+        creatorData.townData.AssignTownId(town);
     }
 }
 
@@ -796,7 +810,7 @@ bool SvMyDesign::IsCreatedByCurrentPlayer() const
     if (g_pSvCurrentPlayer == NULL) {
         return false;
     }
-    return IsSamePersonalId(&g_pSvCurrentPlayer->playerInfo, &creatorData);
+    return g_pSvCurrentPlayer->playerInfo.IsSamePersonalId(&creatorData);
 }
 
 // 0x0070C8C4
@@ -826,4 +840,70 @@ void SvMyDesign::DrawToTextureByPairs(const void* resTexture, bool isSmall)
             }
         }
     }
+}
+
+namespace {
+// the design stands of the town
+const u32 DESIGN_STAND_NUM = 8;
+
+// no coordinate of a design stand
+const u32 DESIGN_STAND_NONE = 0xFFFFFFFF;
+
+// the template of SvMyDesign::ResetToTemplate that the stands get (see there)
+const u32 DESIGN_STAND_TEMPLATE = 22;
+
+// the category of Func5CAD4C of the design stands (as in field/dStrcMap.cpp)
+const u32 STRC_CATEGORY_DESIGN_STAND = 12;
+} // namespace
+
+// 0x0027A4FC (name is ours)
+void RemoveDesignStandAt(SvDesignStand* stands, u32 x, u32 z)
+{
+    for (u32 i = 0; i < DESIGN_STAND_NUM; i++) {
+        SvDesignStand* stand = &stands[i];
+        if (stand->xCoord == x && stand->yCoord == z) {
+            stand->pattern.ResetToTemplate(DESIGN_STAND_TEMPLATE);
+            stand->xCoord = DESIGN_STAND_NONE;
+            stand->yCoord = DESIGN_STAND_NONE;
+        }
+    }
+}
+
+// 0x0027A698 (the design stands that have no structure of their category in the village any more are taken away; days:
+// not read)
+void Func27A698(SvDesignStand* stands, s32 days)
+{
+    (void)days;
+    bool isPlaced[DESIGN_STAND_NUM] = {};
+    AddressBook* book = GetAddressBook(ADDRESS_BOOK_VILLAGE);
+    const u32 num = book->GetNum();
+    for (u32 i = 0; i < num; i++) {
+        const AddressBook::Entry entry = book->Get(i);
+        if (Func5CAD4C(entry.structure) != STRC_CATEGORY_DESIGN_STAND) {
+            continue;
+        }
+        for (u32 j = 0; j < DESIGN_STAND_NUM; j++) {
+            if (static_cast<u32>(entry.unitX) == stands[j].xCoord && static_cast<u32>(entry.unitZ) == stands[j].yCoord) {
+                isPlaced[j] = true;
+            }
+        }
+    }
+    for (u32 j = 0; j < DESIGN_STAND_NUM; j++) {
+        SvDesignStand* stand = &stands[j];
+        if (!isPlaced[j] && stand->xCoord != DESIGN_STAND_NONE && stand->yCoord != DESIGN_STAND_NONE) {
+            stand->pattern.ResetToTemplate(DESIGN_STAND_TEMPLATE);
+            stand->xCoord = DESIGN_STAND_NONE;
+            stand->yCoord = DESIGN_STAND_NONE;
+        }
+    }
+}
+
+// (a design of an array of designs; the array itself for 10 or more)
+// 0x007133B4
+const SvMyDesign* Func7133B4(const SvMyDesign* designs, u32 index)
+{
+    if (index < 10) {
+        return designs + index;
+    }
+    return designs;
 }

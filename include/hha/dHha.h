@@ -127,7 +127,7 @@ struct ItemSet {
     void Add(const SvFgName* item)
     {
         if (item->IsUsual()) {
-            u32 index = GetFgNameId(item) - SvFgName::USUAL_BEGIN;
+            u32 index = item->GetFgNameId() - SvFgName::USUAL_BEGIN;
             bits[index >> 3] |= 1 << (index & 7);
         }
     }

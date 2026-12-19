@@ -38,7 +38,7 @@ void isfactory::FossilDigBuilder::Setup1C()
     }
     // the other fossils without the Ptera and the Diplo and without the fossils of all huts
     fossils.Clear();
-    Func302978(&fossils, item::KIND_FOSSIL);
+    fossils.Func302978(item::KIND_FOSSIL);
     const u16 excluded[] = {
         SvFgName::NAME_PTERA_SKULL, SvFgName::NAME_PTERA_RIGHT_WING, SvFgName::NAME_PTERA_LEFT_WING,
         SvFgName::NAME_DIPLO_NECK,  SvFgName::NAME_DIPLO_CHEST,      SvFgName::NAME_DIPLO_HIP,
@@ -46,7 +46,7 @@ void isfactory::FossilDigBuilder::Setup1C()
     };
     for (u32 i = 0; i < sizeof(excluded) / sizeof(excluded[0]); i++) {
         const SvFgName fossil(static_cast<SvFgName::ID>(excluded[i]));
-        RemoveFgName(&fossils, &fossil);
+        fossils.RemoveFgName(&fossil);
     }
     for (u32 hut = 0; hut < 4; hut++) {
         for (u32 i = 0; i < TourData::HUT_FOSSIL_NUM; i++) {
@@ -54,7 +54,7 @@ void isfactory::FossilDigBuilder::Setup1C()
                 continue;
             }
             const SvFgName fossil(static_cast<SvFgName::ID>(huts[hut][i].item));
-            RemoveFgName(&fossils, &fossil);
+            fossils.RemoveFgName(&fossil);
         }
     }
     // the number of the other fossils for the level and the players
@@ -74,7 +74,7 @@ void isfactory::FossilDigBuilder::Setup1C()
         SvFgName fossil = Func1AD2E0(&fossils, m_pRandom->getU32());
         fossil.SetBuried();
         Func527094(m_pField, units, &fossil, m_pRandom);
-        RemoveFgName(&fossils, &fossil);
+        fossils.RemoveFgName(&fossil);
     }
 }
 

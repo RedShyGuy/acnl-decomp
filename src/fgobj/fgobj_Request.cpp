@@ -362,10 +362,10 @@ s32 RequestPickUpIndoor(s32 x, s32 z)
             continue;
         }
         type = PLACE_TYPE_NONE;
-        if (fg->IsUsual() && !Func30B658(fg)) {
+        if (fg->IsUsual() && !fg->Func30B658()) {
             type = PLACE_TYPE_PICK_UP;
         }
-        if (Func769190(fg)) {
+        if (fg->Func769190()) {
             type = PLACE_TYPE_PICK_UP;
         }
         if (type == PLACE_TYPE_NONE) {
@@ -420,7 +420,7 @@ s32 RequestPickUpOutdoor(s32 x, s32 z)
         const u8 fgKind = fg->GetFgKind();
         if (fgKind == SvFgName::FG_KIND_WEED || fgKind == SvFgName::FG_KIND_WILTED_FLOWER || fg->IsName(SvFgName::NAME_CLOVERS_WEED)) {
             type = PLACE_TYPE_PULL;
-        } else if ((fg->IsUsual() && !fg->IsBuried()) || (Func769190(fg) && !fg->IsBuried()) || fg->IsFlower()) {
+        } else if ((fg->IsUsual() && !fg->IsBuried()) || (fg->Func769190() && !fg->IsBuried()) || fg->IsFlower()) {
             type = PLACE_TYPE_PICK_UP;
         } else {
             return -1;
@@ -1275,7 +1275,7 @@ s32 RequestDisplayPattern(u32 design, u32 saveNo)
         return -1;
     }
     SvFgName pattern(static_cast<SvFgName::ID>(SvFgName::NAME_PATTERN));
-    if (!Func304EA0(&pattern, 0, saveNo, design)) {
+    if (!pattern.Func304EA0(0, saveNo, design)) {
         return -1;
     }
     return RequestPlace(PLACE_TYPE_DISPLAY, SvFgName::s_Empty, pattern, SvFgName::s_Empty, x, z, 0, 0, TREE_SHAKE_TYPE_NONE, false, 0);

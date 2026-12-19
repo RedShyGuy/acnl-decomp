@@ -1655,7 +1655,7 @@ s32 NpcTalkRecept::ItemCtrl::Update(NpcTalkRecept* owner, const Event* event, Bs
             SeadParticle::Start(PARTICLE_CG_ITM_PRESENTOPEN, BsHandItem::s_pInstance->GetPosition(netgame::GetMyPlayerNo()),
                                 &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, SeadParticle::GROUP_DEFAULT);
             owner->m_pNpc->m_Audio.StartSound(SE_ACT_PRESENT_OPEN);
-            if (Func769190(&m_Item)) {
+            if (m_Item.Func769190()) {
                 SvFgName item(m_Item);
                 item.Unwrap();
                 SetItem(owner, &item, BsHandItem::Item::WRAP_NONE);

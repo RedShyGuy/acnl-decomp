@@ -240,7 +240,7 @@ bool PlayerPutAwayTool(PlayerPocketSlot* pocketSlot)
     }
     const SvFgName tool(*player->playerAppearance.playerOutfit.GetHeldItem());
     SvPlayerInventory* inventory = &player->inventory;
-    if (!Func30BB68(&tool)) {
+    if (!tool.Func30BB68()) {
         return false;
     }
     const s32 slot = inventory->FindEmptySlot();
@@ -265,18 +265,18 @@ SvFgName PlayerSwapTool(PlayerPocketSlot* pocketSlot, bool isNext)
     PlayerOwnWork& own = g_PlayerWork.own;
     // (the slot is taken again when it belongs to another player: slot 15 or the first slot without a tool)
     if (pocketSlot->slot < 0 || own.pPlayer == NULL || !pocketSlot->owner.IsValid() ||
-        !IsSamePersonalId(&own.pPlayer->playerInfo, &pocketSlot->owner)) {
+        !own.pPlayer->playerInfo.IsSamePersonalId(&pocketSlot->owner)) {
         pocketSlot->slot = 0;
         if (own.pPlayer != NULL) {
             netgame::AssignPersonalId(&pocketSlot->owner, &own.pPlayer->playerInfo);
             own.pPlayer->playerAppearance.playerOutfit.GetHeldItem();
             if (own.pPlayer != NULL) {
                 const SvPlayerInventory* inventory = &own.pPlayer->inventory;
-                if (!Func30BB68(inventory->GetItem(SvPlayerInventory::SIZE - 1))) {
+                if (!(inventory->GetItem(SvPlayerInventory::SIZE - 1))->Func30BB68()) {
                     pocketSlot->slot = SvPlayerInventory::SIZE - 1;
                 } else {
                     for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
-                        if (!Func30BB68(inventory->GetItem(i))) {
+                        if (!inventory->GetItem(i)->Func30BB68()) {
                             pocketSlot->slot = i;
                             break;
                         }
@@ -314,7 +314,7 @@ SvFgName PlayerSwapTool(PlayerPocketSlot* pocketSlot, bool isNext)
         const SvFgName item(*inventory->GetItem(slot, &appearance));
         if ((appearance == SvPlayerInventory::ITEM_APPEARANCE_DEFAULT || item.GetKind() == item::KIND_SANTA_SACK) &&
             Func76BA8C(&item)) {
-            if (Func30BB68(&held)) {
+            if (held.Func30BB68()) {
                 if (Func769CE4(&held)) {
                     Func2BFF98(inventory, slot, &held, 0, !AcPlayer::IsTourItemOnTourStage(&held));
                 } else {
@@ -1523,7 +1523,7 @@ bool PlayerStartMenuShowOffPutAway(u8 next)
 // one into the pockets (PlayerGetToolReceiveMode)
 bool PlayerReceiveTool(const SvFgName* item)
 {
-    if (!Func30BB68(item)) {
+    if (!item->Func30BB68()) {
         return false;
     }
     AcPlayer* actor = PlayerGetActor(netgame::PLAYER_NO_MAX, false);
@@ -1593,12 +1593,12 @@ bool PlayerSendStarMail(SvPlayer* player)
     // 0x00A85480 (guard 0x00954F78)
     static SvFgNameSet s_Items;
     s_Items.Clear();
-    SetupFgNameSet(&s_Items, item::GROUP_FEATURED_FURNITURE);
+    s_Items.SetupFgNameSet(item::GROUP_FEATURED_FURNITURE);
     if (!s_Items.RemoveUnlocked(player)) {
         s_Items.Clear();
-        SetupFgNameSet(&s_Items, item::GROUP_FEATURED_FURNITURE);
+        s_Items.SetupFgNameSet(item::GROUP_FEATURED_FURNITURE);
     }
-    const SvFgName item = PickFgName(&s_Items);
+    const SvFgName item = s_Items.PickFgName();
     mail.Func769154(item, 0);
     return mail.Func2FF418(3, 1, NULL);
 }
@@ -2455,7 +2455,7 @@ DECOMP_ALWAYS_INLINE void AddDesignPart(AcPlayer::ActionChangeOutfitItem* items,
                                         const SvPlayerOutfit* outfit,
                                         const SvFgName* (SvPlayerOutfit::*get)() const, s32 slot, u8 outfitSlot)
 {
-    if (Func30F704((outfit->*get)()) && (outfit->*get)()->Func76CAE0() == slot) {
+    if (((outfit->*get)())->Func30F704() && (outfit->*get)()->Func76CAE0() == slot) {
         AcPlayer::ActionChangeOutfitItem* entry = &items[*itemNum];
         entry->item.SetWord(SvFgName::s_Empty.GetWord());
         entry->slot = outfitSlot;

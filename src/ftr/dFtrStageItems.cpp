@@ -26,27 +26,27 @@ void ftr::PlaceStageFtr()
         const SvFgName locker(static_cast<SvFgName::ID>(SvFgName::NAME_TRAIN_STATION_LOCKER));
         field->PlaceItem(locker, 12, 11, LAYER_GROUND);
         SvFgName trashCan(static_cast<SvFgName::ID>(SvFgName::NAME_TRASH_CAN));
-        SetFtrOrientation(&trashCan, 2);
+        trashCan.SetFtrOrientation(2);
         field->PlaceItem(trashCan, 12, 10, LAYER_GROUND);
         const SvFgName extinguisher(static_cast<SvFgName::ID>(SvFgName::NAME_EXTINGUISHER));
         field->PlaceItem(extinguisher, 3, 10, LAYER_GROUND);
         SvFgName bench(static_cast<SvFgName::ID>(SvFgName::NAME_UNI_DIRECTIONAL_CHAIR_INVISIBLE));
-        SetFtrOrientation(&bench, 1);
+        bench.SetFtrOrientation(1);
         field->PlaceItem(bench, 3, 11, LAYER_GROUND);
         field->PlaceItem(bench, 3, 12, LAYER_GROUND);
         field->PlaceItem(bench, 3, 13, LAYER_GROUND);
     } else if (stage::IsKind(stage::KIND_CAFE_ENVIRONMENT, stage)) {
         SvFgName stool(static_cast<SvFgName::ID>(SvFgName::NAME_STOOL));
-        SetFtrOrientation(&stool, 2);
+        stool.SetFtrOrientation(2);
         field->PlaceItem(stool, 3, 12, LAYER_GROUND);
         field->PlaceItem(stool, 4, 12, LAYER_GROUND);
         field->PlaceItem(stool, 5, 12, LAYER_GROUND);
         const SvFgName pothos(static_cast<SvFgName::ID>(SvFgName::NAME_POTHOS));
         field->PlaceItem(pothos, 2, 12, LAYER_GROUND);
         SvFgName chairLeft(static_cast<SvFgName::ID>(SvFgName::NAME_CAFE_DINING_CHAIR_INVISIBLE));
-        SetFtrOrientation(&chairLeft, 1);
+        chairLeft.SetFtrOrientation(1);
         SvFgName chairRight(static_cast<SvFgName::ID>(SvFgName::NAME_CAFE_DINING_CHAIR_INVISIBLE));
-        SetFtrOrientation(&chairRight, 3);
+        chairRight.SetFtrOrientation(3);
         field->PlaceItem(chairLeft, 9, 11, LAYER_GROUND);
         field->PlaceItem(chairLeft, 9, 12, LAYER_GROUND);
         field->PlaceItem(chairRight, 11, 11, LAYER_GROUND);
@@ -57,18 +57,18 @@ void ftr::PlaceStageFtr()
         field->PlaceItem(chair, 13, 6, LAYER_GROUND);
     } else if (stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage)) {
         SvFgName rightChair(static_cast<SvFgName::ID>(SvFgName::NAME_RV_RIGHT_CHAIR_INVISIBLE));
-        SetFtrOrientation(&rightChair, 3);
+        rightChair.SetFtrOrientation(3);
         field->PlaceItem(rightChair, 5, 9, LAYER_GROUND);
         SvFgName leftChair(static_cast<SvFgName::ID>(SvFgName::NAME_RV_LEFT_CHAIR_INVISIBLE));
-        SetFtrOrientation(&leftChair, 3);
+        leftChair.SetFtrOrientation(3);
         field->PlaceItem(leftChair, 5, 12, LAYER_GROUND);
         SvFgName radio(static_cast<SvFgName::ID>(SvFgName::NAME_RV_RADIO_INVISIBLE));
-        SetFtrOrientation(&radio, 1);
+        radio.SetFtrOrientation(1);
         field->PlaceItem(radio, 4, 10, LAYER_GROUND);
     } else if (stage == stage::NAME_OFFICE) {
         const SvFgName chair(static_cast<SvFgName::ID>(SvFgName::NAME_TOWN_HALL_CHAIR_INVISIBLE));
         SvFgName sofa(static_cast<SvFgName::ID>(SvFgName::NAME_TOWN_HALL_CHAIR_INVISIBLE));
-        SetFtrOrientation(&sofa, 3);
+        sofa.SetFtrOrientation(3);
         const SvFgName sunflower(static_cast<SvFgName::ID>(SvFgName::NAME_SUNFLOWER));
         const SvFgName globe(static_cast<SvFgName::ID>(SvFgName::NAME_COOL_GLOBE));
         field->PlaceItem(chair, 8, 6, LAYER_GROUND);
@@ -113,14 +113,14 @@ void ftr::PlaceStageFtr()
         const SvFgName couch(static_cast<SvFgName::ID>(SvFgName::NAME_DREAM_SUITE_COUCH_INVISIBLE));
         field->PlaceItem(couch, 6, 7, LAYER_GROUND);
         SvFgName bed(static_cast<SvFgName::ID>(SvFgName::NAME_DREAM_SUITE_BED_INVISIBLE));
-        SetFtrOrientation(&bed, 3);
+        bed.SetFtrOrientation(3);
         field->PlaceItem(bed, 9, 10, LAYER_GROUND);
         const SvFgName cacao(static_cast<SvFgName::ID>(SvFgName::NAME_CACAO_TREE));
         field->PlaceItem(cacao, 10, 6, LAYER_GROUND);
         SvFgName caladium(static_cast<SvFgName::ID>(SvFgName::NAME_CALADIUM));
-        SetFtrOrientation(&caladium, 2);
+        caladium.SetFtrOrientation(2);
         field->PlaceItem(caladium, 6, 6, LAYER_GROUND);
-        SetFtrOrientation(&caladium, 3);
+        caladium.SetFtrOrientation(3);
         field->PlaceItem(caladium, 7, 6, LAYER_GROUND);
     } else if (stage == stage::NAME_MUSEUM_SHOP) {
         const SvFgName locker(static_cast<SvFgName::ID>(SvFgName::NAME_MUSEUM_LOCKER));
@@ -128,24 +128,24 @@ void ftr::PlaceStageFtr()
         field->PlaceItem(locker, 11, 5, LAYER_GROUND);
     } else if (stage == stage::NAME_POST_OFFICE) {
         SvFgName bellpoint(static_cast<SvFgName::ID>(SvFgName::NAME_BELLPOINT));
-        SetFtrOrientation(&bellpoint, 1);
+        bellpoint.SetFtrOrientation(1);
         field->PlaceItem(bellpoint, 5, 13, LAYER_GROUND);
         const SvFgName snakePlant(static_cast<SvFgName::ID>(SvFgName::NAME_SNAKE_PLANT));
         field->PlaceItem(snakePlant, 10, 13, LAYER_GROUND);
     } else if (stage == stage::NAME_BEAUTY_SALON) {
         SvFgName bench(static_cast<SvFgName::ID>(SvFgName::NAME_UNI_DIRECTIONAL_CHAIR_INVISIBLE));
-        SetFtrOrientation(&bench, 1);
+        bench.SetFtrOrientation(1);
         field->PlaceItem(bench, 10, 9, LAYER_GROUND);
         field->PlaceItem(bench, 10, 11, LAYER_GROUND);
         field->PlaceItem(bench, 5, 12, LAYER_GROUND);
         field->PlaceItem(bench, 5, 13, LAYER_GROUND);
     } else if (stage::IsKind(stage::KIND_CLUB, stage)) {
         SvFgName chairFront(static_cast<SvFgName::ID>(SvFgName::NAME_SLEEK_CHAIR));
-        SetFtrOrientation(&chairFront, 2);
+        chairFront.SetFtrOrientation(2);
         SvFgName chairRight(static_cast<SvFgName::ID>(SvFgName::NAME_SLEEK_CHAIR));
-        SetFtrOrientation(&chairRight, 3);
+        chairRight.SetFtrOrientation(3);
         SvFgName chairLeft(static_cast<SvFgName::ID>(SvFgName::NAME_SLEEK_CHAIR));
-        SetFtrOrientation(&chairLeft, 1);
+        chairLeft.SetFtrOrientation(1);
         if (stage == stage::NAME_CLUB444_LIVE) {
             field->PlaceItem(chairFront, 5, 7, LAYER_GROUND);
             field->PlaceItem(chairFront, 10, 7, LAYER_GROUND);
@@ -170,11 +170,11 @@ void ftr::PlaceStageFtr()
             }
             if (stage == stage::NAME_CLUB444_DJKK) {
                 SvFgName table(static_cast<SvFgName::ID>(SvFgName::NAME_DJ_KK_TABLE));
-                SetFtrOrientation(&table, 2);
+                table.SetFtrOrientation(2);
                 field->PlaceItem(table, 8, 4, LAYER_GROUND);
             } else if (stage == stage::NAME_CLUB444) {
                 SvFgName vacuum(static_cast<SvFgName::ID>(SvFgName::NAME_VACUUM_CLEANER));
-                SetFtrOrientation(&vacuum, 1);
+                vacuum.SetFtrOrientation(1);
                 field->PlaceItem(vacuum, 4, 10, LAYER_GROUND);
             }
         }
@@ -183,22 +183,22 @@ void ftr::PlaceStageFtr()
         field->PlaceItem(aloe, 5, 13, LAYER_GROUND);
     } else if (stage == stage::NAME_MUSEUM_FISH_2) {
         SvFgName cushion(static_cast<SvFgName::ID>(SvFgName::NAME_MUSEUM_CUSHION_CHAIR_INVISIBLE));
-        SetFtrOrientation(&cushion, 3);
+        cushion.SetFtrOrientation(3);
         field->PlaceItem(cushion, 2, 12, LAYER_GROUND);
         field->PlaceItem(cushion, 2, 13, LAYER_GROUND);
-        SetFtrOrientation(&cushion, 1);
+        cushion.SetFtrOrientation(1);
         field->PlaceItem(cushion, 3, 12, LAYER_GROUND);
         field->PlaceItem(cushion, 3, 13, LAYER_GROUND);
     } else if (stage == stage::NAME_TOUR_DESK) {
         SvFgName chair(static_cast<SvFgName::ID>(SvFgName::NAME_ISLAND_HUT_CHAIR_INVISIBLE));
-        SetFtrOrientation(&chair, 1);
+        chair.SetFtrOrientation(1);
         field->PlaceItem(chair, 3, 9, LAYER_GROUND);
         field->PlaceItem(chair, 3, 11, LAYER_GROUND);
-        SetFtrOrientation(&chair, 3);
+        chair.SetFtrOrientation(3);
         field->PlaceItem(chair, 6, 9, LAYER_GROUND);
         field->PlaceItem(chair, 6, 11, LAYER_GROUND);
         SvFgName bellpoint(static_cast<SvFgName::ID>(SvFgName::NAME_BELLPOINT));
-        SetFtrOrientation(&bellpoint, 3);
+        bellpoint.SetFtrOrientation(3);
         field->PlaceItem(bellpoint, 13, 10, LAYER_GROUND);
     } else if (stage == stage::NAME_CHIP_TUTORIAL) {
         const SvFgName desk(static_cast<SvFgName::ID>(SvFgName::NAME_WHITE_OFFICE_DESK));
@@ -206,7 +206,7 @@ void ftr::PlaceStageFtr()
         const SvFgName sunflower(static_cast<SvFgName::ID>(SvFgName::NAME_SUNFLOWER));
         field->PlaceItem(sunflower, 6, 9, LAYER_GROUND);
         SvFgName billboard(static_cast<SvFgName::ID>(SvFgName::NAME_BILLBOARD));
-        SetFtrOrientation(&billboard, 0);
+        billboard.SetFtrOrientation(0);
         field->PlaceItem(billboard, 7, 6, LAYER_GROUND);
     }
 }

@@ -39,6 +39,10 @@ struct SvPlayerInventory {
     void Swap(u32 a, u32 b); // 0x00323820
     bool SetAppearance(u32 index, ItemAppearance appearance); // 0x00323894 (false: index out of range)
 
+    u32 Func72519C() const; // 0x0072519C
+    // the pockets hold a usual amulet (item::KIND_AMULET) that is not wrapped (ITEM_APPEARANCE_DEFAULT)
+    bool HasAmuletInPockets() const; // 0x0023E72C
+
     /* 0x0000 */ SvFgName items[0x10]; // SIZE
     /* 0x0040 */ u8 appearances[0x10]; // ItemAppearance (research name: item locks; the code reads and writes the appearance)
 };

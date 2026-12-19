@@ -39,6 +39,16 @@
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvProcExtern.h"
 #include "field/dBgJmpData.h"
+#include "netgame/netgame_Api.h"
+#include "Sv/dSvTown.h"
+#include "Player/dPlayerWork.h"
+#include "Other/dAddressBook.h"
+#include "Ac/dAcFtr.h"
+#include "Sv/dSvNpc.h"
+#include "stage/stage_Api.h"
+#include "Other/dHelpers2F.h"
+#include "decomp.h"
+#include "script/dWordFix.h"
 
 // The fields of the field table (Field::s_pFields) and their stages, rooms and houses (all names are ours; the tables
 // lie in .data, the code never writes them).
@@ -843,7 +853,7 @@ SvFgName Func6FABF0(s32 x, s32 z)
             if (Func76B044(item)) {
                 return *ftr::GetFgAt(x, z, 0, field, false);
             }
-            if (item->IsUsual() || Func769190(item)) {
+            if (item->IsUsual() || item->Func769190()) {
                 return *item;
             }
         }
@@ -1384,7 +1394,7 @@ void Func6FC05C(s32 x, s32 z, Field* field)
         GetGardenData()->townData.lostAndFound.Add(item, 1);
     } else {
         const u16 capsule = Func76BD80(item);
-        Func5BAAFC(&GetGardenData()->GetNpcData()->unk_0x1744C, capsule);
+        Func5BAAFC(&GetGardenData()->GetNpcData()->villagers.unk_0x17448, capsule);
     }
     field->PlaceItem(SvFgName::s_Empty, x, z, 0);
     if (fgobj::Proc::Exists()) {
@@ -1414,4 +1424,98 @@ bool IsDreamOrFirstDay()
         return false;
     }
     return true;
+}
+
+// the kind of an acre (Func6060E8; meaning unknown) and a kind of the ground of a block (Func6060F8; meaning unknown),
+// indexed by the acre id / the bg name (361 entries each)
+// 0x0094FA78
+u8 g_AcreKinds[361] = {
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3,
+    4, 4, 4, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 12, 12, 12,
+    13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18,
+    18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 24, 24, 25, 25, 26,
+    26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 32, 32, 32, 33, 33, 33,
+    34, 34, 34, 34, 35, 35, 35, 36, 36, 36, 37, 37, 38, 38, 38, 39,
+    39, 39, 40, 40, 40, 41, 41, 42, 42, 42, 43, 43, 43, 44, 44, 44,
+    45, 45, 45, 46, 46, 46, 47, 47, 47, 48, 48, 48, 49, 49, 49, 50,
+    50, 50, 51, 51, 51, 52, 52, 52, 53, 53, 53, 54, 54, 54, 55, 55,
+    55, 56, 56, 56, 57, 57, 57, 58, 58, 58, 59, 60, 61, 62, 63, 64,
+    65, 66, 67, 68, 69, 70, 71, 72, 78, 79, 80, 81, 82, 83, 84, 85,
+    86, 73, 74, 75, 76, 77, 88, 88, 88, 89, 89, 89, 90, 90, 90, 91,
+    91, 91, 92, 92, 92, 93, 93, 93, 94, 94, 94, 95, 95, 95, 96, 96,
+    96, 96, 96, 96, 97, 97, 97, 5, 5, 5, 5, 6, 6, 6, 6, 6,
+    6, 6, 6, 7, 87, 98, 98, 99, 99, 100, 100, 101, 101, 102, 102, 103,
+    103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 117,
+    117, 117, 117, 117, 117, 117, 117, 118, 118, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119, 119,
+    119, 119, 119, 119, 119, 119, 119, 119, 119,
+};
+
+// 0x0094FBE1
+u8 g_BgGroundKinds[361] = {
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3,
+    4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
+    8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9,
+    9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10,
+    11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+    11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+    12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
+    12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
+    13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 14, 14, 14, 14,
+    14, 14, 14, 14, 14, 15, 14, 14, 14, 16, 16, 16, 16, 16, 16, 16,
+    16, 14, 14, 14, 14, 14, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17,
+    17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17,
+    17, 17, 17, 17, 17, 17, 17, 5, 5, 5, 5, 6, 6, 6, 6, 6,
+    6, 6, 6, 7, 16, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18,
+    18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19,
+    19, 19, 19, 19, 19, 19, 19, 15, 15, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20,
+};
+
+// 0x002FE848 (name is ours)
+bool Func2FE848(s32 x, s32 z, FieldName field)
+{
+    if (FdInfo::GetAttribute(x, z - 1, field) == FIELD_ATTRIBUTE_UNKNOWN_03 ||
+        FdInfo::GetAttribute(x, z - 2, field) == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return false;
+    }
+    if (FdInfo::GetAttribute(x, z - 1, field) == FIELD_ATTRIBUTE_UNKNOWN_03 ||
+        FdInfo::GetAttribute(x, z - 2, field) == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return false;
+    }
+    return GetAttribute95EB3C(FdInfo::GetAttribute(x, z, field)) == 0;
+}
+
+// (two attributes north of the unit are tested first: the attribute 3 there gives GROUND_KIND_UNKNOWN_2)
+// 0x00300B7C (name is ours)
+GroundKind GetGroundKind(s32 x, s32 z, FieldName field)
+{
+    const FieldAttribute north = FdInfo::GetAttribute(x, z - 1, field);
+    const FieldAttribute north2 = FdInfo::GetAttribute(x, z - 2, field);
+    if (north == FIELD_ATTRIBUTE_UNKNOWN_03 || north2 == FIELD_ATTRIBUTE_UNKNOWN_03) {
+        return GROUND_KIND_UNKNOWN_2;
+    }
+    return static_cast<GroundKind>(GetAttribute95EB3C(FdInfo::GetAttribute(x, z, field)));
+}
+
+// 0x006060E8
+u8 Func6060E8(u16 acre)
+{
+    return g_AcreKinds[acre];
+}
+
+// 0x006060F8
+DECOMP_NOINLINE u8 Func6060F8(u16 bgName)
+{
+    return g_BgGroundKinds[bgName];
 }

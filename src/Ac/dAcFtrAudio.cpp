@@ -65,7 +65,7 @@ DECOMP_ALWAYS_INLINE void RemoveMissingSongs(SvFgNameSet* set, const u32* songs)
     for (u32 i = 0; i < AcFtrAudio::SONG_NUM; i++) {
         if (!HasSong(songs, i)) {
             SvFgName song = MakeSongItem(i);
-            RemoveFgName(set, &song);
+            set->RemoveFgName(&song);
         }
     }
 }
@@ -307,25 +307,25 @@ void AcFtrAudio::BuildPlaylist(s32* songs, stage::Name stage)
     n++;
     // the other songs at random from the songs of the owner that are not in the playlist
     SvFgNameSet set;
-    Func302978(&set, item::KIND_MUSIC);
+    set.Func302978(item::KIND_MUSIC);
     RemoveMissingSongs(&set, owned);
     for (u32 i = 0; i < netgame::RoomMusic::PLAYLIST_NUM; i++) {
         const s32 song = record->GetSong(i, true);
         if (song != -1) {
             SvFgName item = MakeSongItem(song);
-            RemoveFgName(&set, &item);
+            set.RemoveFgName(&item);
         }
     }
     while (n < netgame::RoomMusic::PLAYLIST_NUM) {
-        SvFgName pick = PickFgName(&set);
+        SvFgName pick = set.PickFgName();
         songs[n] = item::GetIndex(pick);
         n++;
         const s32 back = n - 2;
         if (back >= 0) {
             SvFgName item = MakeSongItem(record->GetSong(back, true));
-            Func302F80(&set, &item);
+            set.Func302F80(&item);
         }
-        RemoveFgName(&set, &pick);
+        set.RemoveFgName(&pick);
     }
 }
 
@@ -454,9 +454,9 @@ void AcFtrAudio::StartMusicOfStage()
         if (stage::IsKind(stage::KIND_NPC_HOUSE, stage)) {
             // the song of the villager (K.K. Birthday on the birthday)
             SvNpc* npc = static_cast<SvNpc*>(
-                event::Func300928(&GetGardenPlus()->data.npcData.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
+                event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
             if (npc != NULL) {
-                if (Func11A3A8(npc)) {
+                if (npc->Func11A3A8()) {
                     m_Song = SONG_KK_BIRTHDAY;
                     m_IsBirthdaySong = true;
                 } else {
@@ -482,7 +482,7 @@ void AcFtrAudio::StartMusicOfStage()
             SvFgName song(*ScStage::GetCampingCarMusic());
             m_Song = song.GetKind() == item::KIND_MUSIC ? item::GetIndex(song) : -1;
             if (s_RequestedMusic.GetKind() != item::KIND_MUSIC &&
-                GetFgNameId(GetItem()) == SvFgName::NAME_RV_RADIO_INVISIBLE && m_Song != -1) {
+                GetItem()->GetFgNameId() == SvFgName::NAME_RV_RADIO_INVISIBLE && m_Song != -1) {
                 if (IsMusicControl()) {
                     if (ftr::StartRoomMusic(this, MUSIC_STATE_ON, time, &song, &SvFgName::s_Empty, true)) {
                         s_RequestedMusic = song;
@@ -667,7 +667,7 @@ bool AcFtrAudio::BeginSubTalk()
     s32 number = NPC_OBJ_COMMON_NO_MUSIC_PLAYING;
     if (stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent())) {
         SvNpc* npc = static_cast<SvNpc*>(
-            event::Func300928(&GetGardenPlus()->data.npcData.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
+            event::Func300928(&GetGardenPlus()->data.npcData.villagers.npcs, stage::GetNpcHouseIndex(stage::GetCurrent())));
         if (npc != NULL) {
             if (m_IsBirthdaySong) {
                 song = SvFgName(SvFgName::NAME_KK_BIRTHDAY);
@@ -719,12 +719,12 @@ bool AcFtrAudio::BeginPlay()
         songs[0] = m_Song;
         songs[1] = m_NextSong;
         SvFgNameSet set;
-        Func302978(&set, item::KIND_MUSIC);
+        set.Func302978(item::KIND_MUSIC);
         RemoveMissingSongs(&set, owned);
         SvFgName current = SvFgName::MakeOfKind(item::KIND_MUSIC, m_Song);
-        RemoveFgName(&set, &current);
+        set.RemoveFgName(&current);
         SvFgName next = SvFgName::MakeOfKind(item::KIND_MUSIC, m_NextSong);
-        RemoveFgName(&set, &next);
+        set.RemoveFgName(&next);
         SvFgName picks[netgame::RoomMusic::PLAYLIST_NUM - 2];
         for (u32 i = 0; i < netgame::RoomMusic::PLAYLIST_NUM - 2; i++) {
             picks[i] = SvFgName::s_Empty;
@@ -837,7 +837,7 @@ bool AcFtrAudio::SetupAudio()
             SetMusicState(MUSIC_STATE_PREVIEW_OFF, START_TIME_NONE);
         }
     } else if (stage::IsKind(stage::KIND_RV_CAR_ENVIRONMENT, stage) &&
-               GetFgNameId(GetItem()) != SvFgName::NAME_RV_RADIO_INVISIBLE) {
+               GetItem()->GetFgNameId() != SvFgName::NAME_RV_RADIO_INVISIBLE) {
         SetLightOn(false, false);
         ftr::StartRoomMusic(this, MUSIC_STATE_OFF, now, &SvFgName::s_Empty, &SvFgName::s_Empty, true);
     }

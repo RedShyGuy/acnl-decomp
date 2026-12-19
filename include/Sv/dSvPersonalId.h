@@ -8,6 +8,10 @@
 #include "Sv/dSvCommon.h"
 
 struct SvTownId {
+    // (game code, not decompiled yet; names are ours) a copy of a town id; two personal ids are the same player (player id, name,
+    // gender and town id)
+    void AssignTownId(const SvTownId* other); // 0x0030F69C
+
     /* 0x0000 */ u16 tid; // Default is 0
     /* 0x0002 */ char16 dataTownName[9]; // Default is 0
     /* 0x0014 */ u8 region; // the region of the town (an index like GetRegionIndex); 10 = none (default)
@@ -25,6 +29,9 @@ void MakeNewTownId(SvTownId* town, const char16* name, u32 region); // 0x006BCA0
 void MakeTownId(SvTownId* town, const char16* name, u16 tid, u32 region); // 0x006BCADC
 
 struct SvPlayerId {
+    // the name of a player as a word (MakePlayerName with the name and the gender bit)
+    script::WordFix<9> GetPlayerNameWord() const; // 0x003087CC
+
     /* 0x0000 */ u16 pid;
     /* 0x0002 */ char16 playerName[9];
     /* 0x0014 */ u8 gender;
@@ -36,6 +43,11 @@ struct SvPlayerId {
 ASSERT_SIZE(SvPlayerId, 0x16);
 
 struct SvPersonalId {
+    // (ARM, in another part; H4 listed it as without callers) a present of a villager for a letter to the player by its
+    // personality (below 8) and a row 0..9 of the table 0x0088FCC0 (else SvFgName::s_Empty); paper is the letter paper
+    SvFgName Func166CE8(u32 personality, u32 row, const SvFgName* paper) const; // 0x00166CE8
+    bool IsSamePersonalId(const SvPersonalId* other) const; // 0x002FEBC4
+
     /* 0x0000 */ SvPlayerId playerData;
     /* 0x0016 */ SvTownId townData;
     /* 0x002C */ u8 tpcCountry;
@@ -55,13 +67,9 @@ bool IsSamePlayer(const SvPlayerId* id, const SvPlayerId* other); // 0x00311B44
 // (name is ours) the same town: the town id, the region and the name
 bool IsSameTownId(const SvTownId* town, const SvTownId* other); // 0x002FF684
 
-// (game code, not decompiled yet; names are ours) a copy of a town id; two personal ids are the same player (player id, name,
-// gender and town id)
-void AssignTownId(SvTownId* town, const SvTownId* other); // 0x0030F69C
 // (names are ours) cleared: no town (tid 0, no name, region 10) / no player, no town and no country
 DECOMP_NOINLINE void ClearTownId(SvTownId* town); // 0x00305A94
 void ClearPersonalId(SvPersonalId* id); // 0x003053D4
-bool IsSamePersonalId(const SvPersonalId* id, const SvPersonalId* other); // 0x002FEBC4
 // (src/Sv/dSvPersonalId.cpp; name is ours) the id gets the town and the country/region of the console (the high two
 // bytes of nn::cfg::CTR::SimpleAddressId; the letter helper Func6BC774 uses it)
 void AssignPersonalIdTown(SvPersonalId* id, const SvTownId* town); // 0x001B50DC

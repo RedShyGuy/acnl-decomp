@@ -114,7 +114,7 @@ void BsFlag::CalcWave()
 oml::framework::Result BsFlag::UpdateInitialize()
 {
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    Func304EA0(&item, DESIGN_ARG, 0, 0);
+    item.Func304EA0(DESIGN_ARG, 0, 0);
     const bool isDesignLoaded = m_DesignLoader.Func536B74(&item, m_Allocator.m_pHeap, LOAD_ARG, 1, NULL, 1, 0);
     const bool isModelLoaded =
         m_ModelLoader.LoadAsync(sead::SafeStringBase<char>("Other/flag.bcres"), m_Allocator.m_pHeap, MODEL_ALIGNMENT);

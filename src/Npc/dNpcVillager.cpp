@@ -10,6 +10,10 @@
 #include "Sv/dSvNpc.h"
 
 #include <cstring>
+#include "Other/dHelpers31.h"
+#include "Sound/sound_Extern.h"
+#include "Other/dAddressBook.h"
+#include "decomp.h"
 
 namespace {
 // the region of the town in the garden data (the high four bits)
@@ -49,7 +53,7 @@ void GetVillagerCatchphrase(const u16* villager, script::IWord* word)
     if (IsInTown(villager) &&
         GetRegionIndex() == static_cast<u32>(reinterpret_cast<const u8*>(GetGardenData())[TOWN_REGION_OFFSET] >> 4)) {
         const SvNpc* npc =
-            static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, GetTownIndex(villager)));
+            static_cast<SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.villagers.npcs, GetTownIndex(villager)));
         if (npc != NULL) {
             const script::WordCPtrSv catchphrase(npc->catchphrase, 11);
             word->Copy(catchphrase);
@@ -108,4 +112,20 @@ u32 GetVillagerPersonality(const u16* villager)
 void GetSpecialNpcName(script::IWord* word, u32 number)
 {
     script::StrMgr::s_pInstance->GetStringNumbered(word, "STR_SPNpc_name", number);
+}
+
+// 0x00311814 (name is ours)
+const UnknownA8449CEntry* GetVillagerTableEntry(const UnknownA8449C* table, u32 id)
+{
+    if (table->entries == NULL || id >= 399) {
+        return NULL;
+    }
+    return &table->entries[id];
+}
+
+// 0x00308200 (name is ours)
+char* GetVillagerModelName(VillagerEntry* entry)
+{
+    entry->modelName[VillagerEntry::MODEL_NAME_LENGTH] = '\0';
+    return entry->modelName;
 }

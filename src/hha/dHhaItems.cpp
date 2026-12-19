@@ -30,14 +30,14 @@ const u32 CHOOSE_ITEM_MAX = 48;
 // adds the item to the feng shui items if it has the color (one of its two colors)
 DECOMP_ALWAYS_INLINE void AddFengShuiItem(const SvFgName* item, u32 color, u32 max, u16* ids, u8* colors, u32* num)
 {
-    if (!item->IsUsual() || Func30F704(item)) {
+    if (!item->IsUsual() || item->Func30F704()) {
         return;
     }
     if (Func769828(item) != color && Func7699C0(item) != color) {
         return;
     }
     if (*num < max) {
-        ids[*num] = GetFgNameId(item);
+        ids[*num] = item->GetFgNameId();
         colors[*num] = color;
         (*num)++;
     }
@@ -47,7 +47,7 @@ DECOMP_ALWAYS_INLINE void AddFengShuiItem(const SvFgName* item, u32 color, u32 m
 DECOMP_ALWAYS_INLINE void AddThemeItem(const SvFgName* item, u32 theme, u16* ids, u32& num)
 {
     if (IsItemOfTheme(item, theme) && num < CHOOSE_ITEM_MAX) {
-        ids[num++] = GetFgNameId(item);
+        ids[num++] = item->GetFgNameId();
     }
 }
 
@@ -60,19 +60,19 @@ u16 ChooseSeriesItem(SvRoom* room, u32 series)
     u32 num = 0;
     for (s32 x = 0; x < ROOM_SIZE_FLOOR; x++) {
         for (s32 z = 0; z < ROOM_SIZE_FLOOR; z++) {
-            const SvFgName* item = Func721010(room, x, z, 0);
+            const SvFgName* item = room->Func721010(x, z, 0);
             const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
             if (entry != NULL && item::GetSeriesOfEntry(entry) == series && num < CHOOSE_ITEM_MAX) {
-                ids[num++] = GetFgNameId(item);
+                ids[num++] = item->GetFgNameId();
             }
         }
     }
     for (s32 x = 0; x < ROOM_SIZE_ON_FTR; x++) {
         for (s32 z = 0; z < ROOM_SIZE_ON_FTR; z++) {
-            const SvFgName* item = Func721010(room, x, z, 1);
+            const SvFgName* item = room->Func721010(x, z, 1);
             const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
             if (entry != NULL && item::GetSeriesOfEntry(entry) == series && num < CHOOSE_ITEM_MAX) {
-                ids[num++] = GetFgNameId(item);
+                ids[num++] = item->GetFgNameId();
             }
         }
     }
@@ -88,7 +88,7 @@ void CollectFengShuiItems(SvRoom* room, u32 saveNo, s32 x0, s32 z0, s32 x1, s32 
 {
     for (s32 z = z0; z < z1; z++) {
         for (s32 x = x0; x < x1; x++) {
-            const SvFgName* item = Func721010(room, x, z, layer);
+            const SvFgName* item = room->Func721010(x, z, layer);
             if (IsMannequin(item)) {
                 const u32 index = GetMannequinIndex(item);
                 SvPlayer* player = netgame::Func3038EC(saveNo);
@@ -115,7 +115,7 @@ u16 ChooseThemeItem(SvRoom* room, u32 theme, u32 saveNo)
     u32 num = 0;
     for (s32 x = 0; x < ROOM_SIZE_FLOOR; x++) {
         for (s32 z = 0; z < ROOM_SIZE_FLOOR; z++) {
-            const SvFgName* item = Func721010(room, x, z, 0);
+            const SvFgName* item = room->Func721010(x, z, 0);
             if (IsMannequin(item)) {
                 const u32 index = GetMannequinIndex(item);
                 SvPlayer* player = netgame::Func3038EC(saveNo);
@@ -135,7 +135,7 @@ u16 ChooseThemeItem(SvRoom* room, u32 theme, u32 saveNo)
     }
     for (s32 x = 0; x < ROOM_SIZE_ON_FTR; x++) {
         for (s32 z = 0; z < ROOM_SIZE_ON_FTR; z++) {
-            AddThemeItem(Func721010(room, x, z, 1), theme, ids, num);
+            AddThemeItem(room->Func721010(x, z, 1), theme, ids, num);
         }
     }
     if (num == 0) {
@@ -172,7 +172,7 @@ bool IsHappyItem(const SvFgName* item, u32 saveNo)
         const SvNewYearHats* hats = &GetGardenPlus()->data.townData.shops.newYearHats;
         for (u32 i = 0; i < 2; i++) {
             const SvFgName hat = Func71CE28(hats, i);
-            if (item->IsName(GetFgNameId(&hat))) {
+            if (item->IsName(hat.GetFgNameId())) {
                 return true;
             }
         }
@@ -183,7 +183,7 @@ bool IsHappyItem(const SvFgName* item, u32 saveNo)
     }
     if (group == item::GROUP_VILLAGER_PICTURES) {
         const s32 index = item::GetIndex(*item);
-        return Func119114(GetGardenPlus()->data.npcData.npcs, static_cast<u16>(index)) != NULL;
+        return Func119114(GetGardenPlus()->data.npcData.villagers.npcs, static_cast<u16>(index)) != NULL;
     }
     if (group == item::GROUP_BUTTERFLIES || group == item::GROUP_LOACH) {
         return time::GetSeason(date) == time::SEASON_SPRING;
@@ -288,7 +288,7 @@ extern const u32 s_RoomItemBounds[6][5][4] = {
 // 0x001A7D58 (name is ours)
 void ColorCount::Add(const SvFgName* item)
 {
-    if (!item->IsUsual() || !Func30B658(item) || Func30F704(item)) {
+    if (!item->IsUsual() || !item->Func30B658() || item->Func30F704()) {
         return;
     }
     total++;

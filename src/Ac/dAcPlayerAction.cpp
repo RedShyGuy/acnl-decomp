@@ -246,7 +246,7 @@ void AcPlayer::UpdateEatItem()
     if (m_Model.GetAnimFrame(0) >= 10.0f) {
         // (0x00843BF0: the item stays at the hand and shrinks from frame 22 to 54)
         const ItemMoveFrames frames = {0, 0, 22, 54};
-        const f32 height = GetFgNameId(&item) == SvFgName::NAME_CHERRY ? -3.0f : -4.5f;
+        const f32 height = item.GetFgNameId() == SvFgName::NAME_CHERRY ? -3.0f : -4.5f;
         if (frame >= 25.0f) {
             f32 rise = (frame - 25.0f) * 0.04f;
             if (rise > 1.0f) {
@@ -739,7 +739,7 @@ void AcPlayer::UpdateIdle()
                 const u8 layer = result.unk18;
                 FdInfo::ToUnit(x, z, result.position);
                 const SvFgName* fg = GetCurrentFieldFg(x, z, layer);
-                if (fg != NULL && ((fg->IsUsual() && !Func30B658(fg)) || Func769190(fg))) {
+                if (fg != NULL && ((fg->IsUsual() && !fg->Func30B658()) || fg->Func769190())) {
                     item = *fg;
                 }
             }
@@ -772,7 +772,7 @@ void AcPlayer::SetUnknown870Kind2(s32 x, s32 z)
 // 0x0066551C (name is ours)
 bool AcPlayer::ShowItemName(const SvFgName* item, s32 x, s32 z)
 {
-    if ((item->IsUsual() || Func769190(item)) && !item->IsBuried() && !m_IsItemNameShown) {
+    if ((item->IsUsual() || item->Func769190()) && !item->IsBuried() && !m_IsItemNameShown) {
         const item::Kind kind = item->GetKind();
         if (kind != item::KIND_MUSHROOM && kind != item::KIND_MUSH_FTR) {
             BsBalloonChat::SetItem(item);
@@ -2025,7 +2025,7 @@ void AcPlayer::OnCatchFish(const SvFgName& fish)
         return;
     }
     initiative->AddProgress(SvInitiative::ReelEm, 1);
-    switch (GetFgNameId(&fish)) {
+    switch (fish.GetFgNameId()) {
     case SvFgName::NAME_KOI:
         initiative->AddProgress(SvInitiative::Koi, 1);
         break;
@@ -2146,7 +2146,7 @@ void AcPlayer::OnCatchInsect(const SvFgName& insect)
         return;
     }
     initiative->AddProgress(SvInitiative::BugBoss, 1);
-    switch (GetFgNameId(&insect)) {
+    switch (insect.GetFgNameId()) {
     case SvFgName::NAME_CICADA_SHELL:
         initiative->AddProgress(SvInitiative::CicadaResearch, 1);
         break;
@@ -2860,7 +2860,7 @@ void AcPlayer::PutToolLightEffect(const SvFgName* tool, u32 isPutaway)
     ToolBank* bank = m_Model.GetToolBank();
     nn::math::VEC3 position;
     bank->GetModelPosition(&position, true);
-    switch (GetFgNameId(tool)) {
+    switch (tool->GetFgNameId()) {
     case SvFgName::NAME_SILVER_AXE:
     case SvFgName::NAME_GOLDEN_AXE: {
         const nn::math::VEC3 offsets[2] = {
@@ -3519,7 +3519,7 @@ nn::math::VEC3 AcPlayer::GetFaintFallbackPosition() const
 // 0x00769754 (name is ours)
 s32 AcPlayer::GetQuarterPrice(const SvFgName* item)
 {
-    const s32 price = GetItemPrice(item);
+    const s32 price = item->GetItemPrice();
     if (price > 0) {
         return price / 4;
     }
@@ -3664,7 +3664,7 @@ bool AcPlayer::IsOnCreditsSeat()
         return false;
     }
     const SvFgName item = ftr::GetVillageFtrItemAt(&static_cast<const nn::math::VEC3&>(m_Position));
-    const u16 id = GetFgNameId(&item);
+    const u16 id = item.GetFgNameId();
     return id == SvFgName::NAME_UNKNOWN_SEAT_2070_INVISIBLE || id == SvFgName::NAME_UNKNOWN_SEAT_2071_INVISIBLE ||
            id == SvFgName::NAME_UNKNOWN_SEAT_2072_INVISIBLE;
 }
@@ -4795,7 +4795,7 @@ bool AcPlayer::RequestPickUpAt(s32 x, s32 z, u8 layer, u8 unknown8, bool isTest)
         return false;
     }
     // a flower or a lucky clover on attribute 0xAC stays
-    if ((fg->IsFlower() || GetFgNameId(fg) == SvFgName::NAME_LUCKY_CLOVERS_00C9) &&
+    if ((fg->IsFlower() || fg->GetFgNameId() == SvFgName::NAME_LUCKY_CLOVERS_00C9) &&
         FdInfo::GetAttribute(x, z, FIELD_NAME_CURRENT) == FIELD_ATTRIBUTE_SOIL_AC) {
         return false;
     }
@@ -5450,7 +5450,7 @@ void AcPlayer::UpdateSlingshotShots()
             m_SlingshotPosition.y += m_SlingshotShots[0].velocity.y;
             m_SlingshotPosition.z += m_SlingshotShots[0].velocity.z;
             m_SlingshotAudio.SetPosition(&m_SlingshotPosition);
-            const u16 id = GetFgNameId(GetHeldTool());
+            const u16 id = GetHeldTool()->GetFgNameId();
             if (id == SvFgName::NAME_SILVER_SLINGSHOT) {
                 m_SlingshotAudio.HoldSound(SE_ACT_SLING_SHOT_FLY_SILV);
             } else if (id == SvFgName::NAME_GOLDEN_SLINGSHOT) {
@@ -5510,7 +5510,7 @@ inline void AcPlayer::OnPressMagicLamp(void* ftr)
         return;
     }
     const SvFgName item(*static_cast<AcFtr*>(ftr)->GetItem());
-    if (GetFgNameId(&item) == SvFgName::NAME_MAGIC_LAMP && BsNpcMgr::s_pInstance != NULL) {
+    if (item.GetFgNameId() == SvFgName::NAME_MAGIC_LAMP && BsNpcMgr::s_pInstance != NULL) {
         AcNpc* npc = BsNpcMgr::s_pInstance->FindNpcByModel("gst");
         if (npc != NULL) {
             Func150460(npc, ftr);
@@ -5865,7 +5865,7 @@ void AcPlayer::ShootSlingshot()
     const SvFgName tool(*GetHeldTool());
     u32 count = 1;
     u32 kind = 0;
-    const u16 id = GetFgNameId(&tool);
+    const u16 id = tool.GetFgNameId();
     if (id == SvFgName::NAME_SILVER_SLINGSHOT) {
         kind = 1;
         count = 2;
@@ -8811,7 +8811,7 @@ void AcPlayer::UpdateRodCaught()
     item.SetWord(data->item);
     const u8 kind = item.GetKind();
     const bool isNotFish = kind != item::KIND_FISH;
-    const s32 fishNumber = GetFgNameId(&item) - SvFgName::NAME_BITTERLING;
+    const s32 fishNumber = item.GetFgNameId() - SvFgName::NAME_BITTERLING;
     if (isNotFish) {
         isEncyclopedia = false;
     }
@@ -8832,7 +8832,7 @@ void AcPlayer::UpdateRodCaught()
         } else {
             number = fishNumber + SYS_GET_FISH_FISH_0;
             // a sea bass that is not new has its own message
-            if (GetFgNameId(&item) == SvFgName::NAME_SEA_BASS && !isEncyclopedia) {
+            if (item.GetFgNameId() == SvFgName::NAME_SEA_BASS && !isEncyclopedia) {
                 number = SYS_GET_FISH_SEA_BASS_AGAIN;
             }
         }
@@ -9250,7 +9250,7 @@ void AcPlayer::SetChairDistAt(const nn::math::VEC3* position)
     if (fg != NULL && fg->GetFgKind() == SvFgName::FG_KIND_ROCK) {
         // the heights of the rocks A to E
         const s32 rockHeights[] = {18, 18, 18, 18, 16};
-        const u32 index = GetFgNameId(fg) - SvFgName::NAME_ROCK_A;
+        const u32 index = fg->GetFgNameId() - SvFgName::NAME_ROCK_A;
         dist = index < sizeof(rockHeights) / sizeof(rockHeights[0]) ? rockHeights[index] : 18;
     } else {
         const SvFgName* lower = GetSeatFgAt(position, 0);
@@ -9416,7 +9416,7 @@ void AcPlayer::UpdateScoopReady()
                                                                           : PlayerAction::SCOOP_DESTROY_SNOWBALL;
         } else if (isItemUnit) {
             const bool isBuried = fg != NULL && fg->IsBuried();
-            if (fg != NULL && !isBuried && (fg->IsUsual() || !Func769190(fg))) {
+            if (fg != NULL && !isBuried && (fg->IsUsual() || !fg->Func769190())) {
                 m_ScoopWork.nextAction = PlayerAction::SCOOP_DESTROY_SNOWBALL;
             } else if (!isBuried && ground == GROUND_KIND_UNKNOWN_2) {
                 m_ScoopWork.nextAction = rise < 0.0f ? PlayerAction::SCOOP_MISS : PlayerAction::SCOOP_HIT;
@@ -13658,7 +13658,7 @@ void AcPlayer::OnCatchSeaCreature(const SvFgName& item)
     SvPlayerInitiative* initiative = GetInitiativeOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
     if (initiative != NULL) {
         initiative->AddProgress(SvInitiative::DiveDeep, 1);
-        switch (GetFgNameId(&item)) {
+        switch (item.GetFgNameId()) {
         case SvFgName::NAME_SPIDER_CRAB:
             initiative->AddProgress(SvInitiative::SpiderCrab, 1);
             break;
@@ -14597,7 +14597,7 @@ void AcPlayer::UpdateScoopWait()
         switch (placeType) {
         case fgobj::PLACE_TYPE_HIT_ITEM: {
             // a hard hit on an item that is not usual (no mail item, no rafflesia)
-            const bool isHard = fg != NULL && !fg->IsUsual() && !Func769190(fg) && !fg->IsName(SvFgName::NAME_RAFFLESIA);
+            const bool isHard = fg != NULL && !fg->IsUsual() && !fg->Func769190() && !fg->IsName(SvFgName::NAME_RAFFLESIA);
             PlayerState* state = GetScratchState();
             ActionScoopHit* hit = state->GetActionData<ActionScoopHit>();
             hit->x = x;
@@ -14666,7 +14666,7 @@ void AcPlayer::UpdateScoopWait()
             u8 kind = ActionDigOutItem::KIND_ITEM;
             if (IsCurrentTour(isfactory::TOUR_TYPE_TREASURE_HUNT, TourData::TOUR_ANY)) {
                 SvPlayerInventory* inventory = GetInventoryOf(static_cast<netgame::PlayerNo>(m_PlayerNo));
-                if (inventory != NULL && Func72519C(inventory) != 16) {
+                if (inventory != NULL && inventory->Func72519C() != 16) {
                     kind = ActionDigOutItem::KIND_TOUR_PAIR;
                 }
             }
@@ -14725,7 +14725,7 @@ void AcPlayer::UpdateFireSetoff()
     if (anim == HumanAnimName::FIRE_SETOFF_1) {
         const SvFgName item(*m_Model.GetToolItem());
         // a sparkler, else a roman candle
-        const bool isSparkler = GetFgNameId(&item) == SvFgName::NAME_SPARKLER;
+        const bool isSparkler = item.GetFgNameId() == SvFgName::NAME_SPARKLER;
         if (isSparkler) {
             HoldSoundUnlessFinalizing(SE_ACT_SPARKLER_FIRE, true);
         } else {
@@ -16020,7 +16020,7 @@ void AcPlayer::UpdateDigOutItem()
     SvFgName dug;
     dug.id = data->item;
     // anything else than a usual item comes out as an apple
-    SvFgName item(dug.IsUsual() || Func769190(&dug) ? dug
+    SvFgName item(dug.IsUsual() || dug.Func769190() ? dug
                                                      : SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_APPLE)));
     u8 kind = data->kind;
     const bool isPocketsFull = kind < ActionDigOutItem::KIND_NUM && kind == ActionDigOutItem::KIND_POCKETS_FULL;
@@ -17365,7 +17365,7 @@ void AcPlayer::EndDigOutItemCommon()
     SvFgName item;
     item.SetWord(data->item);
     // (an item that cannot lie in the ground becomes an apple)
-    const SvFgName buried = (item.IsUsual() || Func769190(&item)) ? item : SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_APPLE));
+    const SvFgName buried = (item.IsUsual() || item.Func769190()) ? item : SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_APPLE));
     if (m_CurrentAction != PlayerAction::DIG_ITEM_END) {
         ProcessScoopAtUnit(&buried);
     } else if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
@@ -17972,10 +17972,10 @@ bool AcPlayer::TryStartToolSwap(bool withPutAway)
     if (isFull) {
         // (no room in the pockets)
         SvFgName tool(*(m_ActionFlags.Test(ACTION_FLAG_NEED_RETRIEVE_TOOL) ? &SvFgName::s_Empty : m_Model.GetToolItem()));
-        if (Func30F704(&tool)) {
+        if (tool.Func30F704()) {
             return PlayerStartChangeTool(&SvFgName::s_Empty, 1);
         }
-        if (Func30BB68(&tool)) {
+        if (tool.Func30BB68()) {
             return DoAction(PlayerAction::TOOL_PUTAWAY_FULL, NULL, false);
         }
         return false;
@@ -19676,7 +19676,7 @@ DECOMP_ALWAYS_INLINE void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const
     switch (slot) {
     case SvPlayerOutfit::SLOT_HAT:
         outfit->hat = item;
-        if (!Func303238(&item)) {
+        if (!item.Func303238()) {
             outfit->accessory = SvFgName::s_Empty;
         }
         break;
@@ -19686,7 +19686,7 @@ DECOMP_ALWAYS_INLINE void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const
     case SvPlayerOutfit::SLOT_TOP_WEAR:
         outfit->SetTopWear(item);
         outfit->underTopWear = SvFgName::s_Empty;
-        if (!IsNotDressOrBottoms(&item)) {
+        if (!item.IsNotDressOrBottoms()) {
             outfit->bottomWear = SvFgName::s_Empty;
         }
         break;
