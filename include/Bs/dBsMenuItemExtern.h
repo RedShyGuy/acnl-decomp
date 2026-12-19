@@ -12,10 +12,11 @@ struct SvPlayerSpecialMail;
 
 // (game code that the item menu calls, not decompiled yet; names after the addresses unless the use is clear, then ours)
 
-// the paper of a letter as an item (name is ours)
-SvFgName GetMailPaper(const SvMail* mail); // 0x005BC13C
-// the paper of the letter of an index of the mailbox is buried at a unit (name is ours)
-void BuryMailPaper(s32 index, s32 x, s32 z); // 0x005BBE6C
+// the time capsule of a letter of the mailbox (NAME_TIME_CAPSULE with the capsule index from letterType) as an item
+// (name is ours)
+SvFgName GetTimeCapsuleItem(const SvMail* mail); // 0x005BC13C
+// the time capsule of the letter of an index of the mailbox is buried at a unit (name is ours)
+void BuryTimeCapsule(s32 index, s32 x, s32 z); // 0x005BBE6C
 void Func5BBEFC(SvMail* mail); // 0x005BBEFC
 // the item can be attached to a letter
 bool Func76A810(const SvFgName* item); // 0x0076A810
@@ -33,7 +34,4 @@ s32 Func2C0284(SvPlayerInventory* inventory, u32 bells); // 0x002C0284
 void Func24C24C(SvPlayerSpecialMail* mail); // 0x0024C24C
 // the outfit of a mannequin is put on
 void Func27B318(SvPlayerOutfit* outfit, SvMannequin* mannequin, bool flag); // 0x0027B318
-// the mannequin of the index (an index out of range gives the first; the checked array access of ARMCC as an own copy)
-SvMannequin* Func2A775C(SvMannequin* mannequins, u32 index); // 0x002A775C
-// (another copy of the same code, AcFtrMannequin::GetMannequin)
-SvMannequin* Func71CDDC(SvMannequin* mannequins, u32 index); // 0x0071CDDC
+// (a mannequin of a player by index: SvPlayerMannequins::Get, Sv/dSvPlayer.h)

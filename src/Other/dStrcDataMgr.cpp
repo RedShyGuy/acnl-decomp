@@ -557,7 +557,7 @@ u8* StrcDataMgr::GetPlayerHouseData(u32 index)
 u8* StrcDataMgr::GetStructureOrPlanData(u8 x, u8 y, u8 structure)
 {
     if (GetGardenPlus()->data.townData.nextPwpToBuild.unk_0x2 != 0 &&
-        !Func70BEF4(&GetGardenPlus()->data.townData.nextPwpToBuild) &&
+        !GetGardenPlus()->data.townData.nextPwpToBuild.IsState4() &&
         GetGardenPlus()->data.townData.nextPwpToBuild.strcs.xCoord == x &&
         GetGardenPlus()->data.townData.nextPwpToBuild.strcs.yCoord == y &&
         GetGardenPlus()->data.townData.nextPwpToBuild.strcs.GetId() == structure) {

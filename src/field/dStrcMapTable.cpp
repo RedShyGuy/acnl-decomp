@@ -1,0 +1,8 @@
+#include "field/dStrcMap.h"
+
+// the river crossings where a bridge can stand, in pairs (IsBridgeAttribute; name is ours)
+// 0x00888468
+extern const u8 s_BridgeAttributes[BRIDGE_ATTRIBUTE_NUM] = {
+    FIELD_ATTRIBUTE_UNKNOWN_94, FIELD_ATTRIBUTE_UNKNOWN_95, FIELD_ATTRIBUTE_UNKNOWN_96, FIELD_ATTRIBUTE_UNKNOWN_97,
+    FIELD_ATTRIBUTE_UNKNOWN_98, FIELD_ATTRIBUTE_UNKNOWN_99, FIELD_ATTRIBUTE_UNKNOWN_9A, FIELD_ATTRIBUTE_UNKNOWN_9B,
+};

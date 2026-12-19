@@ -1,5 +1,6 @@
 #include "Bs/dBsMenuSignList.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
 
 #include "Bs/dBsMenuMgr.h"
 #include "font/dMgr.h"
@@ -20,34 +21,27 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPersonalId.h"
 #include "Sv/dSvPlayer.h"
+#include "Bs/dBsNpcMgrExtern.h"
+#include "Other/dHelpers30.h"
 
-// (game code that is not decompiled yet; names after the addresses) the petition of a villager in the data of the player:
-// it is running; its kind (the personality, 0..7); the number of the signatures; a signature (false: none)
-bool Func309DC8(void* data); // 0x00309DC8
-u32 Func75817C(const u8* petition); // 0x0075817C
-s32 Func758020(const u8* petition); // 0x00758020
-bool Func7581BC(const u8* petition, void* out, u16* npcId, s32 index); // 0x007581BC
+// (game code that is not decompiled yet; name after the address) a signature of the petition (false: none)
+bool Func7581BC(const SvPlayerUnk8E08* petition, SvPetitionSignature* out, u16* npcId, s32 index); // 0x007581BC
 
 namespace {
 // the command cache size of the layout
 const u32 CMD_CACHE_SIZE = 0x5000;
 // the layer of the list
 const u8 LAYER = 133;
-// the petition of a villager in the data of the player (inside of what the save research calls the initiative)
-const u32 PLAYER_PETITION = 0x8D08;
-// its stage (3 and more: done), the town of the petition and the message index of the title
-const u32 PETITION_STAGE = 9;
-const u32 PETITION_TOWN = 12;
-const u32 PETITION_TITLE = 180;
+// the stage of the petition (SvNpcDataUnk1764E::unk_0x9; 3 and more: done)
 const u8 PETITION_STAGE_NUM = 3;
 const u32 PETITION_KIND_NUM = 8;
 // the personality whose title has the town of the petition in it, with the title message
 const u32 PERSONALITY_TOWN_TITLE = 7;
 
 // (inline) the petition of a villager of the current player
-DECOMP_ALWAYS_INLINE u8* GetPetition()
+DECOMP_ALWAYS_INLINE SvPlayerUnk8E08* GetPetition()
 {
-    return reinterpret_cast<u8*>(g_PlayerWork.own.pPlayer) + PLAYER_PETITION;
+    return &g_PlayerWork.own.pPlayer->unk_0x8E08;
 }
 } // namespace
 
@@ -103,7 +97,7 @@ void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
     script::UiMgr::s_pInstance->Begin(NULL);
     if (kind == PERSONALITY_TOWN_TITLE && index == 0) {
         SvTownId town;
-        AssignTownId(&town, reinterpret_cast<const SvTownId*>(GetPetition() + PETITION_TOWN));
+        AssignTownId(&town, &GetPetition()->asker.town);
         script::WordFix<9> name;
         MakeTownName(&name, &town);
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2BC(name, 0);
@@ -117,11 +111,11 @@ void BsMenuSignList::SetVillagerTitle(u32 kind, u32 index)
 // 0x0025FF2C (name is ours)
 void BsMenuSignList::SetupVillagerPetition()
 {
-    u8* petition = GetPetition();
+    SvPlayerUnk8E08* petition = GetPetition();
     if (!Func309DC8(petition)) {
         return;
     }
-    if (petition[PETITION_STAGE] >= PETITION_STAGE_NUM) {
+    if (petition->unk_0x9 >= PETITION_STAGE_NUM) {
         return;
     }
     const u32 kind = Func75817C(petition);
@@ -131,9 +125,9 @@ void BsMenuSignList::SetupVillagerPetition()
     const s32 num = Func758020(petition);
     s32 row = 0;
     for (s32 i = 0; i < num; i++) {
-        u8 signature[24];
+        SvPetitionSignature signature;
         u16 npcId;
-        if (!Func7581BC(petition, signature, &npcId, i)) {
+        if (!Func7581BC(petition, &signature, &npcId, i)) {
             continue;
         }
         script::WordFix<9> name;
@@ -143,7 +137,7 @@ void BsMenuSignList::SetupVillagerPetition()
         row++;
     }
     SetPensVisible(row);
-    SetVillagerTitle(kind, petition[PETITION_TITLE]);
+    SetVillagerTitle(kind, petition->unk_0xB4);
 }
 
 // 0x00260098 (name is ours)

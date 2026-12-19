@@ -18,7 +18,7 @@ struct SvMannequin;
 // vtable +0x282C4 in ModuleFtr.cro, offset_to_top -300, 14 entries (script::IFlowRecept of ObjTalkRecept)
 // The mannequin furniture (class name after the RTTI of the module, all other names are ours): it shows the outfit of
 // one of the mannequins of the save data (the four of a player, SvPlayer::mannequins, or the two of GracieGrace on
-// NAME_DEPARTMENT_STORE_3F, SvTownShops::gracieMannequins) as models: socks, tops, hat (as a model and as a skeletal model), shoes, bottom and accessory. Each part keeps two
+// NAME_DEPARTMENT_STORE_3F, SvGracieShop::mannequins) as models: socks, tops, hat (as a model and as a skeletal model), shoes, bottom and accessory. Each part keeps two
 // sets of loaders and models and swaps them, so that the old one stays until the new one is built. The class is in
 // ModuleFtr, which has its vtables, destructor and most functions; the factory (with the constructor, which only
 // builds the parts after the zeroed memory) and the functions the player and the menus call are in the main program,

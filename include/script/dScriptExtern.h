@@ -8,7 +8,9 @@
 // Game functions the script code calls that are not decompiled yet. Names after what script does with them (ours);
 // FuncXXXXXX while the purpose is unknown.
 struct SvMail;
+struct SvNpc;
 struct SvPlayer;
+struct SvPlayerUnlockedItems;
 struct SvTownId;
 
 namespace script {
@@ -68,12 +70,13 @@ struct SvPlayerInventory;
 // the speech sound of a character (TalkSeq/TalkRuby)
 // the hat of the outfit if it is the Mii Mask or of the item type 1, otherwise SvFgName::s_Empty
 bool Func76A518(const SvFgName* item); // 0x0076A518
-// the share of the unlocked items of a kind in percent (0..100)
-u32 Func770F68(const u32* unlockedItems, u32 kind); // 0x00770F68
+// the share of the unlocked items of a kind in percent (0..100; in Sv/dSvPlayerUnlockedItems.cpp)
+u32 GetUnlockedPercentOfKind(const SvPlayerUnlockedItems* items, u8 kind); // 0x00770F68
 bool Func713404(SvPlayer* player); // 0x00713404
-s32 Func240734(u32 value); // 0x00240734
 s32 Func713798(const SvPlayerAppearance* appearance); // 0x00713798
-u32 Func768FF8(const SvFgName* item); // 0x00768FF8
+// (in src/Other/dDayHelpers2.cpp) how the item is eaten: 0 not at all, 1 MENU_EAT_1, 2 MENU_EAT_2 (bits 2..3 of
+// ParamItemEntry::inventoryActionFlags)
+u32 GetItemEatKind(const SvFgName* item); // 0x00768FF8
 // (inline functions of the item code with copies in the shared code; names are ours)
 bool IsFortuneCookie(const SvFgName* item); // 0x0076A620
 bool IsEgg(const SvFgName* item); // 0x0076932C
@@ -144,7 +147,6 @@ bool Func2BFDE0(SvPlayerInventory* inventory, const SvFgName* item, u32 appearan
 bool Func2BFF98(SvPlayerInventory* inventory, u32 slot, const SvFgName* item, u32 a, u32 b); // 0x002BFF98
 void Func2C00A8(SvPlayerInventory* inventory, u32 value); // 0x002C00A8
 void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
-void* Func300928(u8* data, s32 entry); // 0x00300928 (Thumb)
 bool Func305240(void* entry); // 0x00305240
 bool Func3107F4(const SvFgName* item); // 0x003107F4
 bool Func350D40(); // 0x00350D40
@@ -155,6 +157,5 @@ bool Func720FC0(void* entry); // 0x00720FC0
 bool Func758CDC(SvGardenData* data); // 0x00758CDC
 bool Func769774(const SvFgName* item); // 0x00769774
 bool Func76A650(const SvFgName* item); // 0x0076A650
-u32 Func118C8C(u8* data); // 0x00118C8C (Thumb)
-s32 Func118EAC(u8* data, u32 value); // 0x00118EAC (Thumb)
-s32 Func118FCC(u8* data); // 0x00118FCC (Thumb)
+s32 Func118EAC(SvNpc* npcs, u32 value); // 0x00118EAC (Thumb)
+s32 Func118FCC(SvNpc* npcs); // 0x00118FCC (Thumb)

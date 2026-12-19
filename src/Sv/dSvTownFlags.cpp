@@ -113,8 +113,8 @@ void SvTownFlags::Init()
         case TOWN_FLAG_UNK_0x4_3:
             unk_0x4_3 = 0;
             break;
-        case TOWN_FLAG_UNK_0x4_4:
-            unk_0x4_4 = 4;
+        case TOWN_FLAG_NEXT_ORDINANCE:
+            nextOrdinance = ORDINANCE_NONE;
             break;
         case TOWN_FLAG_UNK_0x4_7:
             unk_0x4_7 = 0;
@@ -292,8 +292,8 @@ bool SvTownFlags::AddValue(u32 index, s32 value)
     case TOWN_FLAG_UNK_0x1_7:
         unk_0x1_7 = AddClamped(unk_0x1_7, value, 20);
         break;
-    case TOWN_FLAG_UNK_0x4_4:
-        unk_0x4_4 = AddClamped(unk_0x4_4, value, 4);
+    case TOWN_FLAG_NEXT_ORDINANCE:
+        nextOrdinance = AddClamped(nextOrdinance, value, 4);
         break;
     case TOWN_FLAG_UNK_0x4_7:
         unk_0x4_7 = AddClamped(unk_0x4_7, value, 15);
@@ -419,8 +419,8 @@ bool SvTownFlags::SetValue(u32 index, u32 value)
     case TOWN_FLAG_UNK_0x4_3:
         unk_0x4_3 = value != 0;
         break;
-    case TOWN_FLAG_UNK_0x4_4:
-        unk_0x4_4 = value;
+    case TOWN_FLAG_NEXT_ORDINANCE:
+        nextOrdinance = value;
         break;
     case TOWN_FLAG_UNK_0x4_7:
         unk_0x4_7 = value;

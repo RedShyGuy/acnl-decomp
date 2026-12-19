@@ -35,6 +35,7 @@
 #include "Sv/dSvProcExtern.h"
 #include "Sv/dSvShopZakkaExtern.h"
 #include "time/time_Extern.h"
+#include "field/dStrcMap.h"
 
 namespace {
 // the frames of a walk in front of the house (m_Timer)
@@ -144,7 +145,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             }
             case 2:
                 // the player leaves the house without the redecoration
-                Func2FC0D0()[FLAG_REDECORATE] = false;
+                Func2FC0D0()->isSaharahRedecorating = false;
                 stage::GetTransitionMgr()->TransitionByEntrance(0, 0, 0, 1, 1);
                 NextEventState();
                 break;
@@ -229,7 +230,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             }
             case 2:
                 // the player leaves the house for the redecoration
-                Func2FC0D0()[FLAG_REDECORATE] = true;
+                Func2FC0D0()->isSaharahRedecorating = true;
                 stage::GetTransitionMgr()->TransitionByEntrance(0, 0, 0, 1, 1);
                 NextEventState();
                 break;
@@ -240,7 +241,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
     case MODE_REDECORATE:
         if (param0 == 0) {
             nn::math::VEC3 house;
-            netgame::GetStructurePosition(&house, SvGetPlayerSaveNo());
+            GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             switch (GetEventState()) {
             case 0: {
                 // the player stands in front of the house and the music starts
@@ -322,7 +323,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
             case 12:
                 npc->m_HeadCtrl.LookAtMyPlayer(1);
                 npc->m_Flags.Set(5, false);
-                if (Func2FC0D0()[FLAG_REDECORATE]) {
+                if (Func2FC0D0()->isSaharahRedecorating) {
                     npc->TurnToPlayer();
                     StartCamera(true);
                 }
@@ -347,7 +348,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         }
         if (param0 == 1) {
             nn::math::VEC3 house;
-            netgame::GetStructurePosition(&house, SvGetPlayerSaveNo());
+            GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             switch (GetEventState()) {
             case 0: {
                 script::TalkSystem* talk = script::ITalkRecept::m_pOwner;
@@ -404,7 +405,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
                 }
                 break;
             default:
-                Func2FC0D0()[FLAG_REDECORATE] = false;
+                Func2FC0D0()->isSaharahRedecorating = false;
                 return RESULT_DONE;
             }
             return RESULT_WAIT;
@@ -414,7 +415,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x140(u16 param0, u16 /* param1 */)
         return RESULT_NONE;
     }
     // she waits for the player (MODE_FIRST with 0, the other modes with 1)
-    Func2FC0D0()[FLAG_WAITING] = true;
+    Func2FC0D0()->isSaharahWaiting = true;
     g_Byte0x951155 = 1;
     if (BsNpcMgr::s_pInstance->m_GuardOwner == NULL) {
         BsNpcMgr::s_pInstance->SetGuardOwner(npc);
@@ -513,7 +514,7 @@ s32 AcNpcSpRollan::TalkRecept::vf_0x144(u32* index, u32 param)
             *index = m_IsWallpaperUnknown && m_IsFlooringUnknown ? 0 : 1;
             return RESULT_DONE;
         case 1:
-            *index = Func2FC0D0()[FLAG_REDECORATE] ? 0 : 1;
+            *index = Func2FC0D0()->isSaharahRedecorating ? 0 : 1;
             return RESULT_DONE;
         }
         break;

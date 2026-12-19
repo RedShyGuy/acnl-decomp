@@ -74,7 +74,10 @@ struct VillagerEntry
     u8 birthMonth;                         // 0x1D (the high four bits: the month of the birthday)
     u8 _1E;
     u8 unk1F;                              // 0x1F (bit 3: the column of the tables of GetVillagerValueA/B/C)
-    u8 _20[2];
+    u8 unk20;                              // 0x20 (the flags 2..9 of Func310588, bit 7 first)
+    u8 unk21_0 : 6;                        // 0x21
+    u8 unk21_6 : 1;                        // (no furniture 15 to give: HasNpcGivableItem, Func112798)
+    u8 unk21_7 : 1;                        // (no furniture 14 to give: HasNpcGivableItem, Func1127A6)
 };
 ASSERT_OFFSET(VillagerEntry, kinds, 0x1C);
 ASSERT_SIZE(VillagerEntry, 0x22);

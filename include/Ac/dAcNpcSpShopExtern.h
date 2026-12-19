@@ -9,6 +9,7 @@
 struct SvFgName;
 struct SvPlayerInventory;
 struct SvShopZakka;
+struct SvTownShopsUnk13428;
 
 // a byte of the unit map of the current stage (16 x 16 units: the kind of the shop unit, e.g. 41 counter, 47..50 the
 // units in front of a counter, 51 none)
@@ -28,8 +29,8 @@ void Func53615C(nn::math::VEC3* out, s32 x, s32 z); // 0x0053615C
 // tests of the shop of the Nooklings (Func711E18: the price is halved, like the day before a renovation)
 bool Func711E18(const SvShopZakka* shop); // 0x00711E18
 bool Func711BEC(const SvShopZakka* shop); // 0x00711BEC
-// a test of a list of items of the shops
-bool Func713984(const SvFgName* items); // 0x00713984 (through the island 0x003037D8)
+// a test of SvTownShops::unk_0x13428 (meaning unknown)
+bool Func713984(const SvTownShopsUnk13428* shop); // 0x00713984 (through the island 0x003037D8)
 // the slots of the pockets of the current player that are empty (or hold an item that 0x00725230 marks) less the money
 // bags that the money above 99999 needs after the value is taken away (the first argument is not read)
 s32 Func71C7EC(const void* unused, u32 value); // 0x0071C7EC

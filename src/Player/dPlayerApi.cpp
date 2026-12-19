@@ -619,7 +619,7 @@ bool PlayerSendInstructionManualMail(SvPlayer* player)
         return false;
     }
     mail.Func769154(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_INSTRUCTION_MANUAL)), 0);
-    if (!mail.Func2FF418(3, 2, 0)) {
+    if (!mail.Func2FF418(3, 2, NULL)) {
         return false;
     }
     return true;
@@ -1587,7 +1587,7 @@ bool PlayerSendStarMail(SvPlayer* player)
 {
     SvMail mail;
     const SvFgName paper(static_cast<SvFgName::ID>(SvFgName::NAME_NIGHT_SKY_PAPER));
-    if (!mail.Func306374("Mail_SP_Star", GetRandom(3) + 1, &player->playerInfo, &paper, 20, 0)) {
+    if (!mail.Func306374("Mail_SP_Star", GetRandom(3) + 1, &player->playerInfo, &paper, 20, NULL)) {
         return false;
     }
     // 0x00A85480 (guard 0x00954F78)
@@ -1600,7 +1600,7 @@ bool PlayerSendStarMail(SvPlayer* player)
     }
     const SvFgName item = PickFgName(&s_Items);
     mail.Func769154(item, 0);
-    return mail.Func2FF418(3, 1, 0);
+    return mail.Func2FF418(3, 1, NULL);
 }
 
 // 0x005C0CD4 (name is ours)
@@ -3742,7 +3742,7 @@ bool PlayerSendAnniversaryMail(SvPlayer* player)
         }
     }
     mail.Func769154(SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_SAPLING_CLOCK)), 0);
-    return mail.Func2FF418(7, 2, 0);
+    return mail.Func2FF418(7, 2, NULL);
 }
 
 // 0x005C69C4 (name is ours)

@@ -16,6 +16,7 @@
 #include "strcbld/dChecker.h"
 #include "strcbld/dStrcbld.h"
 #include <cstring>
+#include "field/dStrcMap.h"
 
 // 0x00958236 (name is ours)
 StrcPlacer g_StrcPlacer;

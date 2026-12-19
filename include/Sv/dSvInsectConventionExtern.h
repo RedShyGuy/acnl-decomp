@@ -11,6 +11,7 @@ struct SvBulletinBoardMessage;
 struct SvNpc;
 struct SvPersonalId;
 namespace script {
+class IWord;
 class Phrase;
 } // namespace script
 namespace sead {
@@ -27,7 +28,7 @@ bool Func11A1E0(const SvNpc* npc); // 0x0011A1E0 (Thumb)
 void Func10F514(SvNpc* npcs); // 0x0010F514 (Thumb)
 // a message of the bulletin board is written from a label with a callback for the words (true: written)
 bool Func3020CC(SvBulletinBoardMessage* message, const char* file, s32 label, const nn::fnd::DateTimeParameters* date,
-                const void* a, const void* b, sead::IDelegate1<script::Phrase*>* callback); // 0x003020CC (Thumb)
+                const script::IWord* a, const script::IWord* b, sead::IDelegate1<script::Phrase*>* callback); // 0x003020CC (Thumb)
 // a check of an object of an actor (KameyamaForeachFunction)
 bool Func753588(const void* object); // 0x00753588
 // a paper item of a group (the prize letters of the Bug-Off use 41 and 16)
@@ -50,8 +51,8 @@ struct BitSet32 {
     BitSet32() {}
     // num places with the set ones in bits
     BitSet32(u32 num, u32 bits); // 0x00116ED6 (Thumb)
-    // (game code, Thumb, not decompiled yet) a bit is set / cleared / all places are set or none / a copy (two copies)
-    // / a random set index
+    // a bit is set / cleared / all places are set or none (src/Sv/dSvNpcGiftsThumb.cpp) / a copy (two copies; not written)
+    // / a random set index (src/Other/dHelpers2FThumb.cpp)
     void Add(u32 index); // 0x00116E48 (Thumb)
     void Remove(u32 index); // 0x00116E66 (Thumb)
     void Init(u32 num, bool isFull); // 0x00116EBC (Thumb)
@@ -66,6 +67,8 @@ struct BitSet32 {
     s32 GetNth(u32 n) const; // 0x0011B4A4 (Thumb)
     // the index is set
     bool Test(u32 index) const; // 0x0011B50E (Thumb)
+    // the bits and the count are cleared, the number of places stays (name is ours; ARM, in src/Other/dHelpers30.cpp)
+    void Clear(); // 0x00308870
 
     /* 0x0000 */ u32 num;
     /* 0x0004 */ u32 bits;

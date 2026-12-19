@@ -28,6 +28,7 @@
 #include "Sv/dSvProcExtern.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "field/dStrcMap.h"
 
 // 0x0094ED08
 AcNpcSpRollan::Params AcNpcSpRollan::s_Params = {
@@ -91,14 +92,14 @@ bool AcNpcSpRollan::vf_0x48(DemoActor* actor)
 // 0x00210C04
 bool AcNpcSpRollan::vf_0x64(u32 id)
 {
-    if (!Func2FC0D0()[FLAG_WAITING]) {
+    if (!Func2FC0D0()->isSaharahWaiting) {
         return false;
     }
     DemoActor* actor = FindDemoActor(id);
     if (actor == NULL) {
         return false;
     }
-    const u8 structure = Func2405E4(actor->GetId(), 0);
+    const u8 structure = GetStructureOfActorId(actor->GetId(), STRC_UNIT_MAP_STAGE);
     switch (structure) {
     case 0:
     case 1:
@@ -127,7 +128,7 @@ bool AcNpcSpRollan::vf_0x64(u32 id)
                 ReleaseGuard();
                 return false;
             }
-            Func2FC0D0()[FLAG_IN_HOUSE] = true;
+            Func2FC0D0()->isSaharahInHouse = true;
             SetNpcMgrState(stage, &s_HouseNpcEntry);
             return false;
         }
@@ -156,10 +157,10 @@ bool AcNpcSpRollan::EndInitialize()
     }
     time::SvTimeClear(&m_WaitStart);
     if (stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent())) {
-        if (Func2FC0D0()[FLAG_IN_HOUSE]) {
+        if (Func2FC0D0()->isSaharahInHouse) {
             // she comes out of the house of the player
             nn::math::VEC3 house;
-            netgame::GetStructurePosition(&house, SvGetPlayerSaveNo());
+            GetStructureUnitPosition(&house, SvGetPlayerSaveNo());
             Field* field = FdInfo::GetCurrentField();
             if (field != NULL) {
                 // the holes in front of the house are filled
@@ -177,7 +178,7 @@ bool AcNpcSpRollan::EndInitialize()
                     position.x += FdInfo::UNIT_WORLD_SIZE_XF;
                 }
             }
-            if (Func2FC0D0()[FLAG_REDECORATE]) {
+            if (Func2FC0D0()->isSaharahRedecorating) {
                 // the house shakes, then the redecoration (MODE_REDECORATE)
                 SoundMgr::SPrepareSoundInFreeHandle(STRM_BGM_FLD_CML);
                 Func5C3998();
@@ -185,7 +186,7 @@ bool AcNpcSpRollan::EndInitialize()
                 m_pRecept->m_TalkCtrl.m_IsCameraKeptAtEnd = false;
                 Func5C933C();
                 nn::math::VEC3 position;
-                netgame::GetStructurePosition(&position, SvGetPlayerSaveNo());
+                GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
                 const math::Angle16 angle = {0x8000};
                 vf_0xB8(0, &position, angle);
                 m_Recept.m_Mode = TalkRecept::MODE_REDECORATE;
@@ -197,13 +198,13 @@ bool AcNpcSpRollan::EndInitialize()
                 ChangeState(STATE_HOUSE);
             } else {
                 nn::math::VEC3 position;
-                netgame::GetStructurePosition(&position, SvGetPlayerSaveNo());
+                GetStructureUnitPosition(&position, SvGetPlayerSaveNo());
                 position.x -= FdInfo::UNIT_WORLD_SIZE_XF * 1.5f;
                 position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 2.0f;
                 const math::Angle16 angle = {0x4000};
                 vf_0xB8(0, &position, angle);
-                Func2FC0D0()[FLAG_WAITING] = false;
-                Func2FC0D0()[FLAG_IN_HOUSE] = false;
+                Func2FC0D0()->isSaharahWaiting = false;
+                Func2FC0D0()->isSaharahInHouse = false;
                 g_Byte0x951155 = 0;
                 m_Action.RequestState0(0, g_Unknown8816A4);
                 m_Recept.m_Mode = TalkRecept::MODE_FIRST;
@@ -276,7 +277,7 @@ void AcNpcSpRollan::vf_0x11C()
     case TalkRecept::MODE_WAIT:
     case TalkRecept::MODE_UNKNOWN_2:
     case TalkRecept::MODE_IDLE:
-        if (Func2FC0D0()[FLAG_WAITING]) {
+        if (Func2FC0D0()->isSaharahWaiting) {
             ChangeState(STATE_WAIT);
         } else {
             ChangeState(STATE_WANDER);
@@ -288,8 +289,8 @@ void AcNpcSpRollan::vf_0x11C()
     case TalkRecept::MODE_TIMEOUT:
     case TalkRecept::MODE_REDECORATE:
         ChangeState(STATE_WANDER);
-        Func2FC0D0()[FLAG_WAITING] = false;
-        Func2FC0D0()[FLAG_IN_HOUSE] = false;
+        Func2FC0D0()->isSaharahWaiting = false;
+        Func2FC0D0()->isSaharahInHouse = false;
         g_Byte0x951155 = 0;
         break;
     }

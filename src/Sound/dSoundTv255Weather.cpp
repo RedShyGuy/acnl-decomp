@@ -1,6 +1,7 @@
 #include "Sound/dSoundTv255Weather.h"
 #include "Sound/dSoundLabel.h"
 #include "netgame/dGameFunctions.h"
+#include "script/dScriptExtern.h"
 
 // 0x002D3F70
 // 0x002D3F60 (deleting dtor)
@@ -14,7 +15,7 @@ void SoundTv255Weather::Start()
 {
     m_ItemId = GROUP_TV_255;
     m_Day = 0;
-    m_Song = netgame::Func2FF63C(3);
+    m_Song = GetRandom(3);
     m_Report = 0;
     SoundTvBase::Start();
 }
@@ -52,7 +53,7 @@ void SoundTv255Weather::UpdateProgram(s32 frame)
                 m_Day = 0;
                 u32 song;
                 do {
-                    song = netgame::Func2FF63C(3);
+                    song = GetRandom(3);
                 } while (m_Song == song);
                 m_Song = song;
                 PlaySound(0, SE_TV_255_KK_SWING + m_Song);

@@ -3,6 +3,7 @@
 #include "netgame/dGameFunctions.h"
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Extern.h"
+#include "field/dStrcMap.h"
 
 namespace camera {
 namespace {
@@ -451,7 +452,7 @@ void SetSettingAtTownPlaza()
     CameraGame* game = GetGame();
     if (game != NULL) {
         nn::math::VEC3 p;
-        netgame::GetStructurePosition(&p, STRUCTURE_TOWN_PLAZA);
+        GetStructureUnitPosition(&p, STRUCTURE_TOWN_PLAZA);
         const nn::math::VEC3* player = PlayerGetActorPosition(4, true);
         if (player != NULL) {
             p.z = player->z;

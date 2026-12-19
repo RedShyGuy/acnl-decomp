@@ -1,5 +1,6 @@
 #include "Sv/dSvFgName.h"
 #include "Item/item_Api.h"
+#include "Bs/dBsFtrMgrExtern.h"
 #include "Sv/dFlowerGenes.h"
 #include "Other/dCatalogList.h"
 #include "Sv/dSvApi.h"
@@ -1043,7 +1044,7 @@ void SvFgName::GrowFruit(u32 count, u32 mode)
                     fruit = name;
                 }
             }
-            if (item::GetIndex(GetGardenPlus()->data.townData.townFruit) == item::GetIndex(fruit)) {
+            if (item::GetIndex(GetGardenPlus()->data.townData.dayInfo.townFruit) == item::GetIndex(fruit)) {
                 s32 chance = 256;
                 if (mode == 1) {
                     chance = 32;
@@ -1284,7 +1285,7 @@ bool SvFgName::UseBreakableAxe()
     }
     const u32 uses = GetBreakableAxeUses(this);
     const u32 hits = (flags >> 4) & 0xF;
-    if (hits < 7 && netgame::Func2FF63C(8 - hits) != 0) {
+    if (hits < 7 && GetRandom(8 - hits) != 0) {
         SetUniqueBits(this, (GetUniqueBits(this) & ~0xF0) | (((hits + 1) & 0xF) << 4));
     } else {
         SetUniqueBits(this, (GetUniqueBits(this) & ~0xF) | ((uses + 1) & 0xF));

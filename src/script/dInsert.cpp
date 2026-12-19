@@ -814,7 +814,7 @@ void Insert::UpdateTownFruit(u32 index)
     if (IsEmpty(*word)) {
         SvGardenPlus* data = GetGardenPlus();
         if (data->data.townData.townData1.IsValid()) {
-            word->Copy(data->data.townData.townFruit.GetName(NULL));
+            word->Copy(data->data.townData.dayInfo.townFruit.GetName(NULL));
         }
     }
     Inflect(word);

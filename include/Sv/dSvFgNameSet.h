@@ -17,6 +17,9 @@ struct SvFgNameSet
     SvFgNameSet(); // 0x002FC318
     // all bits are cleared (the code of SvPlayerUnlockedItems::Clear; armlink folded them)
     void Clear(); // 0x0024ABA8 (folded)
+    // the bit of the item is cleared (false: not an item of the set; the code of SvPlayerUnlockedItems::Reset, armlink
+    // folded them)
+    bool Reset(const SvFgName& item); // 0x0024ABF8 (folded)
 
     // (inline in the original) the number of items in the set
     DECOMP_ALWAYS_INLINE u32 Count() const

@@ -105,11 +105,12 @@ struct SvMail {
     // the letter is written from messages by MailLoadAdapt (see there; the callback gets the phrase first, the villager
     // is set as the word 2B8/0 of the phrase); true: it is written
     void WriteFromPhrase(script::Phrase* phrase, const void* npc); // 0x005CCA48
-    // (game code, not decompiled yet; names are ours) the letter is written from a label of a file to a player on a
-    // paper (two values) / it is sent (three values; true: sent)
+    // (names are ours) the letter is written from a label of a file to a player on a paper (a value; the callback gets
+    // the phrase first) / it is sent (three values; true: sent)
     bool Func306374(const char* file, s32 label, const SvPersonalId* player, const SvFgName* paper, u32 a,
-                    u32 b); // 0x00306374
-    bool Func2FF418(u32 a, u32 b, u32 c); // 0x002FF418
+                    sead::IDelegate1<script::Phrase*>* callback); // 0x00306374
+    // (result: NULL or a byte that gets the result kind 3, or 1 / 2 when the letter could not be sent)
+    bool Func2FF418(u32 a, u32 b, u8* result); // 0x002FF418
     // (game code, not decompiled yet; names are ours) no kind in the bits 0..2 of letterFlag / the attached item and
     // the bits 3..4 of letterFlag
     bool Func759120() const; // 0x00759120
@@ -139,7 +140,7 @@ struct SvMail {
     u32 GetStatus() const; // 0x00759DF0
     u32 Func759134() const; // 0x00759134
     void GetSenderName(script::IWord* word) const; // 0x00759220
-    void Func769154(const SvFgName& item, u32 value); // 0x00769154
+    bool Func769154(const SvFgName& item, u32 value); // 0x00769154
     bool LoadNpc(const char* toFile, s32 toLabel, const char* bodyFile, s32 bodyLabel, const char* fromFile,
                  s32 fromLabel, const void* npc, const SvPersonalId* player, const SvFgName* paper,
                  sead::IDelegate1<script::Phrase*>* callback); // 0x005CCB4C

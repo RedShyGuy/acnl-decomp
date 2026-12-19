@@ -41,7 +41,7 @@ enum SvTownFlagId : u8 {
     TOWN_FLAG_UNK_0x4_1 = 27,
     TOWN_FLAG_UNK_0x4_2 = 28,
     TOWN_FLAG_UNK_0x4_3 = 29,
-    TOWN_FLAG_UNK_0x4_4 = 30, // 3 bits
+    TOWN_FLAG_NEXT_ORDINANCE = 30, // 3 bits (SvTownFlags::Ordinance)
     TOWN_FLAG_UNK_0x4_7 = 31, // 4 bits
     TOWN_FLAG_UNK_0x5_3 = 32, // 6 bits
     TOWN_FLAG_UNK_0x6_1 = 33,
@@ -101,6 +101,15 @@ enum SvTownFlagId : u8 {
 
 #pragma pack(push, 1)
 struct SvTownFlags {
+    // the ordinance chosen for the next day (nextOrdinance; names after the ordinance bits)
+    enum Ordinance : u8 {
+        ORDINANCE_EARLY_BIRD = 0,
+        ORDINANCE_NIGHT_OWL = 1,
+        ORDINANCE_BELL_BOOM = 2,
+        ORDINANCE_BEAUTIFUL = 3,
+        ORDINANCE_NONE = 4,
+    };
+
     // qrMachineUnlocked is set once a player of the town has befriended Sable (SvPlayerFlags::befriendSable 10; name is
     // ours)
     static void UnlockQrMachine(); // 0x001EDADC
@@ -151,6 +160,17 @@ struct SvTownFlags {
     void SetOpenPublicWorkProject(u32 value); // 0x006F4574
     void SetUnk_0xF_3(u32 value); // 0x006F458C
     void SetUnk_0x10_2(u32 value); // 0x006F45A4
+    // (the copies of five more setters in the shared area; the day change calls them; names are ours)
+    void SetUnk_0xF_7(u32 value); // 0x002FAF70
+    // (names are ours) the ordinance bits of byte 0, set by the day change after nextOrdinance
+    void SetEarlyBirdOrdinance(u32 value); // 0x002FB98C
+    void SetNightOwlOrdinance(u32 value); // 0x002FB9A4
+    void SetBellBoomOrdinance(u32 value); // 0x002FB9BC
+    void SetBeautifulOrdinance(u32 value); // 0x002FB9D4
+    void SetUnk_0xB_0(u32 value); // 0x002FBF54
+    void SetUnk_0xB_4(u32 value); // 0x002FBF98
+    void SetUnk_0xD_7(u32 value); // 0x002FC01C
+    void SetUnk_0xE_0(u32 value); // 0x002FC034
     void SetUnk_0xF_5(u32 value); // 0x006F45BC
     void SetUnk_0xE_5(u32 value); // 0x006F45D4
     void SetUnk_0xD_5(u32 value); // 0x006F45EC
@@ -198,7 +218,7 @@ struct SvTownFlags {
     /* 0x0001.4 */ u8 unk_0x1_4 : 1;
     /* 0x0001.5 */ u8 unk_0x1_5 : 1;
     /* 0x0001.6 */ u8 unk_0x1_6 : 1;
-    /* 0x0001.7 */ u16 unk_0x1_7 : 5;
+    /* 0x0001.7 */ u16 unk_0x1_7 : 5; // a counter up to 20: one more premium item of Re-Tail per five (GetReTailPremiumItemNum)
     /* 0x0002.4 */ u8 unk_0x2_4 : 1;
     /* 0x0002.5 */ u8 unk_0x2_5 : 1;
     /* 0x0002.6 */ u8 unk_0x2_6 : 1;
@@ -215,7 +235,7 @@ struct SvTownFlags {
     /* 0x0004.1 */ u8 unk_0x4_1 : 1;
     /* 0x0004.2 */ u8 unk_0x4_2 : 1;
     /* 0x0004.3 */ u8 unk_0x4_3 : 1;
-    /* 0x0004.4 */ u8 unk_0x4_4 : 3; // ctor sets this bit
+    /* 0x0004.4 */ u8 nextOrdinance : 3; // Ordinance: the ordinance that the day change puts into effect (Init: none)
     /* 0x0004.7 */ u16 unk_0x4_7 : 4;
     /* 0x0005.3 */ u16 unk_0x5_3 : 6;
     /* 0x0006.1 */ u8 unk_0x6_1 : 1;
@@ -232,7 +252,10 @@ struct SvTownFlags {
     /* 0x0009.0 */ u8 unk_0x9_0 : 3; // ctor sets this bit
     /* 0x0009.3 */ u8 unk_0x9_3 : 1;
     /* 0x0009.4 */ u16 unk_0x9_4 : 10;
-    /* 0x000A.6 */ u8 unk_0xA_6 : 1; // someone new moved in, isabelle mentions it, then its set to 0 again
+    // set on Weeding Day and when the weeds come back (Func2A7220, the 0x80 weeding flag), cleared on the next day
+    // change unless it is Weeding Day; BsNpcMgr clears it, BsIndoorPlateMgr reads it (research: "someone new moved in,
+    // isabelle mentions it, then its set to 0 again" - does not fit the code)
+    /* 0x000A.6 */ u8 unk_0xA_6 : 1;
     /* 0x000A.7 */ u8 openPublicWorkProject : 1;
     /* 0x000B.0 */ u8 unk_0xB_0 : 1;
     /* 0x000B.1 */ u8 unk_0xB_1 : 3;
@@ -245,7 +268,7 @@ struct SvTownFlags {
     /* 0x000C.7 */ u8 unk_0xC_7 : 1;
     /* 0x000D.0 */ u8 hhsStandUnlocked : 1; // lyles stand in tom nooks shop
     /* 0x000D.1 */ u8 unk_0xD_1 : 1;
-    /* 0x000D.2 */ u8 unk_0xD_2 : 1;
+    /* 0x000D.2 */ u8 unk_0xD_2 : 1; // with it the Happy Home Designer import letters go on from the states 0 and 2 (playerFlags.unk_0x2C_1; src/anonymous/dSvPlayer.cpp)
     /* 0x000D.3 */ u8 unk_0xD_3 : 1;
     /* 0x000D.4 */ u8 unk_0xD_4 : 1;
     /* 0x000D.5 */ u8 unk_0xD_5 : 1;

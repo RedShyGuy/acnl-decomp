@@ -10,7 +10,7 @@ struct ParamItemEntry;
 
 // The functions of the game that Lyle (AcNpcSpHonma) calls (not decompiled yet; names after the addresses).
 
-// the items of Tom Nook's home (SvTownShops::nooksHomeItems): Lyle stands at his desk (AcNpcSpHonma::EndInitialize;
+// the items of Tom Nook's home (SvNooksHomesShop::items): Lyle stands at his desk (AcNpcSpHonma::EndInitialize;
 // the code calls it through the veneer 0x00304E6C)
 bool Func71F360(const SvFgName* items); // 0x0071F360
 // a value of the item by the byte +0xD of its entry (the table 0x00878EBC; the points of the item in the message

@@ -19,8 +19,9 @@ inline SvStorageDataUnk14E54Head::SvStorageDataUnk14E54Head()
     Clear();
 }
 
-// (inline in the original)
-inline void SvStorageDataUnk14E54Head::Clear()
+// 0x002A7634 (name is ours)
+// (inline in the original; the copy has no caller in code.bin)
+DECOMP_EMIT_COPY inline void SvStorageDataUnk14E54Head::Clear()
 {
     unk_0x0 = 0;
     ClearPersonalId(&unk_0x4);

@@ -24,7 +24,6 @@ void UnpackMelody(const u8* packed, SoundMelody* melody); // 0x0076D700
 // the event of the game that is going on (event::EventId)
 u8 Func3189EC(); // 0x003189EC
 // the event of the game is on at the date
-bool Func309C6C(u8 id, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 // another event of the game that is going on (event::EventId)
 u8 Func30BA74(); // 0x0030BA74
 // the player can be seen (flags of the player actor and of 0xAAEAD4)
@@ -39,7 +38,10 @@ struct UnknownA8449CEntry
 {
     u8 tops[4]; // an SvFgName: the default clothes (AcNpcDemoDoll)
     u8 item[4]; // an SvFgName
-    u8 _8[0x4E];
+    u8 _8[0xC];
+    u8 furniture[10][4]; // 0x14 the ten furniture items of the room (SvFgName words; Func112300)
+    u8 _3C[0x18];
+    u16 id;        // 0x54 the villager id
     s8 roomLayout; // 0x56
     u8 _57;
 };
@@ -47,13 +49,11 @@ struct UnknownA8449C
 {
     u32 _0;
     UnknownA8449CEntry* entries;
+    u8 _8[8];
+    const UnknownA8449CEntry* list[399]; // 0x10 a pointer to the entry of each villager (PickNewVillager, Func5B7CA4)
 };
 extern UnknownA8449C g_UnknownA8449C;
-// a value of the stage (StageOpusMgr::SelectOpus passes it to Func300928)
+// a value of the stage (StageOpusMgr::SelectOpus passes it to event::Func300928)
 s32 Func31336C(u8 stage); // 0x0031336C
-// a check on the villagers of the town with that value (Thumb)
-bool Func300928(void* npcs, s32 value); // 0x00300928
-// a state of the game (Thumb)
-bool Func11A3A8(); // 0x0011A3A8
 // a flag of the game at 0x951157 (StageOpusMgr::SelectOpus: the opus 46)
 extern u8 g_Unknown951157;

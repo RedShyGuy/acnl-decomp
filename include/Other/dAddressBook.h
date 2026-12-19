@@ -18,7 +18,16 @@
 class AddressBook
 {
 public:
-    // an address: the unit of a structure and its id (the books of the island tour keep a position instead)
+    // the unit of a structure and its id (the first part of an entry; the books that collect their entries get it with
+    // Add)
+    struct Location
+    {
+        s32 unitX;    // 0x0
+        s32 unitZ;    // 0x4
+        u8 structure; // 0x8 StructureId
+    };
+
+    // an address: the unit of a structure and its id
     struct Entry
     {
         // (inline) no structure
@@ -38,7 +47,7 @@ public:
                 s32 unitZ;    // 0x4
                 u8 structure; // 0x8 StructureId
             };
-            nn::math::VEC3_ position; // 0x0 (TourIslandBook::Add)
+            Location location; // 0x0 (TourIslandBook::Add)
         };
         s32 index; // 0xC the number of the entry in the list it comes from (-1: none)
     };
@@ -49,9 +58,13 @@ public:
         Iterator(AddressBook* book); // 0x00314928 the first entry
         // (inline) the entry index (GetAddressBookEnd: the end)
         Iterator(AddressBook* book, u32 index);
+        // (empty; armlink removed its calls: the iterators are passed by reference)
+        ~Iterator() {}
         Iterator& operator++(); // 0x003149E4
         // the same entry: both have a book and the same index
         bool operator!=(const Iterator& other) const; // 0x00314990
+        // (a copy in the shared area) both have a book and the same index
+        bool operator==(const Iterator& other) const; // 0x0070E38C
         const Entry& operator*() const { return entry; }
         // (the users inline it; dAddressBook.cpp emits the out-of-line copy, which nothing calls)
         ADDRESS_BOOK_EMIT_COPY const Entry* operator->() const { return &entry; } // 0x003149C4
@@ -71,8 +84,8 @@ public:
     virtual u32 GetNum() = 0;
     // the entry index (the empty entry or the first one when index is too large)
     virtual Entry Get(u32 index) = 0;
-    // (TourIslandBook enters the position and returns the index of the entry) the default returns 0
-    virtual s32 Add(const nn::math::VEC3* position); // 0x001C0B40
+    // (TourIslandBook enters the location and returns the index of the entry) the default returns 0
+    virtual s32 Add(const Location* location); // 0x001C0B40
     // (TourIslandBook, AutoCampBook and VillageSpBook clear their tables) the default does nothing
     virtual void Clear(); // 0x001C0B3C
 
@@ -105,9 +118,38 @@ enum AddressBookId : u8
 AddressBook* GetAddressBook(u32 id); // 0x00314890 (ModuleOutdoor imports it)
 // the end of the entries of a book
 AddressBook::Iterator GetAddressBookEnd(AddressBook* book); // 0x003148A8
-// (no caller in code.bin or in the modules) a value of a structure from the table s_Func3149CCValues (0 for no structure;
-// the meaning is unknown: small numbers -5..3 for some of the structures 0xB0..0xFF)
+// (called by the town evaluation Func2FAF88, Other/dHelpers2F.h) a value of a structure from the table s_Func3149CCValues
+// (0 for no structure; small numbers -5..3 for some of the structures 0xB0..0xFF, summed into TownEvaluation::scoreB)
 s8 Func3149CC(u8 structure); // 0x003149CC
+
+// the entries of a book (names are ours): the entry with the structure / with the index
+struct EntryOfStructure {
+    explicit EntryOfStructure(u8 structure_) : structure(structure_) {}
+    bool operator()(const AddressBook::Entry& entry) const { return structure == entry.structure; }
+
+    u8 structure;
+};
+struct EntryOfIndex {
+    explicit EntryOfIndex(s32 index_) : index(index_) {}
+    bool operator()(const AddressBook::Entry& entry) const { return index == entry.index; }
+
+    s32 index;
+};
+// (template functions; their instances lie in the template area) the first entry of [first, last) that the predicate
+// accepts (last if none) / the first entry of the book that it accepts (the end of the book if none)
+template <typename TPredicate>
+DECOMP_NOINLINE AddressBook::Iterator FindEntryIf(AddressBook::Iterator first, AddressBook::Iterator last,
+                                                  TPredicate predicate)
+{
+    for (; first != last; ++first) {
+        if (predicate(*first)) {
+            return first;
+        }
+    }
+    return last;
+}
+template <typename TPredicate>
+DECOMP_NOINLINE AddressBook::Iterator FindEntryIf(AddressBook* book, TPredicate predicate);
 
 inline AddressBook::Iterator::Iterator(AddressBook* book, u32 index) : index(index), book(book), entry()
 {

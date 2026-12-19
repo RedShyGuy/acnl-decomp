@@ -893,6 +893,9 @@ public:
     DECOMP_NOINLINE void RemoveMixOnce(u32 mix); // 0x00316A44
     // (the own player) ends the running demo order 5 (name is ours)
     DECOMP_NOINLINE void EndOwnDemoOrder5(); // 0x00764494
+    // (the own player) ftr::Touch starts turning the touched furniture to the left / right; false for another player
+    bool StartRotateTouchedFtrLeft(); // 0x007644AC
+    bool StartRotateTouchedFtrRight(); // 0x007644CC
     // the shadow of the dive (model effect cg_ply_diveshadow) is made at the player when there is none, with scale 0 on
     // the ground (16 lower on attribute 1; name is ours)
     void CreateDiveShadow(); // 0x00661924

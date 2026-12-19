@@ -23,6 +23,7 @@
 #include "weather/weather_Api.h"
 #include <cfloat>
 #include <cmath>
+#include "script/dScriptExtern.h"
 
 // 0x008C994C
 const AcFsFdShadow::State AcFsFdShadow::s_States[STATE_NUM] = {
@@ -408,7 +409,7 @@ void AcFsFdShadow::UpdatePick()
     switch (m_PickStep) {
     case PICK_STEP_APPROACH:
         if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < 64.0f) {
-            const u8 random = netgame::Func2FF63C(100);
+            const u8 random = GetRandom(100);
             if (random < m_NibbleCount * 20) {
                 if (ToolBank::BiteFloatOfPlayer(holder)) {
                     const s32 level = g_FishParams[static_cast<u8>(GetArg())].biteLevel;
@@ -416,7 +417,7 @@ void AcFsFdShadow::UpdatePick()
                     m_PickStep = PICK_STEP_BITE;
                 }
             } else {
-                const u8 random2 = netgame::Func2FF63C(100);
+                const u8 random2 = GetRandom(100);
                 if (m_NibbleCount == 1 && random2 >= 95) {
                     ChangeStateIfMine(STATE_LEAVE);
                     ReleaseNetState(m_NetIndex);
@@ -529,7 +530,7 @@ void AcFsFdShadow::UpdateMoveR()
         return;
     }
     m_TargetAngle = GetTargetAngle();
-    const s32 random = netgame::Func2FF63C(100);
+    const s32 random = GetRandom(100);
     if (random < 3) {
         SpawnRipple(&m_BasePosition);
     }
@@ -571,7 +572,7 @@ void AcFsFdShadow::UpdateMoveS()
         return;
     }
     m_TargetAngle = GetTargetAngle();
-    const s32 random = netgame::Func2FF63C(100);
+    const s32 random = GetRandom(100);
     if (random < 3) {
         SpawnRipple(&m_BasePosition);
     }
@@ -1099,7 +1100,7 @@ void AcFsFdShadow::ChooseTarget()
         do {
             m_TargetPosition.x = 0.0f;
             m_TargetPosition.z = FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
-            m_TargetAngle = netgame::Func2FF63C(0x10000);
+            m_TargetAngle = GetRandom(0x10000);
             ssys::ma::RotateY(&m_TargetPosition, MakeAngle(m_TargetAngle));
             const nn::math::VEC3 position(m_TargetPosition.x + m_BasePosition.x, m_TargetPosition.y + m_BasePosition.y,
                                           m_TargetPosition.z + m_BasePosition.z);
@@ -1334,7 +1335,7 @@ void AcFsFdShadow::PreMove()
         switch (state) {
         case STATE_MOVE_S:
         case STATE_MOVE_R: {
-            const s32 random = netgame::Func2FF63C(100);
+            const s32 random = GetRandom(100);
             if (random < 3) {
                 SpawnRipple(&m_BasePosition);
             }

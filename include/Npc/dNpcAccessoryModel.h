@@ -51,11 +51,12 @@ ASSERT_OFFSET(NpcAccessoryModel, m_Loader, 0x50);
 ASSERT_SIZE(NpcAccessoryModel, 0x144);
 
 class SvFgName;
+struct SvNewYearHats;
 // (functions of the game that NpcAccessoryModel calls; names after the addresses while the purpose is unknown)
 // the name of the accessory resources of kind (Thumb)
 const char* Func117820(u16 kind); // 0x00117820
-// the item index + 1 of a pair of items behind an item (the empty item for 2 or more)
-SvFgName Func71CE28(const SvFgName* items, u32 index); // 0x0071CE28
+// the hat index (0 or 1) of the hats of the New Year (the empty item for 2 or more)
+SvFgName Func71CE28(const SvNewYearHats* hats, u32 index); // 0x0071CE28
 // the transformation of an accessory in the loaded GMO data (meaning unknown)
 void Func1AAFF8(void* data, const char* name, nn::math::VEC3* translate, nn::math::VEC3* rotate, f32* scale); // 0x001AAFF8
 

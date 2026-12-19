@@ -130,8 +130,8 @@ void SvShopZakka::Upgrade(u8 level)
     }
     switch (level) {
     case 0:
-        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 0) {
-            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 0);
+        if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 0) {
+            Func30607C(&GetGardenData()->townData.shops.leif, 0);
         }
         unk_0x98 = 15;
         break;
@@ -144,15 +144,15 @@ void SvShopZakka::Upgrade(u8 level)
         GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_SUPER_TT, &day);
         break;
     case 3:
-        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 3) {
-            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 3);
+        if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 3) {
+            Func30607C(&GetGardenData()->townData.shops.leif, 3);
         }
         GetTownFlags()->unk_0x2_7 = 1;
         GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TIY, &day);
         break;
     case 4:
-        if (GetGardenPlus()->data.townData.shops.leifUnlockStatus != 4) {
-            Func30607C(&GetGardenData()->townData.shops.unk_0x132C0, 4);
+        if (GetGardenPlus()->data.townData.shops.leif.unlockStatus != 4) {
+            Func30607C(&GetGardenData()->townData.shops.leif, 4);
         }
         GetTownFlags()->unk_0x3_0 = 1;
         GetGardenData()->townData.history.AddKind(SvTownHistory::KIND_TT_EMPORIUM, &day);
@@ -186,7 +186,7 @@ DECOMP_NOINLINE void SvShopZakka::UpdateUpgrade(s32 days)
                 break;
             case 1: {
                 const SvTownShops* shops = &GetGardenData()->townData.shops;
-                isRenewed = shops->leifUnlockStatus >= 2 && shops->unk_0x132C0 >= 10;
+                isRenewed = shops->leif.unlockStatus >= 2 && shops->leif.unk_0x0 >= 10;
                 break;
             }
             case 3:

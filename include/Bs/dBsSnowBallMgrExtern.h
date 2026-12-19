@@ -56,10 +56,6 @@ bool IsSnowBallPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 
 // (game code, not decompiled yet; names are ours)
 // the item at the unit x, z of the field is removed (the empty item placed; meanings of the details unknown)
 void Func6FC05C(s32 x, s32 z, Field* field); // 0x006FC05C
-// an object of a table of four (0x00AB8DE4) and a test of the unit x, z of it (a byte map of 112 x 96 units, 255: no)
-struct Unknown2405CC;
-Unknown2405CC* Func2405CC(u32 index); // 0x002405CC
-bool Func721370(const Unknown2405CC* map, s32 x, s32 z); // 0x00721370
 // comparisons of a time of the save data with the current date / a date (BsSnowBallMgr: the age of a snowman, 4 and more
 // melts it; the snowballs are not placed when a snowman fails the test with the current date)
 u32 Func75A338(const SvTime* time); // 0x0075A338

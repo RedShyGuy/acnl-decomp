@@ -3,6 +3,7 @@
 #include "decomp.h"
 
 struct SvPersonalId;
+struct SvPlayerId;
 
 // The activity of a player in the week: 18 counters (SvPlayer::activity) that the game counts while it is played;
 // after seven days (AddDays) one result is picked from them and the counters start again. The result is read by
@@ -106,4 +107,4 @@ ASSERT_SIZE(SvPlayerActivity, 0x1C);
 // a counter of the current player goes up (nothing without one; name is ours)
 void SvAddActivity(u32 counter, u32 count); // 0x006F0C80
 // a counter of the player of the town with the personal id goes up (nothing when there is none; name is ours)
-void SvAddActivityOf(u32 counter, const SvPersonalId* id, u32 count); // 0x006F0C3C
+void SvAddActivityOf(u32 counter, const SvPlayerId* id, u32 count); // 0x006F0C3C

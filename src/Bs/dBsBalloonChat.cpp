@@ -1,4 +1,5 @@
 #include "Npc/dNpcNetShareInfo.h"
+#include "event/event_Extern.h"
 #include "Player/dPlayerApi.h"
 #include "Bs/dBsBalloonChat.h"
 #include "Bs/dBsTimeBelWindow.h"
@@ -679,6 +680,12 @@ void BsBalloonChat::Balloon::SetupName()
     SetPaneX(m_pNameRight, middle - 1.0f);
 }
 
+// 0x003082A4
+BsBalloonChat::Balloon::~Balloon()
+{
+    // (only the members are destroyed)
+}
+
 // 0x002151A0
 BsBalloonChat::Balloon::Balloon()
     : m_Message(m_MessageBuffer, 65), m_ShownMessage(m_ShownMessageBuffer, 65), m_Name(m_NameBuffer, 9),
@@ -883,7 +890,7 @@ bool BsBalloonChat::Receive(const char16* text, u8 player, u8 kind, u32 value)
 // 0x00215D14 (name is ours)
 void BsBalloonChat::ShowVillager(s32 villager, s32 reply)
 {
-    const void* npc = Func300928(reinterpret_cast<u8*>(GetGardenPlus()->data.npcData.npcs), villager);
+    const void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, villager);
     if (npc == NULL) {
         return;
     }

@@ -64,6 +64,7 @@
 #include "Player/player_Extern.h"
 #include "Other/dSeadParticle.h"
 #include "Particle/dParticleId.h"
+#include "field/dStrcMap.h"
 
 // 0x0094EEB0
 AcPlayer::CreateArg AcPlayer::s_CreateArg = {netgame::PLAYER_NO_MY_NO, 0};
@@ -1793,7 +1794,7 @@ const SvFgName* GetFgAtPosition(const nn::math::VEC3* position, u8 layer)
 Actor* FindStrcOfStructure(u32 structure)
 {
     nn::math::VEC3 position;
-    if (!netgame::GetStructurePosition(&position, structure)) {
+    if (!GetStructureUnitPosition(&position, structure)) {
         return NULL;
     }
     s32 x;
@@ -1880,7 +1881,7 @@ bool AcPlayer::StartEatItem(const SvFgName* item, SvFgName* result, u8 unknown)
     memcpy(&data->result, &SvFgName::s_Empty, sizeof(data->result));
     data->cameraAngle = GetCameraAngleY().value >> 8;
     if (!IsFortuneCookie(item) && !IsEgg(item) && !IsFortuneTsunekichi(item)) {
-        data->kind = Func768FF8(item) == 2 ? PlayerActionEatItem::KIND_EAT_2 : PlayerActionEatItem::KIND_EAT_1;
+        data->kind = GetItemEatKind(item) == 2 ? PlayerActionEatItem::KIND_EAT_2 : PlayerActionEatItem::KIND_EAT_1;
         return DoAction(PlayerAction::EAT_ITEM, state, false);
     }
     data->kind = PlayerActionEatItem::KIND_EVENT_ITEM;

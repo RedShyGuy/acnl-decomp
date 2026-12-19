@@ -253,7 +253,7 @@ void SvStrcData::UpdateTownTreeSize()
         size = 7;
     }
     townTreeSize = size;
-    const u16 days = GetGardenPlus()->data.townData.daysPlayed;
+    const u16 days = GetGardenPlus()->data.townData.dayInfo.daysPlayed;
     u8 sizeByDays;
     if (days < 5) {
         sizeByDays = 0;
@@ -318,4 +318,62 @@ SvPwpProject::SvPwpProject()
     totalCost = 0;
     paidBells = 0;
     strcs.Clear();
+}
+
+// 0x0024EFB8 (name is ours)
+void SvPwpProject::Clear()
+{
+    unk_0x0 = 0;
+    unk_0x1 = 0;
+    unk_0x2 = 0;
+    totalCost = 0;
+    paidBells = 0;
+    strcs.Clear();
+}
+
+// 0x0070BE38 (name is ours)
+bool SvPwpProject::IsState3() const
+{
+    return unk_0x2 == 3;
+}
+
+// 0x0070BE84 (name is ours)
+bool SvPwpProject::IsPaid() const
+{
+    if ((unk_0x2 == 2 || unk_0x2 == 1) && totalCost != 0 && paidBells != 0 && totalCost <= paidBells) {
+        return true;
+    }
+    return false;
+}
+
+// 0x0070BEF4 (name is ours)
+bool SvPwpProject::IsState4() const
+{
+    return unk_0x2 == 4;
+}
+
+// 0x0024EF44 (name is ours)
+void SvStrc::ReplaceId(u16 newId)
+{
+    if (id < STRC_ID_EMPTY && newId < STRC_ID_EMPTY) {
+        id = newId;
+    }
+}
+
+// 0x0020C0E0 (name is ours)
+SvTownDataUnk1AE90::SvTownDataUnk1AE90()
+{
+    strc.Clear();
+}
+
+// 0x0020C0DC (name is ours)
+void SvTownDataUnk1AE90::Clear()
+{
+    strc.Clear();
+}
+
+// 0x00713350 (name is ours)
+bool SvTownDataUnk1AE90::HasStructure() const
+{
+    return !strc.IsEmpty();
 }

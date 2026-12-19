@@ -5,6 +5,8 @@
 #include "Other/dCatalogList.h"
 #include "Other/dOrderList.h"
 #include "Sv/dSvPlayer.h"
+#include "Other/dDayHelpers2.h"
+#include "script/dScriptExtern.h"
 
 // The helpers of the bit field of the unlocked items and of the lists of unlocked items of a kind
 // (the code from 0x006F0230 to 0x006F0714, 0x0024ABA8.. and copies in the shared code; all names are ours).
@@ -209,4 +211,74 @@ SvFgName::ID SvItemKindList::GetName(u8 kind, s32 index) const
         return static_cast<SvFgName::ID>(SvFgName::NAME_EMPTY);
     }
     return static_cast<SvFgName::ID>(SvFgName::GetNameOfKind(this->kind, indices[index]));
+}
+
+// (a copy in the shared code; declared in script/dScriptExtern.h; name is ours) the share of the unlocked items of a kind in
+// percent: only for the insects, the fish, the sea creatures and the songs (otherwise 0); 100 when all are unlocked,
+// at least 1 when any is
+// 0x00770F68
+u32 GetUnlockedPercentOfKind(const SvPlayerUnlockedItems* items, u8 kind)
+{
+    if (kind != item::KIND_INSECT && kind != item::KIND_FISH && kind != item::KIND_DIVE_FISH &&
+        kind != item::KIND_MUSIC) {
+        return 0;
+    }
+    g_UnlockedKindList.Build(items, kind);
+    if (g_UnlockedKindList.kind != item::KIND_END && g_UnlockedKindList.indices[0] == -1) {
+        return 0;
+    }
+    if (g_UnlockedKindList.kind != item::KIND_END &&
+        g_UnlockedKindList.indices[Func5360A8(g_UnlockedKindList.kind)->count - 1] != -1) {
+        return 100;
+    }
+    const u32 count = g_UnlockedKindList.GetCount();
+    const u32 total = Func5360A8(kind)->count;
+    if (total == 0) {
+        return 0;
+    }
+    const f32 percent = static_cast<f32>(count) * 100.0f / static_cast<f32>(total);
+    if (percent < 1.0f) {
+        return 1;
+    }
+    return static_cast<u32>(percent);
+}
+
+// (a copy in the shared code; name is ours) the share in percent of the unlocked items among the usual items with bit 4
+// of ParamItemEntry::unk_0x1B[1] (3718 of them; the badge 18 counts it); the number of those that are unlocked and the
+// total go to count and total (when not NULL); 0 for none, 100 for all, at least 1 otherwise
+// 0x0077107C
+u32 GetUnlockedMarkedPercent(const SvPlayerUnlockedItems* items, u32* count, u32* total)
+{
+    const SvFgName first(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN));
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(first);
+    if (entry == NULL) {
+        return 0;
+    }
+    u32 num = 0;
+    for (u32 i = 0; i < SvFgName::USUAL_COUNT; i++, entry++) {
+        if ((entry->unk_0x1B[1] & 0x10) == 0) {
+            continue;
+        }
+        const SvFgName item(static_cast<SvFgName::ID>(SvFgName::USUAL_BEGIN + i));
+        if (IsUnlockedInline(items, item)) {
+            num++;
+        }
+    }
+    if (total != NULL) {
+        *total = MARKED_ITEM_NUM;
+    }
+    if (count != NULL) {
+        *count = num;
+    }
+    if (num == 0) {
+        return 0;
+    }
+    if (num >= MARKED_ITEM_NUM) {
+        return 100;
+    }
+    const f32 percent = static_cast<f32>(num) * 100.0f / static_cast<f32>(MARKED_ITEM_NUM);
+    if (percent < 1.0f) {
+        return 1;
+    }
+    return static_cast<u32>(percent);
 }

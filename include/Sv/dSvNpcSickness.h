@@ -42,8 +42,8 @@ bool IsVillagerBirthday(const SvNpc* npc, const nn::fnd::DateTimeParameters* dat
 // the villager with a present is made / sent to the player (true: sent) / a present of the villager is kept for the player
 // (the player is not in the town)
 SvNpcHomeHistory* FindNpcHomeHistory(SvNpc* npc, const SvPlayerId* player); // 0x001198B0 (Thumb)
-void Func30D044(SvMail* mail, u16 villagerId, SvNpcHomeHistory* history, u32 kind, SvFgName present,
+void Func30D044(SvMail* mail, u16 villagerId, const SvPersonalId* player, u32 kind, SvFgName present,
                 s32 value); // 0x0030D044
-bool Func30D88C(SvNpc* npc, SvMail* mail, SvNpcHomeHistory* history, u32 a, u32 b, u32 c); // 0x0030D88C (Thumb)
+bool Func30D88C(SvNpc* npc, SvMail* mail, const SvPersonalId* player, u32 a, u32 b, u8* result); // 0x0030D88C (Thumb)
 struct SvPlayerUnk8EBE;
 void Func30D960(SvPlayerUnk8EBE* data, u32 kind, u16 villagerId, u32 present, u32 value); // 0x0030D960

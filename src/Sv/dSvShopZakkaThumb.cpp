@@ -10,6 +10,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvShopZakkaExtern.h"
+#include "hha/dHha.h"
 #include "dSvShopZakkaNotice.h"
 #include "netgame/dGameFunctions.h"
 #include "script/dMailPhrase.h"
@@ -218,7 +219,7 @@ void SvShopZakka::Restock()
         if (today.month == 10) {
             set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_SPOOKY_SERIES, false);
         }
-        if (today.month == 11 && Func30141C(5, today, 0, 30, 1)) {
+        if (today.month == 11 && IsEventInDays(5, today, 0, 30, 1)) {
             set.AddOfKind(item::KIND_DUMMY_FTR, item::GROUP_HARVEST_SERIES, false);
         }
         if (today.month == 3 && today.day >= 1 && today.day <= 3 && GetRegionIndex() == REGION_INDEX_JAPAN) {
@@ -241,7 +242,7 @@ void SvShopZakka::Restock()
             }
         }
     }
-    const u16 value = reinterpret_cast<const u16*>(Func303C0C())[1];
+    const u16 value = GetFengShuiAverage()->counts[1];
     if (GetNumItems<13>() != 0 && !GetGardenPlus()->data.townData.townFlags.unk_0x0_0 && !IsDayAfterRenovation() &&
         !IsTimeService() && static_cast<s32>(GetRandom(100)) < static_cast<s32>(Func77A6D4(value) >> 32) + 20) {
         SvFgNameSet set;
@@ -284,9 +285,9 @@ void SvShopZakka::Restock()
             if (b->IsEmpty()) {
                 continue;
             }
-            if (Func302EDC(a) < Func302EDC(b)) {
+            if (GetFtrShape(a) < GetFtrShape(b)) {
                 SwapItems(a, b);
-            } else if (Func302EDC(a) == Func302EDC(b) && !Func303C2C(a) && Func303C2C(b)) {
+            } else if (GetFtrShape(a) == GetFtrShape(b) && !Func303C2C(a) && Func303C2C(b)) {
                 SwapItems(a, b);
             }
         }

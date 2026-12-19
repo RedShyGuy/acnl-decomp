@@ -27,6 +27,17 @@ DECOMP_NOINLINE void SvFgNameSet::Clear()
     std::memset(bits, 0, sizeof(bits));
 }
 
+// 0x0024ABF8 (folded)
+DECOMP_NOINLINE bool SvFgNameSet::Reset(const SvFgName& item)
+{
+    const s32 index = item.GetIndex();
+    if (index < 0 || static_cast<u32>(index >> 5) >= WORD_NUM) {
+        return false;
+    }
+    bits[index >> 5] &= ~(1u << (index & 31));
+    return true;
+}
+
 // 0x007713FC (name is ours)
 DECOMP_NOINLINE s32 SvFgNameSet::GetNthBit(u32 n) const
 {

@@ -1,6 +1,7 @@
 #include "Sound/dSoundTv10Soccer.h"
 #include "Sound/dSoundLabel.h"
 #include "netgame/dGameFunctions.h"
+#include "script/dScriptExtern.h"
 
 // 0x002A6450
 // 0x002A6440 (deleting dtor)
@@ -91,7 +92,7 @@ void SoundTv10Soccer::UpdateProgram(s32 frame)
     }
     GetHandle(1).Stop(0);
     m_LastState = m_State;
-    s32 random = netgame::Func2FF63C(100);
+    s32 random = GetRandom(100);
     s32 group;
     if (random <= groupA) {
         group = 0;
@@ -100,7 +101,7 @@ void SoundTv10Soccer::UpdateProgram(s32 frame)
     } else {
         group = 10;
     }
-    random = netgame::Func2FF63C(100);
+    random = GetRandom(100);
     u32 sound;
     if (random <= normal) {
         m_State = group;
@@ -124,7 +125,7 @@ void SoundTv10Soccer::UpdateProgram(s32 frame)
     }
     if (group < 5) {
         SetTrackVolume(0, 3, 100.0f / 127.0f);
-        if (netgame::Func2FF63C(100) < 40 && t > 45) {
+        if (GetRandom(100) < 40 && t > 45) {
             PlaySound(1, SE_TV_10_RUN);
             SetTrackVolume(1, 3, 100.0f / 127.0f);
         }
@@ -133,14 +134,14 @@ void SoundTv10Soccer::UpdateProgram(s32 frame)
         PlaySound(1, SE_TV_10_TALK);
     } else {
         SetTrackVolume(0, 3, 1.0f);
-        if (netgame::Func2FF63C(100) < 40 && t > 45 && m_State <= 13) {
+        if (GetRandom(100) < 40 && t > 45 && m_State <= 13) {
             PlaySound(1, SE_TV_10_RUN);
             SetTrackVolume(1, 3, 80.0f / 127.0f);
         }
     }
     // a chance near the goal
     if (m_LastState == 11 || m_LastState == 13) {
-        s32 chance = netgame::Func2FF63C(100);
+        s32 chance = GetRandom(100);
         if (chance <= 20) {
             GetHandle(0).Stop(0);
             PlaySound(0, SE_TV_10_GOAL);

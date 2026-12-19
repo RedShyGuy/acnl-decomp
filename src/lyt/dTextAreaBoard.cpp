@@ -9,6 +9,7 @@
 #include "nw/lyt/lyt_TextBox.h"
 #include "sys/dSwkbd.h"
 #include "Bs/dBsMenuBbsEditer.h"
+#include "script/dWordPtrSv.h"
 
 
 // 0x0095F200
@@ -36,7 +37,7 @@ void lyt::TextAreaBoard::SetupTextBoxes()
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
         m_Lines[i].SetTextBoxes(m_pTextBoxes[i], NULL);
     }
-    m_pMessage = reinterpret_cast<u8*>(&BsMenuBbsEditer::s_pInstance->m_Message);
+    m_pMessage = &BsMenuBbsEditer::s_pInstance->m_Message;
     FormatLines(true);
     for (s32 i = LINE_NUM; i < TEXT_BOX_NUM; i++) {
         m_pTextBoxes[i]->m_Flag = (m_pTextBoxes[i]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;
@@ -259,8 +260,8 @@ void lyt::TextAreaBoard::StoreText()
         manager->m_Unknown0x90 = -1;
     }
     script::WordPtr text(reinterpret_cast<char16*>(sys::g_pTextBuffer), 201);
-    script::WordPtr message = Func1187AA(m_pMessage);
-    message.Copy(text);
+    script::WordPtrSv message = m_pMessage->GetMessage();
+    static_cast<script::IWord&>(message).Copy(text);
 }
 
 // 0x00506BCC slot 0x00

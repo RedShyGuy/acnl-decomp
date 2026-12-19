@@ -149,7 +149,7 @@ public:
     void UpdateStateTicketPickUp(); // 0x001F3638
     void BeginStateUnknown20(); // 0x001F3780
     void UpdateStateUnknown20(); // 0x001F3794
-    // she walks to the structure of the demo (Func241598) (vf_0xB8 with the kind 11)
+    // she walks to the structure of the demo (GetEntranceStructureActorId) (vf_0xB8 with the kind 11)
     void WalkToDemoStructure(); // 0x001F3960
     void BeginStateStopFollow(); // 0x001F39B8
     void BeginStateUnknown10(); // 0x001F3A20
@@ -168,7 +168,7 @@ public:
     NpcSimpleModel m_Model;                   // 0x1DD4
     TalkRecept m_Recept;                      // 0x22A8
     bool m_Unknown2520;                       // 0x2520 (the station; the event 7 sets it, STATE_STOP_FOLLOW clears it)
-    bool m_IsFollowing;                       // 0x2521 (kept in Func2FC0D0()[21] while the stage changes)
+    bool m_IsFollowing;                       // 0x2521 (kept in Func2FC0D0()->isMaikoFollowing while the stage changes)
     bool m_Unknown2522;                       // 0x2522 (set by STATE_TALK_AFTER_FOLLOW)
     u32 m_Timer2524;                          // 0x2524 (STATE_TRAIN_UNKNOWN_16)
     u32 m_Timer;                              // 0x2528 (STATE_UNKNOWN_5, STATE_UNKNOWN_20)

@@ -32,6 +32,8 @@
 #include "stage/stage_Extern.h"
 
 #include <cmath>
+#include "field/dStrcMap.h"
+#include "script/dScriptExtern.h"
 
 // (the static initializer of the file: the margins from the size of a unit, the normals of the walls, the table of the
 // states and the title flight)
@@ -1874,7 +1876,7 @@ void CameraGame::UpdateStateTitleFlight()
             if (ssys::ma::Chase(&m_TitlePoint, 24, 1)) {
                 m_TitlePoint = 0;
             }
-        } while (!netgame::GetStructurePosition(&position, s_TitleFlightPoints[m_TitlePoint].structure));
+        } while (!GetStructureUnitPosition(&position, s_TitleFlightPoints[m_TitlePoint].structure));
         position = position + s_TitleFlightPoints[m_TitlePoint].offset;
         m_TitleTarget = position;
         m_TitleSpeed = 0.0f;
@@ -2128,14 +2130,14 @@ void CameraGame::StartTitleFlight(bool isPlaced)
 {
     bool isFound = false;
     nn::math::VEC3 position;
-    m_TitlePoint = static_cast<s16>(netgame::Func2FF63C(24));
-    if (netgame::GetStructurePosition(&position, s_TitleFlightPoints[m_TitlePoint].structure)) {
+    m_TitlePoint = static_cast<s16>(GetRandom(24));
+    if (GetStructureUnitPosition(&position, s_TitleFlightPoints[m_TitlePoint].structure)) {
         isFound = true;
     } else {
         // (the loop does not stop at the first structure that is found)
         for (s32 i = 0; i < 24; i++) {
             m_TitlePoint = static_cast<s16>(i);
-            if (netgame::GetStructurePosition(&position, s_TitleFlightPoints[m_TitlePoint].structure)) {
+            if (GetStructureUnitPosition(&position, s_TitleFlightPoints[m_TitlePoint].structure)) {
                 isFound = true;
             }
         }

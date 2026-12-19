@@ -73,7 +73,7 @@ public:
     // the two snowballs at random places of the town (the places are kept; false: none made)
     DECOMP_NOINLINE static bool CreateSnowBalls(); // 0x00226724
     // the built snowmen in the rectangle x0..x1, z0..z1 are cleared and their items removed (on the units that
-    // Func721370 accepts)
+    // StrcUnitMap::Has accepts)
     static void RemoveSnowmen(s32 x0, s32 z0, s32 x1, s32 z1); // 0x00226508
     // the item at the unit of the town is the item of a snowman
     static bool IsSnowmanItemAt(s32 x, s32 z); // 0x00226680

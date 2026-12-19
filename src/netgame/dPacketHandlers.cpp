@@ -1782,7 +1782,7 @@ void OnBoardMessage(u32 sender, const void* data, u32 size, u32, u32)
 void OnBoardRemove(u32 sender, const void* data, u32 size, u32, u32)
 {
     u32 index = *static_cast<const u32*>(data);
-    GetGardenData()->townData.bulletinBoard.Func107630(index);
+    GetGardenData()->townData.bulletinBoard.RemoveMessage(index);
     ForwardToGuests(PACKET_BOARD_REMOVE, sender, &index, size);
 }
 
@@ -2068,7 +2068,7 @@ void OnWeeding(u32, const void* data, u32, u32 target, u32)
     // bit 0: the weeding has started; bits 0-3 (of the low byte): the players it is shown to; bit 4: it was stopped;
     // bit 5: it ends
     const u32 bits = *static_cast<const u32*>(data);
-    u8& flags = GetGardenData()->townData.unk_0x1CA90;
+    u8& flags = GetGardenData()->townData.weedingFlags;
     if ((bits & 1) != 0) {
         flags = (flags & ~0x40) | 0x08;
     }

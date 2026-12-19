@@ -1,4 +1,5 @@
 #include "netgame/dGameFunctions.h"
+#include "Other/dHelpers30.h"
 #include "Player/dPlayerApi.h"
 #include "netgame/dNetGameMgr.h"
 #include "netgame/dPacketId.h"
@@ -324,7 +325,7 @@ bool netgame::NetGameMgr::ConnectFriendMatch()
         m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_FRIEND_MATCH)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_FRIEND_MATCH;
-        CopyNpcInfo(reinterpret_cast<u8*>(GetGardenPlus()) + 0x292A4, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -398,7 +399,7 @@ bool netgame::NetGameMgr::ConnectLocal()
         m_ConnectMgr.Connect(ConnectMgr::CONNECTION_LOCAL) && m_ConnectMgr.IsConnected(ConnectMgr::CONNECTION_LOCAL)) {
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_LOCAL;
-        CopyNpcInfo(reinterpret_cast<u8*>(GetGardenPlus()) + 0x292A4, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;
@@ -496,8 +497,8 @@ void netgame::NetGameMgr::CheckReceiveCounter(PlayerNo player, u8 counter, bool 
 void netgame::NetGameMgr::ResetSaveBlock()
 {
     m_SaveBlock.Reset();
-    ClearSaveBlock(&m_SaveBlock);
-    m_SaveBlock.m_IsValid = false;
+    ClearVillager(&m_SaveBlock.m_Npc);
+    m_SaveBlock.m_Flags = 0;
 }
 
 // 0x00618E90 (name is ours)
@@ -686,7 +687,7 @@ bool netgame::NetGameMgr::ConnectRandomMatch()
         m_AvatarMgr.Reset();
         m_CurrentConnection = ConnectMgr::CONNECTION_RANDOM_MATCH;
         m_IsConnectRandomMatch = true;
-        CopyNpcInfo(reinterpret_cast<u8*>(GetGardenPlus()) + 0x292A4, &m_NpcInfo, 0);
+        CopyNpcInfo(GetGardenPlus()->data.npcData.npcs, &m_NpcInfo, 0);
         return true;
     }
     return false;

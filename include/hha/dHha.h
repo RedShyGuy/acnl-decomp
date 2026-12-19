@@ -233,6 +233,8 @@ ASSERT_SIZE(FengShuiCounts, 0x6);
 // the feng shui counts of the player (the own player for the save number of the own player; no player: an empty
 // static; Saharah's chance of her own wallpaper and carpet grows with them)
 const FengShuiCounts* GetFengShuiCounts(u8 saveNo); // 0x00700CE8
+// the average feng shui counts of the players of the town (src/hha/dHha.cpp)
+extern FengShuiCounts g_FengShuiAverage;
 // the largest / the sum of the feng shui counts of the players (UpdateFengShuiTotals)
 const FengShuiCounts* GetFengShuiSum(); // 0x00700D70
 const FengShuiCounts* GetFengShuiMax(); // 0x00700D7C
@@ -247,9 +249,9 @@ void CountFengShuiItem(u16* count, const SvFgName* item, u32 color, s32 x, s32 z
 // the items of the feng shui colors at the walls of a room
 void CountFengShuiItems(FengShuiCounts* counts, SvRoom* room, u32 saveNo, SvPlayerHouse* house,
                         u32 roomIndex); // 0x00700D88
-// the feng shui counts of all players with a house (all rooms), their totals, with isEvaluated the evaluation of all
-// houses, then the letters of the academy (only a branch island 0x00301FAC leads here, nothing calls it)
-void RecountFengShui(bool isEvaluated); // 0x00700F14
+// the feng shui counts of all players with a house (all rooms), their totals, when days have passed the evaluation of all
+// houses, then the letters of the academy (called by the day change Func103A18 through the branch island 0x00301FAC)
+void RecountFengShui(s32 days); // 0x00700F14
 
 // the kind of the happy item bonus of an item (after the groups of the items)
 u32 GetHappyKind(const SvFgName* item); // 0x006FC1BC

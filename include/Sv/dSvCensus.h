@@ -468,6 +468,10 @@ struct SvCensus {
     DECOMP_NOINLINE void AddMeowCouponsSpentTotal(s32 value); // 0x006B67FC
     DECOMP_NOINLINE void AddBalloonsPoppedTotal(s32 value); // 0x006B684C
     DECOMP_NOINLINE void AddNpcPicturesReceivedTotal(s32 value); // 0x006B689C
+    // (outside the census code, in the area of the fruit trees)
+    void AddPerfectFruitGrownTotal(s32 value); // 0x002FE758
+    void AddFruitGrownTotal(s32 value); // 0x002FE7A8
+    void AddFruitsGrownOnTheBeachTotal(s32 value); // 0x002FE7F8
     DECOMP_NOINLINE void AddPartyPoppersPoppedAtNewYearsTotal(s32 value); // 0x006B68EC
     DECOMP_NOINLINE void AddFishCaughtTotal(s32 value); // 0x006B693C
     DECOMP_NOINLINE void AddHarvestFestivalCoursesDoneTotal(s32 value); // 0x006B698C

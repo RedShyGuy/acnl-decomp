@@ -24,6 +24,7 @@
 #include "nn/fs/fs_Api.h"
 #include "sead/seadExpHeap.h"
 #include "field/dBgJmpData.h"
+#include "field/dStrcMap.h"
 
 // 0x005CB0A8 (name is ours)
 bool SvIsCrcValid(const void* base, const void* data, u32* checksum, u32 size, bool isLogged)
@@ -194,11 +195,11 @@ void Func5CB2EC()
     Func6A6EE0();
     BgJmpData::GetInstance()->UnloadIndoor();
     Func10E7A8(GetGardenDataInline()->GetNpcData()->npcs);
-    Func240868();
+    ResetEventStructures();
     Func2D5E14();
     Func6FA9E4(1);
-    Func242A28(1, 1);
-    Func2422F0();
+    ApplyTownStructureUnits(true, true);
+    RebuildStrcUnitMaps();
     SoundMgr::SUpdateTownMelody();
     Func108350(GetGardenDataInline()->townData.bulletinBoard.bBoardMessages);
     Func226DE4();
@@ -211,7 +212,7 @@ void Func5CB2EC()
 // 0x005CB49C (name is ours)
 void Func5CB49C()
 {
-    Func119298(g_SvSaveMemory.pData->data.npcData.npcs);
+    Func1192A0(g_SvSaveMemory.pData->data.npcData.npcs);
 }
 
 // 0x005CB4B4 (name is ours)
@@ -223,24 +224,24 @@ void SvRestoreAfterNetVisit(SvGardenPlus* data)
     BsTimeBelWindow::StopLocal();
     AttachStageHeap();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     BgJmpData::GetInstance()->UnloadIndoor();
     time::LoadOffset();
-    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.dayInfo.savedTime);
     event::Update(&date, false, false);
     netgame::Func582F4C();
     netgame::Func30048C(1, 1);
     SvPlayer* player = g_PlayerWork.own.pPlayer;
-    Func2FC8A4(GetGardenDataInline()->townData.shops.nooksHomeItems, &player->unk_0x8F0A);
+    Func2FC8A4(&GetGardenDataInline()->townData.shops.nooksHomes, &player->unk_0x8F0A);
     SvGetCurrentPlayer()->unk_0x8F0A = SvFgName::s_Empty;
     SoundMgr::SUpdateTownMelody();
     SvTownData& town = GetGardenDataInline()->townData;
     if ((town.unk_0x1DAC6 & 0xF0) >> 4 < 10) {
         town.unk_0x1DAC6 += 0x10;
     }
-    const u8 value = town.unk_0x1CA90;
+    const u8 value = town.weedingFlags;
     if ((value & 8) && !(value & 0x40)) {
-        GetGardenDataInline()->townData.unk_0x1CA90 |= 0x40;
+        GetGardenDataInline()->townData.weedingFlags |= 0x40;
     }
     netgame::packet::ResetFishOwnership();
 }
@@ -251,14 +252,13 @@ void Func5CB690()
     BsTimeBelWindow::StopLocal();
     AttachStageHeap();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     BgJmpData::GetInstance()->UnloadIndoor();
-    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.savedTime);
+    nn::fnd::DateTimeParameters date = time::SvTimeToParameters(&g_SvSaveMemory.pData->data.townData.dayInfo.savedTime);
     event::Update(&date, false, false);
-    Func2422F0();
+    RebuildStrcUnitMaps();
     SoundMgr::SUpdateTownMelody();
-    Func2FC0D0();
-    Func2FC0DC();
+    Func2FC0DC(Func2FC0D0());
     VisitorLocalInfo::s_pInstance->Func2C2B10();
     VisitorLocalInfo::s_pInstance->Func2C2ADC();
     netgame::packet::ResetFishOwnership();
@@ -394,7 +394,7 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     IsSaveIoOnNpcData();
     SvNpc* npcs = npcData.npcs;
     Func10DF18(npcs, saveNo);
-    Func5BBCF0(npcData.unk_0x1744C, saveNo);
+    Func5BBCF0(&npcData.unk_0x1744C, saveNo);
     Func10DB4C(npcs, saveNo);
     SvPlayer* player = players.Get(saveNo);
     if (player != NULL) {
@@ -414,7 +414,7 @@ void SvGardenData::RemovePlayer(u32 saveNo)
     }
     AttachStageHeap();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     BgJmpData::GetInstance()->UnloadIndoor();
 }
 
@@ -424,9 +424,9 @@ void SvGardenData::SetupNewTown()
     header.Initialize();
     strcData.SetupNewTown();
     townData.playerHouses.ResetAll();
-    Func52B20C(&townData.savedTime);
+    townData.dayInfo.SetupNewTown();
     townData.unk_0xEE28.InitRandom();
-    townData.shops.Func10A2C8();
+    townData.shops.SetupNewTown();
     townData.museum.ClearExhibits2();
     townData.weather.Init();
     townData.townFlag.ResetToTemplate(22);
@@ -446,13 +446,13 @@ void SvGardenData::Clear()
     Func112550(&npcData);
     Func2BFA34(&minigameData);
     Func2D4B08(&unk_0x52BB0);
-    Func52B260(&townData.savedTime);
+    townData.dayInfo.Clear();
     event::Func6140F8(&townData.unk_0x1AE50);
     townData.lostAndFound.Clear();
     time::SvTimeClear(&townData.unk_0x1AE6E);
     InitTownTune(townData.townTune);
-    Func24EFB8(&townData.nextPwpToBuild);
-    Func20C0DC(&townData.unk_0x1AE90);
+    townData.nextPwpToBuild.Clear();
+    townData.unk_0x1AE90.Clear();
     Func1082C4(townData.bulletinBoard.bBoardMessages);
     Func77A53C(&townData.unk_0x1C7A8);
     townData.unk_0x1C7A8.fishingConvention.Clear(true);
@@ -461,7 +461,7 @@ void SvGardenData::Clear()
     townData.insectConvention.flags = 0;
     Func2EC05C(&townData.unk_0x1CA92);
     Func20DE14(townData.snowmen);
-    townData.unk_0x1CA90 = 0;
+    townData.weedingFlags = 0;
     townData.unk_0x1DABC = 0;
     time::SvTimeClear(&townData.unk_0x1DABE);
     townData.unk_0x1DAC6 = 0;

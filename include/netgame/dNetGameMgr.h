@@ -458,6 +458,8 @@ public:
     void StartLeave(); // 0x00624538
     void StartSave(bool endSession); // 0x00625284
     DECOMP_NOINLINE SaveBlock* GetSaveBlock(PlayerNo player); // 0x0075EEF8
+    // (name is ours; only ModuleStation calls it; a nop entry into SaveBlock::BuildFromKeptVillager of m_SaveBlock)
+    void BuildKeptVillagerBlock(); // 0x001ADC04
     void BuildPayloadA(); // 0x00626794
     void BuildPayloadD(u32 param); // 0x00626A80
     void BuildPayloadE(u32 param); // 0x00626FD4
@@ -615,7 +617,9 @@ struct SessionData
 };
 extern SessionData s_SessionData;
 void ReadSessionPlayers(const void* data, SvPersonalId* players); // 0x00629024
-void CopyNpcInfo(void* npcs, void* info, u32 unknown); // 0x00119184 (Thumb)
+// the villagers of the town into the bit set; without skipExtra also the camper and the villagers of the list of the npc
+// data
+void CopyNpcInfo(SvNpc* npcs, NpcInfo* info, u32 skipExtra); // 0x00119184 (Thumb)
 void LoadNpcInfo(void* info, PlayerNo player); // 0x0051DDBC
 u8 GetDefaultSaveNo(u32 unknown); // 0x002FF6CC
 

@@ -9,6 +9,7 @@
 #include "nw/snd/internal/driver/snd_SoundThread.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
+#include "script/dScriptExtern.h"
 
 namespace {
 const f32 START_SPEED = 0.6f;
@@ -107,7 +108,7 @@ f32 SoundObjHaniwa::UpdateDance(const nn::math::VEC3* world, const nn::math::VEC
                     }
                     ApplyTempo();
                     if (m_IsFree) {
-                        m_Variation = netgame::Func2FF63C(6) + 2;
+                        m_Variation = GetRandom(6) + 2;
                     } else if (m_pMgr->m_ControlKind == SoundHaniwaMgr::CONTROL_DJ) {
                         u32 random = m_pMgr->GetRandom() % 5;
                         s32 factor = random == 0 ? 2 : (random == 1 ? 4 : 0);
@@ -229,7 +230,7 @@ void SoundObjHaniwa::SetLevel(u8 level, u32 index)
         nw::snd::SequenceSoundHandle sequence(handle);
         if (note > m_Note && index > 0) {
             // the gyroids join one after the other
-            s16 delay = (netgame::Func2FF63C(4) + 1) * 0xFFFE;
+            s16 delay = (GetRandom(4) + 1) * 0xFFFE;
             if (sequence.m_pSound != NULL) {
                 sequence.m_pSound->WriteTrackVariable(TRACK_DANCE, 7, delay);
             }

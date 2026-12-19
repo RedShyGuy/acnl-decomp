@@ -110,12 +110,6 @@ public:
         // the parameter of the branch 96 in NPC_Honma_Vip and NPC_Honma_Theme
         static const u32 BRANCH_FIRST_TIME = 1;
 
-        // the bytes of Func2FC0D0 that Lyle uses
-        enum Flag
-        {
-            FLAG_VIP_ASKED = 20,    // the branch 96 of NPC_Honma_Vip came once (cleared when the day changes?)
-        };
-
         // m_ItemComment
         enum ItemComment
         {

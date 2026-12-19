@@ -7,6 +7,7 @@
 #include "nw/snd/snd_SoundArchive.h"
 #include "sead/seadFormatFixedSafeString.h"
 #include "stage/stage_Api.h"
+#include "script/dScriptExtern.h"
 
 // 0x0083C146
 const SoundMelody SoundMelodyMgr::s_DefaultMelodies[5] = {
@@ -146,7 +147,7 @@ void SoundMelodyMgr::Stop()
 // 0x00719BE4
 const SoundMelody* SoundMelodyMgr::GetRandomDefaultMelody() const
 {
-    return &s_DefaultMelodies[netgame::Func2FF63C(4)];
+    return &s_DefaultMelodies[GetRandom(4)];
 }
 
 // 0x00719C00

@@ -9,8 +9,8 @@
 #include "Sv/dSvMyDesign.h"
 
 struct SvStrc {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
-    SvStrc(); // 0x0020C0E0
+    // (empty: armlink removed its calls, e.g. in SvPwpProject(); 0x0020C0E0 is the constructor of SvTownDataUnk1AE90)
+    SvStrc() {}
 
     // (names are ours) no structure (id 0xFC and above) / the id (the low byte) / a structure is placed when the place is
     // empty and the id valid / the place is emptied (id 0xFC, x and y 0)
@@ -18,6 +18,8 @@ struct SvStrc {
     DECOMP_NOINLINE u8 GetId() const; // 0x00302720
     DECOMP_NOINLINE void Set(u16 id, u8 x, u8 y); // 0x0024EF94
     DECOMP_NOINLINE void Clear(); // 0x0024EFD8
+    // (name is ours) a structure that is set gets another id (both below 0xFC)
+    void ReplaceId(u16 newId); // 0x0024EF44
 
     /* 0x0000 */ u16 id; // is none, only below 0xFC considered valid
     /* 0x0002 */ u8 xCoord;
@@ -284,6 +286,9 @@ void Func27A61C(SvDesignStand* stands); // 0x0027A61C
 // used)
 u32 Func27A5C0(const SvDesignStand* stands); // 0x0027A5C0
 void Func27A65C(SvDesignStand* stands); // 0x0027A65C
+// (game code, not decompiled yet; name is ours) the design stand at the unit x, z is taken away (its pattern cleared, the
+// coordinates -1)
+void RemoveDesignStandAt(SvDesignStand* stands, u32 x, u32 z); // 0x0027A4FC
 
 struct SvPwpProject {
     // (the constructor of the save data builds it; src/Sv/dSvStrcData.cpp) everything 0, no structure
@@ -295,9 +300,20 @@ struct SvPwpProject {
     void AdvanceFromState2(); // 0x001B1FD4
     void SetUnk0And1(u8 unk0, u8 unk1); // 0x001B1FE8
     void SetState3(); // 0x001B1FF4
+    // (names are ours) no project (all fields 0, no structure)
+    void Clear(); // 0x0024EFB8
+    // (copies in the shared area; the methods of the object of Func30CEDC fall into them; names are ours) the state is 3 /
+    // the project is paid: the state is 1 or 2 and totalCost (not 0) is at most paidBells / the state is 4
+    DECOMP_NOINLINE bool IsState3() const; // 0x0070BE38
+    DECOMP_NOINLINE bool IsPaid() const; // 0x0070BE84
+    DECOMP_NOINLINE bool IsState4() const; // 0x0070BEF4
+    // (name is ours) the structure of the project (Func302704 falls through it into SvStrc::GetId)
+    DECOMP_NOINLINE SvStrc* GetStrc(); // 0x003026FC
 
-    /* 0x0000 */ u8 unk_0x0; // ctor sets to 0
-    /* 0x0001 */ u8 unk_0x1; // ctor sets to 0
+    // ctor sets to 0; an offset of the units x and z of the structure (read signed; PlaceTownStructure and
+    // ApplyTownStructureUnits call Func6F9E80 at the unit of a bridge moved by them)
+    /* 0x0000 */ s8 unk_0x0;
+    /* 0x0001 */ s8 unk_0x1;
     /* 0x0002 */ u8 unk_0x2; // ctor sets to 0; a state: paying 0x1B1F98 sets 2 from 1 or 2 when paidBells >= totalCost,
                              // and 0x1B1FD4 sets 4 from 2, 0x1B1FF4 sets 3
     /* 0x0003 */ u8 pad_0x3;
@@ -307,4 +323,17 @@ struct SvPwpProject {
     /* 0x000C */ SvStrc strcs;
 };
 ASSERT_SIZE(SvPwpProject, 0x10);
+
+// (SvTownData::unk_0x1AE90; type name is ours) a structure of the town that is taken away at the start of the next day
+// (UpdatePublicWorks)
+struct SvTownDataUnk1AE90 {
+    // (names are ours) no structure / no structure (falls into SvStrc::Clear) / a structure is set (a copy in the shared
+    // area)
+    SvTownDataUnk1AE90(); // 0x0020C0E0
+    void Clear(); // 0x0020C0DC
+    DECOMP_NOINLINE bool HasStructure() const; // 0x00713350
+
+    /* 0x0000 */ SvStrc strc;
+};
+ASSERT_SIZE(SvTownDataUnk1AE90, 0x4);
 

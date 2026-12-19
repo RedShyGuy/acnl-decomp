@@ -52,7 +52,7 @@ void MakeTownId(SvTownId* town, const char16* name, u32 region)
 // 0x006BCA08 (name is ours)
 void MakeNewTownId(SvTownId* town, const char16* name, u32 region)
 {
-    const u16 tid = netgame::Func2FF63C(0x7FFF) | 0x8000;
+    const u16 tid = GetRandom(0x7FFF) | 0x8000;
     SetTownName(town, name);
     town->tid = tid;
     town->region = region;

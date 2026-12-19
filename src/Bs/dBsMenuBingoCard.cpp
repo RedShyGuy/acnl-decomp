@@ -22,9 +22,6 @@ const u8 UPPER_LAYER = 131;
 const f32 UPPER_SCALE_X = 0.8f;
 // the lines with four punched fields after which no reach sound plays any more
 const s32 REACH_SOUND_MAX = 3;
-// the bytes of the bingo state of the game (Func2FC0D0)
-const s32 DRAWN_INDEX = 17;
-const s32 IS_NUMBER_DRAWN = 18;
 
 // whether the line of LINE_LENGTH fields from start (step apart) is punched
 inline bool IsLinePunched(BingoMassBase* const* masses, s32 start, s32 step)
@@ -344,10 +341,10 @@ void BsMenuBingoCard::Trans_PushHoleCenter()
 // 0x00287948 (name from the table)
 void BsMenuBingoCard::State_WaitDecideNumber()
 {
-    if (!Func2FC0D0()[IS_NUMBER_DRAWN]) {
+    if (!Func2FC0D0()->isBingoNumberDrawn) {
         return;
     }
-    u32 index = Func2FC0D0()[DRAWN_INDEX];
+    u32 index = Func2FC0D0()->bingoDrawnIndex;
     s_DrawnIndex = index;
     if (index == CENTER) {
         // the center first: all numbers are wrong

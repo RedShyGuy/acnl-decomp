@@ -1,7 +1,9 @@
 #include "Bs/dBsMenuMapBase.h"
+#include "event/event_Extern.h"
 #include "Other/dAddressBook.h"
 #include "Player/dPlayerApi.h"
 
+#include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsMenuMap.h"
 #include "Bs/dBsMenuMgr.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -41,7 +43,6 @@
 // (game code that is not decompiled yet; names after the addresses)
 bool Func6CC2AC(); // 0x006CC2AC
 bool Func6CCABC(u8 structure); // 0x006CCABC
-bool Func314A50(void* object); // 0x00314A50
 const u8* Func71E300(const u8* section, u32 index); // 0x0071E300
 bool Func720970(const u8* house); // 0x00720970
 bool Func7209EC(const u8* house); // 0x007209EC
@@ -233,7 +234,7 @@ const script::IWord* BsMenuMapBase::GetMapNameText(u32 index)
 const script::IWord* BsMenuMapBase::GetHouseOwnerText(s32 index)
 {
     if (m_HouseIcons[index].m_IsVillager) {
-        const void* npc = Func300928(reinterpret_cast<u8*>(GetGardenPlus()->data.npcData.npcs), index - 4);
+        const void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, index - 4);
         script::WordFix<9> name;
         Func56E310(&name, npc);
         static_cast<script::IWord&>(m_Text).Copy(name);

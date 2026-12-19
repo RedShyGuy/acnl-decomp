@@ -6,6 +6,7 @@
 #include "netgame/netgame_Api.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "field/dStrcMap.h"
 
 namespace event {
 // 0x009534E4
@@ -434,7 +435,7 @@ bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
 }
 
 // 0x0058F2B4 (name is ours)
-void Func58F2B4()
+void Func58F2B4(const nn::fnd::DateTimeParameters*, const nn::fnd::DateTimeParameters*)
 {
     SvDate registration = {0, 0, 0};
     if (!GetRegistrationDate(&registration, true)) {
@@ -727,7 +728,7 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
         s_Flag1 = false;
         s_pActiveEvents = NULL;
         Func6140F8(GetUnknown1AE50());
-        Func240B48();
+        RemoveEventStructuresEntry();
         s_IsResetRequested = false;
         return;
     }
@@ -784,8 +785,8 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
     if (g_pEventMgr != NULL) {
         g_pEventMgr->Reset();
     }
-    Func240B48();
-    Func240EF8();
+    RemoveEventStructuresEntry();
+    PlaceEventStructures();
     for (EventBase* event = s_pActiveEvents; event != NULL; event = event->m_pNext) {
         s_EventCallbacks[event->m_Info.id]();
     }

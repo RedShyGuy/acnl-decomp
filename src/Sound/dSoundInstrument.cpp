@@ -8,6 +8,7 @@
 #include "nw/snd/snd_SequenceSoundHandle.h"
 #include "sead/seadNew.h"
 #include <new>
+#include "script/dScriptExtern.h"
 
 namespace {
 const s32 VARIABLE_NOTE = 13;
@@ -161,7 +162,7 @@ collected:
     }
     s16 result = m_LastNote;
     if (candidates.m_Count != 0) {
-        result = *candidates.At(netgame::Func2FF63C(candidates.m_Count));
+        result = *candidates.At(GetRandom(candidates.m_Count));
     }
     return result;
 }

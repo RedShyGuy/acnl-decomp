@@ -117,6 +117,8 @@
 #include "netgame/dGameGlobals.h"
 #include "weather/weather_Api.h"
 #include <float.h>
+#include "field/dStrcMap.h"
+#include "Other/dHelpers30.h"
 
 namespace {
 // (the globals of the file that the static initializer computes from the size of a unit; names are ours; the
@@ -1325,7 +1327,7 @@ bool AcPlayer::StartTumble()
         }
     }
     nn::math::VEC3 crossing;
-    if (netgame::GetStructurePosition(&crossing, STRUCTURE_RAILROAD_CROSSING_ARMS)) {
+    if (GetStructureUnitPosition(&crossing, STRUCTURE_RAILROAD_CROSSING_ARMS)) {
         s32 crossingX;
         s32 crossingZ;
         Func307340(&crossingX, &crossingZ, &crossing);
@@ -3605,6 +3607,24 @@ void AcPlayer::EndOwnDemoOrder5()
     }
 }
 
+// 0x007644AC (name is ours; a copy of a header inline function in the original, no caller in code.bin)
+bool AcPlayer::StartRotateTouchedFtrLeft()
+{
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
+        return ftr::g_Touch.StartRotateLeft();
+    }
+    return false;
+}
+
+// 0x007644CC (name is ours; a copy of a header inline function in the original, no caller in code.bin)
+bool AcPlayer::StartRotateTouchedFtrRight()
+{
+    if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
+        return ftr::g_Touch.StartRotateRight();
+    }
+    return false;
+}
+
 // 0x00764774 (name is ours; a copy of a header inline function in the original)
 void AcPlayer::CancelPendingPlaceRequest()
 {
@@ -4045,7 +4065,7 @@ nn::math::VEC3 AcPlayer::GetDockBasePosition() const
 {
     nn::math::VEC3 position;
     nn::math::VEC3_ structure;
-    if (netgame::GetStructurePosition(&structure, STRUCTURE_ISLAND_STORAGE_BIN)) {
+    if (GetStructureUnitPosition(&structure, STRUCTURE_ISLAND_STORAGE_BIN)) {
         position = structure;
     } else {
         position = m_Position;
@@ -6789,7 +6809,7 @@ void AcPlayer::UpdateFillHoleMain()
         if (data->isPattern != 0) {
             SeadParticle::Start(PARTICLE_CG_PLY_TEAROFF, &m_MapPositionF, &rotate, &VEC3_ONE, true, 0);
         } else {
-            const GroundKind ground = GetGroundKind(x, z, false);
+            const GroundKind ground = GetGroundKind(x, z, FIELD_NAME_CURRENT);
             if (ground == GROUND_KIND_SOIL) {
                 SeadParticle::Start(PARTICLE_CGU_FG_HOLESOIL_BURY, &m_MapPositionF, &rotate, &VEC3_ONE, true, 0);
             } else if (ground == GROUND_KIND_SAND) {
@@ -8765,7 +8785,7 @@ void AcPlayer::UpdateExitHole()
         nn::math::VEC3 center;
         FdInfo::ToCenterWorld(&center, x, z);
         center.y = FdInfo::GetHeight(center, FIELD_NAME_CURRENT);
-        const u32 particle = GetGroundKind(x, z, false) == GROUND_KIND_SAND ? PARTICLE_CGU_FG_HOLESAND_OUT
+        const u32 particle = GetGroundKind(x, z, FIELD_NAME_CURRENT) == GROUND_KIND_SAND ? PARTICLE_CGU_FG_HOLESAND_OUT
                                                                              : PARTICLE_CGU_FG_HOLESOIL_OUT;
         SeadParticle::Start(particle, &center, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
     }
@@ -9386,7 +9406,7 @@ void AcPlayer::UpdateScoopReady()
     const SvFgName* fg = GetCurrentFieldFg(x, z, 0);
     SvFgName item(fg != NULL ? *fg : SvFgName::s_Empty);
     if (m_ScoopWork.nextAction == PlayerAction::COUNT) {
-        const GroundKind ground = GetGroundKind(x, z, false);
+        const GroundKind ground = GetGroundKind(x, z, FIELD_NAME_CURRENT);
         const f32 rise = GetHighestGroundAround(x, z, true, m_Position.y);
         m_ScoopWork.x = x;
         m_ScoopWork.z = z;
@@ -10157,7 +10177,7 @@ void AcPlayer::UpdateFallInHole()
             }
             PlaySe(SE_ACT_HOLE_FALL_IN, true);
             if (!m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
-                if (GetGroundKind(x, z, false) == GROUND_KIND_SAND) {
+                if (GetGroundKind(x, z, FIELD_NAME_CURRENT) == GROUND_KIND_SAND) {
                     SeadParticle::Start(PARTICLE_CGU_FG_HOLESAND_IN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
                 } else {
                     SeadParticle::Start(PARTICLE_CGU_FG_HOLESOIL_IN, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
@@ -10991,7 +11011,7 @@ bool AcPlayer::StartFtrChairSitdown(const nn::math::VEC3* position, math::Angle1
             const hha::FengShuiCounts* counts = hha::GetFengShuiCounts(4);
             chance = 75 - static_cast<u32>(static_cast<f32>(counts->counts[1] + counts->counts[2]) * 0.05f);
         }
-        if (netgame::Func2FF63C(100) < chance) {
+        if (GetRandom(100) < chance) {
             data->unknown7 = 1;
         }
     }
@@ -15214,7 +15234,7 @@ void AcPlayer::BeginFallInHole(const PlayerState*)
             nn::math::VEC3 position;
             FdInfo::ToCenterWorld(&position, x, z);
             position.y = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
-            const u32 particle = GetGroundKind(x, z, false) == GROUND_KIND_SAND ? PARTICLE_CGU_FG_HOLESAND_IN
+            const u32 particle = GetGroundKind(x, z, FIELD_NAME_CURRENT) == GROUND_KIND_SAND ? PARTICLE_CGU_FG_HOLESAND_IN
                                                                                  : PARTICLE_CGU_FG_HOLESOIL_IN;
             SeadParticle::Start(particle, &position, &ANGLE16_VEC3_ZERO, &VEC3_ONE, true, 0);
         }
@@ -18850,7 +18870,7 @@ void AcPlayer::UpdateSuperMushroom()
         m_Unknown858 = 1.0f;
         const PlayerActionSuperMushroom* data = m_State.GetActionData<PlayerActionSuperMushroom>();
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-            const EmoticonId emoticon = static_cast<EmoticonId>(s_SuperMushroomEmoticons[netgame::Func2FF63C(3)]);
+            const EmoticonId emoticon = static_cast<EmoticonId>(s_SuperMushroomEmoticons[GetRandom(3)]);
             if (data->isRestAfter == 1) {
                 DoEmoticonAction(emoticon, 1, 0, 0, 0, NULL, 2, 0);
             } else {
@@ -21886,7 +21906,7 @@ bool AcPlayer::TryStartExit(bool isForced)
         nn::math::VEC3 target(point.position);
         nn::math::VEC3 from(m_Position);
         nn::math::VEC3_ crossing;
-        if (netgame::GetStructurePosition(&crossing, STRUCTURE_RAILROAD_CROSSING_ARMS)) {
+        if (GetStructureUnitPosition(&crossing, STRUCTURE_RAILROAD_CROSSING_ARMS)) {
             from.x = crossing.x;
         }
         CalcPositionAtAngle(&target, &from, angle.value, PLAYER_CONST_887D14);
@@ -22242,7 +22262,7 @@ const nn::math::VEC3* AcPlayer::GetCampingCarHonkPosition(u32 structure, f32* ra
 {
     nn::math::VEC3 position;
     const nn::math::VEC3* carPosition = NULL;
-    if (netgame::GetStructurePosition(&position, structure)) {
+    if (GetStructureUnitPosition(&position, structure)) {
         s32 x;
         s32 z;
         FdInfo::ToUnit(x, z, position);
@@ -24579,7 +24599,7 @@ void AcPlayer::ApplySvChangeOutfitIndoorThink(netgame::PlayerNo player, const Pl
     const bool flag = data->unknown1 != 0;
     SvPlayer* sv = SvGetNetPlayer(player);
     if (sv != NULL && index < 4) {
-        Func27B318(&sv->playerAppearance.playerOutfit, Func2A775C(sv->mannequins, index), flag);
+        Func27B318(&sv->playerAppearance.playerOutfit, sv->mannequins.Get(index), flag);
     }
 }
 

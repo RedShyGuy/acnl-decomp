@@ -216,7 +216,7 @@ void fgobj::ObjectBase::Setup(const SvFgName& item, s32 x, s32 z, bool useObject
     if (item.IsBuried()) {
         s32 sortModel = SORT_MODEL_CRACK_SAND;
         const void* model;
-        if (GetGroundKind(x, z, false) == GROUND_KIND_SAND) {
+        if (GetGroundKind(x, z, FIELD_NAME_CURRENT) == GROUND_KIND_SAND) {
             if (m_Item.IsName(SvFgName::NAME_TRICKY_PITFALL_SEED)) {
                 model = GetFgModel("fg_crack_sand_s");
                 sortModel = SORT_MODEL_CRACK_SAND_PITFALL;
@@ -237,7 +237,7 @@ void fgobj::ObjectBase::Setup(const SvFgName& item, s32 x, s32 z, bool useObject
     if (item.IsName(SvFgName::NAME_HOLE)) {
         s32 sortModel = SORT_MODEL_HOLE_SAND;
         const void* model;
-        if (GetGroundKind(x, z, false) == GROUND_KIND_SAND) {
+        if (GetGroundKind(x, z, FIELD_NAME_CURRENT) == GROUND_KIND_SAND) {
             model = GetFgModel("fg_hole_sand");
         } else {
             model = GetFgModel("fg_hole_soil");
@@ -564,7 +564,7 @@ void fgobj::ObjectBase::InitializeDrawFunc()
         static const nn::math::VEC3 s_PatternScaleSand(1.0f, 1.0f, 0.86f);
         // 0x0098B464 (guard 0x0094FE88)
         static const nn::math::VEC3 s_PatternScale(1.0f, 1.0f, 1.01f);
-        if (GetGroundKind(m_X, m_Z, true) == GROUND_KIND_SAND) {
+        if (GetGroundKind(m_X, m_Z, FIELD_NAME_TOWN) == GROUND_KIND_SAND) {
             m_Model.SetScale(s_PatternScaleSand);
         } else {
             m_Model.SetScale(s_PatternScale);

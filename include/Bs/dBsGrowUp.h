@@ -4,6 +4,12 @@
 #include "Other/dBase.h"
 #include "script/dITalkRecept.h"
 #include "Sv/dSvCommon.h"
+#include "field/dFieldTypes.h"
+
+class Field;
+namespace sead {
+class Heap;
+}
 
 // The change of the day in the town (class name after the RTTI, the rest is ours; Thumb code, dBsGrowUpThumb.cpp): it waits
 // for the time of the next day (one day after the saved time), then a demo (order 9) starts; after it the announcement of
@@ -62,7 +68,16 @@ public:
     // after the demo of the new day: the music of the change and the return to the town hall / post office
     static void TransitionAfterGrowUp(); // 0x0011768C
 
+    // the field of the growth (libgarden: GetCurrentField = stage::GetField(s_CurrentField)); without one a field of its own
+    static Field* GetCurrentField(); // 0x002FC9D8
+
     static s8 s_LastMinute;
+    // (meaning unknown) when set, the day change evaluates the town again (Func103A18)
+    static u8 s_Unknown953BAC;
+    static FieldName s_CurrentField; // (name after libgarden)
+    // (names are ours) the number of the town blocks with shells (UpdateFieldDay) and the heap of the growth objects
+    static s32 s_ShellBlockNum;
+    static sead::Heap* s_pHeap;
     static BsGrowUp* s_pInstance;
     static BsGrowUp* s_pReady;
     static StateFunc s_UpdateFuncs[STATE_NUM];

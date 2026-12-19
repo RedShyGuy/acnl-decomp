@@ -9,6 +9,7 @@
 #include "time/time_Api.h"
 #include "Bs/dBsStrcMgr.h"
 #include "Player/dPlayerApi.h"
+#include "Other/dHelpers30.h"
 
 namespace audio {
 namespace bgm {

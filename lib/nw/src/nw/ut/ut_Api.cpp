@@ -1,4 +1,10 @@
+#include "decomp.h"
+// (this file has the ARM copies of the inline Offset::ToPtr 0x0048BA6C and ResDicPatricia() 0x0048B8F8)
+#define NW_UT_OFFSET_EMIT_COPY DECOMP_EMIT_COPY
+#define NW_UT_RES_DIC_PATRICIA_EMIT_COPY DECOMP_EMIT_COPY
 #include "nw/ut/ut_Api.h"
+#include "nw/ut/ut_Offset.h"
+#include "nw/ut/ut_ResDicPatricia.h"
 
 #include <cstdarg>
 #include <cstdio>

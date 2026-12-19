@@ -262,7 +262,7 @@ s32 RequestDig(const SvFgName* fg, s32 x, s32 z)
     PlaceType type;
     if (fg->IsEmpty()) {
         // an empty unit: a hole in the ground, nothing on the stone ground
-        switch (GetGroundKind(x, z, false)) {
+        switch (GetGroundKind(x, z, FIELD_NAME_CURRENT)) {
         case GROUND_KIND_SOIL:
         case GROUND_KIND_SAND:
             type = PLACE_TYPE_DIG_HOLE;

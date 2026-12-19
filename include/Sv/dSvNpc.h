@@ -21,6 +21,42 @@ struct DateTimeParameters;
 } // namespace fnd
 } // namespace nn
 
+// A letter of a player to a villager that the villager has not answered yet (four in SvNpcHomeHistory; names are ours).
+// An empty one is the word 0x00007FFE (NAME_EMPTY, kind 0, days 0; g_Unknown88FC64): the code copies them as words
+// (ClearPlayerLetters, AnswerPlayerLetters, Func10EA0C).
+struct SvNpcPlayerLetter {
+    // the kind of the reply after the letter of the player (the labels of the reply files "Mail_<code>_Re<label>" of the
+    // villager; 0: no letter)
+    enum Kind {
+        KIND_NONE = 0,
+        KIND_BD = 1,     // "ReBD"
+        KIND_MOVEIN = 2, // "ReMovein"
+        KIND_WINTER = 3, // "ReWinter"
+        KIND_SP = 4,     // "ReSP" (the reply depends on the attached item)
+        KIND_SHORT = 5,  // "ReShort"
+        KIND_BLANK = 6,  // "ReBlank"
+        KIND_LONG = 7,   // "ReLong"
+        KIND_RND = 8,    // "ReRND1"/"ReRND2" (a letter of three random parts)
+    };
+
+    // empty (like SvFgName(): the word 0x00007FFE)
+    constexpr SvNpcPlayerLetter() : item(SvFgName::NAME_EMPTY), kind(KIND_NONE), days(0) {}
+
+    // the four bytes as one word (like SvFgName::GetWord/SetWord)
+    u32 GetWord() const
+    {
+        u32 word;
+        __builtin_memcpy(&word, this, sizeof(word));
+        return word;
+    }
+    void SetWord(u32 word) { __builtin_memcpy(static_cast<void*>(this), &word, sizeof(word)); }
+
+    /* 0x0 */ u16 item; // the attached item (SvFgName::Name)
+    /* 0x2 */ s8 kind;  // Kind
+    /* 0x3 */ s8 days;  // counted down by the day change; a letter whose days run out is dropped
+};
+ASSERT_SIZE(SvNpcPlayerLetter, 0x4);
+
 #pragma pack(push, 1)
 // The bit fields of SvNpcHomeHistory at 0xB6 (10 bytes, names after the byte and the bit): the talk of the villagers
 // reads and writes them by the index of the field (0..40; AddValue, SetValue, 0x0070FBA8, AcNpcNml::TalkRcpt).
@@ -230,17 +266,21 @@ struct SvNpcHomeHistoryFlags {
 ASSERT_SIZE(SvNpcHomeHistoryFlags, 0xA);
 
 struct SvNpcHomeHistory {
+    // (Thumb, name is ours) the two item lists become empty, the letters of the player are cleared, then the record
+    // (ClearNpcHomeHistory); the original builds the records of SvNpc and SvNpcDataUnk1767A with __aeabi_vec_ctor
+    DECOMP_NOINLINE SvNpcHomeHistory(); // 0x00113FFC (Thumb)
+
     /* 0x0000 */ SvPersonalId unk_0x0;
     /* 0x002E */ char16 unk_0x2E[17]; // research name: Zerod / Related to class script::WordPtrSv, technically same buffer as UnkName
                                       // (a text of 16 characters: AcNpcNml::TalkRcpt::vf_0x34)
     /* 0x0050 */ char16 unk_0x50[9]; // research name: UnkName / Related to class script::WordPtrSv, technically same buffer as Zerod
     /* 0x0062 */ SvFgName unk_0x62[8]; // Group 1; Some Items (a list, empty items at the end); Set to 0x00007ffe in player ctor
+    // (unk_0x82[0]: an item that came from a former home of the villager, see PlaceItemInNpcRoom 0x005B81BC; unk_0xD6
+    // is its time)
     /* 0x0082 */ SvFgName unk_0x82[8]; // Group 2; Some Items (a list, empty items at the end); Set to 0x00007ffe in player ctor
     /* 0x00A2 */ SvFgName unk_0xA2; // Group 3; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x00A6 */ SvFgName unk_0xA6; // Group 4; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x00AA */ SvFgName unk_0xAA; // Group 5; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x00AE */ SvFgName unk_0xAE; // Group 6; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x00B2 */ SvFgName unk_0xB2; // Group 7; Some Item; Set to 0x00007ffe in player ctor
+    // the letters of the player to the villager that it has not answered yet (AnswerPlayerLetters)
+    /* 0x00A6 */ SvNpcPlayerLetter playerLetters[4];
     // (bit fields; the talk of the villagers reads them by the index of the field: flags; the other names are the
     // older ones of the users)
     union {
@@ -269,7 +309,14 @@ struct SvNpcHomeHistory {
             /* 0x00BB.5 */ u32 unk_0xBB_5 : 1;
             /* 0x00BB.6 */ u32 unk_0xBB_6 : 2;
             // (the code reads the bytes 0xBC..0xBE one by one: AcNpcNml::Func6321E0, BsNpcMgr)
-            /* 0x00BC.0 */ u8 unk_0xBC_0 : 7;
+            // (single bits: the code tests and sets them one by one)
+            /* 0x00BC.0 */ u8 unk_0xBC_0 : 1;
+            /* 0x00BC.1 */ u8 unk_0xBC_1 : 1;
+            /* 0x00BC.2 */ u8 unk_0xBC_2 : 1;
+            /* 0x00BC.3 */ u8 unk_0xBC_3 : 1;
+            /* 0x00BC.4 */ u8 unk_0xBC_4 : 1;
+            /* 0x00BC.5 */ u8 unk_0xBC_5 : 1;
+            /* 0x00BC.6 */ u8 unk_0xBC_6 : 1;
             /* 0x00BC.7 */ u8 unk_0xBC_7 : 1;
             /* 0x00BD.0 */ u8 unk_0xBD_0 : 7;
             /* 0x00BD.7 */ u8 unk_0xBD_7 : 1;
@@ -295,14 +342,12 @@ struct SvNpcStatus {
     /* 0x0000.0 */ u8 isBoxed : 1;
     /* 0x0000.1 */ u8 hasMoved : 1;
     /* 0x0000.2 */ u8 unk_0x0_2 : 1;
-    /* 0x0000.3 */ u8 unk_0x0_3 : 1;
-    /* 0x0000.4 */ u8 unk_0x0_4 : 1;
-    /* 0x0000.5 */ u8 unk_0x0_5 : 1;
-    /* 0x0000.6 */ u8 unk_0x0_6 : 1;
+    // (one bit for each player; the code clears the four together: Func5B8CCC)
+    /* 0x0000.3 */ u8 unk_0x0_3 : 4;
     /* 0x0000.7 */ u8 unk_0x0_7 : 1;
     /* 0x0001.0 */ u8 unk_0x1_0 : 1;
-    /* 0x0001.1 */ u8 unk_0x1_1 : 1;
-    /* 0x0001.2 */ u8 unk_0x1_2 : 1;
+    // (a value 0..3, a state of the move of the villager: the code reads the bits 9 and 10 as one value)
+    /* 0x0001.1 */ u8 unk_0x1_1 : 2;
     // (AcNpcNml::TalkRcpt::MessageReFirstE reads bits 11..13 as one value; research name of bit 13: RelatedToBelowButUnk)
     /* 0x0001.3 */ u8 unk_0x1_3 : 3;
     /* 0x0001.6 */ u8 movingToAnotherTown : 1;
@@ -326,31 +371,46 @@ struct SvNpcStatus {
 };
 ASSERT_SIZE(SvNpcStatus, 0x4);
 
+struct BitSet32;
+
 #pragma pack(push, 1)
 struct SvNpc {
+    // (Thumb, name is ours) the members are built, then the villager is cleared (ClearVillager); called by the
+    // constructors of SvNpcData, netgame::SaveBlock and the static initializer 0x00792BCC (__aeabi_vec_ctor)
+    DECOMP_NOINLINE SvNpc(); // 0x00113D2C (Thumb)
+
+    // (Thumb; names after the address) the functions of the table g_NpcDayStateFuncs (pointers to members of the class of
+    // the villager, called on the first of the ten villagers of the town): a state of the day for a random villager of
+    // the set
+    void Func10DA40(BitSet32* villagers); // 0x0010DA40 (Thumb)
+    void Func10DA74(BitSet32* villagers); // 0x0010DA74 (Thumb)
+    // (in another part, not written)
+    void Func10D574(BitSet32* villagers); // 0x0010D574 (Thumb)
+    // the state 5
+    void Func10ED9C(BitSet32* villagers); // 0x0010ED9C (Thumb)
+    // the talk topic 6 for tomorrow
+    void Func10E59C(BitSet32* villagers); // 0x0010E59C (Thumb)
+    // the states 14/15 when the record unk_0x173A4 is not set and no event is active
+    void Func10DEE4(BitSet32* villagers); // 0x0010DEE4 (Thumb)
+    void Func10DAF4(BitSet32* villagers); // 0x0010DAF4 (Thumb)
+
     /* 0x0000 */ SvNpcRef npc; // Which villager
     /* 0x0030 */ SvMyDesign pattern;
     /* 0x08A0 */ SvTownId townId1;
     /* 0x08B6 */ u8 melody[8]; // the packed melody the villager hums (SoundMgr::SPlayPackedMelody; AcNpcNml::TalkRcpt::ProcessTag13_3); the game copies the town tune 0x6E29A or makes a random one (EUR 1.5 IDA: 0x6BBBD4)
-    /* 0x08BE */ SvU64 unk_0x8BE; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
-    /* 0x08C6 */ SvFgName unk_0x8C6; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08CA */ SvFgName unk_0x8CA; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08CE */ SvFgName unk_0x8CE; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08D2 */ SvFgName unk_0x8D2; // Group 1; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08D6 */ SvFgName unk_0x8D6; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08DA */ SvFgName unk_0x8DA; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08DE */ SvFgName unk_0x8DE; // Group 2; Some Item; Set to 0x00007ffe in player ctor
-    /* 0x08E2 */ SvFgName unk_0x8E2; // Group 2; Some Item; Set to 0x00007ffe in player ctor
+    /* 0x08BE */ SvTime unk_0x8BE; // ctor sets 0x7FFFFFFFFFFFFFFF (no time; the day change reads it as a time)
+    // (two lists of four items: PlaceItemInNpcRoom 0x005B81BC takes the item out of unk_0x8C6 and puts the replaced item
+    // of the room into unk_0x8D6)
+    /* 0x08C6 */ SvFgName unk_0x8C6[4]; // Set to 0x00007ffe in player ctor
+    /* 0x08D6 */ SvFgName unk_0x8D6[4]; // Set to 0x00007ffe in player ctor
     /* 0x08E6 */ SvFgName unk_0x8E6; // Group 3; Some Item; Set to 0x00007ffe in player ctor
     /* 0x08EA */ SvFgName unk_0x8EA; // Group 4; Some Item; Set to 0x00007ffe in player ctor
     /* 0x08EE */ SvNpcHomeHistory home[0x10]; // If moving: 0 = next home, 1 = current home | If not moving: 0 = current home, 1 = last home
     /* 0x180E */ u16 pad_0x180E;
     /* 0x1810 */ SvMail letter[5];
     /* 0x2490 */ u16 unk_0x2490; // Single; Set to 2011 in ctor
-    /* 0x2492 */ u16 unk_0x2492; // Group 1; Set to 2011 in ctor
-    /* 0x2494 */ u16 unk_0x2494; // Group 1; Set to 2011 in ctor
-    /* 0x2496 */ u16 unk_0x2496; // Group 1; Set to 2011 in ctor
-    /* 0x2498 */ u16 unk_0x2498; // Group 1; Set to 2011 in ctor
+    // the year of the last birthday letter of the villager to each player (SendVillagerBirthdayLetters); 2011 in ctor
+    /* 0x2492 */ u16 birthdayLetterYears[4];
     /* 0x249A */ SvFgName shirt; // 246E - 2471
     /* 0x249E */ SvFgName song; // 2472 - 2475
     /* 0x24A2 */ SvFgName wallpaper; // 2476 - 2479
@@ -379,30 +439,60 @@ struct SvNpc {
 #pragma pack(pop)
 ASSERT_SIZE(SvNpc, 0x2518);
 
-struct SvNpcDataUnk1744CUnk0 {
-    /* 0x0000 */ SvU64 unk_0x0; // ctor sets 0x7FFFFFFFFFFFFFFF (max positive U64)
-    /* 0x0008 */ u8 unk_0x8;
-    /* 0x0009 */ u8 unk_0x9; // Time capsule? / 2 = Return Time Capsule | 9 = Time Capsule Returned (Slot108Q03ReqC writes 9)
-    /* 0x000A */ u8 unk_0xA[0x36];
-};
-ASSERT_SIZE(SvNpcDataUnk1744CUnk0, 0x40);
+namespace script {
+class Phrase;
+} // namespace script
 
-struct SvNpcDataUnk1744C {
-    /* 0x0000 */ SvNpcDataUnk1744CUnk0 unk_0x0[2];
-};
-ASSERT_SIZE(SvNpcDataUnk1744C, 0x80);
-
-// A time with three state bytes; the constructors set the time to "none" (SvTime()) and the bytes to 33, 0xFF, 9
-// (names are ours; the meaning of the bytes is open)
+// A time with three state bytes and a villager; the constructors set the time to "none" (SvTime()) and the bytes to 33,
+// 0xFF, 9 (not the villager). (names are ours; the meaning of the bytes is open; svqst::TimeCapsule and the requests of the
+// players start with it)
 #pragma pack(push, 1)
 struct SvNpcDataUnk1764E {
+    SvNpcDataUnk1764E(); // 0x005BCFD0
+
     /* 0x0000 */ SvTime time;
     /* 0x0008 */ u8 unk_0x8; // 33
     /* 0x0009 */ u8 unk_0x9; // 0xFF
     /* 0x000A */ u8 unk_0xA; // 9
+    /* 0x000B */ s8 villager; // the index of the villager (-1: none; not set by the constructor)
 };
 #pragma pack(pop)
-ASSERT_SIZE(SvNpcDataUnk1764E, 0xB);
+ASSERT_SIZE(SvNpcDataUnk1764E, 0xC);
+
+// A time capsule of the talk flow "Q03" (the item NAME_TIME_CAPSULE with the index in its bits; the letter of a capsule
+// has SvMail::letterType 0x80 + the index, 8: due, 0x10: not early, 0x20: from the owner's villager who moved away; names
+// are ours). The head is a SvNpcDataUnk1764E (the constructor 0x005BB464 runs its constructor first, then clears the
+// capsule): time = when it was buried (the game date), unk_0x8 the request topic (3; 33: free), unk_0x9 the state (0/1
+// given, 2 dug out early, 3 buried, 4/5 waiting, 6 the letter of a moved villager, 9 returned, 11 cleared; meanings after
+// the code, partly open), unk_0xA the request kind (7); the villager byte is not used.
+// (class name after the RTTI of the delegate sead::Delegate1<svqst::TimeCapsule, script::Phrase*>)
+namespace svqst {
+struct TimeCapsule : SvNpcDataUnk1764E {
+    TimeCapsule(); // 0x005BB464
+    // the name of the villager becomes the word 0 of the phrase (the callback of the capsule letters)
+    void OnPhrase(script::Phrase* phrase); // 0x005BA900
+
+    /* 0x0C */ SvNpcRef npc;  // the villager
+    /* 0x3C */ s8 unitX;      // where it is buried (-1: not buried)
+    /* 0x3D */ s8 unitZ;
+    /* 0x3E */ s8 days;       // 14, 21 or 30 days until it is due
+    /* 0x3F */ u8 pad_0x3F;
+};
+} // namespace svqst
+ASSERT_SIZE(svqst::TimeCapsule, 0x40);
+ASSERT_OFFSET(svqst::TimeCapsule, npc, 0xC);
+
+// The time capsules of the town (SvNpcData::unk_0x1744C)
+#pragma pack(push, 1)
+struct SvTimeCapsuleList {
+    SvTimeCapsuleList(); // 0x005BBDCC
+
+    /* 0x000 */ svqst::TimeCapsule capsules[4][2]; // two for each player
+    /* 0x200 */ s8 unk_0x200;                  // a villager index (-1 after the constructor; Func10E694 sets it)
+    /* 0x201 */ u8 pad_0x201;
+};
+#pragma pack(pop)
+ASSERT_SIZE(SvTimeCapsuleList, 0x202);
 
 // The sick villager of the town (names are ours; the talk flow NNPC_Q11_Sick, the sounds SE_IND_SICK_*). Each day change
 // (UpdateSicknessDay) a villager may get sick (RollSickness): the chance in percent grows with the days, a sick villager
@@ -471,11 +561,11 @@ struct SvNpcSickness {
 };
 ASSERT_SIZE(SvNpcSickness, 0xAC);
 
-// constructor 0x00311418
 struct SvNpcDataUnk173A4 {
+    SvNpcDataUnk173A4(); // 0x00311418
+
     /* 0x0000 */ SvPlayerId unk_0x0;
-    /* 0x0016 */ SvNpcDataUnk1764E unk_0x16;
-    /* 0x0021 */ u8 unk_0x21; // 0xFF
+    /* 0x0016 */ SvNpcDataUnk1764E unk_0x16; // (villager 0xFF after the constructor)
     /* 0x0022 */ u8 unk_0x22;
     /* 0x0023 */ u8 unk_0x23;
     /* 0x0024 */ u8 unk_0x24;
@@ -483,12 +573,13 @@ struct SvNpcDataUnk173A4 {
 };
 ASSERT_SIZE(SvNpcDataUnk173A4, 0x26);
 
-// constructor 0x005BC85C, cleared by 0x0030B260
+// cleared by 0x0030B260
 struct SvNpcDataUnk173F0 {
+    SvNpcDataUnk173F0(); // 0x005BC85C
+
     /* 0x0000 */ SvPlayerId unk_0x0;
     /* 0x0016 */ SvNpcRef unk_0x16;
     /* 0x0046 */ SvNpcDataUnk1764E unk_0x46; // unk_0x9 is 5 after the constructor
-    /* 0x0051 */ u8 unk_0x51;
     /* 0x0052 */ SvFgName unk_0x52;
     /* 0x0056 */ u8 unk_0x56[3];
     /* 0x0059 */ u8 unk_0x59; // 0xFE
@@ -506,15 +597,17 @@ struct SvNpcDataUnk1767A {
 };
 ASSERT_SIZE(SvNpcDataUnk1767A, 0xF7C);
 
-// constructor 0x001141E8 (Thumb)
 struct SvNpcDataUnk19574 {
-    /* 0x0000 */ u8 unk_0x0[8];
+    // (Thumb) only the date is built (the original builds the lists with __aeabi_vec_ctor)
+    DECOMP_NOINLINE SvNpcDataUnk19574(); // 0x001141E8 (Thumb)
+
+    /* 0x0000 */ u32 unk_0x0[2]; // (cleared as two words: ClearNpcDataUnk19574List)
     /* 0x0008 */ SvDate unk_0x8;
 };
 ASSERT_SIZE(SvNpcDataUnk19574, 0xC);
 
 struct SvNpcData {
-    // (game code, not decompiled yet; the constructor of the save data builds it)
+    // (the constructor of the save data builds it; src/Sv/dSvNpcMoveThumb.cpp)
     SvNpcData(); // 0x00112598 (Thumb)
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
@@ -533,35 +626,59 @@ struct SvNpcData {
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x22BC8 of this data
     /* 0x0004 */ SvNpc npcs[0xA];
-    /* 0x172F4 */ u32 unk_0x172F4;
+    // (UpdatePublicWorks: with unk_0x172F4_0 == 2 the camper's tent stays; unk_0x172F4_2 becomes 1 from 0 when the
+    // campsite is built)
+    /* 0x172F4 */ u32 unk_0x172F4_0 : 2;
+    /* 0x172F4 */ u32 unk_0x172F4_2 : 2;
+    // (set by Func10F11C; with a camper Func11926C tests it)
+    /* 0x172F4 */ u32 unk_0x172F4_4 : 1;
+    // the villager who moves out (unk_0x19767[0]) moves to another town (StartVillagerMoveOut)
+    /* 0x172F4 */ u32 isMovingToAnotherTown : 1;
+    /* 0x172F4 */ u32 unk_0x172F4_6 : 26;
     // (the constructor 0x00111D5C builds npcs .. unk_0x196FE as one part: the original has a type for 0x0004..0x1976C)
     /* 0x172F8 */ SvNpcSickness sickness;
     /* 0x173A4 */ SvNpcDataUnk173A4 unk_0x173A4;
     /* 0x173CA */ SvNpcDataUnk173A4 unk_0x173CA;
     /* 0x173F0 */ SvNpcDataUnk173F0 unk_0x173F0;
-    /* 0x1744C */ SvNpcDataUnk1744C unk_0x1744C[4]; // for each player one struct
-    /* 0x1764C */ u8 unk_0x1764C[2];
+    /* 0x1744C */ SvTimeCapsuleList unk_0x1744C;
+    // (the lost item of a villager: the items of kind KIND_LOST_QUEST, see src/Sv/dSvNpcRequests.cpp)
     /* 0x1764E */ SvNpcDataUnk1764E unk_0x1764E;
-    /* 0x17659 */ u8 unk_0x17659[0x21];
+    /* 0x1765A */ u16 unk_0x1765A[16]; // villager ids (0xFFFF: none)
     /* 0x1767A */ SvNpcDataUnk1767A unk_0x1767A; // (the research named its SvNpcRef parts townId1/townId2: campsite?)
     /* 0x185F6 */ SvNpcDataUnk1767A unk_0x185F6;
     /* 0x19572 */ u8 unk_0x19572[2];
     /* 0x19574 */ SvNpcDataUnk19574 unk_0x19574[0x10];
     /* 0x19634 */ SvNpcDataUnk19574 unk_0x19634[0x10];
-    /* 0x196F4 */ u8 unk_0x196F4[2];
-    /* 0x196F6 */ u16 unk_0x196F6[4]; // a year each, 2011 after the constructor (an element type with the constructor
-                                     // 0x006137E4, like SvPlayer::unk_0x8F2A)
-    /* 0x196FE */ u8 unk_0x196FE[0x66];
-    /* 0x19764 */ u8 unk_0x19764; // (0 after AcNpcNml::TalkRcpt::Func64660C)
+    /* 0x196F4 */ u16 unk_0x196F4; // 0xFFFF after ClearVillagers
+    /* 0x196F6 */ u16 unk_0x196F6[4]; // a year each, 2011 after the constructor (an element type with the
+                                     // constructor 0x006137E4, like SvPlayer::unk_0x8F2A)
+    /* 0x196FE */ u16 unk_0x196FE; // an item (SvFgName::Name; NAME_EMPTY: none), with the villager unk_0x1976B
+    // two bit sets of the villager ids (one bit for each of the 399 ids; Func1138BC, PickNewVillager)
+    /* 0x19700 */ u8 unk_0x19700[50];
+    /* 0x19732 */ u8 unk_0x19732[50];
+    /* 0x19764 */ s8 unk_0x19764; // a counter of days of the move-out (0 after AcNpcNml::TalkRcpt::Func64660C)
     /* 0x19765 */ u8 unk_0x19765;
-    /* 0x19766 */ u8 unk_0x19766; // (0xFF after AcNpcNml::TalkRcpt::Func64660C)
-    /* 0x19767 */ u8 unk_0x19767[2];
+    /* 0x19766 */ s8 unk_0x19766; // a villager index (-1 after AcNpcNml::TalkRcpt::Func64660C)
+    /* 0x19767 */ s8 unk_0x19767[2]; // villager indices ([0]: the villager who moves out)
     /* 0x19769 */ u8 unk_0x19769; // (an index of a villager in the town: AcNpcNml::TalkRcpt::Func64660C)
-    /* 0x1976A */ u8 unk_0x1976A[2];
+    /* 0x1976A */ s8 unk_0x1976A; // the days without a camper (0..5; Func5B7CA4)
+    /* 0x1976B */ s8 unk_0x1976B; // a villager index (-1: none), with the item unk_0x196FE
     /* 0x1976C */ SvNpc unk_0x1976C[4];
     /* 0x22BCC */ u8 unk_0x22BCC[0x14];
 };
 ASSERT_SIZE(SvNpcData, 0x22BE0);
+ASSERT_OFFSET(SvNpcData, unk_0x1744C, 0x1744C);
+ASSERT_OFFSET(SvNpcData, unk_0x1764E, 0x1764E);
+ASSERT_OFFSET(SvNpcData, unk_0x1765A, 0x1765A);
+ASSERT_OFFSET(SvNpcData, unk_0x1767A, 0x1767A);
+ASSERT_OFFSET(SvNpcData, unk_0x196F4, 0x196F4);
+ASSERT_OFFSET(SvNpcData, unk_0x19700, 0x19700);
+ASSERT_OFFSET(SvNpcData, unk_0x19764, 0x19764);
+ASSERT_OFFSET(SvNpcData, unk_0x1976B, 0x1976B);
+ASSERT_OFFSET(SvNpc, birthdayLetterYears, 0x2492);
+ASSERT_OFFSET(SvNpcHomeHistory, playerLetters, 0xA6);
+ASSERT_OFFSET(SvNpcDataUnk173A4, unk_0x22, 0x22);
+ASSERT_OFFSET(SvNpcDataUnk173F0, unk_0x52, 0x52);
 
 // (Thumb; name is ours) the index of the villager in the villagers (villager id and both towns; -1: not found or not a
 // valid villager)

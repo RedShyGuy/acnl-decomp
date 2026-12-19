@@ -10,6 +10,7 @@
 #include "stage/stage_Api.h"
 
 #include <cstring>
+#include "field/dStrcMap.h"
 
 namespace demo {
 // 0x009526B0
@@ -325,7 +326,7 @@ void StartFirstOrder()
     order->m_State = ORDER_STATE_RUNNING;
     order->m_Result = 4;
     order->m_Priority = 2;
-    order->m_PartnerId = Func241598();
+    order->m_PartnerId = GetEntranceStructureActorId();
     if (order->m_PartnerId != 0) {
         order->m_Id = ORDER_3;
         order->m_Result = 8;

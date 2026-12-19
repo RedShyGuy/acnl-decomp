@@ -40,6 +40,8 @@
 #include "Sv/dSvInitiative.h"
 #include "time/time_Api.h"
 #include "field/dBgJmpData.h"
+#include "Sv/dSvDayChange.h"
+#include "Other/dHelpers30.h"
 
 // 0x00952684
 s32 g_StageFrameCounter;
@@ -193,7 +195,7 @@ bool ScStage::StartInitialize()
     }
     // the fruit of the town to the players (when the current one has none, or in the village or the station)
     if (!netgame::IsMultiplePlayer() && netgame::GetNetgameType() != netgame::TYPE_DREAM) {
-        const SvFgName* fruit = &GetGardenData()->townData.townFruit;
+        const SvFgName* fruit = &GetGardenData()->townData.dayInfo.townFruit;
         if (fruit->IsUsual() && PlayerIsOwnSaveValid()) {
             SvPlayer* current = SvGetCurrentPlayer();
             if (current != NULL &&
@@ -341,7 +343,7 @@ oml::framework::Result ScStage::UpdateInitialize()
         m_NpcIndex = 0;
         if (demo::IsFlag1()) {
             SaveRoomFields();
-            Func114D18(0);
+            UpdateDayChange(false);
         }
     }
     if (m_InitFlags & INIT_SCENE_RESOURCES) {
@@ -408,7 +410,7 @@ oml::framework::Result ScStage::UpdateInitialize()
 
         if (!(m_InitFlags & INIT_OFFSET_X)) {
             if (stage::GetOffsetX() != 0) {
-                Func1193A0(GetGardenPlus()->data.players.players[3].unk_0xA284);
+                Func1193A0(GetGardenPlus()->data.npcData.npcs);
             }
             m_InitFlags |= INIT_OFFSET_X;
         }
@@ -587,7 +589,7 @@ bool ScStage::EndFinalize()
     time::StartPlayTimer();
 
     if (!netgame::IsMultiPlayer() && stage::GetNext() == stage::NAME_RECYCLE_SHOP) {
-        Func20D838(GetGardenData()->townData.shops.unk_0x13428);
+        Func20D838(&GetGardenData()->townData.shops.unk_0x13428);
     }
     Func6D401C();
     if (HeapInit::s_pMyDesignWorkHeap != NULL) {

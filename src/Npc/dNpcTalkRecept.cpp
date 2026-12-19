@@ -948,7 +948,7 @@ s32 NpcTalkRecept::EventAtch(libms::Flow*, const libms::FlowNodeEvent& node)
         } else {
             return RESULT_WAIT;
         }
-        m_GameValue2 = netgame::Func2FF63C(DIRECTION_NUM);
+        m_GameValue2 = GetRandom(DIRECTION_NUM);
         m_pNpc->Func579DE4(m_GameValue, m_GameValue2);
         return RESULT_DONE;
     case 2:
@@ -1363,7 +1363,7 @@ s32 NpcTalkRecept::Branch97Janken(u32* index, const libms::FlowNodeBranch& node)
         return RESULT_DONE;
     }
     case 1: // the hand of the NPC
-        m_GameValue = netgame::Func2FF63C(HAND_NUM);
+        m_GameValue = GetRandom(HAND_NUM);
         *index = m_GameValue;
         switch (GetEventState()) {
         case 0:
@@ -1605,13 +1605,13 @@ void NpcTalkRecept::OnQuizChoice(const script::ChoiceItem*, s32)
     case QUIZ_DATA_RIGHT: {
         sead::FixedSafeString<32> file(sead::SafeStringBase<char>("BO_Sp_Game02"));
         OnStartMessage(&file);
-        talk->Jump(netgame::Func2FF63C(2) + 6, file.getCString(), NULL, NAME_MODE_NONE);
+        talk->Jump(GetRandom(2) + 6, file.getCString(), NULL, NAME_MODE_NONE);
         break;
     }
     case QUIZ_DATA_WRONG: {
         sead::FixedSafeString<32> file(sead::SafeStringBase<char>("BO_Sp_Game02"));
         OnStartMessage(&file);
-        talk->Jump(netgame::Func2FF63C(2) + 4, file.getCString(), NULL, NAME_MODE_NONE);
+        talk->Jump(GetRandom(2) + 4, file.getCString(), NULL, NAME_MODE_NONE);
         SetStringWord("STR_Game02_Answer", m_GameValue, 9, 0);
         break;
     }
@@ -1658,11 +1658,11 @@ void NpcTalkRecept::OnQuizQuestion(u8 value)
         return;
     }
     const s32 answers = talk->GetMessageIndex() * QUIZ_ANSWER_NUM;
-    m_GameValue = netgame::Func2FF63C(QUIZ_RIGHT_NUM) + answers;
+    m_GameValue = GetRandom(QUIZ_RIGHT_NUM) + answers;
     script::ChoiceItemData right("STR_Game02_Answer", m_GameValue, 0, 0, QUIZ_DATA_RIGHT, script::ChoiceItem::KIND_DECIDE);
     right.SetPunctuation(QUIZ_PUNCTUATION);
     BitSet32 wrong(QUIZ_ANSWER_NUM, QUIZ_WRONG_BITS);
-    const s32 rightIndex = netgame::Func2FF63C(QUIZ_CHOICE_NUM);
+    const s32 rightIndex = GetRandom(QUIZ_CHOICE_NUM);
     talk->StartChoice();
     for (s32 i = 0; i < QUIZ_CHOICE_NUM; i++) {
         if (i == rightIndex) {

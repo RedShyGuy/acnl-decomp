@@ -127,7 +127,7 @@ void AddPlantingInitiative(s32 index)
         return;
     }
     // the fruit of the town (of the town of the player as a guest)
-    SvFgName townFruit(GetGardenPlus()->data.townData.townFruit);
+    SvFgName townFruit(GetGardenPlus()->data.townData.dayInfo.townFruit);
     if (netgame::IsMultiplePlayer() && !netgame::IsHost()) {
         townFruit = SvGetCurrentPlayer()->townFruit.item;
     }
@@ -140,7 +140,7 @@ void AddPlantingInitiative(s32 index)
             SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::GreenThumb, 1);
         }
     } else if (request.fg2.IsName(SvFgName::NAME_COCONUT) || request.fg2.IsName(SvFgName::NAME_BANANA)) {
-        if (GetGroundKind(request.pos.x, request.pos.y, true) == GROUND_KIND_SAND) {
+        if (GetGroundKind(request.pos.x, request.pos.y, FIELD_NAME_TOWN) == GROUND_KIND_SAND) {
             SvGetCurrentPlayer()->initiative.AddProgress(SvInitiative::TropicalGarden, 1);
         }
     }

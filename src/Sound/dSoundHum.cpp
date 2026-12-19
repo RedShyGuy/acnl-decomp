@@ -7,6 +7,7 @@
 #include "nw/snd/snd_SequenceSoundHandle.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include <cstring>
+#include "script/dScriptExtern.h"
 
 // 0x0083B954
 const u8 SoundHum::s_TuneWeights[3] = {3, 3, 1};
@@ -119,7 +120,7 @@ void SoundHum::MakeUpTune()
         m_NoteKinds[0] = 3;
     }
     m_Length = 0;
-    u32 random = netgame::Func2FF63C(7);
+    u32 random = GetRandom(7);
     if (random < 3) {
         m_Length = 12;
     } else if (random < 6) {
@@ -132,7 +133,7 @@ void SoundHum::MakeUpTune()
     }
     u8 pos = 0;
     while (pos < m_Length) {
-        u32 value = netgame::Func2FF63C(7);
+        u32 value = GetRandom(7);
         u8 sum = 0;
         for (s32 kind = 0; kind < 3; kind++) {
             sum += s_TuneWeights[kind];
@@ -144,15 +145,15 @@ void SoundHum::MakeUpTune()
                 break;
             }
             if (kind == 0) {
-                m_Tune[pos] = m_NoteKinds[netgame::Func2FF63C(m_NoteKindCount)];
+                m_Tune[pos] = m_NoteKinds[GetRandom(m_NoteKindCount)];
                 m_Tune[pos + 1] = NO_NOTE;
                 m_Tune[pos + 2] = NO_NOTE;
                 m_Tune[pos + 3] = NO_NOTE;
             } else if (kind == 1) {
-                m_Tune[pos] = m_NoteKinds[netgame::Func2FF63C(m_NoteKindCount)];
+                m_Tune[pos] = m_NoteKinds[GetRandom(m_NoteKindCount)];
                 m_Tune[pos + 1] = NO_NOTE;
             } else if (kind == 2) {
-                u8 note = m_NoteKinds[netgame::Func2FF63C(m_NoteKindCount)];
+                u8 note = m_NoteKinds[GetRandom(m_NoteKindCount)];
                 m_Tune[pos] = note;
                 m_Tune[pos + 1] = note;
             }
@@ -184,7 +185,7 @@ void SoundHum::Update()
     if (m_pMelody == NULL) {
         Begin();
         if (m_IsAlwaysMadeUp) {
-            m_PauseFrames = netgame::Func2FF63C(3) * 2;
+            m_PauseFrames = GetRandom(3) * 2;
         }
     }
     s32 humming = SoundHistoryMgr::s_pInstance->Count(SE_ACT_FEEL_HAPPY);
@@ -195,7 +196,7 @@ void SoundHum::Update()
             if (note < NOTE_KIND_NUM) {
                 pitch = s_Pitches[note];
             } else if (note == SoundMelodyPlayerBase::NOTE_RANDOM) {
-                pitch = s_Pitches[NOTE_KIND_NUM + netgame::Func2FF63C(6)];
+                pitch = s_Pitches[NOTE_KIND_NUM + GetRandom(6)];
             }
         } else {
             u8 note = m_Tune[m_NoteIndex];

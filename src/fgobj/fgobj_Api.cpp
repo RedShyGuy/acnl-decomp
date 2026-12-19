@@ -710,7 +710,7 @@ bool fgobj::PlaceAction::HitCoinStone()
             PlaceCoinStone(replace, pos.x, pos.y);
             u16 name;
             if (s_CoinStone.isLucky) {
-                u32 random = netgame::Func2FF63C(LUCKY_WEIGHT_TOTAL);
+                u32 random = GetRandom(LUCKY_WEIGHT_TOTAL);
                 u32 sum = 0;
                 u32 i;
                 for (i = 0; i < 6; i++) {

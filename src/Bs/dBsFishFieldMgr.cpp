@@ -39,6 +39,7 @@
 #include "weather/weather_Api.h"
 #include <cmath>
 #include <cstring>
+#include "script/dScriptExtern.h"
 
 // 0x00950278
 BsFishFieldMgr* BsFishFieldMgr::s_pInstance = NULL;
@@ -151,11 +152,11 @@ DECOMP_ALWAYS_INLINE u8 PickDiveFish()
 {
     const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
     if (!stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) && event::IsActive(event::EVENT_ID_BUNNY_DAY) &&
-        static_cast<u8>(netgame::Func2FF63C(100)) < 40) {
+        static_cast<u8>(GetRandom(100)) < 40) {
         return item::FISH_ID_DEEP_SEA_EGG;
     }
     const FishSpawnEntry* entry = Func616B30(*date);
-    const u32 random = netgame::Func2FF63C(100);
+    const u32 random = GetRandom(100);
     while (entry->percent <= random) {
         entry++;
     }
@@ -567,18 +568,18 @@ bool BsFishFieldMgr::SpawnFish()
     }
     bool isRiver;
     if (netgame::IsMultiplePlayer()) {
-        isRiver = netgame::Func2FF63C(100) < 50;
+        isRiver = GetRandom(100) < 50;
     } else {
         isRiver = g_PlayerWork.unk_0x2AA08 < 0.5f;
     }
 
     u32 id;
     if (!stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) && event::IsActive(event::EVENT_ID_BUNNY_DAY) &&
-        netgame::Func2FF63C(100) < 40) {
+        GetRandom(100) < 40) {
         id = item::FISH_ID_WATER_EGG;
     } else {
         const FishSpawnEntry* entry = Func6166A4(isRiver, *time::GetCurrentDate());
-        const u32 random = netgame::Func2FF63C(100);
+        const u32 random = GetRandom(100);
         while (entry->percent <= random) {
             entry++;
         }
@@ -660,7 +661,7 @@ void BsFishFieldMgr::SpawnJellyfish()
     }
     for (s32 tries = 100; tries != 0; tries--) {
         m_JellyfishPos = *player;
-        const u32 angle = netgame::Func2FF63C(0x10000);
+        const u32 angle = GetRandom(0x10000);
         const f32 distance = GetRandomF(160.0f) + 160.0f;
         m_JellyfishPos.x += distance * nn::math::SinIdx(angle);
         m_JellyfishPos.z += distance * nn::math::CosIdx(angle);
@@ -886,7 +887,7 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
     if (NEAR_DISTANCE_SQ > dx * dx + dz * dz) {
         // (the player is near: a movement away from them, turned along the flow of the water)
         if (water.moveFrames == 0) {
-            const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value + (netgame::Func2FF63C(0x4000) - 0x2000));
+            const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value + (GetRandom(0x4000) - 0x2000));
             nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
             ssys::ma::RotateY(&direction, {static_cast<u16>(angle)});
             nn::math::VEC3 flow(0.0f, 0.0f, 1.0f);
@@ -1061,7 +1062,7 @@ void BsFishFieldMgr::ResetJellyfishTimer()
 {
     u32 seconds;
     if (stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) && stage::GetCurrent() == stage::NAME_ISLAND_DIVING) {
-        const u32 random = netgame::Func2FF63C(3);
+        const u32 random = GetRandom(3);
         const u8 kind = Func76F7E4(&TourData::s_pInstance->m_Seed);
         if (kind == 2) {
             seconds = random + 10;
@@ -1395,7 +1396,7 @@ SvFgName BsFishFieldMgr::PickFishOfToday(const SvFgName& except)
         }
         s_FishOfTodayListTime = time;
     }
-    u32 pick = netgame::Func2FF63C(FISH_OF_TODAY_NUM);
+    u32 pick = GetRandom(FISH_OF_TODAY_NUM);
     if (except.GetKind() == item::KIND_FISH && item::GetIndex(except) == item::GetIndex(s_FishList[pick])) {
         pick++;
         if (pick >= FISH_OF_TODAY_NUM) {

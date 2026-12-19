@@ -13,10 +13,17 @@
 #include "Sv/dSvInitiative.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvMyDesign.h"
+#include "Sv/dSvNpc.h"
 #include "Sv/dSvNpcRef.h"
 #include "Sv/dSvPersonalId.h"
 #include "Sv/dSvPlayerFlags.h"
 #include "Sv/dSvPlayerActivity.h"
+
+// (only dSvTownShopsDayThumb.cpp sets it to DECOMP_EMIT_COPY: the one Thumb copy of the inline
+// SvPlayerOutfit::operator= 0x0010AC4D; elsewhere it stays inline)
+#ifndef SV_PLAYER_OUTFIT_EMIT_COPY
+#define SV_PLAYER_OUTFIT_EMIT_COPY
+#endif
 
 struct SvEmoticons {
     // (copy for the game; name is ours) the player has an emotion
@@ -57,6 +64,9 @@ ASSERT_SIZE(SvEmoticons, 0x28);
 struct SvMannequin {
     // (the constructor of the save data builds it) all parts are empty
     SvMannequin(); // 0x001DFA80
+    // (name is ours) all six parts become empty (the Thumb code of Gracie's shop 0x1088D4/0x108ACC calls it for
+    // gracieMannequins)
+    void Clear(); // 0x00302F04
     // (game code) the item of the part if it fits there (else SvFgName::s_Empty; names are ours)
     const SvFgName* GetTops() const; // 0x0030313C
     const SvFgName* GetBottom() const; // 0x00303160
@@ -73,6 +83,24 @@ struct SvMannequin {
     /* 0x0014 */ SvFgName shoes; // Item ID < 0xXXXX
 };
 ASSERT_SIZE(SvMannequin, 0x18);
+
+// the four mannequins of a player and the flags of the letters with mannequins from the museum (names are ours). The
+// game passes the address of the four mannequins and reaches the flags behind them (SendMannequinLetters 0x002A783C);
+// the methods below work on the same block.
+struct SvPlayerMannequins {
+    // (names are ours; in src/Other/dDayHelpers.cpp) the mannequin of the index (an index out of range gives the first:
+    // the checked array access of ARMCC)
+    SvMannequin* Get(u32 index); // 0x002A775C
+    // (called by the player code 0x0020C8AC..) a loop over the four mannequins with an empty body
+    void Func2A776C(); // 0x002A776C
+    // (called by the player code 0x0020C8AC..) all parts of the four mannequins are empty and the letter flags cleared
+    void Clear(); // 0x002A7780
+
+    /* 0x0000 */ SvMannequin items[4];
+    /* 0x0060 */ u8 letterFlags; // bit i: send the letter with mannequin i of the table 0x0095D024 (SendMannequinLetters)
+    /* 0x0061 */ u8 pad_0x61;
+};
+ASSERT_SIZE(SvPlayerMannequins, 0x62);
 
 struct SvPlayerBadges {
     /* 0x0000 */ SvEncValue badgeValues[0x18]; // 24 badges
@@ -271,7 +299,9 @@ struct SvPlayerSpecialMail {
     /* 0x0044 */ SvPrizeMailFlags natLetter; // received the next day
     /* 0x0045 */ SvSnowmanMailFlags snowmanLetter; // received the next day
     /* 0x0046 */ SvFgName snowmanGift; // only used if the item is dynamic (like snowboy gifts)
-    /* 0x004A */ u16 unk_0x4A; // research name: UnknownYear3 / Set to 0 in Player ctor
+    /* 0x004A */ s16 bingoCardYear; // the season year (of January/February: the year before) the bingo cards in the pockets
+    //                                 belong to; at another year they become dust (Func24C7A4, read signed;
+    //                                 research name: UnknownYear3 / Set to 0 in Player ctor)
     /* 0x004C */ SvSnowmanBingoCard bingoCard;
     /* 0x0050 */ u8 currentBingoCard; // BingoCards are not random, they are calculated based on this number (0 - 255)
     /* 0x0051 */ u8 unk_0x51; // Set to 0 in Player ctor
@@ -303,68 +333,61 @@ struct SvPlayerSpecialMail {
 #pragma pack(pop)
 ASSERT_SIZE(SvPlayerSpecialMail, 0x80);
 
-struct SvPlayerUnk8D4C {
+// The requests of the villagers to a player (SvPlayerUnk8D4C .. SvPlayerUnk8E08) start with the record SvNpcDataUnk1764E
+// (Sv/dSvNpc.h: the time, three state bytes and a villager index): their constructors run its constructor (SvTime() and
+// the bytes 33, 0xFF, 9; the inlined copy of 0x005BCFD0) and then clear the head again, and the code passes them to the
+// functions of SvNpcDataUnk1764E (Func309DC8, Func3097A8, Func30E498, ...). The structs with an empty destructor of their
+// own in the binary (ModuleTrain/ModulePlSelect import them for the destructor of a SvPlayer) declare it.
+struct SvPlayerUnk8D4C : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8D4C(); // 0x005BDD04
+    ~SvPlayerUnk8D4C(); // 0x005BDD6C
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ u16 unk_0xC; // ???; Set to 0x0000 in player ctor
     /* 0x000E */ u8 unk_0xE; // ???; Set to 0x6 in player ctor
-    /* 0x000F */ u8 unk_0xF; // ???; Set to 0xFF in player ctor
+    /* 0x000F */ s8 unk_0xF; // ???; Set to 0xFF in player ctor; a villager index (read signed, -1: none)
 };
 ASSERT_SIZE(SvPlayerUnk8D4C, 0x10);
 
 // Probably exact same struct as UnknownStruct3 but is set differently
-struct SvPlayerUnk8D5C {
+struct SvPlayerUnk8D5C : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8D5C(); // 0x005BDECC
+    ~SvPlayerUnk8D5C(); // 0x005BDF38
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ u16 unk_0xC; // ???; Set to 0x7ffe in player ctor
     /* 0x000E */ u8 unk_0xE; // ???; Set to 0x4 in player ctor
-    /* 0x000F */ u8 unk_0xF; // ???; Set to 0xFF in player ctor
+    /* 0x000F */ s8 unk_0xF; // ???; Set to 0xFF in player ctor; a villager index (read signed, -1: none)
 };
 ASSERT_SIZE(SvPlayerUnk8D5C, 0x10);
 
 // Similar to UnknownStruct3
-struct SvPlayerUnk8D6C {
+// (the destructor is implicit: ARMCC's copy 0x00139844 destroys the two items)
+struct SvPlayerUnk8D6C : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8D6C(); // 0x005BE570
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ SvFgName unk_0xC; // ???; Set to 0x00007ffe (empty) in player ctor; an item (the villager talk places it in the room, 0x0063D4F4)
     /* 0x0010 */ SvFgName unk_0x10; // ???; Set to 0x00007ffe in player ctor; an item (the villager gives it back, Slot108Q05Give)
-    /* 0x0014 */ u8 unk_0x14; // ???; Set to 0xFF in player ctor
+    /* 0x0014 */ s8 unk_0x14; // ???; Set to 0xFF in player ctor; a villager index (read signed, -1: none)
     /* 0x0015 */ u8 unk_0x15; // ???; Set to 0x7 in player ctor
     /* 0x0016 */ s8 unk_0x16; // ???; Set to 0xFF in player ctor; the item index of the room for it (read as s8, BranchQ05Give)
     /* 0x0017 */ u8 pad_0x17; // Padding: Not set in ctor;
 };
 ASSERT_SIZE(SvPlayerUnk8D6C, 0x18);
 
+// (the destructor is implicit: ARMCC's copy 0x00139860 destroys the two items)
 #pragma pack(push, 1)
-struct SvPlayerUnk8D84 {
+struct SvPlayerUnk8D84 : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8D84(); // 0x005BEC6C
     // (game code) mini1 (index 0) or mini2 (index 1) (name is ours)
     SvNpcRef* GetMini(u32 index); // 0x00758A74
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 pad_0xB; // Padding: Not set in ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
     /* 0x000C */ SvNpcRef mini1;
     /* 0x003C */ SvNpcRef mini2;
     /* 0x006C */ SvFgName unk_0x6C; // ???; Set to 0x00007ffe (empty) in player ctor; an item (ItemDragIconNode compares it)
@@ -377,38 +400,48 @@ ASSERT_SIZE(SvPlayerUnk8D84, 0x76);
 
 // Probably exact same struct as UnknownStruct4 but is set differently
 #pragma pack(push, 1)
-struct SvPlayerUnk8DFA {
+struct SvPlayerUnk8DFA : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8DFA(); // 0x005BC4C0
+    ~SvPlayerUnk8DFA(); // 0x005BC51C
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 unk_0xB; // ???; Set to 0xFF in player ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, set to -1 by the constructor)
     /* 0x000C */ s8 unk_0xC; // ???; Set to 0xFF in player ctor (a villager index, read signed)
     /* 0x000D */ u8 pad_0xD; // Padding: Not set in ctor
 };
 #pragma pack(pop)
 ASSERT_SIZE(SvPlayerUnk8DFA, 0xE);
 
+// a signature of the petition of a villager (SvPlayerUnk8E08; names are ours): the town and the id of the villager
+struct SvPetitionSignature {
+    /* 0x00 */ SvTownId town; // the town of the villager (not valid: the place is free)
+    /* 0x16 */ u16 villagerId; // 0xFFFF: none
+};
+ASSERT_SIZE(SvPetitionSignature, 0x18);
+
 // Similar to UnknownStruct3
-// (game code, not decompiled; name after the address) the number of valid persons in the six 24-byte entries at +0x24 (the
+// (game code, not decompiled; name after the address) the number of valid persons in the six signatures (the
 // signatures shown on the icon of a signature sheet)
 struct SvPlayerUnk8E08;
 u32 Func7580CC(const SvPlayerUnk8E08* data); // 0x007580CC
 
-struct SvPlayerUnk8E08 {
+// the petition of a villager that the player carries (the request asks for six signatures; names are ours). It reaches
+// up to filledWithFF of the player (the research fields unk_0x8E14, requestExteriorToRealtor 0x8E6A, unk_0x8E6E and
+// unk_0x8E72 of SvPlayer lie in it)
+#pragma pack(push, 2)
+struct SvPlayerUnk8E08 : SvNpcDataUnk1764E {
     // (game code, not decompiled yet)
     SvPlayerUnk8E08(); // 0x005BDAEC
+    ~SvPlayerUnk8E08(); // 0x005BDB28
 
-    /* 0x0000 */ SvS64 unk_0x0; // ???; Set to 0, then 0x7FFFFFFFFFFFFFFF in player ctor
-    /* 0x0008 */ u8 unk_0x8; // ???; Set to 0x21 in player ctor
-    /* 0x0009 */ u8 unk_0x9; // ???; Set to 0xFF in player ctor
-    /* 0x000A */ u8 unk_0xA; // ???; Set to 0x9 in player ctor
-    /* 0x000B */ u8 unk_0xB; // Padding: Not set in ctor
+    // (0x000B: SvNpcDataUnk1764E::villager, not set by the constructor)
+    /* 0x000C */ SvPetitionSignature asker; // the villager who asked for the signatures
+    /* 0x0024 */ SvPetitionSignature signatures[6]; // the signatures (Func7580CC counts the valid ones)
+    /* 0x00B4 */ u8 unk_0xB4; // set with Func51DE28 when the request starts (AcNpcNml::TalkRcpt reads it as a number)
+    /* 0x00B5 */ u8 pad_0xB5;
 };
-ASSERT_SIZE(SvPlayerUnk8E08, 0xC);
+#pragma pack(pop)
+ASSERT_SIZE(SvPlayerUnk8E08, 0xB6);
 
 #pragma pack(push, 1)
 struct SvPlayerUnk8EE0 {
@@ -523,8 +556,20 @@ struct SvPlayerOutfit {
     void Clear(); // 0x0027B138
     // (game code) the tops are set (underTopWear is cleared; a wet suit is handled apart; name is ours)
     void SetTopWear(const SvFgName& item); // 0x0027B1F4
-    // (game code, Thumb) the copy of all items
-    SvPlayerOutfit& operator=(const SvPlayerOutfit& other) = default; // 0x0010AC4D
+    // (game code, Thumb) the copy of all items (the member-wise copy; written out so that the one copy can be emitted)
+    SV_PLAYER_OUTFIT_EMIT_COPY SvPlayerOutfit& operator=(const SvPlayerOutfit& other) // 0x0010AC4D
+    {
+        hat = other.hat;
+        accessory = other.accessory;
+        topWear = other.topWear;
+        underTopWear = other.underTopWear;
+        bottomWear = other.bottomWear;
+        socks = other.socks;
+        shoes = other.shoes;
+        heldItem = other.heldItem;
+        unk_0x20 = other.unk_0x20;
+        return *this;
+    }
     // (game code; name after the address) the bottoms are cleared when the tops are of item::ParamKind 7 (PARAM_KIND_DANDELION_PUFFS; no tops has it)
     void Func27B1AC(); // 0x0027B1AC
     // the item of a slot when it is of the matching item::ClothesPart, else SvFgName::s_Empty (out-of-line copies in
@@ -649,20 +694,25 @@ struct SvPlayerMeowCoupons {
     void Func2BF528(); // 0x002BF528
 
     /* 0x0000 */ SvEncValue meowCoupons;
-    // (research: the flows read the second word of [2] as a count)
     /* 0x0008 */ SvEncValue unk_0x8[5];
 };
 ASSERT_SIZE(SvPlayerMeowCoupons, 0x30);
 
+// the presents that villagers keep for the player (names are ours; Func30D960 sets one, Func5BECC4 sends its letter): for
+// each kind the villager id (0xFFFF: none) and a byte (bit 0 a value; from bit 1 the present: 4 bits for the kinds 2/3,
+// 2 bits for 1/5/6/8, 1 bit for 7)
 struct SvPlayerUnk8EBE {
     // (game code, not decompiled yet) all 11 halfwords become 0xFFFF / a function on it (0x005BF34C)
     SvPlayerUnk8EBE(); // 0x005BF390
+    ~SvPlayerUnk8EBE(); // 0x005BF3D4
     void Func5BF34C(); // 0x005BF34C
 
-    /* 0x0000 */ u16 data[11]; // Always contains 0x16 0xFF bytes. ctor sets this. ([3]: AcNpcNml::TalkRcpt::BranchApproach compares
-    //                             it with the villager id of AcNpc::m_Info)
+    /* 0x0000 */ u16 villagerIds[11]; // the constructor sets all to 0xFFFF ([3]: AcNpcNml::TalkRcpt::BranchApproach
+    //                                   compares it with the villager id of AcNpc::m_Info)
+    /* 0x0016 */ u8 flags[11]; // the byte of each kind (not set by the constructor)
+    /* 0x0021 */ u8 pad_0x21;
 };
-ASSERT_SIZE(SvPlayerUnk8EBE, 0x16);
+ASSERT_SIZE(SvPlayerUnk8EBE, 0x22);
 
 // The value IDs of SvPlayerUnk8F77::GetValue/SetFlag (a second set of flags and small counters of the player like
 // SvPlayerFlags; names after the bit positions until the meanings are known)
@@ -1139,8 +1189,7 @@ struct SvPlayerUnk0 {
     /* 0x5498 */ SvPlayerMii playerMii;
     /* 0x5541 */ u8 pad_0x5541; // Not Verified: U8 Zero Padding; Always 0x00
     /* 0x5542 */ u16 pad_0x5542; // Not Verified: U16 Zero Padding; Always 0x0000
-    /* 0x5544 */ SvMannequin mannequins[4]; // (the constructor builds them as one array)
-    /* 0x55A4 */ u16 pad_0x55A4;
+    /* 0x5544 */ SvPlayerMannequins mannequins; // (the constructor builds the four mannequins as one array)
     /* 0x55A6 */ SvPersonalId playerInfo;
     /* 0x55D4 */ u8 birthMonth;
     /* 0x55D5 */ u8 birthDay;
@@ -1213,9 +1262,9 @@ struct SvPlayer : SvPlayerUnk0 {
     void Func6BE210(); // 0x006BE210
     void ClearCreatureSizes(); // 0x006BE254
     void InitializeNew(u32 a, u32 b, u32 c, const SvTownId* town, u32 townSlot); // 0x006BE2C4
-    // the player is cleared and the parts get their start values (unk_0x8F2A becomes 2011, unk_0x8F2C too unless
-    // keepUnk8F2C)
-    void Clear(bool keepUnk8F2C); // 0x006BE460
+    // the player is cleared and the parts get their start values (unk_0x8F2A becomes 2011, bunnyDayYear too unless
+    // keepBunnyDayYear)
+    void Clear(bool keepBunnyDayYear); // 0x006BE460
     // the debt goes down by a value (to 0 if it is smaller) / medals are added (up to 99999) / hasBeeSting and three
     // other flags are cleared (two of them only if PlayerSendStarMail/PlayerSendAnniversaryMail hold) / medals go down / the player is
     // taken over (Func20CBD8 and the parts with the arguments; letters with bit 7 of letterType are cleared, the
@@ -1288,20 +1337,14 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8D84 */ SvPlayerUnk8D84 unk_0x8D84;
     /* 0x8DFA */ SvPlayerUnk8DFA unk_0x8DFA;
     /* 0x8E08 */ SvPlayerUnk8E08 unk_0x8E08;
-    /* 0x8E14 */ u8 unk_0x8E14[0x56];
-    // (research: an item; the constructor builds no SvFgName here)
-    /* 0x8E6A */ u32 requestExteriorToRealtor; // when in a different town, go to tom nook and request the exterior
-    /* 0x8E6E */ u32 unk_0x8E6E;
-    /* 0x8E72 */ u8 unk_0x8E72[0x4C];
-    /* 0x8EBE */ SvPlayerUnk8EBE filledWithFF; // Always contains 0x16 0xFF bytes. ctor sets this.
-    /* 0x8ED4 */ u8 unk_0x8ED4[0xC];
+    /* 0x8EBE */ SvPlayerUnk8EBE filledWithFF; // (research name; the villager ids are 0xFFFF after the constructor)
     /* 0x8EE0 */ SvPlayerUnk8EE0 unk_0x8EE0;
     /* 0x8F0A */ SvFgName unk_0x8F0A;
     /* 0x8F0E */ SvFgName unk_0x8F0E;
     /* 0x8F12 */ SvTownId unk_0x8F12; // (cleared by the constructor)
     /* 0x8F28 */ u16 unk_0x8F28; // a counter up to 0xFFFF (Func6BDF08)
     /* 0x8F2A */ u16 unk_0x8F2A = 2011; // Set to 0x7DB in player ctor
-    /* 0x8F2C */ u16 unk_0x8F2C = 2011; // Set to 0x7DB in player ctor
+    /* 0x8F2C */ u16 bunnyDayYear = 2011; // the year of the last Bunny Day things of the player (UpdateFieldDay); 2011 in the player ctor
     /* 0x8F2E */ SvDate unk_0x8F2E; // research name: UnknownDate / Does get set when Katrina tells lucky item
     /* 0x8F32 */ u8 unk_0x8F32[2];
     /* 0x8F34 */ u32 unk_0x8F34; // set to 0 by Clear
@@ -1336,8 +1379,9 @@ struct SvPlayerData {
     // the checksums of the players / all of them are right (names are ours)
     DECOMP_NOINLINE void UpdateChecksums(); // 0x0071AE00
     DECOMP_NOINLINE bool AreChecksumsValid(bool isLogged); // 0x0071AE60
-    // the player with a personal id (NULL: none; name is ours)
-    SvPlayer* Find(const SvPersonalId* id); // 0x0071AC00
+    // the player with a player id (IsSamePlayer: only the player part of a personal id is compared; NULL: none; name is
+    // ours)
+    SvPlayer* Find(const SvPlayerId* id); // 0x0071AC00
     // (game code, not decompiled yet; names are ours) the number of players with a valid personal id, the index of a
     // player (4: none)
     u32 CountValid(); // 0x0071AC58
@@ -1421,7 +1465,8 @@ const SvFgName* Func70CAD0(const SvFgName* bag); // 0x0070CAD0
 s32 Func76FE90(const SvFgName* dressers, u32 holder, u32 page); // 0x0076FE90
 SvFgName Func6CD864(SvFgName* dressers, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CD864
 s32 Func76FFE4(void* storage, u32 holder, u32 page); // 0x0076FFE4
-SvFgName Func6CDAC0(void* storage, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
+struct SvSecretStorage;
+SvFgName Func6CDAC0(SvSecretStorage* storage, u32 holder, u32 page, u32 slot, const SvFgName* item); // 0x006CDAC0
 void Func2D5004(SvFgName* islandBox, u32 b); // 0x002D5004
 // (game code, not decompiled yet; names are ours) the island box of a player (islandBox, pages of ten items): an item
 // (the empty item for an invalid one), the first empty slot of a page (-1: none) and an item is put into a slot (false:
@@ -1442,4 +1487,8 @@ void Func5BD8D4(SvPlayerUnk8E08* data, SvPlayer* player); // 0x005BD8D4
 bool Func23DF58(SvPlayer* player); // 0x0023DF58
 bool Func23E810(SvPlayer* player); // 0x0023E810
 bool Func23E79C(SvPlayer* player); // 0x0023E79C
+
+// (src/anonymous/dSvPlayer.cpp) the letters of the Happy Home Designer import of the player at the day change (called
+// for each player with a valid personal id; index: its number 0..3; only the player is read)
+void Func6BD5A8(SvPlayer* player, s32 days, const nn::fnd::DateTimeParameters* today, u32 index); // 0x006BD5A8
 

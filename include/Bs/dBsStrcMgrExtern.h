@@ -31,12 +31,10 @@ void Func1503F0(Actor* actor); // 0x001503F0 (ModuleOutdoor +0x0383A8)
 void Func150438(AcStrc* strc); // 0x00150438 (ModuleOutdoor +0x054514)
 
 // the object index of the field at a unit (-1: none) / a structure kind is a building of Main Street? (meanings unknown)
-s32 Func24063C(s32 x, s32 z, u32 unknown); // 0x0024063C
 u32 Func5CAD4C(u8 kind); // 0x005CAD4C
 
 extern nn::math::VEC3 g_Unknown998D68;
 // tests of the town (meanings unknown)
-bool Func2FD624(const u8* data, u32 value); // 0x002FD624
 // (module functions of the structures; meanings unknown)
 f32 Func1503F8(AcStrc* strc); // 0x001503F8 (ModuleOutdoor +0x0540E8)
 void Func150400(Actor* actor); // 0x00150400 (ModuleOutdoor +0x03845C)
@@ -49,7 +47,8 @@ void Func6CCB88(s32 x, s32 z, u8 kind); // 0x006CCB88
 void Func6CC320(s32 x, s32 z, u8 kind); // 0x006CC320
 void Func6CCED8(s32 x, s32 z, u8 kind); // 0x006CCED8
 // a test of the shop of Leif (meaning unknown)
-bool Func71D010(const s32* data); // 0x0071D010
+struct SvLeifShop;
+bool Func71D010(const SvLeifShop* shop); // 0x0071D010
 void Func150408(Actor* actor); // 0x00150408 (ModuleOutdoor +0x03846C)
 
 // the unit is free for the structure kinds 220/221 (the data of the structures of the town; meaning unknown)
@@ -58,8 +57,12 @@ bool Func27A878(const u8* strcData, s32 x, s32 z); // 0x0027A878
 bool Func5CB000(u8 kind); // 0x005CB000
 // the field gets a placed structure (meanings unknown)
 void Func6CD1A4(s32 x, s32 z, u8 kind); // 0x006CD1A4
-void Func242E44(s32 x, s32 z, u8 kind); // 0x00242E44
-void Func242D00(); // 0x00242D00
+// (names are ours) the id is the id of the actor of a structure (its process is the one of some structure kind
+// 0..251, Func5CA378) / the index part of such an id (the unit: x in the high byte, z in the low byte) / a structure
+// at the unit that BuildTownStructure takes away (meaning unknown)
+bool IsStructureActorId(u32 actorId); // 0x006CBA68
+u16 MakeStructureActorIndex(s32 x, s32 z); // 0x006CBA20
+bool Func6CCE54(s32 x, s32 z, u8 structure); // 0x006CCE54
 struct FieldRect;
 void Func6FB77C(const FieldRect* rect, FieldName field); // 0x006FB77C
 

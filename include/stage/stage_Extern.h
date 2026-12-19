@@ -130,8 +130,13 @@ enum StructureId : u8
     STRUCTURE_CHIPS_TENT = 0x61,
     STRUCTURE_NATS_TENT = 0x62,
     STRUCTURE_FRANKLINS_TABLE = 0x63,
+    STRUCTURE_PAVES_DANCE_STAGE = 0x64,
+    STRUCTURE_COUNTDOWN_BOARD = 0x65,
+    STRUCTURE_REDDS_STAND = 0x66,
+    STRUCTURE_DREAM_WORLD_BED = 0x67,
     STRUCTURE_DOCK = 0x68,
     STRUCTURE_ISLAND_HUT = 0x69,
+    STRUCTURE_LLOID = 0x6A,
     STRUCTURE_CAMPING_CAR_1 = 0x7F,
     STRUCTURE_CAMPING_CAR_2 = 0x80,
     STRUCTURE_FORTUNE_SHOP = 0x81,
@@ -151,12 +156,17 @@ enum StructureId : u8
     // the 24 bridges 0x90..0xA7: six designs (cobblestone, suspension, brick, modern, zen, fairy-tale) with the
     // directions N-S, SW-NE, NW-SE, W-E each
     STRUCTURE_BRIDGE_FIRST = 0x90,
+    STRUCTURE_COBBLESTONE_BRIDGE_N_S = 0x90,
+    STRUCTURE_COBBLESTONE_BRIDGE_SW_NE = 0x91,
+    STRUCTURE_COBBLESTONE_BRIDGE_NW_SE = 0x92,
+    STRUCTURE_COBBLESTONE_BRIDGE_W_E = 0x93,
     STRUCTURE_BRIDGE_LAST = 0xA7,
     STRUCTURE_CAMPSITE = 0xC6,
     STRUCTURE_PICNIC_BLANKET = 0xC7,
     STRUCTURE_HAMMOCK = 0xC8,
     STRUCTURE_FIRE_PIT = 0xC9,
     STRUCTURE_WATER_PUMP = 0xD2,
+    STRUCTURE_BUS_STOP = 0xD9,
     STRUCTURE_CUSTOM_DESIGN_SIGN = 0xDC,
     STRUCTURE_FACE_CUTOUT_STANDEE = 0xDD,
     STRUCTURE_ILLUMINATED_TREE = 0xE7,
@@ -184,6 +194,8 @@ bool IsBridgeStructure(u32 structure); // 0x006CD484 (name is ours)
 // the structures with variants: 0x50..0x53 the town hall, 0x54..0x57 the train station (classic, zen, fairy-tale, modern)
 bool IsTownHallStructure(u8 structure); // 0x006CD4A8
 bool IsStationStructure(u8 structure); // 0x006CD4CC
+// (name is ours) an empty function behind IsStationStructure (no reference)
+void Func6CD4F0(); // 0x006CD4F0
 u8 GetTownHallStructure(); // 0x006CC580
 // out to the town in front of the town hall / to Main Street in front of the post office (names are ours)
 void TransitionToTownHall(); // 0x00695138

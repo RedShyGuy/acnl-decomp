@@ -4,6 +4,7 @@
 #include "netgame/dGameFunctions.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
+#include "script/dScriptExtern.h"
 
 // 0x0083C1B0
 const s16 SoundMelodyPlayerBase::s_Pitches[10][19] = {
@@ -233,7 +234,7 @@ bool SoundMelodyPlayerBase::IsSkip()
         case SKIP_RANDOM:
             if (m_IsSkip) {
                 m_IsSkip = false;
-            } else if (netgame::Func2FF63C(2) == 0) {
+            } else if (GetRandom(2) == 0) {
                 m_IsSkip = true;
             } else {
                 m_IsSkip = false;
@@ -330,7 +331,7 @@ void SoundMelodyPlayerBase::PlayNote(f32 frames)
     }
     u8 note = m_pNotes[m_NoteIndex];
     if (note == NOTE_RANDOM) {
-        note = static_cast<u8>(netgame::Func2FF63C(6) + NOTE_RANDOM);
+        note = static_cast<u8>(GetRandom(6) + NOTE_RANDOM);
     } else if (note == NOTE_HOLD || note == NOTE_REST) {
         return;
     }

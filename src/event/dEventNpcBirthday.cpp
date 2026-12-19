@@ -2,6 +2,7 @@
 #include "Sv/dSvApi.h"
 #include "event/event_Api.h"
 #include "event/event_Extern.h"
+#include "Sv/dSvDayChangeB.h"
 
 namespace event {
 // 0x0058F474 (name is ours)
@@ -23,7 +24,7 @@ bool event::EventNpcBirthday::IsActive(const nn::fnd::DateTimeParameters& date) 
 // 0x007543BC slot 0x04 (name is ours)
 bool event::EventNpcBirthday::IsOnDate(s32 /* year */, s32 month, s32 day) const
 {
-    void* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
     for (s32 i = Func118C8C(npcs) - 1; i >= 0; i--) {
         u8* npc = static_cast<u8*>(Func300928(npcs, i));
         if (npc != NULL) {

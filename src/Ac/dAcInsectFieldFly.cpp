@@ -8,6 +8,7 @@
 #include "netgame/dGameFunctions.h"
 #include "netgame/netgame_Api.h"
 #include "nn/math/math_MTX34.h"
+#include "script/dScriptExtern.h"
 
 // 0x008409A0
 const s8 AcInsectFieldFly::s_NeighborX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
@@ -95,7 +96,7 @@ bool AcInsectFieldFly::SetTargetNeighbor(math::Angle16 angle)
     m_IsDirectionBlocked = (freeMask & (1 << direction)) == 0;
     if (m_IsDirectionBlocked) {
         // the nearest free direction, on a random side first
-        const s32 side = netgame::Func2FF63C(2) != 0 ? 1 : -1;
+        const s32 side = GetRandom(2) != 0 ? 1 : -1;
         for (s32 i = 1; i <= 4; i++) {
             u32 d = (direction + side * i) & 7;
             if (freeMask & (1 << d)) {
@@ -110,18 +111,18 @@ bool AcInsectFieldFly::SetTargetNeighbor(math::Angle16 angle)
         }
     } else {
         // turns by one or two to a random side, if free
-        const s32 side = netgame::Func2FF63C(2) != 0 ? 1 : -1;
+        const s32 side = GetRandom(2) != 0 ? 1 : -1;
         target = (direction + side) & 7;
         if (freeMask & (1 << target)) {
             const u32 next = (target + side) & 7;
-            if ((freeMask & (1 << next)) && netgame::Func2FF63C(2) != 0) {
+            if ((freeMask & (1 << next)) && GetRandom(2) != 0) {
                 target = next;
             }
         } else {
             target = (direction - side) & 7;
             if (freeMask & (1 << target)) {
                 const u32 next = (target - side) & 7;
-                if ((freeMask & (1 << next)) && netgame::Func2FF63C(2) != 0) {
+                if ((freeMask & (1 << next)) && GetRandom(2) != 0) {
                     target = next;
                 }
             } else {

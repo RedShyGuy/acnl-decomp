@@ -144,7 +144,7 @@ public:
     f32 FadeBrightness(f32 target, s32 frames); // 0x001D264C
     // the outfit / the hair of the head keyword (from the game object of the player)
     void SetOutfit(const SvPlayerOutfit* outfit); // 0x001D3884
-    // (AcPlayer::GetWalkAnim: 0 the dash animation NML_DASH_1_G, 1 NML_DASH_1) Func302F58 of the tops when they pass
+    // (AcPlayer::GetWalkAnim: 0 the dash animation NML_DASH_1_G, 1 NML_DASH_1) GetClothesSex of the tops when they pass
     // Func76B4D8, else of the bottoms (Func71AEF8; 1 when they are not item::KIND_BOTTOMS); isMale is not read
     // (name after the address)
     u32 Func70F240(bool isMale) const; // 0x0070F240

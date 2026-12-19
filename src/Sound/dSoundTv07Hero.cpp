@@ -1,6 +1,7 @@
 #include "Sound/dSoundTv07Hero.h"
 #include "Sound/dSoundLabel.h"
 #include "netgame/dGameFunctions.h"
+#include "script/dScriptExtern.h"
 
 // 0x00248744
 // 0x00248734 (deleting dtor)
@@ -45,7 +46,7 @@ void SoundTv07Hero::UpdateProgram(s32 frame)
     if (t == 0) {
         GetHandle(1).Stop(0);
         GetHandle(0).Stop(0);
-        if (netgame::Func2FF63C(100) < 40) {
+        if (GetRandom(100) < 40) {
             PlaySound(1, SE_TV_07_BGM0s);
             PlaySound(0, SE_TV_07_SE_LAUGH);
             m_Scene = 1;
@@ -56,7 +57,7 @@ void SoundTv07Hero::UpdateProgram(s32 frame)
         }
     } else if (t == 135) {
         if (m_Scene != 0) {
-            u32 random = netgame::Func2FF63C(3);
+            u32 random = GetRandom(3);
             GetHandle(1).Stop(0);
             GetHandle(0).Stop(0);
             if (random == 0) {
@@ -75,7 +76,7 @@ void SoundTv07Hero::UpdateProgram(s32 frame)
         }
     } else if (t == 180) {
         if (m_Scene == 0) {
-            u32 random = netgame::Func2FF63C(2);
+            u32 random = GetRandom(2);
             GetHandle(1).Stop(0);
             GetHandle(0).Stop(0);
             if (random == 0) {
@@ -94,7 +95,7 @@ void SoundTv07Hero::UpdateProgram(s32 frame)
     }
     if (m_ChangeCount == 0) {
         m_ChangeCount = 1;
-    } else if (m_ChangeCount == 1 && netgame::Func2FF63C(2) == 0) {
+    } else if (m_ChangeCount == 1 && GetRandom(2) == 0) {
         m_ChangeCount++;
     } else if (m_ChangeCount >= 1) {
         m_ChangeCount = 0;

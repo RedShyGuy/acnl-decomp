@@ -427,11 +427,11 @@ s32 AcNpcSpHonma::TalkRecept::vf_0x144(u32* index, u32 param)
         if (param == 0 || param != BRANCH_FIRST_TIME) {
             return RESULT_NONE;
         }
-        if (Func2FC0D0()[FLAG_VIP_ASKED] != 0) {
+        if (Func2FC0D0()->isLyleVipAsked != 0) {
             *index = 0;
         } else {
             *index = 1;
-            Func2FC0D0()[FLAG_VIP_ASKED] = 1;
+            Func2FC0D0()->isLyleVipAsked = 1;
         }
         return RESULT_DONE;
     }

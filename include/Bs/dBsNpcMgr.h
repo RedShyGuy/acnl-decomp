@@ -340,7 +340,7 @@ public:
     // the NPCs of the village: Kapp'n or Tortimer at the dock, the secretary (at the station, at a ceremony, at an event,
     // for the public works) or AcNpcSpRakosuke, then the requested/event/special-day/visitor NPCs
     bool CreateVillageNpcs(); // 0x00697CD0
-    // April Fools: one of the villagers is chosen (at least three; the smallest value of Func119FFC); false: not today
+    // April Fools: one of the villagers is chosen (at least three; the smallest value of GetNpcSleepHour); false: not today
     static bool PickAprilFoolsVillager(); // 0x0069B71C
     // (only ModulePoliceBox and 0x0064AD48; meaning unknown) offline, a test of the date, from 6:00 (Sundays 12:00), and
     // a test of the badges of the player

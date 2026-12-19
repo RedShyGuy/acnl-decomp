@@ -253,6 +253,9 @@ public:
     // the apple, orange, pear, peach and cherry trees / further tests and values of the parameters
     DECOMP_NOINLINE bool IsFruitTree() const; // 0x0076B388
     DECOMP_NOINLINE bool Func76BFA4() const; // 0x0076BFA4
+    // the perfect fruits of a fruit tree: 3 with all perfect (flag bit 3), 1 with a place of a perfect fruit (bits 7..9),
+    // else 0; 0 for trees without fruit (Func76BFA4)
+    s32 GetPerfectFruitCount() const; // 0x002FE724
     bool Func7694C0() const; // 0x007694C0
     // the model of the item on the field (item::MODEL_ID_DEFAULT without parameters or with a model out of range)
     item::ModelID GetModelID() const; // 0x0076D644
@@ -390,7 +393,7 @@ bool Func76B29C(const SvFgName* item); // 0x0076B29C
 bool Func76B4D8(const SvFgName* item); // 0x0076B4D8
 // the low two bits of ParamItemEntry::inventoryActionFlags (3 gives 0; 2 without an entry; meaning unknown,
 // PlayerModel::Func70F240 tests it for 0)
-u32 Func302F58(const SvFgName* item); // 0x00302F58
+u32 GetClothesSex(const SvFgName* item); // 0x00302F58
 bool Func76B814(const SvFgName* item); // 0x0076B814
 bool Func76BD8C(const SvFgName* item); // 0x0076BD8C
 bool Func76BEB0(const SvFgName* item); // 0x0076BEB0

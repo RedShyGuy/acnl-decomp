@@ -15,7 +15,7 @@ struct ParamItemEntry;
 // Functions of the game that BsFtrMgr calls and that are not decompiled yet (names after the addresses until their
 // owners are known).
 
-// the item has a furniture actor of its own
+// the item has a furniture actor of its own (its furniture kind is not FTR_KIND_DEFAULT)
 bool Func749394(const item::ParamItemEntry* entry); // 0x00749394
 // the process class of the furniture actor kind (table 0x00A194E4; the default for 0 or kind >= 86)
 u16 GetFtrProcName(u32 kind); // 0x005367BC (name is ours)
@@ -33,7 +33,7 @@ bool Func76910C(const SvFgName* item); // 0x0076910C
 // FTR_SWITCH_HIGH (AcPlayer::FindFtrSwitchHigh; meaning unknown)
 bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
 // the furniture actor at the unit x, z two in front (center: the center of the unit) also covers the unit halfway
-// from position to it, and its item has a value of Func302EDC (src/Bs/dBsFtrMgr.cpp; name is ours)
+// from position to it, and its item has a value of GetFtrShape (src/Bs/dBsFtrMgr.cpp; name is ours)
 bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
 namespace bgcheck {
 // the movement test of the actors against the collision (not decompiled yet; names are ours)

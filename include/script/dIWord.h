@@ -54,6 +54,8 @@ public:
     }
     // whether the text has tags (name is ours)
     DECOMP_EMIT_COPY bool HasTag() const; // 0x0075C82C
+    // the text is cleared through the slot Clear (name is ours; called by ClearNpcHomeHistory 0x308394)
+    void ClearText(); // 0x005EB110
 };
 ASSERT_SIZE(IWord, 0x4);
 } // namespace script

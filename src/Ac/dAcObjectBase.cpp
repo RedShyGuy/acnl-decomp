@@ -24,6 +24,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
 #include <cmath>
+#include "script/dScriptExtern.h"
 
 // (the static initializer builds s_Random and the view area)
 // 0x00796E20 (static initializer)
@@ -173,7 +174,7 @@ bool AcObjectBase::FindFishUnit(s32* unit, FishUnitTest isUnit, u8 id, u32 mode,
     u32 category = g_FishParams[id].category;
     if (kind == item::KIND_DUST || kind == item::KIND_FISH_EGG) {
         if (mode == 1) {
-            category = s_JunkCategories[netgame::Func2FF63C(3)];
+            category = s_JunkCategories[GetRandom(3)];
         } else {
             category = 5;
         }

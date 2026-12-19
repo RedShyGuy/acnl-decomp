@@ -12,6 +12,7 @@
 #include "nw/snd/internal/snd_StreamSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
 #include "nw/snd/snd_StreamSoundHandle.h"
+#include "script/dScriptExtern.h"
 
 // 0x0083A0E0
 SoundBgmMgr::SubUpdate SoundBgmMgr::s_SubUpdates[4] = {
@@ -885,12 +886,12 @@ void SoundBgmMgr::UpdateDowntown()
             if (m_DowntownLevel == 1) {
                 variant = 1;
             } else if (m_DowntownLevel == 2) {
-                variant = static_cast<s8>(netgame::Func2FF63C(2) + 1);
+                variant = static_cast<s8>(GetRandom(2) + 1);
             }
             break;
         case 1:
             if (m_DowntownLevel == 2) {
-                variant = static_cast<s8>(netgame::Func2FF63C(2));
+                variant = static_cast<s8>(GetRandom(2));
                 if (variant == 1) {
                     variant = 2;
                 }
@@ -898,7 +899,7 @@ void SoundBgmMgr::UpdateDowntown()
             break;
         case 2:
             if (m_DowntownLevel == 2) {
-                variant = static_cast<s8>(netgame::Func2FF63C(2));
+                variant = static_cast<s8>(GetRandom(2));
             }
             break;
         }

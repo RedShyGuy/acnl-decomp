@@ -108,6 +108,14 @@ def _split_signature(sig):
     const =sig.endswith(' const') or sig.endswith(')const')
     if const:
         sig = sig[:sig.rindex('const')].rstrip()
+    # a function that returns a reference to an array: "char16 (&A::f(int))[11]" -> "A::f(int)"
+    ma = re.match(r'^[^()<>]*\(\s*&\s*', sig)
+    if ma and re.search(r'\)\s*\[\s*\w*\s*\]$', sig):
+        depth, j = 0, ma.start() + sig[ma.start():].index('(')
+        for k in range(j, len(sig)):
+            depth += {'(': 1, ')': -1}.get(sig[k], 0)
+            if depth == 0:
+                return split_signature(sig[ma.end():k])
     if not sig.endswith(')'):
         return None
     # a function that returns a function pointer, as the demangler writes it:
@@ -230,7 +238,7 @@ def sig_key(qualname, params, const):
 
 TYPEDEFS = {'u8': 'unsigned char', 'u16': 'unsigned short', 'u32': 'unsigned int', 'bit32': 'unsigned int',
             'u64': 'unsigned long long', 's8': 'signed char', 's16': 'short', 's32': 'int',
-            's64': 'long long', 'f32': 'float', 'f64': 'double',
+            's64': 'long long', 'f32': 'float', 'f64': 'double', 'char16': 'char16_t',
             # the GL types of nn/gx/gx_Types.h
             'GLenum': 'unsigned int', 'GLuint': 'unsigned int', 'GLbitfield': 'unsigned int', 'GLint': 'int',
             'GLsizei': 'int', 'GLfloat': 'float', 'GLboolean': 'unsigned char', 'GLubyte': 'unsigned char',
@@ -244,6 +252,8 @@ def param_type(p):
     of a parameter without its name, default value, scopes and typedefs"""
     p = p.split('=')[0].strip()
     p = re.sub(r'\(\s*\*\s*[A-Za-z_]\w*\s*\)', '(*)', p)    # 'void (*func)(T)' -> 'void (*)(T)'
+    p = re.sub(r'\(\s*&\s*[A-Za-z_]\w*\s*\)', '(&)', p)     # 'char16 (&buffer)[9]' -> 'char16 (&)[9]'
+    p = re.sub(r'\[\s*(\d+)u\s*\]', r'[\1]', p)             # an array bound of the demangler ('[9u]')
     m = re.match(r'^(.*[\s*&])([A-Za-z_]\w*)$', p)
     if m and m.group(1).strip() and m.group(2) not in TYPE_WORDS and m.group(2) not in TYPEDEFS:
         p = m.group(1).strip()

@@ -6,7 +6,7 @@
 
 namespace fgobj {
 // two bytes that a console sends to the host (packet type 0x48), which keeps the last three pairs in its town data
-// (Func52B188); the console code that sends it is not known (it is reached through a veneer, maybe from a module; all
+// (SvTownDayInfo::AddBytePair); the console code that sends it is not known (it is reached through a veneer, maybe from a module; all
 // names are ours)
 struct BytePairPacket {
     // (inline; a copy for the packet handler)

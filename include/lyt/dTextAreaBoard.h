@@ -28,9 +28,8 @@ public:
 
     u8 m_Data[0x4BC];
 };
-// (game code, not decompiled) the number of messages of the board / the text of a message as a word
+// (game code, not decompiled) the number of messages of the board (the text of a message: SvBulletinBoardMessage::GetMessage)
 s32 Func118B88(const SvBulletinBoardMessage* messages); // 0x00118B88 (Thumb)
-script::WordPtr Func1187AA(void* message); // 0x001187AA (Thumb)
 
 // The text area of the bulletin board (board_paper_B): the edited text in T_edit_00 scrolls line by line (a "page" is
 // a line) in N_set, the other lines of the message are shown in the boxes of s_TextBoxNames (only the class name is
@@ -75,7 +74,7 @@ public:
     static const char* s_TextBoxNames[TEXT_BOX_NUM];
 
     f32 m_LineWidth;                                  // 0x74C the width of the line boxes
-    void* m_pMessage;                                 // 0x750
+    SvBulletinBoardMessage* m_pMessage;               // 0x750
     BoardMessageText m_Text;                          // 0x754
     nw::lyt::TextBox* m_pTextBoxes[TEXT_BOX_NUM];     // 0xC10
     script::RenderGarden m_Lines[TEXT_BOX_NUM];       // 0xC38

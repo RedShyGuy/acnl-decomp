@@ -1,4 +1,5 @@
 #include "Bs/dBsMenuMyDesignDreamPresent.h"
+#include "event/event_Extern.h"
 #include "Player/dPlayerApi.h"
 
 #include "Bs/dBsMenuBg.h"
@@ -130,7 +131,7 @@ DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgNa
     if (owner == NULL) {
         return;
     }
-    AddDesign(static_cast<const SvMyDesign*>(Func7133B4(owner->patterns, slot)));
+    AddDesign(Func7133B4(owner->patterns, slot));
 }
 
 // 0x0034024C 入場
@@ -213,12 +214,12 @@ void BsMenuMyDesignDreamPresent::CollectHouseDesigns()
             }
             for (s32 x = 0; x < ROOM_UNITS_0; x++) {
                 for (s32 z = 0; z < ROOM_UNITS_0; z++) {
-                    AddItemDesign(Func721010(room, x, z, 0));
+                    AddItemDesign(Func721010(static_cast<const SvRoom*>(room), x, z, 0));
                 }
             }
             for (s32 x = 0; x < ROOM_UNITS_1; x++) {
                 for (s32 z = 0; z < ROOM_UNITS_1; z++) {
-                    AddItemDesign(Func721010(room, x, z, 1));
+                    AddItemDesign(Func721010(static_cast<const SvRoom*>(room), x, z, 1));
                 }
             }
         }
@@ -517,7 +518,7 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
         SvDesignStand* stand = &stands[i];
         AddDesign(stand->xCoord != NO_POSITION && stand->yCoord != NO_POSITION ? &stand->pattern : NULL);
     }
-    SvAbleDisplays* displays = &GetGardenPlus()->data.townData.shops.ableDisplays;
+    SvAbleDisplays* displays = &GetGardenPlus()->data.townData.shops.ableSisters.displays;
     for (u32 i = 0; i < ABLE_DISPLAY_NUM; i++) {
         AddDesign(displays->GetDesign(i));
     }
@@ -539,7 +540,7 @@ void BsMenuMyDesignDreamPresent::CollectDesigns()
     // the shirts of the villagers
     u8* npcs = reinterpret_cast<u8*>(GetGardenPlus()->data.npcData.npcs);
     for (s32 i = 0; i < VILLAGER_NUM; i++) {
-        SvNpc* npc = static_cast<SvNpc*>(Func300928(npcs, i));
+        SvNpc* npc = static_cast<SvNpc*>(event::Func300928(npcs, i));
         if (npc == NULL) {
             continue;
         }

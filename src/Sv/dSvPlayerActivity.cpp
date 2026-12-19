@@ -209,7 +209,7 @@ void SvPlayerActivity::AddDays(s32 days)
 }
 
 // 0x006F0C3C (name is ours)
-void SvAddActivityOf(u32 counter, const SvPersonalId* id, u32 count)
+void SvAddActivityOf(u32 counter, const SvPlayerId* id, u32 count)
 {
     SvPlayer* player = GetGardenData()->players.Find(id);
     if (player != NULL) {

@@ -4,7 +4,9 @@
 #include "env/dEnvironment.h"
 
 class SvFgName;
+struct SvNpc;
 struct SvTownDataUnk1C7A8;
+struct SvTownShopsUnk13428;
 namespace script {
 class StrMgr;
 } // namespace script
@@ -24,8 +26,8 @@ u32 Func725C54(const SvTownDataUnk1C7A8* data, s32 index); // 0x00725C54 (the de
 void Func60D024(); // 0x0060D024 (after stage::Build)
 
 // UpdateInitialize
-// (the address of SvGardenPlus+0x290A4 is passed; the meaning of the object is unknown; Thumb)
-void Func1193A0(void* object); // 0x001193A0
+// (Thumb) the items of the rooms of all villagers are set again (Func1199C4 with the layout of each room)
+void Func1193A0(SvNpc* npcs); // 0x001193A0
 // places item (the value of Func319750) at unit x/z of layer of the stage (a camping car, CampingCarA/B)
 u32 Func319750(const SvFgName* item); // 0x00319750
 void Func319770(s32 x, s32 z, u8 layer, u32 value, u32 stage); // 0x00319770
@@ -40,7 +42,7 @@ void Func25D018(); // 0x0025D018 (title)
 void Func133CB8(script::StrMgr* strMgr); // 0x00133CB8 (the scene group of the strings is freed)
 void Func4DEDC4(); // 0x004DEDC4
 // (the items of SvTownShops::unk_0x13428 when the next stage is RecycleShop)
-void Func20D838(SvFgName* items); // 0x0020D838
+void Func20D838(SvTownShopsUnk13428* shop); // 0x0020D838
 void Func6D401C(); // 0x006D401C
 
 // UpdateFinalize / StartFinalize

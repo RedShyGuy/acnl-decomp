@@ -3,6 +3,7 @@
 #include "field/dField.h"
 #include "field/dFieldBuilderUtil.h"
 #include "field/field_Extern.h"
+#include "Bs/dBsNpcMgrExtern.h"
 #include "g3d/dResourceLoader.h"
 #include "Item/item_Api.h"
 #include "mutil/dBaseResourceMgr.h"
@@ -355,7 +356,7 @@ Field* FieldFactory::Create(stage::Name name)
         layer1->Clear();
         SvNpc* npc = Func305AC0(GetGardenData()->GetNpcData()->npcs, value);
         if (npc != NULL) {
-            if (Func11A3A8()) {
+            if (Func11A3A8(npc)) {
                 FgDataItem items[7];
                 Func6E5698(items, sizeof(items), Func2FE510(npc));
                 Func11A818(npc, items, layer0, layer1);
@@ -1043,7 +1044,7 @@ void ModelHouseFieldBuilder::SetupItems()
     if (house == NULL) {
         return;
     }
-    void* room = Func30521C(house + 0x10, Func6FBB80(stage::GetCurrent()));
+    const SvRoom* room = static_cast<const SvRoom*>(Func30521C(house + 0x10, Func6FBB80(stage::GetCurrent())));
     BgInfo* bg = m_pField->GetBg(0, 0);
     if (bg == NULL) {
         return;

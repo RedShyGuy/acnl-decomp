@@ -6,6 +6,7 @@
 #include "netgame/dGameFunctions.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
+#include "script/dScriptExtern.h"
 
 // 0x00136128
 SoundMelodyPlayerOneSeqBase::SoundMelodyPlayerOneSeqBase()
@@ -61,7 +62,7 @@ void SoundMelodyPlayerOneSeqBase::Setup()
         u8 note = m_pNotes[i];
         s16 value;
         if (note == SoundMelodyPlayerBase::NOTE_RANDOM) {
-            value = SoundMelodyPlayerBase::GetPitch(0, netgame::Func2FF63C(6) + SoundMelodyPlayerBase::NOTE_RANDOM);
+            value = SoundMelodyPlayerBase::GetPitch(0, GetRandom(6) + SoundMelodyPlayerBase::NOTE_RANDOM);
         } else if (note == SoundMelodyPlayerBase::NOTE_HOLD) {
             value = 500;
         } else if (note == SoundMelodyPlayerBase::NOTE_REST) {

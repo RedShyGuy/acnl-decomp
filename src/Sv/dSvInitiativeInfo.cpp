@@ -41,11 +41,11 @@ DECOMP_ALWAYS_INLINE bool HasBiggerHouse(u8 townSlot)
     return Func717120(GetGardenPlus()->data.townData.playerHouses.Get(townSlot)) >= 2;
 }
 
-// (inline) not Weeding Day and Leif's shop is open (leifUnlockStatus >= 2)
+// (inline) not Weeding Day and Leif's shop is open (SvLeifShop::unlockStatus >= 2)
 DECOMP_ALWAYS_INLINE bool IsLeifShopTest(const nn::fnd::DateTimeParameters* date)
 {
     return !IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true) &&
-           GetGardenPlus()->data.townData.shops.leifUnlockStatus >= 2;
+           GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 2;
 }
 } // namespace
 
@@ -65,7 +65,7 @@ bool IsCouponKickoffAvailable(const nn::fnd::DateTimeParameters*, u8)
 // (at least 50 in the town and not offered to a player of an earlier town slot)
 bool IsGardenGroomingAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
 {
-    if (GetGardenPlus()->data.townData.unk_0xEE1C < 50) {
+    if (GetGardenPlus()->data.townData.dayInfo.unk_0xE < 50) {
         return false;
     }
     SvPlayerData* players = &GetGardenPlus()->data.players;
@@ -107,7 +107,7 @@ bool IsTPCRefreshAvailable(const nn::fnd::DateTimeParameters*, u8)
 // 0x001710AC
 bool IsLookFabulousAvailable(const nn::fnd::DateTimeParameters*, u8)
 {
-    return GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus >= 2;
+    return GetGardenPlus()->data.townData.shops.shampoodle.unlockStatus >= 2;
 }
 
 // 0x0016F008
@@ -661,7 +661,7 @@ bool IsRockOnAvailable(const nn::fnd::DateTimeParameters*, u8)
 }
 
 // 0x001750C4
-// (the Reset Center is built, the player has met Resetti (unk_0x6_0), Func751014 and Func2FD624 hold, no meteor shower and
+// (the Reset Center is built, the player has met Resetti (unk_0x6_0), Func751014 holds, it rained yesterday, no meteor shower and
 // a fine day)
 bool IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u8 townSlot)
 {
@@ -675,7 +675,7 @@ bool IsResettiOutreachAvailable(const nn::fnd::DateTimeParameters* date, u8 town
     if (player == NULL || !player->playerFlags.unk_0x6_0) {
         return false;
     }
-    if (!Func2FD624(reinterpret_cast<const u8*>(&GetGardenPlus()->data.townData.savedTime), 4)) {
+    if (!GetGardenPlus()->data.townData.dayInfo.HasFlag(SvTownDayInfo::FLAG_RAINED_YESTERDAY)) {
         return false;
     }
     if (weather::IsMeteorShowerDay()) {

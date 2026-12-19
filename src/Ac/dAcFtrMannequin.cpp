@@ -22,13 +22,13 @@ SvMannequin* AcFtrMannequin::GetMannequin(u32 index)
 {
     if (stage::GetCurrent() == stage::NAME_DEPARTMENT_STORE_3F) {
         SvTownShops& shops = GetGardenPlus()->data.townData.shops;
-        return index == 0 ? &shops.gracieMannequins[0] : &shops.gracieMannequins[1];
+        return index == 0 ? &shops.gracie.mannequins[0] : &shops.gracie.mannequins[1];
     }
     SvPlayer* player = Func6FB8CC();
     if (player == NULL) {
         player = SvGetCurrentPlayer();
     }
-    return Func71CDDC(player->mannequins, index);
+    return player->mannequins.Get(index);
 }
 
 // 0x0024F58C
@@ -46,7 +46,7 @@ void AcFtrMannequin::RemoveDesign(u32 saveNo, u32 index, bool isReload)
 {
     SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(saveNo));
     for (u32 i = 0; i < MANNEQUIN_NUM; i++) {
-        SvMannequin* mannequin = Func2A775C(player->mannequins, i);
+        SvMannequin* mannequin = player->mannequins.Get(i);
         bool isChanged = false;
         if (Func76BA5C(mannequin->GetHat()) && mannequin->GetHat()->Func76CAE0() == index) {
             mannequin->hat = SvFgName::s_Empty;
@@ -112,7 +112,7 @@ void AcFtrMannequin::OnOutfitChanged(u32 index, bool isRemote)
 void AcFtrMannequin::ReceiveOutfit(const OutfitPacket* packet)
 {
     SvPlayer* player = netgame::IsMultiplePlayer() ? SvGetNetPlayer(netgame::PLAYER_NO_HOST) : SvGetCurrentPlayer();
-    SvMannequin* mannequin = Func2A775C(player->mannequins, packet->index);
+    SvMannequin* mannequin = player->mannequins.Get(packet->index);
     mannequin->hat = packet->hat;
     mannequin->accessory = packet->accessory;
     mannequin->topWear = packet->tops;

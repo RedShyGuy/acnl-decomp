@@ -305,7 +305,8 @@ void Func1E8A44(); // 0x001E8A44
 extern State s_State;
 } // namespace env
 
-// (the data loader 0x0061602C of another file, not decompiled yet; names are ours) the parameter files of env
+// (names are ours; the getters of the parameter files in src/Other/dDayHelpers2.cpp, LoadParameterFiles 0x0061602C)
+// the parameter files of env
 const env::LampColorFile* GetLampColorFile(); // 0x006163CC
 const env::ParameterFile* GetParameterFile(); // 0x006163DC
 const env::FlashColorFile* GetFlashColorFile(); // 0x006163FC

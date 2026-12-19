@@ -7,6 +7,7 @@
 #include "field/dField.h"
 #include "field/dNeighborUnits.h"
 #include "ssys/ma/ma_Math.h"
+#include "field/dStrcMap.h"
 
 namespace {
 // 0x0032D5E8 (name is ours)
@@ -103,20 +104,18 @@ bool AcInsectFieldFlyPursue::UpdatePursueTarget()
 
     s32 x, z;
     FdInfo::ToUnit(x, z, m_BasePosition);
-    FieldItemInfo item;
-    Func240240(&item, x, z, 1);
-    // the two units of the object
+    const AddressBook::Entry item = GetStrcEntryAt(x, z, STRC_UNIT_MAP_TOWN);
+    // the two units of the bus stop
     const s32 objectOffsetsX[2] = {0, 1};
-    if (static_cast<u8>(item.unknown8) == DETOUR_ITEM_KIND &&
-        ((static_cast<s32>(item.unknown0) + objectOffsetsX[0] == x && static_cast<s32>(item.unknown4) == z) ||
-         (static_cast<s32>(item.unknown0) + objectOffsetsX[1] == x && static_cast<s32>(item.unknown4) == z))) {
+    if (item.structure == STRUCTURE_BUS_STOP &&
+        ((item.unitX + objectOffsetsX[0] == x && item.unitZ == z) ||
+         (item.unitX + objectOffsetsX[1] == x && item.unitZ == z))) {
         s32 unitX, unitZ;
         FdInfo::ToUnit(unitX, unitZ, m_BasePosition);
-        FieldItemInfo origin;
-        Func240240(&origin, unitX, unitZ, 1);
-        m_DetourUnitX = origin.unknown0;
-        m_DetourUnitZ = origin.unknown4;
-        m_IsDetourAtOrigin = static_cast<s32>(origin.unknown0) == unitX && static_cast<s32>(origin.unknown4) == unitZ;
+        const AddressBook::Entry origin = GetStrcEntryAt(unitX, unitZ, STRC_UNIT_MAP_TOWN);
+        m_DetourUnitX = origin.unitX;
+        m_DetourUnitZ = origin.unitZ;
+        m_IsDetourAtOrigin = origin.unitX == unitX && origin.unitZ == unitZ;
         m_DetourStep = 0;
         m_IsDetouring = true;
         target = m_Position;

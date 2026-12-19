@@ -163,7 +163,7 @@ bool RemakeTexLoader::LoadFabric(const SvFgName* item, sead::Heap* heap, bool fl
             if (owner == NULL) {
                 return true;
             }
-            const void* design = Func7133B4(owner->patterns, slot);
+            const SvMyDesign* design = Func7133B4(owner->patterns, slot);
             if (design == NULL) {
                 return true;
             }
@@ -261,7 +261,7 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
         } else if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
             SvPlayer* owner = Func6FB8CC();
             if (owner != NULL) {
-                const void* design = Func7133B4(owner->patterns, slot);
+                const SvMyDesign* design = Func7133B4(owner->patterns, slot);
                 if (design != NULL) {
                     result = Func536B74(&shirt, heap, 6, 1, design, true, 0);
                 }

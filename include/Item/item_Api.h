@@ -211,7 +211,9 @@ struct ParamItemEntry
     u8 unk_0x18;                // 0x18 (high 4 bits: a color below 15, SvFgNameSet::KeepColor)
     u8 type;                    // 0x19
     u8 inventoryActionFlags;    // 0x1A (low 2 bits: the sex of clothes, SvFgNameSet::AddOfClothesSex)
-    u8 unk_0x1B[3];             // 0x1B ([0] bit 0: an item only for Japan, see SvFgNameSet)
+    u8 unk_0x1B[3];             // 0x1B ([0] bit 0: an item only for Japan, see SvFgNameSet; [0] high two bits: the
+                                //      room of the museum gallery, GetMuseumRoomOfItem; [2] bit 0: Func749260; the
+                                //      other bits by the users of unk_0x1B; kept as bytes, the code tests masks)
 };
 ASSERT_SIZE(ParamItemEntry, 0x1E);
 
@@ -223,12 +225,16 @@ enum Group : u8 {
     GROUP_FEATURED_FURNITURE = 9,                // covered wagon, moon, garden gnome, king, queen, ... (the featured item
                                                  // of the Nooklings)
     GROUP_CLOTHES = 10,                          // tops, one-piece outfits and bottoms (one-ball tee, two-ball tee, ...)
+    GROUP_GYROIDS = 12,                          // the gyroids (mega clankoid .. mini rustoid; buried after rain,
+                                                 // BuryRandomGroupItem)
     // the four groups of walls, carpets and furniture that each town ranks (SvTownDataUnkEE28; the item sets pick
     // from them by shares of 55, 30, 13 and 2 percent, SvFgNameSet::Pick)
     GROUP_TOWN_0 = 20,
     GROUP_TOWN_1 = 21,
     GROUP_TOWN_2 = 22,
     GROUP_TOWN_3 = 23,
+    GROUP_SHELLS = 24,                           // the shells of the beach (pearl oyster .. oyster shell, coral, sand
+                                                 // dollar; PlaceShell)
     GROUP_STATIONERY = 25,                       // the mail papers
     GROUP_MELODY_PAPER = 26,
     GROUP_MEDICINE = 27,
@@ -243,11 +249,18 @@ enum Group : u8 {
     GROUP_HARVEST_SERIES = 37,
     GROUP_HINANINGYO_AND_BLOSSOM_LANTERN = 38,
     GROUP_CARP_BANNER = 39,
+    GROUP_KICKS = 40,                            // the shoes and socks of Kicks (UpdateKicksStock; crocheted tights,
+                                                 // black stockings, ..., blue sneakers, purple pumps, ...)
     GROUP_FLOWER_BAGS = 41,                      // the bags of the first flower colors (red/white/yellow tulip bag, ...)
     GROUP_NET_ROD_SHOVEL = 42,                   // net, fishing rod, shovel
     GROUP_SLINGSHOT_MEGAPHONE_TIMER = 43,        // slingshot, megaphone, timer
+    GROUP_AXE_AND_WATERING_CAN = 44,             // axe, watering can (sold by Leif, Func10B20C)
     GROUP_UNKNOWN_45 = 45,                       // most umbrellas and many hats and accessories (213 items; the lost and
                                                  // found picks its umbrellas from it)
+    GROUP_MUSEUM_SHOP = 48,                      // the furniture of the museum shop (Func10ACB4; display stand, glass
+                                                 // display case, museum chair, arrow sign, rope partition, ...)
+    GROUP_ART = 49,                              // the real paintings and statues (Redd, Func10A4B4)
+    GROUP_FAKE_ART = 50,                         // the fake paintings and statues (Redd, Func10A4B4)
     GROUP_WALL_FURNITURE = 51,                   // wall shelves, wall clocks, wall lamps, ...
     GROUP_SAHARAH = 54,                          // the wallpapers and carpets of Saharah (Western Vista, Lunar
                                                  // Horizon, ..., Western Desert, Lunar Surface, ...)
@@ -259,8 +272,36 @@ enum Group : u8 {
     GROUP_KK_SONGS_4 = 67,                       // K.K. Chorale, K.K. Waltz, K.K. Etude, ...
     GROUP_KK_SONGS_5 = 68,                       // K.K. Folk, K.K. Gumbo, The K. Funk, ...
     GROUP_FLOWERS = 74,                          // red, white, yellow tulips/pansies/cosmos/..., the first colors
+    // the house parts of Nook's Homes (Func10B540; one group per item::Kind of the parts)
+    GROUP_NOOKS_HOMES_POSTS = 75,                // red mailbox, metal mailbox, ...
+    GROUP_NOOKS_HOMES_RECTANGLE_DOORS = 76,      // basic door, fish door, astro door, ...
+    GROUP_NOOKS_HOMES_CIRCLE_DOORS = 77,         // arched circle door, arched fish door, ...
+    GROUP_NOOKS_HOMES_ROOFS = 78,                // red roof, green tile roof, ...
+    GROUP_NOOKS_HOMES_FENCES = 79,               // rope fence, picket fence, hedge, ...
+    GROUP_NOOKS_HOMES_WALLS = 80,                // brick exterior, exotic exterior, ...
+    GROUP_NOOKS_HOMES_MATS = 81,                 // colorful gravel, stone pavement, ...
+    GROUP_NOOKS_HOMES_MODELS = 82,               // mansion, zen castle, castle, modern house
+    // the items of Gracie's shop by the season of the month (UpdateGracieStock): the series of the season with its
+    // walls, carpets and clothes; the group of the season + 5 is one more furniture item
+    GROUP_GRACIE_SPRING = 83,                    // princess wall, princess carpet, ... (March to May)
+    GROUP_GRACIE_SUMMER = 84,                    // Gracie wallpaper, Gracie carpet, ... (June to August)
+    GROUP_GRACIE_AUTUMN = 85,                    // sweets wall, sweets floor, ... (September to November)
+    GROUP_GRACIE_WINTER = 86,                    // gorgeous wall, gorgeous floor, ... (December to February)
     GROUP_CARD_SERIES = 87,                      // the card series (card wall, card carpet, card bed, ...), wedding
                                                  // cake, ringmaster coats, party dresses, elegant umbrella, ...
+    GROUP_PRINCESS_CLOCK = 88,                   // (GROUP_GRACIE_SPRING + 5)
+    GROUP_GRACIE_WALL_CLOCK = 89,                // (GROUP_GRACIE_SUMMER + 5)
+    GROUP_SWEETS_LAMP = 90,                      // (GROUP_GRACIE_AUTUMN + 5)
+    GROUP_GORGEOUS_WALL_CLOCK = 91,              // (GROUP_GRACIE_WINTER + 5)
+    GROUP_CARD_WALL_CLOCK = 92,                  // (Gracie's shop, UpdateGracieStock)
+    // the items of the island shop (Func20D450): the first place gets one furniture item, the other three places the
+    // other items; the rare groups with 10 percent, the extra groups with 20 percent when the second argument is set
+    GROUP_ISLAND_SHOP_RARE_ITEMS = 93,           // cabana wall, tropical vista, kappa costume, silver axe, toy hammer, ...
+    GROUP_ISLAND_SHOP_ITEMS = 94,                // hibiscus shoots, mermaid wall, aloha tees, wet suits, hats, ...
+    GROUP_ISLAND_SHOP_EXTRA_ITEMS = 95,          // muumuu, wet suits, hibiscus hairpin
+    GROUP_ISLAND_SHOP_RARE_FURNITURE = 96,       // beach chair, beach table, treasure chest, kitchen island, sanshin
+    GROUP_ISLAND_SHOP_FURNITURE = 97,            // the cabana and mermaid series, wave breaker, Diver Dan, life ring, ...
+    GROUP_ISLAND_SHOP_EXTRA_FURNITURE = 98,      // ukulele, box of chocolates, bottled ship, sand castle, ...
     // the groups of the happy item bonus (hha::GetHappyKind)
     GROUP_VILLAGER_PICTURES = 114,               // the pictures of the villagers
     GROUP_HALLOWEEN_MASKS = 115,
@@ -281,6 +322,8 @@ enum Group : u8 {
     GROUP_MUSHROOMS = 132,
     GROUP_SANTA_OUTFIT = 133,
     GROUP_CHOCOLATE_HEART = 170,
+    GROUP_BUSH_SHOOTS = 173,                     // holly, azalea, hydrangea and sweet olive shoots (sold by Leif,
+                                                 // Func10B20C)
     GROUP_KK_SONGS_6 = 155,                      // K.K. Groove, Bubblegum K.K., K.K. Disco
     GROUP_KK_SONGS_7 = 156,                      // K.K. Adventure, K.K. Bazaar, K.K. Jongara, K.K. Flamenco
     GROUP_KK_SONGS_8 = 157,                      // K.K. Moody, K.K. Synth
@@ -288,6 +331,8 @@ enum Group : u8 {
     GROUP_KK_SONGS_10 = 159,                     // Space K.K., K.K. Oasis
     GROUP_HAPPY_HOME_DESIGNER = 178,             // the furniture of the Happy Home Designer tab of the furniture
                                                  // catalog (FtrList takumi; massive cake, candy house, UFO, ...)
+    GROUP_CAMPGROUND = 180,                      // the furniture of the shop of the campground (UpdateCampgroundDay;
+                                                 // wooden bucket, coconut juice, ramen cup, firewood, ...)
 };
 // the number of groups (the code clamps larger values to 0)
 const u32 GROUP_NUM = 185;
@@ -428,18 +473,21 @@ struct ParamFgEntry
 {
     s16 unk_0x0;    // 0x0 the field object that stays after a shake or cut (fgobj::PlaceSwing; 254 and more: the empty one)
     u16 unk_0x2;    // 0x2 for the fruit trees the name of their fruit (SvFgName::GrowFruit)
-    u8 unk_0x4[4];
+    s16 nextFg;     // 0x4 the field object it becomes when a flower wilts / a wilted flower revives (254 and more: the
+                    //     empty one; dFieldGrowthThumb.cpp; name is ours)
+    u8 unk_0x6[2];
     u16 unk_0x8;    // 0x8 an item name (SvFgName::Func76A2FC; NAME_EMPTY or a fruit for the trees)
     u8 fgKind;      // 0xA SvFgName::FgKind
     u8 unk_0xB;
     u8 fgModel;     // 0xC the index of the model of the field object in the table of the fgobj::Proc (fgobj::FgModel)
     s8 size;        // 0xD the size of trees and bushes (tables of fgobj::ObjectSwing by it; cutting needs 3, a bush is 1 or 2)
-    u8 unk_0xE;
+    s8 wiltChance;  // 0xE the chance in percent per day that a flower wilts (into nextFg; name is ours)
     u8 unk_0xF;     // 0xF bit 2: drawn with the texture setting 1 (fgobj::ObjectBase::InitializeDrawFunc)
 };
 ASSERT_SIZE(ParamFgEntry, 0x10);
 
-const ParamItemEntry* GetParamItemEntry(const SvFgName& item); // 0x00536854 (name after libgarden's item header)
+// (the original calls it out of line, also in its own file)
+DECOMP_NOINLINE const ParamItemEntry* GetParamItemEntry(const SvFgName& item); // 0x00536854 (name after libgarden's item header)
 // the entry of the kind of the item (NULL if it has none)
 const KindParamEntry* GetKindParamEntry(const SvFgName& item); // 0x005368C0 (name is ours)
 // the entry of the item::ParamKind of the item in Item/Param/Outfit.bin (NULL: no parameters, a kind from PARAM_KIND_NUM

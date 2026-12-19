@@ -1,6 +1,7 @@
 #include "Sound/dSoundTv08Variety.h"
 #include "Sound/dSoundLabel.h"
 #include "netgame/dGameFunctions.h"
+#include "script/dScriptExtern.h"
 
 // 0x002BDB78
 // 0x002BDB68 (deleting dtor)
@@ -34,17 +35,17 @@ void SoundTv08Variety::UpdateProgram(s32 frame)
         PlaySound(0, SE_TV_08_BGM0);
         m_MusicFrame = 0;
     } else if (t == 0) {
-        if (netgame::Func2FF63C(100) < 70) {
+        if (GetRandom(100) < 70) {
             WriteVariable(0, 0, 1);
         }
         GetHandle(1).Stop(0);
         PlaySound(1, SE_TV_08_VOICE0);
     } else if (t == 135 || t == 217) {
-        if (t == 135 && netgame::Func2FF63C(100) < 60) {
+        if (t == 135 && GetRandom(100) < 60) {
             WriteVariable(0, 1, 1);
             m_Reaction = 1;
         }
-        u32 random = netgame::Func2FF63C(100);
+        u32 random = GetRandom(100);
         GetHandle(1).Stop(0);
         if (random < 33) {
             PlaySound(1, SE_TV_08_VOICE10);
@@ -54,16 +55,16 @@ void SoundTv08Variety::UpdateProgram(s32 frame)
             PlaySound(1, SE_TV_08_VOICE12);
         }
     } else if (t == 270) {
-        if (netgame::Func2FF63C(100) < 70 && m_Reaction != 1) {
+        if (GetRandom(100) < 70 && m_Reaction != 1) {
             WriteVariable(0, 1, 1);
             m_Reaction = 2;
         }
-        if (netgame::Func2FF63C(100) < 60 && m_Reaction != 1) {
+        if (GetRandom(100) < 60 && m_Reaction != 1) {
             WriteVariable(0, 0, 1);
             m_Reaction = 2;
         }
     } else if (t == 375) {
-        u32 random = netgame::Func2FF63C(100);
+        u32 random = GetRandom(100);
         if (m_Reaction != 2) {
             if (random < 70) {
                 WriteVariable(0, 2, 1);

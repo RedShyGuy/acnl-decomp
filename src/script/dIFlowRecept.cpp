@@ -32,6 +32,7 @@
 #include "script/dInsert.h"
 #include "script/dMgr.h"
 #include "script/dScriptExtern.h"
+#include "Sv/dSvDayChangeB.h"
 #include "script/dTalkPhrase.h"
 #include "script/dTalkSeq.h"
 #include "script/dTalkSystem.h"
@@ -59,10 +60,10 @@ DECOMP_ALWAYS_INLINE ITalkRecept* GetActorTalkRecept(DemoActor* actor)
     return *reinterpret_cast<ITalkRecept**>(reinterpret_cast<u8*>(actor) + 0x68);
 }
 
-// (inline) the save data at +0x290A4 of the garden (purpose unknown; the Sv structures have it in the 4th player)
-DECOMP_ALWAYS_INLINE u8* GetUnknownData290A4()
+// (inline) the villagers of the town (GetGardenPlus() + 0x292A4)
+DECOMP_ALWAYS_INLINE SvNpc* GetTownNpcs()
 {
-    return &GetGardenPlus()->data.players.players[3].unk_0xA284[0];
+    return GetGardenPlus()->data.npcData.npcs;
 }
 
 // (inline) the flag of the visited town by its number (-1: none)
@@ -1523,7 +1524,7 @@ s32 IFlowRecept::Branch25(u32* index, const libms::FlowNodeBranch& node)
 {
     u32 param;
     node.GetParam(&param);
-    u32 value = Func118C8C(GetUnknownData290A4()) - 5;
+    u32 value = Func118C8C(GetTownNpcs()) - 5;
     if (value > 5) {
         value = 0;
     }
@@ -1616,13 +1617,13 @@ s32 IFlowRecept::Branch28(u32* index, const libms::FlowNodeBranch& node)
 {
     switch (node.GetParam()) {
     case 0:
-        return SelectCase(index, Func118EAC(GetUnknownData290A4(), 1) != -1);
+        return SelectCase(index, Func118EAC(GetTownNpcs(), 1) != -1);
     case 1: {
-        u8* data = GetUnknownData290A4();
+        SvNpc* data = GetTownNpcs();
         s32 entry = Func118FCC(data);
         bool isFirst = false;
         if (entry != -1) {
-            const u8* found = static_cast<const u8*>(Func300928(data, entry));
+            const u8* found = static_cast<const u8*>(event::Func300928(data, entry));
             if (found != NULL) {
                 isFirst = ((*reinterpret_cast<const u32*>(found + 0x2510) << 21) >> 30) != 2;
             }
@@ -2309,7 +2310,7 @@ s32 IFlowRecept::Branch50(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 1;
     SvPlayer* player = g_pSvCurrentPlayer;
-    if (player != NULL && static_cast<s32>(player->meowCouponData.unk_0x8[2].data[1]) >= 7) {
+    if (player != NULL && static_cast<s32>(player->unk_0x8F38) >= 7) {
         value = 0;
     }
     *index = value;
@@ -2329,7 +2330,7 @@ s32 IFlowRecept::Branch51(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 1;
     SvPlayer* player = g_pSvCurrentPlayer;
-    if (player != NULL && static_cast<s32>(player->meowCouponData.unk_0x8[2].data[1]) >= 30) {
+    if (player != NULL && static_cast<s32>(player->unk_0x8F38) >= 30) {
         value = 0;
     }
     *index = value;
@@ -2358,10 +2359,10 @@ s32 IFlowRecept::BranchSelectedItem(u32* index, const libms::FlowNodeBranch& nod
         *index = Func769774(item) ? 0 : 1;
         break;
     case 3:
-        *index = Func768FF8(item) ? 0 : 1;
+        *index = GetItemEatKind(item) ? 0 : 1;
         break;
     case 4:
-        *index = Func768FF8(item) == 2 ? 0 : 1;
+        *index = GetItemEatKind(item) == 2 ? 0 : 1;
         break;
     }
     return RESULT_DONE;

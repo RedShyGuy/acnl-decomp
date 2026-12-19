@@ -441,7 +441,7 @@ void BsMenuItem::DropOnFigure()
             m_Message = m_ItemWindow.m_Message;
             Change(&BsMenuItem::State_Warning);
         }
-    } else if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && Func768FF8(&item)) {
+    } else if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && GetItemEatKind(&item)) {
         const SvFgName* pocket = m_ItemWindow.GetItem(m_Slot);
         pocket->GetKind();
         m_UsedItem = SvFgName::s_Empty;
@@ -462,7 +462,7 @@ void BsMenuItem::Action_Bury()
 {
     SvFgName item;
     if (m_IsFromLetter == 1) {
-        item = GetMailPaper(m_pLetterWindow->GetMail(m_Slot));
+        item = GetTimeCapsuleItem(m_pLetterWindow->GetMail(m_Slot));
     } else if (IsMtFruit(*m_ItemWindow.GetItem(m_Slot))) {
         // one fruit of a basket
         item = SvFgName(static_cast<SvFgName::ID>(GetSingleFruitId(*m_ItemWindow.GetItem(m_Slot))));
@@ -756,7 +756,7 @@ void BsMenuItem::State_BuryWait()
     const fgobj::PlaceRequest::State state = fgobj::GetPlaceRequestState(m_PlaceHandle);
     if (state == fgobj::PlaceRequest::STATE_SUCCESS) {
         if (m_IsFromLetter == 1) {
-            BuryMailPaper(m_pLetterWindow->GetLetterIndex(m_Slot), m_BuryX, m_BuryZ);
+            BuryTimeCapsule(m_pLetterWindow->GetLetterIndex(m_Slot), m_BuryX, m_BuryZ);
             m_pLetterWindow->UpdateLetterIcon(m_Slot);
             m_IsFromLetter = false;
         } else {
@@ -909,7 +909,7 @@ void BsMenuItem::OnDragStart(s32 index)
         if (instance != NULL) {
             OutfitAccessor outfit(&SvGetCurrentPlayer()->playerAppearance.playerOutfit);
             if (instance->m_ItemWindow.CanEquip(item, &outfit) ||
-                (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && Func768FF8(item)) ||
+                (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && GetItemEatKind(item)) ||
                 item->GetKind() == item::KIND_MEDICINE) {
                 toFigure = true;
             }
@@ -1101,7 +1101,7 @@ bool BsMenuItem::BuildChoices(u32 slot)
                 }
             }
         }
-        if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && Func768FF8(item)) {
+        if (stage::GetCurrent() != stage::NAME_ISLAND_MAZE && GetItemEatKind(item)) {
             choices[num].SetLabel(file, SYS_2D_UI_EAT, 0, 0, ACTION_EAT, script::ChoiceItem::KIND_SELECT_ITEM);
             num++;
         }
@@ -1577,7 +1577,7 @@ bool BsMenuItem::BuildLetterChoices(u32 slot)
     if ((mail->letterType & 0x80) && !(mail->letterType & 8) && !(mail->letterType & 0x10) &&
         mail->GetStatus() == SvMail::STATUS_UNREAD &&
         (!netgame::IsMultiPlayer() || netgame::IsHost())) {
-        SvFgName paper = GetMailPaper(mail);
+        SvFgName paper = GetTimeCapsuleItem(mail);
         canBury = CanBury(&paper, &m_BuryX, &m_BuryZ);
     }
     if (canBury) {
@@ -1868,7 +1868,7 @@ void BsMenuItem::Action_OpenPresent()
     }
     SvFgNameSet set;
     if (isAllOwned) {
-        const u32 random = netgame::Func2FF63C(100);
+        const u32 random = GetRandom(100);
         if (random >= 95) {
             SetupFgNameSet(&set, RARE_PRESENT_GROUP);
         } else if (random >= 50) {
@@ -2235,7 +2235,7 @@ void BsMenuItem::Action_WearMannequin()
         break;
     }
     SvPlayer* player = SvGetCurrentPlayer();
-    Func27B318(&player->playerAppearance.playerOutfit, Func2A775C(player->mannequins, index), true);
+    Func27B318(&player->playerAppearance.playerOutfit, player->mannequins.Get(index), true);
     Change(&BsMenuItem::State_Main);
 }
 

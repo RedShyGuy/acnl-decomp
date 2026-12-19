@@ -328,7 +328,7 @@ bool BsInsectFieldMgr::RollFlea()
             return false;
         }
     }
-    const u16 value = netgame::Func2FF63C(s_SpawnRateTotal);
+    const u16 value = GetRandom(s_SpawnRateTotal);
     return low <= value && value < entry->rate;
 }
 
@@ -359,7 +359,7 @@ void BsInsectFieldMgr::UpdateAnts()
         bool hasFly = false;
         // (flies come too, unless a Rafflesia has them)
         AcObjectBase::InsectUnitTest isFlyFood = NULL;
-        if (!s_HasRafflesia && m_pFree != NULL && !IsSnowWeather(weather) && netgame::Func2FF63C(100) <= 80) {
+        if (!s_HasRafflesia && m_pFree != NULL && !IsSnowWeather(weather) && GetRandom(100) <= 80) {
             isFlyFood = IsFlyFood;
         }
         s32 antUnit[2];
@@ -895,7 +895,7 @@ u8 BsInsectFieldMgr::PickInsect()
             }
         }
         if (count < FEATHER_MAX) {
-            const u32 value = netgame::Func2FF63C(100);
+            const u32 value = GetRandom(100);
             if (value < 5) {
                 return item::INSECT_ID_RAINBOW_FEATHER;
             }
@@ -906,7 +906,7 @@ u8 BsInsectFieldMgr::PickInsect()
         }
     }
     const SpawnEntry* entry = GetInsectSpawnTable(time::GetCurrentDate());
-    const u32 value = netgame::Func2FF63C(s_SpawnRateTotal);
+    const u32 value = GetRandom(s_SpawnRateTotal);
     while (entry->rate <= value) {
         entry++;
     }

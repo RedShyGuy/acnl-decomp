@@ -22,10 +22,10 @@ void TourIslandBook::Build()
 }
 
 // 0x0027C824 (name is ours)
-s32 TourIslandBook::Add(const nn::math::VEC3* position)
+s32 TourIslandBook::Add(const Location* location)
 {
     const u32 num = s_Num;
-    s_Entries[num].position = *position;
+    s_Entries[num].location = *location;
     s_Entries[num].index = num;
     s_Num = num + 1;
     return s_Entries[s_Num - 1].index;

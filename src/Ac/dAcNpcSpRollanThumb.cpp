@@ -38,8 +38,8 @@ oml::framework::Result AcNpcSpRollan::UpdateFinalize()
     if (!m_Model.vf_0x2C()) {
         return oml::framework::RESULT_RETRY;
     }
-    if (!Func2FC0D0()[FLAG_REDECORATE]) {
-        Func2FC0D0()[FLAG_WAITING] = false;
+    if (!Func2FC0D0()->isSaharahRedecorating) {
+        Func2FC0D0()->isSaharahWaiting = false;
         g_Byte0x951155 = 0;
     }
     if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {

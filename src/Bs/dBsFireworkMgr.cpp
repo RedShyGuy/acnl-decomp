@@ -38,6 +38,7 @@
 #include "Sv/dSvInitiative.h"
 #include "time/time_Api.h"
 #include "weather/weather_MinuteSeed.h"
+#include "Other/dHelpers30.h"
 #include <cmath>
 #include <cstring>
 
@@ -206,7 +207,7 @@ void BsFireworkMgr::ChooseShots()
                 (time::GetCurrentDate()->hour == 2 && time::GetCurrentDate()->minute == 0))) {
         // the shots of the two fireworks items of the shop (E and F in their colors)
         u8 shots[2][2];
-        const SvFgName* items = &GetGardenPlus()->data.townData.shops.unk_0x17A24;
+        const SvNewYearHats* items = &GetGardenPlus()->data.townData.shops.newYearHats;
         if (items == NULL) {
             std::memset(shots, SHOT_E_COLOR_2, sizeof(shots));
         } else {
@@ -399,7 +400,7 @@ void BsFireworkMgr::FireColored(u32 particleId, s32 color, s32 positionIndex)
     m_Timers[slot] = FIREWORK_FRAMES;
     const bool isStarted = StartEffect(&m_Effects[slot], particleId, &m_Positions[slot]);
     // (the original tests the address of a member of the save data)
-    const void* shopData = &GetGardenPlus()->data.townData.shops.unk_0x17A24;
+    const void* shopData = &GetGardenPlus()->data.townData.shops.newYearHats;
     if (shopData != NULL) {
         const s32 set = (particleId == PARTICLE_CG_ENV_FIREWORKS_E) ? 0 : 1;
         s32 flash = -1;

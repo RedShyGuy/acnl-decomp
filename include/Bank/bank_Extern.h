@@ -13,6 +13,7 @@ class ResourceLoader;
 g3d::ResourceLoader* Func536700(); // 0x00536700
 
 class SvFgName;
+struct SvMyDesign;
 // GetItemClothesPart (the part of the clothes of an item; PlayerBottomsBank loads only item::CLOTHES_PART_BOTTOMS) is in Sv/dSvFgName.h
 // another shared graphics file (PlayerLegsBank without a socks item)
 struct SvPlayerAppearance;
@@ -26,8 +27,9 @@ struct ResModelData;
 } // namespace nw
 // whether an item can carry a My Design (for the tops)
 bool Func76BA5C(const SvFgName* item); // 0x0076BA5C
-// the design index of an owner (the value at +4 of the My Design keyword)
-const void* Func7133B4(const void* owner, u32 index); // 0x007133B4
+// the design of an index of the ten designs of a player (the designs themselves for an index of 10 or more; the value
+// at +4 of the My Design keyword)
+const SvMyDesign* Func7133B4(const SvMyDesign* designs, u32 index); // 0x007133B4
 
 class ExchangeModelBankBase;
 namespace g3d {

@@ -32,7 +32,7 @@ namespace {
 const f32 TALK_RANGE_UNITS = 1.5f;
 // how far the signs may be turned away from the player (AcSimpleTalkBase::m_Facing)
 const u16 SIGN_FACING_ANGLE = 0x2000;
-// museumShopUnlockState while the second floor of the museum is open (the sign shows the way there)
+// SvMuseumShop::unlockState while the second floor of the museum is open (the sign shows the way there)
 const u8 MUSEUM_SHOP_STATE_OPEN = 1;
 
 // a sign actor at a position, turned around y
@@ -74,7 +74,7 @@ bool BsIndoorPlateMgr::EndInitialize()
     const f32 range = FdInfo::UNIT_WORLD_SIZE_XF * TALK_RANGE_UNITS;
     const f32 rangeSquare = range * range;
     if (stage == stage::NAME_MUSEUM_ENTRANCE) {
-        const u8* state = &GetGardenPlus()->data.townData.shops.museumShopUnlockState;
+        const u8* state = &GetGardenPlus()->data.townData.shops.museumShop.unlockState;
         if (state != NULL && *state == MUSEUM_SHOP_STATE_OPEN) {
             for (u32 i = 0; i < sizeof(s_MuseumSigns) / sizeof(s_MuseumSigns[0]); i++) {
                 const Sign& sign = s_MuseumSigns[i];

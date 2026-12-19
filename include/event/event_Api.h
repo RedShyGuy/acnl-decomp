@@ -168,5 +168,7 @@ void Func58FA24(bool check, const nn::fnd::DateTimeParameters* date); // 0x0058F
 bool IsAnniversary(const nn::fnd::DateTimeParameters& date); // 0x0058EFF0
 // the date (from the registration of the player of GardenData+0x20) in this year; clampLeapDay: February 29 -> 28
 bool GetRegistrationDate(SvDate* date, bool clampLeapDay); // 0x0058F1D0
-void Func58F2B4(); // 0x0058F2B4
+// (the day change passes today and the date of the last save; both are not used) the town date becomes the
+// registration date when it is not set or earlier
+void Func58F2B4(const nn::fnd::DateTimeParameters* today, const nn::fnd::DateTimeParameters* saved); // 0x0058F2B4
 } // namespace event

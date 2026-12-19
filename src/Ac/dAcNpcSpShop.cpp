@@ -421,7 +421,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
     SvFgName found = Func6FABF0(unitX, unitZ);
     if (kind == UNIT_KIND_COUNTER && (GetFgNameId(&found) == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_BOX ||
                                       GetFgNameId(&found) == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_SIGN)) {
-        const SvFgName* items = GetGardenPlus()->data.townData.shops.unk_0x13428;
+        const SvFgName* items = GetGardenPlus()->data.townData.shops.unk_0x13428.items;
         if (items != NULL) {
             found = Func713BA4(items, Func564C4C(unitX, unitZ));
         }
@@ -454,7 +454,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
             value = Func76AA18(&found);
             if (m_Index == PROC_AC_NPC_SP_SHOP_TUBUKICHI || m_Index == PROC_AC_NPC_SP_SHOP_MAMEKICHI ||
                 (m_Index == PROC_AC_NPC_SP_SHOP_GARDENING &&
-                 GetGardenPlus()->data.townData.shops.leifUnlockStatus >= 3)) {
+                 GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 3)) {
                 const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
                 if (shop != NULL && (Func711E18(shop) || shop->IsDayBeforeRenovation())) {
                     value /= 2;

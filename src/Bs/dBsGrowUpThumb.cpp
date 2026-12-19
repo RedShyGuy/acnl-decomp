@@ -51,8 +51,6 @@ const u8 BG_KIND_NO_UPDATE_1 = 11;
 const u8 BG_KIND_NO_UPDATE_2 = 12;
 const u8 BG_KIND_NO_UPDATE_3 = 13;
 const u8 BG_KIND_NO_UPDATE_4 = 16;
-// the bit set in the town data while it rains or snows (Func2FF88C)
-const u8 RAIN_BIT = 2;
 
 // the stages the change of the day happens on
 DECOMP_ALWAYS_INLINE bool IsGrowUpStage()
@@ -120,7 +118,7 @@ void BsGrowUp::UpdateWait()
         return;
     }
     // (the saved time moved: once more against it)
-    SvTime saved = GetGardenPlus()->data.townData.savedTime;
+    SvTime saved = GetGardenPlus()->data.townData.dayInfo.savedTime;
     if (!time::SvTimeIsValid(&saved) || m_IsLastDay) {
         return;
     }
@@ -132,7 +130,7 @@ void BsGrowUp::UpdateWait()
 // 0x001174C8
 void BsGrowUp::EnterWait()
 {
-    m_NextDay = GetGardenPlus()->data.townData.savedTime;
+    m_NextDay = GetGardenPlus()->data.townData.dayInfo.savedTime;
     if (!time::SvTimeIsValid(&m_NextDay)) {
         m_NextDay = Func31285C(time::GetCurrentDate());
         time::SvTimeNormalize(&m_NextDay);
@@ -201,7 +199,7 @@ oml::framework::Result BsGrowUp::Calc()
     const weather::Weather weather = weather::GetCurrentWeather();
     if (weather == weather::WEATHER_RAIN || weather == weather::WEATHER_HEAVY_RAIN || weather == weather::WEATHER_SNOW ||
         weather == weather::WEATHER_HEAVY_SNOW) {
-        Func2FF88C(reinterpret_cast<u8*>(&GetGardenData()->townData.savedTime), RAIN_BIT);
+        GetGardenData()->townData.dayInfo.SetFlag(SvTownDayInfo::FLAG_RAINED_TODAY);
     }
     return oml::framework::RESULT_SUCCESS;
 }

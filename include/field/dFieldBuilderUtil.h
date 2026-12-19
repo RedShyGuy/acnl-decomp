@@ -52,6 +52,10 @@ public:
     ::ssys::ma::LoadSplit m_File; // 0x00
 };
 
+// (name is ours; game code that is not decompiled yet, the array at 0x009B4B08) the layouts of items of the grounds
+// (Func6E565C returns one of them)
+extern FgDataLoader g_FgDataLayouts[5];
+
 // (for mutil::BaseResourceMgr<FgDataLoader, N>: the loader starts with an alignment of 0)
 DECOMP_ALWAYS_INLINE bool StartResourceLoad(FgDataLoader& resource, const char* name, sead::Heap* heap, u32)
 {

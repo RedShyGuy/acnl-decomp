@@ -592,7 +592,7 @@ SvFgName PickInteriorItemForHistory(const SvNpcHomeHistory* history)
     SvFgNameSet set;
     AddInteriorItems(&set);
     if (history != NULL) {
-        SvPlayer* player = GetGardenPlus()->data.players.Find(&history->unk_0x0);
+        SvPlayer* player = GetGardenPlus()->data.players.Find(&history->unk_0x0.playerData);
         if (!set.RemoveUnlocked(player)) {
             AddInteriorItems(&set);
             set.KeepUnlocked(NULL);

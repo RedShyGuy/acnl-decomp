@@ -133,5 +133,3 @@ const char* GetPlanFenceName(u8 structure); // 0x006CBE40
 bool Func5CB054(u8 structure); // 0x005CB054
 // SvTownFlags::unk_0x0_0 of the town (the symbol tree uses its first model "sobj_symboltree_pre")
 bool Func6CBAA8(); // 0x006CBAA8
-// SvPwpProject::unk_0x2 is 4
-bool Func70BEF4(const SvPwpProject* project); // 0x0070BEF4

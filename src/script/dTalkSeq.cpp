@@ -20,11 +20,13 @@
 #include "script/dRenderBase.h"
 #include "script/dRenderTag.h"
 #include "script/dScriptExtern.h"
+#include "Sv/dSvDayChangeB.h"
 #include "script/dTalkMeasure.h"
 #include "script/dTalkWin.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
 #include "Item/item_Api.h"
+#include "field/dStrcMap.h"
 
 namespace script {
 // 0x005FC7F0
@@ -1338,7 +1340,7 @@ void TalkSeq::Tag10_5(const Tag* tag)
 {
     u16 labels[6];
     GetTagArgs(tag, labels, 6);
-    u32 value = event::Func118C8C(GetGardenPlus()->data.npcData.npcs);
+    u32 value = Func118C8C(GetGardenPlus()->data.npcData.npcs);
     if (value < 5) {
         value = 5;
     } else if (value > 10) {
@@ -1667,7 +1669,7 @@ void TalkSeq::Tag10_25(const Tag* tag)
         nnnstdMemCpy(&labels[i], param, sizeof(u16));
         param += sizeof(u16);
     }
-    s32 result = Func240734(value);
+    s32 result = GetStructureBuildState(value);
     u32 index;
     if (result == 2) {
         index = 0;
@@ -1725,7 +1727,7 @@ void TalkSeq::Tag10_29(const Tag* tag)
     if (player != NULL && player->playerInfo.IsValid()) {
         for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
             const SvFgName* item = player->inventory.GetItem(i);
-            u32 kind = Func768FF8(item);
+            u32 kind = GetItemEatKind(item);
             if (kind == 1 || kind == 2) {
                 index = 0;
             }

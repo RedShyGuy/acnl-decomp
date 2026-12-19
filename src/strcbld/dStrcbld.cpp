@@ -18,6 +18,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvGardenPlus.h"
+#include "field/dStrcMap.h"
 
 namespace {
 // (inline) the absolute value of a difference, taken as a float
@@ -298,7 +299,7 @@ bool PlaceStructureInBlockBest(const Vector2i& block, u8 structure, sead::Random
         FieldRect area(footprint);
         area += position;
         Field* field = stage::GetField(FIELD_NAME_TOWN);
-        const u16 townFruit = GetFgNameId(&GetGardenPlus()->data.townData.townFruit);
+        const u16 townFruit = GetFgNameId(&GetGardenPlus()->data.townData.dayInfo.townFruit);
         u32 value = 0;
         const FieldRect::iterator areaEnd = area.end();
         for (FieldRect::iterator it = area.begin(); it != areaEnd; ++it) {

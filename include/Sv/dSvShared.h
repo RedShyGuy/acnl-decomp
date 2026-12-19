@@ -141,8 +141,9 @@ void ClearSharedDataOfPlayer(SvSharedData* shared, u32 index); // 0x001DF84C
 struct SvStorageDataUnk14E54Head {
     // (inline in the original, defined in the .cpp) the constructor clears the record
     SvStorageDataUnk14E54Head();
-    // (inline in the original) cleared: no person, no date, no town, no villagers (0xFFFF), unk_0x60 -1
-    void Clear();
+    // (inline in the original, one out-of-line copy without a caller in code.bin) cleared: no person, no date, no town,
+    // no villagers (0xFFFF), unk_0x60 -1
+    void Clear(); // 0x002A7634
 
     /* 0x0000 */ u32 unk_0x0; // 3 when the record is set (AcNpcNml::TalkRcpt 0x64AFA4 only uses those)
     /* 0x0004 */ SvPersonalId unk_0x4; // the player (the talk sets their name, town and the impression unk_0x60)
@@ -257,11 +258,14 @@ struct SvStorageDataUnk153FC8 {
 ASSERT_SIZE(SvStorageDataUnk153FC8, 0x30);
 
 struct SvStorageDataUnk153FC968 {
-    // (game code, not decompiled yet) cleared
+    // cleared (src/Other/dDayHelpers2.cpp)
     SvStorageDataUnk153FC968(); // 0x00615FF8
     void Clear(); // 0x00615FE0
+    // (name is ours) the letters and digits of src up to the first other character are copied; the rest of the 16
+    // bytes becomes 0 (src is checked with IsAlphanumeric16 first, SvStorageDataUnk153FCCA8::Set)
+    void CopyAlphanumeric16(const char* src); // 0x00615F88
 
-    /* 0x0000 */ u8 unk_0x0[0x10];
+    /* 0x0000 */ u8 unk_0x0[0x10]; // 16 letters or digits (a code; meaning unknown)
 };
 ASSERT_SIZE(SvStorageDataUnk153FC968, 0x10);
 
@@ -295,6 +299,37 @@ struct SvStorageDataUnk153FCInsect {
 };
 ASSERT_SIZE(SvStorageDataUnk153FCInsect, 0xCA8);
 
+// (names are ours) the 22-byte part of the entries of the second record (+0x10; SvStorageDataUnk153FCCA8::Set copies it
+// word by word, meaning unknown)
+#pragma pack(push, 2)
+struct SvStorageDataUnk153FCCB8 {
+    // everything is cleared (name is ours)
+    void Clear(); // 0x0061600C
+
+    /* 0x0000 */ u32 unk_0x0[5];
+    /* 0x0014 */ u16 unk_0x14;
+};
+#pragma pack(pop)
+ASSERT_SIZE(SvStorageDataUnk153FCCB8, 0x16);
+
+// (names are ours) an entry of the second record of SvStorageDataUnk153FC (four of them; the constructor clears all
+// but unk_0x10, Clear everything)
+struct SvStorageDataUnk153FCCA8 {
+    // (src/Other/dDayHelpers.cpp)
+    SvStorageDataUnk153FCCA8(); // 0x002A7610
+    void Clear(); // 0x002A75E8
+    // if text is 16 letters or digits: code, unk_0x10 and unk_0x26 are set, unk_0x27 = 1
+    void Set(const char* text, const SvStorageDataUnk153FCCB8* data, u8 value); // 0x002A7578
+
+    /* 0x0000 */ SvStorageDataUnk153FC968 code;
+    /* 0x0010 */ SvStorageDataUnk153FCCB8 unk_0x10;
+    /* 0x0026 */ u8 unk_0x26;
+    /* 0x0027 */ u8 unk_0x27; // 1 after Set
+    /* 0x0028 */ u32 unk_0x28;
+};
+ASSERT_SIZE(SvStorageDataUnk153FCCA8, 0x2C);
+ASSERT_OFFSET(SvStorageDataUnk153FCCA8, unk_0x26, 0x26);
+
 // The records of the Bug-Off and (by the namespace svfscnve of the functions) the Fishing Tourney (names are ours).
 struct SvStorageDataUnk153FC {
     SvStorageDataUnk153FC(); // 0x0027A4BC
@@ -305,7 +340,8 @@ struct SvStorageDataUnk153FC {
     void ClearPlayer(u32 index); // 0x0027A3F8
 
     /* 0x0000 */ SvStorageDataUnk153FCInsect unk_0x0;
-    /* 0x0CA8 */ u8 unk_0xCA8[0xBC]; // four entries of 0x2C and three words (Func27A458)
+    /* 0x0CA8 */ SvStorageDataUnk153FCCA8 unk_0xCA8[4];
+    /* 0x0D58 */ u32 unk_0xD58[3]; // (cleared by the constructor and Func27A458)
 };
 ASSERT_SIZE(SvStorageDataUnk153FC, 0xD64);
 

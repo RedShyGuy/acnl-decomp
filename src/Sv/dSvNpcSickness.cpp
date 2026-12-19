@@ -231,31 +231,30 @@ void SvNpcSickness::SendThanks()
         SvFgName present;
         u32 kind;
         if (days[i] == 2) {
-            present = Func5BB4D0(1, NULL, 0);
+            present = PickVillagerGift(1, NULL, 0);
             kind = 1;
         } else if (days[i] == 3) {
-            present = Func5BB4D0(0, history, npc->npc.villagerId);
+            present = PickVillagerGift(0, history, npc->npc.villagerId);
             kind = 0;
         } else {
-            present = Func5BB4D0(2, NULL, 0);
+            present = PickVillagerGift(2, NULL, 0);
             kind = 2;
         }
         SvMail mail;
-        Func30D044(&mail, npc->npc.villagerId, history, 5, present, -1);
-        if (Func30D88C(npc, &mail, history, 1, 1, 0)) {
+        Func30D044(&mail, npc->npc.villagerId, &history->unk_0x0, 5, present, -1);
+        if (Func30D88C(npc, &mail, &history->unk_0x0, 1, 1, NULL)) {
             for (s32 j = 0; j < 3; j++) {
                 if (IsSamePlayer(&medicineGivers[j], giver)) {
                     netgame::ClearPlayerId(&medicineGivers[j]);
                 }
             }
         } else {
-            // (the giver is a player of the town: the record starts with its player id)
-            SvPlayer* player = players->Find(reinterpret_cast<const SvPersonalId*>(giver));
+            SvPlayer* player = players->Find(giver);
             if (player != NULL && npc != NULL) {
                 Func30D960(&player->filledWithFF, 5, npc->npc.villagerId, kind, 0);
             }
         }
-        SvAddActivityOf(SV_ACTIVITY_VILLAGER_FAVOR, reinterpret_cast<const SvPersonalId*>(giver), 1);
+        SvAddActivityOf(SV_ACTIVITY_VILLAGER_FAVOR, giver, 1);
     }
 }
 
@@ -331,16 +330,16 @@ SvFgName SvNpcSickness::GetReward(const SvPersonalId* player, const SvNpcHomeHis
     }
     SvFgName item;
     if (days == 2) {
-        item = Func5BB4D0(1, history, 0);
+        item = PickVillagerGift(1, history, 0);
     } else if (days == 3) {
         const SvNpc* npc = static_cast<const SvNpc*>(event::Func300928(GetGardenPlus()->data.npcData.npcs, villager));
         if (npc != NULL) {
-            item = Func5BB4D0(0, history, npc->npc.villagerId);
+            item = PickVillagerGift(0, history, npc->npc.villagerId);
         } else {
-            item = Func5BB4D0(1, history, 0);
+            item = PickVillagerGift(1, history, 0);
         }
     } else {
-        item = Func5BB4D0(2, history, 0);
+        item = PickVillagerGift(2, history, 0);
     }
     return item;
 }

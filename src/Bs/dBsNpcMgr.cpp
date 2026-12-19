@@ -66,6 +66,9 @@
 #include "field/field_Extern.h"
 #include "bg/bg_Extern.h"
 #include <new>
+#include "field/dStrcMap.h"
+#include "script/dScriptExtern.h"
+#include "Other/dHelpers30.h"
 
 // the globals of the file (names are ours)
 // 0x00951140
@@ -421,7 +424,7 @@ void BsNpcMgr::SetupAccessory()
     if (stage::IsKind(stage::KIND_NPC_HOUSE, stage::GetCurrent()) && event::IsActive(event::EVENT_ID_PLAYER_BIRTHDAY)) {
         const s32 index = stage::GetNpcHouseIndex(stage::GetCurrent());
         void* npc = event::Func300928(GetGardenPlus()->data.npcData.npcs, index);
-        if (npc != NULL && Func11A3A8(npc)) {
+        if (npc != NULL && Func11A3A8(static_cast<SvNpc*>(npc))) {
             m_AccessoryKind = 0;
         }
     }
@@ -790,11 +793,11 @@ bool BsNpcMgr::HasYutaroLamp()
                 }
             }
         }
-        void* house = Func70FA3C(reinterpret_cast<u8*>(GetGardenPlus()) + 0x71900, SvGetPlayerSaveNo());
-        for (u32 room = 0; room < 4; room++) {
-            for (u32 z = 0; z < 9; z++) {
-                for (u32 x = 0; x < 10; x++) {
-                    if (IsYutaroLamp(Func770034(house, room, z, x))) {
+        SvSecretStorage* storage = Func70FA3C(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo());
+        for (u32 holder = 0; holder < 4; holder++) {
+            for (u32 page = 0; page < 9; page++) {
+                for (u32 slot = 0; slot < 10; slot++) {
+                    if (IsYutaroLamp(GetSecretStorageItem(storage, holder, page, slot))) {
                         return true;
                     }
                 }
@@ -1168,7 +1171,7 @@ bool BsNpcMgr::CreateMaiko()
     if (!m_SpBanks.Create(HeapInit::s_pStageHeap, 2)) {
         return false;
     }
-    if (::Func2FC0D0()[21] == 0) {
+    if (::Func2FC0D0()->isMaikoFollowing == 0) {
         return true;
     }
     stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "lom");
@@ -1202,7 +1205,7 @@ bool IsPlayerGhostPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg
             return false;
         }
     }
-    return GetFieldItemKindAt(x, z) != FIELD_ITEM_KIND_UNKNOWN_92;
+    return GetTownStructureAt(x, z) != STRUCTURE_ISLAND_STORAGE_BIN;
 }
 
 // 0x00174164 (name is ours)
@@ -1293,7 +1296,7 @@ void BsNpcMgr::Func699540()
     if (index < 0) {
         return;
     }
-    void* npcs = GetGardenPlus()->data.npcData.npcs;
+    SvNpc* npcs = GetGardenPlus()->data.npcData.npcs;
     const s32 house = stage::GetNpcHouseIndex(stage::GetCurrent());
     if (house != Func119244(npcs) && index < 2) {
         Func51E3EC(index + 1);
@@ -2178,7 +2181,7 @@ bool BsNpcMgr::PickAprilFoolsVillager()
             isChosen = true;
             continue;
         }
-        const u32 value = Func119FFC(npc, 1);
+        const u32 value = GetNpcSleepHour(npc, 1);
         if (value < bestValue) {
             bestValue = value;
             best = i;
@@ -2552,10 +2555,10 @@ DECOMP_EMIT_COPY inline bool BsNpcMgr::HasCleaningVisit()
     }
     const u8 bits = host->playerFlags.unk_0x19_1 | host->playerFlags.unk_0x19_2 | host->playerFlags.unk_0x19_3;
     if (!(bits & (reinterpret_cast<const u8*>(&host->playerFlags)[1] >> 1))) {
-        GetGardenData()->townData.unk_0x1CA90 &= ~0x80;
+        GetGardenData()->townData.weedingFlags &= ~0x80;
         GetGardenData()->townData.townFlags.unk_0xA_6 = false;
     }
-    return (GetGardenPlus()->data.townData.unk_0x1CA90 & 0x80) != 0;
+    return (GetGardenPlus()->data.townData.weedingFlags & 0x80) != 0;
 }
 
 // 0x0069C944
@@ -3189,10 +3192,10 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
         return true;
     }
     SvNpcData* data = GetGardenData()->GetNpcData();
-    if (!Func309DC8(reinterpret_cast<u8*>(data) + 0x17436)) {
+    if (!Func309DC8(&data->unk_0x173F0.unk_0x46)) {
         return false;
     }
-    return reinterpret_cast<const u8*>(&data->unk_0x173F0)[79] < 4;
+    return data->unk_0x173F0.unk_0x46.unk_0x9 < 4;
 }
 
 // the special characters in the word list (built by a static initializer of several files)
@@ -4031,7 +4034,7 @@ bool BsNpcMgr::CreateResetCenterNpcs()
         withDon = true;
         index = 3;
     } else {
-        const u32 random = netgame::Func2FF63C(100);
+        const u32 random = GetRandom(100);
         if (random < 30) {
             index = 4;
         } else if (random < 60) {
@@ -4463,7 +4466,7 @@ bool BsNpcMgr::CreateVillageNpcs()
     if (host != NULL && (reinterpret_cast<const u8*>(&host->playerFlags)[0x12] >> 7)) {
         // Kapp'n at the dock (structure 92)
         nn::math::VEC3 position(x, 0.0f, z);
-        if (netgame::GetStructurePosition(&position, 92)) {
+        if (GetStructureUnitPosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
             position.x += FdInfo::UNIT_WORLD_SIZE_XF * 2.5f;
             position.z += FdInfo::UNIT_WORLD_SIZE_XF * 6.5f;
         }
@@ -4487,7 +4490,7 @@ bool BsNpcMgr::CreateVillageNpcs()
             (reinterpret_cast<const u8*>(&current->playerFlags)[0x13] & 0x20)) {
             // Tortimer announces the island (AcNpcSpKotobukiAnnounce)
             nn::math::VEC3 position(x, 0.0f, z);
-            if (netgame::GetStructurePosition(&position, 92)) {
+            if (GetStructureUnitPosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
                 position.x += FdInfo::UNIT_WORLD_SIZE_XF * 2.0f;
                 position.z += FdInfo::UNIT_WORLD_SIZE_XF * 6.0f;
             }

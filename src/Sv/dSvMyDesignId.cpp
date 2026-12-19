@@ -85,9 +85,9 @@ SvMyDesign* GetDesign(u16 id)
     case DESIGN_KIND_VILLAGER:
         return &Func305AC0(GetGardenData()->GetNpcData()->npcs, sub)->pattern;
     case DESIGN_KIND_DISPLAY:
-        return GetGardenData()->townData.shops.ableDisplays.GetDesign(index);
+        return GetGardenData()->townData.shops.ableSisters.displays.GetDesign(index);
     case DESIGN_KIND_RETAIL:
-        return &GetGardenData()->townData.shops.reTailItemDesign[index & 7];
+        return &GetGardenData()->townData.shops.reTail.designs[index & 7];
     case DESIGN_KIND_EXHIBIT:
         return GetGardenData()->townData.museum.GetExhibit(sub)->GetPoster();
     case DESIGN_KIND_STAND:
@@ -123,13 +123,13 @@ u16 FindDesignId(const SvMyDesign* design)
             }
         }
     }
-    SvAbleDisplays* displays = &GetGardenData()->townData.shops.ableDisplays;
+    SvAbleDisplays* displays = &GetGardenData()->townData.shops.ableSisters.displays;
     for (u16 i = 0; i < 8; i++) {
         if (displays->GetDesign(i) == design) {
             return (DESIGN_KIND_DISPLAY << 8) | i;
         }
     }
-    SvMyDesign* retail = GetGardenData()->townData.shops.reTailItemDesign;
+    SvMyDesign* retail = GetGardenData()->townData.shops.reTail.designs;
     for (u16 i = 0; i < 8; i++) {
         if (&retail[i & 7] == design) {
             return (DESIGN_KIND_RETAIL << 8) | i;

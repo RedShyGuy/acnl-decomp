@@ -68,11 +68,11 @@ u16 GetNpcId(const NpcIdOrModelName* npc); // 0x001B5EC8
 // campground when it is false; ModuleIndoor imports it)
 bool HasPlayerMetSpNpc(const u32* npcId, const SvPlayer* player); // 0x001B5CEC
 
-// (no caller in code.bin, no import; meaning unknown)
+// (called by UpdateCampgroundDay 0x106994; meaning unknown)
 void Func1B6328(u32* p, u32 value); // 0x001B6328
 
 // the value times a random factor from [min, max), rounded up (called eight times by Func314144, which fills the
-// SvEncValues before the turnip prices; name is ours)
+// turnip prices SvTurnipPrices; name is ours)
 u32 GetRandomScaledValue(const SvEncValue* value, f32 max, f32 min); // 0x001B6380
 
 // (game code that SvCampground::SetRightCampingCar calls, not decompiled yet; names after the addresses, meanings unknown)

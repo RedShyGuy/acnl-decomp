@@ -675,7 +675,7 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
             for (u32 i = 0; i < 3; i++) {
                 if (placePlayers[i].IsValid()) {
                     SvPlayerData* players = &GetGardenPlus()->data.players;
-                    SvPlayer* found = players->Find(&placePlayers[i]);
+                    SvPlayer* found = players->Find(&placePlayers[i].playerData);
                     SvPlayer* player = SvGetPlayer(static_cast<PlayerSaveNumber>(players->GetIndex(found)));
                     if (!(flags & 2) && player != NULL) {
                         reinterpret_cast<u8&>(player->specialMail.natLetter) |= 1 << i;
@@ -708,9 +708,9 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
             } else if (i == 2) {
                 prize = SvFgName::NAME_BRONZE_BUG_TROPHY;
             }
-            if (mail.Func306374("Mail_SP_Kameyama", i + 1, &player->playerInfo, &paper, 17, 0)) {
+            if (mail.Func306374("Mail_SP_Kameyama", i + 1, &player->playerInfo, &paper, 17, NULL)) {
                 mail.Func769154(SvFgName(static_cast<SvFgName::ID>(prize)), 0);
-                if (mail.Func2FF418(1, 1, 0)) {
+                if (mail.Func2FF418(1, 1, NULL)) {
                     reinterpret_cast<u8&>(player->specialMail.natLetter) &= ~bit;
                 }
             }

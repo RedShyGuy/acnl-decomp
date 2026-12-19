@@ -6,6 +6,12 @@
 
 #include "decomp.h"
 
+// (only dHelpers30.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline SvDate constructor, which the
+// Thumb game code calls)
+#ifndef SV_COMMON_EMIT_COPY
+#define SV_COMMON_EMIT_COPY
+#endif
+
 // The 64-bit values of the save data have an alignment of 4 in the original (ARMCC reads them with ldm/stm, the time
 // constructor copies with __ARM_common_memcpy4_8, and they lie at offsets that are only multiples of 4), so the save
 // structures need no packing for them (names are ours).
@@ -25,7 +31,12 @@ struct SvEncValue {
     u32 Get() const; // 0x003037DC
     void Sub(u32 value); // 0x00614810
 
-    /* 0x0000 */ u32 data[2];
+    // (names are ours) the obfuscated word, the random key added before the rotation, the random rotation 0..25
+    // and the check byte of the word
+    /* 0x0000 */ u32 word;
+    /* 0x0004 */ u16 key;
+    /* 0x0006 */ u8 shift;
+    /* 0x0007 */ u8 check;
 };
 ASSERT_SIZE(SvEncValue, 0x8);
 
@@ -35,6 +46,10 @@ struct SvTime {
     static const s64 NONE = 0x7FFFFFFFFFFFFFFFll;
 
     SvTime(s64 time = NONE); // 0x005CEA18 (name is ours)
+    // (ARMCC's out-of-line copy of the implicit assignment, called from the Thumb code; its tail call of
+    // __ARM_common_memcpy4_8 became a nop that falls into it)
+    // (defaulted, so that it stays trivial: a user-provided body made GCC copy SvTime members one by one everywhere)
+    SV_COMMON_EMIT_COPY SvTime& operator=(const SvTime& other) = default; // 0x00307F1C
 
     /* 0x0000 */ SvS64 value;
 };
@@ -42,7 +57,8 @@ ASSERT_SIZE(SvTime, 0x8);
 
 struct SvDate {
     // (names are ours) cleared / cleared and set (SetSvDate)
-    constexpr SvDate() : year(0), month(0), day(0) {} // 0x003020B8
+    // 0x00300734 (copy)
+    SV_COMMON_EMIT_COPY constexpr SvDate() : year(0), month(0), day(0) {} // 0x003020B8
     SvDate(u16 year, u8 month, u8 day); // 0x005CBA08
     // (name is ours) the date is set (like SetSvDate 0x005CB9F8, with another order of the stores)
     DECOMP_NOINLINE void Set(u16 year, u8 month, u8 day); // 0x0020DE04

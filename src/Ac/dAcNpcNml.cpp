@@ -33,6 +33,7 @@
 #include "Sv/dSvNpc.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
+#include "Other/dHelpers30.h"
 
 extern const u16 g_AcNpcDefaultAnims[4];
 
@@ -150,7 +151,7 @@ void AcNpcNml::vf_0x11C()
 // 0x00632140 slot 0x198 | virtual slot, introduced by AcNpcNml
 void AcNpcNml::vf_0x198()
 {
-    Func112E14(m_pSvNpc, &SvFgName::s_Empty);
+    Func112E1C(m_pSvNpc, &SvFgName::s_Empty); // (through the veneer 0x00112E14)
 }
 
 // 0x00632154 slot 0x150 | virtual slot, introduced by AcNpc
@@ -200,7 +201,7 @@ void AcNpcNml::Func6321E0(TalkRcpt* talk)
     }
     SvNpcHomeHistory* data = Func30A1C4(npc, &player->playerInfo);
     if (data != NULL) {
-        Func30869C(data, player, flag5, notFlag6, 0, 0);
+        Func30869C(data, player, flag5, notFlag6, NULL, NULL);
     } else {
         data = Func113008(npc, player, flag5);
         if (data == NULL) {
@@ -625,7 +626,7 @@ bool AcNpcNml::FeelingCtrl::CanShow()
         // the villager of the house of the stage (in its house the feeling is always shown)
         const s32 villager = Func31336C(stage::GetCurrent());
         void* npc = event::Func300928(&GetGardenPlus()->data.npcData.npcs, villager);
-        if (npc == NULL || !Func11A3A8(npc)) {
+        if (npc == NULL || !Func11A3A8(static_cast<SvNpc*>(npc))) {
             const SvPlayerUnk8F77& unk = player->unk_0x8F77;
             const bool isSame = unk.unk_0x11_6 && !unk.unk_0x11_7 && villager == unk.unk_0x11_2;
             if (!isSame && !player->playerFlags.unk_0x5_2 && npc != NULL && Func11A7F6(npc, netgame::GetDefaultSaveNo(4))) {

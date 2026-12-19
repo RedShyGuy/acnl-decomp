@@ -1729,8 +1729,7 @@ void BsMenuMyDesign::SetupIcons()
         MyDesignDragIconNode* node = &m_Nodes[i];
         node->Setup(i, &m_Reader);
         node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-        node->m_pDesign = const_cast<SvMyDesign*>(
-            static_cast<const SvMyDesign*>(Func7133B4(designs, Func7133A0(designs, static_cast<u8>(i)))));
+        node->m_pDesign = const_cast<SvMyDesign*>(Func7133B4(designs, Func7133A0(designs, static_cast<u8>(i))));
         node->Refresh();
         node->MyDesignDragIconNode::SetSounds(true);
         g_FormatBuffer.format("%s_%02d", "B_dsgn", i);

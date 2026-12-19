@@ -328,6 +328,8 @@ struct SvPlayerFlags {
     bool SetValue(u32 index, u32 value); // 0x001E29C4
     // (name is ours, after the field) unk_0xA_6 = isSet != 0 (BsNpcMgr::Func117AD8 sets it in a player house)
     void SetUnk_0xA_6(u32 isSet); // 0x001E29AC
+    void SetUnk_0x31_5(u32 isSet); // 0x001E1E50
+    void AddUnk_0x17_7(s32 value); // 0x001E1E68
 
     /* 0x0000.0 */ u8 unk_0x0_0 : 4;
     /* 0x0000.4 */ u8 playerSetNameAndTownName : 1; // most likely player set their name and townname
@@ -581,7 +583,8 @@ struct SvPlayerFlags {
     /* 0x002B.6 */ u8 unk_0x2B_6 : 1; // after talking to cat in train at beginning of game
     /* 0x002B.7 */ u8 unk_0x2B_7 : 1;
     /* 0x002C.0 */ u8 unk_0x2C_0 : 1;
-    /* 0x002C.1 */ u8 unk_0x2C_1 : 2;
+    /* 0x002C.1 */ u8 unk_0x2C_1 : 2; // the letters of the Happy Home Designer import (0 none, 1 the first letter is due, 2 it
+    //                                   was sent, 3 done; src/anonymous/dSvPlayer.cpp)
     /* 0x002C.3 */ u8 unlockedHouseEditor : 1;
     /* 0x002C.4 */ u8 unk_0x2C_4 : 1;
     /* 0x002C.5 */ u8 unk_0x2C_5 : 1; // talking to harvey for the first time

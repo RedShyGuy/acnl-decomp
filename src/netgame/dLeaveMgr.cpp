@@ -2,6 +2,7 @@
 #include "netgame/dLeaveMgr.h"
 
 #include "netgame/dGameFunctions.h"
+#include "Other/dHelpers30.h"
 #include "netgame/dNetGameMgr.h"
 #include "netgame/dPacketId.h"
 #include "stage/stage_Api.h"
@@ -106,8 +107,8 @@ void netgame::LeaveMgr::Process()
         const void* parts[] = {&m_SaveBlock};
         const size_t partSizes[] = {s_SaveBlockSize};
         if (mgr->SendPacketBatch(player, parts, partSizes, 1, SYSTEM_PACKET_SAVE_BLOCK, 0, 0, 0)) {
-            ClearSaveBlock(&m_SaveBlock);
-            m_SaveBlock.m_IsValid = false;
+            ClearVillager(&m_SaveBlock.m_Npc);
+            m_SaveBlock.m_Flags = 0;
             m_State = STATE_WAIT_GUEST_SAVE;
         }
         break;
@@ -307,8 +308,8 @@ void netgame::LeaveMgr::StartLeave(bool isLocked)
     m_Confirm.Update(myNo, false);
     m_GuestConfirm.Update(myNo, false);
     m_GuestConfirm.Add(player);
-    ClearSaveBlock(&m_SaveBlock);
-    m_SaveBlock.m_IsValid = false;
+    ClearVillager(&m_SaveBlock.m_Npc);
+    m_SaveBlock.m_Flags = 0;
     if (IsHost()) {
         m_SaveBlock.Build(player);
         m_State = STATE_SEND_SAVE_BLOCK;

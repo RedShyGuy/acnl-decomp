@@ -5,8 +5,8 @@
 
 // RTTI 14TourIslandBook @ 0x008CBE4C
 // vtable 0x008F09DC (vptr 0x008F09E4), offset_to_top 0, 8 entries
-// The book of the field of an island tour (ADDRESS_BOOK_TOUR_ISLAND): the builders of the tour enter positions with Add
-// (the entries keep the position instead of a unit). Names are ours.
+// The book of the field of an island tour (ADDRESS_BOOK_TOUR_ISLAND): the structures of the tour are entered with Add
+// (PlaceTourStructure). Names are ours.
 class TourIslandBook : public ::AddressBook
 {
 public:
@@ -21,8 +21,8 @@ public:
     u32 GetNum() override; // 0x0071B51C slot 0x10
     // the entry (the first one when index is too large)
     Entry Get(u32 index) override; // 0x0071B4FC slot 0x14
-    // the next entry gets the position; returns its index
-    s32 Add(const nn::math::VEC3* position) override; // 0x0027C824 slot 0x18
+    // the next entry gets the location; returns its index
+    s32 Add(const Location* location) override; // 0x0027C824 slot 0x18
     void Clear() override; // 0x0027C7C0 slot 0x1C
 
     static u32 s_Num;

@@ -20,7 +20,6 @@ class Heap;
 namespace netgame {
 // Functions that netgame calls: game code that is not decompiled yet and helpers of netgame without their
 // own header (names are ours; FuncXXXXXX = named after the address while its purpose is unknown).
-void Func10DEA0(void* data); // 0x0010DEA0 (Thumb)
 void Func114828(); // 0x00114828 (Thumb)
 void Func1148DC(); // 0x001148DC (Thumb)
 void Func1AD28C(void* object, u32 param); // 0x001AD28C
@@ -36,7 +35,6 @@ bool Func23CBF0(); // 0x0023CBF0
 bool Func23CC18(); // 0x0023CC18
 // (the negation of Func48A83C)
 bool Func23CC7C(); // 0x0023CC7C
-bool GetStructurePosition(nn::math::VEC3_* position, u32 structure); // 0x00240574
 void AssignPlayerId(SvPlayerId* id, const SvPlayerId* other); // 0x0027A9E8
 void ClearPlayerId(SvPlayerId* id); // 0x0027AA48
 void PrepareSendGarden(SvGardenData* garden); // 0x0027AA74
@@ -47,7 +45,6 @@ void Func342FA8(u8* values); // 0x00342FA8
 // game)
 void Func7D22A4(s32 target, const u8* values); // 0x007D22A4
 void Func2D5DC0(); // 0x002D5DC0
-u32 Func2FF63C(u32 max); // 0x002FF63C
 void Func30048C(u32 a, u32 b); // 0x0030048C
 SvPlayer* Func3038EC(u32 saveNo); // 0x003038EC
 void Func3043F4(void* object); // 0x003043F4

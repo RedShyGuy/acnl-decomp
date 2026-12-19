@@ -45,7 +45,7 @@ void audio::bgm::StageOpusVillageDowntown::Setup(stage::Name stage)
         if (GetGardenPlus()->data.townData.shops.clubLol.unlockState == 2) {
             count++;
         }
-        if (GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus == 2) {
+        if (GetGardenPlus()->data.townData.shops.shampoodle.unlockStatus == 2) {
             count++;
         }
         if (GetGardenPlus()->data.townData.shops.kicks.unlockStatus == 2) {

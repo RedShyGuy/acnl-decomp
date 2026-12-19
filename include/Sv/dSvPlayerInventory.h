@@ -37,7 +37,7 @@ struct SvPlayerInventory {
     // (game code, not decompiled yet; names are ours) the items and appearances of two slots change places / the
     // appearance of a slot is set
     void Swap(u32 a, u32 b); // 0x00323820
-    void SetAppearance(u32 index, ItemAppearance appearance); // 0x00323894
+    bool SetAppearance(u32 index, ItemAppearance appearance); // 0x00323894 (false: index out of range)
 
     /* 0x0000 */ SvFgName items[0x10]; // SIZE
     /* 0x0040 */ u8 appearances[0x10]; // ItemAppearance (research name: item locks; the code reads and writes the appearance)

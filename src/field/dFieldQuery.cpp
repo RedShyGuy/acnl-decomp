@@ -1384,7 +1384,7 @@ void Func6FC05C(s32 x, s32 z, Field* field)
         GetGardenData()->townData.lostAndFound.Add(item, 1);
     } else {
         const u16 capsule = Func76BD80(item);
-        Func5BAAFC(&GetGardenData()->GetNpcData()->unk_0x1744C[1], capsule);
+        Func5BAAFC(&GetGardenData()->GetNpcData()->unk_0x1744C, capsule);
     }
     field->PlaceItem(SvFgName::s_Empty, x, z, 0);
     if (fgobj::Proc::Exists()) {

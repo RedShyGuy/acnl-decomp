@@ -54,3 +54,92 @@ SvTownDataUnkEE28::SvTownDataUnkEE28(const SvTownDataUnkEE28& other)
     ranks[1] = other.ranks[1];
     ranks[2] = other.ranks[2];
 }
+
+namespace {
+// the share in percent of a group by its rank (name is ours)
+// 0x0088F7A4
+const u32 s_RankShares[GROUP_NUM] = {55, 30, 13, 2};
+
+// (inline) the byte of the ranks of a kind (item::KIND_DUMMY_WALL / KIND_CARPET / KIND_DUMMY_FTR); other kinds get 27
+DECOMP_ALWAYS_INLINE u32 GetRanksOfKind(const SvTownDataUnkEE28* data, u8 kind)
+{
+    if (kind == item::KIND_DUMMY_WALL) {
+        return data->ranks[0];
+    }
+    if (kind == item::KIND_CARPET) {
+        return data->ranks[1];
+    }
+    if (kind == item::KIND_DUMMY_FTR) {
+        return data->ranks[2];
+    }
+    return 27;
+}
+
+// (inline) the group (item::GROUP_TOWN_0..3) that has a rank, from group 3 to group 0; 0 for none
+DECOMP_ALWAYS_INLINE u32 GetGroupOfRank(u32 ranks, u32 rank)
+{
+    if ((ranks & 3) == rank) {
+        return item::GROUP_TOWN_3;
+    }
+    ranks >>= 2;
+    if ((ranks & 3) == rank) {
+        return item::GROUP_TOWN_2;
+    }
+    ranks >>= 2;
+    if ((ranks & 3) == rank) {
+        return item::GROUP_TOWN_1;
+    }
+    if (((ranks >> 2) & 3) == rank) {
+        return item::GROUP_TOWN_0;
+    }
+    return 0;
+}
+} // namespace
+
+// 0x0070C060 (name is ours)
+u32 SvTownDataUnkEE28::GetGroupOfRank0(u8 kind) const
+{
+    return GetGroupOfRank(GetRanksOfKind(this, kind), 0);
+}
+
+// 0x0070C138 (name is ours)
+u32 SvTownDataUnkEE28::GetGroupOfRank1(u8 kind) const
+{
+    return GetGroupOfRank(GetRanksOfKind(this, kind), 1);
+}
+
+// 0x0070BFEC (name is ours)
+u32 SvTownDataUnkEE28::GetGroupOfRank2(u8 kind) const
+{
+    return GetGroupOfRank(GetRanksOfKind(this, kind), 2);
+}
+
+// 0x0070C0C4 (name is ours)
+u32 SvTownDataUnkEE28::GetGroupOfRank3(u8 kind) const
+{
+    return GetGroupOfRank(GetRanksOfKind(this, kind), 3);
+}
+
+// 0x0070C1AC (name is ours)
+u32 SvTownDataUnkEE28::GetShareOfGroup0(u8 kind) const
+{
+    return s_RankShares[(GetRanksOfKind(this, kind) >> 6) & 3];
+}
+
+// 0x0070C1E4 (name is ours)
+u32 SvTownDataUnkEE28::GetShareOfGroup1(u8 kind) const
+{
+    return s_RankShares[(GetRanksOfKind(this, kind) >> 4) & 3];
+}
+
+// 0x0070C220 (name is ours)
+u32 SvTownDataUnkEE28::GetShareOfGroup2(u8 kind) const
+{
+    return s_RankShares[(GetRanksOfKind(this, kind) >> 2) & 3];
+}
+
+// 0x0070C25C (name is ours)
+u32 SvTownDataUnkEE28::GetShareOfGroup3(u8 kind) const
+{
+    return s_RankShares[GetRanksOfKind(this, kind) & 3];
+}

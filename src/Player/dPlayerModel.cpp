@@ -560,7 +560,7 @@ void PlayerModel::UpdateRhythmHead(u16 id)
         if (m_IsRhythmHeadPlaying) {
             return;
         }
-        m_RhythmHeadIndex = netgame::Func2FF63C(s_RhythmHeadAnimNum);
+        m_RhythmHeadIndex = GetRandom(s_RhythmHeadAnimNum);
         const u16 anim = Func6E58D0(m_RhythmHeadIndex);
         m_PrevAnimIds[ANIM_SLOT_HEAD] = m_AnimIds[ANIM_SLOT_HEAD];
         m_AnimIds[ANIM_SLOT_HEAD] = anim;
@@ -659,7 +659,7 @@ bool PlayerModel::ExchangeParts()
     const s32 handBone = m_BoneIndices[BONE_R_HAND];
     ExchangeBankKeywordUnknown3 skinColor;
     Func20D3E8(&skinColor, m_Tan);
-    const void* designs = GetPlayerOfAppearance(m_pAppearance)->patterns;
+    const SvMyDesign* designs = GetPlayerOfAppearance(m_pAppearance)->patterns;
 
     // the cap, the head and the accessory: all loaded first, then one shown per frame
     PlayerCapBank* cap = GetCapBank();
@@ -1015,10 +1015,10 @@ u32 PlayerModel::Func70F240(bool isMale) const
 {
     (void)isMale;
     if (Func76B4D8(m_Outfit.GetTopWear())) {
-        return Func302F58(m_Outfit.GetTopWear()) != 0 ? 1 : 0;
+        return GetClothesSex(m_Outfit.GetTopWear()) != 0 ? 1 : 0;
     }
     if (Func71AEF8(&m_Outfit)->GetKind() != item::KIND_BOTTOMS) {
         return 1;
     }
-    return Func302F58(Func71AEF8(&m_Outfit)) != 0 ? 1 : 0;
+    return GetClothesSex(Func71AEF8(&m_Outfit)) != 0 ? 1 : 0;
 }

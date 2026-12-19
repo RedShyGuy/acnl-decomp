@@ -26,7 +26,7 @@ enum GroundKind : s32
     GROUND_KIND_UNKNOWN_3 = 3, // (UpdateScoopReady: the shovel bounces off when the ground around is a unit higher)
 };
 // the kind of ground of the unit x, z (the attributes of the units around are compared; name is ours)
-GroundKind GetGroundKind(s32 x, s32 z, bool unknown); // 0x00300B7C
+GroundKind GetGroundKind(s32 x, s32 z, FieldName field); // 0x00300B7C
 // functions with the actor of this player (PlayerGetActor(4)) when a balloon present has landed (on the ground / in the
 // water; meaning unknown; PlayerIdleAfterSlingshotShoot is in Player/dPlayerApi.h)
 // a count of the game after SvAddActivity / AddBadgeValue (meaning unknown; it works on the garden data)
@@ -89,7 +89,6 @@ extern void* g_pUnk7B2C88;
 bool Func150238(void* module, f32* scale, s32 id); // 0x00150238
 // the last three byte pairs of a BytePairPacket in the town data from SvTownData::savedTime (pairs at +0x10, number
 // +0x16, index of the last +0x17; meaning unknown)
-void Func52B188(void* object, u8 a, u8 b); // 0x0052B188
 // the columns of the season table 0x0095314C (23 season parts of ten columns; names are ours, after the callers)
 enum SeasonColumn
 {

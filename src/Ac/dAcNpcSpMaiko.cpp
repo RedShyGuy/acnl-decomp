@@ -29,6 +29,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvCensus.h"
 #include "Sv/dSvPlayer.h"
+#include "field/dStrcMap.h"
 
 // 0x0094EB2C
 AcNpcSpMaiko* AcNpcSpMaiko::s_pInstance;
@@ -133,7 +134,7 @@ bool AcNpcSpMaiko::vf_0x64(u32 id)
     if (actor->m_Index == PROC_AC_STRC_POST) {
         return false;
     }
-    const u8 structure = Func2405E4(actor->GetId(), 0);
+    const u8 structure = GetStructureOfActorId(actor->GetId(), STRC_UNIT_MAP_STAGE);
     switch (structure) {
     case 84:
     case 85:
@@ -663,10 +664,10 @@ void AcNpcSpMaiko::StartUnknown10()
 // 0x001F3960
 void AcNpcSpMaiko::WalkToDemoStructure()
 {
-    const u8 structure = Func2405E4(demo::Func241598(), 0);
+    const u8 structure = GetStructureOfActorId(GetEntranceStructureActorId(), STRC_UNIT_MAP_STAGE);
     if (structure != 252) {
         nn::math::VEC3 position;
-        netgame::GetStructurePosition(&position, structure);
+        GetStructureUnitPosition(&position, structure);
         const math::Angle16 angle = {0};
         vf_0xB8(11, &position, angle);
     }

@@ -16,24 +16,24 @@
 void SvTownShops::Clear()
 {
     shopZakka.Clear();
-    Func314144(&unk_0x179A4);
-    Func109FF4(ablesItems);
-    Func2A809C(labellesItems);
-    Func10B38C(&unk_0x132C0);
-    Func10A7FC(reddItems);
+    Func314144(&turnipPrices);
+    Func109FF4(&ableSisters);
+    Func2A809C(&labelle);
+    Func10B38C(&leif);
+    Func10A7FC(&redd);
     Func108B54(&kicks);
-    Func20D8E4(unk_0x13428);
-    Func10AB28(reTailPremiumItems);
-    Func10AF5C(&museumShopUnlockState);
-    Func10B6CC(nooksHomeItems);
+    Func20D8E4(&unk_0x13428);
+    Func10AB28(&reTail);
+    Func10AF5C(&museumShop);
+    Func10B6CC(&nooksHomes);
     Func108A98(&gracie);
     clubLol.Clear();
     Func108444(&dreamSuiteUnlockStatus);
     Func10A4A4(&fortuneTellerUnlockStatus);
-    Func10B438(&unk_0x17981[0xB]);
+    Func10B438(&shampoodle);
     Func20D628(islandShopItems);
-    Func10B1E0(&unk_0x17A24);
-    Func106BAC(campground.shopItems);
+    Func10B1E0(&newYearHats);
+    Func106BAC(&campground);
     unk_0x17A4C = SvDate();
     unk_0x17A50 = 0;
     for (u32 i = 0; i < 16; i++) {

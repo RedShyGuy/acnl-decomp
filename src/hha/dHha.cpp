@@ -90,7 +90,7 @@ DECOMP_ALWAYS_INLINE bool ForEachClothes(const SvFgName* item, u32 saveNo, T& fu
     u32 index = GetMannequinIndex(item);
     SvPlayer* player = netgame::Func3038EC(saveNo);
     if (player != NULL) {
-        SvMannequin* mannequin = Func71CDDC(player->mannequins, index);
+        SvMannequin* mannequin = player->mannequins.Get(index);
         func(mannequin->GetHat());
         func(mannequin->GetAccessory());
         func(mannequin->GetTops());
@@ -446,7 +446,7 @@ void SendLetters()
                                  &LetterCallback)) {
                 break;
             }
-            if (!mail.Func2FF418(7, 2, 0)) {
+            if (!mail.Func2FF418(7, 2, NULL)) {
                 break;
             }
             sent++;
@@ -468,7 +468,7 @@ void SendLetters()
             if (award != SvFgName::NAME_EMPTY) {
                 mail.Func769154(SvFgName(static_cast<SvFgName::ID>(award)), 0);
             }
-            if (!mail.Func2FF418(7, 2, 0)) {
+            if (!mail.Func2FF418(7, 2, NULL)) {
                 break;
             }
             received++;
@@ -1646,7 +1646,7 @@ void CountFengShuiItems(FengShuiCounts* counts, SvRoom* room, u32 saveNo, SvPlay
 }
 
 // 0x00700F14 (name is ours)
-void RecountFengShui(bool isEvaluated)
+void RecountFengShui(s32 days)
 {
     SvPlayerData* players = &GetGardenPlus()->data.players;
     for (u32 i = 0; i < 4; i++) {
@@ -1666,7 +1666,7 @@ void RecountFengShui(bool isEvaluated)
         }
     }
     UpdateFengShuiTotals();
-    if (isEvaluated) {
+    if (days != 0) {
         EvaluateAll();
     }
     SendLetters();

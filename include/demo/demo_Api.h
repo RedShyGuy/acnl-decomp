@@ -81,7 +81,7 @@ DECOMP_NOINLINE bool CheckOrder(OrderID id, bool checkState = false); // 0x00316
 DECOMP_NOINLINE bool IsAnyOrder(); // 0x00316D98
 
 void Initialize(bool all); // 0x0052C508
-// the first order of the game: talk to the actor of Func241598 or order 0
+// the first order of the game: talk to the actor of GetEntranceStructureActorId or order 0
 void StartFirstOrder(); // 0x0052CB00
 OrderID GetCurrentOrderId(); // 0x0052C4EC
 bool ConsumeFlag1(); // 0x0052C550

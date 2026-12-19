@@ -3,8 +3,10 @@
 // are the item IDs.
 
 // Normal Trees
-NAME_WILTED_BUSH = 0x0001,
-NAME_WILTED_TREE = 0x0002,
+// (1/2 swapped against the item list: Fg/Param/Fg.bin gives 1 the model fg_treeA_x and 2 fg_bush_x, and a wilting tree
+// sapling becomes 1, WiltSapling 0x00315A18)
+NAME_WILTED_TREE = 0x0001,
+NAME_WILTED_BUSH = 0x0002,
 NAME_WILTED_CEDAR_TREE = 0x0003,
 NAME_WILTED_PALM_TREE = 0x0004,
 NAME_WILTED_BAMBOO = 0x0005,

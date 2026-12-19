@@ -111,7 +111,7 @@ bool NpcAccessoryModel::Setup(u16 kind, ssys::ma::Allocator* allocator, g3d::Ske
     if (info->kind == stage::NpcInfo::KIND_ID) {
         const u32 value = GetVillagerPersonality(reinterpret_cast<const u16*>(&info->value));
         if (kind == ACCESSORY_NEW_YEARS_HAT) {
-            const SvFgName* hats = &GetGardenPlus()->data.townData.shops.unk_0x17A24;
+            const SvNewYearHats* hats = &GetGardenPlus()->data.townData.shops.newYearHats;
             if (hats != NULL) {
                 SvFgName hat = Func71CE28(hats, value <= 3);
                 switch (GetFgNameId(&hat)) {

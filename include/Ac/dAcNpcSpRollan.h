@@ -87,14 +87,6 @@ public:
         STATE_NUM = 9,
     };
 
-    // the bytes of Func2FC0D0 that Saharah uses (names are ours)
-    enum Flag
-    {
-        FLAG_WAITING = 1,       // she waits for the player (the event 7 sets it)
-        FLAG_REDECORATE = 2,    // the player leaves the house after paying (the event 7 in the house)
-        FLAG_IN_HOUSE = 3,      // she goes into the house of the player (vf_0x64)
-    };
-
     // the begin and update function of a state
     struct StateFuncs
     {
@@ -115,13 +107,13 @@ public:
     // 0x00210EE0 slot 0x04 (deleting dtor)
     // (not while BsNpcMgr has a player in its rectangles or Func69BA70 holds)
     bool vf_0x48(DemoActor* actor) override; // 0x00713F20 slot 0x48
-    // the actor id: only while FLAG_WAITING is set; the house of the own player: she goes into its main room
+    // the actor id: only while Func2FC0D0()->isSaharahWaiting is set; the house of the own player: she goes into its main room
     // (s_HouseNpcEntry); another structure (not 252, not one whose inside is the stage 165): MODE_UNKNOWN_2
     bool vf_0x64(u32 id) override; // 0x00210C04 slot 0x64
     // (no cockroaches in the house)
     bool StartInitialize() override; // 0x0010A045 slot 0x78
     oml::framework::Result UpdateInitialize() override; // 0x0010A019 slot 0x7C
-    // outside: in front of the house after it (FLAG_IN_HOUSE), else wandering; in the house: STATE_HOUSE
+    // outside: in front of the house after it (isSaharahInHouse), else wandering; in the house: STATE_HOUSE
     bool EndInitialize() override; // 0x00210434 slot 0x80
     oml::framework::Result UpdateFinalize() override; // 0x0010A06D slot 0x88
     // the talk keeps the camera in MODE_HOUSE and MODE_REDECORATE
@@ -158,10 +150,10 @@ public:
     void BeginStateUnknown7(); // 0x00210DCC
     void UpdateStateUnknown7(); // 0x00210DD8
 
-    // FLAG_WAITING ends, and the guard of BsNpcMgr if she has it (an inline function of the original)
+    // isSaharahWaiting ends, and the guard of BsNpcMgr if she has it (an inline function of the original)
     void ReleaseGuard()
     {
-        Func2FC0D0()[FLAG_WAITING] = false;
+        Func2FC0D0()->isSaharahWaiting = false;
         if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
             BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);
         }

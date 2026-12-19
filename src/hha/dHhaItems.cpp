@@ -93,7 +93,7 @@ void CollectFengShuiItems(SvRoom* room, u32 saveNo, s32 x0, s32 z0, s32 x1, s32 
                 const u32 index = GetMannequinIndex(item);
                 SvPlayer* player = netgame::Func3038EC(saveNo);
                 if (player != NULL) {
-                    SvMannequin* mannequin = Func71CDDC(player->mannequins, index);
+                    SvMannequin* mannequin = player->mannequins.Get(index);
                     AddFengShuiItem(mannequin->GetHat(), color, max, ids, colors, num);
                     AddFengShuiItem(mannequin->GetAccessory(), color, max, ids, colors, num);
                     AddFengShuiItem(mannequin->GetTops(), color, max, ids, colors, num);
@@ -120,7 +120,7 @@ u16 ChooseThemeItem(SvRoom* room, u32 theme, u32 saveNo)
                 const u32 index = GetMannequinIndex(item);
                 SvPlayer* player = netgame::Func3038EC(saveNo);
                 if (player != NULL) {
-                    SvMannequin* mannequin = Func71CDDC(player->mannequins, index);
+                    SvMannequin* mannequin = player->mannequins.Get(index);
                     AddThemeItem(mannequin->GetHat(), theme, ids, num);
                     AddThemeItem(mannequin->GetAccessory(), theme, ids, num);
                     AddThemeItem(mannequin->GetTops(), theme, ids, num);
@@ -169,7 +169,7 @@ bool IsHappyItem(const SvFgName* item, u32 saveNo)
     const nn::fnd::DateTimeParameters date = *time::GetCurrentDate();
     if (group == item::GROUP_NEW_YEARS_HATS) {
         // the two hats of the shop
-        const SvFgName* hats = &GetGardenPlus()->data.townData.shops.unk_0x17A24;
+        const SvNewYearHats* hats = &GetGardenPlus()->data.townData.shops.newYearHats;
         for (u32 i = 0; i < 2; i++) {
             const SvFgName hat = Func71CE28(hats, i);
             if (item->IsName(GetFgNameId(&hat))) {

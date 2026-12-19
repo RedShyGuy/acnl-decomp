@@ -98,6 +98,11 @@ struct SvMuseum {
     DECOMP_NOINLINE s32 GetInsectPercent() const; // 0x0076E4C8
     DECOMP_NOINLINE s32 GetFossilPercent() const; // 0x0076E44C
     DECOMP_NOINLINE s32 GetArtPercent() const; // 0x0076E5CC
+    // (names are ours; in src/Other/dHelpers30.cpp) the number of donated insects (72) / fish and sea creatures (72 + 30) /
+    // fossils (67) (called by the day change 0x10ADB6..)
+    u32 CountDonatedInsects() const; // 0x00305B98
+    u32 CountDonatedFish() const; // 0x00305BEC
+    u32 CountDonatedFossils() const; // 0x00305C84
 
     // the donor of a donation that was made by a player who was removed from the town (name is ours)
     static const u8 DONOR_FORMER = 5;

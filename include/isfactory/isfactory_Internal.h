@@ -11,6 +11,7 @@
 #include "Sv/dSvFgName.h"
 #include "Other/dTourData.h"
 #include "stage/stage_Extern.h"
+#include "field/dStrcMap.h"
 
 namespace isfactory {
 // the kinds for the placeholders of an acre map: a random entry of the acre list of the state (and ocean side) of the
@@ -101,7 +102,7 @@ DECOMP_ALWAYS_INLINE void SetupTourObjects(TourData* tourData, sead::Random* ran
         const Vector2i position(block);
         const Vector2i unit(unitX, unitZ);
         const Vector2i target = FdInfo::ToUnit(position, unit);
-        PlaceTourStructure(target.x, target.y, 106);
+        PlaceTourStructure(target.x, target.y, STRUCTURE_LLOID);
     }
 }
 } // namespace isfactory

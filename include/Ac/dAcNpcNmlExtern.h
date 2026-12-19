@@ -10,14 +10,13 @@ struct SvNpcHomeHistory;
 struct SvPlayer;
 namespace nn { namespace math { struct VEC3_; } }
 
-// (the item of a villager: clear / set; Thumb)
-void Func112E1C(SvNpc* npc, const SvFgName* item); // 0x00112E1C (Thumb)
-void Func112E14(SvNpc* npc, const SvFgName* item); // 0x00112E14 (Thumb)
+// (Thumb; 0x00112E14 is its ARM veneer) the item at unk_0x8E6 of the villager is set when it is empty or passes
+// Func30BB68; true when it was set
+bool Func112E1C(SvNpc* npc, const SvFgName* item); // 0x00112E1C (Thumb)
 
 void Func51E248(s32 value); // 0x0051E248
 
 // (the entry of the current player in the memory of a villager: update / add / after the talk; Thumb)
-void Func30869C(SvNpcHomeHistory* entry, SvPlayer* player, bool a, bool b, s32 c, s32 d); // 0x0030869C (Thumb)
 SvNpcHomeHistory* Func113008(SvNpc* npc, SvPlayer* player, bool a); // 0x00113008 (Thumb)
 void Func113EE4(SvNpcHomeHistory* entry, SvNpc* npc); // 0x00113EE4 (Thumb)
 

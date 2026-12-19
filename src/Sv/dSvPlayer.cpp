@@ -108,10 +108,10 @@ SvPlayer* SvPlayerData::Get(u32 index)
 
 // 0x0071AC00 (name is ours)
 // 0x0030DB0C (copy)
-SvPlayer* SvPlayerData::Find(const SvPersonalId* id)
+SvPlayer* SvPlayerData::Find(const SvPlayerId* id)
 {
     for (SvPlayer* player = players; player < &players[4]; player++) {
-        if (IsSamePlayer(&player->playerInfo.playerData, &id->playerData)) {
+        if (IsSamePlayer(&player->playerInfo.playerData, id)) {
             return player;
         }
     }
@@ -466,9 +466,9 @@ void SvPlayer::InitializeNew(u32 a, u32 b, u32 c, const SvTownId* town, u32 town
 }
 
 // 0x006BE460 (name is ours)
-void SvPlayer::Clear(bool keepUnk8F2C)
+void SvPlayer::Clear(bool keepBunnyDayYear)
 {
-    const u16 saved = unk_0x8F2C;
+    const u16 saved = bunnyDayYear;
     std::memset(static_cast<void*>(this), 0, sizeof(SvPlayer));
     Func20CABC(this);
     activity.ClearCounts();
@@ -515,7 +515,7 @@ void SvPlayer::Clear(bool keepUnk8F2C)
     filledWithFF.Func5BF34C();
     Func20C3D8(&unk_0x8EE0);
     unk_0x8F2A = 2011;
-    unk_0x8F2C = keepUnk8F2C ? saved : 2011;
+    bunnyDayYear = keepBunnyDayYear ? saved : 2011;
     std::memset(unk_0x8F3C, 0, sizeof(unk_0x8F3C));
     std::memset(unk_0x8F6E, 0, sizeof(unk_0x8F6E));
     unk_0x8F34 = 0;
@@ -631,7 +631,7 @@ void SvPlayer::Func6BE9F4(const SvTownId* town, u32 b, u8 c)
     std::memset(unk_0x8F3C, 0, sizeof(unk_0x8F3C));
     activity.ClearCounts();
     activity.SetNew();
-    unk_0x8F2C = 2011;
+    bunnyDayYear = 2011;
 }
 
 // (the base, the members and their default values are built in order; the parts without a constructor stay as they

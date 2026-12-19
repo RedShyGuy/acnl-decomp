@@ -51,6 +51,8 @@ public:
         typedef void (Balloon::*StateFunc)();
 
         Balloon(); // 0x002151A0
+        // (ARMCC's copy of the implicit destructor, for __aeabi_vec_dtor of m_Balloons; in the collection area 0x308xxx)
+        ~Balloon(); // 0x003082A4
 
         // the place over the speaker (the state is called first)
         void Update(); // 0x002146B8

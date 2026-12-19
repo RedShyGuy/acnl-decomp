@@ -47,7 +47,7 @@ bool AcNpcSpMaiko::EndInitialize()
         m_Unknown2520 = true;
         m_IsFollowing = true;
         ChangeState(STATE_STATION_WALK);
-    } else if (Func2FC0D0()[21]) {
+    } else if (Func2FC0D0()->isMaikoFollowing) {
         // she followed the player through the change of the stage
         if (stage::GetPrevious() == stage::NAME_STATION) {
             m_Unknown2520 = true;
@@ -76,9 +76,9 @@ oml::framework::Result AcNpcSpMaiko::UpdateFinalize()
         return oml::framework::RESULT_RETRY;
     }
     if (netgame::IsMultiPlayer()) {
-        Func2FC0D0()[21] = false;
+        Func2FC0D0()->isMaikoFollowing = false;
     } else {
-        Func2FC0D0()[21] = m_IsFollowing;
+        Func2FC0D0()->isMaikoFollowing = m_IsFollowing;
     }
     if (BsNpcMgr::s_pInstance->m_GuardOwner == this) {
         BsNpcMgr::s_pInstance->ReleaseGuardOwner(this);

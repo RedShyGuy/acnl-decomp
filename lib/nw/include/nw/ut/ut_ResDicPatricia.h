@@ -4,6 +4,11 @@
 
 #include "decomp.h"
 
+// (only ut_Api.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline constructor, which the Thumb game code calls)
+#ifndef NW_UT_RES_DIC_PATRICIA_EMIT_COPY
+#define NW_UT_RES_DIC_PATRICIA_EMIT_COPY
+#endif
+
 namespace nw {
 namespace ut {
 // A dictionary of a resource file: a Patricia tree over the names. The object is a pointer to
@@ -28,6 +33,9 @@ public:
         s32 numData;     // 0x8
         Node nodes[1];   // 0xC (numData + 1 nodes)
     };
+
+    // (inline; name is ours) a dictionary on its data
+    NW_UT_RES_DIC_PATRICIA_EMIT_COPY constexpr ResDicPatricia(const Data* data) : m_pData(data) {} // 0x0048B8F8
 
     // the node of the name (NULL: not found)
     const Node* Get(const char* key, u32 length) const; // 0x007376D4 | nintendogs:bytes [confirmed by mk7dlp] [tier A]

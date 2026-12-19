@@ -110,7 +110,7 @@ struct PlayerActionEatItem
     enum Kind : u8
     {
         KIND_EAT_1 = 0,      // MENU_EAT_1
-        KIND_EAT_2 = 1,      // MENU_EAT_2 (Func768FF8 of the item is 2; with SE_ACT_FEEL_DELICIOUS)
+        KIND_EAT_2 = 1,      // MENU_EAT_2 (GetItemEatKind of the item is 2; with SE_ACT_FEEL_DELICIOUS)
         KIND_EVENT_ITEM = 2, // MENU_EAT_3: a fortune cookie, an egg or a fortune of Katrina (EAT_EVENT_ITEM, with a fanfare)
     };
 

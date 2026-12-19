@@ -2,6 +2,15 @@
 
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
+#include "Bs/dBsFtrMgrExtern.h"
+#include "bg/bg_Extern.h"
+#include "field/field_Extern.h"
+#include "stage/stage_Api.h"
+#include "stage/stage_Extern.h"
+#include "Sv/dSvDayChangeB.h"
+#include "Sv/dSvShopZakkaExtern.h"
+#include "field/dField.h"
+#include "ftr/ftr_Extern.h"
 
 // 0x0072108C (name is ours)
 u8 SvPlayerHouse::GetRoomSize(u32 room) const
@@ -89,6 +98,58 @@ SvRoom* SvPlayerHouse::GetRoom(u8 index)
         return &rooms[0];
     }
     return &rooms[index];
+}
+
+// 0x00318104 (name is ours)
+// a room of the house of the player was built: the items in front of its doorway in the main room move into the new room
+// (three units in a line, each with the second unit of a two-unit item; a one-unit item of Func30B658 on the first unit
+// stays)
+void Func318104(u32 room, u32 player)
+{
+    Field* src = stage::GetField(ftr::GetPlayerHouseFieldName(player, SV_ROOM_MAIN));
+    Field* dst = stage::GetField(ftr::GetPlayerHouseFieldName(player, room));
+    if (src == NULL || dst == NULL) {
+        return;
+    }
+    const stage::Name srcStage = ftr::GetPlayerHouseRoomStage(player, SV_ROOM_MAIN);
+    const stage::Name dstStage = ftr::GetPlayerHouseRoomStage(player, room);
+    switch (room) {
+    case SV_ROOM_RIGHT:
+        for (s32 z = 9; z <= 11; z++) {
+            if (z == 9) {
+                const SvFgName* item = src->GetFg(12, z, 0);
+                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                    continue;
+                }
+            }
+            ftr::MoveFgItem(src, dst, srcStage, dstStage, 12, z, 8, z, 0, 1, true);
+        }
+        break;
+    case SV_ROOM_LEFT:
+        for (s32 z = 12; z >= 10; z--) {
+            if (z == 12) {
+                const SvFgName* item = src->GetFg(3, z, 0);
+                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                    continue;
+                }
+            }
+            ftr::MoveFgItem(src, dst, srcStage, dstStage, 3, z, 7, z, 0, -1, true);
+        }
+        break;
+    case SV_ROOM_BACK:
+        for (s32 x = 6; x <= 8; x++) {
+            if (x == 6) {
+                const SvFgName* item = src->GetFg(x, 4, 0);
+                if (item != NULL && Func30B658(item) && GetFtrShape(item) == 0) {
+                    continue;
+                }
+            }
+            ftr::MoveFgItem(src, dst, srcStage, dstStage, x, 4, x, 8, 1, 0, true);
+        }
+        break;
+    default:
+        break;
+    }
 }
 
 // 0x001DEEB8
@@ -197,4 +258,104 @@ void SvRoom::SetItem(const SvFgName& item, u32 x, u32 z, u32 layer)
             roomItemsPlacedOnOtherRoomItems[z * 8 + x] = item;
         }
     }
+}
+
+namespace {
+// (names are ours) the active flags of the rooms that are not in the save data (built by the static
+// initializer 0x007849B0 of the game, which builds globals of several files)
+// 0x00AD5AF4
+SvRoomActiveLayers s_CampingCarActiveLayers[2];
+// 0x00AD5B74
+SvRoomActiveLayers s_NpcHouseActiveLayers[10];
+// 0x00AD5DF4
+SvRoomActiveLayers s_CampNpcActiveLayers;
+// 0x00AD5E34
+SvRoomActiveLayers s_ModelHouseActiveLayers[6];
+// 0x00AD5FB4
+SvRoomActiveLayers s_TrainStationActiveLayers;
+// 0x00AD5FF4
+SvRoomActiveLayers s_MuseumShopActiveLayers;
+// 0x00AD6034
+SvRoomActiveLayers s_Club444DjKKActiveLayers;
+// 0x00AD6074
+SvRoomActiveLayers s_RecycleShopActiveLayers;
+// 0x00AD60B4
+SvRoomActiveLayers s_DepartmentStore3FActiveLayers;
+// 0x00AD60F4
+SvRoomActiveLayers s_TailorActiveLayers;
+// 0x00AD6134
+SvRoomActiveLayers s_AccessoryShopActiveLayers;
+// 0x00AD6174
+SvRoomActiveLayers s_ShoeShopActiveLayers;
+// 0x00AD61B4
+SvRoomActiveLayers s_TourDeskActiveLayers;
+// 0x00AD61F4
+SvRoomActiveLayers s_IslandHutActiveLayers[6];
+} // namespace
+
+// 0x005831D0
+SvRoomActiveLayers* Func5831D0(u32 stage)
+{
+    const stage::Name name = static_cast<stage::Name>(stage);
+    if (stage::IsKind(stage::KIND_PLAYER_HOUSE, name) || stage::IsKind(stage::KIND_MUSEUM_SHOWROOM, name)) {
+        SvRoom* room = Func6FA758(stage);
+        if (room != NULL) {
+            return &room->activeStates;
+        }
+        return NULL;
+    }
+    if (stage::IsCampingCar(name)) {
+        u32 index = stage - stage::NAME_CAMPING_CAR_A;
+        if (index < 2) {
+            return &s_CampingCarActiveLayers[index];
+        }
+        return NULL;
+    }
+    if (stage::IsKind(stage::KIND_NPC_HOUSE, name)) {
+        u32 index = stage::GetIndexOfKind(stage::KIND_NPC_HOUSE, name);
+        if (index < 10) {
+            return &s_NpcHouseActiveLayers[index];
+        }
+        return NULL;
+    }
+    if (stage::IsKind(stage::KIND_MODEL_HOUSE, name)) {
+        u32 index = Func6FBB80(stage);
+        if (index < 6) {
+            return &s_ModelHouseActiveLayers[index];
+        }
+        return NULL;
+    }
+    if (stage == stage::NAME_CAMP_NPC) {
+        return &s_CampNpcActiveLayers;
+    }
+    if (stage::IsKind(stage::KIND_TRAIN_STATION_ENVIRONMENT, name)) {
+        return &s_TrainStationActiveLayers;
+    }
+    if (stage == stage::NAME_MUSEUM_SHOP) {
+        return &s_MuseumShopActiveLayers;
+    }
+    if (stage == stage::NAME_CLUB444_DJKK) {
+        if (Func6CC54C()) {
+            return &s_Club444DjKKActiveLayers;
+        }
+    } else if (stage == stage::NAME_RECYCLE_SHOP) {
+        return &s_RecycleShopActiveLayers;
+    } else if (stage == stage::NAME_DEPARTMENT_STORE_3F) {
+        return &s_DepartmentStore3FActiveLayers;
+    } else if (stage == stage::NAME_TAILOR) {
+        return &s_TailorActiveLayers;
+    } else if (stage == stage::NAME_ACCESSORY_SHOP) {
+        return &s_AccessoryShopActiveLayers;
+    } else if (stage == stage::NAME_SHOE_SHOP) {
+        return &s_ShoeShopActiveLayers;
+    } else if (stage == stage::NAME_TOUR_DESK) {
+        return &s_TourDeskActiveLayers;
+    }
+    if (IsTourStage() && stage::IsHutOfBorrowingRace(name)) {
+        u32 index = stage - stage::NAME_ISLAND_HUT_0;
+        if (index < 6) {
+            return &s_IslandHutActiveLayers[index];
+        }
+    }
+    return NULL;
 }

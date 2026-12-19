@@ -97,3 +97,13 @@ DECOMP_EMIT_COPY DECOMP_NOINLINE inline FieldRect operator-(const FieldRect& rec
     result.max.y = rect.max.y - offset.y;
     return result;
 }
+// the rectangle moved by the offset (name is ours)
+DECOMP_EMIT_COPY DECOMP_NOINLINE inline FieldRect operator+(const FieldRect& rect, const Vector2i& offset) // 0x00749024
+{
+    FieldRect result;
+    result.min.x = rect.min.x + offset.x;
+    result.min.y = rect.min.y + offset.y;
+    result.max.x = rect.max.x + offset.x;
+    result.max.y = rect.max.y + offset.y;
+    return result;
+}

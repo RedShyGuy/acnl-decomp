@@ -39,6 +39,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
+#include "field/dStrcMap.h"
 
 namespace {
 // (inline) the ResAnim of the material animation 0 of a graphics file, or of its visibility animation 0
@@ -69,12 +70,11 @@ DECOMP_ALWAYS_INLINE s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
     s32 x;
     s32 z;
     FdInfo::ToUnit(x, z, *position);
-    FieldItemInfo info;
-    Func240240(&info, x, z, 1);
-    if ((info.unknown8 & 0xFF) >= 252) {
+    const AddressBook::Entry info = GetStrcEntryAt(x, z, STRC_UNIT_MAP_TOWN);
+    if (info.structure >= STRUCTURE_EMPTY_SPACE) {
         return 0;
     }
-    const u32 design = GetBridgeDesign(info.unknown8 & 0xFF);
+    const u32 design = GetBridgeDesign(info.structure);
     if (design >= 6) {
         return 0;
     }

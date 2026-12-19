@@ -10,5 +10,4 @@ class DemoActor;
 namespace demo {
 class Order;
 
-u32 Func241598(); // 0x00241598
 } // namespace demo

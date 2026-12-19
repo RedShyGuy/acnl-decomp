@@ -57,12 +57,12 @@ bool FilterBeforeFossil(const SvFgName* item, u32 appearance)
 }
 
 // 0x00179AE0 (name is ours)
-// the mountain fruit and the items with an eating kind (Func768FF8)
+// the mountain fruit and the items with an eating kind (GetItemEatKind)
 bool FilterEatable(const SvFgName* item, u32 appearance)
 {
     if (appearance == APPEARANCE_DEFAULT && item->IsUsual()) {
         const item::Kind kind = item->GetKind();
-        if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT || Func768FF8(item) != 0) {
+        if (kind == item::KIND_MT_FRUIT || kind == item::KIND_GOOD_MT_FRUIT || GetItemEatKind(item) != 0) {
             return false;
         }
     }
@@ -187,12 +187,12 @@ bool FilterTsunekichiPaper(const SvFgName* item, u32 appearance)
 }
 
 // 0x0017D6D0 (name is ours)
-// NNPC_Ev_Harvest: not wrapped, eatable (Func768FF8), fish or sea creatures
+// NNPC_Ev_Harvest: not wrapped, eatable (GetItemEatKind), fish or sea creatures
 bool FilterHarvestFood(const SvFgName* item, u32 appearance)
 {
     if (appearance == APPEARANCE_DEFAULT && !Func769190(item) && item->IsUsual()) {
         const item::Kind kind = item->GetKind();
-        if (Func768FF8(item) != 0 || kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH) {
+        if (GetItemEatKind(item) != 0 || kind == item::KIND_FISH || kind == item::KIND_DIVE_FISH) {
             return false;
         }
     }

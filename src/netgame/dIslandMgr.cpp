@@ -13,6 +13,7 @@
 #include "Sound/dSoundMgr.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvNpcDay.h"
 #include "demo/demo_Api.h"
 #include "net/dNet.h"
 #include "net/nex/dImpl.h"
@@ -22,6 +23,7 @@
 #include "stage/dTransitionMgr.h"
 #include "stage/stage_Extern.h"
 #include "Other/dActor.h"
+#include "script/dScriptExtern.h"
 
 namespace netgame {
 
@@ -124,7 +126,7 @@ void netgame::IslandMgr::Process()
         if (stage::GetCurrent() == stage::NAME_SEA_DEPARTURE) {
             Func1AD28C(g_pUnknown954238, 0);
             Func6A76AC();
-            Func10DEA0(reinterpret_cast<u8*>(GetGardenData()->GetNpcData()) + 4);
+            ::Func10DEA0(GetGardenData()->GetNpcData()->npcs);
             if (mgr->GetMyPlayerNo() == PLAYER_NO_HOST) {
                 m_State = 3;
             } else {
@@ -441,7 +443,7 @@ void netgame::IslandMgr::Process()
                 Func6A76AC();
                 Func6A7CC4();
                 Func1AD28C(g_pUnknown954238, 1);
-                m_Timestamp = Func2FF63C(0x7FFFFFFF);
+                m_Timestamp = ::GetRandom(0x7FFFFFFF);
                 m_State = 24;
             } else {
                 unk_0x13A = 0;
@@ -458,7 +460,7 @@ void netgame::IslandMgr::Process()
         if (mgr->CreateRandomSession(m_RandomMatchParam, false)) {
             Func6A76AC();
             Func6A7CC4();
-            m_Timestamp = Func2FF63C(0x7FFFFFFF);
+            m_Timestamp = ::GetRandom(0x7FFFFFFF);
             Func1AD28C(g_pUnknown954238, 1);
             m_State = 23;
         }

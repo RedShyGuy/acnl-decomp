@@ -939,7 +939,7 @@ class PresentRootCandCB;
 class ProButtonNode;
 class ProcMgr;
 class ProcThread;
-class RandomPlacer;
+struct RandomPlacer; // Other/dRandomPlacer.h
 class ReactionDragIconNode;
 class RecycleAStarForeachCB;
 class RecycleSignTalkRecept;
@@ -1138,7 +1138,7 @@ enum PlayerSaveNumber : u8; // Player/dPlayerApi.h
 struct PlayerState; // Player/dPlayerState.h
 enum ProcName : u16; // Other/dProcMgr.h
 enum ProcType : u8; // Other/dProcMgr.h
-struct RandomPlacerUsual { u32 _unknown; }; // placeholder, real type unknown
+struct RandomPlacerUsual; // Other/dRandomPlacer.h
 struct ScrollBarDescription; // include/Other/dCommonScrollBar.h
 enum SeID : u32; // Sound/dSoundLabel.h
 enum TourName : s32

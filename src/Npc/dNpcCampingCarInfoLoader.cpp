@@ -1,3 +1,6 @@
+// (the one translation unit with the copies of the NpcCampingCarInfo getters)
+#define NPC_CAMPING_CAR_INFO_EMIT_COPY DECOMP_EMIT_COPY
+
 #include "Npc/dNpcCampingCarInfoLoader.h"
 #include "Npc/npc_Extern.h"
 #include "Other/dHeapInit.h"
@@ -65,4 +68,12 @@ bool NpcCampingCarInfoLoader::LoadForNpc(u16 npcId, sead::Heap* heap, u32 unused
 NpcCampingCarInfoLoader::~NpcCampingCarInfoLoader()
 {
     // empty (in the original too)
+}
+
+// (in the collection area 0x725xxx; called from the Thumb code through the veneer 0x0030A1A0)
+// 0x00725244 (name is ours)
+char* GetCampingCarInfoModelName(NpcCampingCarInfo* info)
+{
+    info->modelNameEnd = '\0';
+    return info->modelName;
 }

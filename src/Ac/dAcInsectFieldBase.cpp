@@ -103,7 +103,7 @@ void AcInsectFieldBase::SetupInsect()
     m_Serial = static_cast<u8>(GetArg() >> ARG_SERIAL_SHIFT);
     m_NetIndex = static_cast<u8>((GetArg() >> ARG_INDEX_SHIFT) & ARG_INDEX_MASK);
     m_ViewRadius = VIEW_RADIUS;
-    const s32 random = netgame::Func2FF63C(INVISIBLE_FRAMES_RANDOM);
+    const s32 random = GetRandom(INVISIBLE_FRAMES_RANDOM);
     const s32 limit = stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) ? BsInsectFieldMgr::Func2ACB9C()
                                                                                  : INVISIBLE_FRAMES_LIMIT;
     m_InvisibleFramesLimit = limit - random;

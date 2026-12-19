@@ -8,6 +8,7 @@
 #include "Other/dBitFlag8.h"
 #include "Road/dRoadSearchCand.h"
 
+struct SvNpc;
 namespace script {
 class IWord;
 } // namespace script
@@ -34,9 +35,8 @@ g3d::ResourceLoader* Func536700(); // 0x00536700
 // the path of the accessory resources of a kind (Thumb)
 const char* Func10BB30(u8 kind); // 0x0010BB30 (Thumb)
 // the date matches the day value of the accessory table (meaning unknown)
-bool Func309C6C(u8 day, const nn::fnd::DateTimeParameters* date); // 0x00309C6C
 // the villager is in a state that takes the accessory away (Thumb; meaning unknown)
-bool Func11A3A8(void* npc); // 0x0011A3A8 (Thumb)
+bool Func11A3A8(SvNpc* npc); // 0x0011A3A8 (Thumb)
 // the index of the villager of the stage (Thumb; -1: none)
 s32 Func118F30(void* npcs, u8 index); // 0x00118F30 (Thumb)
 
@@ -66,6 +66,8 @@ void QueueCafeArbeitNpcs();      // ModuleCafe +0x62EC
 void QueueAmiiboCameraNpcs();    // ModuleAmiiboCamera +0x2EE8
 
 struct SvFgName;
+struct SvSecretStorage;
+struct SvSharedData;
 namespace sead {
 template <typename T>
 class BufferedSafeStringBase;
@@ -81,8 +83,11 @@ u32 Func2FF638(u32 max); // 0x002FF638
 void Func20601C(sead::BufferedSafeStringBase<char>* model, SvFgName* item, u32 value); // 0x0020601C
 // an item of a dresser / of a room of a house (Func720E88 of the island box: Sv/dSvPlayer.h)
 const SvFgName* Func76FEE0(const SvFgName* dressers, u32 a, u32 b, u32 c); // 0x0076FEE0
-void* Func70FA3C(void* houses, u8 saveNo); // 0x0070FA3C
-const SvFgName* Func770034(void* house, u32 room, u32 z, u32 x); // 0x00770034
+u32 CountEmptyDresserSlots(const SvFgName* dressers); // 0x0076FEF8
+// (a copy of GetSecretStorage, Sv/dSvShared.h) the secret storage of a player
+SvSecretStorage* Func70FA3C(SvSharedData* shared, u8 saveNo); // 0x0070FA3C
+// the item of a slot of a page of a holder of the secret storage (storageItems[(holder * 9 + page) * 10 + slot])
+const SvFgName* GetSecretStorageItem(const SvSecretStorage* storage, u32 holder, u32 page, u32 slot); // 0x00770034
 // (static.crs import thunks into a module)
 void Func150350(void* house, bool on); // 0x00150350
 void Func150358(void* house, bool on); // 0x00150358
@@ -103,8 +108,8 @@ bool IsPlaceMethod0Object(const AddressBook::Entry* entry); // 0x0017C1F8
 void Func51D35C(u32 value); // 0x0051D35C
 s32 Func51E3DC(); // 0x0051E3DC
 void Func51E3EC(s32 value); // 0x0051E3EC
-// (Thumb) a value of the villagers (compared with the NPC house of the stage)
-s32 Func119244(void* npcs); // 0x00119244 (Thumb)
+// (Thumb) the first villager whose record has the bit 4 of unk_0x44 (-1: none; npcs is not read)
+s32 Func119244(SvNpc* npcs); // 0x00119244 (Thumb)
 // the unit test of BsNpcMgr::FindUnitOutside (BkUnitSearchCandCb::Callback; name is ours): the unit is not in the parts
 // of 89166C, the table 95EA3D of the field of the stage has 2 there, the two units after it in z have neither
 // FdInfo::IsAttribute02_03_04_A2_A5_F8 nor a grown tree, palm or cedar, it is not more than 2 below the reference
@@ -112,7 +117,7 @@ s32 Func119244(void* npcs); // 0x00119244 (Thumb)
 bool IsOutsideUnit(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x00174164
 // (BkUnitSearchCandCb::Callback of PlHouseGhostSetForeachCB::Call, the player ghosts in the houses) the unit has no
 // field item (or there is no current field), it and the two units south of it are free (Func51FDB8) with
-// HasAttributeFlag02At, and the kind of its field item is not FIELD_ITEM_KIND_UNKNOWN_92 (name is ours)
+// HasAttributeFlag02At, and the kind of its unit is not the island storage bin (name is ours)
 bool IsPlayerGhostPlace(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 arg); // 0x001740A0
 // the second guard box of the town exists / its position
 bool Func6FA888(); // 0x006FA888
@@ -161,7 +166,6 @@ void Func150368(BsNpcMgr* mgr, BitSet32* set); // 0x00150368
 
 // (CalcStageControl) the house of the player / the state test of a villager / a message (meanings unknown)
 void* Func52CF24(); // 0x0052CF24
-bool Func309B70(SvNpc* npc, u32 value); // 0x00309B70 (Thumb)
 bool Func11972C(SvNpc* npcs, u32 index, u32 value); // 0x0011972C (Thumb)
 void Func7D2190(u32 kind, const void* data); // 0x007D2190
 // the placement functions of the special characters of events (BsNpcMgr::s_PlaceFuncs)
@@ -193,8 +197,9 @@ extern sead::BufferedSafeStringBase<char> g_AsrWordList;
 // the villagers into set that live in the town (not Func119900/Func119FE4) except the one of Func30977C; with
 // needsHostMemory only those with Func11A7DC for the host (name is ours; the set is cleared, its places stay)
 void CollectSettledVillagers(BitSet32* set, bool needsHostMemory); // 0x0018D83C
-// a value of a villager (meaning unknown)
-u32 Func119FFC(SvNpc* npc, u32 value); // 0x00119FFC (Thumb)
+// the start (isEnd 0) or the end (1) of the sleeping hours of the villager (hour << 8 | minute) by its personality and
+// the early bird / night owl ordinance
+u32 GetNpcSleepHour(SvNpc* npc, u32 isEnd); // 0x00119FFC (Thumb)
 
 struct FieldRect;
 struct SvPlayerBadges;
@@ -279,13 +284,15 @@ void Func150370(nn::math::VEC3* offset, u32 kind); // 0x00150370
 
 
 // (used by BsNpcMgr::Func69ED50; meanings unknown)
-s32 Func119378(void* npcs); // 0x00119378 (Thumb)
+// the first villager whose record has the bit 3 of unk_0x44 (-1: none; npcs is not read)
+s32 Func119378(SvNpc* npcs); // 0x00119378 (Thumb)
 // (meanings unknown) a villager may be in the state 5 / 6 / 21 / 8 and 22 (tests of the time and the host)
 bool Func112104(); // 0x00112104 (Thumb)
 bool Func111FA8(); // 0x00111FA8 (Thumb)
 bool Func1120B8(); // 0x001120B8 (Thumb)
 bool Func112004(); // 0x00112004 (Thumb)
 s32 Func51D8A4(); // 0x0051D8A4
+void Func51D8B4(u16 id); // 0x0051D8B4
 void Func2FE520(s32 index); // 0x002FE520
 bool Func3094C0(void* data, const nn::fnd::DateTimeParameters* date); // 0x003094C0
 // 64 bits returned in memory (bit 16 tested by Func69ED50)
@@ -300,7 +307,9 @@ struct SvNpcDataUnk173A4;
 bool Func309DDC(SvNpcDataUnk173A4* data); // 0x00309DDC
 bool Func75863C(SvNpcDataUnk173A4* data, const nn::fnd::DateTimeParameters* date, u32 value); // 0x0075863C
 s32 Func30FCCC(); // 0x0030FCCC
-bool Func309DC8(void* data); // 0x00309DC8
+struct SvNpcDataUnk1764E;
+// the request record is set (its topic unk_0x8 is below 33; all requests start with SvNpcDataUnk1764E)
+bool Func309DC8(const SvNpcDataUnk1764E* data); // 0x00309DC8
 // (static.crs import thunk into ModuleNpcDt; meaning unknown) the position of a villager in a stage of AcNpcDt
 void Func150158(nn::math::VEC3* position, bool flag); // 0x00150158
 // (meaning unknown) a test of a villager (CreateAnniversaryNpcs)
@@ -314,7 +323,7 @@ void Func30A270(BitSet32* states, u32 value); // 0x0030A270
 void Func51DD94(BitSet32* states); // 0x0051DD94
 s32 Func11A084(const SvNpc* npc); // 0x0011A084 (Thumb)
 // the entry of the player in the memories of the villager (SvNpc::home; NULL: none)
-SvNpcHomeHistory* Func30A1C4(SvNpc* npc, SvPersonalId* player); // 0x0030A1C4 (Thumb)
+SvNpcHomeHistory* Func30A1C4(SvNpc* npc, const SvPersonalId* player); // 0x0030A1C4 (Thumb)
 bool Func11A668(const SvNpc* npc); // 0x0011A668 (Thumb)
 bool Func11AB1C(const SvNpc* npc, s32 index); // 0x0011AB1C (Thumb)
 bool Func119474(SvNpc* npcs, s32 value); // 0x00119474 (Thumb)

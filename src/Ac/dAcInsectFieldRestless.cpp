@@ -10,6 +10,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
 #include <cmath>
+#include "script/dScriptExtern.h"
 
 namespace {
 // SetNextTarget: the least move further along the line
@@ -153,7 +154,7 @@ bool AcInsectFieldRestless::SetNextTarget(const nn::math::VEC3* threat, f32 dist
     } else {
         u32 i;
         do {
-            i = netgame::Func2FF63C(NeighborUnits8::NUM);
+            i = GetRandom(NeighborUnits8::NUM);
         } while (!neighbors.m_IsFree[static_cast<u8>(i)]);
         neighbors.GetWorld(&target, static_cast<u8>(i));
     }

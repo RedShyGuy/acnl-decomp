@@ -22,6 +22,5 @@ SvFgName Func6BB164(const void* object); // 0x006BB164
 // sets a value of the flags of an item from the player data (the value of GetDefaultSaveNo or 0)
 bool Func304EA0(SvFgName* item, u32 a, u32 saveNo, u32 b); // 0x00304EA0
 
-// (copies of inline functions of the item headers) a value of the parameters of an item
-bool Func749394(const item::ParamItemEntry* entry); // 0x00749394
+// (Func749394, the furniture kind of an item is not the default one, is declared in Bs/dBsFtrMgrExtern.h)
 

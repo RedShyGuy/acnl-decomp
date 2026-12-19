@@ -85,6 +85,7 @@ void NpcNetPacketMgr::ReceiveAndResetAll()
 }
 
 // 0x0029D3CC (name is ours)
+// 0x00307F34 (copy)
 void NpcNetPacketMgr::ClearAll()
 {
     for (s32 i = 0; i < static_cast<s32>(RECORD_NUM); i++) {

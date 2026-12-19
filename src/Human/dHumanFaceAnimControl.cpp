@@ -4,6 +4,7 @@
 #include "g3d/dModel.h"
 #include "g3d/dResourceSet.h"
 #include "netgame/dGameFunctions.h"
+#include "script/dScriptExtern.h"
 
 namespace {
 // the flag bits of the animation table read here (HumanAnimInfo::flags)
@@ -27,7 +28,7 @@ inline u32 GetAnimFlag(u32 id, u32 shift)
 // (inline) the restart timer
 inline s32 GetRestartTime()
 {
-    return netgame::Func2FF63C(TIMER_RANDOM) + TIMER_MIN;
+    return GetRandom(TIMER_RANDOM) + TIMER_MIN;
 }
 } // namespace
 

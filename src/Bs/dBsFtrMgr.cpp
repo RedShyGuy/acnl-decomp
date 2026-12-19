@@ -1947,7 +1947,7 @@ bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::m
         return false;
     }
     const SvFgName item = *ftr->GetItem();
-    if (Func302EDC(&item) == 0) {
+    if (GetFtrShape(&item) == 0) {
         return false;
     }
     AcFtr::FtrUnitList units;

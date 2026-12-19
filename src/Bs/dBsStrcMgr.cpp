@@ -38,6 +38,8 @@
 #include "Sv/dSvProcExtern.h"
 #include <cmath>
 #include <cstring>
+#include "field/dStrcMap.h"
+#include "script/dScriptExtern.h"
 
 // (the globals of the file)
 // 0x009516C0
@@ -672,7 +674,7 @@ void BsStrcMgr::CreateDowntownStrcs()
     bool isLeifOpen = false;
     const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
     const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
-    const s32* leif = &shops->unk_0x132C0;
+    const SvLeifShop* leif = &shops->leif;
     if (shop != NULL && leif != NULL) {
         if (!shop->IsRenovationDay()) {
             if (shop->nooklingState == 1 || shop->nooklingState == 2) {
@@ -683,12 +685,12 @@ void BsStrcMgr::CreateDowntownStrcs()
             const nn::math::VEC3 position(1354.0f, 112.0f, 368.0f);
             Actor::Create(PROC_AC_STRC_DOWNTOWN_LAMP, this, STRUCTURE_MAIN_STREET_LAMP, &position, NULL);
         }
-        if (shops->leifUnlockStatus == 3) {
+        if (leif->unlockStatus == 3) {
             isLeifOpen = true;
         }
     }
     bool isShampoodleOpen = false;
-    const u8* shampoodle = &GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus;
+    const u8* shampoodle = &GetGardenPlus()->data.townData.shops.shampoodle.unlockStatus;
     if (shampoodle != NULL && *shampoodle != 1) {
         isShampoodleOpen = true;
     }
@@ -894,8 +896,8 @@ void BsStrcMgr::CreateOutdoorStrcs()
     s32 unitZs[BIRD_PAIR_NUM] = {-5, 0, 0};
     u32 arg = 0;
     for (s32 pair = 0; pair < BIRD_PAIR_NUM;) {
-        const s32 x = netgame::Func2FF63C(BIRD_UNIT_RANGE) + BIRD_UNIT_MIN;
-        const s32 z = netgame::Func2FF63C(BIRD_UNIT_RANGE) + BIRD_UNIT_MIN;
+        const s32 x = GetRandom(BIRD_UNIT_RANGE) + BIRD_UNIT_MIN;
+        const s32 z = GetRandom(BIRD_UNIT_RANGE) + BIRD_UNIT_MIN;
         for (s32 i = 0; i < pair; i++) {
             // (the test against the other pairs is empty)
         }
@@ -1051,7 +1053,7 @@ bool BsStrcMgr::IsUnknown67BCEmpty()
 const char* GetShampoodleName()
 {
     const char* const names[3] = {"cut", "rebuilding_01", "cut"};
-    return names[GetGardenPlus()->data.townData.shops.shampoodleUnlockStatus];
+    return names[GetGardenPlus()->data.townData.shops.shampoodle.unlockStatus];
 }
 
 // 0x006DE338
@@ -1107,7 +1109,7 @@ Actor* BsStrcMgr::FindStrcAt(s32 x, s32 z)
     if (!FdInfo::IsAttribute02_03_04_A2_A5_F8(x, z, FIELD_NAME_CURRENT)) {
         return NULL;
     }
-    const s32 index = Func24063C(x, z, 0);
+    const s32 index = GetStrcEntryIndexAt(x, z, STRC_UNIT_MAP_STAGE);
     if (index == -1) {
         return NULL;
     }
@@ -1198,7 +1200,7 @@ bool BsStrcMgr::Func6DCC34()
     if (items != NULL && GetGardenPlus()->data.townData.shops.campground.campingCars[1] == NPC_ID_SP_FIRST + 9) {
         return false;
     }
-    const u8* player = reinterpret_cast<const u8*>(g_PlayerWork.own.pPlayer);
+    const SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player == NULL) {
         return false;
     }
@@ -1208,14 +1210,13 @@ bool BsStrcMgr::Func6DCC34()
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return false;
     }
-    if ((player[0x5706] & 1) == 0) {
+    if (!player->playerFlags.unk_0x6_0) {
         return false;
     }
-    const u8* town = reinterpret_cast<const u8*>(GetGardenData()) + 0x6214F;
-    if (town[11] >> 7) {
+    if (GetGardenData()->townData.townFlags.unk_0xB_7) {
         return false;
     }
-    if (!Func2FD624(reinterpret_cast<const u8*>(GetGardenPlus()) + 0x80 + 0x6214F + 99, 4)) {
+    if (!GetGardenPlus()->data.townData.dayInfo.HasFlag(SvTownDayInfo::FLAG_RAINED_YESTERDAY)) {
         return false;
     }
     if (weather::IsMeteorShowerDay()) {
@@ -1225,11 +1226,10 @@ bool BsStrcMgr::Func6DCC34()
         return false;
     }
     const s32 hour = time::GetCurrentDate()->hour;
-    const u8 flags = (reinterpret_cast<const u8*>(GetGardenPlus()) + 0x80)[0x6214F];
-    if (flags & 2) {
+    if (GetGardenPlus()->data.townData.townFlags.earlyBirdOrdinance) {
         return hour >= 19;
     }
-    if (flags & 4) {
+    if (GetGardenPlus()->data.townData.townFlags.nightOwlOrdinance) {
         return static_cast<u32>(hour - 2) >= 19;
     }
     return hour >= 21;
@@ -1312,10 +1312,10 @@ const char* GetLeifName()
 {
     const char* const names[6] = {"garden_grs", "rebuilding_00", "garden", "garden_hc", "dummy", "dummy"};
     const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
-    if (!Func71D010(&shops->unk_0x132C0)) {
-        return names[shops->leifUnlockStatus];
+    if (!Func71D010(&shops->leif)) {
+        return names[shops->leif.unlockStatus];
     }
-    return shops->leifUnlockStatus == 1 ? names[1] : names[5];
+    return shops->leif.unlockStatus == 1 ? names[1] : names[5];
 }
 
 // 0x006DDE48
@@ -1567,11 +1567,11 @@ void BsStrcMgr::Func6E0A74(s32 x, s32 z, u8 kind)
             Func6CD1A4(x, z, kind);
         }
         if (IsPlayerHouseStructure(kind)) {
-            Func242E44(x, z, kind);
+            BuildTownStructure(x, z, kind);
         } else {
             PlaceTownStructure(x, z, kind);
         }
-        Func242D00();
+        CountStructures();
         if (IsPlayerHouseStructure(kind)) {
             // (the area of the house on the field)
             const s8* area = GetStructureFootprint(kind);

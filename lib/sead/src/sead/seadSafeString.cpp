@@ -10,6 +10,10 @@
 // file is ours).
 
 namespace sead {
+// (ARM copy in the game code, called from the Thumb code, e.g. HeapInit)
+// 0x002F6D78
+template sead::SafeStringBase<char>::SafeStringBase(const char* str);
+
 // 0x0030F648 (name is ours)
 template const char* sead::SafeStringBase<char>::getCString() const;
 

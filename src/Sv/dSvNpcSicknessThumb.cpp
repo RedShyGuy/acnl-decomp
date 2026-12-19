@@ -169,7 +169,8 @@ void UpdateSicknessDay(SvNpc* npcs, s32 days)
     }
 
     // (the bug: with nobody sick, FindBirthdayVillager(-1) finds an empty place of the birthday list and the record is
-    // reset, see SvNpcSickness)
+    // reset, see SvNpcSickness; the version before Welcome amiibo tests IsVillagerBirthday(&npcs[sick], NULL) only for a
+    // valid index, so the bug came with the birthday list)
     if (event::IsActive(event::EVENT_ID_TOY_DAY) || event::IsActive(event::EVENT_ID_HALLOWEEN) ||
         event::IsActive(event::EVENT_ID_APRIL_FOOLS_DAY) || event::IsActive(event::EVENT_ID_FESTIVALE) ||
         event::IsActive(event::EVENT_ID_HARVEST_FESTIVAL) ||

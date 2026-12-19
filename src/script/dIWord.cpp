@@ -7,6 +7,12 @@ WordInfo* IWord::GetInfo()
     return NULL;
 }
 
+// 0x005EB110 (name is ours)
+void IWord::ClearText()
+{
+    Clear();
+}
+
 // 0x0075C8BC slot 0x28
 const WordInfo* IWord::GetInfo() const
 {

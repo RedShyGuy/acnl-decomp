@@ -1547,7 +1547,7 @@ void BsTimeBelWindow::StopLocal()
 // 0x002932E4 (name is ours)
 bool BsTimeBelWindow::IsWeeding()
 {
-    const u8& flags = GetGardenPlus()->data.townData.unk_0x1CA90;
+    const u8& flags = GetGardenPlus()->data.townData.weedingFlags;
     const State& state = s_State;
     if (state.mode == MODE_WEED && state.counts[0] > 0 && !state.isEnded && (flags & 0x08) != 0 && (flags & 0x40) == 0) {
         return true;
@@ -1768,7 +1768,7 @@ void BsTimeBelWindow::StartWeeding()
 // 0x00293988 (name is ours)
 void BsTimeBelWindow::EndWeedingEvent()
 {
-    u8& flags = GetGardenData()->townData.unk_0x1CA90;
+    u8& flags = GetGardenData()->townData.weedingFlags;
     if ((flags & 0x08) != 0) {
         flags |= 0x40;
     }

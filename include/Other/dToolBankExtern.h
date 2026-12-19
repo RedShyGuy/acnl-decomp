@@ -15,23 +15,6 @@ class PtclInstance;
 
 // Game functions that ToolBank calls (all names are ours, FuncXXXXXX after the address while the purpose is unknown).
 
-// the field item at a unit (field: 1 in the known calls); the low byte of unknown8 is the kind of the item (>= 252:
-// none)
-struct FieldItemInfo
-{
-    u32 unknown0; // 0x0
-    u32 unknown4; // 0x4
-    u32 unknown8; // 0x8
-    s32 unknownC; // 0xC
-};
-void Func240240(FieldItemInfo* out, s32 x, s32 z, u32 field); // 0x00240240
-// the kind of the field item at a unit (Func240240 with the field 1; 252: none)
-u32 GetFieldItemKindAt(s32 x, s32 z); // 0x0024199C
-// a field item kind that some unit tests exclude (meaning unknown)
-const u32 FIELD_ITEM_KIND_UNKNOWN_92 = 92;
-// the design of a bridge structure (0..5 for 0x90..0xA7 in groups of four: cobblestone, suspension, brick, modern, zen,
-// fairy-tale; 6: not a bridge; name is ours)
-u32 GetBridgeDesign(u32 structure); // 0x0024066C
 
 // the position at distance in direction angle from from (onGround: at the height of the field)
 void Func64F96C(nn::math::VEC3* out, const nn::math::VEC3* from, math::Angle16 angle, f32 distance,

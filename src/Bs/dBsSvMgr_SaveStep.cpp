@@ -41,6 +41,7 @@
 #include "script/dMgr.h"
 #include "script/dSysSaveLabel.h"
 #include "script/dTalkSystem.h"
+#include "field/dStrcMap.h"
 
 inline void BsSvMgr::SaveStep::UpdatePlayersForSave()
 {
@@ -600,16 +601,16 @@ void BsSvMgr::SaveStep::Step_ForceToTown()
 {
     nn::math::VEC3_ position;
     if (s_Unknown9516D0) {
-        if (!netgame::GetStructurePosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
+        if (!GetStructureUnitPosition(&position, STRUCTURE_ISLAND_STORAGE_BIN)) {
             goto fallback;
         }
         position.x += FdInfo::UNIT_WORLD_SIZE_XF;
         position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 5.0f;
     } else {
-        if (!netgame::GetStructurePosition(&position, STRUCTURE_STATION_CLASSIC) &&
-            !netgame::GetStructurePosition(&position, STRUCTURE_STATION_ZEN) &&
-            !netgame::GetStructurePosition(&position, STRUCTURE_STATION_FAIRY_TALE) &&
-            !netgame::GetStructurePosition(&position, STRUCTURE_STATION_MODERN)) {
+        if (!GetStructureUnitPosition(&position, STRUCTURE_STATION_CLASSIC) &&
+            !GetStructureUnitPosition(&position, STRUCTURE_STATION_ZEN) &&
+            !GetStructureUnitPosition(&position, STRUCTURE_STATION_FAIRY_TALE) &&
+            !GetStructureUnitPosition(&position, STRUCTURE_STATION_MODERN)) {
             goto fallback;
         }
         position.z += FdInfo::UNIT_WORLD_SIZE_ZF * 1.5f;

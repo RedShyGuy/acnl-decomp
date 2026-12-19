@@ -25,6 +25,7 @@
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 #include "weather/weather_Api.h"
+#include "field/dStrcMap.h"
 
 // 0x009516A4
 BsSnowBallMgr* BsSnowBallMgr::s_pInstance;
@@ -363,8 +364,8 @@ void BsSnowBallMgr::RemoveSnowmen(s32 x0, s32 z0, s32 x1, s32 z1)
             if (item == NULL) {
                 continue;
             }
-            const Unknown2405CC* map = Func2405CC(1);
-            if (map == NULL || !Func721370(map, x, z)) {
+            const StrcUnitMap* map = GetStrcUnitMap(STRC_UNIT_MAP_TOWN);
+            if (map == NULL || !map->Has(x, z)) {
                 continue;
             }
             const s32 index = GetSnowmanIndex(item);

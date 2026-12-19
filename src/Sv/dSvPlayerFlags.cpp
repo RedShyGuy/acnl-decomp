@@ -999,6 +999,19 @@ bool SvPlayerFlags::AddValue(u32 index, s32 value)
     return true;
 }
 
+// 0x001E1E50 (name is ours)
+void SvPlayerFlags::SetUnk_0x31_5(u32 isSet)
+{
+    unk_0x31_5 = isSet != 0;
+}
+
+// 0x001E1E68 (name is ours)
+// (no caller in code.bin; maybe a CRO module) unk_0x17_7 plus a value, clamped like AddValue (0..15)
+void SvPlayerFlags::AddUnk_0x17_7(s32 value)
+{
+    unk_0x17_7 = AddClamped(unk_0x17_7, value, 15);
+}
+
 // 0x001E29AC (name is ours)
 void SvPlayerFlags::SetUnk_0xA_6(u32 isSet)
 {

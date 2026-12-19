@@ -5,6 +5,7 @@
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Extern.h"
 #include "time/time_Api.h"
+#include "Other/dHelpers30.h"
 
 namespace audio {
 namespace bgm {

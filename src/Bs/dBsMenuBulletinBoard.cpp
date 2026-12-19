@@ -153,7 +153,7 @@ void BsMenuBulletinBoard::State_Delete()
         return;
     }
     m_PaperLayout.UnbindAnimation(&anim, m_PaperLayout.FindGroup(g_BoardPaperAnimGroups[PAPER_ANIM_DELETE]), false);
-    GetBoard()->Func107630(m_Current);
+    GetBoard()->RemoveMessage(m_Current);
     BsMenuBbsMgr::s_pInstance->SendPacket(false, m_Current);
     const s32 deleted = m_Current;
     Refresh();

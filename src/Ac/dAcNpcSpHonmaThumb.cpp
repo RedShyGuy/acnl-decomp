@@ -44,7 +44,7 @@ bool AcNpcSpHonma::EndInitialize()
     if (stage::GetCurrent() == stage::NAME_VILLAGE) {
         ChangeState(STATE_VISIT);
     } else {
-        const SvFgName* items = GetGardenPlus()->data.townData.shops.nooksHomeItems;
+        const SvFgName* items = GetGardenPlus()->data.townData.shops.nooksHomes.items;
         if (items != NULL && Func71F360(items)) {
             m_BodyUnknown = 4;
             const Angle angle(0);

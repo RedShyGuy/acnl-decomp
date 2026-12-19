@@ -56,7 +56,7 @@ DECOMP_ALWAYS_INLINE Receiver GetReceiver(const SvMail* letter)
         return RECEIVER_OTHER_TOWN;
     }
     if (const SvPersonalId* id = letter->GetReceiverPlayer()) {
-        if (GetGardenPlus()->data.players.Find(id) != NULL) {
+        if (GetGardenPlus()->data.players.Find(&id->playerData) != NULL) {
             return RECEIVER_PLAYER;
         }
         return RECEIVER_UNKNOWN;
@@ -77,7 +77,7 @@ DECOMP_ALWAYS_INLINE u32 GetReceiverPlayerIndex(const SvMail* letter)
         return 0;
     }
     SvPlayerData* players = &GetGardenPlus()->data.players;
-    return players->GetIndex(players->Find(id));
+    return players->GetIndex(players->Find(&id->playerData));
 }
 
 // (DeliverLetter; ARMCC inlines it into DeliverPoolLetter)
@@ -87,7 +87,7 @@ DECOMP_ALWAYS_INLINE bool DeliverLetterInline(const SvMail* letter)
         return false;
     }
     if (const SvPersonalId* id = letter->GetReceiverPlayer()) {
-        if (GetGardenPlus()->data.players.Find(id) == NULL) {
+        if (GetGardenPlus()->data.players.Find(&id->playerData) == NULL) {
             return false;
         }
         const u32 index = GetReceiverPlayerIndex(letter);

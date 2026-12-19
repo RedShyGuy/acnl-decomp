@@ -4,6 +4,12 @@
 #include "Sv/dSvCommon.h"
 #include "nn/fnd/fnd_DateTime.h"
 
+// (only dHelpers30.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline GetEntry, which the Thumb game code
+// calls)
+#ifndef EVENT_EXTERN_EMIT_COPY
+#define EVENT_EXTERN_EMIT_COPY
+#endif
+
 // Functions and globals of the game that the events use (not decompiled yet; names are ours, FuncXXXXXX while the purpose
 // is unknown).
 struct VillagerEntry;
@@ -31,11 +37,8 @@ bool Func71D24C(void* object); // 0x0071D24C
 void Func6140F8(void* object); // 0x006140F8
 void Func6137F4(void* object, const nn::fnd::DateTimeParameters* date, bool flag); // 0x006137F4
 void Func613BAC(void* object, const nn::fnd::DateTimeParameters* date); // 0x00613BAC
-void Func240B48(); // 0x00240B48
-void Func240EF8(); // 0x00240EF8
 u16 GetDebugRegionMask(); // 0x00165B08 (name is ours)
 bool Func119504(void* npcData); // 0x00119504 (Thumb)
-s32 Func118C8C(void* npcData); // 0x00118C8C (Thumb)
 void* Func300928(void* npcData, s32 index); // 0x00300928
 s32 Func112FE8(const void* npc); // 0x00112FE8 (Thumb)
 s32 Func112788(const void* npc); // 0x00112788 (Thumb)
@@ -51,7 +54,7 @@ struct UnknownA84AEC
     u8* entries[399]; // 0x10
 
     // the entry of a villager in the table (NULL: no table or id >= 399; inline; name is ours)
-    const ::VillagerEntry* GetEntry(u32 id) const // 0x00302094
+    EVENT_EXTERN_EMIT_COPY const ::VillagerEntry* GetEntry(u32 id) const // 0x00302094
     {
         if (table == NULL || id >= 399) {
             return NULL;

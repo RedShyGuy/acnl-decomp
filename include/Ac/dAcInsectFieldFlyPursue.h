@@ -26,8 +26,6 @@ public:
     // sets the target to the player (false: no player, or no side unit is free)
     bool UpdatePursueTarget(); // 0x0032D7D8
 
-    // the object that the insect flies around (the kind of FieldItemInfo; meaning unknown)
-    static const u8 DETOUR_ITEM_KIND = 217;
     static const s32 DETOUR_STEP_NUM = 3;
 
     // (in the tail padding of AcInsectFieldFly)

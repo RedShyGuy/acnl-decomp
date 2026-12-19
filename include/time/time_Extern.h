@@ -23,7 +23,7 @@ s64 SvTimeGetValue(const SvTime* time); // 0x0075A680
 void SvTimeNormalize(SvTime* time); // 0x00314B78
 // (a copy in the shared area; name is ours) the day of the week of the time (nn::fnd::DayOfWeek)
 DECOMP_NOINLINE u8 SvTimeGetWeekday(const SvTime* time); // 0x0075A310
-// the flag next to SvTownData::currentTime (bit 0 of unk_0xED84)
+// the flag next to SvTownData::currentTime (bit 0 of the first byte of unk_0xED84, the byte behind the time)
 bool IsTimeFlagSet(const s64* time); // 0x00713EFC
 void ClearTimeFlag(s64* time); // 0x0020DEC0
 void SetTimeFlag(s64* time); // 0x0020DED0
@@ -33,5 +33,7 @@ s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimePara
 void Func308EF0(nn::fnd::DateTimeParameters* date); // 0x00308EF0
 // (the date goes on by days, hours, minutes, seconds; the days are counted in nanoseconds of a day)
 void Func30A5AC(nn::fnd::DateTimeParameters* date, s32 days, s32 hours, s32 minutes, s32 seconds); // 0x0030A5AC
+// (game code, not decompiled yet) the date goes back to the Sunday of its week (Func30A5AC with -dayOfWeek)
+void Func3140E4(nn::fnd::DateTimeParameters* date); // 0x003140E4
 void Func3004A8(nn::fnd::DateTimeParameters* date); // 0x003004A8
 } // namespace time

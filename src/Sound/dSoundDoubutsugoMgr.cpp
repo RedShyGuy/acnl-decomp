@@ -6,6 +6,7 @@
 #include "Sound/sound_Extern.h"
 #include "netgame/dGameFunctions.h"
 #include "stage/stage_Extern.h"
+#include "script/dScriptExtern.h"
 
 namespace {
 inline bool IsSyllableSound(u32 soundId)
@@ -67,7 +68,7 @@ void SoundDoubutsugoMgr::Reset()
     m_IsFalling = false;
     m_PhaseFrame = 0;
     if (param->riseFramesMax > param->riseFramesMin) {
-        m_PhaseFrames = netgame::Func2FF63C(param->riseFramesMax - param->riseFramesMin) + m_pParam->riseFramesMin;
+        m_PhaseFrames = GetRandom(param->riseFramesMax - param->riseFramesMin) + m_pParam->riseFramesMin;
     } else {
         m_PhaseFrames = param->riseFramesMin;
     }
@@ -492,7 +493,7 @@ void SoundDoubutsugoMgr::calc()
                         m_IsFalling = false;
                         m_PhaseFrame = 0;
                         if (m_pParam->riseFramesMax > m_pParam->riseFramesMin) {
-                            m_PhaseFrames = netgame::Func2FF63C(m_pParam->riseFramesMax - m_pParam->riseFramesMin) +
+                            m_PhaseFrames = GetRandom(m_pParam->riseFramesMax - m_pParam->riseFramesMin) +
                                             m_pParam->riseFramesMin;
                         } else {
                             m_PhaseFrames = m_pParam->riseFramesMin;
@@ -520,7 +521,7 @@ void SoundDoubutsugoMgr::calc()
                         }
                         m_PhaseFrame = 0;
                         if (m_pParam->fallFramesMax > m_pParam->fallFramesMin) {
-                            m_PhaseFrames = netgame::Func2FF63C(m_pParam->fallFramesMax - m_pParam->fallFramesMin) +
+                            m_PhaseFrames = GetRandom(m_pParam->fallFramesMax - m_pParam->fallFramesMin) +
                                             m_pParam->fallFramesMin;
                         } else {
                             m_PhaseFrames = m_pParam->fallFramesMin;

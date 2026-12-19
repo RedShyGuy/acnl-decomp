@@ -10,6 +10,7 @@
 #include "stage/stage_Extern.h"
 #include <cmath>
 #include <float.h>
+#include "script/dScriptExtern.h"
 
 namespace {
 // the frames per second of m_TurnTime
@@ -61,7 +62,7 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
             return false;
         }
         if (!(fabsf(sumX * sumX + sumY * sumY + sumZ * sumZ) > FLT_EPSILON)) {
-            angle->value = netgame::Func2FF63C(0x10000);
+            angle->value = GetRandom(0x10000);
             return true;
         }
         angle->value = math::Angle16::Atan2(sumX, sumZ).value - 0x8000;
@@ -76,7 +77,7 @@ bool AcInsectFieldStraight::GetAwayAngle(math::Angle16* angle, f32 radius)
             return false;
         }
         if (distanceSq == 0.0f) {
-            angle->value = netgame::Func2FF63C(0x10000);
+            angle->value = GetRandom(0x10000);
         } else {
             *angle = math::GetAngleY(player, &m_Position);
         }

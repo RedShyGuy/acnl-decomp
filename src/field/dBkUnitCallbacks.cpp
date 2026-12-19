@@ -6,6 +6,7 @@
 #include "field/dFieldMath.h"
 #include "field/field_Extern.h"
 #include "Other/dToolBankExtern.h"
+#include "field/dStrcMap.h"
 
 namespace {
 // the test position is so many quarter units south of the unit
@@ -22,7 +23,7 @@ bool Func16FEEC(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, u32 /* arg */)
     if (!(Func51FDB8(x, z, true, true) & hasFlag08)) {
         return false;
     }
-    if (GetFieldItemKindAt(x, z) == FIELD_ITEM_KIND_UNKNOWN_92) {
+    if (GetTownStructureAt(x, z) == STRUCTURE_ISLAND_STORAGE_BIN) {
         return false;
     }
     const f32 height = FdInfo::GetUnitHeight(x, z - 2, FIELD_NAME_CURRENT);

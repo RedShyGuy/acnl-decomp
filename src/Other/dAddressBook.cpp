@@ -30,7 +30,7 @@ const s8 s_Func3149CCValues[STRUCTURE_EMPTY_SPACE] = {
 
 // (inline in the original; one copy is used by all books that keep the default)
 // 0x001C0B40
-s32 AddressBook::Add(const nn::math::VEC3*)
+s32 AddressBook::Add(const Location*)
 {
     return 0;
 }
@@ -42,6 +42,7 @@ void AddressBook::Clear()
 }
 
 // 0x00314890 (name is ours)
+// 0x00242750 (copy)
 AddressBook* GetAddressBook(u32 id)
 {
     if (id < ADDRESS_BOOK_NUM) {
@@ -66,6 +67,30 @@ bool AddressBook::Iterator::operator!=(const Iterator& other) const
 {
     return !(book != NULL && other.book != NULL && index == other.index);
 }
+
+// 0x0070E38C (name is ours)
+bool AddressBook::Iterator::operator==(const Iterator& other) const
+{
+    return book != NULL && other.book != NULL && index == other.index;
+}
+
+template <typename TPredicate>
+AddressBook::Iterator FindEntryIf(AddressBook* book, TPredicate predicate)
+{
+    AddressBook::Iterator it(book);
+    AddressBook::Iterator end = GetAddressBookEnd(book);
+    for (; it != end; ++it) {
+        if (predicate(*it)) {
+            return it;
+        }
+    }
+    return end;
+}
+
+// 0x007C879C (name is ours)
+template AddressBook::Iterator FindEntryIf<EntryOfIndex>(AddressBook*, EntryOfIndex);
+// 0x007C8840 (name is ours)
+template AddressBook::Iterator FindEntryIf<EntryOfStructure>(AddressBook::Iterator, AddressBook::Iterator, EntryOfStructure);
 
 // 0x003149CC (name is ours)
 s8 Func3149CC(u8 structure)

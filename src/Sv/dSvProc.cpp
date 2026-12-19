@@ -24,6 +24,8 @@
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
 #include "field/dFdInfo.h"
+#include "field/dStrcMap.h"
+#include "Sv/dSvDayChange.h"
 
 
 // The globals of the file (names are ours). The static initializer builds them together with g_SvProc and the dummy
@@ -187,7 +189,7 @@ DECOMP_ALWAYS_INLINE void ApplyFirstDay()
 DECOMP_ALWAYS_INLINE void ApplyKind7()
 {
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     PlayerResetAll();
     netgame::Func3043F4(&netgame::g_UnknownA83000);
     UpdateTownRegion();
@@ -209,10 +211,10 @@ DECOMP_ALWAYS_INLINE SvMovePlayerPls* GetMovePlayerPls()
 void SvApplyBeforeGrowup()
 {
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ResetGameState();
-    Func114D18(0);
+    UpdateDayChange(false);
     Func6ABAE4();
     ftr::RefreshPocketDesigns();
     Func51D910();
@@ -225,7 +227,7 @@ void SvApplyNewTown()
 {
     InitializeTownMap();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ApplyFirstDay();
     ApplyTown();
@@ -247,7 +249,7 @@ void SvApplyTitleDemoTown()
     Func27D8CC();
     Func27C884(&GetGardenData()->townData.townMap, 0);
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     PlayerResetAll();
     netgame::Func3043F4(&netgame::g_UnknownA83000);
     UpdateTownRegion();
@@ -301,7 +303,7 @@ void SvApplyNewResident()
         time::SaveOffset();
     }
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ApplyFirstDay();
     ResetGameState();
@@ -329,7 +331,7 @@ void SvApplyKind3()
 {
     InitializeTownMap();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ApplyFirstDay();
     ApplyTown();
@@ -357,7 +359,7 @@ void SvApplyKind2()
 // 0x005CDB2C (name is ours)
 void SvProc::FinishApply()
 {
-    GetGardenData()->townData.shops.Func1144A0(0);
+    GetGardenData()->townData.shops.UpdateStock(0);
     Func10E9A4(GetNpcs());
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
@@ -403,7 +405,7 @@ void SvApplyGameStart()
         Func27E6F8();
     }
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ResetGameState();
     Func537AD8();
@@ -455,7 +457,7 @@ void SvApplyNewTownWithMovePlayer()
     InitializeTownMap();
     g_SvProc.ApplyMovePlayerPls();
     Func6A6EE0();
-    Func2422F0();
+    RebuildStrcUnitMaps();
     UpdateTownRegion();
     ApplyTown();
     g_SvProc.ApplyMovePlayerPls();
