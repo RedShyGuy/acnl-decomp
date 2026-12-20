@@ -27,11 +27,11 @@ class Heap;
 struct BadgeParameterEntry {
     // the value needed for the levels 1 (bronze), 2 (silver) and 3 (gold)
     /* 0x0000 */ u32 thresholds[3];
-    // the message numbers of the levels 1..3 (Func716CB8 reads them with the level 1..3)
+    // the message numbers of the levels 1..3 (SvPlayerBadges::GetMessage)
     /* 0x000C */ u32 messages[3];
-    // the number of the hole pane (P_hole_NN) and the icon textures (bdg_NN) of the levels 1..3 (Func716CDC: level 0..3)
-    /* 0x0018 */ u32 holePane;
-    /* 0x001C */ u32 icons[3];
+    // the number of the hole pane (P_hole_NN) and of the icon textures (bdg_NN) of the levels 1..3
+    // (SvPlayerBadges::GetPane: level 0..3)
+    /* 0x0018 */ u32 panes[4];
 };
 ASSERT_SIZE(BadgeParameterEntry, 0x28);
 
@@ -42,6 +42,30 @@ struct BadgeParameterFile {
     /* 0x0010 */ BadgeParameterEntry entries[BADGE_NUM];
 };
 ASSERT_SIZE(BadgeParameterFile, 0x3D0);
+
+// an entry of Tour/TourDetailTbl.bin, one for each tour 0..63 (TourData::Params::Setup and the Setup* of the types;
+// names are ours)
+struct TourDetailEntry {
+    /* 0x0000 */ u32 unk_0x0;
+    /* 0x0004 */ s16 type;    // isfactory::TourType (GetTourType)
+    /* 0x0006 */ u16 unk_0x6; // (100 in all entries)
+    /* 0x0008 */ u8 minutes;  // the time of the tour (TourData::m_Unknown1E)
+    /* 0x0009 */ u8 unk_0x9;  // a value of the type, below 3 (the Setup* of the types: the flower picking mode, the
+                              // number of insects/fish per player, the Bells)
+    /* 0x000A */ u8 unk_0xA[2];
+    /* 0x000C */ u8 mode;     // TourData::m_Unknown1D of the fishing and the insect tours
+    /* 0x000D */ u8 unk_0xD[5];
+    /* 0x0012 */ u16 medalLevel; // the column of Tour/TourMedalTbl.bin (0..4; grows with the difficulty unk_0x9; read as a
+                                 // byte by TourData::Params::GetMedalLevel)
+};
+ASSERT_SIZE(TourDetailEntry, 0x14);
+
+// Tour/TourDetailTbl.bin (names are ours)
+struct TourDetailFile {
+    /* 0x0000 */ u32 unk_0x0[4];
+    /* 0x0010 */ TourDetailEntry entries[64];
+};
+ASSERT_SIZE(TourDetailFile, 0x510);
 
 struct ParameterFiles {
     enum Index : u32
@@ -70,14 +94,20 @@ extern sead::Heap* g_pParameterFileHeap;
 void LoadParameterFiles(); // 0x0061602C
 // the data of the files (NULL before LoadParameterFiles)
 const BadgeParameterFile* GetBadgeParameterFile(); // 0x006163AC
-const void* GetTourMedalFile(); // 0x0061638C
-const void* GetTourDetailFile(); // 0x0061639C
+// Tour/TourMedalTbl.bin (names are ours): the medals of a tour by TourDetailEntry::medalLevel
+struct TourMedalFile {
+    /* 0x00 */ u8 unk_0x0[16];          // (u32 3000, 1000, 0, 0; not read by the tour code)
+    /* 0x10 */ s8 gradeMedals[5][5];    // [TourResult::GRADE_MAX - grade][medalLevel] (TourResult::GetGradeMedals)
+    /* 0x29 */ s8 rankMedals[4][5];     // [4 - players of the tour + position][medalLevel] (TourResult::GetRankMedals)
+    /* 0x3D */ s8 bonusMedals[12];      // by isfactory::TourType, added for a grade above GRADE_NONE
+};
+ASSERT_SIZE(TourMedalFile, 0x49);
+
+const TourMedalFile* GetTourMedalFile(); // 0x0061638C
+const TourDetailFile* GetTourDetailFile(); // 0x0061639C
 const void* GetSpotLightColorFile(); // 0x006163BC
 const void* GetSpotLightPatternFile(); // 0x006163EC
 
-// the value of the badge (SvBadgeValue) of the current player reaches the threshold of its next level (false at the
-// gold level 3 or for an index of 24 or more)
-bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index); // 0x007168FC
 
 // (name is ours) bit 0 of SvPlayer::hasTpcPic (the TPC picture is valid) is set
 void SetTpcPictureValid(u32* hasTpcPic); // 0x006148C4

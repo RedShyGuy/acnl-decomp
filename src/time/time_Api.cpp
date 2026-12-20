@@ -95,8 +95,8 @@ void ResetOffset()
 // 0x0056C038 (name is ours)
 void LoadOffset()
 {
-    s_State.offset = GetTownData().currentTime;
-    if (IsTimeFlagSet(&GetTownData().currentTime)) {
+    s_State.offset = GetTownData().clock.time;
+    if (GetTownData().clock.IsBeforeFirstDay()) {
         s_State.flags |= FLAG_BEFORE_FIRST_DAY;
     } else {
         s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
@@ -107,9 +107,9 @@ void LoadOffset()
 // 0x0056C08C (name is ours)
 void SaveOffset()
 {
-    GetTownData().currentTime = s_State.offset;
+    GetTownData().clock.time = s_State.offset;
     if ((s_State.flags & FLAG_BEFORE_FIRST_DAY) != 0) {
-        SetTimeFlag(&GetTownData().currentTime);
+        GetTownData().clock.SetBeforeFirstDay();
     }
     s_State.flags &= ~FLAG_YEAR_CLAMPED;
 }
@@ -214,7 +214,7 @@ u8 GetPartOfDay(const nn::fnd::DateTimeParameters& date)
 // 0x0056C4F4 (name is ours)
 void ClearBeforeFirstDayFlag()
 {
-    ClearTimeFlag(&GetTownData().currentTime);
+    GetTownData().clock.ClearBeforeFirstDay();
     s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
 }
 
@@ -679,10 +679,10 @@ void UpdateBeforeFirstDayFlag()
     if (s_CurrentDate.year <= FIRST_YEAR && s_CurrentDate.month <= 1 && s_CurrentDate.day <= 1 &&
         s_CurrentDate.hour < 6) {
         s_State.flags |= FLAG_BEFORE_FIRST_DAY;
-        SetTimeFlag(&GetTownData().currentTime);
+        GetTownData().clock.SetBeforeFirstDay();
     } else {
         s_State.flags &= ~FLAG_BEFORE_FIRST_DAY;
-        ClearTimeFlag2(&GetTownData().currentTime);
+        GetTownData().clock.ResetBeforeFirstDay();
     }
 }
 

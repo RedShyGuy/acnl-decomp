@@ -32,7 +32,6 @@ extern u8 g_Unknown94EDD4[3];
 
 void Func51D910(); // 0x0051D910
 void Func304D04(); // 0x00304D04
-void Func20DE60(s64* time); // 0x0020DE60
 void Func51D3F4(); // 0x0051D3F4
 void Func1082E4(SvBulletinBoardMessage* messages); // 0x001082E4 (Thumb)
 void Func10F168(SvNpc* npcs); // 0x0010F168 (Thumb)
@@ -42,7 +41,6 @@ void Func537AD8(); // 0x00537AD8
 void Func537EF8(); // 0x00537EF8
 void Func27E6F8(); // 0x0027E6F8
 void Func27AB50(SvPlayerData* players); // 0x0027AB50
-bool Func76E7C0(SvPlayer* player); // 0x0076E7C0
 // (game code, not decompiled yet; names are ours) the low 14 bits of the second half of an item (the time
 // capsule: the index of its data), the state byte +9 of a time capsule of index (8 of them in two halves of 0x40 bytes)
 u16 Func76BD80(const SvFgName* item); // 0x0076BD80

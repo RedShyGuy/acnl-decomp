@@ -23,11 +23,6 @@ s64 SvTimeGetValue(const SvTime* time); // 0x0075A680
 void SvTimeNormalize(SvTime* time); // 0x00314B78
 // (a copy in the shared area; name is ours) the day of the week of the time (nn::fnd::DayOfWeek)
 DECOMP_NOINLINE u8 SvTimeGetWeekday(const SvTime* time); // 0x0075A310
-// the flag next to SvTownData::currentTime (bit 0 of the first byte of unk_0xED84, the byte behind the time)
-bool IsTimeFlagSet(const s64* time); // 0x00713EFC
-void ClearTimeFlag(s64* time); // 0x0020DEC0
-void SetTimeFlag(s64* time); // 0x0020DED0
-void ClearTimeFlag2(s64* time); // 0x0020DEE0
 // the number of days from b to a (the flag: the dates before the first day count by the time of State; meaning unclear)
 s32 Func2FD4D8(const nn::fnd::DateTimeParameters* a, const nn::fnd::DateTimeParameters* b, bool flag); // 0x002FD4D8
 void Func308EF0(nn::fnd::DateTimeParameters* date); // 0x00308EF0

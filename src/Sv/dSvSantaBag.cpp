@@ -16,7 +16,7 @@ const u32 VILLAGER_NUM = 10;
 // FillSantaBag swaps this many random pairs
 const u32 SHUFFLE_NUM = 20;
 
-// (inline, a copy 0x0070CB28) the item of a slot when it is a usual item or Func769190, else the empty item
+// (inline, a copy SvGetSantaBagItem 0x0070CB28) the item of a slot when it is a usual item or Func769190, else the empty item
 DECOMP_ALWAYS_INLINE const SvFgName* GetSantaBagItem(const SvFgName* bag, u32 index)
 {
     if (index < SANTA_BAG_NUM && (bag[index].Func769190() || bag[index].IsUsual())) {
@@ -71,4 +71,22 @@ void SvFillSantaBag(SvFgName* bag)
         *a = *b;
         *b = temp;
     }
+}
+
+// 0x0070CA88 (name is ours)
+bool SvIsSantaBagSlotEmpty(const SvFgName* bag, u32 index)
+{
+    return GetSantaBagItem(bag, index)->IsEmpty();
+}
+
+// 0x0070CAD0 (name is ours)
+const SvFgName* SvGetSelectedSantaBagItem(const SvFgName* bag)
+{
+    return GetSantaBagItem(bag, BsMenuMgr::s_SantaBagIndex);
+}
+
+// 0x0070CB28 (name is ours)
+const SvFgName* SvGetSantaBagItem(const SvFgName* bag, u32 index)
+{
+    return GetSantaBagItem(bag, index);
 }

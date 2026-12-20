@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "bgcheck/dMoveTest.h"
 #include "nn/math/math_Vector3.h"
 #include "math/dAngle16.h"
 
@@ -35,25 +36,6 @@ bool Func150458(s32 x, s32 z); // 0x00150458 (ModuleFtr +0x01ACDC)
 // the furniture actor at the unit x, z two in front (center: the center of the unit) also covers the unit halfway
 // from position to it, and its item has a value of GetFtrShape (src/Bs/dBsFtrMgr.cpp; name is ours)
 bool DoesFtrCoverHalfway(s32 x, s32 z, const nn::math::VEC3* center, const nn::math::VEC3* position); // 0x0017C5C0
-namespace bgcheck {
-// the movement test of the actors against the collision (not decompiled yet; names are ours)
-struct MoveTest
-{
-    MoveTest(); // 0x006153BC
-    ~MoveTest() {}
-    // (the first three words become zero; name is ours)
-    void Reset(); // 0x006153A4
-    // the default mask of the test
-    static u32 GetDefaultMask(); // 0x00615238
-    // a body of radius moves from from to to (actor: the moving actor, NULL for none)
-    void Test(const nn::math::VEC3* to, const nn::math::VEC3* from, void* actor, f32 radius, u32 unknown2, u32 mask,
-              u32 unknown3); // 0x0061553C
-    // the test hit something of mask
-    bool IsHit(u32 mask) const; // 0x0075EC1C
-
-    u8 _0[0x4C];
-};
-} // namespace bgcheck
 // the units an item covers on the field: its shape and its rotation (game code; names are ours)
 struct FtrUnits
 {

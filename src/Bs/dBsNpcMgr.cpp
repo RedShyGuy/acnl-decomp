@@ -793,7 +793,7 @@ bool BsNpcMgr::HasYutaroLamp()
                 }
             }
         }
-        SvSecretStorage* storage = Func70FA3C(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo());
+        SvSecretStorage* storage = GetSecretStorage(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo());
         for (u32 holder = 0; holder < 4; holder++) {
             for (u32 page = 0; page < 9; page++) {
                 for (u32 slot = 0; slot < 10; slot++) {
@@ -956,11 +956,11 @@ bool IsPlaceMethod2Object(const AddressBook::Entry* entry)
     if (!Func5CAF84(kind) || !Func5CB03C(kind)) {
         return false;
     }
-    void* object = Func30CEDC();
-    if (!Func314A50(object)) {
+    NextPwpAccessor* object = NextPwpAccessor::Get();
+    if (!object->IsInProgress()) {
         return true;
     }
-    return Func302704(object) != kind || Func718E6C(object) != entry->unitX || Func718E90(object) != entry->unitZ;
+    return object->GetStrcId() != kind || object->GetUnitX() != entry->unitX || object->GetUnitZ() != entry->unitZ;
 }
 
 // 0x00180784 (name is ours)
@@ -2248,7 +2248,7 @@ bool BsNpcMgr::Func69B99C()
     if (!player->playerFlags.finishedFirstDay) {
         return false;
     }
-    return Func716C78(&player->badges);
+    return player->badges.IsAnyLevelReached();
 }
 
 // 0x0069BA70
@@ -2743,11 +2743,11 @@ inline void PushUnit(BsNpcMgr::Vector<Vector2i>& units, s32 x, s32 z)
 // 0x0069D368
 bool BsNpcMgr::CreateWalkingVillagersF()
 {
-    // the units around the structure of Func30CEDC where the villagers may stand, by the kind of the structure
-    void* object = Func30CEDC();
-    const u32 kind = Func302704(object);
-    const s32 x = Func718E6C(object);
-    const s32 z = Func718E90(object);
+    // the units around the structure of the next public works project where the villagers may stand, by the kind of the structure
+    NextPwpAccessor* object = NextPwpAccessor::Get();
+    const u32 kind = object->GetStrcId();
+    const s32 x = object->GetUnitX();
+    const s32 z = object->GetUnitZ();
     alignas(4) u8 buffer[16 * sizeof(Vector2i)];
     Vector<Vector2i> units(reinterpret_cast<Vector2i*>(buffer), 16);
     if (IsBridgeStructure(kind)) {
@@ -2905,7 +2905,7 @@ bool BsNpcMgr::CreateWalkingVillagersF()
             const s32 dx = static_cast<s32>((unitX - x) * FdInfo::UNIT_WORLD_SIZE_XF);
             const s32 dz = static_cast<s32>((unitZ - z) * FdInfo::UNIT_WORLD_SIZE_XF);
             nn::math::VEC3 offset = VEC3_ZERO;
-            Func150370(&offset, Func302704(object));
+            Func150370(&offset, object->GetStrcId());
             const math::Angle16 angle =
                 math::Angle16::Atan2(center.x + static_cast<f32>(-dx), center.z + static_cast<f32>(-dz));
             stage::NpcInfo info;
@@ -3051,13 +3051,13 @@ bool BsNpcMgr::Func69ED50(BitSet32* set, bool isControlled)
         return true;
     }
 
-    // the villagers of the club (meaning of Func7179B8 / Func717DA4 unknown)
+    // the villagers of the club (SvClubLol::CanSign; the ones that have not signed)
     SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
     SvClubLol* club = &shops->clubLol;
-    if (club != NULL && club->Func7179B8()) {
+    if (club != NULL && club->CanSign()) {
         for (s32 i = 0; i < 10; i++) {
             SvNpc* npc = SvVillagers::FromNpcs(npcs)->Func305AC0(i);
-            if (npc == NULL || club->Func717DA4(npc->npc.villagerId)) {
+            if (npc == NULL || club->HasSigned(npc->npc.villagerId)) {
                 continue;
             }
             SettleVillager(npc);
@@ -4531,11 +4531,11 @@ bool BsNpcMgr::CreateVillageNpcs()
         isNormal = false;
     } else if (s_State.unk0F) {
         // the ceremony of a structure: the secretary and a guest of the module
-        void* object = Func30CEDC();
-        if (Func70BEDC(object)) {
-            const s32 unitX = Func718E6C(object);
-            const s32 unitZ = Func718E90(object);
-            Func150338(Func302704(object), unitX, unitZ);
+        NextPwpAccessor* object = NextPwpAccessor::Get();
+        if (object->IsState4()) {
+            const s32 unitX = object->GetUnitX();
+            const s32 unitZ = object->GetUnitZ();
+            Func150338(object->GetStrcId(), unitX, unitZ);
             math::Angle16Vec3 rotation;
             rotation.x.value = 0;
             rotation.y.value = 0xE000;
@@ -4543,14 +4543,14 @@ bool BsNpcMgr::CreateVillageNpcs()
             nn::math::VEC3 center;
             FdInfo::ToCenterWorld(&center, unitX, unitZ);
             nn::math::VEC3 position = center;
-            Func150340(&position, Func302704(object));
+            Func150340(&position, object->GetStrcId());
             stage::NpcInfo info(stage::NpcInfo::KIND_MODEL, 0, "sza");
             oml::framework::Process* actor =
                 Actor::Create(PROC_AC_NPC_SP_SECRETARY_CEREMONY, this, reinterpret_cast<u32>(&info), &position, &rotation);
             if (actor != NULL) {
                 m_Npcs.PushBackFast(static_cast<AcNpc*>(actor));
             }
-            const CeremonyGuest* guest = Func150348(Func302704(object));
+            const CeremonyGuest* guest = Func150348(object->GetStrcId());
             if (guest != NULL) {
                 stage::NpcInfo guestInfo(stage::NpcInfo::KIND_MODEL, 0, guest->model);
                 nn::math::VEC3 guestPosition;

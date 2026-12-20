@@ -195,6 +195,9 @@ public:
     };
     struct StoredChatState
     {
+        // the text is copied into out (a copy in the collection area; name is ours)
+        DECOMP_NOINLINE void CopyText(script::IWord* out) const; // 0x0070BD08
+
         SvTime time;     // 0x0 when the balloon ends (set + s_ChatFrames / 30 seconds)
         u32 value;       // 0x8
         u8 kind;         // 0xC

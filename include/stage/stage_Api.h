@@ -301,6 +301,10 @@ struct alignas(4) NpcInfo
         KIND_UNKNOWN_3 = 3, // (AcNpc without an info)
     };
 
+    // the same NPC: the same kind and the same villager id, model or player (KIND_VALUE: both set and the same SvPlayer
+    // or IsSamePlayer; only ModuleAmiiboCamera calls it, the copy is in the collection of inline functions; name is ours)
+    bool IsSame(const NpcInfo& other) const; // 0x0071C63C
+
     u8 kind;        // 0x0 Kind
     u8 flag;        // 0x1 (meaning unknown; set in the campgrounds)
     u16 _2;

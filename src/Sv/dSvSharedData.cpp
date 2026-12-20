@@ -10,6 +10,12 @@
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 
+// 0x0071ABD4 (name is ours)
+bool IsSharedPlayerIdSet()
+{
+    return GetGardenPlus()->sharedData.unk_0x0.playerId.IsValid();
+}
+
 // 0x001E074C (name is ours)
 void SvSharedDataUnk0::MarkTownPlayers()
 {
@@ -208,4 +214,31 @@ SvMail* SvLetterPool::GetLetter(u32 index)
 void SvLetterPool::ClearLetter(u32 index)
 {
     letters[index].Clear();
+}
+
+// 0x00710084 (name is ours)
+bool SvSharedDataUnk0::IsTownPlayer(u32 index) const
+{
+    if (index >= 4) {
+        return false;
+    }
+    return (sharedFlags.townPlayers & (1 << index)) != 0;
+}
+
+// 0x007100A4 (name is ours)
+// 0x00710100 (copy)
+bool SvIsTransferableIdOfConsole()
+{
+    return GetGardenPlus()->sharedData.unk_0x0.IsTransferableIdOfConsole();
+}
+
+// 0x007100BC (name is ours)
+// 0x00710118 (copy)
+bool SvSharedDataUnk0::IsTransferableIdOfConsole() const
+{
+    if (!sharedFlags.hasTransferableId) {
+        return false;
+    }
+    const u64 id = nn::cfg::CTR::GetTransferableId(TITLE_UNIQUE_ID);
+    return transferableIdLow == static_cast<u32>(id) && transferableIdHigh == static_cast<u32>(id >> 32);
 }

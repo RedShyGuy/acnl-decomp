@@ -247,9 +247,8 @@ void BsMenuNumberInput::SetupKind()
         // at most the bells of the wallet
         SvPlayer* player = g_PlayerWork.own.pPlayer;
         // (the argument of a removed debug output)
-        Func30CEDC();
-        const s32 limit = GetNextPwpRemainingBells();
-        const s32 wallet = player != NULL ? Func71E70C(&player->inventory) : 0;
+        const s32 limit = NextPwpAccessor::Get()->GetRemainingBells();
+        const s32 wallet = player != NULL ? GetBellsInPockets(&player->inventory) : 0;
         max = wallet > limit ? limit : wallet;
         m_Title.Set(kind, ICON_BELLS, SYS_2D_UI_NUMBER_INPUT_BELLS_2_TITLE);
         m_SeOk = SE_SYS_DECIDE_L;

@@ -954,8 +954,8 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
             case NECESSITIES_STEP_FIRST: {
                 // the bonus or the deduction comes by chance if both are possible
                 const u32 random = GetRandom(NECESSITIES_RANDOM);
-                const bool isBonus = Func70F9F0(hha);
-                const bool isDeduction = Func70F9FC(hha);
+                const bool isBonus = hha->HasDeductionFlag();
+                const bool isDeduction = hha->HasNecessitiesFlag();
                 if ((isBonus && !isDeduction) || (isBonus && isDeduction && random < NECESSITIES_RANDOM_HALF)) {
                     SvPlayer* current = SvGetCurrentPlayer();
                     if (current != NULL) {
@@ -977,7 +977,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
                 return RESULT_WAIT;
             }
             case NECESSITIES_STEP_BONUS:
-                if (Func70F9E0(hha)) {
+                if (hha->HasNecessitySeriesFlag()) {
                     if (m_IsSecondMessage) {
                         m_IsSecondMessage = false;
                         m_Message = NPC_HONMA_COMMENTARY_NECESSITIES_BONUS_MORE;

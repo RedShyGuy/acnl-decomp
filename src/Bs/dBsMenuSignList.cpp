@@ -144,7 +144,7 @@ void BsMenuSignList::SetupVillagerPetition()
 void BsMenuSignList::SetupLiveVenuePetition()
 {
     const SvClubLol* club = &GetGardenData()->townData.shops.clubLol;
-    const s32 num = club->Func7178D0();
+    const s32 num = club->GetSignatureCount();
     for (s32 i = 0; i < num; i++) {
         u16 npcId = club->petitionSignatures[i];
         script::WordFix<9> name;

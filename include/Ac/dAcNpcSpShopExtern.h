@@ -5,35 +5,21 @@
 
 #include "decomp.h"
 #include "nn/math/math_Vector3.h"
+#include "Other/dShopUnitMap.h"
 
 struct SvFgName;
 struct SvPlayerInventory;
 struct SvShopZakka;
 struct SvTownShopsUnk13428;
 
-// a byte of the unit map of the current stage (16 x 16 units: the kind of the shop unit, e.g. 41 counter, 47..50 the
-// units in front of a counter, 51 none)
-u8 Func5652BC(s32 x, s32 z); // 0x005652BC
-// the unit map of the stage
-const u8* Func565F84(u32 stage); // 0x00565F84
 // the index-th unit of the kind in the unit map of the current stage (false: none)
 bool Func3007BC(s32* x, s32* z, u8 kind, u32 index); // 0x003007BC
 // the item at the unit of the current field
 SvFgName Func6FABF0(s32 x, s32 z); // 0x006FABF0
 // the index-th item of a list of items of the shops
-SvFgName Func713BA4(const SvFgName* items, s32 index); // 0x00713BA4
-// an index of the unit in the shop (< 0: none)
-s32 Func564C4C(s32 x, s32 z); // 0x00564C4C
 // the world position of the item at the unit (on the furniture it stands on)
-void Func53615C(nn::math::VEC3* out, s32 x, s32 z); // 0x0053615C
-// tests of the shop of the Nooklings (Func711E18: the price is halved, like the day before a renovation)
-bool Func711E18(const SvShopZakka* shop); // 0x00711E18
-bool Func711BEC(const SvShopZakka* shop); // 0x00711BEC
-// a test of SvTownShops::unk_0x13428 (meaning unknown)
-bool Func713984(const SvTownShopsUnk13428* shop); // 0x00713984 (through the island 0x003037D8)
-// the slots of the pockets of the current player that are empty (or hold an item that 0x00725230 marks) less the money
-// bags that the money above 99999 needs after the value is taken away (the first argument is not read)
-s32 Func71C7EC(const void* unused, u32 value); // 0x0071C7EC
+// (false for a NULL position, else true)
+bool Func53615C(nn::math::VEC3* out, s32 x, s32 z); // 0x0053615C
 // the item goes into the pockets (0x002BFDE0; when that fails, 0x002BFC68 and 0x002BFDE0 again)
 s32 Func2BFED8(SvPlayerInventory* inventory, const SvFgName* item, u32 value); // 0x002BFED8
 

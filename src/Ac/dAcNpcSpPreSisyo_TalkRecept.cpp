@@ -79,7 +79,7 @@ s32 AcNpcSpPreSisyo::TalkRecept::vf_0x148(u32* index, u32 param)
     *index = SIGNATURES_NONE;
     const SvClubLol* club = &GetGardenData()->townData.shops.clubLol;
     if (club != NULL) {
-        const s32 num = club->Func7178D0();
+        const s32 num = club->GetSignatureCount();
         if (num == SIGNATURE_NUM) {
             *index = SIGNATURES_ALL;
         } else if (num == 0) {

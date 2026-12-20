@@ -48,3 +48,12 @@ struct SvPlayerInventory {
 };
 ASSERT_SIZE(SvPlayerInventory, 0x50);
 
+// the bells the player has with the pockets (inventory: SvPlayer::inventory): the pocket money (SvPlayer::pocketMoney)
+// and the values of the money bags (item::KIND_MONEY) in the slots that are not wrapped (name is ours; the original reads
+// the money relative to the inventory, so the inventory was part of a larger struct there)
+u32 GetBellsInPockets(const SvPlayerInventory* inventory); // 0x0071E70C
+// the bells the pockets can still take (name is ours): the rest of the pocket money up to 99999, for each slot that is
+// not wrapped and holds a money bag the rest up to a bag of 99,000 bells, for each empty slot a bag, and extraBags bags
+// more (the ATM passes 0, the villagers who want to buy an item 1)
+u32 GetBellsPocketsCanTake(const SvPlayerInventory* inventory, u32 extraBags); // 0x0071E7F0
+

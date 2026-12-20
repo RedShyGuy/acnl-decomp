@@ -66,8 +66,6 @@ void ClearKeptVillager(SvNpc* list, u32 row, u32 index); // 0x00114178 (Thumb)
 void SetKeptVillager(SvNpc* list, const SvNpc* npc, u32 row, u32 index); // 0x001140A0 (Thumb)
 // (ARM, in another part, 0x313xxx) the villager id has an entry and the low four bits of VillagerEntry::kinds are 0
 bool Func313844(u16 villagerId); // 0x00313844
-struct SvLeifShop;
-bool Func71CFB0(const SvLeifShop* shop); // 0x0071CFB0
 // (ARM, template copy, in another part) the 33 bits of a five-byte bit set are all set (on) or all cleared
 // (the array is returned; defined in src/Sv/dSvBbsNotice.cpp next to SmallBitArrayInit<N>)
 u8* Func81501C(u8* bits, bool on); // 0x0081501C
@@ -142,6 +140,11 @@ struct SvPlayerId;
 // a town id (names are ours; not written: 0x005628C0 falls through a nop into the CRC-32)
 u32 HashPlayerId(const SvPlayerId* player); // 0x005628C0
 u32 HashTownId(const SvTownId* town); // 0x00313AE0
+// (game code, not decompiled yet; name is ours) the CRC-32 (polynomial 0xEDB88320, the table 0x00AE5E44 is built at the
+// first call) of size bytes
+u32 CalcCrc32(const void* data, u32 size); // 0x005628C8
+// the CRC-32 of a personal id (a copy in the collection area; name is ours)
+u32 HashPersonalId(const SvPersonalId* id); // 0x0070CA80
 // (Thumb, no reference in code.bin; name is ours) the player (the hashes of its player id and town) is put into a list of
 // 16 entries (SvNpcData::unk_0x19574 / unk_0x19634) with the date of today: nothing when it is there; else the
 // first entry without a date, else the first entry of the own town whose player is none of the four players of the

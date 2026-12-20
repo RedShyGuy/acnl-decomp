@@ -302,6 +302,9 @@ enum Group : u8 {
     GROUP_ISLAND_SHOP_RARE_FURNITURE = 96,       // beach chair, beach table, treasure chest, kitchen island, sanshin
     GROUP_ISLAND_SHOP_FURNITURE = 97,            // the cabana and mermaid series, wave breaker, Diver Dan, life ring, ...
     GROUP_ISLAND_SHOP_EXTRA_FURNITURE = 98,      // ukulele, box of chocolates, bottled ship, sand castle, ...
+    // the flowers to pick of the Gardening Tour (KIND_TOUR_FLOWER_DUMMY; TourData::Params::SetupFlowerPicking)
+    GROUP_TOUR_FLOWER_COLORS = 111,              // red, white, yellow flowers
+    GROUP_TOUR_FLOWER_SPECIES = 112,             // tulips, pansies, cosmos, roses
     // the groups of the happy item bonus (hha::GetHappyKind)
     GROUP_VILLAGER_PICTURES = 114,               // the pictures of the villagers
     GROUP_HALLOWEEN_MASKS = 115,

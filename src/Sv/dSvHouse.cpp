@@ -17,6 +17,8 @@
 #include "Player/dPlayerWork.h"
 #include "Ac/dAcFtr.h"
 #include "Other/dCatalogList.h"
+#include "Other/dPlayerScoreRecord.h"
+#include "script/dScriptExtern.h"
 
 // 0x0072108C (name is ours)
 u8 SvPlayerHouse::GetRoomSize(u32 room) const
@@ -98,6 +100,7 @@ void SvClearFirstHouseCockroaches()
 }
 
 // 0x003180E4
+// 0x007171D4 (copy)
 SvRoom* SvPlayerHouse::GetRoom(u8 index)
 {
     if (index >= 6) {
@@ -384,4 +387,93 @@ const SvFgName* SvRoom::Func721010(s32 x, s32 z, u32 layer) const
         break;
     }
     return &roomItems[0];
+}
+
+// 0x00890048
+const u32 SvPlayerHouse::s_UpgradeCosts[6][5] = {
+    {10000, 0, 39800, 98000, 198000}, {0, 0, 298000, 498000, 598000}, {0, 0, 428000, 498000, 598000},
+    {0, 0, 348000, 498000, 598000},   {0, 0, 348000, 498000, 598000}, {0, 0, 348000, 498000, 598000},
+};
+
+// 0x00717010 (name is ours)
+u32 SvPlayerHouse::CalcPaidAmount(const SvPlayer* player) const
+{
+    u32 amount = 0;
+    for (u32 i = 0; i < 6; i++) {
+        const SvRoom* room = &rooms[i];
+        if (room->IsCountedSize()) {
+            const u8 size = room->flags.roomSize;
+            for (u32 k = 0; k < size; k++) {
+                amount += s_UpgradeCosts[i][k];
+            }
+        }
+    }
+    if (player->playerFlags.unlockedSecretStorage) {
+        amount += SECRET_STORAGE_COST;
+    }
+    if (!player->playerFlags.tomNookDownFirstPayment && amount >= TENT_COST) {
+        amount -= TENT_COST;
+    }
+    if (player->GetDebtAmount() <= amount) {
+        amount -= player->GetDebtAmount();
+    }
+    GetPlayerScoreRecord()->houseScore = amount;
+    return amount;
+}
+
+// 0x00721074 (name is ours)
+bool SvRoom::IsCountedSize() const
+{
+    return flags.roomSize != 1 && flags.roomSize != 5;
+}
+
+// 0x00717120 (name is ours)
+u8 SvPlayerHouse::GetLevel() const
+{
+    switch (rooms[SV_ROOM_MAIN].flags.roomSize) {
+    case 1:
+        break;
+    case 0:
+        return 1;
+    case 2:
+    case 3:
+        return rooms[SV_ROOM_MAIN].flags.roomSize;
+    case 4: {
+        if (rooms[SV_ROOM_UPSTAIRS].flags.roomSize == 1) {
+            return 4;
+        }
+        u8 built = 0;
+        if (Func305240(const_cast<SvRoom*>(&rooms[SV_ROOM_BASEMENT]))) {
+            built = 1;
+        }
+        if (Func305240(const_cast<SvRoom*>(&rooms[SV_ROOM_LEFT]))) {
+            built++;
+        }
+        if (Func305240(const_cast<SvRoom*>(&rooms[SV_ROOM_RIGHT]))) {
+            built++;
+        }
+        if (Func305240(const_cast<SvRoom*>(&rooms[SV_ROOM_BACK]))) {
+            built++;
+        }
+        return built + 5;
+    }
+    }
+    return 0;
+}
+
+// 0x00717268 (name is ours)
+bool SvPlayerHouse::IsAnyRoomUpgrading() const
+{
+    for (u32 i = 0; i < 6; i++) {
+        if (rooms[i].IsUpgrading()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x00721000 (name is ours)
+bool SvRoom::IsUpgrading() const
+{
+    return flags.isRoomUpgrading != 0;
 }

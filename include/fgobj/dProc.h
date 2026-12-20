@@ -28,7 +28,8 @@ struct FgModel
 {
     s8 shadowSize;      // 0x00 the size of the shadow (0: none)
     s8 shadowKind;      // 0x01 0..3 (ObjectBase::m_ShadowKind 0, 2, 3, 4)
-    u8 unk_0x2[2];      // 0x02
+    s8 collisionRadius; // 0x02 the radius of the cylinder of the movement test (0: none; bgcheck/dMoveTest.cpp)
+    s8 collisionHeight; // 0x03 its height above the ground (+100)
     s8 material;        // 0x04 the material byte of the sort key (0: the model index)
     char name[16];      // 0x05 the name of the model in the graphics file of the field objects
     u8 nameEnd;         // 0x15 the terminator of the name (set to 0 before the name is used)

@@ -3,6 +3,7 @@
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Bs/dBsSvDemo.h"
 #include "netgame/dAvatarId.h"
+#include "netgame/netgame_Api.h"
 #include "Npc/dNpcNetShareInfo_SingletonDisposer_.h"
 #include "sead/seadHeap.h"
 #include "sead/seadNew.h"
@@ -32,6 +33,18 @@ NpcNetShareInfo* NpcNetShareInfo::createInstance(sead::Heap* heap)
     return s_pInstance;
 }
 
+// 0x0071F6A0 (name is ours)
+bool NpcNetShareInfo::IsOwnPlayerUnk34Set() const
+{
+    if (((unk_0x00 >> 2) & 0xF) < 3) {
+        return false;
+    }
+    if (!netgame::IsMultiplePlayer()) {
+        return true;
+    }
+    return unk_0x34[netgame::GetMyPlayerNo()];
+}
+
 // 0x002FA2FC (name is ours)
 NpcNetShareInfo::NpcNetShareInfo()
 {
@@ -45,10 +58,10 @@ NpcNetShareInfo::NpcNetShareInfo()
     unk_0x07 = 0;
     unk_0x08 = 0;
     unk_0x09 = 0;
-    unk_0x34 = 0;
-    unk_0x35 = 0;
-    unk_0x36 = 0;
-    unk_0x37 = 0;
+    unk_0x34[0] = false;
+    unk_0x34[1] = false;
+    unk_0x34[2] = false;
+    unk_0x34[3] = false;
     unk_0x38 = 0;
     unk_0x39 = 0;
     unk_0x3A = 0;

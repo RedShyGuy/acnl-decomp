@@ -75,7 +75,7 @@ void UpdateDayChange(bool isWhilePlaying)
         EndDayChangeWhilePlaying();
     }
     GetGardenData()->townData.dayInfo.savedTime = Func31285C(&today);
-    time::ClearTimeFlag(&GetGardenData()->townData.currentTime);
+    GetGardenData()->townData.clock.ClearBeforeFirstDay();
     time::ClearFlagBit2();
     time::ClearFlagBit3();
 }

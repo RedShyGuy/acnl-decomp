@@ -46,6 +46,14 @@ u8 GetInsectId(const SvFgName& item); // 0x0070162C
 SvFgName MakeInsectItem(u8 insect, u16 unique); // 0x007021E4
 // MakeInsectItem(item::INSECT_ID_FLEA, 0) (it falls into it)
 SvFgName MakeFleaItem(); // 0x007021D8
+// the item kind (item::Kind, as a word) and the index within it of the insect id (the kinds of MakeInsectItem; an invalid
+// insect: the first insect)
+void GetInsectItemKind(s32* index, s32* kind, s32 insect); // 0x00702540
+// the three insects of the spawn table of the current date with the largest shares (ascending by share; a table with
+// fewer insects leaves insect id 0 in the first places)
+void GetFrequentInsects(u8* insects); // 0x00702450
+// the item of one of the three insects of GetFrequentInsects, chosen at random, with a random size
+SvFgName MakeFrequentInsectItem(); // 0x00702348
 // a random size (SvFgName unique value) of the insect: normally distributed around its size, kept within three
 // deviations
 u16 MakeRandomInsectSize(u8 insect); // 0x00701CA0
@@ -108,6 +116,13 @@ bool IsLocustUnit(s32 x, s32 z, f32 height); // 0x00701EB0
 // HasAttributeFlag02At, a unit at x - 1 / x + 1 that is not IsAttribute02_03_04_A2_A5_F8, or FdInfo::HasPart95E93E; no
 // FdInfo::IsStoneF9, and the unit height plus FdInfo::UNIT_WORLD_SIZE_ZF not below height
 bool IsCrawlingInsectUnit(s32 x, s32 z, f32 height); // 0x00702088
+
+// moves *value towards target by (distance * rate), at least 0.05 and at most maxStep (0.05 wins), never past target;
+// true when it reaches target (ModuleMusIns, ModuleOutdoor)
+bool ChaseValueByRate(f32* value, f32 target, f32 rate, f32 maxStep); // 0x00702598
+// the curve (1 - cos(2 pi x)) / 2 for x in (0, 1) from a table of 21 points, linearly interpolated (0 at x <= 0; 1 at
+// x >= 1; ModuleMusIns, ModuleOutdoor)
+f32 CalcHumpCurve(f32 x); // 0x00702660
 
 // (game code, not decompiled yet) a random value of a normal distribution around mean (Box-Muller, within three
 // deviations, at most 0x3FFF; name is ours)

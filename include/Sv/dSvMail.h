@@ -29,8 +29,8 @@ void Func6148BC(SvNpcRef* dst, const SvNpcRef* src); // 0x006148BC
 struct SvMail;
 // (game code, not decompiled yet) a check of a letter (the sender, its kind 7; SvStorageDataUnk14ED4::TakeOver passes 0)
 bool Func7596D0(const SvMail* mail, u32 a); // 0x007596D0
-// (game code, not decompiled yet; names are ours) the letter of an index of a mailbox of ten letters (the first one
-// for a wrong index) / the letter of the index becomes a copy of mail
+// (names are ours) the letter of an index of a mailbox of ten letters (the first one for a wrong index; a copy in the
+// shared area) / the letter of the index becomes a copy of mail (game code, not decompiled yet)
 SvMail* GetMailboxLetter(SvMail* letters, u32 index); // 0x002C05F8
 void SetMailboxLetter(SvMail* letters, u32 index, const SvMail* mail); // 0x002C0550
 

@@ -8,14 +8,8 @@
 
 class ScStage;
 
-// (game code, not decompiled; names are ours) the accessors of a camping car info (NpcCampingCarInfoLoader; the one of
-// the current camping car: ScStage::GetCurrentCampingCarInfo) with items: two lists (24 and 16 items) and two single items,
-// a wallpaper and a carpet
-FgPlacement Func71FF94(const void* object, s32 index); // 0x0071FF94 (the item with its unit and layer)
-SvFgName Func720184(const void* object, s32 index); // 0x00720184
-SvFgName Func2FCC0C(const void* object); // 0x002FCC0C (the item of the name at +2)
-SvFgName Func7202FC(const void* object); // 0x007202FC (the item of the name at +4)
-SvFgName Func720324(const void* object); // 0x00720324 (the item of the u16 at +134: a song)
+// (the accessors of a camping car info with items are methods of NpcCampingCarInfo: two lists (24 and 16 items), a
+// wallpaper and a carpet)
 // (GetCampingCarInfoModelName 0x00725244 is declared with NpcCampingCarInfo in Npc/dNpcCampingCarInfoLoader.h)
 // the model of the camping car (byte 0x88: 0 or 1, larger values become 0) and its texture (s8 at 0x89; both defined
 // with their user AcStrcCampingCar::StartInitialize, which embeds the second; names are ours)

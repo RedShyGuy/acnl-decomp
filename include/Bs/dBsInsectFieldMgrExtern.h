@@ -27,8 +27,6 @@ extern const BsInsectFieldMgr::InsectParam g_InsectParams[item::INSECT_ID_NUM];
 // the process of each insect (set by a static initializer of the game code)
 extern ProcName g_InsectProcNames[item::INSECT_ID_NUM];
 
-// the three ids of the spawn table of today into list (meaning unknown)
-void Func702450(u8* list); // 0x00702450
 // (an item with id up to 253 whose fg parameters have kind 4, 6, 8 or 25 and a value of at least 4 at byte 13;
 // meaning unknown)
 bool Func76A8D8(const SvFgName* item); // 0x0076A8D8

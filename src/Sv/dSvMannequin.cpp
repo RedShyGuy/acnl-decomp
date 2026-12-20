@@ -177,3 +177,15 @@ const SvFgName* SvMannequin::GetHat() const
 {
     return GetItemClothesPart(&hat) == item::CLOTHES_PART_HAT ? &hat : &SvFgName::s_Empty;
 }
+
+// 0x0070FB60 (name is ours)
+const SvFgName* SvMannequin::GetShoes() const
+{
+    return GetItemClothesPart(&shoes) == item::CLOTHES_PART_SHOES ? &shoes : &SvFgName::s_Empty;
+}
+
+// 0x0070FB84 (name is ours)
+const SvFgName* SvMannequin::GetSocks() const
+{
+    return GetItemClothesPart(&socks) == item::CLOTHES_PART_SOCKS ? &socks : &SvFgName::s_Empty;
+}

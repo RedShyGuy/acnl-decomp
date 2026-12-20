@@ -53,7 +53,6 @@ void OnPlayerAssigned(); // 0x003080CC
 void Func32D4E0(); // 0x0032D4E0
 bool Func350BA8(); // 0x00350BA8
 bool Func350D40(); // 0x00350D40
-bool Func7100A4(); // 0x007100A4
 void Func51DD6C(void* info, u32 no); // 0x0051DD6C
 void OnPlayerLeft(PlayerNo player); // 0x0051DE9C
 void CloseSession(); // 0x0051E178
@@ -96,18 +95,12 @@ void Func6C499C(void* tour); // 0x006C499C
 void Func6C4A60(void* tour); // 0x006C4A60
 void Func6C4D50(void* tour); // 0x006C4D50
 s8 Func6C4DD0(s32 tour); // 0x006C4DD0
-void Func6C53FC(void* data); // 0x006C53FC
-void Func6C547C(void* data, s32 tourName); // 0x006C547C
 math::Angle16 Func6DB524(); // 0x006DB524
 void CloseCurrentMenu(); // 0x006DD7E4
-bool Func710100(); // 0x00710100
 bool IsErrorReady(applet::ErrEulaMgr* mgr); // 0x0075A918
 // (the handler of PACKET_UNKNOWN_65) the sub-packets of the NPCs: a switch over the first byte (NpcPacketKind, 37 kinds),
 // the rest goes to the receiver of the kind with the arguments of the packet handler
 void ReceiveNpcSubPacket(u32 sender, const u8* data, u32 size, u32 target, u32 stage); // 0x002CFEAC
-// (the handler of PACKET_UNKNOWN_66; also called by 0x005638AC and 0x00563F5C) a switch over the first argument (values
-// like stage names: 43..62, 63..68, 85, 103, 159, 160) into game code with the other arguments
-void Func564674(u32 kind, u32 arg1, u32 arg2, u32 arg3, u32 arg4, const SvFgName* item, u32 arg6, u32 arg7); // 0x00564674
 // (the handlers of PACKET_UNKNOWN_122..125; a file between BsDemoCancelMgr and BsLightFixParam, not decompiled yet) an item
 // as u16 into a table per stage (0x00999214 / 0x00999360, stage < 165) or into a global (0x00951814 / 0x00951816)
 void Func2856D8(const SvFgName* item, u32 stage); // 0x002856D8

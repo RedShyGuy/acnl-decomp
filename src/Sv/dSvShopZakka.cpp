@@ -23,6 +23,8 @@
 #include "Ac/dAcFtr.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Sv/dSvNpc.h"
+#include "Bs/dBsGrowUpExtern.h"
+#include "Player/dPlayerWork.h"
 #include "Other/dHelpers30.h"
 
 namespace {
@@ -450,3 +452,76 @@ bool SvShopZakka::IsEarlyBirdOrdinance() const
     return GetGardenPlus()->data.townData.townFlags.earlyBirdOrdinance;
 }
 
+// 0x007118A0 (name is ours)
+// (the hours of the levels: 0 8..21, 1 7..23, 2 9..19, 3 10..22, 4 9..20; with the early bird ordinance from 6 on (0 ..21,
+// 1 ..23, 2 ..19, 3 ..22, 4 ..20), with the night owl ordinance 0 8..23, 1 all but 5..6, 2 9..23, 3 all but 3..9, 4 9..23)
+bool SvShopZakka::IsOpenHour() const
+{
+    const s32 hour = time::GetCurrentDate()->hour;
+    switch (nooklingState) {
+    case 0:
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsEarlyBirdOrdinance()) {
+            return static_cast<u32>(hour - 6) < 16;
+        }
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance()) {
+            return static_cast<u32>(hour - 8) < 16;
+        }
+        return static_cast<u32>(hour - 8) < 14;
+    case 1:
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsEarlyBirdOrdinance()) {
+            return static_cast<u32>(hour - 6) < 18;
+        }
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance()) {
+            return static_cast<u32>(hour - 5) >= 2;
+        }
+        return static_cast<u32>(hour - 7) < 17;
+    case 2:
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsEarlyBirdOrdinance()) {
+            return static_cast<u32>(hour - 6) < 14;
+        }
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance()) {
+            return static_cast<u32>(hour - 9) < 15;
+        }
+        return static_cast<u32>(hour - 9) < 11;
+    case 3:
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsEarlyBirdOrdinance()) {
+            return static_cast<u32>(hour - 6) < 17;
+        }
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance()) {
+            return static_cast<u32>(hour - 3) >= 7;
+        }
+        return static_cast<u32>(hour - 10) < 13;
+    case 4:
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsEarlyBirdOrdinance()) {
+            return static_cast<u32>(hour - 6) < 15;
+        }
+        if (GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance()) {
+            return static_cast<u32>(hour - 9) < 15;
+        }
+        return static_cast<u32>(hour - 9) < 12;
+    default:
+        return false;
+    }
+}
+
+// 0x00711BEC (name is ours)
+bool SvShopZakka::IsOpen() const
+{
+    if (time::IsDateChanged()) {
+        return false;
+    }
+    return IsOpenHour();
+}
+
+// 0x00711E18 (name is ours)
+bool SvShopZakka::IsTimeServiceNow() const
+{
+    if (IsRenovationDay() || !IsOpen()) {
+        return false;
+    }
+    const SvPlayer* player = g_PlayerWork.own.pPlayer;
+    if (player != NULL && !player->playerFlags.finishedFirstDay) {
+        return false;
+    }
+    return IsTimeService() && Func316C28(&timeServiceTime) == 1;
+}

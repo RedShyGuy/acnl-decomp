@@ -2,6 +2,7 @@
 #include "sead/seadFixedSafeString.h"
 #include "sead/seadStringFormatter.h"
 #include "Player/player_Extern.h"
+#include "Sv/dSvPlayer.h"
 
 // 0x0027140C (name is ours)
 PlayerFaceBank::PlayerFaceBank()
@@ -30,7 +31,7 @@ bool PlayerFaceBank::Load(const SvPlayerAppearance* appearance, bool isMale, boo
     }
     sead::Heap* heap = m_Allocators[0].m_pHeap;
     sead::FixedSafeString<64> path;
-    const s32 face = Func713758(appearance);
+    const s32 face = GetValidFace(appearance);
     const char* sex = isMale ? "boy" : "girl";
     const char* variant = isB ? "b" : "a";
     {

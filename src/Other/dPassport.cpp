@@ -118,7 +118,7 @@ void Passport::SetBadges(const u8* levels)
         BadgeIcon* icon = &m_Badges[i];
         icon->Setup(&index, &level);
         if (level != BadgeExplainWindow::LEVEL_NONE) {
-            const u32 texture = Func716CDC(badges, index, level);
+            const u32 texture = badges->GetPane(index, level);
             count++;
             g_FormatBuffer.format("%s_%02d", "bdg", texture);
             nw::lyt::Material* material = icon->m_pPicture->GetMaterial(0);
@@ -131,7 +131,7 @@ void Passport::SetBadges(const u8* levels)
                 material->SetCacheDirty();
             }
         }
-        g_FormatBuffer.format("%s_%02d", "P_hole", Func716B94(badges, index));
+        g_FormatBuffer.format("%s_%02d", "P_hole", badges->GetHolePane(index));
         nw::lyt::Pane* hole = m_BadgeLayout.FindPane(g_FormatBuffer.getCString());
         nw::lyt::Pane* parent = icon->m_pRoot->m_pParent;
         if (parent != hole) {

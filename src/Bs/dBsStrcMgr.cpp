@@ -1,4 +1,5 @@
 #include "Bs/dBsStrcMgr.h"
+#include "Sv/dSvHolder.h"
 #include "Other/dAddressBook.h"
 #include "Other/dAutoCampBook.h"
 #include "Other/dVillageSpBook.h"
@@ -807,11 +808,6 @@ void BsStrcMgr::CreateIslandStrcs()
 }
 
 namespace {
-// the houses of the players of a section of the Happy Home Showcase (Func71E484; 16 entries of 0x7DD8 bytes, bit 0 of
-// +0x7DD6: the house is there)
-const u32 SHOWCASE_HOUSE_NUM = 16;
-const u32 SHOWCASE_HOUSE_SIZE = 0x7DD8;
-const u32 SHOWCASE_HOUSE_FLAG_OFFSET = 0x7DD6;
 // the birds of the bulletin boards: three pairs on free places of the field
 const s32 BIRD_PAIR_NUM = 3;
 const u32 BIRD_UNIT_RANGE = 27;
@@ -844,9 +840,9 @@ inline bool IsBirdUnit(s32 x, s32 z)
 DECOMP_ALWAYS_INLINE void BsStrcMgr::CreateShowcaseHouses(u32 type, u32 section)
 {
     AddressBook* list = GetAddressBook(type);
-    const u8* houses = Func71E484(Func537D80(), section);
-    for (u32 i = 0; i < SHOWCASE_HOUSE_NUM; i++) {
-        if ((houses[i * SHOWCASE_HOUSE_SIZE + SHOWCASE_HOUSE_FLAG_OFFSET] & 1) == 0) {
+    const SvExhibitionSection* houses = Func537D80()->GetSection(section);
+    for (u32 i = 0; i < SvExhibitionSection::HOUSE_NUM; i++) {
+        if (!houses->houses[i].HasHouse()) {
             continue;
         }
         const AddressBook::Entry entry = list->Get(i);
@@ -1312,7 +1308,7 @@ const char* GetLeifName()
 {
     const char* const names[6] = {"garden_grs", "rebuilding_00", "garden", "garden_hc", "dummy", "dummy"};
     const SvTownShops* shops = &GetGardenPlus()->data.townData.shops;
-    if (!Func71D010(&shops->leif)) {
+    if (!shops->leif.IsUnderConstruction()) {
         return names[shops->leif.unlockStatus];
     }
     return shops->leif.unlockStatus == 1 ? names[1] : names[5];

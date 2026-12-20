@@ -42,10 +42,7 @@ public:
     u8 unk_0x08;                             // 0x08
     u8 unk_0x09;                             // 0x09
     u8 unk_0x0A[0x2A];                       // 0x0A (a u16 text at 0x0A)
-    u8 unk_0x34;                             // 0x34
-    u8 unk_0x35;                             // 0x35
-    u8 unk_0x36;                             // 0x36
-    u8 unk_0x37;                             // 0x37
+    bool unk_0x34[PLAYER_NUM];               // 0x34 per player (IsOwnPlayerUnk34Set)
     u8 unk_0x38;                             // 0x38
     u8 unk_0x39;                             // 0x39
     u8 unk_0x3A;                             // 0x3A
@@ -78,6 +75,9 @@ public:
 
     // the instance (called by BsTelop and BsBalloonChat; the copy of the original lies behind AcNpcSpResetsan)
     static NpcNetShareInfo* GetInstance(); // 0x00282284 (name is ours)
+    // (name is ours; meaning unknown, BsTelop and BsBalloonChat wait while it is true) the bits 2..5 of unk_0x00 are at
+    // least 3 and, in a network game, unk_0x34 of the own player is set
+    bool IsOwnPlayerUnk34Set() const; // 0x0071F6A0
 
     static NpcNetShareInfo* s_pInstance;               // 0x0095488C
     static SingletonDisposer_* s_pSingletonDisposer;   // 0x00954890

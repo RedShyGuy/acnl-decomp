@@ -1,4 +1,5 @@
 #include "Sv/dSvInitiative.h"
+#include "Sv/dSvShared.h"
 
 #include "Bs/dBsFishFieldMgr.h"
 #include "Bs/dBsInsectFieldMgr.h"
@@ -35,10 +36,10 @@ DECOMP_ALWAYS_INLINE bool HasUnlockedKappn(u8 townSlot)
     return player->playerFlags.unlockedKappn;
 }
 
-// (inline) the house of the player of the town slot has reached the value 2 of Func717120
+// (inline) the house of the player of the town slot has reached the level 2 (SvPlayerHouse::GetLevel)
 DECOMP_ALWAYS_INLINE bool HasBiggerHouse(u8 townSlot)
 {
-    return Func717120(GetGardenPlus()->data.townData.playerHouses.Get(townSlot)) >= 2;
+    return GetGardenPlus()->data.townData.playerHouses.Get(townSlot)->GetLevel() >= 2;
 }
 
 // (inline) not Weeding Day and Leif's shop is open (SvLeifShop::unlockStatus >= 2)
@@ -88,8 +89,7 @@ bool IsClearWaterAvailable(const nn::fnd::DateTimeParameters*, u8)
 // (the next public works project needs at least 10000 bells)
 bool IsPublicWorksAvailable(const nn::fnd::DateTimeParameters*, u8)
 {
-    Func30CEDC();
-    return static_cast<u32>(GetNextPwpRemainingBells()) >= 10000;
+    return static_cast<u32>(NextPwpAccessor::Get()->GetRemainingBells()) >= 10000;
 }
 
 // 0x0016F0AC
@@ -608,7 +608,7 @@ bool IsJokesOnYouAvailable(const nn::fnd::DateTimeParameters*, u8 townSlot)
     if (!player->playerFlags.unk_0x15_1) {
         return false;
     }
-    return !Func7172B4(&player->emotes);
+    return !player->emotes.HasAllReactions();
 }
 
 // 0x0016EFD4
@@ -719,7 +719,7 @@ bool IsFlowerPowerAvailable(const nn::fnd::DateTimeParameters* date, u8)
 // 0x005D09BC
 bool IsHappiestHomesAvailable(const nn::fnd::DateTimeParameters*, u8)
 {
-    return Func71ABD4();
+    return IsSharedPlayerIdSet();
 }
 
 // 0x00172794

@@ -6,6 +6,12 @@ namespace math {
 // 0x00976408
 Random g_Random(100);
 
+// 0x005666D4 (name is ours)
+u32 GetRandomState()
+{
+    return g_Random.m_State;
+}
+
 // 0x005666F4
 f32 GetRandomF32(f32 max)
 {

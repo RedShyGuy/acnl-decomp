@@ -46,7 +46,7 @@ void BadgeExplainWindow::SetBadge(u8 index, u8 level, s8 isMale, ssys::ma::lyt::
         SetFlagVisible(m_pGold, true);
         SoundMgr::PlaySound(SE_SYS_BDG_VIEW_GOLD, 0.0f);
     }
-    u32 message = Func716CB8(&SvGetCurrentPlayer()->badges, index, level);
+    u32 message = SvGetCurrentPlayer()->badges.GetMessage(index, level);
     if (message != 0) {
         message--;
     }

@@ -48,7 +48,7 @@ void SvLostAndFound::Compact()
 }
 
 // 0x001B21B4 (name is ours)
-void SvLostAndFound::RemoveAt(s32 index, s32 x, s32 z)
+void SvLostAndFound::RemoveAt(s32 index, s32 x, s32 z, bool)
 {
     if (index < 0 || index >= static_cast<s32>(SLOT_NUM)) {
         return;
@@ -242,4 +242,13 @@ SvLostAndFound::SvLostAndFound()
     for (u32 i = 0; i < SLOT_NUM; i++) {
         lostAndFoundItems[i] = SvFgName::s_Empty;
     }
+}
+
+// 0x0070C294
+const SvFgName* SvLostAndFound::GetDisplayItem(u32 index) const
+{
+    if (values[index]) {
+        return &SvFgName::s_Empty;
+    }
+    return &lostAndFoundItems[index];
 }

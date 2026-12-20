@@ -33,7 +33,6 @@ u32 Func302218(void* object); // 0x00302218
 nn::fnd::DateTimeParameters Func30A478(const SvDate* date); // 0x0030A478
 void Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from); // 0x0030F6DC
 void SetSvDate(SvDate* date, u16 year, u8 month, u8 day); // 0x005CB9F8
-bool Func71D24C(void* object); // 0x0071D24C
 void Func6140F8(void* object); // 0x006140F8
 void Func6137F4(void* object, const nn::fnd::DateTimeParameters* date, bool flag); // 0x006137F4
 void Func613BAC(void* object, const nn::fnd::DateTimeParameters* date); // 0x00613BAC

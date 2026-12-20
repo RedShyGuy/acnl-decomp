@@ -47,15 +47,15 @@ void LoadParameterFiles()
 }
 
 // 0x0061638C (name is ours)
-const void* GetTourMedalFile()
+const TourMedalFile* GetTourMedalFile()
 {
-    return g_ParameterFiles.data[ParameterFiles::FILE_TOUR_MEDAL];
+    return reinterpret_cast<const TourMedalFile*>(g_ParameterFiles.data[ParameterFiles::FILE_TOUR_MEDAL]);
 }
 
 // 0x0061639C (name is ours)
-const void* GetTourDetailFile()
+const TourDetailFile* GetTourDetailFile()
 {
-    return g_ParameterFiles.data[ParameterFiles::FILE_TOUR_DETAIL];
+    return reinterpret_cast<const TourDetailFile*>(g_ParameterFiles.data[ParameterFiles::FILE_TOUR_DETAIL]);
 }
 
 // 0x006163AC (name is ours)

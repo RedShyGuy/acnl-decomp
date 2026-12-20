@@ -59,9 +59,11 @@ public:
     void State_Select(); // 0x00209464
     // the window closes
     void State_Close(); // 0x00208CD0
-    // whether the window is closed
+    // the open animation plays (then the first state of the table follows; name is ours)
+    void State_Open(); // 0x002089A4
+    // whether the window is in the state 0x00209464 (an empty state, named State_Select so far)
     bool IsClosed(); // 0x007131DC
-    // whether the window is still busy
+    // whether the open or close animation plays
     bool IsBusy(); // 0x0071322C
     // (inline) whether the ok animation of the chosen button is done
     bool IsSelectDone() const { return m_Control.IsSelectOkDone(); }

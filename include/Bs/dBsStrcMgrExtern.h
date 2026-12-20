@@ -48,7 +48,6 @@ void Func6CC320(s32 x, s32 z, u8 kind); // 0x006CC320
 void Func6CCED8(s32 x, s32 z, u8 kind); // 0x006CCED8
 // a test of the shop of Leif (meaning unknown)
 struct SvLeifShop;
-bool Func71D010(const SvLeifShop* shop); // 0x0071D010
 void Func150408(Actor* actor); // 0x00150408 (ModuleOutdoor +0x03846C)
 
 // the unit is free for the structure kinds 220/221 (the data of the structures of the town; meaning unknown)
@@ -84,7 +83,8 @@ bool Func150410(AcStrc* strc); // 0x00150410 (ModuleDowntown +0x010780)
 // (ModuleExhibition) the structure is a model house (meaning unknown)
 bool Func150418(AcStrc* strc); // 0x00150418 (ModuleExhibition +0x0017D8)
 // the houses of the sections of the Happy Home Showcase (an object of the game and its list of a section 0..2)
-void* Func537D80(); // 0x00537D80
-const u8* Func71E484(void* object, u32 section); // 0x0071E484
+// (a tail call of SvGetExhibition)
+struct SvExhibition;
+SvExhibition* Func537D80(); // 0x00537D80
 // the offset of the ticket machine from a town hall (a static function of the module)
 const nn::math::VEC3* Func150430(); // 0x00150430 (ModuleOutdoor +0x05C340)

@@ -5,7 +5,9 @@
 
 #include "Bs/dBsSvMgr.h"
 #include "Item/item_Api.h"
+#include "Item/dOutfitAccessor.h"
 #include "Player/player_Extern.h"
+#include "Search/dSearchCand.h"
 #include "Other/dCatalogList.h"
 #include "script/dPhrase.h"
 #include "script/dScriptExtern.h"
@@ -26,6 +28,7 @@
 #include "Npc/dNpcId.h"
 #include "Other/dAddressBook.h"
 #include "Other/dDayHelpers2.h"
+#include "Other/dPlayerScoreRecord.h"
 #include "Other/dHelpers31.h"
 #include "Sv/dSvDayChange.h"
 #include "Sv/dSvGardenPlus.h"
@@ -140,6 +143,62 @@ SvPlayer* SvPlayerData::Find(const SvPlayerId* id)
     for (SvPlayer* player = players; player < &players[4]; player++) {
         if (IsSamePlayer(&player->playerInfo.playerData, id)) {
             return player;
+        }
+    }
+    return NULL;
+}
+
+// 0x0071AC58 (name is ours)
+u32 SvPlayerData::CountValid()
+{
+    u32 count = 0;
+    for (SvPlayer* player = players; player < &players[4]; player++) {
+        if (player->playerInfo.IsValid()) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// 0x0071ACA0 (name is ours)
+u16 SvPlayerData::MakeUniquePid()
+{
+    u16 pid;
+    bool isUsed;
+    do {
+        pid = MakeRandomPlayerPid();
+        isUsed = false;
+        for (s32 i = 0; i < 4; i++) {
+            SvPlayer* player = Get(static_cast<u8>(i));
+            if (player != NULL && player->playerInfo.IsValid() && player->playerInfo.playerData.pid == pid) {
+                isUsed = true;
+                break;
+            }
+        }
+    } while (isUsed);
+    return pid;
+}
+
+// 0x0071AD24 (name is ours)
+u8 SvPlayerData::GetFreeIndex()
+{
+    u8 index = 4;
+    for (s32 i = 0; i < 4; i++) {
+        if (!Get(static_cast<u8>(i))->playerInfo.IsValid()) {
+            index = static_cast<u8>(i);
+            break;
+        }
+    }
+    return index;
+}
+
+// 0x0071AD8C (name is ours)
+SvPlayer* SvPlayerData::FindFirstNamedPlayer()
+{
+    for (s32 i = 0; i < 4; i++) {
+        SvPlayer* player = &players[i];
+        if (player->playerInfo.IsValid() && player->playerFlags.playerSetNameAndTownName) {
+            return Get(static_cast<u8>(i));
         }
     }
     return NULL;
@@ -720,6 +779,24 @@ const SvFgName* SvPlayerOutfit::GetHeldItem() const
     return heldItem.Func30BB68() ? &heldItem : &SvFgName::s_Empty;
 }
 
+// 0x0071AEF8 (name is ours)
+const SvFgName* SvPlayerOutfit::GetShownBottomWear() const
+{
+    if (!IsWetSuitTops(this) && GetItemClothesPart(&bottomWear) == item::CLOTHES_PART_BOTTOMS) {
+        return &bottomWear;
+    }
+    return &SvFgName::s_Empty;
+}
+
+// 0x0071B400 (name is ours)
+const SvFgName* SvPlayerOutfit::GetShownSocks() const
+{
+    if (!IsWetSuitTops(this) && GetItemClothesPart(&socks) == item::CLOTHES_PART_SOCKS) {
+        return &socks;
+    }
+    return &SvFgName::s_Empty;
+}
+
 // 0x005838A0 (name is ours)
 SvPlayerMii::SvPlayerMii()
 {
@@ -874,13 +951,13 @@ void SvPlayerBadges::Func24BE64(u32 index, u32 value)
 
 // 0x0024BE84 (name is ours; no caller in code.bin)
 // the first badge whose value reaches the threshold of its next level goes up one level (at most gold, 3)
-void RaiseFirstReachedBadgeLevel(SvPlayerBadges* badges)
+void SvPlayerBadges::RaiseFirstReachedLevel()
 {
     for (s32 i = 0; i < 24; i++) {
-        if (IsBadgeLevelReached(badges, i)) {
+        if (IsLevelReached(i)) {
             const u8 index = i;
-            if (index < 24 && badges->badges[index] < 3) {
-                badges->badges[index]++;
+            if (index < 24 && badges[index] < LEVEL_GOLD) {
+                badges[index]++;
             }
             return;
         }
@@ -1076,12 +1153,12 @@ void SvPlayer::SendMysteryCatLetter()
 }
 
 // 0x007168FC (name is ours)
-bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index)
+bool SvPlayerBadges::IsLevelReached(u8 index) const
 {
-    if (badges->badges[index] >= 3) {
+    if (badges[index] >= LEVEL_GOLD) {
         return false;
     }
-    const u32 level = badges->badges[index];
+    const u32 level = badges[index];
     const SvPlayer* player = g_pSvCurrentPlayer;
     if (player == NULL) {
         return false;
@@ -1104,7 +1181,7 @@ bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index)
     case 19:
     case 22:
     case 23:
-        return threshold != 0 && threshold <= badges->badgeValues[index].Get();
+        return threshold != 0 && threshold <= badgeValues[index].Get();
     case 3:
         // the share of the fish in the encyclopedia
         return GetUnlockedPercentOfKind(&player->unlockedItems, item::KIND_FISH) >= threshold;
@@ -1115,7 +1192,7 @@ bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index)
     case 10:
         return g_pSvCurrentPlayer->bankAmount.Get() >= threshold;
     case 11:
-        return threshold != 0 && threshold <= badges->unk_0xE0.Get();
+        return threshold != 0 && threshold <= unk_0xE0.Get();
     case 18:
         return GetUnlockedMarkedPercent(&player->unlockedItems, NULL, NULL) >= threshold;
     case 20: {
@@ -1137,6 +1214,79 @@ bool IsBadgeLevelReached(const SvPlayerBadges* badges, u8 index)
         return player->playtime / 3600 >= static_cast<s64>(threshold);
     }
     return false;
+}
+
+// 0x00716B94 (name is ours)
+u32 SvPlayerBadges::GetHolePane(u32 index) const
+{
+    return GetBadgeParameterFile()->entries[index].panes[0];
+}
+
+// 0x00716BB0 (name is ours)
+u32 SvPlayerBadges::CalcScore() const
+{
+    const u32 BRONZE_SCORE = 50000;
+    const u32 SILVER_SCORE = 100000;
+    const u32 GOLD_SCORE = 200000;
+    u32 score = 0;
+    s32 gold = 0;
+    s32 silver = 0;
+    s32 bronze = 0;
+    for (s32 i = 0; i < static_cast<s32>(BADGE_NUM); i++) {
+        switch (badges[static_cast<u8>(i)]) {
+        case LEVEL_GOLD:
+            score += GOLD_SCORE;
+            gold++;
+            // fall through
+        case LEVEL_SILVER:
+            score += SILVER_SCORE;
+            silver++;
+            // fall through
+        case LEVEL_BRONZE:
+            score += BRONZE_SCORE;
+            bronze++;
+            break;
+        }
+    }
+    PlayerScoreRecord* record = GetPlayerScoreRecord();
+    record->goldBadges = gold;
+    record->silverBadges = silver;
+    record->bronzeBadges = bronze;
+    return score;
+}
+
+// 0x00716C38 (name is ours; no caller in code.bin)
+u8 SvPlayerBadges::FindReachedLevel() const
+{
+    for (s32 i = 0; i < static_cast<s32>(BADGE_NUM); i++) {
+        if (IsLevelReached(i)) {
+            return i;
+        }
+    }
+    return BADGE_NUM;
+}
+
+// 0x00716C78 (name is ours)
+bool SvPlayerBadges::IsAnyLevelReached() const
+{
+    for (s32 i = 0; i < static_cast<s32>(BADGE_NUM); i++) {
+        if (IsLevelReached(i)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x00716CB8 (name is ours)
+u32 SvPlayerBadges::GetMessage(u32 index, u32 level) const
+{
+    return GetBadgeParameterFile()->entries[index].messages[level - 1];
+}
+
+// 0x00716CDC (name is ours)
+u32 SvPlayerBadges::GetPane(u32 index, u32 level) const
+{
+    return GetBadgeParameterFile()->entries[index].panes[level];
 }
 
 // (the villager is mini1 (index 0), mini2 (1) or one of both (2) of unk_0x8D84 of the player; false if Func302050 or
@@ -1210,4 +1360,556 @@ u32 SvPlayerData::GetIndex(const SvPlayer* player)
         }
     }
     return 4;
+}
+
+// 0x00716468 (name is ours)
+bool SvPlayerUnk8FD0::Contains(s64 value) const
+{
+    if (value == 0) {
+        return false;
+    }
+    for (u32 i = 0; i < 100; i++) {
+        if (unk_0x0[i] == value) {
+            return true;
+        }
+        if (unk_0x0[i] == 0) {
+            break;
+        }
+    }
+    return false;
+}
+
+// 0x007164BC (name is ours)
+s32 SvPlayerUnk8FD0::GetCount() const
+{
+    s32 i;
+    for (i = 0; i < 100; i++) {
+        if (unk_0x0[i] == 0) {
+            break;
+        }
+    }
+    return i;
+}
+
+namespace {
+// (inline) the row of s_HarvestIngredients of the dish: five dishes per group; the group 4 uses the rows of the
+// group 3 (STR_Harvest has the four groups 0..3)
+inline u32 GetHarvestDishRow(u8 dish)
+{
+    const u32 group = dish & 7;
+    const u32 index = group * 5 + ((dish & 0x38) >> 3);
+    if (group == 4) {
+        return index - 5;
+    }
+    return index;
+}
+} // namespace
+
+// 0x00716D00 (name is ours)
+SvFgName SvPlayerSpecialMail::GetLastHarvestIngredient() const
+{
+    const u8 dish = harvestDish;
+    const u32 group = dish & 7;
+    u32 index = group * 5 + ((dish & 0x38) >> 3);
+    if (group == 4) {
+        index -= 5;
+        if (index >= HARVEST_DISH_NUM) {
+            return SvFgName(SvFgName::NAME_EMPTY);
+        }
+    }
+    const SvFgName ingredient(static_cast<SvFgName::ID>(s_HarvestIngredients[index][HARVEST_INGREDIENT_NUM - 1]));
+    return ingredient;
+}
+
+// 0x00716D78 (name is ours)
+u16 SvPlayerSpecialMail::GetEntryValue(u32 kind) const
+{
+    for (s32 i = 0; i < static_cast<s32>(ENTRY_NUM); i++) {
+        if (kind == (entries[i].flags & 0xF)) {
+            return entries[i].value;
+        }
+    }
+    return 0;
+}
+
+// 0x00716DB0 (name is ours)
+SvFgName SvPlayerSpecialMail::PickHarvestIngredient(const SvFgName& exclude) const
+{
+    const u16* ingredients = s_HarvestIngredients[GetHarvestDishRow(harvestDish)];
+    SearchCand<HARVEST_INGREDIENT_NUM> cand;
+    cand.Reset();
+    const SvPlayer* player = SvGetCurrentPlayer();
+    for (u32 i = 0; i < HARVEST_INGREDIENT_NUM; i++) {
+        const u16 ingredient = ingredients[i];
+        bool isRemoved;
+        if (SvFgName(static_cast<SvFgName::ID>(ingredient)).GetKind() == item::KIND_FISH ||
+            SvFgName(static_cast<SvFgName::ID>(ingredient)).GetKind() == item::KIND_DIVE_FISH ||
+            (!exclude.IsEmpty() && exclude.IsName(ingredient))) {
+            isRemoved = true;
+        } else {
+            isRemoved = false;
+        }
+        if (!isRemoved) {
+            if (player == NULL) {
+                continue;
+            }
+            for (u32 slot = 0; slot < SvPlayerInventory::SIZE; slot++) {
+                if (player->inventory.GetItem(slot, NULL)->IsName(ingredient)) {
+                    isRemoved = true;
+                    break;
+                }
+            }
+        }
+        if (isRemoved) {
+            cand.Remove(i);
+        }
+    }
+    if (cand.m_RestNum != 0) {
+        const SvFgName ingredient(static_cast<SvFgName::ID>(ingredients[cand.Pick()]));
+        return ingredient;
+    }
+    return SvFgName(SvFgName::NAME_EMPTY);
+}
+
+// 0x00716F90 (name is ours)
+bool SvPlayerSpecialMail::IsEntryFlag5Set(u32 kind) const
+{
+    for (s32 i = 0; i < static_cast<s32>(ENTRY_NUM); i++) {
+        if (kind == (entries[i].flags & 0xF)) {
+            return (entries[i].flags & 0x20) >> 5;
+        }
+    }
+    return false;
+}
+
+// 0x00716FD0 (name is ours)
+bool SvPlayerSpecialMail::IsEntryFlag6Set(u32 kind) const
+{
+    for (s32 i = 0; i < static_cast<s32>(ENTRY_NUM); i++) {
+        if (kind == (entries[i].flags & 0xF)) {
+            return (entries[i].flags & 0x40) >> 6;
+        }
+    }
+    return false;
+}
+
+// 0x00713758 (name is ours)
+u8 GetValidFace(const SvPlayerAppearance* appearance)
+{
+    const u32 FACE_NUM = 12;
+    return appearance->playerFeatures.face < FACE_NUM ? appearance->playerFeatures.face : 0;
+}
+
+// 0x00713798 (name is ours)
+u8 GetTanLevel(const SvPlayerAppearance* appearance)
+{
+    const u32 TAN_NUM = 16;
+    const u32 TAN_LEVEL_NUM = 8;
+    const u8 tan = static_cast<u8>(appearance->playerFeatures.tan);
+    const u32 level = (tan < TAN_NUM ? tan : 0) / 2;
+    return level < TAN_LEVEL_NUM ? level : 0;
+}
+
+// 0x00713404 (name is ours)
+bool SvPlayer::HasHatOrAccessoryFlag20() const
+{
+    const SvFgName hat = *playerAppearance.playerOutfit.GetHat();
+    const item::ParamItemEntry* entry = item::GetParamItemEntry(hat);
+    if (entry != NULL && (entry->unk_0x1B[1] & 0x20)) {
+        return true;
+    }
+    const SvFgName accessory = *playerAppearance.playerOutfit.GetAccessory();
+    entry = item::GetParamItemEntry(accessory);
+    return entry != NULL && (entry->unk_0x1B[1] & 0x20);
+}
+
+// 0x0076E7C0 (name is ours)
+u32 SvPlayer::GetDebtAmount() const
+{
+    return debtAmount.Get();
+}
+
+// 0x0071E9A4 (name is ours, after SvPlayerFlags::GetValue)
+u32 SvPlayerUnk8F77::GetValue(u32 index) const
+{
+    switch (index) {
+    case PLAYER_8F77_UNK_0x0_0:
+        return unk_0x0_0;
+    case PLAYER_8F77_UNK_0x0_1:
+        return unk_0x0_1;
+    case PLAYER_8F77_UNK_0x0_2:
+        return unk_0x0_2;
+    case PLAYER_8F77_UNK_0x0_3:
+        return unk_0x0_3;
+    case PLAYER_8F77_UNK_0x0_4:
+        return unk_0x0_4;
+    case PLAYER_8F77_UNK_0x0_5:
+        return unk_0x0_5;
+    case PLAYER_8F77_UNK_0x0_6:
+        return unk_0x0_6;
+    case PLAYER_8F77_UNK_0x0_7:
+        return unk_0x0_7;
+    case PLAYER_8F77_UNK_0x1_0:
+        return unk_0x1_0;
+    case PLAYER_8F77_UNK_0x1_1:
+        return unk_0x1_1;
+    case PLAYER_8F77_UNK_0x1_2:
+        return unk_0x1_2;
+    case PLAYER_8F77_UNK_0x1_3:
+        return unk_0x1_3;
+    case PLAYER_8F77_UNK_0x1_4:
+        return unk_0x1_4;
+    case PLAYER_8F77_UNK_0x1_5:
+        return unk_0x1_5;
+    case PLAYER_8F77_UNK_0x1_6:
+        return unk_0x1_6;
+    case PLAYER_8F77_UNK_0x1_7:
+        return unk_0x1_7;
+    case PLAYER_8F77_UNK_0x2_0:
+        return unk_0x2_0;
+    case PLAYER_8F77_UNK_0x2_1:
+        return unk_0x2_1;
+    case PLAYER_8F77_UNK_0x2_2:
+        return unk_0x2_2;
+    case PLAYER_8F77_UNK_0x2_3:
+        return unk_0x2_3;
+    case PLAYER_8F77_UNK_0x2_4:
+        return unk_0x2_4;
+    case PLAYER_8F77_UNK_0x2_5:
+        return unk_0x2_5;
+    case PLAYER_8F77_UNK_0x2_6:
+        return unk_0x2_6;
+    case PLAYER_8F77_UNK_0x2_7:
+        return unk_0x2_7;
+    case PLAYER_8F77_UNK_0x3_0:
+        return unk_0x3_0;
+    case PLAYER_8F77_UNK_0x3_1:
+        return unk_0x3_1;
+    case PLAYER_8F77_UNK_0x3_2:
+        return unk_0x3_2;
+    case PLAYER_8F77_UNK_0x3_3:
+        return unk_0x3_3;
+    case PLAYER_8F77_UNK_0x3_4:
+        return unk_0x3_4;
+    case PLAYER_8F77_UNK_0x3_5:
+        return unk_0x3_5;
+    case PLAYER_8F77_UNK_0x3_6:
+        return unk_0x3_6;
+    case PLAYER_8F77_UNK_0x3_7:
+        return unk_0x3_7;
+    case PLAYER_8F77_UNK_0x4_0:
+        return unk_0x4_0;
+    case PLAYER_8F77_UNK_0x4_1:
+        return unk_0x4_1;
+    case PLAYER_8F77_UNK_0x4_2:
+        return unk_0x4_2;
+    case PLAYER_8F77_UNK_0x4_3:
+        return unk_0x4_3;
+    case PLAYER_8F77_UNK_0x4_4:
+        return unk_0x4_4;
+    case PLAYER_8F77_UNK_0x4_5:
+        return unk_0x4_5;
+    case PLAYER_8F77_UNK_0x4_6:
+        return unk_0x4_6;
+    case PLAYER_8F77_UNK_0x4_7:
+        return unk_0x4_7;
+    case PLAYER_8F77_UNK_0x5_0:
+        return unk_0x5_0;
+    case PLAYER_8F77_UNK_0x5_1:
+        return unk_0x5_1;
+    case PLAYER_8F77_UNK_0x5_2:
+        return unk_0x5_2;
+    case PLAYER_8F77_UNK_0x5_3:
+        return unk_0x5_3;
+    case PLAYER_8F77_UNK_0x5_4:
+        return unk_0x5_4;
+    case PLAYER_8F77_UNK_0x5_5:
+        return unk_0x5_5;
+    case PLAYER_8F77_UNK_0x5_6:
+        return unk_0x5_6;
+    case PLAYER_8F77_UNK_0x5_7:
+        return unk_0x5_7;
+    case PLAYER_8F77_UNK_0x6_0:
+        return unk_0x6_0;
+    case PLAYER_8F77_UNK_0x6_1:
+        return unk_0x6_1;
+    case PLAYER_8F77_UNK_0x6_2:
+        return unk_0x6_2;
+    case PLAYER_8F77_UNK_0x6_3:
+        return unk_0x6_3;
+    case PLAYER_8F77_UNK_0x6_4:
+        return unk_0x6_4;
+    case PLAYER_8F77_UNK_0x6_5:
+        return unk_0x6_5;
+    case PLAYER_8F77_UNK_0x6_6:
+        return unk_0x6_6;
+    case PLAYER_8F77_UNK_0x6_7:
+        return unk_0x6_7;
+    case PLAYER_8F77_UNK_0x7_0:
+        return unk_0x7_0;
+    case PLAYER_8F77_UNK_0x7_5:
+        return unk_0x7_5;
+    case PLAYER_8F77_UNK_0x7_6:
+        return unk_0x7_6;
+    case PLAYER_8F77_UNK_0x7_7:
+        return unk_0x7_7;
+    case PLAYER_8F77_UNK_0x8_0:
+        return unk_0x8_0;
+    case PLAYER_8F77_UNK_0x8_1:
+        return unk_0x8_1;
+    case PLAYER_8F77_UNK_0x8_2:
+        return unk_0x8_2;
+    case PLAYER_8F77_UNK_0x8_3:
+        return unk_0x8_3;
+    case PLAYER_8F77_UNK_0x8_4:
+        return unk_0x8_4;
+    case PLAYER_8F77_UNK_0x8_5:
+        return unk_0x8_5;
+    case PLAYER_8F77_UNK_0x8_6:
+        return unk_0x8_6;
+    case PLAYER_8F77_UNK_0x8_7:
+        return unk_0x8_7;
+    case PLAYER_8F77_UNK_0x9_0:
+        return unk_0x9_0;
+    case PLAYER_8F77_UNK_0x9_1:
+        return unk_0x9_1;
+    case PLAYER_8F77_UNK_0x9_2:
+        return unk_0x9_2;
+    case PLAYER_8F77_UNK_0x9_3:
+        return unk_0x9_3;
+    case PLAYER_8F77_UNK_0x9_4:
+        return unk_0x9_4;
+    case PLAYER_8F77_UNK_0x9_5:
+        return unk_0x9_5;
+    case PLAYER_8F77_UNK_0x9_6:
+        return unk_0x9_6;
+    case PLAYER_8F77_UNK_0x9_7:
+        return unk_0x9_7;
+    case PLAYER_8F77_UNK_0xA_0:
+        return unk_0xA_0;
+    case PLAYER_8F77_UNK_0xA_1:
+        return unk_0xA_1;
+    case PLAYER_8F77_UNK_0xA_2:
+        return unk_0xA_2;
+    case PLAYER_8F77_UNK_0xA_3:
+        return unk_0xA_3;
+    case PLAYER_8F77_UNK_0xA_4:
+        return unk_0xA_4;
+    case PLAYER_8F77_UNK_0xA_5:
+        return unk_0xA_5;
+    case PLAYER_8F77_UNK_0xA_6:
+        return unk_0xA_6;
+    case PLAYER_8F77_UNK_0xA_7:
+        return unk_0xA_7;
+    case PLAYER_8F77_UNK_0xB_0:
+        return unk_0xB_0;
+    case PLAYER_8F77_UNK_0xB_1:
+        return unk_0xB_1;
+    case PLAYER_8F77_UNK_0xB_2:
+        return unk_0xB_2;
+    case PLAYER_8F77_UNK_0xB_3:
+        return unk_0xB_3;
+    case PLAYER_8F77_UNK_0xB_4:
+        return unk_0xB_4;
+    case PLAYER_8F77_UNK_0xB_5:
+        return unk_0xB_5;
+    case PLAYER_8F77_UNK_0xB_6:
+        return unk_0xB_6;
+    case PLAYER_8F77_UNK_0xB_7:
+        return unk_0xB_7;
+    case PLAYER_8F77_UNK_0xC_0:
+        return unk_0xC_0;
+    case PLAYER_8F77_UNK_0xC_1:
+        return unk_0xC_1;
+    case PLAYER_8F77_UNK_0xC_2:
+        return unk_0xC_2;
+    case PLAYER_8F77_UNK_0xC_3:
+        return unk_0xC_3;
+    case PLAYER_8F77_UNK_0xC_4:
+        return unk_0xC_4;
+    case PLAYER_8F77_UNK_0xC_5:
+        return unk_0xC_5;
+    case PLAYER_8F77_UNK_0xC_6:
+        return unk_0xC_6;
+    case PLAYER_8F77_UNK_0xC_7:
+        return unk_0xC_7;
+    case PLAYER_8F77_UNK_0xD_0:
+        return unk_0xD_0;
+    case PLAYER_8F77_UNK_0xD_1:
+        return unk_0xD_1;
+    case PLAYER_8F77_UNK_0xD_2:
+        return unk_0xD_2;
+    case PLAYER_8F77_UNK_0xD_3:
+        return unk_0xD_3;
+    case PLAYER_8F77_UNK_0xD_4:
+        return unk_0xD_4;
+    case PLAYER_8F77_UNK_0xD_5:
+        return unk_0xD_5;
+    case PLAYER_8F77_UNK_0xD_6:
+        return unk_0xD_6;
+    case PLAYER_8F77_UNK_0xD_7:
+        return unk_0xD_7;
+    case PLAYER_8F77_UNK_0xE_0:
+        return unk_0xE_0;
+    case PLAYER_8F77_UNK_0xE_1:
+        return unk_0xE_1;
+    case PLAYER_8F77_UNK_0xE_2:
+        return unk_0xE_2;
+    case PLAYER_8F77_UNK_0xE_3:
+        return unk_0xE_3;
+    case PLAYER_8F77_UNK_0xE_4:
+        return unk_0xE_4;
+    case PLAYER_8F77_UNK_0xE_5:
+        return unk_0xE_5;
+    case PLAYER_8F77_UNK_0xE_6:
+        return unk_0xE_6;
+    case PLAYER_8F77_UNK_0xE_7:
+        return unk_0xE_7;
+    case PLAYER_8F77_UNK_0xF_0:
+        return unk_0xF_0;
+    case PLAYER_8F77_UNK_0xF_1:
+        return unk_0xF_1;
+    case PLAYER_8F77_UNK_0xF_2:
+        return unk_0xF_2;
+    case PLAYER_8F77_UNK_0xF_3:
+        return unk_0xF_3;
+    case PLAYER_8F77_UNK_0xF_4:
+        return unk_0xF_4;
+    case PLAYER_8F77_UNK_0xF_5:
+        return unk_0xF_5;
+    case PLAYER_8F77_UNK_0xF_6:
+        return unk_0xF_6;
+    case PLAYER_8F77_UNK_0xF_7:
+        return unk_0xF_7;
+    case PLAYER_8F77_UNK_0x10_0:
+        return unk_0x10_0;
+    case PLAYER_8F77_UNK_0x10_1:
+        return unk_0x10_1;
+    case PLAYER_8F77_UNK_0x10_2:
+        return unk_0x10_2;
+    case PLAYER_8F77_UNK_0x10_3:
+        return unk_0x10_3;
+    case PLAYER_8F77_UNK_0x10_4:
+        return unk_0x10_4;
+    case PLAYER_8F77_UNK_0x10_5:
+        return unk_0x10_5;
+    case PLAYER_8F77_UNK_0x10_6:
+        return unk_0x10_6;
+    case PLAYER_8F77_UNK_0x10_7:
+        return unk_0x10_7;
+    case PLAYER_8F77_UNK_0x11_0:
+        return unk_0x11_0;
+    case PLAYER_8F77_UNK_0x11_1:
+        return unk_0x11_1;
+    case PLAYER_8F77_UNK_0x11_2:
+        return unk_0x11_2;
+    case PLAYER_8F77_UNK_0x11_6:
+        return unk_0x11_6;
+    case PLAYER_8F77_UNK_0x11_7:
+        return unk_0x11_7;
+    case PLAYER_8F77_UNK_0x12_0:
+        return unk_0x12_0;
+    case PLAYER_8F77_UNK_0x12_1:
+        return unk_0x12_1;
+    case PLAYER_8F77_UNK_0x13_3:
+        return unk_0x13_3;
+    case PLAYER_8F77_UNK_0x14_5:
+        return unk_0x14_5;
+    case PLAYER_8F77_UNK_0x15_2:
+        return unk_0x15_2;
+    case PLAYER_8F77_UNK_0x16_2:
+        return unk_0x16_2;
+    case PLAYER_8F77_UNK_0x17_2:
+        return unk_0x17_2;
+    case PLAYER_8F77_UNK_0x18_2:
+        return unk_0x18_2;
+    case PLAYER_8F77_UNK_0x19_3:
+        return unk_0x19_3;
+    case PLAYER_8F77_UNK_0x19_7:
+        return unk_0x19_7;
+    case PLAYER_8F77_UNK_0x1A_4:
+        return unk_0x1A_4;
+    case PLAYER_8F77_UNK_0x1A_5:
+        return unk_0x1A_5;
+    case PLAYER_8F77_UNK_0x1A_6:
+        return unk_0x1A_6;
+    case PLAYER_8F77_UNK_0x1A_7:
+        return unk_0x1A_7;
+    case PLAYER_8F77_UNK_0x1B_0:
+        return unk_0x1B_0;
+    case PLAYER_8F77_UNK_0x1B_1:
+        return unk_0x1B_1;
+    case PLAYER_8F77_UNK_0x1B_2:
+        return unk_0x1B_2;
+    case PLAYER_8F77_UNK_0x1B_3:
+        return unk_0x1B_3;
+    case PLAYER_8F77_UNK_0x1B_4:
+        return unk_0x1B_4;
+    case PLAYER_8F77_UNK_0x1B_5:
+        return unk_0x1B_5;
+    case PLAYER_8F77_UNK_0x1B_6:
+        return unk_0x1B_6;
+    case PLAYER_8F77_UNK_0x1B_7:
+        return unk_0x1B_7;
+    case PLAYER_8F77_UNK_0x1C_0:
+        return unk_0x1C_0;
+    case PLAYER_8F77_UNK_0x1C_1:
+        return unk_0x1C_1;
+    case PLAYER_8F77_UNK_0x1C_2:
+        return unk_0x1C_2;
+    case PLAYER_8F77_UNK_0x1C_3:
+        return unk_0x1C_3;
+    case PLAYER_8F77_UNK_0x1C_4:
+        return unk_0x1C_4;
+    case PLAYER_8F77_UNK_0x1C_5:
+        return unk_0x1C_5;
+    case PLAYER_8F77_UNK_0x1C_6:
+        return unk_0x1C_6;
+    case PLAYER_8F77_UNK_0x1C_7:
+        return unk_0x1C_7;
+    case PLAYER_8F77_UNK_0x1D_0:
+        return unk_0x1D_0;
+    case PLAYER_8F77_UNK_0x1D_1:
+        return unk_0x1D_1;
+    case PLAYER_8F77_UNK_0x1D_2:
+        return unk_0x1D_2;
+    case PLAYER_8F77_UNK_0x1D_3:
+        return unk_0x1D_3;
+    case PLAYER_8F77_UNK_0x1D_4:
+        return unk_0x1D_4;
+    case PLAYER_8F77_UNK_0x1E_6:
+        return unk_0x1E_6;
+    case PLAYER_8F77_UNK_0x1E_7:
+        return unk_0x1E_7;
+    case PLAYER_8F77_UNK_0x1F_0:
+        return unk_0x1F_0;
+    case PLAYER_8F77_UNK_0x1F_1:
+        return unk_0x1F_1;
+    case PLAYER_8F77_UNK_0x1F_2:
+        return unk_0x1F_2;
+    case PLAYER_8F77_UNK_0x1F_3:
+        return unk_0x1F_3;
+    case PLAYER_8F77_UNK_0x1F_4:
+        return unk_0x1F_4;
+    case PLAYER_8F77_UNK_0x1F_5:
+        return unk_0x1F_5;
+    case PLAYER_8F77_UNK_0x1F_6:
+        return unk_0x1F_6;
+    case PLAYER_8F77_UNK_0x1F_7:
+        return unk_0x1F_7;
+    case PLAYER_8F77_UNK_0x20_0:
+        return unk_0x20_0;
+    case PLAYER_8F77_UNK_0x20_1:
+        return unk_0x20_1;
+    case PLAYER_8F77_UNK_0x20_2:
+        return unk_0x20_2;
+    case PLAYER_8F77_UNK_0x20_3:
+        return unk_0x20_3;
+    case PLAYER_8F77_UNK_0x20_4:
+        return unk_0x20_4;
+    case PLAYER_8F77_UNK_0x20_5:
+        return unk_0x20_5;
+    default:
+        return 0xFFFFFFFF;
+    }
 }

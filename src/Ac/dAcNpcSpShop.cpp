@@ -353,7 +353,7 @@ bool AcNpcSpShop::vf_0x17C()
     if (netgame::IsMultiplePlayer() || demo::CheckOrder(demo::REVOKED_PLAYER_CONTROL, false)) {
         return false;
     }
-    return !Func711BEC(&GetGardenPlus()->data.townData.shops.shopZakka);
+    return !GetGardenPlus()->data.townData.shops.shopZakka.IsOpen();
 }
 
 // 0x0070DE08 slot 0x174
@@ -386,7 +386,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
         return false;
     }
     // from the unit in front of an item to the item
-    switch (Func5652BC(unitX, unitZ)) {
+    switch (GetShopUnitKind(unitX, unitZ)) {
     case UNIT_KIND_COUNTER:
         if (!PlayerIsOwnSaveValid()) {
             return false;
@@ -417,13 +417,13 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
         }
         break;
     }
-    const u8 kind = Func5652BC(unitX, unitZ);
+    const u8 kind = GetShopUnitKind(unitX, unitZ);
     SvFgName found = Func6FABF0(unitX, unitZ);
     if (kind == UNIT_KIND_COUNTER && (found.GetFgNameId() == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_BOX ||
                                       found.GetFgNameId() == SvFgName::NAME_RETAIL_CUSTOMISE_GIANT_ITEM_SIGN)) {
-        const SvFgName* items = GetGardenPlus()->data.townData.shops.unk_0x13428.items;
-        if (items != NULL) {
-            found = Func713BA4(items, Func564C4C(unitX, unitZ));
+        const SvTownShopsUnk13428* counter = &GetGardenPlus()->data.townData.shops.unk_0x13428;
+        if (counter != NULL) {
+            found = counter->GetUnk10Item(FindShopItemIndex(unitX, unitZ));
         }
     }
     if (found.IsEmpty()) {
@@ -456,7 +456,7 @@ bool AcNpcSpShop::vf_0x174(DemoActor* actor, SvFgName* item, s32* x, s32* z, u32
                 (m_Index == PROC_AC_NPC_SP_SHOP_GARDENING &&
                  GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 3)) {
                 const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
-                if (shop != NULL && (Func711E18(shop) || shop->IsDayBeforeRenovation())) {
+                if (shop != NULL && (shop->IsTimeServiceNow() || shop->IsDayBeforeRenovation())) {
                     value /= 2;
                 }
             }

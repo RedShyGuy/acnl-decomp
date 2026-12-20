@@ -196,7 +196,7 @@ void SvPlayerInitiative::SetFirstInitiative(const SvPlayer* player)
 {
     const SvPlayerHouse* house = PlayerGetHouse(player);
     u8 id;
-    if (house != NULL && Func717120(house) >= 2) {
+    if (house != NULL && house->GetLevel() >= 2) {
         id = SvInitiative::FashionForward;
     } else {
         id = SvInitiative::SmallTalk2;
@@ -265,7 +265,7 @@ void SvPlayerInitiative::Update(SvPlayer* player, const nn::fnd::DateTimeParamet
             }
             break;
         case SvInitiative::JokesOnYou:
-            if (Func7172B4(emotes)) {
+            if (emotes->HasAllReactions()) {
                 AddProgressOf(this, id, SvGetInitiativeInfo(id)->goal);
             }
             break;
@@ -277,8 +277,7 @@ void SvPlayerInitiative::Update(SvPlayer* player, const nn::fnd::DateTimeParamet
             break;
         }
         case SvInitiative::PublicWorks:
-            Func30CEDC();
-            if (GetNextPwpRemainingBells() == 0) {
+            if (NextPwpAccessor::Get()->GetRemainingBells() == 0) {
                 AddProgressOf(this, id, SvGetInitiativeInfo(id)->goal);
             }
             break;

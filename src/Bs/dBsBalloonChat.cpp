@@ -738,7 +738,7 @@ bool BsBalloonChat::ShowTimer(const script::IWord* text)
 bool BsBalloonChat::IsHidden()
 {
     if (stage::IsKind(stage::KIND_SCREEN, stage::GetCurrent()) || g_pUnknown951068 != NULL ||
-        BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_QR_ENCODER) || audio::bgm::IsSubActive() || Func71F6A0(NpcNetShareInfo::GetInstance()) ||
+        BsMenuMgr::IsMenuOpen(BsMenuMgr::MENU_QR_ENCODER) || audio::bgm::IsSubActive() || NpcNetShareInfo::GetInstance()->IsOwnPlayerUnk34Set() ||
         g3d::IsRendering() == true) {
         return true;
     }
@@ -1268,7 +1268,7 @@ oml::framework::Result BsBalloonChat::Calc()
             }
             char16 text[65];
             script::WordPtrSv word(text, 65);
-            static_cast<script::IWord&>(word).Copy(script::WordCPtrSv(state->text, 65));
+            state->CopyText(&word);
             if (SvIsAnyPlayerSaveNo(SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(i))) &&
                 Receive(text, i, state->kind, state->value)) {
                 balloon->m_ReceivedTime.value = state->time.value;
@@ -1552,6 +1552,12 @@ bool BsBalloonChat::ShowNpcReport(u16 npcId)
     SendState(player, NULL, KIND_NPC_REPORT, npcId);
     m_IsItemShown = false;
     return true;
+}
+
+// 0x0070BD08 (name is ours)
+void BsBalloonChat::StoredChatState::CopyText(script::IWord* out) const
+{
+    out->Copy(script::WordCPtrSv(text, 65));
 }
 
 // 0x0021837C

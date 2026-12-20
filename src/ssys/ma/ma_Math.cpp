@@ -1,4 +1,5 @@
 #include "ssys/ma/ma_Math.h"
+#include "collision/dTriangle.h"
 #include "nn/math/math_Api.h"
 #include "sead/seadMathCalcCommon.h"
 
@@ -280,21 +281,23 @@ void RotateZ(nn::math::VEC3* v, math::Angle16 angle)
 }
 
 // 0x0056ADA8 (name is ours)
-void Triangle::Set(const nn::math::VEC3& p0, const nn::math::VEC3& p1, const nn::math::VEC3& p2)
+void SetTriangle(::collision::Triangle* triangle, const nn::math::VEC3& p0, const nn::math::VEC3& p1,
+                 const nn::math::VEC3& p2)
 {
-    m_Points[0] = p0;
-    m_Points[1] = p1;
-    m_Points[2] = p2;
-    f32 ax = m_Points[1].x - m_Points[0].x;
-    f32 ay = m_Points[1].y - m_Points[0].y;
-    f32 az = m_Points[1].z - m_Points[0].z;
-    f32 bx = m_Points[2].x - m_Points[1].x;
-    f32 by = m_Points[2].y - m_Points[1].y;
-    f32 bz = m_Points[2].z - m_Points[1].z;
-    m_Normal.x = ay * bz - az * by;
-    m_Normal.y = az * bx - ax * bz;
-    m_Normal.z = ax * by - ay * bx;
-    NormalizeIfPossible(&m_Normal);
+    nn::math::VEC3* vertices = triangle->m_Vertices;
+    vertices[0] = p0;
+    vertices[1] = p1;
+    vertices[2] = p2;
+    f32 ax = vertices[1].x - vertices[0].x;
+    f32 ay = vertices[1].y - vertices[0].y;
+    f32 az = vertices[1].z - vertices[0].z;
+    f32 bx = vertices[2].x - vertices[1].x;
+    f32 by = vertices[2].y - vertices[1].y;
+    f32 bz = vertices[2].z - vertices[1].z;
+    triangle->m_Normal.x = ay * bz - az * by;
+    triangle->m_Normal.y = az * bx - ax * bz;
+    triangle->m_Normal.z = ax * by - ay * bx;
+    NormalizeIfPossible(&triangle->m_Normal);
 }
 
 // 0x0056AE60 (name is ours)

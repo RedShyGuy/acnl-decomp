@@ -74,12 +74,12 @@ public:
     static sead::ExpHeap* CreateIslandFieldHeap(sead::Heap* parent); // 0x0010C40C | libgarden [tier A]
 
     // the camping car info of camping car index (NULL: none; ARMCC embeds it in this file and calls its copy elsewhere)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const void* GetCampingCarInfo(u32 index) const // 0x0075E984
+    DECOMP_EMIT_COPY DECOMP_NOINLINE const NpcCampingCarInfo* GetCampingCarInfo(u32 index) const // 0x0075E984
     {
         return GetCampingCarInfoImpl(index);
     }
     // the camping car info of the camping car of the current stage (CampingCarA/B; NULL on the other stages)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const void* GetCurrentCampingCarInfo() const // 0x0075E9AC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE const NpcCampingCarInfo* GetCurrentCampingCarInfo() const // 0x0075E9AC
     {
         return GetCurrentCampingCarInfoImpl();
     }
@@ -99,20 +99,20 @@ public:
 
 private:
     // (the bodies of GetCampingCarInfo and GetCurrentCampingCarInfo, embedded in this file)
-    DECOMP_ALWAYS_INLINE const void* GetCampingCarInfoImpl(u32 index) const
+    DECOMP_ALWAYS_INLINE const NpcCampingCarInfo* GetCampingCarInfoImpl(u32 index) const
     {
         if (index >= CAMPING_CAR_NUM) {
             return NULL;
         }
-        return m_CampingCarLoaders[index].GetData();
+        return static_cast<const NpcCampingCarInfo*>(m_CampingCarLoaders[index].GetData());
     }
-    DECOMP_ALWAYS_INLINE const void* GetCurrentCampingCarInfoImpl() const
+    DECOMP_ALWAYS_INLINE const NpcCampingCarInfo* GetCurrentCampingCarInfoImpl() const
     {
         switch (stage::GetCurrent()) {
         case stage::NAME_CAMPING_CAR_A:
-            return m_CampingCarLoaders[0].GetData();
+            return static_cast<const NpcCampingCarInfo*>(m_CampingCarLoaders[0].GetData());
         case stage::NAME_CAMPING_CAR_B:
-            return m_CampingCarLoaders[1].GetData();
+            return static_cast<const NpcCampingCarInfo*>(m_CampingCarLoaders[1].GetData());
         default:
             return NULL;
         }

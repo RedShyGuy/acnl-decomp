@@ -7,6 +7,7 @@
 #include "ftr/dFtrApi.h"
 #include "Npc/dNpcNetShareInfo.h"
 #include "Npc/dNpcVillager.h"
+#include "Sv/dSvNpcMove.h"
 #include "sead/seadCriticalSection.h"
 #include "sead/seadEnumText.h"
 #include "sead/seadFixedSafeString.h"
@@ -267,11 +268,20 @@ u16 GetNpcId(const NpcIdOrModelName* npc)
     return FindNpcIdByModelName(model);
 }
 
+// 0x0070CBCC (name is ours)
+SvFgName SvCampground::GetShopItem(u32 index) const
+{
+    if (index >= 2) {
+        return SvFgName::s_Empty;
+    }
+    return shopItems[index];
+}
+
 // 0x001B5FEC (name is ours)
-void SvCampground::SetRightCampingCar(u16 npcId, const void* data)
+void SvCampground::SetRightCampingCar(u16 npcId, const SvPersonalId* data)
 {
     campingCars[1] = npcId;
-    unk_0x10 = Func70CA80(data);
+    unk_0x10 = HashPersonalId(data);
     GetGardenData()->townData.townFlags.unk_0xF_1 = 1;
     Func4DE31C(0);
     stage::SetOffset(0, 1);

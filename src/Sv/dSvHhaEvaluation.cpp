@@ -143,3 +143,21 @@ SvMannequin::SvMannequin()
     socks = SvFgName::s_Empty;
     shoes = SvFgName::s_Empty;
 }
+
+// 0x0070F9E0 (name is ours)
+bool SvHhaEvaluation::HasNecessitySeriesFlag() const
+{
+    return (houseUnk15 & 4) != 0;
+}
+
+// 0x0070F9F0 (name is ours)
+bool SvHhaEvaluation::HasDeductionFlag() const
+{
+    return (houseUnk15 & 1) != 0;
+}
+
+// 0x0070F9FC (name is ours)
+bool SvHhaEvaluation::HasNecessitiesFlag() const
+{
+    return (houseUnk15 & 2) != 0;
+}

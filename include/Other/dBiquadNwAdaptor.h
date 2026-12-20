@@ -3,13 +3,22 @@
 #include "decomp.h"
 #include "nw/snd/snd_BiquadFilterCallback.h"
 
-// RTTI 15BiquadNwAdaptor @ 0x008CBECC
-// vtable 0x008F121C (vptr 0x008F1224), offset_to_top 0, 3 entries
+// A biquad filter of the sound library with fixed coefficients (the class name is from the RTTI 15BiquadNwAdaptor
+// @ 0x008CBECC, the rest is ours): GetCoefficients gives the stored coefficients whatever the type and the value.
+// vtable 0x008F121C (vptr 0x008F1224)
 class BiquadNwAdaptor : public ::nw::snd::BiquadFilterCallback
 {
 public:
-    BiquadNwAdaptor(); // ctor candidate(s) 0x00283D8C (unverified)
-    virtual void vf_0x00(); // 0x00283DB8 slot 0x00 | virtual slot, introduced by BiquadNwAdaptor
-    virtual void vf_0x04(); // 0x00283DB4 slot 0x04 | virtual slot, introduced by BiquadNwAdaptor
-    virtual void vf_0x08(); // 0x0071B6E0 slot 0x08 | virtual slot, introduced by BiquadNwAdaptor
+    // the coefficients are zero
+    BiquadNwAdaptor(); // 0x00283D8C
+    virtual ~BiquadNwAdaptor();
+
+    // (inline; the copy is in the collection of inline functions)
+    virtual void GetCoefficients(int, f32, nn::snd::CTR::BiquadFilterCoefficients* pCoefficients) const // 0x0071B6E0
+    {
+        *pCoefficients = m_Coefficients;
+    }
+
+    nn::snd::CTR::BiquadFilterCoefficients m_Coefficients; // 0x4
 };
+ASSERT_SIZE(BiquadNwAdaptor, 0x10);

@@ -132,3 +132,85 @@ bool SvClubLol::Func717BD4()
     }
     return IsClubLolSaturdayNight() || IsClubLolNightHour();
 }
+
+// 0x007178D0 (name is ours)
+s32 SvClubLol::GetSignatureCount() const
+{
+    s32 count = 0;
+    for (u32 i = 0; i < SIGNATURE_NUM; i++) {
+        if (petitionSignatures[i] != SIGNATURE_NONE) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// 0x007179B8 (name is ours)
+bool SvClubLol::CanSign()
+{
+    if (!netgame::IsHost()) {
+        return false;
+    }
+    const SvPlayer* player = g_pSvCurrentPlayer;
+    if (player == NULL) {
+        return false;
+    }
+    if (!player->playerFlags.playerSetNameAndTownName || !player->playerFlags.unk_0x13_7 || unlockState >= 2) {
+        return false;
+    }
+    return GetSignatureCount() < static_cast<s32>(SIGNATURE_NUM);
+}
+
+// 0x00717DA4 (name is ours)
+bool SvClubLol::HasSigned(u16 villagerId)
+{
+    for (u32 i = 0; i < SIGNATURE_NUM; i++) {
+        if (petitionSignatures[i] == villagerId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x00717A74
+u32 SvClubLol::Func717A74()
+{
+    const SvPlayer* player = g_pSvCurrentPlayer;
+    if (player != NULL && !player->playerFlags.finishedFirstDay) {
+        return 104;
+    }
+    if (IsClubLolClosedCampingCar()) {
+        if (!time::IsDateChanged()) {
+            if (IsOpenHour()) {
+                return 86;
+            }
+            const s8 hour = time::GetCurrentDate()->hour;
+            if (!time::IsDateChanged() && hour >= 6) {
+                return 86;
+            }
+        }
+    }
+    if (!time::IsDateChanged() && IsOpenHour()) {
+        nn::fnd::DateTimeParameters date;
+        time::Func3004A8(&date);
+        return date.dayOfWeek == nn::fnd::DAY_OF_WEEK_SATURDAY ? 90 : 91;
+    }
+    if (IsOpenHour()) {
+        return 100;
+    }
+    if (GetTownShops()->shopZakka.IsEarlyBirdOrdinance()) {
+        return 102;
+    }
+    if (GetTownShops()->shopZakka.IsNightOwlOrdinance()) {
+        return 103;
+    }
+    return 101;
+}
+
+// 0x00717DDC (name is ours)
+bool SvClubLol::IsSaturday() const
+{
+    nn::fnd::DateTimeParameters date;
+    time::Func3004A8(&date);
+    return date.dayOfWeek == nn::fnd::DAY_OF_WEEK_SATURDAY;
+}

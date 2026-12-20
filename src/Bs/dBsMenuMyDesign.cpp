@@ -380,7 +380,7 @@ wear:
     bool isBottomOff = false;
     if (part == item::CLOTHES_PART_TOPS) {
         const SvFgName* tops = outfit->GetTopWear();
-        const SvFgName* bottom = Func71AEF8(outfit);
+        const SvFgName* bottom = outfit->GetShownBottomWear();
         if (Func76A68C(tops) || tops->IsEmpty()) {
             if (Func76B4D8(&item)) {
                 // the design covers the bottoms: they come off as well
@@ -388,7 +388,7 @@ wear:
                 if (tops->Func30F704() || tops->IsEmpty()) {
                     needed--;
                 }
-                if (Func76BD8C(Func71AEF8(outfit)) && needed > static_cast<s32>(freeNum)) {
+                if (Func76BD8C(outfit->GetShownBottomWear()) && needed > static_cast<s32>(freeNum)) {
                     m_Message = SYS_ERROR_DESIGN_POCKETS_FULL;
                     Change(&BsMenuMyDesign::State_Warning);
                     return;

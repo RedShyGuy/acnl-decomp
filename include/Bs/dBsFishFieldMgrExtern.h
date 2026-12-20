@@ -74,6 +74,9 @@ struct FishSpawnEntry
 const FishSpawnEntry* Func6166A4(bool isRiver, const nn::fnd::DateTimeParameters& date); // 0x006166A4
 // the spawn table of the sea creatures at the date
 const FishSpawnEntry* Func616B30(const nn::fnd::DateTimeParameters& date); // 0x00616B30
+// (not decompiled yet; the fish counterpart of MakeFrequentInsectItem) a fish of the three largest shares of the spawn
+// table of the river or the sea (half each) at the current date, at random
+SvFgName MakeFrequentFishItem(); // 0x00616C98
 // the three ids of a spawn table into list (meaning unknown)
 void Func6171B4(u8* list, const FishSpawnEntry* table); // 0x006171B4
 // a value of the date (compared with the ids of BsFishFieldMgr::m_RiverSeason etc.; meaning unknown)

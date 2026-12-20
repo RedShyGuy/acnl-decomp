@@ -63,7 +63,7 @@ class AcNpcNml;
 // the pocket slots the menu of the event 16 (menu 36) disables (BsMenuMgr::s_DisabledPocketSlots)
 u16 Func757270(SvTimeCapsuleList* data, SvPlayer* player, SvNpc* npc); // 0x00757270
 // (the bit fields of the record of the player at the villager by their index)
-s32 Func70FBA8(SvNpcHomeHistoryFlags* flags, u32* index, const libms::FlowNodeBranch& node); // 0x0070FBA8
+
 // (the bits of NpcNmlRecord at +0x1E by their index)
 void Func1AF21C(u8* bits, u32 index, bool on); // 0x001AF21C
 // (Thumb) tests of the villager
@@ -304,8 +304,6 @@ extern SvFgName g_NpcNmlTalkItem;
 // text callbacks of the game (NpcTalkRecept::TextCallback)
 void Func275FF8(SearchCandCore* cand); // 0x00275FF8
 
-// a byte-identical copy of GetMailboxLetter 0x002C05F8 (the letter at index, the first one for an index >= 10)
-SvMail* Func71E994(SvMail* letters, u32 index); // 0x0071E994
 bool Func758A84(SvPlayerUnk8D84* data, s32 value); // 0x00758A84
 // (Thumb; names are ours) the villager of a reference in npcs (NULL: none or not valid) / a villager gets a letter (it
 // is kept at SvNpc+0x2210)
@@ -351,8 +349,6 @@ NpcNmlTalkFile* Func51D36C(u32 personality); // 0x0051D36C
 s32 Func119928(SvNpc* npc); // 0x00119928
 // the topic of a structure for a personality (-1: none; table 0x0088EBB2 [structure][personality])
 s32 Func5CAEBC(u32 personality, u32 structure); // 0x005CAEBC
-// the public works project that is being built (BsMenuMapBase)
-bool Func314A50(void* project); // 0x00314A50
 // (meaning unknown; removes the topic 22 of NNPC_FreeB when false)
 bool Func6CC55C(); // 0x006CC55C
 // (Thumb; name is ours) the race of the entry (VillagerEntry::race; 0 without an entry)
@@ -405,8 +401,8 @@ void SelectTextSpMuseum(SearchCandCore* cand); // 0x00170650
 // villager visits), 14..16 (2..4 players), 5..7 (the house of the villager) or 11..13 (another house); then like
 // SelectTextNotLastTopic
 void SelectTextRoom(SearchCandCore* cand); // 0x00171D78
-// NNPC_DreamField: text 0, 1..3 by the villager g_NpcNmlTalkValues.villagerId, 11 and 4..10 by the house (Func717120) of
-// the player Func71AD8C, 19 and 12..18 by the house of the player g_NpcNmlTalkValues.unk_0x4
+// NNPC_DreamField: text 0, 1..3 by the villager g_NpcNmlTalkValues.villagerId, 11 and 4..10 by the house (SvPlayerHouse::GetLevel) of
+// the player SvPlayerData::FindFirstNamedPlayer, 19 and 12..18 by the house of the player g_NpcNmlTalkValues.unk_0x4
 void SelectTextDreamField(SearchCandCore* cand); // 0x0017485C
 // NNPC_Free_F_Newyear: one of the texts 0..8 when the race of the villager (g_NpcNmlTalkValues.race) is the animal of
 // the year (time::GetZodiac; "this new year is gonna be my year"), else none

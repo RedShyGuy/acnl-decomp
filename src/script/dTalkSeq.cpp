@@ -1309,7 +1309,7 @@ void TalkSeq::Tag10_2(const Tag* tag)
     s32 index = 0;
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
     if (house != NULL) {
-        index = Func717120(house);
+        index = house->GetLevel();
         if (static_cast<u32>(index) >= 10 || index < 0) {
             index = 0;
         }
@@ -1459,7 +1459,7 @@ void TalkSeq::Tag10_12(const Tag* tag)
     }
     u32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && player->playerInfo.IsValid() && bells > Func71E70C(&player->inventory)) {
+    if (player != NULL && player->playerInfo.IsValid() && bells > GetBellsInPockets(&player->inventory)) {
         index = 1;
     }
     Branch(labels[index]);
@@ -1473,7 +1473,7 @@ void TalkSeq::Tag10_13(const Tag* tag)
     s32 index = 0;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
-        index = Func713798(&player->playerAppearance);
+        index = GetTanLevel(&player->playerAppearance);
         if (index >= 8) {
             index = 7;
         } else if (index < 0) {
@@ -1570,7 +1570,7 @@ void TalkSeq::Tag10_20(const Tag* tag)
     u32 index = 2;
     SvPlayer* player = g_pSvCurrentPlayer;
     if (player != NULL && player->playerFlags.hasBeeSting) {
-        index = Func713404(player) ? 1 : 0;
+        index = player->HasHatOrAccessoryFlag20() ? 1 : 0;
     }
     Branch(labels[index]);
 }
@@ -1686,7 +1686,7 @@ void TalkSeq::Tag10_26(const Tag* tag)
 {
     u16 labels[2];
     GetTagArgs(tag, labels, 2);
-    SvPlayer* other = Func71AD8C(&GetGardenPlus()->data.players);
+    SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
     SvPlayer* player = SvGetCurrentPlayer();
     u32 index = 1;
     if (other != NULL && other->playerInfo.IsValid() && player != NULL && player->playerInfo.IsValid() && other == player) {

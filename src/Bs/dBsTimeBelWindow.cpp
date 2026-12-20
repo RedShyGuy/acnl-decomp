@@ -205,7 +205,7 @@ DECOMP_ALWAYS_INLINE s32 GetMoneyOfKind(SvPlayer* player, u8 kind, s32 value)
     case BsTimeBelWindow::MONEY_KIND_POCKET:
         return player->pocketMoney.Get();
     case BsTimeBelWindow::MONEY_KIND_INVENTORY:
-        return Func71E70C(&player->inventory);
+        return GetBellsInPockets(&player->inventory);
     case BsTimeBelWindow::MONEY_KIND_MEDALS:
         return player->medalAmount.Get();
     case BsTimeBelWindow::MONEY_KIND_GAME_COINS:
@@ -264,7 +264,7 @@ void BsTimeBelWindow::MoneyCounter::SetKind(u8 kind)
             m_Value = player->pocketMoney.Get();
             break;
         case MONEY_KIND_INVENTORY:
-            m_Value = Func71E70C(&player->inventory);
+            m_Value = GetBellsInPockets(&player->inventory);
             break;
         case MONEY_KIND_MEDALS:
             m_Value = player->medalAmount.Get();
@@ -546,7 +546,7 @@ bool BsTimeBelWindow::Number::Update()
         m_Frame++;
     }
     if (m_pTextBox == NULL || m_Step == 0) {
-        if (!m_IsDone && TourResult::s_pInstance->Func70D398()) {
+        if (!m_IsDone && TourResult::s_pInstance->GetGrade() != TourResult::GRADE_NONE) {
             SoundMgr::PlaySound(SE_SYS_TOUR_NORMA_CLEAR);
             m_IsDone = true;
             return true;
@@ -557,7 +557,7 @@ bool BsTimeBelWindow::Number::Update()
     if (ssys::ma::Chase(&m_Value, m_Target, m_Step)) {
         if (isChanged) {
             if (m_IsTour) {
-                if (!m_IsDone && TourResult::s_pInstance->Func70D398()) {
+                if (!m_IsDone && TourResult::s_pInstance->GetGrade() != TourResult::GRADE_NONE) {
                     result = true;
                     SoundMgr::PlaySound(SE_SYS_TOUR_NORMA_CLEAR);
                     m_IsDone = true;
@@ -565,7 +565,7 @@ bool BsTimeBelWindow::Number::Update()
                     SoundMgr::PlaySound(SE_SYS_MONEY_ROLL_F);
                 }
             } else if (m_Sound != 0 && m_Value != 0) {
-                if (!m_IsDone && TourResult::s_pInstance->Func70D398()) {
+                if (!m_IsDone && TourResult::s_pInstance->GetGrade() != TourResult::GRADE_NONE) {
                     result = true;
                     SoundMgr::PlaySound(SE_SYS_TOUR_NORMA_CLEAR);
                     m_IsDone = true;

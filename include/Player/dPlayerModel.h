@@ -102,9 +102,9 @@ public:
     const SvFgName* GetToolItem(); // 0x0070F0E4
     // the item of the current slot of the cap bank (SvFgName::s_Empty when it is not a usual item)
     const SvFgName* GetCapItem(); // 0x0070F050
-    // (an inline function of the original with a copy in the shared code; name after the address) the animation id is
-    // 0x123 or the held item is of kind 20
-    bool Func70F210(u16 id); // 0x0070F210
+    // (an inline function of the original with a copy in the shared code; name is ours) the animation id is 0x123 (its
+    // meaning is unknown) and the held item is a hammer
+    bool IsAnim123WithHammer(u16 id); // 0x0070F210
     // an animation of the tool bank itself (see ToolBank::PlayAnim)
     DECOMP_NOINLINE bool PlayToolBankAnim(u16 id, s32 playMode, f32 frame, f32 speed, f32 morphFrames); // 0x001CF478
     // the speed / the frame / the play mode of slot idx (slot 0 also for the tool when its kind entry has the flag)
@@ -145,7 +145,7 @@ public:
     // the outfit / the hair of the head keyword (from the game object of the player)
     void SetOutfit(const SvPlayerOutfit* outfit); // 0x001D3884
     // (AcPlayer::GetWalkAnim: 0 the dash animation NML_DASH_1_G, 1 NML_DASH_1) GetClothesSex of the tops when they pass
-    // Func76B4D8, else of the bottoms (Func71AEF8; 1 when they are not item::KIND_BOTTOMS); isMale is not read
+    // Func76B4D8, else of the bottoms (SvPlayerOutfit::GetShownBottomWear; 1 when they are not item::KIND_BOTTOMS); isMale is not read
     // (name after the address)
     u32 Func70F240(bool isMale) const; // 0x0070F240
     void SetHair(u8 style, s32 color); // 0x001D3448

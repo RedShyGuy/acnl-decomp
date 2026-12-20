@@ -70,7 +70,7 @@ enum SvBadgeValue {
     SV_BADGE_VALUE_UNKNOWN_12 = 12,
     SV_BADGE_VALUE_UNKNOWN_13 = 13,
     SV_BADGE_VALUE_WEEDS = 14,         // fgobj::PlaceAction::PlaceResult (Weed Hunter)
-    SV_BADGE_VALUE_UNKNOWN_15 = 15,
+    SV_BADGE_VALUE_BELLS_SPENT = 15,   // CountBellsSpent (the Bells spent in the shops)
     SV_BADGE_VALUE_LETTERS = 16,       // OnTownMailSent: sent letters of 10 or more characters
     SV_BADGE_VALUE_UNKNOWN_17 = 17,
     SV_BADGE_VALUE_UNKNOWN_18 = 18,

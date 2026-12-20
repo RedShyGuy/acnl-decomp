@@ -20,5 +20,6 @@ void* MigrationReceiver::ScanBuf::GetBuffer()
 // 0x0071FF74 slot 0x0C
 u32 MigrationReceiver::ScanBuf::GetBufferSize()
 {
+    return 512;
 }
 

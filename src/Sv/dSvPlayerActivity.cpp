@@ -98,13 +98,13 @@ u32 SvPlayerActivity::Evaluate() const
     if (insects >= 100) {
         return SV_ACTIVITY_RESULT_MOST_INSECTS;
     }
-    const u32 unknown6 = Get(SV_ACTIVITY_UNKNOWN_6);
+    const u32 bellsSpent = Get(SV_ACTIVITY_BELLS_SPENT);
     const u32 donation = Get(SV_ACTIVITY_DONATION);
-    if (unknown6 >= 50000 && donation >= 200000) {
-        return SV_ACTIVITY_RESULT_MANY_UNKNOWN_6_AND_DONATION;
+    if (bellsSpent >= 50000 && donation >= 200000) {
+        return SV_ACTIVITY_RESULT_MANY_BELLS_SPENT_AND_DONATION;
     }
-    if (unknown6 >= 100000) {
-        return SV_ACTIVITY_RESULT_MOST_UNKNOWN_6;
+    if (bellsSpent >= 100000) {
+        return SV_ACTIVITY_RESULT_MOST_BELLS_SPENT;
     }
     if (donation >= 300000) {
         return SV_ACTIVITY_RESULT_MOST_DONATION;
@@ -134,8 +134,8 @@ u32 SvPlayerActivity::Evaluate() const
     if (seaCreatures >= 30) {
         return SV_ACTIVITY_RESULT_MANY_SEA_CREATURES;
     }
-    if (unknown6 <= 5000) {
-        return SV_ACTIVITY_RESULT_FEW_UNKNOWN_6;
+    if (bellsSpent <= 5000) {
+        return SV_ACTIVITY_RESULT_FEW_BELLS_SPENT;
     }
     if (talks >= 100) {
         return SV_ACTIVITY_RESULT_MANY_VILLAGER_TALKS;
@@ -168,9 +168,9 @@ void SvPlayerActivity::ClearCounts()
     flowersPlanted = 0;
     saplingsPlanted = 0;
     treesCut = 0;
-    unknown6[0] = 0;
-    unknown6[1] = 0;
-    unknown6[2] = 0;
+    bellsSpent[0] = 0;
+    bellsSpent[1] = 0;
+    bellsSpent[2] = 0;
     donation[0] = 0;
     donation[1] = 0;
     donation[2] = 0;
@@ -248,8 +248,8 @@ void SvPlayerActivity::Add(u32 counter, u32 count)
     case SV_ACTIVITY_TREE_CUT:
         AddU8(&treesCut, count);
         break;
-    case SV_ACTIVITY_UNKNOWN_6:
-        AddU24(unknown6, count);
+    case SV_ACTIVITY_BELLS_SPENT:
+        AddU24(bellsSpent, count);
         break;
     case SV_ACTIVITY_DONATION:
         AddU24(donation, count);
@@ -303,8 +303,8 @@ u32 SvPlayerActivity::Get(u32 counter) const
         return saplingsPlanted;
     case SV_ACTIVITY_TREE_CUT:
         return treesCut;
-    case SV_ACTIVITY_UNKNOWN_6:
-        return GetU24(unknown6);
+    case SV_ACTIVITY_BELLS_SPENT:
+        return GetU24(bellsSpent);
     case SV_ACTIVITY_DONATION:
         return GetU24(donation);
     case SV_ACTIVITY_UNKNOWN_8:

@@ -35,6 +35,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvHolder.h"
 #include "Sv/dSvInitiative.h"
+#include "Sv/dSvShared.h"
 #include "Sv/dSvInsectConventionExtern.h"
 #include "Sv/dSvMail.h"
 #include "Sv/dSvNpc.h"
@@ -1510,7 +1511,7 @@ void SvVillagers::Func10EA0C(s32 days, bool isWhilePlaying)
         Func10E22C();
         if (days > 0) {
             // the villagers give bells to the Public Works Project
-            void* project = Func30CEDC();
+            NextPwpAccessor* project = NextPwpAccessor::Get();
             if (Func767228()) {
                 SvPlayer* host = netgame::Func3038EC(0);
                 if (host != NULL) {
@@ -1525,8 +1526,8 @@ void SvVillagers::Func10EA0C(s32 days, bool isWhilePlaying)
                             bells += history->unk_0xB9_1;
                         }
                     }
-                    if (static_cast<u32>(GetNextPwpRemainingBells()) > bells && bells != 0) {
-                        Func6A5CC4(project, bells);
+                    if (static_cast<u32>(project->GetRemainingBells()) > bells && bells != 0) {
+                        project->Pay(bells);
                     }
                 }
             }
@@ -3084,7 +3085,7 @@ bool Func111FA8()
 bool Func112004()
 {
     const SvShopZakka* shop = &GetGardenPlus()->data.townData.shops.shopZakka;
-    if (shop == NULL || !Func7123A8(shop) || !Func711BEC(shop)) {
+    if (shop == NULL || !Func7123A8(shop) || !shop->IsOpen()) {
         return false;
     }
     switch (shop->nooklingState) {
@@ -3155,7 +3156,7 @@ s32 FindVillagerIndexById(u16 id, const SvNpc* npcs, u32 num)
 bool Func1122AC()
 {
     const SvLeifShop* leif = &GetGardenPlus()->data.townData.shops.leif;
-    if (leif == NULL || !leif->Func71D2D8() || !Func71CFB0(leif) || leif->unlockStatus != 4 ||
+    if (leif == NULL || !leif->Func71D2D8() || !leif->IsLeifShopOpenNow() || leif->unlockStatus != 4 ||
         BsNpcMgr::HasCleaningVisit() || Func309C6C(11, time::GetCurrentDate())) {
         return false;
     }
@@ -4076,7 +4077,7 @@ DECOMP_NOINLINE void Func310C48(SvNpc* list, const SvNpc* npc)
     }
     SvNpc* second = &list[1];
     SvNpc* target;
-    if (!Func71ABD4()) {
+    if (!IsSharedPlayerIdSet()) {
         target = &list[0];
     } else if (!list[0].npc.Func302050()) {
         target = second->npc.Func302050() ? &list[0] : &list[Func2FF638(2)];

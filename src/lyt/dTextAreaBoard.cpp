@@ -26,6 +26,15 @@ const s32 MESSAGE_NUM_MAX = 14;
 const s32 TEXT_LENGTH_MAX = 192;
 } // namespace
 
+// 0x0070BCF4 (name is ours)
+script::IWord* lyt::BoardMessageText::GetLine(s32 index)
+{
+    if (static_cast<u32>(index) >= LINE_NUM) {
+        index = 0;
+    }
+    return &m_Lines[index];
+}
+
 // 0x005050BC
 void lyt::TextAreaBoard::SetupTextBoxes()
 {

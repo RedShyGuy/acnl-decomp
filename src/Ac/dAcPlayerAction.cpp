@@ -2959,7 +2959,7 @@ void AcPlayer::RelocateFromBlockedUnit()
                     const SvFgName* item = GetCurrentFieldFg(x, z, 0);
                     if (item != NULL) {
                         const fgobj::FgModel* model = fgobj::GetFgModelOf(item);
-                        if (model != NULL && model->unk_0x2[0] != 0) {
+                        if (model != NULL && model->collisionRadius != 0) {
                             continue;
                         }
                     }
@@ -18183,7 +18183,7 @@ bool AcPlayer::RecoverToNearbyUnit(bool checkPlayers)
             const SvFgName* item = GetCurrentFieldFg(x, z, 0);
             if (item != NULL) {
                 const fgobj::FgModel* model = fgobj::GetFgModelOf(item);
-                if (model != NULL && model->unk_0x2[0] != 0) {
+                if (model != NULL && model->collisionRadius != 0) {
                     continue;
                 }
             }
@@ -20257,7 +20257,7 @@ void AcPlayer::Func685ED4(const SvFgName* item)
             return;
         }
         result->ChangeScore(netgame::GetMyPlayerNo(), 1, *item);
-        result->Func70D7AC(item);
+        result->ReportTourItem(item);
         return;
     }
     if (!Func769060(item)) {
@@ -20998,7 +20998,7 @@ void AcPlayer::NotifyTourDigOut(s32, s32, const SvFgName* item, bool, bool isPai
     if (isPair) {
         result->ChangeScore(netgame::GetMyPlayerNo(), 1, *item);
     }
-    result->Func70D7AC(item);
+    result->ReportTourItem(item);
 }
 
 // 0x00687FFC
@@ -21121,7 +21121,7 @@ void AcPlayer::Func68894C(const SvFgName* item)
             return;
         }
         result->ChangeScore(netgame::GetMyPlayerNo(), 1, *item);
-        result->Func70D7AC(item);
+        result->ReportTourItem(item);
         return;
     }
     Func24FAB8();
@@ -23247,7 +23247,7 @@ void AcPlayer::CountSeaCreatureCatch(const SvFgName& item, bool)
         TourResult* result = TourResult::s_pInstance;
         if (result != NULL) {
             result->ChangeScore(netgame::GetMyPlayerNo(), 1, item);
-            result->Func70D7AC(&item);
+            result->ReportTourItem(&item);
         }
     } else if (m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_53)) {
         Func1502F8();

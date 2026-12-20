@@ -136,10 +136,10 @@ void SantaBagWindow::State_Neutral()
     if (index != -1) {
         if (m_CursorIndex != index && m_SelectedIndex != index) {
             m_NameWindow.Close();
-            m_NameWindow.Open(Func70CB28(m_pItems, index), m_pItemPanes[index]);
+            m_NameWindow.Open(SvGetSantaBagItem(m_pItems, index), m_pItemPanes[index]);
         }
         if (!m_NameWindow.m_IsShown) {
-            m_NameWindow.Open(Func70CB28(m_pItems, index), m_pItemPanes[index]);
+            m_NameWindow.Open(SvGetSantaBagItem(m_pItems, index), m_pItemPanes[index]);
         }
     } else if (BsMenuMgr::Get()->m_pBsHandCursor->m_IsEnabled == true || Controller::IsHold(Controller::TOUCH)) {
         m_NameWindow.Close();
@@ -181,13 +181,13 @@ void SantaBagWindow::Trans_In()
     m_InAnim.SetFrame(0.0f);
     for (s32 i = 0; i < ITEM_NUM; i++) {
         bool isVisible = true;
-        if (Func70CA88(m_pItems, i)) {
+        if (SvIsSantaBagSlotEmpty(m_pItems, i)) {
             isVisible = false;
             m_Icons[i].m_IsEmpty = true;
         } else if (m_IsExternalReader == true) {
-            m_Icons[i].SetItem(m_pIconReader, Func70CB28(m_pItems, i));
+            m_Icons[i].SetItem(m_pIconReader, SvGetSantaBagItem(m_pItems, i));
         } else {
-            m_Icons[i].SetItem(&m_IconReader, Func70CB28(m_pItems, i));
+            m_Icons[i].SetItem(&m_IconReader, SvGetSantaBagItem(m_pItems, i));
         }
         SetFlagVisible(m_Icons[i].m_pRootPane, isVisible);
         m_Icons[i].m_Layout.Animate();

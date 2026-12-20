@@ -4,6 +4,7 @@
 #include "netgame/netgame_Api.h"
 #include "Player/dBoatSeats.h"
 #include "stage/stage_Api.h"
+#include "Sv/dSvFgName.h"
 
 class SvFgName;
 
@@ -110,7 +111,12 @@ struct Unknown954238
     // four items (Func1AD28C copies them from the town); the host sends them with the random match and island data
     struct Items
     {
-        u32 words[4];
+        // (a copy in the collection area; name is ours) the item of the shop of the tour desk at the sales place index
+        // (index >= 4: the empty item); the place 3 shows NAME_CLUB_TORTIMER_FORM_SPRITE when there is no random match
+        // and only one player
+        DECOMP_NOINLINE SvFgName GetIslandShopItem(u32 index) const; // 0x00713910
+
+        u32 words[4]; // SvFgName (the words are copied as a whole)
     };
 
     u8 unk_0x0[0x10];

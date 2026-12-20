@@ -56,7 +56,6 @@ struct SvNewYearHats;
 // the name of the accessory resources of kind (Thumb)
 const char* Func117820(u16 kind); // 0x00117820
 // the hat index (0 or 1) of the hats of the New Year (the empty item for 2 or more)
-SvFgName Func71CE28(const SvNewYearHats* hats, u32 index); // 0x0071CE28
 // the transformation of an accessory in the loaded GMO data (meaning unknown)
 void Func1AAFF8(void* data, const char* name, nn::math::VEC3* translate, nn::math::VEC3* rotate, f32* scale); // 0x001AAFF8
 

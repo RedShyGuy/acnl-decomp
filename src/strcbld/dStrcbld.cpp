@@ -166,8 +166,8 @@ bool CanPlaceStructure(const Vector2i& unit, u8 structure, u8 mode)
 bool CanPlaceRect(const Vector2i& unit, const FieldRect& rect, u8 mode)
 {
     StrcPlaceCheck check(unit.x, unit.y, &rect, mode);
-    if (check.Func715F3C() || check.Func24956C() || check.Func249CE4() || check.Func7162D0() || check.Func249758() ||
-        check.Func24A688() || check.Func24A4A8() || check.Func715DD0() || check.Func24938C()) {
+    if (check.IsOnOtherGround() || check.Func24956C() || check.Func249CE4() || check.IsInAcreKind1() || check.Func249758() ||
+        check.Func24A688() || check.Func24A4A8() || check.IsOnRock() || check.Func24938C()) {
         return false;
     }
     return true;

@@ -1,23 +1,16 @@
-#include "nw/snd/snd_BiquadFilterCallback.h"
 #include "Other/dBiquadNwAdaptor.h"
 
-// ctor candidate(s) 0x00283D8C (unverified)
+// 0x00283D8C (name is ours)
 BiquadNwAdaptor::BiquadNwAdaptor()
 {
+    for (u32 i = 0; i < 5; i++) {
+        m_Coefficients.m_Values[i] = 0;
+    }
 }
 
-// 0x00283DB8 slot 0x00 | virtual slot, introduced by BiquadNwAdaptor
-void BiquadNwAdaptor::vf_0x00()
+// 0x00283DB8
+// 0x00283DB4 (deleting dtor)
+BiquadNwAdaptor::~BiquadNwAdaptor()
 {
+    // empty (in the original too)
 }
-
-// 0x00283DB4 slot 0x04 | virtual slot, introduced by BiquadNwAdaptor
-void BiquadNwAdaptor::vf_0x04()
-{
-}
-
-// 0x0071B6E0 slot 0x08 | virtual slot, introduced by BiquadNwAdaptor
-void BiquadNwAdaptor::vf_0x08()
-{
-}
-

@@ -9,6 +9,8 @@
 #include "Sv/dSvFgName.h"
 #include "Item/item_Api.h"
 
+struct SvPlayer;
+
 // If furniture is "active", meaning if the lamp is turned on, if the tv is turned on, etc.
 // By default every spot in the room is active
 // Its a u16 : 1 bitflag
@@ -61,7 +63,7 @@ struct SvRoomState {
     /* 0x001C */ u8 lampColorB;
     /* 0x001D */ u8 lampColorA;
     /* 0x001E */ u8 roomSize;
-    /* 0x001F */ bool isRoomUpgrading;
+    /* 0x001F */ u8 isRoomUpgrading; // (read as a byte and tested for not 0: SvRoom::IsUpgrading)
     /* 0x0020 */ u8 unk_0x20;
     /* 0x0021 */ u8 unk_0x21;
 };
@@ -70,6 +72,11 @@ ASSERT_SIZE(SvRoomState, 0x22);
 struct SvRoom {
     // the item of a unit of a room (layer 0: 10 x 10, layer 1: 8 x 8)
     const SvFgName* Func721010(s32 x, s32 z, u32 layer) const; // 0x00721010
+    // (a copy in the collection area; name is ours) the size is neither 1 (not built) nor 5; only such rooms count for
+    // SvPlayerHouse::CalcPaidAmount
+    DECOMP_NOINLINE bool IsCountedSize() const; // 0x00721074
+    // (a copy in the collection area; name is ours) isRoomUpgrading is set
+    DECOMP_NOINLINE bool IsUpgrading() const; // 0x00721000
 
     /* 0x0000 */ SvRoomState flags;
     /* 0x0022 */ SvRoomActiveLayers activeStates;
@@ -163,6 +170,20 @@ struct SvPlayerHouse {
     /* 0x0016 */ u16 pad_0x16;
     // the size of a room (SvRoomState::roomSize)
     u8 GetRoomSize(u32 room) const; // 0x0072108C (name is ours)
+    // (names are ours) the bells of the upgrades of a room by its sizes (s_UpgradeCosts[room][size - 1] is the step to
+    // the size; Nookipedia: the house upgrade loans), of the secret storage and of the tent
+    static const u32 s_UpgradeCosts[6][5];
+    static const u32 SECRET_STORAGE_COST = 158000;
+    static const u32 TENT_COST = 10000;
+    // (name is ours) the bells paid for the house: the upgrades of the rooms (IsCountedSize) and of the secret storage
+    // (SvPlayerFlags::unlockedSecretStorage), without the tent while its down payment is not made and without the debt
+    // still to pay; the amount goes to the PlayerScoreRecord
+    u32 CalcPaidAmount(const SvPlayer* player) const; // 0x00717010
+    // (names are ours) the level of the house as the talks count it: 0 the main room is not built (size 1), 1 its size
+    // 0, 2 and 3 its sizes, 4 size 4 without an upstairs room, 5..9 with the upstairs room: 5 + the built rooms of
+    // basement, left, right and back / a room is being upgraded (no caller in code.bin)
+    u8 GetLevel() const; // 0x00717120
+    bool IsAnyRoomUpgrading() const; // 0x00717268
     // (name is ours)
     DECOMP_NOINLINE SvCockroachData* GetCockroachData(); // 0x0024DFF4
     // (name is ours) the room (the first one for an index of 6 or more)

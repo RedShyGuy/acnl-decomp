@@ -2,6 +2,10 @@
 
 #include "decomp.h"
 
+namespace math {
+class Random;
+} // namespace math
+
 // RTTI 14SearchCandCore @ 0x008CBD94
 // vtable 0x008F0730 (vptr 0x008F0738), offset_to_top 0, 1 entries
 //
@@ -25,6 +29,10 @@ public:
     void Remove(s32 index); // 0x003071A8
     // a random one of the remaining candidates (none: -1)
     s32 Pick(); // 0x00306F8C
+    // (copies in the shared area) the n-th remaining candidate (none: -1) / a random one of the remaining candidates
+    // with the given random numbers (none: -1)
+    s32 GetNth(s32 n) const; // 0x00719970
+    s32 Pick(math::Random* random); // 0x007199C8
     // (a copy in the shared area) whether the index is still a candidate
     DECOMP_NOINLINE bool IsSet(s32 index) const; // 0x00719A40
 

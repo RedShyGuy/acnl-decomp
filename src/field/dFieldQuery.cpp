@@ -1021,18 +1021,18 @@ const u16 s_UpstairsBgNames[5] = {
 u16 GetMainRoomBgName(void* house)
 {
     u16 name = BG_NAME_IDR_ROOM_1_C_8_NSWEUD;
-    const u8 size = static_cast<SvRoom*>(Func7171D4(house, SV_ROOM_MAIN))->flags.roomSize;
+    const u8 size = static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_MAIN)->flags.roomSize;
     if (size < 4) {
         return s_MainRoomBgNames[size];
     }
-    if (!Func305240(Func7171D4(house, SV_ROOM_UPSTAIRS))) {
+    if (!Func305240(static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_UPSTAIRS))) {
         return BG_NAME_IDR_ROOM_1_C_8_S;
     }
     // the doors to the other rooms: D basement, E right, W left, N back
-    void* basement = Func7171D4(house, SV_ROOM_BASEMENT);
-    void* right = Func7171D4(house, SV_ROOM_RIGHT);
-    void* left = Func7171D4(house, SV_ROOM_LEFT);
-    void* back = Func7171D4(house, SV_ROOM_BACK);
+    void* basement = static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_BASEMENT);
+    void* right = static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_RIGHT);
+    void* left = static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_LEFT);
+    void* back = static_cast<SvPlayerHouse*>(house)->GetRoom(SV_ROOM_BACK);
     u32 count = 0;
     if (Func305240(basement)) {
         count = 1;

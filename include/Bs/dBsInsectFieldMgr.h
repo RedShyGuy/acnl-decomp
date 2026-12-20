@@ -326,7 +326,7 @@ public:
     ListInsectEntry m_ListInsects[MAX_ENTRY];                     // 0x1220
     ListInsectEntry m_ListInsects2[PERMANENT_ENTRY_NUM];          // 0x1340 the bees, the ants
     NetInsectState m_NetInsectStates[MAX_ENTRY];                  // 0x1370
-    u8 m_DreamList[3];                                            // 0x13B8 Func702450
+    u8 m_DreamList[3];                                            // 0x13B8 GetFrequentInsects
 };
 ASSERT_SIZE(BsInsectFieldMgr::NetInsectState, 0x6);
 ASSERT_SIZE(BsInsectFieldMgr::ListInsectEntry, 0x18);

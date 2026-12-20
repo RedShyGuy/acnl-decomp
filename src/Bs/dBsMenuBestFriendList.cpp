@@ -1600,7 +1600,7 @@ void BsMenuBestFriendList::State_CheckSequenceLogon()
                 m_pNextAction = &BsMenuBestFriendList::OpenRestrictedDialogA;
             } else if (!netgame::Func23C4DC()) {
                 m_pNextAction = &BsMenuBestFriendList::OpenRestrictedDialogB;
-            } else if (netgame::Func7100A4()) {
+            } else if (SvIsTransferableIdOfConsole()) {
                 m_pNextAction = &BsMenuBestFriendList::OpenRestrictedDialogA;
             } else {
                 m_pNextAction = &BsMenuBestFriendList::OpenRestrictedDialogC;

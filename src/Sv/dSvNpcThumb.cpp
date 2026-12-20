@@ -702,22 +702,22 @@ void SvNpc::Func1134AC(const void* data)
             u32 takenMask = 0;
             for (s32 i = 0; i < 10; i++) {
                 SvFgName item = Func30B5A8(i);
-                SvFgName taken = TakeCampingCarItem(&takenMask, &item, data);
+                SvFgName taken = TakeCampingCarItem(&takenMask, &item, static_cast<const NpcCampingCarInfo*>(data));
                 SetNpcFurnitureA(i, &taken);
             }
             for (s32 i = 0; i < 4; i++) {
                 SvFgName item = Func31082C(i);
-                SvFgName taken = TakeCampingCarItem(&takenMask, &item, data);
+                SvFgName taken = TakeCampingCarItem(&takenMask, &item, static_cast<const NpcCampingCarInfo*>(data));
                 SetNpcFurnitureB(i, &taken);
             }
             {
                 SvFgName item = GetNpcFurniture14();
-                SvFgName taken = TakeCampingCarItem(&takenMask, &item, data);
+                SvFgName taken = TakeCampingCarItem(&takenMask, &item, static_cast<const NpcCampingCarInfo*>(data));
                 SetNpcFurniture14(&taken);
             }
             {
                 SvFgName item = GetNpcFurniture15();
-                SvFgName taken = TakeCampingCarItem(&takenMask, &item, data);
+                SvFgName taken = TakeCampingCarItem(&takenMask, &item, static_cast<const NpcCampingCarInfo*>(data));
                 SetNpcFurniture15(&taken);
             }
         }
@@ -2054,12 +2054,12 @@ DECOMP_NOINLINE bool Func312888(const SvNpc* npc)
 }
 
 // 0x00312BB4 (name is ours)
-SvFgName SvNpc::TakeCampingCarItem(u32* takenMask, const SvFgName* item, const void* info)
+SvFgName SvNpc::TakeCampingCarItem(u32* takenMask, const SvFgName* item, const NpcCampingCarInfo* info)
 {
     (void)this;
     u32 bit = 0;
     for (u32 i = 0; i < TicketList::LIST1_NUM; i++, bit++) {
-        SvFgName candidate = Func720184(info, i);
+        SvFgName candidate = info->GetOtherItem(i);
         if (!(*takenMask & (1 << bit)) && Func2FE704(&candidate, item)) {
             *takenMask |= 1 << bit;
             candidate.ClearOrientationIfFurniture();
@@ -2068,7 +2068,7 @@ SvFgName SvNpc::TakeCampingCarItem(u32* takenMask, const SvFgName* item, const v
     }
     for (u32 i = 0; i < TicketList::LIST0_NUM; i++, bit++) {
         SvFgName candidate;
-        candidate = Func71FF94(info, i).item;
+        candidate = info->GetPlacement(i).item;
         if (!(*takenMask & (1 << bit)) && Func2FE704(&candidate, item)) {
             *takenMask |= 1 << bit;
             candidate.ClearOrientationIfFurniture();

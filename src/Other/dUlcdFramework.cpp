@@ -6,16 +6,6 @@ UlcdFramework::UlcdFramework(const CreateArg& arg) : sead::UlcdDoubleCmdGameFram
 {
 }
 
-// 0x00718F28 slot 0x00 | virtual slot, introduced by sead::Framework
-void UlcdFramework::vf_0x00()
-{
-}
-
-// 0x00718EDC slot 0x04 | virtual slot, introduced by sead::Framework
-void UlcdFramework::vf_0x04()
-{
-}
-
 // 0x0024F380 slot 0x08 | mk7dlp:bytes
 UlcdFramework::~UlcdFramework()
 {

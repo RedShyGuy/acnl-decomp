@@ -35,6 +35,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvBgName.h"
 #include "Sv/dSvGardenPlus.h"
+#include "Sv/dSvHolder.h"
 #include "field/dFdInfo.h"
 #include "script/dStrMapNameLabel.h"
 
@@ -43,10 +44,6 @@
 // (game code that is not decompiled yet; names after the addresses)
 bool Func6CC2AC(); // 0x006CC2AC
 bool Func6CCABC(u8 structure); // 0x006CCABC
-const u8* Func71E300(const u8* section, u32 index); // 0x0071E300
-bool Func720970(const u8* house); // 0x00720970
-bool Func7209EC(const u8* house); // 0x007209EC
-bool Func720900(const u8* house); // 0x00720900
 
 namespace {
 // the command cache size of the map layout
@@ -428,7 +425,7 @@ void BsMenuMapBase::SelectBuildingIcon(s32 index)
 void BsMenuMapBase::PlaceFieldObjects(u32 bookId, bool isTouchable)
 {
     AddressBook* list = GetAddressBook(bookId);
-    void* project = Func30CEDC();
+    NextPwpAccessor* project = NextPwpAccessor::Get();
     const u32 num = list->GetNum();
     for (u32 i = 0; i < num; i++) {
         const AddressBook::Entry entry = list->Get(i);
@@ -436,8 +433,8 @@ void BsMenuMapBase::PlaceFieldObjects(u32 bookId, bool isTouchable)
             continue;
         }
         MapIcon* icon;
-        if ((Func314A50(project) && Func302704(project) == entry.structure && Func718E6C(project) == entry.unitX &&
-             Func718E90(project) == entry.unitZ) ||
+        if ((project->IsInProgress() && project->GetStrcId() == entry.structure && project->GetUnitX() == entry.unitX &&
+             project->GetUnitZ() == entry.unitZ) ||
             Func6CCABC(entry.structure)) {
             // the public works project that is being built: a sign
             if (Func6CCABC(entry.structure) || m_ProjectNum >= PROJECT_NUM) {
@@ -570,10 +567,10 @@ void BsMenuMapBase::UpdateMarkerIcon()
 // 0x002218C4 (name is ours)
 const script::IWord* BsMenuMapBase::GetHouseListText(u32 section, u32 index)
 {
-    void* object = Func537D80();
-    Func71E484(object, section);
-    const u8* house = Func71E300(Func71E484(object, section), index);
-    const script::WordCPtrSv name(reinterpret_cast<const char16*>(house + 0x67E0), 9);
+    SvExhibition* object = Func537D80();
+    object->GetSection(section);
+    const ModelHouseData* house = object->GetSection(section)->GetHouse(index);
+    const script::WordCPtrSv name(house->GetPlayer()->playerInfo.playerData.playerName, 9);
     static_cast<script::IWord&>(m_Text).Copy(name);
     return &m_Text;
 }
@@ -805,22 +802,22 @@ rebuild:
 void BsMenuMapBase::SetupHouseListIcons(u32 bookId, u32 section, bool isPlayerIconShown)
 {
     AddressBook* list = GetAddressBook(bookId);
-    const u8* houses = Func71E484(Func537D80(), section);
+    const SvExhibitionSection* houses = Func537D80()->GetSection(section);
     for (s32 i = 0; i < HOUSE_LIST_NUM; i++) {
-        const u8* house = houses + i * 0x7DD8;
-        if (!(house[0x7DD6] & 1)) {
+        const ModelHouseData* house = &houses->houses[i];
+        if (!house->HasHouse()) {
             continue;
         }
         MapIcon* icon = &m_HouseListIcons[i];
         u8 type;
-        if (Func720970(house)) {
-            type = Func7209EC(house) ? 21 : 15;
-        } else if (house[0x7DD7] != 4) {
-            type = Func7209EC(house) ? 20 : 16;
-        } else if (Func720900(house)) {
+        if (house->IsFavoriteOfOwnPlayer()) {
+            type = house->IsOwnPlayerBit1Set() ? 21 : 15;
+        } else if (house->favoritePlayer != ModelHouseData::FAVORITE_PLAYER_NONE) {
+            type = house->IsOwnPlayerBit1Set() ? 20 : 16;
+        } else if (house->IsOwnPlayerBit0Set()) {
             type = 18;
         } else {
-            type = Func7209EC(house) ? 19 : 17;
+            type = house->IsOwnPlayerBit1Set() ? 19 : 17;
         }
         icon->SetType(type);
         const AddressBook::Entry entry = list->Get(i);

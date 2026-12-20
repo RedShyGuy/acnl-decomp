@@ -1,5 +1,6 @@
 #include "Search/dSearchCandCore.h"
 #include "stage/stage_Extern.h"
+#include "math/dRandom.h"
 #include <cstring>
 
 SearchCandCore::SearchCandCore()
@@ -73,6 +74,35 @@ void SearchCandCore::Remove(s32 index)
 bool SearchCandCore::IsSet(s32 index) const
 {
     return (m_pBits[index >> 5] & (1u << (index & 31))) != 0;
+}
+
+// 0x00719970 (name is ours)
+s32 SearchCandCore::GetNth(s32 n) const
+{
+    for (s32 i = 0; i < m_Num; i++) {
+        if ((m_pBits[i >> 5] & (1u << (i & 31))) != 0) {
+            if (n == 0) {
+                return i;
+            }
+            n--;
+        }
+    }
+    return -1;
+}
+
+// 0x007199C8 (name is ours)
+s32 SearchCandCore::Pick(math::Random* random)
+{
+    s32 rest = static_cast<s32>(random->GetF32() * m_RestNum);
+    for (s32 i = 0; i < m_Num; i++) {
+        if ((m_pBits[i >> 5] & (1u << (i & 31))) != 0) {
+            if (rest == 0) {
+                return i;
+            }
+            rest--;
+        }
+    }
+    return -1;
 }
 
 // 0x00306F8C

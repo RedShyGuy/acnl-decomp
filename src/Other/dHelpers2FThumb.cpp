@@ -129,9 +129,9 @@ void Func2FAF88(TownEvaluation* result)
         for (AddressBook::Iterator it(book); it != end; ++it) {
             sumB += Func3149CC(it->structure);
         }
-        void* project = Func30CEDC();
-        if (Func314A50(project)) {
-            sumB -= Func3149CC(Func302704(project));
+        NextPwpAccessor* project = NextPwpAccessor::Get();
+        if (project->IsInProgress()) {
+            sumB -= Func3149CC(project->GetStrcId());
         }
     }
     const s32 scoreB = sumB + base;
@@ -147,9 +147,9 @@ void Func2FAF88(TownEvaluation* result)
         for (AddressBook::Iterator it(book); it != end; ++it) {
             sumC += Func314A90(it->structure);
         }
-        void* project = Func30CEDC();
-        if (Func314A50(project)) {
-            sumC -= Func314A90(Func302704(project));
+        NextPwpAccessor* project = NextPwpAccessor::Get();
+        if (project->IsInProgress()) {
+            sumC -= Func314A90(project->GetStrcId());
         }
     }
     const s32 scoreC = sumC + 100;

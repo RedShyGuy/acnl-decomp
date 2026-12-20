@@ -31,16 +31,12 @@
 #include "ssys/ma/lyt/lyt_Api.h"
 #include "Sv/dSvApi.h"
 #include "Sv/dSvPlayer.h"
+#include "Sv/dSvHolder.h"
 
-// (game code that is not decompiled yet; names after the addresses) the model homes of the showcase
-const u8* Func71E300(const u8* section, u32 index); // 0x0071E300
-// the home is marked as favorite by this player
-bool Func720970(const u8* house); // 0x00720970
-// the home is marked as favorite by a player (the trash button then only erases after a confirmation)
-bool Func720930(const u8* house); // 0x00720930
-// the favorite mark is removed / set; another one can be set; the number of marks still possible
-void Func537A04(const u8* house); // 0x00537A04
-void Func537F28(const u8* house); // 0x00537F28
+// (game code that is not decompiled yet; names after the addresses) the favorite mark is removed / set; another one
+// can be set; the number of marks still possible
+void Func537A04(const ModelHouseData* house); // 0x00537A04
+void Func537F28(const ModelHouseData* house); // 0x00537F28
 bool Func5379D4(); // 0x005379D4
 s32 Func537D84(); // 0x00537D84
 // the photo of the player is set
@@ -66,13 +62,6 @@ const u32 CATALOG_ORDER = 4;
 const demo::OrderID ORDER_ISLAND_FORCE_LEAVE = static_cast<demo::OrderID>(8);
 // the tries of demo::MakeOrderIslandForceLeaveThink
 const u32 LEAVE_COUNT = 5;
-// the player slot of the favorite mark (4: none)
-const u32 HOUSE_FAVORITE_PLAYER = 0x7DD7;
-const u8 FAVORITE_PLAYER_NONE = 4;
-// the date of the last update of the home (year, month, day)
-const u32 HOUSE_UPDATE_DATE = 0x7DCC;
-// the player of the home in its data
-const u32 HOUSE_PLAYER = 0x1238;
 // the photo (RGB8): its size and dimensions
 const u32 PHOTO_SIZE = 0x6000;
 const s32 PHOTO_HEIGHT = 128;
@@ -155,11 +144,11 @@ void BsMenuModelHomeBoard::SetupHouse()
 {
     m_HouseIndex = BsMenuMgr::s_Unknown950D80;
     m_Section = BsMenuMgr::s_Unknown950D40;
-    void* showcase = Func537D80();
-    Func71E484(showcase, m_Section);
+    SvExhibition* showcase = Func537D80();
+    showcase->GetSection(m_Section);
     const u32 index = m_HouseIndex;
-    m_pHouse = Func71E300(Func71E484(showcase, m_Section), index);
-    m_pPlayer = reinterpret_cast<const SvPlayer*>(m_pHouse + HOUSE_PLAYER);
+    m_pHouse = showcase->GetSection(m_Section)->GetHouse(index);
+    m_pPlayer = m_pHouse->GetPlayer();
     SetupInfoTexts();
     for (s32 i = 0; i < BUTTON_NUM; i++) {
         script::RenderGardenFit& text = m_ButtonTexts[i];
@@ -182,8 +171,8 @@ void BsMenuModelHomeBoard::SetupHouse()
     if (m_HasCloseButton) {
         f32 frame;
         u32 label;
-        if (m_pHouse[HOUSE_FAVORITE_PLAYER] == FAVORITE_PLAYER_NONE || Func720970(m_pHouse)) {
-            if (Func720970(m_pHouse)) {
+        if (m_pHouse->favoritePlayer == ModelHouseData::FAVORITE_PLAYER_NONE || m_pHouse->IsFavoriteOfOwnPlayer()) {
+            if (m_pHouse->IsFavoriteOfOwnPlayer()) {
                 m_IsFavorite = 1;
                 frame = ICON_FAVORITE;
                 label = SYS_2D_UI_SHOWCASE_UNFAVORITE;
@@ -205,7 +194,7 @@ void BsMenuModelHomeBoard::SetupHouse()
             // another player of the town marked it
             m_IsFavorite = 0;
             m_IsFavoriteOfOther = 1;
-            const SvPlayer* other = netgame::Func3038EC(m_pHouse[HOUSE_FAVORITE_PLAYER]);
+            const SvPlayer* other = netgame::Func3038EC(m_pHouse->favoritePlayer);
             isOrderShown = false;
             script::WordFix<9> name;
             Func56DE5C(&name, NAME_WORD_KIND);
@@ -279,12 +268,12 @@ void BsMenuModelHomeBoard::SetupInfoTexts()
     script::UiMgr::s_pInstance->End();
     m_InfoTexts[3].SetTextFit(&pointsText);
     // the date of the last update (year in the low half, then month and day)
-    const u32 date = *reinterpret_cast<const u32*>(m_pHouse + HOUSE_UPDATE_DATE);
+    const SvDate& date = m_pHouse->updateDate;
     script::WordFix<40> dateText;
     script::UiMgr::s_pInstance->Begin(NULL);
-    script::UiMgr::s_pInstance->GetPhrase()->SetTag4_13(static_cast<u16>(date), 0);
-    script::UiMgr::s_pInstance->GetPhrase()->SetMonth(static_cast<u8>(date >> 16), 0);
-    script::UiMgr::s_pInstance->GetPhrase()->SetDay(date >> 24, 0);
+    script::UiMgr::s_pInstance->GetPhrase()->SetTag4_13(date.year, 0);
+    script::UiMgr::s_pInstance->GetPhrase()->SetMonth(date.month, 0);
+    script::UiMgr::s_pInstance->GetPhrase()->SetDay(date.day, 0);
     script::UiMgr::s_pInstance->ReadWord(&dateText, "SYS_2D_UI", SYS_2D_UI_SHOWCASE_UPDATED, 0);
     script::UiMgr::s_pInstance->End();
     m_InfoTexts[4].SetTextFit(&dateText);
@@ -667,7 +656,7 @@ void BsMenuModelHomeBoard::State_EraseOut()
             Change(&BsMenuModelHomeBoard::State_ButtonOut);
             return;
         }
-        if (step == 2 && Func720930(m_pHouse)) {
+        if (step == 2 && m_pHouse->IsFavoriteMarked()) {
             BsMenuMgr::s_Unknown950D38 = 1;
             Change(&BsMenuModelHomeBoard::State_ButtonOut);
             return;

@@ -1529,7 +1529,7 @@ void BsMenuItem::Action_RemoveSocks()
     const s32 slot = inventory->FindEmptySlot();
     if (slot >= 0) {
         camera::StartState2B();
-        Func2BFF98(inventory, slot, Func71B400(&player->playerAppearance.playerOutfit), 0, 1);
+        Func2BFF98(inventory, slot, player->playerAppearance.playerOutfit.GetShownSocks(), 0, 1);
         PlayerChangeSocks(&SvFgName::s_Empty, 0);
         m_ItemWindow.UpdateIcon(slot);
         Change(&BsMenuItem::State_MenuWait);
@@ -1653,7 +1653,7 @@ bool BsMenuItem::BuildFigureChoices()
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;
     }
-    if (!Func71B400(outfit)->IsEmpty()) {
+    if (!outfit->GetShownSocks()->IsEmpty()) {
         choices[num].SetLabel(file, SYS_2D_UI_REMOVE_SOCKS, 0, 0, ACTION_REMOVE_SOCKS,
                               script::ChoiceItem::KIND_SELECT_ITEM);
         num++;

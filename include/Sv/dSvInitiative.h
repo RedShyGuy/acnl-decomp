@@ -227,5 +227,3 @@ ASSERT_SIZE(SvPlayerInitiative, 0x23C);
 u16 Func114BE8(); // 0x00114BE8 (Thumb)
 bool Func114C04(); // 0x00114C04 (Thumb)
 bool Func114CF0(); // 0x00114CF0 (Thumb)
-// (open; the test of the initiative HappiestHomes) the u16 at +0xC of SvSharedDataUnk0 is not 0
-bool Func71ABD4(); // 0x0071ABD4

@@ -115,13 +115,6 @@ u32 Func302218(void* object)
 }
 } // namespace event
 
-// (the structure of the next public works project of the town)
-// 0x00302704
-u32 Func302704(void*)
-{
-    return GetGardenPlus()->data.townData.nextPwpToBuild.strcs.GetId();
-}
-
 // (the room of a player house: rooms[room] for a room below 6, else the first room)
 // 0x0030521C
 void* Func30521C(void* rooms, u32 room)

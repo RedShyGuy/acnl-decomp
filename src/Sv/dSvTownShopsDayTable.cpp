@@ -56,6 +56,12 @@ u8 SvLeifShop::GetLeifItemNum890486() const
     return s_LeifItemNum890486[unlockStatus];
 }
 
+// the New Year's items by the region index (GetNewYearsItemOfTown)
+// 0x00890450
+extern const u16 s_NewYearsItems[4] = {
+    SvFgName::NAME_NEW_YEARS_NOODLES, SvFgName::NAME_FIZZY_APPLE_JUICE, SvFgName::NAME_TWEETER, SvFgName::NAME_BELL_KNICKKNACK,
+};
+
 // the two hats of the New Year (Func2A80D4; the pair is picked per year)
 // 0x00890458
 extern const u16 s_NewYearsHats[4][2] = {

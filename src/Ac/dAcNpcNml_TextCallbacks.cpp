@@ -41,11 +41,11 @@ DECOMP_ALWAYS_INLINE void RemoveLastTalkTopic(SearchCandCore* cand)
     }
 }
 
-// (inline in the original) the size of the house of a player as the room talk counts it (Func717120: 0..9) for the
+// (inline in the original) the size of the house of a player as the room talk counts it (SvPlayerHouse::GetLevel: 0..9) for the
 // texts first (size 0 and 1) .. first + 6 (size 9)
 DECOMP_ALWAYS_INLINE void AddHouseSizeText(SearchCandCore* cand, const SvPlayerHouse* house, s32 first)
 {
-    switch (Func717120(house)) {
+    switch (house->GetLevel()) {
     case 2:
         cand->Add(first + 1);
         break;
@@ -297,13 +297,13 @@ void SelectTextDreamField(SearchCandCore* cand)
         }
     }
     SvPlayerData* players = &GetGardenPlus()->data.players;
-    const SvPlayer* other = Func71AD8C(players);
+    const SvPlayer* other = players->FindFirstNamedPlayer();
     if (other != NULL) {
         cand->Add(11);
         const SvPlayerHouse* house = PlayerGetHouse(other);
         if (house != NULL) {
             // (the original calls it twice and drops the first result)
-            Func717120(house);
+            house->GetLevel();
             AddHouseSizeText(cand, house, 4);
         }
     }
@@ -319,7 +319,7 @@ void SelectTextDreamField(SearchCandCore* cand)
     if (house == NULL) {
         return;
     }
-    Func717120(house);
+    house->GetLevel();
     AddHouseSizeText(cand, house, 12);
 }
 

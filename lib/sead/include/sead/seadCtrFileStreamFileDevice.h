@@ -28,7 +28,9 @@ public:
     explicit CtrFileStreamFileDevice(const SafeStringBase<char>& driveName); // 0x00125C5C (name is ours)
     virtual ~CtrFileStreamFileDevice(); // 0x0054CB40 slot 0x00
     // 0x0054CB30 slot 0x04 (deleting dtor)
-    // whether the class is the one of typeInfo or derives from it
+    // whether the class is the one of typeInfo or derives from it (the second copy is from the vtable of the game's
+    // PatchFileDevice)
+    // 0x0071CB04 (copy)
     virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0074E078 (name is ours)
     {
         if (typeInfo == getTypeInfoStatic()) {
@@ -36,6 +38,7 @@ public:
         }
         return FileDevice::isKindOf(typeInfo);
     }
+    // 0x0071CAB8 (copy)
     virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x0074E02C (name is ours)
     {
         return getTypeInfoStatic();

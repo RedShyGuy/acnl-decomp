@@ -199,8 +199,6 @@ bool Func7247D8(const SvFishingConvention* convention, const nn::fnd::DateTimePa
 bool Func723FC8(const SvInsectConvention* convention, const nn::fnd::DateTimeParameters* date); // 0x00723FC8
 // (ARM) the month and the day are those of the date
 bool Func768A44(const SvMonthDay* date, s32 month, s32 day); // 0x00768A44
-// (ARM) the project has a cost (SvPwpProject +0x4 != 0); TODO(merge): a member of SvPwpProject next to IsPaid
-bool Func70BFDC(const SvPwpProject* project); // 0x0070BFDC
 // (ARM, inline copies of SvGracieShop; TODO(merge): members) a sale period (the 15th to the end of February, May,
 // August and November) / its discount in percent (15th..20th 20, ..25th 30, then 50; 0 outside) / the item of a place
 // (a sold item: the sold-out sign) / the place is sold (or >= 18)

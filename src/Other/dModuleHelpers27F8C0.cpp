@@ -80,7 +80,7 @@ s32 Func27F978(s32* slot)
             if (IsAllowedItem(tops)) {
                 return 2;
             }
-            if (IsAllowedItem(Func71AEF8(outfit))) {
+            if (IsAllowedItem(outfit->GetShownBottomWear())) {
                 return 4;
             }
         }

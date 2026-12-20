@@ -558,7 +558,7 @@ void PostPwpCompletedNotice(s32 days, const nn::fnd::DateTimeParameters* today)
         return;
     }
     SvPwpProject* project = &GetGardenData()->townData.nextPwpToBuild;
-    if (!Func70BFDC(project) || !project->IsPaid()) {
+    if (!project->HasTotalCost() || !project->IsPaid()) {
         return;
     }
     const u32 structure = project->GetStrc()->GetId();

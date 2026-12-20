@@ -124,6 +124,7 @@ void ClearSharedDataOfPlayer(SvSharedData* shared, u32 index)
 }
 
 // 0x001DF90C (name is ours)
+// 0x0070FA3C (copy)
 SvSecretStorage* GetSecretStorage(SvSharedData* shared, u32 index)
 {
     return &shared->storageBox.playerSecretStorages[index];

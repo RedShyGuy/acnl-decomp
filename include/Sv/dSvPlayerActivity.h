@@ -15,7 +15,7 @@ enum SvActivityCounter {
     SV_ACTIVITY_FLOWER_PLANTED = 3,    // fgobj::PlaceAction::PlaceResult
     SV_ACTIVITY_SAPLING_PLANTED = 4,   // fgobj::PlaceAction::PlaceResult
     SV_ACTIVITY_TREE_CUT = 5,          // fgobj::PlaceAction::PlaceResult
-    SV_ACTIVITY_UNKNOWN_6 = 6,         // (24 bits)
+    SV_ACTIVITY_BELLS_SPENT = 6,       // CountBellsSpent (the Bells spent in the shops; 24 bits)
     SV_ACTIVITY_DONATION = 7,          // AtmWindow (the Bells donated; 24 bits)
     SV_ACTIVITY_UNKNOWN_8 = 8,
     SV_ACTIVITY_FLOWER_WATERED = 9,    // fgobj (the flowers the own watering can reaches)
@@ -46,8 +46,8 @@ enum SvActivityResult {
     SV_ACTIVITY_RESULT_MOST_SEA_CREATURES = 11,     // SEA_CREATURE_CAUGHT >= 50
     SV_ACTIVITY_RESULT_MOST_FISH = 12,              // FISH_CAUGHT >= 100
     SV_ACTIVITY_RESULT_MOST_INSECTS = 13,           // INSECT_CAUGHT >= 100
-    SV_ACTIVITY_RESULT_MANY_UNKNOWN_6_AND_DONATION = 14, // UNKNOWN_6 >= 50000 and DONATION >= 200000
-    SV_ACTIVITY_RESULT_MOST_UNKNOWN_6 = 15,         // UNKNOWN_6 >= 100000
+    SV_ACTIVITY_RESULT_MANY_BELLS_SPENT_AND_DONATION = 14, // BELLS_SPENT >= 50000 and DONATION >= 200000
+    SV_ACTIVITY_RESULT_MOST_BELLS_SPENT = 15,         // BELLS_SPENT >= 100000
     SV_ACTIVITY_RESULT_MOST_DONATION = 16,          // DONATION >= 300000
     SV_ACTIVITY_RESULT_MANY_OUTFIT_CHANGES = 17,    // OUTFIT_CHANGED >= 50
     SV_ACTIVITY_RESULT_MANY_PLANTED = 18,           // FLOWER_PLANTED >= 10 and SAPLING_PLANTED >= 15
@@ -56,7 +56,7 @@ enum SvActivityResult {
     SV_ACTIVITY_RESULT_MANY_FISH = 21,              // FISH_CAUGHT >= 70
     SV_ACTIVITY_RESULT_MANY_INSECTS = 22,           // INSECT_CAUGHT >= 70
     SV_ACTIVITY_RESULT_MANY_SEA_CREATURES = 23,     // SEA_CREATURE_CAUGHT >= 30
-    SV_ACTIVITY_RESULT_FEW_UNKNOWN_6 = 24,          // UNKNOWN_6 <= 5000
+    SV_ACTIVITY_RESULT_FEW_BELLS_SPENT = 24,          // BELLS_SPENT <= 5000
     SV_ACTIVITY_RESULT_MANY_VILLAGER_TALKS = 25,    // VILLAGER_TALK >= 100
     SV_ACTIVITY_RESULT_MANY_VILLAGER_FAVORS = 26,   // VILLAGER_FAVOR >= 15
     SV_ACTIVITY_RESULT_MANY_PLAY_MINUTES = 27,      // PLAY_MINUTES >= 900
@@ -64,7 +64,7 @@ enum SvActivityResult {
     SV_ACTIVITY_RESULT_NONE = 49,                   // none of them
 };
 
-// the counters (each at most 255, UNKNOWN_6 and DONATION 24 bits, PLAY_MINUTES 16 bits, big-endian bytes; names ours)
+// the counters (each at most 255, BELLS_SPENT and DONATION 24 bits, PLAY_MINUTES 16 bits, big-endian bytes; names ours)
 struct SvPlayerActivity {
     // a new player: the result is SV_ACTIVITY_RESULT_NEW
     void SetNew(); // 0x006F0B74
@@ -89,7 +89,7 @@ struct SvPlayerActivity {
     /* 0x0008 */ u8 flowersPlanted;
     /* 0x0009 */ u8 saplingsPlanted;
     /* 0x000A */ u8 treesCut;
-    /* 0x000B */ u8 unknown6[3];
+    /* 0x000B */ u8 bellsSpent[3];
     /* 0x000E */ u8 donation[3];
     /* 0x0011 */ u8 unknown8;
     /* 0x0012 */ u8 flowersWatered;

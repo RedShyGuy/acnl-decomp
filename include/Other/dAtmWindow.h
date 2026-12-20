@@ -10,10 +10,6 @@
 struct SvPlayerInventory;
 
 // (game code; names after the addresses)
-// the bells are given to the public works project (the object of Func30CEDC)
-void Func6A5CC4(void* project, u32 bells); // 0x006A5CC4
-// the bells the wallet can still take (the second argument is 0 here)
-u32 Func71E7F0(const SvPlayerInventory* inventory, u32 arg); // 0x0071E7F0
 
 // The window of the ATM (Layout/atm/atm_win.arc): three lines of a text with a number of bells (the bells on hand, the
 // input and the result), for the kinds of the ATM menu: deposit, withdrawal, the loan, the donation to the public works

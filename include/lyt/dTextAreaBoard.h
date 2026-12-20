@@ -24,10 +24,18 @@ public:
     BoardMessageText(); // 0x001AF020
     ~BoardMessageText(); // 0x001AF198
     void Format(void* message, nw::lyt::TextBox** textBoxes, s32 lineNum, s32 lineNum2, bool isEditing); // 0x001AECF4
-    script::IWord* GetLine(s32 index); // 0x0070BCF4
+    // the word of a line (index beyond LINE_NUM: the first line)
+    DECOMP_NOINLINE script::IWord* GetLine(s32 index); // 0x0070BCF4
 
-    u8 m_Data[0x4BC];
+    // the six text lines, the footer, the date and the two page numbers (as in TextAreaBoard::m_Lines; the constructor
+    // points each word at its buffer)
+    static const u32 LINE_NUM = 10;
+    /* 0x000 */ script::WordPtr m_Lines[LINE_NUM];
+    /* 0x078 */ char16 m_TextBuffers[6][53];
+    /* 0x2F4 */ char16 m_FooterBuffer[72];
+    /* 0x384 */ char16 m_SmallBuffers[3][52];
 };
+ASSERT_SIZE(BoardMessageText, 0x4BC);
 // (game code, not decompiled) the number of messages of the board (the text of a message: SvBulletinBoardMessage::GetMessage)
 s32 Func118B88(const SvBulletinBoardMessage* messages); // 0x00118B88 (Thumb)
 

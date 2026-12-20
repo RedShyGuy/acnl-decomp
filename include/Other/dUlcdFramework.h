@@ -9,8 +9,25 @@ class UlcdFramework : public ::sead::UlcdDoubleCmdGameFrameworkCtrNw4c
 {
 public:
     explicit UlcdFramework(const CreateArg& arg); // ctor candidate(s) 0x0011D148 (unverified)
-    virtual void vf_0x00(); // 0x00718F28 slot 0x00 | virtual slot, introduced by sead::Framework
-    virtual void vf_0x04(); // 0x00718EDC slot 0x04 | virtual slot, introduced by sead::Framework
+    // whether the class is the one of typeInfo or derives from it (the sead pattern; names are ours)
+    virtual bool isKindOf(const sead::RuntimeTypeInfo::Interface* typeInfo) const // 0x00718F28
+    {
+        if (typeInfo == getTypeInfoStatic()) {
+            return true;
+        }
+        return UlcdDoubleCmdGameFrameworkCtrNw4c::isKindOf(typeInfo);
+    }
+    virtual const sead::RuntimeTypeInfo::Interface* getTypeInfo() const // 0x00718EDC
+    {
+        return getTypeInfoStatic();
+    }
+    // the type information of the class (inline everywhere; name is ours)
+    static const sead::RuntimeTypeInfo::Interface* getTypeInfoStatic()
+    {
+        // 0x00983290 (guard 0x0098328C)
+        static const sead::RuntimeTypeInfo::Derive<sead::UlcdDoubleCmdGameFrameworkCtrNw4c> s_TypeInfo;
+        return &s_TypeInfo;
+    }
     virtual ~UlcdFramework(); // 0x0024F380 slot 0x08 | mk7dlp:bytes
     // 0x0024F354 slot 0x0C | slot vf_0x0C of sead::Framework (deleting dtor)
     virtual void vf_0x28(); // 0x0024F1D4 slot 0x28 | virtual slot, introduced by sead::Framework

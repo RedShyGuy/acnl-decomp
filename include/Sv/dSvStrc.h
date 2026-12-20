@@ -15,6 +15,12 @@ struct SvStrc {
     // (names are ours) no structure (id 0xFC and above) / the id (the low byte) / a structure is placed when the place is
     // empty and the id valid / the place is emptied (id 0xFC, x and y 0)
     DECOMP_NOINLINE bool IsEmpty() const; // 0x00718EC8
+    // (a copy in the collection area; name is ours) the id is at most 0xFC (a structure or empty; the list scan
+    // 0x0075A1B0 stops at a larger id)
+    DECOMP_NOINLINE bool IsValidOrEmpty() const; // 0x00718EB4
+    // (copies that NextPwpAccessor::GetUnitX/GetUnitZ fall into; names are ours) the unit x / z
+    DECOMP_NOINLINE u8 GetX() const; // 0x00718E88
+    DECOMP_NOINLINE u8 GetY() const; // 0x00718EAC
     DECOMP_NOINLINE u8 GetId() const; // 0x00302720
     DECOMP_NOINLINE void Set(u16 id, u8 x, u8 y); // 0x0024EF94
     DECOMP_NOINLINE void Clear(); // 0x0024EFD8
@@ -302,12 +308,23 @@ struct SvPwpProject {
     void SetState3(); // 0x001B1FF4
     // (names are ours) no project (all fields 0, no structure)
     void Clear(); // 0x0024EFB8
-    // (copies in the shared area; the methods of the object of Func30CEDC fall into them; names are ours) the state is 3 /
+    // (copies in the shared area; the methods of NextPwpAccessor fall into them; names are ours) the state is 3 /
     // the project is paid: the state is 1 or 2 and totalCost (not 0) is at most paidBells / the state is 4
     DECOMP_NOINLINE bool IsState3() const; // 0x0070BE38
     DECOMP_NOINLINE bool IsPaid() const; // 0x0070BE84
     DECOMP_NOINLINE bool IsState4() const; // 0x0070BEF4
-    // (name is ours) the structure of the project (Func302704 falls through it into SvStrc::GetId)
+    // (copies in the shared area that the methods of NextPwpAccessor fall into; names are ours) paidBells / totalCost /
+    // unk_0x0 / unk_0x1 / the bells still needed (totalCost - paidBells, 0 when paid) / a total cost is set
+    DECOMP_NOINLINE u32 GetPaidBells() const; // 0x0070BE64
+    DECOMP_NOINLINE u32 GetTotalCost() const; // 0x0070BED4
+    DECOMP_NOINLINE s8 GetUnk0() const; // 0x0070BF88
+    DECOMP_NOINLINE s8 GetUnk1() const; // 0x0070BFA8
+    DECOMP_NOINLINE s32 GetRemainingBells() const; // 0x0070BFC8
+    DECOMP_NOINLINE bool HasTotalCost() const; // 0x0070BFDC
+    // (name is ours) the project is paid and its structure is the Fortune Shop (the original calls GetGardenPlus first
+    // and ignores the result)
+    bool IsFortuneShopPaid() const; // 0x0070BF08
+    // (name is ours) the structure of the project (NextPwpAccessor::GetStrcId falls through it into SvStrc::GetId)
     DECOMP_NOINLINE SvStrc* GetStrc(); // 0x003026FC
 
     // ctor sets to 0; an offset of the units x and z of the structure (read signed; PlaceTownStructure and
@@ -323,6 +340,34 @@ struct SvPwpProject {
     /* 0x000C */ SvStrc strcs;
 };
 ASSERT_SIZE(SvPwpProject, 0x10);
+
+// The accessor of the next Public Works Project of the town (SvTownData::nextPwpToBuild): an empty object (0x00958234)
+// whose methods read the project of the save data; most fall into the methods of SvPwpProject (class name is ours).
+class NextPwpAccessor {
+public:
+    // the object (0x00958234)
+    static NextPwpAccessor* Get(); // 0x0030CEDC
+
+    // the state of the project is 3 / paidBells / the project is paid / totalCost / the state is 4 / unk_0x0 /
+    // unk_0x1 / the bells still needed (names are ours)
+    bool IsState3() const; // 0x0070BE20
+    u32 GetPaidBells() const; // 0x0070BE4C
+    bool IsPaid() const; // 0x0070BE6C
+    u32 GetTotalCost() const; // 0x0070BEBC
+    bool IsState4() const; // 0x0070BEDC
+    s8 GetUnk0() const; // 0x0070BF70
+    s8 GetUnk1() const; // 0x0070BF90
+    s32 GetRemainingBells() const; // 0x0070BFB0
+    // the id of the structure of the project (falls into SvStrc::GetId; name is ours)
+    u32 GetStrcId() const; // 0x00302704
+    // the project is under way: its state is not 0 and not 4 (name is ours)
+    bool IsInProgress() const; // 0x00314A50
+    // (names are ours) the unit x / z of the structure of the project (fall into SvStrc::GetX/GetY)
+    u8 GetUnitX() const; // 0x00718E6C
+    u8 GetUnitZ() const; // 0x00718E90
+    // (game code, not decompiled yet; name is ours) the bells are paid to the project (from the ATM)
+    void Pay(u32 bells); // 0x006A5CC4
+};
 
 // (SvTownData::unk_0x1AE90; type name is ours) a structure of the town that is taken away at the start of the next day
 // (UpdatePublicWorks)

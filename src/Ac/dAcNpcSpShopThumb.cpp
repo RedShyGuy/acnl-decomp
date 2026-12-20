@@ -18,7 +18,7 @@ bool AcNpcSpShop::StartInitialize()
     if (GetIndex() == PROC_AC_NPC_SP_SHOP_GARDENING && Func3007BC(&m_HomeX, &m_HomeZ, UNIT_KIND_HOME_2, 0)) {
         SetPositionToUnit(m_HomeX, m_HomeZ);
     } else if (GetIndex() == PROC_AC_NPC_SP_SHOP_REMAKE) {
-        if (Func713984(&GetGardenPlus()->data.townData.shops.unk_0x13428)) {
+        if (GetGardenPlus()->data.townData.shops.unk_0x13428.IsRemakeUnlocked()) {
             if (Func3007BC(&m_HomeX, &m_HomeZ, UNIT_KIND_HOME_2, 0)) {
                 SetPositionToUnit(m_HomeX, m_HomeZ);
             }

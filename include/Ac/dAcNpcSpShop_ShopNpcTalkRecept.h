@@ -20,7 +20,7 @@ public:
     static const u16 EVENT_PAY_MONEY = 3;     // the player pays m_Price (the census counts it as bells spent)
     static const u16 EVENT_CAMERA = 97;       // the camera (the parameter: CameraEvent)
     static const u16 BRANCH_NOT_ENOUGH_MONEY = 35; // 1: the money in the pockets is less than m_Price
-    static const u16 BRANCH_NO_FREE_SLOT = 56;     // 1: no slot of the pockets is left (Func71C7EC)
+    static const u16 BRANCH_NO_FREE_SLOT = 56;     // 1: no slot of the pockets is left (CountFreeSlotsAfterPaying)
 
     // the parameter of EVENT_CAMERA
     enum CameraEvent : u8 {
@@ -114,6 +114,10 @@ public:
     void FocusOnItem(); // 0x001C0004
     // a wallpaper or carpet that ShowItem put into the room is taken away again (focus: FocusOnItem after each one)
     void HideItem(bool focus); // 0x001C03B4
+    // (does not read this; the copy is in the collection of inline functions) the slots of the pockets of the current
+    // player that are free for money: empty or holding money bags (item::KIND_MONEY) that are not wrapped, less the
+    // bags of NAME_99_000_BELLS that the bells above 99999 need after the price is paid (name is ours)
+    s32 CountFreeSlotsAfterPaying(u32 price) const; // 0x0071C7EC
 
     u8 m_State;                         // 0x275 0..5: the slots of vf_0x140..vf_0x168 (in the tail padding of the base)
     SvFgName m_Item;                    // 0x276
@@ -121,7 +125,7 @@ public:
     u32 m_Price;                        // 0x288
     s32 m_ItemX;                        // 0x28C
     s32 m_ItemZ;                        // 0x290
-    s32 m_ItemIndex;                    // 0x294 Func564C4C of the unit (AcNpcSpShop::vf_0x178: < 0 = no item)
+    s32 m_ItemIndex;                    // 0x294 FindShopItemIndex of the unit (AcNpcSpShop::vf_0x178: < 0 = no item)
     SvPlayerOutfit m_PlayerOutfit;      // 0x298 the outfit of the player at the start of a message
     u8 _2B9;
     SvPlayerOutfit m_PlayerOutfitCopy;  // 0x2BA (the same copy)

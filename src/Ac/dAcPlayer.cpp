@@ -457,7 +457,7 @@ bool AcPlayer::EndInitialize()
             const f32 frameSize = res.IsValid() ? res.GetFrameSize() : 0.0f;
             m_Model.SetAnimFrame(0, static_cast<f32>(static_cast<s32>(GetRandom(static_cast<s32>(frameSize)))));
         }
-        if (!m_Model.Func70F210(m_Model.m_AnimIds[0])) {
+        if (!m_Model.IsAnim123WithHammer(m_Model.m_AnimIds[0])) {
             m_Model.PlayToolAnim(m_Model.m_Outfit.GetHeldItem(), false, false, 0.0f, true, false, false);
         }
     }

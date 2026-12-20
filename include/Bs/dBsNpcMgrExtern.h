@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "Other/dStringHelpers.h"
 #include "Npc/dNpcNetPacketMgr.h"
 #include "Other/dAddressBook.h"
 #include "nn/math/math_Vector3.h"
@@ -24,8 +25,6 @@ struct DateTimeParameters;
 
 // (game code that BsNpcMgr calls and that is not decompiled yet; names after the addresses)
 
-// the two strings are equal (inline copy in the shared code: SafeStrings of both, then isEqual; name is ours)
-bool IsEqualString(const char* a, const char* b); // 0x0071C460
 // an empty function (BsNpcMgr::Initialize calls it first)
 void Func5D4C4C(); // 0x005D4C4C
 // empties the list of another manager (0x009863B0)
@@ -82,7 +81,7 @@ void Func20601C(sead::BufferedSafeStringBase<char>* model, SvFgName* item, u32 v
 const SvFgName* Func76FEE0(const SvFgName* dressers, u32 a, u32 b, u32 c); // 0x0076FEE0
 u32 CountEmptyDresserSlots(const SvFgName* dressers); // 0x0076FEF8
 // (a copy of GetSecretStorage, Sv/dSvShared.h) the secret storage of a player
-SvSecretStorage* Func70FA3C(SvSharedData* shared, u8 saveNo); // 0x0070FA3C
+
 // the item of a slot of a page of a holder of the secret storage (storageItems[(holder * 9 + page) * 10 + slot])
 const SvFgName* GetSecretStorageItem(const SvSecretStorage* storage, u32 holder, u32 page, u32 slot); // 0x00770034
 // (static.crs import thunks into a module)
@@ -96,7 +95,7 @@ void Func150358(void* house, bool on); // 0x00150358
 bool FindPlaceBesideFieldObject(nn::math::VEC3* position, s8 (*units)[2], s32 num,
                                 bool (*test)(const AddressBook::Entry* entry)); // 0x00180784
 // the object tests of PlaceMethod2 / PlaceMethod0 (names are ours): a structure of the model group "fobj" with
-// Func5CB03C that is not the structure of Func30CEDC at its unit / a structure of the table of IsVillagerHouseStructure whose
+// Func5CB03C that is not the structure of the next public works project (NextPwpAccessor) at its unit / a structure of the table of IsVillagerHouseStructure whose
 // villager (kind - 8) exists and does not have Func11B244, or one of the model group "sobj" with Func5CB03C
 bool IsPlaceMethod2Object(const AddressBook::Entry* entry); // 0x00175178
 bool IsPlaceMethod0Object(const AddressBook::Entry* entry); // 0x0017C1F8
@@ -197,7 +196,6 @@ struct FieldRect;
 struct SvPlayerBadges;
 // (meanings unknown) a test of a date / of a state / of the badges of the player
 bool Func751014(const nn::fnd::DateTimeParameters* date, u32 value); // 0x00751014
-bool Func716C78(const SvPlayerBadges* badges); // 0x00716C78
 // a rectangle of units of the town (meaning unknown)
 void Func6FBF80(FieldRect* rect); // 0x006FBF80
 // the block where Isabelle plants the tree
@@ -248,25 +246,8 @@ inline UnknownA8513C::Entry* UnknownA8513C::Find(const char* model)
     return NULL;
 }
 
-// the structure the villagers gather at (s_State.unk0F; meaning unknown) and its kind, unit and center
-void* Func30CEDC(); // 0x0030CEDC
-// an encoded value of the garden data (+0x6E2A4; the bells the project still needs: the most bells of the number input and
-// the donation of the ATM)
-// the bells still needed for the Public Works Project SvTownData::nextPwpToBuild (totalCost - paidBells, 0 when paid; falls
-// into 0x0070BFC8; name is ours)
-s32 GetNextPwpRemainingBells(); // 0x0070BFB0
-u32 Func302704(void* object); // 0x00302704
-// (methods of the object of Func30CEDC, they read SvTownData::nextPwpToBuild of the save data; meaning of the fields open)
-// unk_0x2 == 3
-bool Func70BE20(void* object); // 0x0070BE20
-// unk_0x8
-u32 Func70BE4C(void* object); // 0x0070BE4C
-// unk_0x2 is 1 or 2, unk_0x4 and unk_0x8 are not 0 and unk_0x4 <= unk_0x8
-bool Func70BE6C(void* object); // 0x0070BE6C
-// unk_0x4
-u32 Func70BEBC(void* object); // 0x0070BEBC
-s32 Func718E6C(void* object); // 0x00718E6C
-s32 Func718E90(void* object); // 0x00718E90
+// (methods of NextPwpAccessor, include/Sv/dSvStrc.h, not decompiled yet; they read SvTownData::nextPwpToBuild) the
+// unit x / z of the structure of the project
 void Func3361FC(nn::math::VEC3* center, u32 kind); // 0x003361FC
 // the direction of a kind of structure (0..3)
 u32 Func6CC2E0(u32 kind); // 0x006CC2E0
@@ -330,7 +311,6 @@ struct CeremonyGuest
 };
 const CeremonyGuest* Func150348(u32 kind); // 0x00150348
 bool Func333628(); // 0x00333628
-bool Func70BEDC(void* object); // 0x0070BEDC
 void Func2D4BC0(u16* flags, const stage::NpcInfo* info); // 0x002D4BC0
 // (meanings unknown) a stage of the value / the id of the NPC of a kind (0xFFFF: none; BsNpcMgr::CreateShopNpcs)
 u8 Func51DFB8(u32 a, u32 b); // 0x0051DFB8

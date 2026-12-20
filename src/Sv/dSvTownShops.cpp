@@ -37,6 +37,10 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcSpShop.h"
 #include "Ac/dAcNpcSpShopExtern.h"
+#include "event/dEventBase.h"
+#include "netgame/netgame_Api.h"
+#include "Sv/dSvPlayerFlags.h"
+#include "Other/dRegion.h"
 
 // 0x005CE224 (name is ours)
 void SvTownShops::Clear()
@@ -157,6 +161,7 @@ void SvKicksShop::SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaste
 const u8 s_LeifItemNum890477[5] = {0, 0, 0, 0, 1};
 
 extern const u16 s_NewYearsHats[4][2];
+extern const u16 s_NewYearsItems[4];
 
 extern const u8 s_ReTailFurnitureKinds[3];
 
@@ -260,18 +265,6 @@ enum ReTailCategory {
     RETAIL_CATEGORY_OTHER = 7,
     RETAIL_CATEGORY_NUM = 8,
 };
-
-// (inline) the villager that put the item index up for sale (the sellers from 4 on; -1: none)
-DECOMP_ALWAYS_INLINE s32 GetSellerVillager(const SvReTailShop* shop, u32 index)
-{
-    if (index < 8) {
-        const s8 seller = static_cast<s8>(shop->sellers[index]);
-        if (seller >= 4) {
-            return seller - 4;
-        }
-    }
-    return -1;
-}
 
 // (inline) the player of this console has finished the first day (true without a player)
 DECOMP_ALWAYS_INLINE bool HasOwnPlayerFinishedFirstDay()
@@ -463,15 +456,42 @@ void SvAbleSistersShop::Func20DC64()
 }
 
 // 0x0020DCD8 (name is ours)
-void SvAbleSistersShop::SetAbleSistersItem(u8 stage, u32 index, const SvFgName* item, s32 x, s32 z)
+void SvAbleSistersShop::SetAbleSistersItem(u8 stage, u32 index, SvFgName item, s32 x, s32 z, bool)
 {
     if (index >= 13) {
         return;
     }
-    items[index] = *item;
+    items[index] = item;
     if (stage::GetCurrent() == stage) {
-        RequestAbleSistersItem(index, *item, x, z);
+        RequestAbleSistersItem(index, item, x, z);
     }
+}
+
+// 0x0020DA58 (name is ours)
+void SvAbleSistersShop::AddBellsSpent(u32 bells)
+{
+    unk_0x34.Add(bells, 0xFFFFFFFF);
+}
+
+// 0x002A7D7C (name is ours)
+void SvLabelleShop::AddBellsSpent(u32 bells)
+{
+    unk_0x24.Add(bells, 0xFFFFFFFF);
+}
+
+// 0x002A8204 (name is ours)
+void SvLeifShop::AddBellsSpent(u32 bells)
+{
+    unk_0x8.Add(bells, 0xFFFFFFFF);
+    if (unk_0x8.Get() >= 5000) {
+        unk_0x8.Set(5000);
+    }
+}
+
+// 0x00614758 (name is ours; a nop entry into SvEncValue::Add)
+void SvKicksShop::AddBellsSpent(u32 bells)
+{
+    unk_0x8.Add(bells, 0xFFFFFFFF);
 }
 
 // 0x0020DD38 (name is ours)
@@ -671,7 +691,7 @@ void SvTownShops::RemoveReTailVillagerItems(s32 villager)
 void SvReTailShop::RemoveVillagerItems(s32 villager)
 {
     for (u32 i = 0; i < 8; i++) {
-        if (GetSellerVillager(this, i) != villager) {
+        if (GetSellerVillager(i) != villager) {
             continue;
         }
         items[i] = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_RETAIL_SOLD_OUT_SIGN));
@@ -890,6 +910,12 @@ void SvTurnipPrices::Func314144()
     Func31416C(this);
 }
 
+// 0x0070CCBC (name is ours)
+u32 SvTurnipPrices::GetBundlesCost(u32 bundles) const
+{
+    return basePrice.Get() * bundles * 10;
+}
+
 // 0x0031416C (name is ours)
 void Func31416C(SvTurnipPrices* t)
 {
@@ -1076,7 +1102,7 @@ bool IsKicksShopOpen()
 
 // 0x00711B1C (name is ours)
 // the shop of Leif is open: built (status 2) 7:00..19:59 with the early bird ordinance, else 9:00..22:59 with the night
-// owl ordinance or 9:00..19:59; at the levels 3 / 4 by the opening hours of the shop of the Nooklings (Func711BEC)
+// owl ordinance or 9:00..19:59; at the levels 3 / 4 by the opening hours of the shop of the Nooklings (SvShopZakka::IsOpen)
 bool SvLeifShop::IsLeifShopOpen() const
 {
     const SvShopZakka* zakka = &GetGardenPlus()->data.townData.shops.shopZakka;
@@ -1095,7 +1121,7 @@ bool SvLeifShop::IsLeifShopOpen() const
         return static_cast<u32>(hour - 9) < 11;
     case 3:
     case 4:
-        return Func711BEC(&GetGardenPlus()->data.townData.shops.shopZakka);
+        return GetGardenPlus()->data.townData.shops.shopZakka.IsOpen();
     default:
         return false;
     }
@@ -1289,6 +1315,86 @@ s32 SvLeifShop::Func71D078() const
     return GetGardenPlus()->data.townData.shops.shopZakka.IsNightOwlOrdinance() ? 34 : 32;
 }
 
+// 0x0071CFB0 (name is ours)
+bool SvLeifShop::IsLeifShopOpenNow() const
+{
+    const SvShopZakka* zakka = &GetGardenPlus()->data.townData.shops.shopZakka;
+    if (zakka == NULL || time::IsDateChanged()) {
+        return false;
+    }
+    return IsLeifShopOpen();
+}
+
+// 0x0071D010 (name is ours)
+bool SvLeifShop::IsUnderConstruction() const
+{
+    const SvShopZakka* zakka = &GetGardenPlus()->data.townData.shops.shopZakka;
+    if (zakka == NULL) {
+        return false;
+    }
+    if (GetGardenPlus()->data.townData.shops.shopZakka.nooklingState >= 2) {
+        return GetGardenPlus()->data.townData.shops.shopZakka.IsRenovationDay();
+    }
+    return unlockStatus == 1;
+}
+
+// 0x0071D24C (name is ours)
+bool SvLeifShop::CanHoldWeedingDay() const
+{
+    if (unlockStatus < 2) {
+        return false;
+    }
+    return !GetGardenPlus()->data.townData.townFlags.unk_0x4_1;
+}
+
+// 0x0071D28C (name is ours)
+s32 SvLeifShop::CountSoldItems() const
+{
+    s32 count = 0;
+    for (u32 i = 0; i < 11; i++) {
+        if (IsItemSold(i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// 0x0071CE28 (name is ours)
+SvFgName SvNewYearHats::GetHat(u32 index) const
+{
+    if (index >= 2) {
+        return SvFgName::s_Empty;
+    }
+    return hats[index];
+}
+
+// 0x0071CE48 (name is ours)
+SvFgName GetNewYearsItemOfTown()
+{
+    SvFgName item;
+    u32 index = GetGardenPlus()->data.townData.region >> 4;
+    if (index >= REGION_INDEX_OTHER) {
+        index = REGION_INDEX_JAPAN;
+    } else if (index == REGION_INDEX_AMERICAS) {
+        if ((GetGardenPlus()->data.townData.region & 0xF) == event::REGION_AMERICA_SPANISH) {
+            item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_TWELVE_GRAPE_PLATE));
+            return item;
+        }
+    } else if (index == REGION_INDEX_EUROPE) {
+        const u32 region = GetGardenPlus()->data.townData.region & 0xF;
+        if (region == event::REGION_EUROPE_SPANISH) {
+            item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_TWELVE_GRAPE_PLATE));
+            return item;
+        }
+        if (region == event::REGION_EUROPE_GERMAN) {
+            item = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_BERLINER));
+            return item;
+        }
+    }
+    item = SvFgName(static_cast<SvFgName::ID>(s_NewYearsItems[index]));
+    return item;
+}
+
 // 0x0071D214 (name is ours; a copy of a header inline function in the original, no caller in code.bin)
 // the number of the items of the shop of Leif
 s32 CountLeifShopItems(const SvLeifShop* shop)
@@ -1312,4 +1418,312 @@ bool SvLeifShop::Func71D2D8() const
         return false;
     }
     return !GetGardenPlus()->data.townData.townFlags.unk_0xA_6;
+}
+
+// The items shown at the sales places of the shops (copies in the collection area, called by src/Other/dShopUnitMap.cpp
+// when the items are put on the field; names are ours). A sold place shows a sold-out sign.
+
+// 0x0070CC80
+SvFgName SvCampground::GetDisplayItem(u32 index) const
+{
+    if (index >= 2) {
+        return SvFgName::s_Empty;
+    }
+    if (isShopItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return shopItems[index];
+}
+
+// 0x00711584
+SvFgName SvGracieShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 0x12) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        if (items[index].Func303BD4()) {
+            return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN_WALL);
+        }
+        return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x00711860
+SvFgName SvKicksShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 6) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x0071240C
+SvFgName SvShopZakka::GetDisplayItem(u32 index) const
+{
+    if (index >= 0x18) {
+        return SvFgName::s_Empty;
+    }
+    if (unk_0x80[index]) {
+        if (nooklingsItems[index].Func303BD4()) {
+            return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
+        }
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return nooklingsItems[index];
+}
+
+// 0x00713C00
+SvFgName SvTownShopsUnk13428::GetDisplayItem(u32 index) const
+{
+    if (index >= 4) {
+        return SvFgName::s_Empty;
+    }
+    if (isActive[index]) {
+        return items[index];
+    }
+    return unk_0x10[index];
+}
+
+// 0x00713984 (name is ours)
+bool SvTownShopsUnk13428::IsRemakeUnlocked() const
+{
+    if (netgame::IsMultiPlayer()) {
+        return false;
+    }
+    const SvPlayer* player = SvGetCurrentPlayer();
+    if (player == NULL) {
+        return false;
+    }
+    const SvPlayerFlags& flags = player->playerFlags;
+    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || !flags.cyrusIntroduced || flags.unk_0x17_7 < 7) {
+        return false;
+    }
+    if (player->bellsFromReeseAmount.Get() < 100000) {
+        return false;
+    }
+    if (player->unlockedItems.CountOfKind(item::KIND_TOPS, true) < 10) {
+        return false;
+    }
+    return player->unlockedItems.CountOfKind(item::KIND_DUMMY_FTR, true) >= 50;
+}
+
+// 0x00713A64 (name is ours)
+bool SvTownShopsUnk13428::IsSlotUsed(u32 slot) const
+{
+    if (slot >= 4 || isActive[slot] != 0) {
+        return true;
+    }
+    return false;
+}
+
+// 0x00713A84 (name is ours)
+bool SvTownShopsUnk13428::CanUnlockRemake() const
+{
+    if (netgame::IsMultiPlayer()) {
+        return false;
+    }
+    const SvPlayer* player = SvGetCurrentPlayer();
+    if (player == NULL) {
+        return false;
+    }
+    const SvPlayerFlags& flags = player->playerFlags;
+    if (!flags.finishedFirstDay || !flags.unk_0xB_0 || flags.cyrusIntroduced || flags.unk_0x17_7 < 7) {
+        return false;
+    }
+    if (player->bellsFromReeseAmount.Get() < 100000) {
+        return false;
+    }
+    if (player->unlockedItems.CountOfKind(item::KIND_TOPS, true) < 10) {
+        return false;
+    }
+    if (player->unlockedItems.CountOfKind(item::KIND_DUMMY_FTR, true) < 50) {
+        return false;
+    }
+    if (stage::GetPrevious() == stage::NAME_SAVE) {
+        return false;
+    }
+    const SvCampground* campground = &GetGardenPlus()->data.townData.shops.campground;
+    if (campground == NULL) {
+        return true;
+    }
+    return campground->campingCars[1] != NPC_ID_SP_FIRST + 3 && campground->campingCars[1] != NPC_ID_SP_FIRST + 2;
+}
+
+// 0x00713BA4 (name is ours)
+SvFgName SvTownShopsUnk13428::GetUnk10Item(u32 index) const
+{
+    if (index >= 4) {
+        return SvFgName::s_Empty;
+    }
+    return unk_0x10[index];
+}
+
+// 0x00713BC4
+bool SvTownShopsUnk13428::Func713BC4(u32 slot) const
+{
+    if (slot < 4 && items[slot].IsEmpty() && !unk_0x10[slot].IsEmpty()) {
+        return true;
+    }
+    return false;
+}
+
+// 0x00713EC0
+SvFgName SvAbleSistersShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 13) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x007184B4
+SvFgName SvReddShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 4) {
+        return SvFgName::s_Empty;
+    }
+    return items[index];
+}
+
+// 0x00718DC0
+SvFgName SvReTailShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 8) {
+        return SvFgName::s_Empty;
+    }
+    if (items[index].GetKind() == item::KIND_SOLD_OUT_RECYCLE) {
+        return SvFgName(SvFgName::NAME_RETAIL_SOLD_OUT_SIGN);
+    }
+    SvFgName item(items[index]);
+    item.ClearOrientationIfFurniture();
+    return item;
+}
+
+// 0x0071B4BC
+SvFgName SvMuseumShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 3) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x0071CDEC
+SvFgName SvLabelleShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 7) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GRACIE_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x0071D364
+SvFgName SvLeifShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 11) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        if (items[index].Func303BD4()) {
+            return SvFgName(SvFgName::NAME_NOOKLINGS_SOLD_OUT_SIGN_WALL);
+        }
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x0071F664
+SvFgName SvNooksHomesShop::GetDisplayItem(u32 index) const
+{
+    if (index >= 8) {
+        return SvFgName::s_Empty;
+    }
+    if (isItemSold[index]) {
+        return SvFgName(SvFgName::NAME_GENERAL_SOLD_OUT_SIGN);
+    }
+    return items[index];
+}
+
+// 0x00711414 (name is ours)
+bool SvGracieShop::IsZakkaLevel3SpendingReached() const
+{
+    return GetGardenPlus()->data.townData.townFlags.unk_0x1_0 &&
+           GetGardenPlus()->data.townData.shops.shopZakka.nooklingState == 3 &&
+           !GetGardenPlus()->data.townData.shops.shopZakka.IsRenovationDay();
+}
+
+// 0x007184F0 (name is ours)
+bool SvReTailShop::GetSlotPosition(nn::math::VEC3* position, u32 slot) const
+{
+    if (FdInfo::GetCurrentField() == NULL) {
+        return false;
+    }
+    s32 x;
+    s32 z;
+    if (!Func3007BC(&x, &z, AcNpcSpShop::UNIT_KIND_RETAIL, slot)) {
+        return false;
+    }
+    return Func53615C(position, x, z);
+}
+
+// 0x0071853C (name is ours)
+s32 SvReTailShop::GetSellerVillager(u32 slot) const
+{
+    if (slot < 8) {
+        const s8 seller = static_cast<s8>(sellers[slot]);
+        if (seller >= 0 && seller >= 4) {
+            return seller - 4;
+        }
+    }
+    return -1;
+}
+
+// (the original also builds a local SvPlayerId that it clears with netgame::ClearPlayerId and never uses)
+// 0x00718564 (name is ours)
+const SvPlayerId* SvReTailShop::GetSellerId(u32 slot) const
+{
+    if (slot >= 8 || GetSellerKind(slot) != SELLER_PLAYER) {
+        return &g_pSvCurrentPlayer->playerInfo.playerData;
+    }
+    const s8 seller = static_cast<s8>(sellers[slot]);
+    const u8 player = (seller >= 0 && seller < 4) ? seller : -1;
+    return &Func302030(&GetGardenPlus()->data.players, player)->playerInfo.playerData;
+}
+
+// 0x007185FC (name is ours)
+SvReTailShop::SellerKind SvReTailShop::GetSellerKind(u32 slot) const
+{
+    if (slot < 8) {
+        const s8 seller = static_cast<s8>(sellers[slot]);
+        if (seller >= 0 && seller < 4) {
+            return SELLER_PLAYER;
+        }
+        if (seller >= 0 && seller >= 4 && seller - 4 >= 0) {
+            return SELLER_VILLAGER;
+        }
+    }
+    return SELLER_NONE;
+}
+
+// 0x00718E40 (name is ours)
+bool SvReTailShop::IsSoldOut(u32 slot) const
+{
+    if (slot >= 8) {
+        return true;
+    }
+    return items[slot].GetKind() == item::KIND_SOLD_OUT_RECYCLE;
 }

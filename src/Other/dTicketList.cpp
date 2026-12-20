@@ -51,10 +51,10 @@ bool TicketList::SetupItems()
     SvFgName groups[GROUP_NUM][GROUP_MAX];
     s32 counts[GROUP_NUM] = {0, 0, 0};
     if (scene != NULL) {
-        const void* object = scene->GetCurrentCampingCarInfo();
+        const NpcCampingCarInfo* object = scene->GetCurrentCampingCarInfo();
         if (object != NULL) {
             for (s32 i = 0; i < LIST0_NUM; i++) {
-                const SvFgName name = Func71FF94(object, i).item;
+                const SvFgName name = object->GetPlacement(i).item;
                 if (!name.IsEmpty()) {
                     const s32 group = GetKindGroup(name);
                     AddName(groups[group], &counts[group], name);
@@ -62,17 +62,17 @@ bool TicketList::SetupItems()
             }
             SvFgName name;
             for (s32 i = 0; i < LIST1_NUM; i++) {
-                name = Func720184(object, i);
+                name = object->GetOtherItem(i);
                 if (!name.IsEmpty()) {
                     const s32 group = GetKindGroup(name);
                     AddName(groups[group], &counts[group], name);
                 }
             }
-            name = Func2FCC0C(object);
+            name = object->GetWallpaper();
             if (!name.IsEmpty()) {
                 AddName(groups[0], &counts[0], name);
             }
-            name = Func7202FC(object);
+            name = object->GetCarpet();
             if (!name.IsEmpty()) {
                 AddName(groups[1], &counts[1], name);
             }

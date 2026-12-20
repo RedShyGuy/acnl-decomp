@@ -50,7 +50,7 @@ void ReactionDragIconNode::SetGroupAnimation(bool rewind)
 void ReactionDragIconNode::UpdateIcon()
 {
     bool isShown = true;
-    if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA && Func71AD8C(&GetGardenPlus()->data.players) == NULL) {
+    if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA && GetGardenPlus()->data.players.FindFirstNamedPlayer() == NULL) {
         isShown = false;
         for (u32 i = 0; i < 4; i++) {
             if (GetGardenPlus()->data.players.Get(static_cast<u8>(i)) != NULL) {
@@ -60,7 +60,7 @@ void ReactionDragIconNode::UpdateIcon()
         }
     }
     if (isShown && g_pSvCurrentPlayer != NULL && m_pReactionAnim != NULL) {
-        const s32 index = Func7173E4(&g_pSvCurrentPlayer->emotes, m_Index);
+        const s32 index = g_pSvCurrentPlayer->emotes.GetListIndex(m_Index);
         if (index != -1) {
             SetFlagVisible(GetIconPane(), true);
             m_IsActive = true;
@@ -99,7 +99,7 @@ void ReactionDragIconNode::GetName(script::IWord* word)
 {
     SvPlayer* player;
     if (stage::GetCurrent() == stage::NAME_AMIIBO_CAMERA) {
-        player = Func71AD8C(&GetGardenPlus()->data.players);
+        player = GetGardenPlus()->data.players.FindFirstNamedPlayer();
         if (player == NULL) {
             for (u32 i = 0; i < 4; i++) {
                 player = GetGardenPlus()->data.players.Get(static_cast<u8>(i));

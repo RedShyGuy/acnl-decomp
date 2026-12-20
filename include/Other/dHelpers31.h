@@ -47,8 +47,6 @@ void ClearNpcDataUnk19574List(SvNpcDataUnk19574* list); // 0x0030C60C (Thumb)
 struct BitSet32;
 struct NpcNmlRecord;
 
-// (the object at 0x00958234: empty, see Func30CEDC)
-extern u8 g_Unknown958234;
 // (game code, not decompiled yet) the four bit sets of 50 bytes at the start of the villager manager are cleared
 void Func51F95C(UnknownA83B90* mgr); // 0x0051F95C
 // the four bit sets of the villager manager are cleared (Func51F95C)

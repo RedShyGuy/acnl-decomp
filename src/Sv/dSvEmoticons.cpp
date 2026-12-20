@@ -18,3 +18,58 @@ void SvEmoticons::Swap(u32 a, u32 b)
     emoticons[a] = second;
     emoticons[b] = first;
 }
+
+namespace {
+// (inline in the original: IsReaction and HasAllReactions)
+DECOMP_ALWAYS_INLINE bool IsReactionId(u8 id)
+{
+    if (id < 47) {
+        for (s32 i = 0; i < 0x28; i++) {
+            if (SvEmoticons::s_ReactionIds[i] == id) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+} // namespace
+
+// 0x007172B4 (name is ours)
+bool SvEmoticons::HasAllReactions() const
+{
+    for (s32 i = 0; i < 47; i++) {
+        const u8 id = i;
+        if (!IsReactionId(id)) {
+            continue;
+        }
+        bool found = false;
+        for (u32 k = 0; k < 0x28; k++) {
+            if (emoticons[k] == id) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// 0x00717398 (name is ours)
+bool SvEmoticons::IsReaction(u8 id) const
+{
+    return IsReactionId(id);
+}
+
+// 0x007173E4 (name is ours)
+s32 SvEmoticons::GetListIndex(u32 slot) const
+{
+    const u8 id = emoticons[slot];
+    for (s32 i = 0; i < 0x28; i++) {
+        if (s_ReactionIds[i] == id) {
+            return i;
+        }
+    }
+    return -1;
+}

@@ -45,3 +45,9 @@ SvStorageDataUnk14ED4::SvStorageDataUnk14ED4()
     unk_0xD = 0;
     unk_0xF = 0;
 }
+
+// 0x0070BE0C (name is ours)
+bool SvStorageDataUnk14ED4::IsValid() const
+{
+    return unk_0x4 == STATE_VALID;
+}

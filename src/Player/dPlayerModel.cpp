@@ -170,6 +170,14 @@ bool PlayerModel::IsHeldItemShown()
     return Func76BA20(&bank->m_Keywords[bank->GetCurrentSlot()].m_Name, m_Outfit.GetHeldItem());
 }
 
+// 0x0070F210 (name is ours)
+bool PlayerModel::IsAnim123WithHammer(u16 id)
+{
+    // (an animation of g_HumanAnimTable; its meaning is unknown)
+    const u16 ANIM_ID_123 = 0x123;
+    return id == ANIM_ID_123 && m_Outfit.GetHeldItem()->GetKind() == item::KIND_HAMMER;
+}
+
 inline HumanResTextureAnimBank* PlayerModel::GetEyeBank(BankHandle* handle)
 {
     return BsPlayerMgr::GetBankTables()->m_EyeTextureAnim.GetBank(handle);
@@ -357,7 +365,7 @@ bool PlayerModel::Setup(const SvPlayerAppearance* appearance, bool isMale, bool 
     BsPlayerMgr::BankTables* tables = BsPlayerMgr::GetBankTables();
     Func583828(&GetPlayerOfAppearance(appearance)->playerMii);
     m_pAppearance = appearance;
-    m_Tan = Func713798(appearance);
+    m_Tan = GetTanLevel(appearance);
     m_Outfit = appearance->playerOutfit;
     m_HeadKeyword.Set(GetValidHairStyle(appearance), GetValidHairColor(appearance), GetValidEyeColor(appearance), *m_Outfit.GetHat(),
                       isFaceB);
@@ -714,7 +722,7 @@ bool PlayerModel::ExchangeParts()
     }
     PlayerBottomsBank* bottoms = GetBottomsBank();
     {
-        const PlayerBottomsBank::Keyword bottomsKeyword(*Func71AEF8(&m_Outfit));
+        const PlayerBottomsBank::Keyword bottomsKeyword(*m_Outfit.GetShownBottomWear());
         result = bottoms->Exchange(bottomsKeyword);
         if (result == EXCHANGE_SHOWN) {
             Func328778(bottoms, &m_Model);
@@ -732,7 +740,7 @@ bool PlayerModel::ExchangeParts()
     }
     PlayerLegsBank* legs = GetLegsBank();
     {
-        const PlayerLegsBank::Keyword legsKeyword(*Func71B400(&m_Outfit), designs, skinColor);
+        const PlayerLegsBank::Keyword legsKeyword(*m_Outfit.GetShownSocks(), designs, skinColor);
         result = legs->Exchange(legsKeyword);
         if (result == EXCHANGE_SHOWN) {
             Func328778(legs, &m_Model);
@@ -1017,8 +1025,8 @@ u32 PlayerModel::Func70F240(bool isMale) const
     if (Func76B4D8(m_Outfit.GetTopWear())) {
         return m_Outfit.GetTopWear()->GetClothesSex() != 0 ? 1 : 0;
     }
-    if (Func71AEF8(&m_Outfit)->GetKind() != item::KIND_BOTTOMS) {
+    if (m_Outfit.GetShownBottomWear()->GetKind() != item::KIND_BOTTOMS) {
         return 1;
     }
-    return (Func71AEF8(&m_Outfit))->GetClothesSex() != 0 ? 1 : 0;
+    return (m_Outfit.GetShownBottomWear())->GetClothesSex() != 0 ? 1 : 0;
 }

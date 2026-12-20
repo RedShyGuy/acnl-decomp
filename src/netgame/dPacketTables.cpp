@@ -117,7 +117,7 @@ const PacketQueue::PacketHandler PacketQueue::s_PacketHandlers[133] = {
     OnPlayerState1, OnPlayerState2, OnPlayerState3, OnPlayerMii,
     PlayerHandleBoatSeatPacket, OnDemo, OnFgobj, OnShowInsect,
     OnFishOwnership, OnShow, OnCockroachGone, OnPikoHanTime,
-    OnNpcNet, OnUnknown65, OnUnknown66, OnTourScore,
+    OnNpcNet, OnUnknown65, OnShopItemBought, OnTourScore,
     OnTourFinished, OnTourHutMarked, OnLamp, OnTrample,
     OnBytePair, OnWater, OnTownMailEntry, OnTownMailResult,
     OnFishingConvention, OnInsectConvention, OnItemOnFtr, OnFtrPlace,

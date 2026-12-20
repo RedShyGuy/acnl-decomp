@@ -81,7 +81,7 @@ enum PacketId : u8
     PACKET_PIKO_HAN_TIME = 63,          // the start time of a phase of the hammer tour (BsPikoHanObjMgr::SendTime)
     PACKET_NPC_NET = 64,                // the records of the NPCs (NpcNetPacketMgr::Packet)
     PACKET_UNKNOWN_65 = 65,             // sub-packets with a kind in the first byte (NpcPacketKind)
-    PACKET_UNKNOWN_66 = 66,
+    PACKET_SHOP_ITEM_BOUGHT = 66,     // ShopItemBoughtPacket (Other/dShopUnitMap.h)
     PACKET_TOUR_SCORE = 67,             // a change of the score of a player on a tour (TourResult::ChangeScore)
     PACKET_TOUR_FINISHED = 68,          // the finish time of a tour (TourResult::m_FinishTime; the host sends it)
     PACKET_TOUR_HUT_MARKED = 69,        // a hut of a Fossil Finder's Tour is marked (TourResult::MarkHutIfFtrSame)

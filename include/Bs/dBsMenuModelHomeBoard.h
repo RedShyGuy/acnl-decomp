@@ -13,6 +13,7 @@
 #include "state/dMode.h"
 
 struct SvPlayer;
+struct ModelHouseData;
 
 // The board of a model home of the Happy Home Showcase (Layout/Menu/exb_doc.arc, BsMenuRoomMgr creates it): the owner,
 // the town, the player, the HHA points and the date of the last update, the photo of the player and three buttons: the
@@ -118,8 +119,8 @@ public:
     ButtonActionControl m_Control;                      // 0x0B34
     ButtonActionNode m_Nodes[BUTTON_NUM];               // 0x0C18
     ComButton1Lyt m_Button;                             // 0x0EB8 the close button
-    const u8* m_pHouse;                                 // 0x1880 the model home in the showcase data
-    const SvPlayer* m_pPlayer;                          // 0x1884 its player (m_pHouse + 0x1238)
+    const ModelHouseData* m_pHouse;                     // 0x1880 the model home in the showcase data
+    const SvPlayer* m_pPlayer;                          // 0x1884 its player
     u8 m_IsIn;                                          // 0x1888 the board is in (until it has gone out)
     u8 m_IsShown;                                       // 0x1889
     u8 m_Unknown0x188A;                                 // 0x188A

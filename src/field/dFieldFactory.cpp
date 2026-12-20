@@ -392,9 +392,9 @@ Field* FieldFactory::Create(stage::Name name)
         layer1->Clear();
         ScStage* scene = stage::GetScene();
         if (scene != NULL) {
-            const void* car = scene->GetCampingCarInfo(index);
+            const NpcCampingCarInfo* car = scene->GetCampingCarInfo(index);
             for (s32 i = 0; i < 24; i++) {
-                const FgPlacement placement = car != NULL ? Func71FF94(car, i) : Func2CFE88(i);
+                const FgPlacement placement = car != NULL ? car->GetPlacement(i) : Func2CFE88(i);
                 if (placement.item.IsUsual()) {
                     (placement.layer == 0 ? layer0 : layer1)->SetFg(placement.item, placement.x, placement.z);
                 }

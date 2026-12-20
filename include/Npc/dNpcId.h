@@ -76,6 +76,4 @@ void Func1B6328(u32* p, u32 value); // 0x001B6328
 u32 GetRandomScaledValue(const SvEncValue* value, f32 max, f32 min); // 0x001B6380
 
 // (game code that SvCampground::SetRightCampingCar calls, not decompiled yet; names after the addresses, meanings unknown)
-// the CRC-32 (0x005628C8) of 46 bytes of data
-u32 Func70CA80(const void* data); // 0x0070CA80
 void Func4DE31C(u32 unknown); // 0x004DE31C

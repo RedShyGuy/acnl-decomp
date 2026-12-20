@@ -2,6 +2,8 @@
 
 #include "decomp.h"
 #include "ssys/ma/dLoadSplit.h"
+#include "Sv/dSvFgBlock.h"
+#include "Sv/dSvFgName.h"
 
 namespace sead {
 class Heap;
@@ -15,26 +17,40 @@ class Heap;
 #endif
 
 // The data of a camping car info file "NpcCampingCarInfo/camp_<model>.bin" (256 bytes; names are ours). The item
-// accessors of Other/dTicketList.h (Func720184: an item of the second list with its item bits; Func71FF94: a placed item
-// with its unit and layer, FgPlacement) read the fields through one getter per element, which they call through tables
-// of member function pointers (16 or 24 entries per table).
+// accessors (GetOtherItem: an item of the second list with its item bits; GetPlacement: a placed item with its unit and
+// layer, FgPlacement) read the fields through one getter per element, which they call through local tables of member
+// function pointers (16 or 24 entries per table, copied from 0x00881B54..0x00882094).
 struct NpcCampingCarInfo {
+    static const u32 OTHER_ITEM_NUM = 16;
+    static const u32 PLACED_ITEM_NUM = 24;
+
+    // (names are ours; copies in the shared area) the placed item index with its unit (x + 7, z + 9) and layer (the
+    // item 0x7FFE at 0, 0 for index >= 24) / the item index of the second list with its item bits (the empty item for
+    // index >= 16) / the wallpaper, the carpet and the song as items
+    FgPlacement GetPlacement(u32 index) const; // 0x0071FF94
+    SvFgName GetOtherItem(u32 index) const; // 0x00720184
+    SvFgName GetWallpaper() const; // 0x002FCC0C (falls into the constructor of SvFgName)
+    SvFgName GetCarpet() const; // 0x007202FC
+    SvFgName GetSong() const; // 0x00720324
+
     // (the getters of the element i: the order of the copies in the original is not the order of the fields)
-    /* 0x00 */ u8 unk_0x0[6]; // the items of the names at +2 and +4 (Func2FCC0C, Func7202FC)
-    /* 0x06 */ u16 otherItems[16]; // SvFgName::Name (Func720184)
-    // a placed item (Func71FF94): the name and the flags of the SvFgName
+    /* 0x00 */ u16 unk_0x0;
+    /* 0x02 */ u16 wallpaper; // SvFgName::Name (TicketList: the group of the wallpapers)
+    /* 0x04 */ u16 carpet; // SvFgName::Name (TicketList: the group of the carpets)
+    /* 0x06 */ u16 otherItems[OTHER_ITEM_NUM]; // SvFgName::Name (GetOtherItem)
+    // a placed item (GetPlacement): the name and the flags of the SvFgName
     struct PlacedItem {
         /* 0x0 */ u16 id;
         /* 0x2 */ u16 flags;
     };
-    /* 0x26 */ PlacedItem placedItems[24];
-    /* 0x86 */ u16 song; // an item (Func720324)
+    /* 0x26 */ PlacedItem placedItems[PLACED_ITEM_NUM];
+    /* 0x86 */ u16 song; // an item (GetSong)
     /* 0x88 */ u8 model; // 0 or 1 (GetCampingCarInfoModel)
     /* 0x89 */ s8 texture; // (GetCampingCarInfoTexture)
     /* 0x8A */ u8 unk_0x8A[4];
     // the item bits of otherItems: [0] high, [1] low (SvFgName::Func6BAC1C with Func7694C0)
     /* 0x8E */ s8 otherItemBits[16][2];
-    // the unit of placedItems: [0] x, [1] z (Func71FF94 adds 7 and 9)
+    // the unit of placedItems: [0] x, [1] z (GetPlacement adds 7 and 9)
     /* 0xAE */ s8 placedItemUnits[24][2];
     /* 0xDE */ char modelName[5]; // the model of the character, e.g. "wol04" (without a null character in the file)
     /* 0xE3 */ char modelNameEnd; // (GetCampingCarInfoModelName writes the null character here)

@@ -73,14 +73,14 @@ s32 DonationBoxTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& nod
     if (result != RESULT_NONE) {
         return result;
     }
-    void* project = Func30CEDC();
+    NextPwpAccessor* project = NextPwpAccessor::Get();
     if (node.GetId() != BRANCH_DONATION) {
         return result;
     }
     bool isFirst;
     switch (node.GetParam()) {
     case BRANCH_DONATION_IS_SPECIAL: {
-        const u32 id = Func302704(project);
+        const u32 id = project->GetStrcId();
         isFirst = id == STRUCTURE_POLICE_STATION_MODERN || id == STRUCTURE_POLICE_STATION_CLASSIC ||
                   id == STRUCTURE_TOWN_HALL_CLASSIC || id == STRUCTURE_TOWN_HALL_ZEN ||
                   id == STRUCTURE_TOWN_HALL_FAIRY_TALE || id == STRUCTURE_TOWN_HALL_MODERN ||
@@ -90,17 +90,17 @@ s32 DonationBoxTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& nod
         break;
     }
     case BRANCH_DONATION_IS_FUNDED:
-        isFirst = Func70BE6C(project);
+        isFirst = project->IsPaid();
         break;
     case BRANCH_DONATION_MENU_OK:
         isFirst = BsMenuMgr::s_Result != 0;
         break;
     case BRANCH_DONATION_WORDS:
-        SetPublicWorkName(Func302704(project), 0);
-        SetNumberWord(Func70BEBC(project), 0, 7);
-        SetNumberWord(Func70BE4C(project), 1, 7);
-        SetNumberWord(GetNextPwpRemainingBells(), 2, 7);
-        isFirst = Func70BE20(project);
+        SetPublicWorkName(project->GetStrcId(), 0);
+        SetNumberWord(project->GetTotalCost(), 0, 7);
+        SetNumberWord(project->GetPaidBells(), 1, 7);
+        SetNumberWord(project->GetRemainingBells(), 2, 7);
+        isFirst = project->IsState3();
         break;
     default:
         isFirst = true;

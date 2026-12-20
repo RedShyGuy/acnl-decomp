@@ -96,7 +96,7 @@ void OnCockroachGone(u32 sender, const void* data, u32 size, u32 target, u32 sta
 void OnPikoHanTime(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnNpcNet(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnUnknown65(u32 sender, const void* data, u32 size, u32 target, u32 stage);
-void OnUnknown66(u32 sender, const void* data, u32 size, u32 target, u32 stage);
+void OnShopItemBought(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTourScore(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTourFinished(u32 sender, const void* data, u32 size, u32 target, u32 stage);
 void OnTourHutMarked(u32 sender, const void* data, u32 size, u32 target, u32 stage);

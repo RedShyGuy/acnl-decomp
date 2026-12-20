@@ -16,6 +16,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvPlayer.h"
+#include "time/time_Api.h"
 
 namespace {
 
@@ -59,6 +60,57 @@ inline u16 MakeRandomSize(u8 insect)
     }
     return size;
 }
+
+// an insect of the spawn table and its share of s_SpawnRateTotal (GetFrequentInsects)
+struct InsectShare
+{
+    InsectShare() : id(0), share(0) {}
+
+    u8 id;
+    u16 share;
+};
+
+// the three insects with the largest shares of the spawn table of the current date, ascending by share (inline in
+// GetFrequentInsects and MakeFrequentInsectItem)
+inline void CollectFrequentInsects(InsectShare* top)
+{
+    const BsInsectFieldMgr::SpawnEntry* entry = GetInsectSpawnTable(time::GetCurrentDate());
+    u32 previous = 0;
+    for (;;) {
+        const u32 rate = entry->rate;
+        const u32 share = rate - previous;
+        for (s32 i = 2; i >= 0; i--) {
+            if (top[i].share < share && entry->id < item::INSECT_ID_NUM) {
+                for (s32 j = 0; j < i; j++) {
+                    top[j].share = top[j + 1].share;
+                    top[j].id = top[j + 1].id;
+                }
+                top[i].share = share;
+                top[i].id = entry->id;
+                break;
+            }
+        }
+        if (rate == BsInsectFieldMgr::s_SpawnRateTotal) {
+            break;
+        }
+        entry++;
+        if (entry->id == item::INSECT_ID_INVALID) {
+            break;
+        }
+        previous = rate;
+    }
+}
+
+// the values of CalcHumpCurve at x = i / 20: (1 - cos(2 pi x)) / 2
+// 0x0087290C
+const f32 s_HumpCurveValues[21] = {
+    0.0f, 0x1.90f1ec0000000p-6f, 0x1.87221a0000000p-4f, 0x1.a61ba00000000p-3f,
+    0x1.61c8860000000p-2f, 0.5f, 0x1.4f1bbc0000000p-1f, 0x1.9679180000000p-1f,
+    0x1.cf1bbc0000000p-1f, 0x1.f378700000000p-1f, 1.0f, 0x1.f378700000000p-1f,
+    0x1.cf1bbc0000000p-1f, 0x1.9679180000000p-1f, 0x1.4f1bbc0000000p-1f, 0.5f,
+    0x1.61c8860000000p-2f, 0x1.a61ba00000000p-3f, 0x1.87221a0000000p-4f, 0x1.90f1ec0000000p-6f,
+    0.0f,
+};
 
 } // namespace
 
@@ -578,4 +630,116 @@ const MuseumRoomList* GetInsectMuseumRoomList(u32 index)
         return g_InsectMuseumRoomLists[0];
     }
     return g_InsectMuseumRoomLists[index];
+}
+
+// 0x00702348 (name is ours)
+SvFgName MakeFrequentInsectItem()
+{
+    InsectShare top[3];
+    CollectFrequentInsects(top);
+    u8 insects[3];
+    insects[0] = top[0].id;
+    insects[1] = top[1].id;
+    insects[2] = top[2].id;
+    return MakeInsectItem(insects[GetRandom(3)], 0);
+}
+
+// 0x00702450 (name is ours)
+void GetFrequentInsects(u8* insects)
+{
+    InsectShare top[3];
+    CollectFrequentInsects(top);
+    insects[0] = top[0].id;
+    insects[1] = top[1].id;
+    insects[2] = top[2].id;
+}
+
+// 0x00702540 (name is ours)
+void GetInsectItemKind(s32* index, s32* kind, s32 insect)
+{
+    s32 itemKind = item::KIND_INSECT;
+    if (insect < item::INSECT_ID_SNOWFLAKE) {
+    } else if (insect < item::INSECT_ID_RED_FEATHER) {
+        itemKind = item::KIND_SNOW_CRYSTAL;
+        insect -= item::INSECT_ID_SNOWFLAKE;
+    } else if (insect < item::INSECT_ID_GOOD_LUCK_CHARM) {
+        itemKind = item::KIND_FEATHER;
+        insect -= item::INSECT_ID_RED_FEATHER;
+    } else if (insect < item::INSECT_ID_UNKNOWN_82) {
+        itemKind = item::KIND_AMULET;
+        insect -= item::INSECT_ID_GOOD_LUCK_CHARM;
+    } else if (insect < item::INSECT_ID_NUM) {
+        insect -= item::INSECT_ID_UNKNOWN_82;
+        itemKind = item::KIND_SMP;
+    } else {
+        insect = 0;
+    }
+    *index = insect;
+    *kind = itemKind;
+}
+
+// 0x00702598 (name is ours)
+bool ChaseValueByRate(f32* value, f32 target, f32 rate, f32 maxStep)
+{
+    const f32 MIN_STEP = 0.05f;
+    const f32 current = *value;
+    if (current == target) {
+        return true;
+    }
+    if (target > current) {
+        const f32 distance = target - current;
+        const f32 step = distance * rate;
+        f32 move;
+        if (step < MIN_STEP) {
+            move = MIN_STEP;
+        } else {
+            move = maxStep >= step ? step : maxStep;
+        }
+        if (move >= distance) {
+            move = distance;
+        }
+        *value = current + move;
+    } else {
+        const f32 distance = current - target;
+        const f32 step = distance * rate;
+        f32 move;
+        if (step < MIN_STEP) {
+            move = MIN_STEP;
+        } else {
+            move = maxStep >= step ? step : maxStep;
+        }
+        if (move >= distance) {
+            move = distance;
+        }
+        *value = current - move;
+    }
+    return *value == target;
+}
+
+// 0x00702660 (name is ours)
+f32 CalcHumpCurve(f32 x)
+{
+    if (x <= 0.0f) {
+        return 0.0f;
+    }
+    if (x >= 1.0f) {
+        return 1.0f;
+    }
+    // (the slopes between the points, built once)
+    // 0x00A192A8 (guard 0x00954228)
+    static const f32 s_HumpCurveSlopes[20] = {
+        s_HumpCurveValues[1] - s_HumpCurveValues[0],   s_HumpCurveValues[2] - s_HumpCurveValues[1],
+        s_HumpCurveValues[3] - s_HumpCurveValues[2],   s_HumpCurveValues[4] - s_HumpCurveValues[3],
+        s_HumpCurveValues[5] - s_HumpCurveValues[4],   s_HumpCurveValues[6] - s_HumpCurveValues[5],
+        s_HumpCurveValues[7] - s_HumpCurveValues[6],   s_HumpCurveValues[8] - s_HumpCurveValues[7],
+        s_HumpCurveValues[9] - s_HumpCurveValues[8],   s_HumpCurveValues[10] - s_HumpCurveValues[9],
+        s_HumpCurveValues[11] - s_HumpCurveValues[10], s_HumpCurveValues[12] - s_HumpCurveValues[11],
+        s_HumpCurveValues[13] - s_HumpCurveValues[12], s_HumpCurveValues[14] - s_HumpCurveValues[13],
+        s_HumpCurveValues[15] - s_HumpCurveValues[14], s_HumpCurveValues[16] - s_HumpCurveValues[15],
+        s_HumpCurveValues[17] - s_HumpCurveValues[16], s_HumpCurveValues[18] - s_HumpCurveValues[17],
+        s_HumpCurveValues[19] - s_HumpCurveValues[18], s_HumpCurveValues[20] - s_HumpCurveValues[19],
+    };
+    const f32 position = x * 20.0f;
+    const s32 i = static_cast<s32>(position);
+    return s_HumpCurveValues[i] + s_HumpCurveSlopes[i] * (position - static_cast<f32>(i));
 }

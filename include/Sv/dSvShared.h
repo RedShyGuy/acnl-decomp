@@ -49,6 +49,10 @@ struct SvSharedDataUnk0 {
     void MarkTownPlayers(); // 0x001E074C
     void ClearTownPlayer(u32 index); // 0x001E07B0
     void ClearTownPlayers(); // 0x001E07CC
+    // (name is ours; a copy in the shared code) the bit of the player index of the town is set (false for index >= 4)
+    bool IsTownPlayer(u32 index) const; // 0x00710084
+    // (name is ours; two copies in the shared code) the stored transferable ID is the one of this console
+    DECOMP_NOINLINE bool IsTransferableIdOfConsole() const; // 0x007100BC
     // (names are ours) the transferable ID of the console is stored / cleared, with hasTransferableId. Set after the
     // parental controls PIN was entered (BsMenuBestFriendListMgr) or by the flow event 93
     void SetTransferableId(); // 0x001E07DC
@@ -67,6 +71,14 @@ struct SvSharedDataUnk0 {
     /* 0x0022 */ SvSharedFlags sharedFlags;
 };
 ASSERT_SIZE(SvSharedDataUnk0, 0x24);
+
+// (name is ours) the player ID of SvSharedDataUnk0 of the save is set (falls into SvPlayerId::IsValid); the test of
+// the initiative HappiestHomes and of the villager who moves out
+bool IsSharedPlayerIdSet(); // 0x0071ABD4
+
+// (name is ours; two copies in the shared code, each falls into its copy of IsTransferableIdOfConsole) the transferable
+// ID of the shared data is the one of this console
+bool SvIsTransferableIdOfConsole(); // 0x007100A4
 
 // (names are ours) the transferable ID of the shared data is set (isSet) or cleared / unk_0x1_0 of the shared data
 // is set or cleared
@@ -236,6 +248,8 @@ struct SvStorageDataUnk14ED4 {
     bool TakeOver(const SvStorageDataUnk14ED4& other); // 0x001B1EBC
     // (from ModuleIncSave) STATE_VALID
     static u32 GetValidState(); // 0x001B1F60
+    // unk_0x4 is STATE_VALID (a copy in the collection area; name is ours)
+    DECOMP_NOINLINE bool IsValid() const; // 0x0070BE0C
 
     // SvCalcCrc32C of the bytes from unk_0x4 to the end
     /* 0x0000 */ u32 checksum;

@@ -7,6 +7,10 @@
 
 // the math helpers of ssys::ma: rotations of matrices and vectors by 16-bit angles (0x10000 = a full turn), values that
 // move towards a target step by step (all names are ours; the binary has no symbols for them)
+namespace collision {
+class Triangle;
+} // namespace collision
+
 namespace ssys {
 namespace ma {
 // (sets a 16-bit angle to 0)
@@ -81,16 +85,9 @@ struct Mover
 };
 ASSERT_SIZE(Mover, 0x20);
 
-// a triangle with its normal (cross product of the edges p0->p1 and p1->p2)
-struct Triangle
-{
-    void Set(const nn::math::VEC3& p0, const nn::math::VEC3& p1, const nn::math::VEC3& p2); // 0x0056ADA8
-
-    u32 _0;                         // 0x00
-    u32 _4;                         // 0x04
-    nn::math::VEC3 m_Points[3];     // 0x08
-    nn::math::VEC3 m_Normal;        // 0x2C
-};
-ASSERT_SIZE(Triangle, 0x38);
+// (name is ours) the vertices of a triangle of the collision world and its normal (the cross product of the edges p0->p1
+// and p1->p2, normalized; only the wall triangles of the movement test, bgcheck/dMoveTest.cpp, use it)
+void SetTriangle(::collision::Triangle* triangle, const nn::math::VEC3& p0, const nn::math::VEC3& p1,
+                 const nn::math::VEC3& p2); // 0x0056ADA8
 } // namespace ma
 } // namespace ssys

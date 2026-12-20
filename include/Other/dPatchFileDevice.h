@@ -11,7 +11,7 @@ public:
     explicit PatchFileDevice(const sead::SafeStringBase<char>& driveName); // ctor address unknown
     virtual ~PatchFileDevice(); // 0x0053F018 slot 0x00 | slot vf_0x00 of sead::IDisposer
     // 0x0029EF9C slot 0x04 | slot vf_0x04 of sead::IDisposer (deleting dtor)
-    virtual bool isKindOf(const sead::RuntimeTypeInfo::Interface* typeInfo) const; // 0x0071CB04 slot 0x08
-    virtual const sead::RuntimeTypeInfo::Interface* getTypeInfo() const; // 0x0071CAB8 slot 0x0C
+    // (isKindOf and getTypeInfo are those of CtrFileStreamFileDevice: the class has no type information of its own;
+    // ARMCC put second copies of them next to the vtable, 0x0071CB04 / 0x0071CAB8)
     virtual const char* getMountName() const; // 0x0071CAA8 slot 0x74
 };

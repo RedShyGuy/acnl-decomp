@@ -20,14 +20,6 @@
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
 
-namespace time {
-// 0x0020DEC0
-void ClearTimeFlag(s64* time)
-{
-    // the flag is bit 0 of the byte behind the time (the first byte of SvTownData::unk_0xED84)
-    *reinterpret_cast<u8*>(time + 1) &= ~1;
-}
-} // namespace time
 
 // 0x002FB6DC (name is ours)
 bool Func2FB6DC(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters other)

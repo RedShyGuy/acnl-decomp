@@ -413,7 +413,7 @@ bool ConnectBestFriendIfAllowed()
     if (list == NULL || !list->HasFriend()) {
         return false;
     }
-    if (Func350D40() && !Func23CBF0() && (!Func23CBC0() || !Func710100() || !Func23CB00())) {
+    if (Func350D40() && !Func23CBF0() && (!Func23CBC0() || !SvIsTransferableIdOfConsole() || !Func23CB00())) {
         return false;
     }
     if (!Func23C4CC() || !Func23CC18() || !Func350BA8()) {

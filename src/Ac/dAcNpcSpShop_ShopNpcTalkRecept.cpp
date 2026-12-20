@@ -131,10 +131,10 @@ s32 AcNpcSpShop::ShopNpcTalkRecept::OnBranch(u32* index, const libms::FlowNodeBr
     }
     switch (node.GetId()) {
     case BRANCH_NOT_ENOUGH_MONEY:
-        *index = Func71E70C(&SvGetCurrentPlayer()->inventory) < m_Price ? 1 : 0;
+        *index = GetBellsInPockets(&SvGetCurrentPlayer()->inventory) < m_Price ? 1 : 0;
         break;
     case BRANCH_NO_FREE_SLOT:
-        *index = Func71C7EC(this, m_Price) < 1 ? 1 : 0;
+        *index = CountFreeSlotsAfterPaying(m_Price) < 1 ? 1 : 0;
         break;
     default:
         return result;
@@ -457,7 +457,7 @@ void AcNpcSpShop::ShopNpcTalkRecept::SetItem(const SvFgName* item, s32 x, s32 z,
     m_Price = price;
     m_ItemX = x;
     m_ItemZ = z;
-    m_ItemIndex = Func564C4C(x, z);
+    m_ItemIndex = FindShopItemIndex(x, z);
     const u32 stage = stage::GetCurrent();
     if (stage == stage::NAME_POLICE_BOX_A || stage == stage::NAME_POLICE_BOX_B) {
         FdInfo::ToCenterWorldWithUnitHeight(&m_ItemPosition, x, z);
@@ -709,4 +709,26 @@ s32 AcNpcSpShop::ShopNpcTalkRecept::vf_0x208(u32*, u32)
 s32 AcNpcSpShop::ShopNpcTalkRecept::vf_0x20C(u32*, u32)
 {
     return RESULT_NONE;
+}
+
+// 0x0071C7EC (name is ours)
+DECOMP_NOINLINE s32 AcNpcSpShop::ShopNpcTalkRecept::CountFreeSlotsAfterPaying(u32 price) const
+{
+    const SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
+    s32 count = 0;
+    for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
+        if (inventory->GetItem(i)->IsEmpty()) {
+            count++;
+        } else if (inventory->GetAppearance(i) == SvPlayerInventory::ITEM_APPEARANCE_DEFAULT &&
+                   inventory->GetItem(i)->GetKind() == item::KIND_MONEY) {
+            count++;
+        }
+    }
+    const SvFgName bag(SvFgName::NAME_99_000_BELLS);
+    const s32 bagBells = bag.GetItemPrice();
+    const u32 MAX_POCKET_MONEY = 99999;
+    for (s32 rest = GetBellsInPockets(inventory) - price - MAX_POCKET_MONEY; rest > 0; rest -= bagBells) {
+        count--;
+    }
+    return count;
 }

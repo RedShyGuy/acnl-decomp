@@ -13,4 +13,17 @@ u8 g_EnteringPlayer = PLAYER_NO_INVALID;
 Unknown954238* g_pUnknown954238;
 // 0x00A83000
 UnknownA83000 g_UnknownA83000;
+
+// 0x00713910
+SvFgName Unknown954238::Items::GetIslandShopItem(u32 index) const
+{
+    if (index >= 4) {
+        return SvFgName::s_Empty;
+    }
+    if (index == 3 && GetNetgameType() != TYPE_RANDOM_MATCH && !IsMultiplePlayer()) {
+        return SvFgName(SvFgName::NAME_CLUB_TORTIMER_FORM_SPRITE);
+    }
+    // (the words are SvFgName)
+    return *reinterpret_cast<const SvFgName*>(&words[index]);
+}
 } // namespace netgame

@@ -16,6 +16,7 @@
 #include "Sv/dSvShared.h"
 #include "Sv/dSvFgNameSet.h"
 #include "Sv/dSvNpc.h"
+#include "Sv/dSvNpcMove.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvFgName.h"
 #include "decomp.h"
@@ -504,3 +505,9 @@ void ClearPlayerId(SvPlayerId* id)
     std::memset(id, 0, sizeof(*id));
 }
 } // namespace netgame
+
+// 0x0070CA80 (name is ours)
+u32 HashPersonalId(const SvPersonalId* id)
+{
+    return CalcCrc32(id, sizeof(SvPersonalId));
+}

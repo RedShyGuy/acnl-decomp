@@ -24,6 +24,7 @@ namespace script {
 class MailChecker;
 } // namespace script
 struct Bits64;
+struct NpcCampingCarInfo;
 struct FgDataItem;
 struct NpcNmlRecord;
 struct SvFgBlock;
@@ -66,6 +67,10 @@ struct SvNpcPlayerLetter {
 };
 ASSERT_SIZE(SvNpcPlayerLetter, 0x4);
 
+namespace libms {
+class FlowNodeBranch;
+} // namespace libms
+
 #pragma pack(push, 1)
 // The bit fields of SvNpcHomeHistory at 0xB6 (10 bytes, names after the byte and the bit): the talk of the villagers
 // reads and writes them by the index of the field (0..40; AddValue, SetValue, 0x0070FBA8, AcNpcNml::TalkRcpt).
@@ -81,6 +86,12 @@ struct SvNpcHomeHistoryFlags {
     bool AddValue(u32 index, s32 value); // 0x001DFF60
     // a field gets a value (the fields of one bit: value != 0); false for an index from FIELD_NUM on
     bool SetValue(u32 index, u32 value); // 0x001E0224
+    // (names are ours; copies in the shared code) the value of a field (-1 for an index from FIELD_NUM on) / the
+    // branches 108..118 of the flows of the villagers (AcNpcNml::TalkRcpt::OnBranch): 108 the field of the parameter is
+    // 1 (case 0), the others a field (0, 1, 5, 6, 9..13, 21) has at least the parameter (case 0); RESULT_NONE (0) for
+    // the other branches, else 1 with *index set
+    s32 GetValue(u32 index) const; // 0x0070FDD0
+    s32 TestBranch(u32* index, const libms::FlowNodeBranch& node) const; // 0x0070FBA8
     // (names are ours; no caller in code.bin) the functions of single fields that AddValue/SetValue contain
     void SetUnk0x0_6(bool on); // 0x001DFB08
     void AddUnk0x0_0(s32 value); // 0x001DFB20
@@ -599,7 +610,7 @@ struct SvNpc {
     // (Thumb) the item of the camping car info info that equals item (ignoring bit 15) and is not taken yet (takenMask: one
     // bit per item of the info, first the 16 of the list Func720184, then the 24 of Func71FF94), with its orientation
     // cleared; it is marked as taken. Without one: item itself. npc is not used.
-    SvFgName TakeCampingCarItem(u32* takenMask, const SvFgName* item, const void* info); // 0x00312BB4 (Thumb)
+    SvFgName TakeCampingCarItem(u32* takenMask, const SvFgName* item, const NpcCampingCarInfo* info); // 0x00312BB4 (Thumb)
     // the item unk_0x8EA of the villager: from the 1st to the 24th of December (Func312888) a new random item of all categories
     // that no other villager has, once a year (the year in unk_0x2490); otherwise it is empty
     void UpdateNpcDecemberItem(); // 0x00113190 (Thumb)

@@ -825,7 +825,7 @@ void Insert::UpdateWord280(u32 index)
 {
     WordFix<9>* word = &m_Word280[index];
     if (IsEmpty(*word)) {
-        SvPlayer* other = Func71AD8C(&GetGardenPlus()->data.players);
+        SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
         if (SvGetCurrentPlayer() != NULL) {
             const SvPersonalId* id = &other->playerInfo;
             WordFix<9> name;
@@ -847,7 +847,7 @@ void Insert::UpdateWord284(u32 index)
 {
     WordFix<9>* word = &m_Word284[index];
     if (IsEmpty(*word)) {
-        SvPlayer* other = Func71AD8C(&GetGardenPlus()->data.players);
+        SvPlayer* other = GetGardenPlus()->data.players.FindFirstNamedPlayer();
         if (other != NULL) {
             const SvPersonalId* id = &other->playerInfo;
             WordFix<9> name;

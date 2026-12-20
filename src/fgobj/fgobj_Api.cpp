@@ -482,7 +482,7 @@ void fgobj::PlaceAction::Start()
         TourData::s_pInstance != NULL && TourData::s_pInstance->GetCurrentTourType() == isfactory::TOUR_TYPE_MINING) {
         u32 kind = replace.GetKind();
         if (kind == item::KIND_ORE || kind == item::KIND_RUDE_ORE) {
-            TourResult::s_pInstance->Func70D7AC(&replace);
+            TourResult::s_pInstance->ReportTourItem(&replace);
         }
     }
     switch (placeType) {

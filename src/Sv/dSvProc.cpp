@@ -170,7 +170,7 @@ DECOMP_ALWAYS_INLINE void MarkLoaded()
 // (inline) the common part of the kinds 1, 3, 6 and 8
 DECOMP_ALWAYS_INLINE void ApplyTown()
 {
-    Func20DE60(&GetGardenData()->townData.currentTime);
+    GetGardenData()->townData.clock.Setup();
     GetGardenData()->SetupNewTown();
     GetSharedData()->unk_0x0.Clear();
     Func51D3F4();
@@ -416,7 +416,7 @@ void SvApplyGameStart()
             continue;
         }
         SvPlayerHouse* house = PlayerGetHouse(player);
-        if (house == NULL || Func76E7C0(player)) {
+        if (house == NULL || player->GetDebtAmount() != 0) {
             continue;
         }
         if (player->playerFlags.unk_0xE_4 || player->playerFlags.unk_0xE_5) {

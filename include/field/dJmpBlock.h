@@ -139,14 +139,57 @@ public:
     DECOMP_EMIT_COPY DECOMP_NOINLINE void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute) { GetUnit(unitX, unitZ)->SetAttribute(attribute); } // 0x0060DB7C
     DECOMP_EMIT_COPY DECOMP_NOINLINE void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit) { *GetUnit(unitX, unitZ) = unit; } // 0x0060DD3C
     DECOMP_EMIT_COPY DECOMP_NOINLINE void CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ) { *out = *GetUnit(unitX, unitZ); } // 0x007677C4
+    // (inline copies in the shared code; names are ours) the triangle of a side of the unit (unitX, unitZ inside the
+    // block) in world units: JmpUnit::GetTriangle* moved to the center of the unit (the movement test of bgcheck)
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleNorth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007677EC
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleSouth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007678B8
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleWest(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767984
+    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleEast(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767A50
 
 private:
+    // the points move to the center of the unit (inline)
+    void MoveToUnitCenter(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ) const
+    {
+        const s32 x = unitX * FdInfo::UNIT_WORLD_SIZE_X + m_WorldPos.x + FdInfo::UNIT_WORLD_SIZE_HALF_X;
+        const s32 z = unitZ * FdInfo::UNIT_WORLD_SIZE_Z + m_WorldPos.y + FdInfo::UNIT_WORLD_SIZE_HALF_Z;
+        points[0].x += x;
+        points[0].z += z;
+        points[1].x += x;
+        points[1].z += z;
+        points[2].x += x;
+        points[2].z += z;
+    }
+
     /* 0x000 */ Vector2i m_BlockPos;
     /* 0x008 */ Vector2i m_WorldPos; // (libgarden: m_UnitPos) the block in world units
     /* 0x010 */ nn::math::VEC3 m_WPos;
     /* 0x01C */ JmpUnit m_Units[UNIT_BASE_NUM][UNIT_BASE_NUM];
 };
 ASSERT_SIZE(JmpBlock, 0xA1C);
+
+inline void JmpBlock::GetWorldTriangleNorth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ)
+{
+    GetUnit(unitX, unitZ)->GetTriangleNorth(points);
+    MoveToUnitCenter(points, unitX, unitZ);
+}
+
+inline void JmpBlock::GetWorldTriangleSouth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ)
+{
+    GetUnit(unitX, unitZ)->GetTriangleSouth(points);
+    MoveToUnitCenter(points, unitX, unitZ);
+}
+
+inline void JmpBlock::GetWorldTriangleWest(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ)
+{
+    GetUnit(unitX, unitZ)->GetTriangleWest(points);
+    MoveToUnitCenter(points, unitX, unitZ);
+}
+
+inline void JmpBlock::GetWorldTriangleEast(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ)
+{
+    GetUnit(unitX, unitZ)->GetTriangleEast(points);
+    MoveToUnitCenter(points, unitX, unitZ);
+}
 
 inline void JmpUnit::GetTriangleNorth(ssys::ma::Vec3i* points) const
 {

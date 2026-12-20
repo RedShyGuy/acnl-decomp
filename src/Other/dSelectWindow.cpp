@@ -58,15 +58,23 @@ void SelectWindow::State_Close()
 {
 }
 
-// 0x00818154 (name is ours)
-template void state::Mode<SelectWindow>::Change(Func func);
+// 0x002089A4 (name is ours)
+void SelectWindow::State_Open()
+{
+}
 
 // 0x007131DC (name is ours)
 bool SelectWindow::IsClosed()
 {
+    return GetState() == &SelectWindow::State_Select;
 }
 
 // 0x0071322C (name is ours)
 bool SelectWindow::IsBusy()
 {
+    return GetState() == &SelectWindow::State_Close || GetState() == &SelectWindow::State_Open;
 }
+
+// 0x00818154 (name is ours)
+template void state::Mode<SelectWindow>::Change(Func func);
+

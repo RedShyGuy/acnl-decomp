@@ -105,13 +105,12 @@ void AtmWindow::Apply()
         break;
     case KIND_DONATION:
         Func2C02C8(&player->inventory, m_Input);
-        Func6A5CC4(Func30CEDC(), m_Input);
+        NextPwpAccessor::Get()->Pay(m_Input);
         GetCensus()->AddBellsSpent(m_Input);
         GetCensus()->AddPublicWorkExpenses(m_Input);
         if (PlayerIsOwnSaveValid()) {
             // (the argument of a removed debug output)
-            Func30CEDC();
-            if (GetNextPwpRemainingBells() != 0) {
+            if (NextPwpAccessor::Get()->GetRemainingBells() != 0) {
                 player->initiative.AddProgress(SvInitiative::PublicWorks, m_Input);
             } else {
                 player->initiative.AddProgress(SvInitiative::PublicWorks, SvGetInitiativeInfo(SvInitiative::PublicWorks)->goal);
@@ -182,8 +181,7 @@ void AtmWindow::UpdateNumbers()
         break;
     case KIND_DONATION: {
         // (the argument of a removed debug output)
-        Func30CEDC();
-        const s32 remainder = GetNextPwpRemainingBells() - m_Input;
+        const s32 remainder = NextPwpAccessor::Get()->GetRemainingBells() - m_Input;
         first.Func312CD4(m_Value, NUMBER_ARG_1, NUMBER_ARG_2, arg3);
         result.Func312CD4(remainder, NUMBER_ARG_1, NUMBER_ARG_2, arg3);
         break;
@@ -331,7 +329,7 @@ void AtmWindow::SetupTexts()
     }
     // the values of the kind
     SvPlayer* player = SvGetCurrentPlayer();
-    m_Wallet = Func71E70C(&player->inventory);
+    m_Wallet = GetBellsInPockets(&player->inventory);
     m_Input = 0;
     switch (m_Kind) {
     case KIND_DEPOSIT:
@@ -344,7 +342,7 @@ void AtmWindow::SetupTexts()
     case KIND_WITHDRAWAL: {
         m_Value = player->bankAmount.Get();
         m_Max = m_Value;
-        const u32 free = Func71E7F0(&player->inventory, 0);
+        const u32 free = GetBellsPocketsCanTake(&player->inventory, 0);
         m_Max = m_Value > free ? free : m_Value;
         break;
     }
@@ -357,8 +355,7 @@ void AtmWindow::SetupTexts()
         break;
     case KIND_DONATION:
         // (the argument of a removed debug output)
-        Func30CEDC();
-        m_Value = GetNextPwpRemainingBells();
+        m_Value = NextPwpAccessor::Get()->GetRemainingBells();
         m_Max = m_Wallet;
         if (m_Wallet > m_Value) {
             m_Max = m_Value;

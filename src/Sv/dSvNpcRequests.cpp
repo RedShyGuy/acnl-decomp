@@ -1547,7 +1547,7 @@ void svqst::TimeCapsule::Func5BA9B0()
         const u32 index = GetCapsuleIndex(this);
         SvMail* letters = player->letters;
         for (s32 i = 0; i < 10; i++) {
-            const SvMail* letter = Func71E994(letters, i);
+            const SvMail* letter = GetMailboxLetter(letters, i);
             if (letter != NULL && (letter->letterType & 0x80) && !(letter->letterType & 0x20) &&
                 (letter->letterType & 7) == index) {
                 if (i != -1) {
@@ -1747,7 +1747,7 @@ void svqst::TimeCapsule::Func5BADA0(s32 days)
         if (!isFound) {
             const u32 index = GetCapsuleIndex(this);
             for (s32 i = 0; i < 10; i++) {
-                const SvMail* letter = Func71E994(player->letters, i);
+                const SvMail* letter = GetMailboxLetter(player->letters, i);
                 if (letter != NULL && (letter->letterType & 0x80) && !(letter->letterType & 0x20) &&
                     (letter->letterType & 7) == index) {
                     if (i != -1) {

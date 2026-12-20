@@ -756,6 +756,16 @@ SvFgName SvMail::GetTimeCapsuleItem() const
 }
 
 // (the first of the 10 letters for which Func759120 holds; -1: none)
+// 0x002C05F8 (name is ours)
+// 0x0071E994 (copy)
+SvMail* GetMailboxLetter(SvMail* letters, u32 index)
+{
+    if (index < 10) {
+        return &letters[index];
+    }
+    return letters;
+}
+
 // 0x0071E954
 DECOMP_NOINLINE s32 Func71E954(const SvMail* letters)
 {

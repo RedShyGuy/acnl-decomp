@@ -761,7 +761,7 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
             continue;
         }
         if (event->m_Info.id == EVENT_ID_WEEDING_DAY && g_SvIsSaveMemoryValid &&
-            !Func71D24C(reinterpret_cast<u8*>(GetGardenPlus()) + 0x666E4)) {
+            !GetGardenPlus()->data.townData.shops.leif.CanHoldWeedingDay()) {
             continue;
         }
         event->m_pNext = list;

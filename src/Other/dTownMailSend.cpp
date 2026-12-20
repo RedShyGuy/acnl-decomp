@@ -129,7 +129,7 @@ DECOMP_ALWAYS_INLINE void CountLetterAtPostOffice(const SvMail* letter)
 DECOMP_ALWAYS_INLINE void FinishSentLetter(u32 i)
 {
     {
-        script::WordCounter counter(GetMailBody(Func71E994(g_PlayerWork.own.pPlayer->letters, i)));
+        script::WordCounter counter(GetMailBody(GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i)));
         counter.Reset();
         counter.Count();
         if (counter.m_Count >= BADGE_MIN_CHARACTERS) {
@@ -146,7 +146,7 @@ DECOMP_ALWAYS_INLINE void AddLettersToPoolInline()
         if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
             continue;
         }
-        SvMail* letter = Func71E994(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
         if (IsLetterPoolFullInline()) {
             continue;
         }
@@ -175,7 +175,7 @@ DECOMP_ALWAYS_INLINE void SendFirstLetter()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         if (g_TownMailSendState.letterMask & (1 << i)) {
-            SvMail* letter = Func71E994(g_PlayerWork.own.pPlayer->letters, i);
+            SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
             g_TownMailSendState.state = TownMailSendState::STATE_WAIT;
             netgame::EnqueuePacket(netgame::PACKET_TOWN_MAIL, netgame::PLAYER_NO_HOST, letter, sizeof(SvMail));
             return;
@@ -202,7 +202,7 @@ void OnTownMailSent()
         if ((g_TownMailSendState.letterMask & (1 << i)) == 0) {
             continue;
         }
-        SvMail* letter = Func71E994(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
         CountLetterAtPostOffice(letter);
         g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;
         FinishSentLetter(i);
@@ -405,7 +405,7 @@ void SendTownMail(u32 mask)
         if ((g_TownMailSendState.letterMask & bit) == 0) {
             continue;
         }
-        const Receiver receiver = GetReceiver(Func71E994(g_PlayerWork.own.pPlayer->letters, i));
+        const Receiver receiver = GetReceiver(GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i));
         if (receiver == RECEIVER_OTHER_TOWN || receiver == RECEIVER_UNKNOWN) {
             g_TownMailSendState.letterMask &= ~bit;
             if (g_TownMailSendState.flags & TownMailSendState::FLAG_UNDELIVERABLE) {
@@ -459,7 +459,7 @@ void SendTownMail(u32 mask)
         if ((g_TownMailSendState.letterMask & bit) == 0) {
             continue;
         }
-        SvMail* letter = Func71E994(g_PlayerWork.own.pPlayer->letters, i);
+        SvMail* letter = GetMailboxLetter(g_PlayerWork.own.pPlayer->letters, i);
         const Receiver receiver = GetReceiver(letter);
         if (DeliverPoolLetter(letter)) {
             g_TownMailSendState.flags |= TownMailSendState::FLAG_SENT;

@@ -44,11 +44,7 @@ void Func583828(const SvPlayerMii* mii); // 0x00583828
 // the Mii of the index in the Mii database (CFL_GetStoreData) is copied into mii; the byte behind it
 // (SvPlayer::hasMii) is set (name after the address)
 void Func583784(SvPlayerMii* mii, u16 index); // 0x00583784
-// (an inline copy of the outfit code) the socks of an outfit unless its tops are of item::ParamKind 8, else
-// SvFgName::s_Empty (name after the address)
-const SvFgName* Func71B400(const SvPlayerOutfit* outfit); // 0x0071B400
 // the face of an appearance (below 12, 0 otherwise)
-s32 Func713758(const SvPlayerAppearance* appearance); // 0x00713758
 // the colors of the tables 0x00AD65EA (the tan, below 8), 0x00AD6602 (the hair color, below 16) and 0x00AD65D8 (the eye
 // color, below 6); the first entry otherwise
 void Func20D3E8(ExchangeBankKeywordUnknown3* out, s32 tan); // 0x0020D3E8
@@ -64,9 +60,6 @@ bool Func5836B4(SvPlayerMii* mii); // 0x005836B4
 // players (also the date of the founding and the name of the mayor; src/Player/dAnniversaryMail.cpp; names are ours)
 void SetAnniversaryMailTagsMayor(script::Phrase* phrase); // 0x00185130
 void SetAnniversaryMailTags(script::Phrase* phrase); // 0x00183138
-// the items of an outfit for the banks of the player (SvFgName::s_Empty when the item does not fit; the accessory of type
-// 2, the tops of type 3, the shoes of type 6; the bottoms and the legs with more rules)
-const SvFgName* Func71AEF8(const SvPlayerOutfit* outfit); // 0x0071AEF8
 // (a test of the tops item: true draws the bottoms; meaning unknown)
 bool Func76A68C(const SvFgName* item); // 0x0076A68C
 // the shown model of a bank takes the skeleton of parent

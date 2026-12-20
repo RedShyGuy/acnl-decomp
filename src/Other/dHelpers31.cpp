@@ -110,16 +110,6 @@ char16 (&GetNpcCatchphrase(SvNpc* npc))[11]
     return npc->catchphrase;
 }
 
-// the object of Func30CEDC (an empty object; its methods read the save data)
-// 0x00958234
-u8 g_Unknown958234;
-
-// 0x0030CEDC (name is ours)
-void* Func30CEDC()
-{
-    return &g_Unknown958234;
-}
-
 // 0x0030DC88 (name is ours)
 void Func30DC88()
 {
@@ -159,16 +149,6 @@ void Func3121E8(ItemBytes* out, u8 a, const SvFgName* item, u8 b)
     out->id = item->GetFgNameId();
     out->a = a;
     out->b = b;
-}
-
-// 0x00314A50 (name is ours)
-bool Func314A50(void* object)
-{
-    (void)object;
-    if (GetGardenPlus()->data.townData.nextPwpToBuild.unk_0x2 == 0) {
-        return false;
-    }
-    return !GetGardenPlus()->data.townData.nextPwpToBuild.IsState4();
 }
 
 namespace {

@@ -286,7 +286,7 @@ void SeadParticle::LandCallback(sead::ptcl::EmitterInstance* emitter, sead::ptcl
                         } else {
                             const f32 dx = center.x - position.x;
                             const f32 dz = center.z - position.z;
-                            const s8 radius = static_cast<s8>(model->unk_0x2[0]);
+                            const s8 radius = model->collisionRadius;
                             if (dx * dx + dz * dz <= static_cast<f32>(radius * radius)) {
                                 isLanded = false;
                             }

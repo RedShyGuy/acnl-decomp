@@ -29,6 +29,8 @@ public:
     const nn::math::MTX44& GetProjectionMatrix(u32 drawMode) const; // 0x00713318
     const nn::math::MTX34& GetViewMatrix(u32 drawMode) const; // 0x007132D8
     const nn::math::MTX34& GetInverseViewMatrix(u32 drawMode) const; // 0x00713328
+    // (a copy in the shared area; name is ours) the parallax of a distance in pixels of the top screen (400 wide, rounded)
+    s32 GetParallaxPixels(f32 distance) const; // 0x007132E8
     // the matrices of both images from the camera
     void SetCamera(const nw::gfx::Camera* camera); // 0x0020BAA0
 

@@ -6,6 +6,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvMail.h"
+#include "Sv/dSvModelHouseData.h"
 #include "Sv/dSvMyDesign.h"
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvSaveMemory.h"
@@ -103,7 +104,7 @@ ASSERT_SIZE(MyDesign, 0x25F90);
 } // namespace svholder
 
 // the data of exhibition.dat (the Happy Home Showcase: BsSvMgr loads and saves it around the stage Exhibition_Entrance;
-// game code 0x002BEEBC.., not decompiled yet: only the size and the checksum are laid out)
+// game code 0x002BEEBC.., not decompiled yet: only the size, the checksum and the sections are laid out)
 struct SvExhibition
 {
     SvExhibition(); // 0x002BF438
@@ -120,8 +121,21 @@ struct SvExhibition
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
 
-    u32 checksum;           // 0x000000
-    u8 unk_0x4[0x17BE0C];   // 0x000004
+    static const u32 SECTION_NUM = 3;
+
+    // (names are ours; copies in the shared area) the section with free slots for a new house: the sections 1, 2, 0
+    // in this order with more than 12 / 8 / 4 / 0 free slots (-1: all are full)
+    s32 PickSectionWithFree() const; // 0x0071E31C
+    // a house of a section has the bit 3 / 2 of the player of this console (SvExhibitionSection)
+    bool IsAnyOwnPlayerBit3Set() const; // 0x0071E39C
+    bool IsAnyOwnPlayerBit2Set() const; // 0x0071E404
+    // the section (the first one for section >= 3)
+    const SvExhibitionSection* GetSection(u32 section) const; // 0x0071E484
+
+    u32 checksum;                              // 0x000000
+    u8 unk_0x4[0x2584];                        // 0x000004
+    SvExhibitionSection sections[SECTION_NUM]; // 0x002588
+    u8 unk_0x17BE08[0x8];                      // 0x17BE08
 };
 ASSERT_SIZE(SvExhibition, 0x17BE10);
 

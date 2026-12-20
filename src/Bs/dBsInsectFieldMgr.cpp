@@ -447,7 +447,7 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
     }
     s32 index = 0;
     s32 kind = item::KIND_INSECT;
-    Func702540(&index, &kind, id);
+    GetInsectItemKind(&index, &kind, id);
     if (kind != item::KIND_INSECT) {
         return true;
     }
@@ -459,7 +459,7 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
     const u8 period = GetInsectPeriod(time::GetCurrentDate());
     if (m_DreamListPeriod != period) {
         m_DreamListPeriod = period;
-        Func702450(m_DreamList);
+        GetFrequentInsects(m_DreamList);
         // (the listed insects the player has caught; the last of them is moved to the end of the list)
         s32 listIndex = 0;
         s32 listKind = item::KIND_INSECT;
@@ -469,7 +469,7 @@ bool BsInsectFieldMgr::CanSpawn(u8 id)
             if (m_DreamList[j] >= item::INSECT_ID_NUM) {
                 continue;
             }
-            Func702540(&listIndex, &listKind, m_DreamList[j]);
+            GetInsectItemKind(&listIndex, &listKind, m_DreamList[j]);
             if (listKind != item::KIND_INSECT) {
                 continue;
             }

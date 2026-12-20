@@ -4,6 +4,8 @@
 #include "Sv/dSvFgName.h"
 #include "isfactory/dTourType.h"
 
+struct TourDetailEntry;
+
 namespace sead {
 class Heap;
 } // namespace sead
@@ -38,19 +40,58 @@ public:
         Params(); // 0x006C5CD0
         ~Params(); // 0x006C5D20
 
+        // the item lists of the Scavenger Tour (Setup: all NAME_EMPTY)
+        struct ScavengerItems
+        {
+            u16 lists[6][10];       // 0x00 SvFgName::ID (Func76FC28)
+            u16 playerItems[4][10]; // 0x78 (Func76FC98)
+        };
+
+        // the new parameters of the tour (the tour type sets the rest: Setup* by isfactory::TourType, the table
+        // s_SetupFuncs); then TourResult::Reset
+        void Setup(s8 tour); // 0x006C547C
+        // (it reads the entry of the tour; armlink removed what it did with it, probably a debug output)
+        void Log() const; // 0x006C53FC
+        // the column of the medal table of the tour (TourDetailEntry::medalLevel; name is ours)
+        u8 GetMedalLevel() const; // 0x0076F804
+
+        // the setup of each tour type (playerNum: the players of the tour, at least 1); m_TreasurePairNum is the goal of
+        // the tour in all of them
+        void SetupNone(s32 playerNum);          // 0x006C4BD0 empty
+        void SetupHideAndSeek(s32 playerNum);   // 0x006C5398
+        void SetupFlowerPicking(s32 playerNum); // 0x006C56E8
+        void SetupFishing(s32 playerNum);       // 0x006C51D4
+        void SetupInsectCatching(s32 playerNum); // 0x006C58C8
+        void SetupBalloon(s32 playerNum);       // 0x006C51A0
+        void SetupTreasureHunt(s32 playerNum);  // 0x006C5444
+        void SetupPikohan(s32 playerNum);       // 0x006C5320
+        void SetupMaze(s32 playerNum);          // 0x006C4E04 (not decompiled yet)
+        void SetupMining(s32 playerNum);        // 0x006C5088 (not decompiled yet)
+        void SetupFossilDig(s32 playerNum);     // 0x006C5354
+        void SetupDiving(s32 playerNum);        // 0x006C4F88 (not decompiled yet)
+        void SetupBorrowingRace(s32 playerNum); // 0x006C5614
+        // the setups by isfactory::TourType + 1 (the type TOUR_TYPE_NONE first)
+        static void (Params::* const s_SetupFuncs[isfactory::TOUR_TYPE_NUM + 1])(s32 playerNum);
+
         u32 m_Seed;            // 0x00
         SvFgName m_TourItem;   // 0x04
         s32 m_TreasurePairNum; // 0x08
         s8 m_Tour;             // 0x0C (-1: none)
         u8 m_Unknown1D;        // 0x0D
         s8 m_Unknown1E;        // 0x0E (0: SetParams ignores the parameters)
-        u8 m_Unknown1F;        // 0x0F
-        u8 m_Unknown20[3];     // 0x10 (1, 2, 3)
+        // the order of the players (Setup: 0..3, the first players of the tour shuffled)
+        u8 m_PlayerOrder[4];   // 0x0F
         union {
             HutFossil m_HutFossils[4][HUT_FOSSIL_NUM]; // 0x14
             u16 m_Items[0x60];                         // 0x14
+            ScavengerItems m_ScavengerItems;           // 0x14
         };
-        u8 _unknownD4[8];
+
+    private:
+        // the tour has a type and an entry in the file of the tours (inline in Setup and Log)
+        bool IsValid() const;
+        // the entry of the tour in Tour/TourDetailTbl.bin
+        const TourDetailEntry& GetDetail() const;
     };
 
     // takes the parameters of a tour that the table of tours knows (the tour 0..63 with a valid entry, or a larger one)
@@ -81,6 +122,9 @@ public:
     // Func76FC98; an empty item never; the Scavenger Tour, TourResult::IsTourItem)
     static bool Func76FC28(const u32* part, const SvFgName* item); // 0x0076FC28
 
+    // the members from m_Seed on as Params (they have its layout; name is ours)
+    const Params& GetParams() const { return *reinterpret_cast<const Params*>(&m_Seed); }
+
     // (the SingletonDisposer_ clears it; name is ours)
     static TourData* s_pInstance;
 
@@ -107,6 +151,8 @@ public:
     u8 m_OceanSide;         // 0x10D
 };
 ASSERT_SIZE(TourData::Params, 0xDC);
+ASSERT_OFFSET(TourData::Params, m_PlayerOrder, 0x0F);
+ASSERT_OFFSET(TourData::Params, m_ScavengerItems, 0x14);
 ASSERT_OFFSET(TourData::Params, m_HutFossils, 0x14);
 ASSERT_OFFSET(TourData, m_Seed, 0x10);
 ASSERT_OFFSET(TourData, m_State, 0x10C);

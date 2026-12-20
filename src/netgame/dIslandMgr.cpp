@@ -73,12 +73,12 @@ DECOMP_ALWAYS_INLINE void SetupTour(s8 tourName)
     u8* tour = reinterpret_cast<u8*>(TourData::s_pInstance);
     Func6C4D50(tour);
     if (static_cast<u32>(tourName) < TOUR_NUM) {
-        u8* data = tour + 16;
-        Func6C547C(data, tourName);
+        TourData::Params* data = reinterpret_cast<TourData::Params*>(tour + 16);
+        data->Setup(tourName);
         u8* current = reinterpret_cast<u8*>(TourData::s_pInstance);
         Func6C499C(current);
         Func6A7498(current);
-        Func6C53FC(data);
+        data->Log();
         Func6C4A60(tour);
     }
 }

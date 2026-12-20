@@ -9,7 +9,7 @@
 // The clock of the game (namespace after the RTTI of time::TimeHioNode; all other names are ours).
 //
 // Times are SvTimes (nanoseconds) since 2000-01-01 00:00 (State::baseDateTime). The real time of the system plus an offset
-// (saved in the town, SvTownData::currentTime) gives the time of the game; on the islands (stage::KIND_TOUR,
+// (saved in the town, SvTownData::clock) gives the time of the game; on the islands (stage::KIND_TOUR,
 // stage::KIND_ISLAND_HUT) the offset is another one (the date of State::islandDate in the current year). The game keeps
 // its years in [2012, 2051): later years are moved back by 39 years.
 namespace time {

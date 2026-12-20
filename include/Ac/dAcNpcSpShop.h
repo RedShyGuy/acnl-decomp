@@ -18,14 +18,56 @@ public:
     class ShopNpcTalkRecept;
     class AcNpcSpShopHioNode;
 
-    // the kinds of the unit map of the shop (Func5652BC / Func3007BC; names after their use here)
+    // the kinds of the unit map of the shop (GetShopUnitKind / Func3007BC, Other/dShopUnitMap.h; names after their use)
     enum UnitKind : u8 {
         UNIT_KIND_HOME = 1,               // the home unit of the NPC
         UNIT_KIND_HOME_2 = 2,             // the home unit of the gardening shop and of the remake shop
-        UNIT_KIND_HOME_3 = 3,             // the home unit of the remake shop when Func713984 does not hold
+        UNIT_KIND_HOME_3 = 3,             // the home unit of the remake shop when SvTownShopsUnk13428::IsRemakeUnlocked does not hold
         UNIT_KIND_HOME_4 = 4,             // the home unit of PROC_AC_NPC_SP_SHOP_MAMEKICHI in Retail
         UNIT_KIND_HOME_MULTIPLAYER = 5,   // the home unit in the net game
+        // the sales places of the shops (src/Other/dShopUnitMap.cpp puts the items there; the numbers 6..37 are places of
+        // different shops, meaning of the single numbers unknown)
+        UNIT_KIND_UNKNOWN_6 = 6,
+        UNIT_KIND_UNKNOWN_7 = 7,
+        UNIT_KIND_UNKNOWN_8 = 8,
+        UNIT_KIND_UNKNOWN_9 = 9,
+        UNIT_KIND_UNKNOWN_10 = 10,
+        UNIT_KIND_UNKNOWN_11 = 11,
+        UNIT_KIND_UNKNOWN_12 = 12,
+        UNIT_KIND_UNKNOWN_13 = 13,
+        UNIT_KIND_UNKNOWN_14 = 14,
+        UNIT_KIND_UNKNOWN_15 = 15,
+        UNIT_KIND_UNKNOWN_16 = 16,
+        UNIT_KIND_UNKNOWN_17 = 17,
+        UNIT_KIND_UNKNOWN_18 = 18,
+        UNIT_KIND_UNKNOWN_19 = 19,
+        UNIT_KIND_UNKNOWN_20 = 20,
+        UNIT_KIND_UNKNOWN_21 = 21,
+        UNIT_KIND_UNKNOWN_22 = 22,
+        UNIT_KIND_UNKNOWN_23 = 23,
+        UNIT_KIND_UNKNOWN_24 = 24,
+        UNIT_KIND_UNKNOWN_25 = 25,
+        UNIT_KIND_UNKNOWN_26 = 26,
+        UNIT_KIND_UNKNOWN_27 = 27,
+        UNIT_KIND_UNKNOWN_28 = 28,
+        UNIT_KIND_UNKNOWN_29 = 29,
+        UNIT_KIND_UNKNOWN_30 = 30,
+        UNIT_KIND_UNKNOWN_31 = 31,
+        UNIT_KIND_UNKNOWN_32 = 32,
+        UNIT_KIND_UNKNOWN_33 = 33,
+        UNIT_KIND_UNKNOWN_34 = 34,
+        UNIT_KIND_UNKNOWN_35 = 35,
+        UNIT_KIND_UNKNOWN_36 = 36,
+        UNIT_KIND_UNKNOWN_37 = 37,
+        UNIT_KIND_GRACIE_MANNEQUIN = 38,  // a display mannequin of Gracie (NAME_GRACIE_DISPLAY_MANNEQUIN_1/2)
+        UNIT_KIND_REDD = 39,              // an item of Redd
+        UNIT_KIND_RETAIL = 40,            // an item of Re-Tail
         UNIT_KIND_COUNTER = 41,           // the item on the counter (PlayerIsOwnSaveValid must hold)
+        UNIT_KIND_NOOKS_HOMES = 42,       // an item of Nook's Homes
+        UNIT_KIND_MUSEUM_SHOP = 43,       // an item of the museum shop
+        UNIT_KIND_LOST_AND_FOUND = 44,    // an item of the lost and found of the police station
+        UNIT_KIND_ISLAND_SHOP = 45,       // an item of the shop of the tour desk
+        UNIT_KIND_CAMPGROUND = 46,        // an item of the shop of the campground
         UNIT_KIND_FRONT_FORWARD = 47,     // in front of an item: the item is one unit further in z (not at the TourDesk)
         UNIT_KIND_FRONT_FORWARD_LEFT = 48, // in front of an item: one unit to the left and further (not at the TourDesk)
         UNIT_KIND_FRONT_BACK = 49,        // in front of an item at the TourDesk: one unit back in z

@@ -41,8 +41,6 @@ void Func56E35C(script::WordFix<9>* word, const u16* npcId); // 0x0056E35C
 void Func56DDD4(script::WordFix<9>* word, PlayerSaveNumber saveNo); // 0x0056DDD4
 // the name of the town into the word
 void MakeTownName(script::WordFix<9>* word, const SvTownId* town); // 0x0056EB34
-// a player of the save data (purpose unknown)
-SvPlayer* Func71AD8C(void* data); // 0x0071AD8C
 // the impression of the player (0..50; purpose of the value unknown)
 u32 Func7713C8(const SvPlayer* player); // 0x007713C8
 // the conversions of the measures of Tag4_19 / Tag4_20 by region (purpose unknown)
@@ -66,8 +64,6 @@ struct SvPlayerInventory;
 bool Func76A518(const SvFgName* item); // 0x0076A518
 // the share of the unlocked items of a kind in percent (0..100; in Sv/dSvPlayerUnlockedItems.cpp)
 u32 GetUnlockedPercentOfKind(const SvPlayerUnlockedItems* items, u8 kind); // 0x00770F68
-bool Func713404(SvPlayer* player); // 0x00713404
-s32 Func713798(const SvPlayerAppearance* appearance); // 0x00713798
 // (inline functions of the item code with copies in the shared code; names are ours)
 bool IsFortuneCookie(const SvFgName* item); // 0x0076A620
 bool IsEgg(const SvFgName* item); // 0x0076932C
@@ -76,8 +72,6 @@ u32 GetFortuneCookieIndex(const SvFgName* item); // 0x0076D3EC
 u32 GetFortuneTsunekichiIndex(const SvFgName* item); // 0x0076D424
 // (open) a value 0..9 of the house of a player by its state (+0x36) and its rooms (0: none; the tests of the initiatives
 // FashionForward/CurbAppeal want at least 2)
-s32 Func717120(const SvPlayerHouse* house); // 0x00717120
-u32 Func71E70C(const SvPlayerInventory* inventory); // 0x0071E70C
 bool Func76BA8C(const SvFgName* item); // 0x0076BA8C
 // (bit 4 of byte 1 of the second item parameters; the tool in the hand goes into the pockets when the tools are
 // swapped, else it is dropped; meaning unknown)
@@ -140,8 +134,6 @@ void Func2C02C8(SvPlayerInventory* inventory, u32 value); // 0x002C02C8
 bool Func305240(void* entry); // 0x00305240
 bool Func350D40(); // 0x00350D40
 s32 Func606170(void* object, u32* index, const libms::FlowNodeBranch& node); // 0x00606170
-bool Func710100(); // 0x00710100
-void* Func7171D4(void* object, u8 index); // 0x007171D4
 bool Func720FC0(void* entry); // 0x00720FC0
 bool Func758CDC(SvGardenData* data); // 0x00758CDC
 bool Func769774(const SvFgName* item); // 0x00769774

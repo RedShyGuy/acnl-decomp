@@ -171,7 +171,7 @@ bool IsHappyItem(const SvFgName* item, u32 saveNo)
         // the two hats of the shop
         const SvNewYearHats* hats = &GetGardenPlus()->data.townData.shops.newYearHats;
         for (u32 i = 0; i < 2; i++) {
-            const SvFgName hat = Func71CE28(hats, i);
+            const SvFgName hat = hats->GetHat(i);
             if (item->IsName(hat.GetFgNameId())) {
                 return true;
             }

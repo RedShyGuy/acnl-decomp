@@ -18,9 +18,9 @@ public:
     enum BranchDonation
     {
         BRANCH_DONATION_IS_SPECIAL = 0,  // case 0: a special project of 0x4C..0x57 except the cafe
-        BRANCH_DONATION_IS_FUNDED = 1,   // case 0: Func70BE6C
+        BRANCH_DONATION_IS_FUNDED = 1,   // case 0: NextPwpAccessor::IsPaid
         BRANCH_DONATION_MENU_OK = 2,     // case 0: BsMenuMgr::s_Result is not 0
-        BRANCH_DONATION_WORDS = 3,       // the name and the three amounts of the project; case 0: Func70BE20
+        BRANCH_DONATION_WORDS = 3,       // the name and the three amounts of the project; case 0: NextPwpAccessor::IsState3
     };
     // the voice of the talk (meaning of the value open)
     static const u8 VOICE = 12;

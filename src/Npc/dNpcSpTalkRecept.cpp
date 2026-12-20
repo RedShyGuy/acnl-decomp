@@ -111,10 +111,10 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         StrcPlaceCheck::GetPlaceUnit(&x, &z, position, structure);
         result = RESULT_DONE;
         StrcPlaceCheck check(x, z, m_Structure, 0);
-        if (check.Func715484() || check.Func24938C() || check.Func715BC4() || check.Func715690() ||
-            check.Func24956C() || check.Func71589C() || check.Func24A4A8() || check.Func24A688() ||
-            check.Func249CE4() || check.Func715DD0() || check.Func7162D0() || check.Func249758() ||
-            check.Func715F3C()) {
+        if (check.IsOnAttributeGroup2() || check.Func24938C() || check.IsOnAttributeGroup1() || check.IsOnAttributeGroup3() ||
+            check.Func24956C() || check.IsOnAttribute0F16F9() || check.Func24A4A8() || check.Func24A688() ||
+            check.Func249CE4() || check.IsOnRock() || check.IsInAcreKind1() || check.Func249758() ||
+            check.IsOnOtherGround()) {
             *index = 1;
         } else {
             *index = 0;
@@ -130,7 +130,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
         }
         StrcPlaceCheck::GetPlaceUnit(&m_BuildX, &m_BuildZ, position, structure);
         StrcPlaceCheck check(m_BuildX, m_BuildZ, m_Structure, 0);
-        if (check.Func715484()) {
+        if (check.IsOnAttributeGroup2()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 1;
@@ -138,11 +138,11 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
             m_BuildStructure = check.m_Unknown12;
             m_IsBuildFlag = !check.Func2496C8();
             *index = 7;
-        } else if (check.Func715BC4()) {
+        } else if (check.IsOnAttributeGroup1()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 2;
-        } else if (check.Func715690()) {
+        } else if (check.IsOnAttributeGroup3()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 3;
@@ -150,7 +150,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 8;
-        } else if (check.Func71589C()) {
+        } else if (check.IsOnAttribute0F16F9()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 4;
@@ -175,11 +175,11 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
             m_BuildStructure = check.m_Unknown12;
             m_IsBuildFlag = !check.Func2496C8();
             *index = 7;
-        } else if (check.Func715DD0()) {
+        } else if (check.IsOnRock()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 9;
-        } else if (check.Func7162D0()) {
+        } else if (check.IsInAcreKind1()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 10;
@@ -187,7 +187,7 @@ s32 NpcSpTalkRecept::OnBranch(u32* index, const libms::FlowNodeBranch& node)
             m_BuildStructure = check.m_Unknown12;
             m_IsBuildFlag = !check.Func2496C8();
             *index = 11;
-        } else if (check.Func715F3C()) {
+        } else if (check.IsOnOtherGround()) {
             m_BuildStructure = STRUCTURE_EMPTY_SPACE;
             m_IsBuildFlag = false;
             *index = 11;

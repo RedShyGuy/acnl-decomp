@@ -160,7 +160,7 @@ void BsMenuCatalog::Order()
     SvPlayer* player = SvGetCurrentPlayer();
     const u32 price = m_pList->vf_0x2C();
     u32 spent = 0;
-    if (m_Kind != KIND_TICKET && price > Func71E70C(&player->inventory)) {
+    if (m_Kind != KIND_TICKET && price > GetBellsInPockets(&player->inventory)) {
         arg.labels[0] = SYS_2D_UI_CATALOG_NOT_ENOUGH_BELLS;
         arg.openSound = CommonDialogArg::OPEN_SOUND_ERROR;
     } else if (m_Kind == KIND_TICKET &&

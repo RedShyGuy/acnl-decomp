@@ -47,6 +47,24 @@ bool SvStrc::IsEmpty() const
     return id >= STRC_ID_EMPTY;
 }
 
+// 0x00718EB4 (name is ours)
+bool SvStrc::IsValidOrEmpty() const
+{
+    return id <= STRC_ID_EMPTY;
+}
+
+// 0x00718E88 (name is ours)
+u8 SvStrc::GetX() const
+{
+    return xCoord;
+}
+
+// 0x00718EAC (name is ours)
+u8 SvStrc::GetY() const
+{
+    return yCoord;
+}
+
 // 0x00302720 (name is ours)
 u8 SvStrc::GetId() const
 {
@@ -382,9 +400,155 @@ bool SvTownDataUnk1AE90::HasStructure() const
     return !strc.IsEmpty();
 }
 
-// (Func302704 falls through it into SvStrc::GetId)
+// (NextPwpAccessor::GetStrcId falls through it into SvStrc::GetId)
 // 0x003026FC (name is ours)
 SvStrc* SvPwpProject::GetStrc()
 {
     return &strcs;
+}
+
+// 0x0070BE64 (name is ours)
+u32 SvPwpProject::GetPaidBells() const
+{
+    return paidBells;
+}
+
+// 0x0070BED4 (name is ours)
+u32 SvPwpProject::GetTotalCost() const
+{
+    return totalCost;
+}
+
+// 0x0070BF08 (name is ours)
+bool SvPwpProject::IsFortuneShopPaid() const
+{
+    bool result = false;
+    // (the original calls it and ignores the result)
+    GetGardenPlus();
+    if ((unk_0x2 == 2 || unk_0x2 == 1) && totalCost != 0 && paidBells != 0 && totalCost <= paidBells) {
+        if (!strcs.IsEmpty() && strcs.GetId() == STRUCTURE_FORTUNE_SHOP) {
+            result = true;
+        }
+    }
+    return result;
+}
+
+// 0x0070BF88 (name is ours)
+s8 SvPwpProject::GetUnk0() const
+{
+    return unk_0x0;
+}
+
+// 0x0070BFA8 (name is ours)
+s8 SvPwpProject::GetUnk1() const
+{
+    return unk_0x1;
+}
+
+// 0x0070BFC8 (name is ours)
+s32 SvPwpProject::GetRemainingBells() const
+{
+    if (paidBells < totalCost) {
+        return totalCost - paidBells;
+    }
+    return 0;
+}
+
+// 0x0070BFDC (name is ours)
+bool SvPwpProject::HasTotalCost() const
+{
+    return totalCost != 0;
+}
+
+// the object of NextPwpAccessor::Get (an empty object; its methods read the save data)
+// 0x00958234
+NextPwpAccessor g_NextPwpAccessor;
+
+// 0x0030CEDC (name is ours)
+NextPwpAccessor* NextPwpAccessor::Get()
+{
+    return &g_NextPwpAccessor;
+}
+
+namespace {
+// (inline) the project of the save data
+inline SvPwpProject* GetNextPwp()
+{
+    return &GetGardenPlus()->data.townData.nextPwpToBuild;
+}
+} // namespace
+
+// 0x00302704 (name is ours)
+u32 NextPwpAccessor::GetStrcId() const
+{
+    return GetNextPwp()->strcs.GetId();
+}
+
+// 0x00718E6C (name is ours)
+u8 NextPwpAccessor::GetUnitX() const
+{
+    return GetNextPwp()->strcs.GetX();
+}
+
+// 0x00718E90 (name is ours)
+u8 NextPwpAccessor::GetUnitZ() const
+{
+    return GetNextPwp()->strcs.GetY();
+}
+
+// 0x00314A50 (name is ours)
+bool NextPwpAccessor::IsInProgress() const
+{
+    if (GetNextPwp()->unk_0x2 == 0) {
+        return false;
+    }
+    return !GetNextPwp()->IsState4();
+}
+
+// 0x0070BE20 (name is ours)
+bool NextPwpAccessor::IsState3() const
+{
+    return GetNextPwp()->IsState3();
+}
+
+// 0x0070BE4C (name is ours)
+u32 NextPwpAccessor::GetPaidBells() const
+{
+    return GetNextPwp()->GetPaidBells();
+}
+
+// 0x0070BE6C (name is ours)
+bool NextPwpAccessor::IsPaid() const
+{
+    return GetNextPwp()->IsPaid();
+}
+
+// 0x0070BEBC (name is ours)
+u32 NextPwpAccessor::GetTotalCost() const
+{
+    return GetNextPwp()->GetTotalCost();
+}
+
+// 0x0070BEDC (name is ours)
+bool NextPwpAccessor::IsState4() const
+{
+    return GetNextPwp()->IsState4();
+}
+
+// 0x0070BF70 (name is ours)
+s8 NextPwpAccessor::GetUnk0() const
+{
+    return GetNextPwp()->GetUnk0();
+}
+
+// 0x0070BF90 (name is ours)
+s8 NextPwpAccessor::GetUnk1() const
+{
+    return GetNextPwp()->GetUnk1();
+}
+
+// 0x0070BFB0 (name is ours)
+s32 NextPwpAccessor::GetRemainingBells() const
+{
+    return GetNextPwp()->GetRemainingBells();
 }

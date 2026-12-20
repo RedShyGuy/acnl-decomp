@@ -1079,4 +1079,30 @@ bool IsOwnHouseRoom(Name name)
     }
     return false;
 }
+
+// 0x0071C63C (name is ours)
+bool stage::NpcInfo::IsSame(const NpcInfo& other) const
+{
+    if (kind != other.kind) {
+        return false;
+    }
+    switch (kind) {
+    case KIND_ID:
+        return villager.id == other.villager.id;
+    case KIND_MODEL:
+        return sead::SafeStringBase<char>(model).isEqual(sead::SafeStringBase<char>(other.model));
+    case KIND_VALUE: {
+        const SvPlayer* player = reinterpret_cast<const SvPlayer*>(value);
+        const SvPlayer* otherPlayer = reinterpret_cast<const SvPlayer*>(other.value);
+        if (player == NULL || otherPlayer == NULL) {
+            return false;
+        }
+        if (player == otherPlayer) {
+            return true;
+        }
+        return IsSamePlayer(&player->playerInfo.playerData, &otherPlayer->playerInfo.playerData);
+    }
+    }
+    return false;
+}
 } // namespace stage

@@ -40,6 +40,8 @@ ASSERT_SIZE(Random, 0x4);
 
 // the random numbers of the game (name is ours)
 extern Random g_Random;
+// the state of g_Random (TourData::Params::Setup: the seed of the tour; name is ours)
+u32 GetRandomState(); // 0x005666D4
 // a value in [0, max) from g_Random (armlink removed a call at the start)
 f32 GetRandomF32(f32 max); // 0x005666F4
 // seeds g_Random (SystemTask::enter; name is ours)

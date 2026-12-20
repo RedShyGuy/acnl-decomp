@@ -1420,7 +1420,7 @@ s32 IFlowRecept::Branch34(u32* index, const libms::FlowNodeBranch& node)
     }
     u32 value = 1;
     SvPlayer* player = SvGetCurrentPlayer();
-    if (player != NULL && player->playerInfo.IsValid() && param <= Func71E70C(&player->inventory)) {
+    if (player != NULL && player->playerInfo.IsValid() && param <= GetBellsInPockets(&player->inventory)) {
         value = 0;
     }
     *index = value;
@@ -1441,7 +1441,7 @@ s32 IFlowRecept::BranchBeeSting(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 2;
     SvPlayer* player = g_pSvCurrentPlayer;
     if (player != NULL && player->playerFlags.hasBeeSting) {
-        value = Func713404(player) ? 1 : 0;
+        value = player->HasHatOrAccessoryFlag20() ? 1 : 0;
     }
     *index = value;
     return RESULT_DONE;
@@ -1467,7 +1467,7 @@ s32 IFlowRecept::Branch43(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 0;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL && player->playerInfo.IsValid()) {
-        u32 result = Func713798(&player->playerAppearance);
+        u32 result = GetTanLevel(&player->playerAppearance);
         if (result >= 8) {
             result = 7;
         }
@@ -1597,7 +1597,7 @@ s32 IFlowRecept::Branch53(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 1;
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
-    if (house != NULL && Func717120(house) == 1) {
+    if (house != NULL && house->GetLevel() == 1) {
         value = 0;
     }
     *index = value;
@@ -1868,7 +1868,7 @@ s32 IFlowRecept::Branch36(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 0;
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
     if (house != NULL) {
-        u32 result = Func717120(house);
+        u32 result = house->GetLevel();
         if (result < 10) {
             value = result;
         }
@@ -1911,7 +1911,7 @@ s32 IFlowRecept::Branch159(u32* index, const libms::FlowNodeBranch& node)
 s32 IFlowRecept::Branch161(u32* index, const libms::FlowNodeBranch& node)
 {
     (void)node;
-    return SelectCase(index, Func710100());
+    return SelectCase(index, SvIsTransferableIdOfConsole());
 }
 
 // 0x005DCFF8 (name is ours)
@@ -2243,7 +2243,7 @@ s32 IFlowRecept::Branch37(u32* index, const libms::FlowNodeBranch& node)
     node.GetCaseNum();
     u32 value = 0;
     const SvPlayerHouse* house = PlayerGetOwnHouse2();
-    if (house != NULL && Func717120(house) != 2) {
+    if (house != NULL && house->GetLevel() != 2) {
         value = 1;
     }
     *index = value;
@@ -2257,9 +2257,9 @@ s32 IFlowRecept::Branch38(u32* index, const libms::FlowNodeBranch& node)
     u32 value = 0;
     void* object = PlayerGetOwnHouse2();
     if (object != NULL) {
-        if (Func717120(static_cast<const SvPlayerHouse*>(object)) == 9) {
+        if (static_cast<const SvPlayerHouse*>(object)->GetLevel() == 9) {
             for (u32 i = 0; i < 6; i++) {
-                void* entry = Func7171D4(object, static_cast<u8>(i));
+                void* entry = static_cast<SvPlayerHouse*>(object)->GetRoom(static_cast<u8>(i));
                 if (!Func305240(entry) || Func720FC0(entry)) {
                     value = 1;
                     break;

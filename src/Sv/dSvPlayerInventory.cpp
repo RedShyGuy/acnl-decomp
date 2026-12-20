@@ -13,6 +13,11 @@
 #include "script/dScriptExtern.h"
 #include "Ac/dAcFtr.h"
 
+namespace {
+// the pocket money holds at most this
+const u32 POCKET_MONEY_MAX = 99999;
+} // namespace
+
 // 0x00724DF4 (name is ours)
 bool SvPlayerInventory::ContainsKind(item::Kind kind, ItemAppearance appearance) const
 {
@@ -48,6 +53,39 @@ DECOMP_NOINLINE const SvFgName* SvPlayerInventory::GetItem(unsigned int index, I
         }
     }
     return &SvFgName::s_Empty;
+}
+
+// 0x0071E70C (name is ours)
+DECOMP_NOINLINE u32 GetBellsInPockets(const SvPlayerInventory* inventory)
+{
+    const SvPlayer* player = reinterpret_cast<const SvPlayer*>(reinterpret_cast<const u8*>(inventory) -
+                                                               offsetof(SvPlayer, inventory));
+    u32 bells = player->pocketMoney.Get();
+    for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
+        if (inventory->GetAppearance(i) == SvPlayerInventory::ITEM_APPEARANCE_DEFAULT &&
+            inventory->GetItem(i)->GetKind() == item::KIND_MONEY) {
+            bells += inventory->GetItem(i)->GetItemPrice();
+        }
+    }
+    return bells;
+}
+
+// 0x0071E7F0 (name is ours)
+u32 GetBellsPocketsCanTake(const SvPlayerInventory* inventory, u32 extraBags)
+{
+    const SvPlayer* player = reinterpret_cast<const SvPlayer*>(reinterpret_cast<const u8*>(inventory) -
+                                                               offsetof(SvPlayer, inventory));
+    u32 bells = POCKET_MONEY_MAX - player->pocketMoney.Get();
+    const s32 bagPrice = SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_99_000_BELLS)).GetItemPrice();
+    for (u32 i = 0; i < SvPlayerInventory::SIZE; i++) {
+        if (inventory->GetAppearance(i) == SvPlayerInventory::ITEM_APPEARANCE_DEFAULT &&
+            inventory->GetItem(i)->GetKind() == item::KIND_MONEY) {
+            bells += bagPrice - inventory->GetItem(i)->GetItemPrice();
+        } else if (inventory->GetItem(i)->IsEmpty()) {
+            bells += bagPrice;
+        }
+    }
+    return extraBags * bagPrice + bells;
 }
 
 // 0x003233A4 | libgarden [tier A]

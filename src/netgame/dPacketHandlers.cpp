@@ -35,6 +35,7 @@
 #include "Npc/dNpcNetPacketMgr.h"
 #include "Npc/dNpcNetShareInfo.h"
 #include "Other/dAtmWindow.h"
+#include "Other/dShopUnitMap.h"
 #include "Other/dTourResult.h"
 #include "script/dWordCPtrSv.h"
 #include "stage/stage_Extern.h"
@@ -1497,14 +1498,11 @@ void OnUnknown65(u32 sender, const void* data, u32 size, u32 target, u32 stage)
 }
 
 // 0x0018333C (name is ours)
-void OnUnknown66(u32, const void* data, u32, u32, u32)
+void OnShopItemBought(u32, const void* data, u32, u32, u32)
 {
-    SvFgName item;
-    const u32* words = static_cast<const u32*>(data);
-    const u32 word0 = words[0];
-    const u32 word1 = words[1];
-    item.SetWord(words[2]);
-    Func564674((word1 >> 16) & 0xFF, word0 & 0xFF, word1 & 0xFF, (word1 >> 8) & 0xFF, word0 >> 8, &item, word1 >> 24, 0);
+    ShopItemBoughtPacket packet;
+    std::memcpy(&packet, data, sizeof(packet));
+    ApplyShopItemBought(packet.stage, packet.index, packet.x, packet.z, packet.bells, &packet.item, packet.saveNo, false);
 }
 
 // 0x001849AC (name is ours)
@@ -1836,7 +1834,7 @@ void OnLamp(u32, const void* data, u32, u32, u32 stage)
 void OnDonation(u32, const void* data, u32, u32, u32)
 {
     if (data != NULL) {
-        Func6A5CC4(Func30CEDC(), *static_cast<const u32*>(data));
+        NextPwpAccessor::Get()->Pay(*static_cast<const u32*>(data));
     }
 }
 namespace {

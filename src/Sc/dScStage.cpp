@@ -105,18 +105,18 @@ inline SvFgName GetRequestedItem(u32 index)
     if (index < TicketList::ITEM_MAX) {
         ScStage* scene = stage::GetScene();
         if (scene != NULL) {
-            const void* info = scene->m_RequestedLoader.GetData();
+            const NpcCampingCarInfo* info = static_cast<const NpcCampingCarInfo*>(scene->m_RequestedLoader.GetData());
             if (info != NULL) {
                 if (index < REQUESTED_ITEM_SECOND_LIST) {
                     if (index == 0) {
-                        return Func2FCC0C(info);
+                        return info->GetWallpaper();
                     }
-                    return Func7202FC(info);
+                    return info->GetCarpet();
                 }
                 if (index < REQUESTED_ITEM_PLACED) {
-                    return Func720184(info, index - REQUESTED_ITEM_SECOND_LIST);
+                    return info->GetOtherItem(index - REQUESTED_ITEM_SECOND_LIST);
                 }
-                SvFgName item(Func71FF94(info, index - REQUESTED_ITEM_PLACED).item);
+                SvFgName item(info->GetPlacement(index - REQUESTED_ITEM_PLACED).item);
                 item.PrepareForInventory();
                 return item;
             }
@@ -388,12 +388,12 @@ oml::framework::Result ScStage::UpdateInitialize()
                 }
                 if (isLoaded) {
                     for (u32 i = 0; i < CAMPING_CAR_NUM; i++) {
-                        const void* info = GetCampingCarInfoImpl(i);
+                        const NpcCampingCarInfo* info = GetCampingCarInfoImpl(i);
                         if (info == NULL) {
                             continue;
                         }
                         for (u32 j = 0; j < CAMPING_CAR_ITEM_NUM; j++) {
-                            const FgPlacement placement = Func71FF94(info, j);
+                            const FgPlacement placement = info->GetPlacement(j);
                             if (placement.item.IsUsual()) {
                                 const u32 stage = i == 0 ? stage::NAME_CAMPING_CAR_A : stage::NAME_CAMPING_CAR_B;
                                 Func319770(placement.x, placement.z, placement.layer, placement.item.Func319750(),
@@ -722,11 +722,11 @@ const SvFgName* ScStage::GetCampingCarMusic()
         }
         return &SvFgName::s_Empty;
     }
-    const void* info = scene->GetCurrentCampingCarInfoImpl();
+    const NpcCampingCarInfo* info = scene->GetCurrentCampingCarInfoImpl();
     if (info == NULL) {
         return &SvFgName::s_Empty;
     }
-    s_Music = Func720324(info);
+    s_Music = info->GetSong();
     if (s_Music.GetKind() == item::KIND_MUSIC) {
         return &s_Music;
     }

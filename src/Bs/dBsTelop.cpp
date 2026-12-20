@@ -182,7 +182,7 @@ bool BsTelop::IsBlocked(u32 telop)
         return true;
     }
     // (during a demo only the messages of the photos)
-    if (audio::bgm::IsSubActive() || Func71F6A0(NpcNetShareInfo::GetInstance()) || stage::GetCurrent() == stage::NAME_STATION_ENTRY_DEMO ||
+    if (audio::bgm::IsSubActive() || NpcNetShareInfo::GetInstance()->IsOwnPlayerUnk34Set() || stage::GetCurrent() == stage::NAME_STATION_ENTRY_DEMO ||
         stage::GetCurrent() == stage::NAME_STATION_COME_HOME_DEMO || stage::GetCurrent() == stage::NAME_STATION_RETIRE_DEMO) {
         return GetGroup(telop) != GROUP_PHOTO;
     }

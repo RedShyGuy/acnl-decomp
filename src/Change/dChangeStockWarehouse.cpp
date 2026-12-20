@@ -71,7 +71,7 @@ void ChangeStockWarehouse::UpdateIcon(s32 index)
 const SvFgName* ChangeStockWarehouse::GetItem(s32 index)
 {
     const s32 slot = GetSlot(index);
-    SvSecretStorage* storage = Func70FA3C(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
+    SvSecretStorage* storage = GetSecretStorage(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
     return GetSecretStorageItem(storage, m_Holder, m_Pages[m_Holder] - 1, slot);
 }
 
@@ -92,7 +92,7 @@ nw::lyt::Pane* ChangeStockWarehouse::GetParentPane(s32 index)
 // 0x0031CFB0 slot 0x40
 s32 ChangeStockWarehouse::GetEmptyIndex()
 {
-    SvSecretStorage* storage = Func70FA3C(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
+    SvSecretStorage* storage = GetSecretStorage(&GetGardenPlus()->sharedData, SvGetPlayerSaveNo(static_cast<netgame::PlayerNo>(4)));
     s32 slot = Func76FFE4(storage, m_Holder, m_Pages[m_Holder] - 1);
     if (slot >= 0) {
         slot += m_FirstIconIndex;

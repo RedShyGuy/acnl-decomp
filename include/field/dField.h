@@ -37,6 +37,8 @@ public:
     bool SetFg(const SvFgName& fg, s32 unitX, s32 unitZ, u8 layer); // 0x0057C7C8
 
     DECOMP_EMIT_COPY DECOMP_NOINLINE SvBgName GetName() const { return m_Name; } // 0x00753930
+    // the same, inline (StrcPlaceCheck reads the name directly; name is ours)
+    SvBgName GetNameInline() const { return m_Name; }
 
     // whether a unit position is inside of a block (0..15)
     static bool IsInside(s32 unitX, s32 unitZ); // 0x0057C714

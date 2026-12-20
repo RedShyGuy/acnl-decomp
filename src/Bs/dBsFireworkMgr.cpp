@@ -212,7 +212,7 @@ void BsFireworkMgr::ChooseShots()
             std::memset(shots, SHOT_E_COLOR_2, sizeof(shots));
         } else {
             for (s32 j = 0; j < 2; j++) {
-                const SvFgName item = Func71CE28(items, j);
+                const SvFgName item = items->GetHat(j);
                 switch (Func769828(&item)) {
                 case 1:
                     shots[j][0] = SHOT_E_COLOR_1;

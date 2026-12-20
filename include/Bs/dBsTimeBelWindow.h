@@ -67,7 +67,7 @@ public:
     enum MoneyKind : u8
     {
         MONEY_KIND_POCKET = 0,       // SvPlayer::pocketMoney
-        MONEY_KIND_INVENTORY = 1,    // the money in the inventory (Func71E70C)
+        MONEY_KIND_INVENTORY = 1,    // the money in the inventory (GetBellsInPockets)
         MONEY_KIND_MEDALS = 2,       // SvPlayer::medalAmount
         MONEY_KIND_GAME_COINS = 3,   // Func6C9D58 (SE_SYS_GAME_COIN_ROLL)
         MONEY_KIND_MEOW_COUPONS = 4, // SvPlayer::meowCouponData

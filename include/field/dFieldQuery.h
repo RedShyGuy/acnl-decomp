@@ -7,6 +7,7 @@
 #include "nn/math/math_Vector3.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvHouse.h"
+#include "Sv/dSvModelHouseData.h"
 #include "Sv/dSvPlayer.h"
 
 class Field;
@@ -25,19 +26,6 @@ enum AutoCampAcre : u16
     AUTO_CAMP_ACRE_WEST = 155,
     AUTO_CAMP_ACRE_EAST = 165,
 };
-
-// the data of a house of the model houses (Func6CC658 of the structure of the house; the first 0x10 bytes are not used here)
-struct ModelHouseData {
-    // the owner of the house as an SvPlayer (only its first 0x6B9E bytes are stored; name is ours)
-    SvPlayer* GetPlayer() { return reinterpret_cast<SvPlayer*>(player); }
-
-    /* 0x0000 */ u8 unk_0x0[0x10];
-    /* 0x0010 */ SvPlayerHouse house;
-    /* 0x1238 */ u8 player[0x6B9E]; // the first part of an SvPlayer
-    /* 0x7DD6 */ u8 flags;          // bit 0: the slot has a house (else the model house uses dummy data, see strcdata)
-    /* 0x7DD7 */ u8 unk_0x7DD7;     // 0x2BED9C tests for 4
-};
-ASSERT_SIZE(ModelHouseData, 0x7DD8);
 
 // the stage, the room (SvRoomIndex) and the house (the player 0..3) of a field (FieldName; the code never writes them)
 extern u8 g_FieldStages[42];

@@ -108,3 +108,9 @@ void ResetCurrentPlayerUnk8F77Values12()
     values->unk_0x19_3 = 0;
     values->unk_0x19_7 = 0;
 }
+
+// 0x0071E4F0 (name is ours)
+u32 SvPlayerMeowCoupons::GetPendingTotal() const
+{
+    return unk_0x8[0].Get() + unk_0x8[1].Get() + unk_0x8[2].Get() + unk_0x8[3].Get() + unk_0x8[4].Get();
+}
