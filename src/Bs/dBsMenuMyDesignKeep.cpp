@@ -41,9 +41,9 @@ const u32 ICON_HEAP_SIZE = 0x6400;
 const s32 ICON_TEXTURE_SIZE = 32;
 
 // the designs of the current player
-DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
+DECOMP_ALWAYS_INLINE SvPlayerDesigns* GetDesigns()
 {
-    return g_PlayerWork.own.pPlayer->patterns;
+    return &g_PlayerWork.own.pPlayer->designs;
 }
 
 // (inline) design is put at a node index: a stored slot or a design of the player
@@ -52,8 +52,8 @@ DECOMP_ALWAYS_INLINE void SetDesignAt(ChangeStockMyDesign* stock, s32 index, con
     if (stock->IsIconIndex(index)) {
         stock->SetDesign(index, design);
     } else if (index >= 0 && index < BsMenuMyDesignKeep::DESIGN_NUM) {
-        SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
-        Func20C4E0(designs, Func7133A0(designs, static_cast<u8>(index)), design);
+        SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
+        designs->SetDesign(designs->GetOrderedIndex(static_cast<u8>(index)), design);
     }
 }
 } // namespace
@@ -223,8 +223,8 @@ void BsMenuMyDesignKeep::UpdateIcon(s32 index)
     if (!IsPlayerIndex(index)) {
         return;
     }
-    SvMyDesign* designs = GetDesigns();
-    SvMyDesign* design = Func713388(designs, Func7133A0(designs, static_cast<u8>(index)));
+    SvPlayerDesigns* designs = GetDesigns();
+    SvMyDesign* design = designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)));
     MyDesignDragIconNode* node = &m_Nodes[index];
     design->DrawToTextureByPairs(node->m_Texture.ptr(), true);
     node->UpdatePicture();
@@ -391,9 +391,9 @@ void BsMenuMyDesignKeep::Action_Swap()
 {
     DragIconControl* control = &m_Control;
     if (IsPlayerIndex(control->GetCurrentIndex()) && IsPlayerIndex(control->GetDropTargetIndex())) {
-        SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
+        SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
         const u8 dst = control->GetDropTargetIndex();
-        Func20C5B4(designs, static_cast<u8>(control->GetCurrentIndex()), dst);
+        designs->SwapOrder(static_cast<u8>(control->GetCurrentIndex()), dst);
     } else {
         SvMyDesign design;
         design.CopyFrom(GetDesign(control->GetCurrentIndex()));
@@ -425,17 +425,17 @@ void BsMenuMyDesignKeep::Trans_Undress()
     // the design of the player that is replaced comes off
     if (m_Choice.CallGetCursor() == DROP_SWAP) {
         if (IsPlayerIndex(control->GetDropTargetIndex()) != IsPlayerIndex(control->GetCurrentIndex())) {
-            SvMyDesign* designs = GetDesigns();
+            SvPlayerDesigns* designs = GetDesigns();
             if (IsPlayerIndex(control->GetDropTargetIndex())) {
-                PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
+                PlayerTakeOffDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetDropTargetIndex())));
             } else {
-                PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetCurrentIndex())));
+                PlayerTakeOffDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetCurrentIndex())));
             }
         }
     } else if (m_Choice.CallGetCursor() == DROP_COPY) {
         if (IsPlayerIndex(control->GetDropTargetIndex())) {
-            SvMyDesign* designs = GetDesigns();
-            PlayerTakeOffDesign(Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex())));
+            SvPlayerDesigns* designs = GetDesigns();
+            PlayerTakeOffDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetDropTargetIndex())));
         }
     }
     m_Choice.Unhold();
@@ -600,15 +600,15 @@ void BsMenuMyDesignKeep::SetupIcons()
     description.format = nw::gfx::res::ResTexture::FORMAT_RGBA4;
     description.isCleared = false;
     description.isAllocated = true;
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     for (u32 i = 0; i < DESIGN_NUM; i++) {
         MyDesignDragIconNode* node = &m_Nodes[i];
         node->Setup(i, &m_Reader);
         nw::gfx::res::ResImageTexture texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
         node->m_Texture = texture;
-        Func713388(designs, Func7133A0(designs, static_cast<u8>(i)))->DrawToTextureByPairs(texture.ptr(), true);
+        designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i)))->DrawToTextureByPairs(texture.ptr(), true);
         node->UpdatePicture();
-        node->SetWearableMarkVisible(Func713388(designs, Func7133A0(designs, static_cast<u8>(i)))->IsWearable());
+        node->SetWearableMarkVisible(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i)))->IsWearable());
         g_FormatBuffer.format("%s_%02d", "B_dsgn", i);
         m_Group.AddNode(static_cast<DragIconNode*>(node), m_Layout.FindPane(g_FormatBuffer.getCString()));
     }
@@ -639,8 +639,8 @@ SvMyDesign* BsMenuMyDesignKeep::GetDesign(s32 index)
         return m_Stock.GetDesign(index);
     }
     if (IsPlayerIndex(index)) {
-        SvMyDesign* designs = g_PlayerWork.own.pPlayer->patterns;
-        return Func713388(designs, Func7133A0(designs, static_cast<u8>(index)));
+        SvPlayerDesigns* designs = &g_PlayerWork.own.pPlayer->designs;
+        return designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)));
     }
     // 0x00993724 (guard 0x00951000)
     static SvMyDesign s_EmptyDesign;

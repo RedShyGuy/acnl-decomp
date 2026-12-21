@@ -27,9 +27,6 @@ struct ResModelData;
 } // namespace nw
 // whether an item can carry a My Design (for the tops)
 bool Func76BA5C(const SvFgName* item); // 0x0076BA5C
-// the design of an index of the ten designs of a player (the designs themselves for an index of 10 or more; the value
-// at +4 of the My Design keyword)
-const SvMyDesign* Func7133B4(const SvMyDesign* designs, u32 index); // 0x007133B4
 
 class ExchangeModelBankBase;
 namespace g3d {

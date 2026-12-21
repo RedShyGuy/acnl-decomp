@@ -2047,7 +2047,7 @@ s32 IFlowRecept::EventMenu3(libms::Flow* flow, const libms::FlowNodeEvent& node)
                     SvDesignStand* stand = &GetGardenData()->strcData.stands[g_ModuleStandIndex];
                     SvPlayer* player = SvGetCurrentPlayer();
                     if (player != NULL && stand != NULL) {
-                        static_cast<SvMyDesign*>(Func20C4C8(player->patterns, BsMenuMgr::s_Unknown950DB0))->Assign(&stand->pattern);
+                        static_cast<SvMyDesign*>(player->designs.GetDesign(BsMenuMgr::s_Unknown950DB0))->Assign(&stand->pattern);
                     }
                 }
                 m_EventState++;

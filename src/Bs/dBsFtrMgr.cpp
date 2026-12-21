@@ -641,16 +641,16 @@ bool BsFtrMgr::IsUnitReachable(s32 fromX, s32 fromZ, s32 x, s32 z)
     FdInfo::ToCenterWorldWithUnitHeight(&to, x, fromZ);
     {
         bgcheck::MoveTest test;
-        test.Test(&to, &from, 0, s_FtrReachRadius, 1, bgcheck::MoveTest::GetDefaultMask(), 0);
-        if (!test.IsHit(15)) {
+        test.Test(&to, &from, NULL, s_FtrReachRadius, 1, bgcheck::MoveTest::GetDefaultMask(), 0);
+        if (!test.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
             return true;
         }
     }
     FdInfo::ToCenterWorldWithUnitHeight(&to, fromX, z);
     {
         bgcheck::MoveTest test;
-        test.Test(&to, &from, 0, s_FtrReachRadius, 1, bgcheck::MoveTest::GetDefaultMask(), 0);
-        if (!test.IsHit(15)) {
+        test.Test(&to, &from, NULL, s_FtrReachRadius, 1, bgcheck::MoveTest::GetDefaultMask(), 0);
+        if (!test.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
             return true;
         }
     }

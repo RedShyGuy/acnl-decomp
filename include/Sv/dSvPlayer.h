@@ -1290,6 +1290,35 @@ struct SvPlayerTownFruit {
 };
 ASSERT_SIZE(SvPlayerTownFruit, 0x4);
 
+// the ten designs of a player and the order the design menus show them in (SvPlayer +0x2C, a copy in BsReturnSaveMgr;
+// names are ours). The original has two copies of GetDesign each (an out-of-line one and one in the shared code).
+struct SvPlayerDesigns {
+    static const u32 NUM = 10;
+
+    // (the designs are built)
+    SvPlayerDesigns(); // 0x0020C5E0
+    // the design of an index (the first one for an index of NUM or more)
+    SvMyDesign* GetDesign(u32 index); // 0x0020C4C8
+    const SvMyDesign* GetDesign(u32 index) const; // 0x0020C50C
+    // the design of an index becomes a copy of src (false: no such index)
+    bool SetDesign(u32 index, const SvMyDesign* src); // 0x0020C4E0
+    // all flags isGuestDesign are cleared
+    void ClearGuestDesignFlags(); // 0x0020C524
+    // whether a design has the flag isGuestDesign
+    bool HasGuestDesign() const; // 0x007133CC
+    // every design becomes the template (kind 22) and the order becomes 0..9
+    void Reset(); // 0x0020C570
+    // the places a and b of the order change
+    void SwapOrder(u32 a, u32 b); // 0x0020C5B4
+    // the index of the design at a place of the order
+    u8 GetOrderedIndex(u32 place) const; // 0x007133A0
+
+    /* 0x0000 */ SvMyDesign patterns[NUM];
+    /* 0x5460 */ u8 patternOrder[NUM]; // the indices of the designs in the order the menus show them
+    /* 0x546A */ u16 pad_0x546A; // (always 0; SvMyDesign is word aligned in the original)
+};
+ASSERT_SIZE(SvPlayerDesigns, 0x546C);
+
 // the first part of the player (checksum1 and the data it covers); the player constructor builds it first
 // (name is ours)
 struct SvPlayerUnk0 {
@@ -1299,9 +1328,7 @@ struct SvPlayerUnk0 {
     /* 0x0000 */ u32 checksum1; // Checksum of the first 0x6b84 of player data
     /* 0x0004 */ SvPlayerAppearance playerAppearance;
     /* 0x002B */ u8 pad_0x2B;
-    /* 0x002C */ SvMyDesign patterns[0xA]; // 10 Patterns
-    /* 0x548C */ u8 patternOrder[0xA]; // Order of patterns from 0x0 - 0x9
-    /* 0x5496 */ u16 pad_0x5496; // U16 Zero Padding; Always 0x0000
+    /* 0x002C */ SvPlayerDesigns designs; // 10 Patterns and their order (the u16 at 0x5496 is its tail padding)
     /* 0x5498 */ SvPlayerMii playerMii;
     /* 0x5541 */ u8 pad_0x5541; // Not Verified: U8 Zero Padding; Always 0x00
     /* 0x5542 */ u16 pad_0x5542; // Not Verified: U16 Zero Padding; Always 0x0000

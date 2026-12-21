@@ -127,11 +127,11 @@ DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgNa
     if (!item->Func76D2A4(&isPlayer, &player, &slot) || isPlayer == 0) {
         return;
     }
-    SvPlayer* owner = GetGardenPlus()->data.players.Get(static_cast<u8>(player));
+    const SvPlayer* owner = GetGardenPlus()->data.players.Get(static_cast<u8>(player));
     if (owner == NULL) {
         return;
     }
-    AddDesign(Func7133B4(owner->patterns, slot));
+    AddDesign(owner->designs.GetDesign(slot));
 }
 
 // 0x0034024C 入場
@@ -288,7 +288,7 @@ void BsMenuMyDesignDreamPresent::Trans_PresentOut()
     ButtonActionControl* buttons = &m_Buttons.m_Control;
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         // the design of the slot comes off if the player wears it
-        PlayerTakeOffDesign(Func7133A0(g_PlayerWork.own.pPlayer->patterns, static_cast<u8>(m_SelectedSlot)));
+        PlayerTakeOffDesign(g_PlayerWork.own.pPlayer->designs.GetOrderedIndex(static_cast<u8>(m_SelectedSlot)));
     }
     if (buttons->GetPressedIndex() == Control2Button::BUTTON_RIGHT) {
         ButtonActionControl::DisableHandCursor();
@@ -670,8 +670,8 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Initialize()
             MyDesignDragIconNode* node = &m_SlotNodes[i];
             node->Setup(i, &m_Reader);
             node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-            SvMyDesign* designs = g_PlayerWork.own.pPlayer->patterns;
-            node->m_pDesign = Func713388(designs, Func7133A0(designs, static_cast<u8>(i)));
+            SvPlayerDesigns* designs = &g_PlayerWork.own.pPlayer->designs;
+            node->m_pDesign = designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i)));
             node->Refresh();
             node->MyDesignDragIconNode::SetSounds(false);
             g_FormatBuffer.format("%s_%02d", "B_dsgn", i);
@@ -770,8 +770,8 @@ oml::framework::Result BsMenuMyDesignDreamPresent::Finalize()
     m_ScrnLayout.UnbindAllAnimation();
     if (BsMenuMgr::s_Result == 1) {
         // the chosen design is copied into the slot
-        SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
-        Func20C4E0(designs, Func7133A0(designs, static_cast<u8>(m_SelectedSlot)), s_Designs[m_SelectedDesign]);
+        SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
+        designs->SetDesign(designs->GetOrderedIndex(static_cast<u8>(m_SelectedSlot)), s_Designs[m_SelectedDesign]);
     }
     for (u32 i = 0; i < PAGE_SIZE; i++) {
         m_PresentNodes[i].m_Texture.DestroyDynamic();

@@ -312,7 +312,7 @@ BsMenuEdit::BsMenuEdit()
     s_Settings.specialSlot = (request >> 8) & 0xF;
     s_Settings.designSlot = request & 0xF;
     s_Settings.isSpecial = (request & 0x1000) >> 12;
-    s_EditDesign.Assign(Func713388(g_pSvCurrentPlayer->patterns, s_Settings.designSlot));
+    s_EditDesign.Assign(g_pSvCurrentPlayer->designs.GetDesign(s_Settings.designSlot));
     if (s_Settings.isSpecial) {
         m_CanvasWidth = 64;
         m_CanvasHeight = 64;
@@ -560,7 +560,7 @@ oml::framework::Result BsMenuEdit::Finalize()
         if (s_Settings.isSpecial) {
             GetGardenData()->strcData.stands[s_Settings.specialSlot].pattern.Assign(&s_EditDesign);
         }
-        static_cast<SvMyDesign*>(Func20C4C8(SvGetCurrentPlayer()->patterns, s_Settings.designSlot))->Assign(&s_EditDesign);
+        static_cast<SvMyDesign*>(SvGetCurrentPlayer()->designs.GetDesign(s_Settings.designSlot))->Assign(&s_EditDesign);
         BsMenuMgr::s_Result = 1;
         SvAddActivity(SV_ACTIVITY_DESIGN_SAVED, 1);
     } else {

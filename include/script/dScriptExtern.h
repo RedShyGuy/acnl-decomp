@@ -114,11 +114,6 @@ extern u8 g_ModuleStandIndex;
 extern void* g_pObject94FD54;
 extern u8 g_Byte0x951155;
 
-void* Func20C4C8(SvMyDesign* designs, u32 index); // 0x0020C4C8
-// (a copy of Func20C4C8 that returns the design: designs[index], designs for an index of 10 or more)
-SvMyDesign* Func713388(SvMyDesign* designs, u32 index); // 0x00713388
-// (a copy) the design of a place of the order of the designs (SvPlayer::patternOrder behind the designs)
-u8 Func7133A0(SvMyDesign* designs, u32 slot); // 0x007133A0
 s32 Func23C368(u32 value); // 0x0023C368
 bool Func23CB00(); // 0x0023CB00
 bool Func23CB14(u32* value); // 0x0023CB14

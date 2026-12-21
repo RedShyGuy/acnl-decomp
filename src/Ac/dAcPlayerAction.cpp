@@ -433,7 +433,7 @@ void AcPlayer::UpdateWalk()
         }
         bool isBlocked = false;
         if (m_ActionFlags.Test(ACTION_FLAG_IS_CONTROLLED)) {
-            if (m_MoveTest.IsHit(1)) {
+            if (m_MoveTest.IsHit(bgcheck::MoveTest::HIT_FRONT)) {
                 isBlocked = true;
             } else {
                 const nn::math::VEC3 push = m_Body4FC.GetPush();
@@ -2759,7 +2759,7 @@ void AcPlayer::PutWaterHitEffect(const nn::math::VEC3* target, s16 angle)
             const u32 mask = bgcheck::MoveTest::GetDefaultMask() ^ 0xC04;
             bgcheck::MoveTest test;
             test.Test(&from, &hit, NULL, 8.0f, 1, mask, 0);
-            if (test.IsHit(15)) {
+            if (test.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
                 return;
             }
         }
@@ -4332,7 +4332,7 @@ void AcPlayer::UpdateNetSlip()
         const math::Angle16Vec3 effectRotate = {{0}, m_Rotation.y, {0}};
         m_ParticleC34.SetTransform(&m_RightFootPosition, &effectRotate, true);
     }
-    const bool isHit = m_MoveTest.IsHit(15) || m_Body4FC.IsTouching(0x7FFFFFFF);
+    const bool isHit = m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES) || m_Body4FC.IsTouching(0x7FFFFFFF);
     bool isDone;
     if (m_Unknown5BA[3] == 0) {
         isDone = true;
@@ -21336,7 +21336,7 @@ void AcPlayer::UpdateTransactionReceive1()
         return;
     }
     // (the walk ends after 60 frames or at a wall)
-    if (m_Unknown5BA[3] == 0 || m_MoveTest.IsHit(1)) {
+    if (m_Unknown5BA[3] == 0 || m_MoveTest.IsHit(bgcheck::MoveTest::HIT_FRONT)) {
         m_ActionFlags.Clear(ACTION_FLAG_NEED_PROCESS);
         StopMove();
     }

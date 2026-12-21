@@ -574,13 +574,9 @@ collision::Contact::Contact()
     // empty (in the original too)
 }
 
-// 0x006F8E90 (name is ours)
-collision::Contact& collision::Contact::operator=(const Contact& other)
+// 0x006F8E90 (ARMCC builds the copies of the arrays of contacts with __aeabi_vec_cctor and it)
+collision::Contact::Contact(const Contact& other) : point(other.point), normal(other.normal), depth(other.depth)
 {
-    point = other.point;
-    normal = other.normal;
-    depth = other.depth;
-    return *this;
 }
 
 // 0x006F8DA4 (name is ours)

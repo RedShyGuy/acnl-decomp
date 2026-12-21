@@ -1913,3 +1913,81 @@ u32 SvPlayerUnk8F77::GetValue(u32 index) const
         return 0xFFFFFFFF;
     }
 }
+
+// 0x0020C5E0 (name is ours)
+SvPlayerDesigns::SvPlayerDesigns()
+{
+    // (only the designs are built)
+}
+
+// 0x0020C4C8 (name is ours)
+// 0x00713388 (copy)
+SvMyDesign* SvPlayerDesigns::GetDesign(u32 index)
+{
+    if (index >= NUM) {
+        return patterns;
+    }
+    return &patterns[index];
+}
+
+// 0x0020C50C (name is ours)
+// 0x007133B4 (copy)
+const SvMyDesign* SvPlayerDesigns::GetDesign(u32 index) const
+{
+    if (index >= NUM) {
+        return patterns;
+    }
+    return &patterns[index];
+}
+
+// 0x0020C4E0 (name is ours)
+bool SvPlayerDesigns::SetDesign(u32 index, const SvMyDesign* src)
+{
+    if (index >= NUM) {
+        return false;
+    }
+    patterns[index].Assign(src);
+    return true;
+}
+
+// 0x0020C524 (name is ours)
+void SvPlayerDesigns::ClearGuestDesignFlags()
+{
+    for (u32 i = 0; i < NUM; i++) {
+        patterns[i].isGuestDesign = 0;
+    }
+}
+
+// 0x007133CC (name is ours)
+bool SvPlayerDesigns::HasGuestDesign() const
+{
+    for (const SvMyDesign* design = patterns; design < &patterns[NUM]; design++) {
+        if (design->isGuestDesign != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 0x0020C570 (name is ours)
+void SvPlayerDesigns::Reset()
+{
+    for (u32 i = 0; i < NUM; i++) {
+        patterns[i].ResetToTemplate(22);
+        patternOrder[i] = i;
+    }
+}
+
+// 0x0020C5B4 (name is ours)
+void SvPlayerDesigns::SwapOrder(u32 a, u32 b)
+{
+    const u8 place = patternOrder[a];
+    patternOrder[a] = patternOrder[b];
+    patternOrder[b] = place;
+}
+
+// 0x007133A0 (name is ours)
+u8 SvPlayerDesigns::GetOrderedIndex(u32 place) const
+{
+    return patternOrder[place];
+}

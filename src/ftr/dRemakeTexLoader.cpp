@@ -159,11 +159,11 @@ bool RemakeTexLoader::LoadFabric(const SvFgName* item, sead::Heap* heap, bool fl
                 shirt.Func304EA0(3, 0, slot);
             }
         } else if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
-            SvPlayer* owner = Func6FB8CC();
+            const SvPlayer* owner = Func6FB8CC();
             if (owner == NULL) {
                 return true;
             }
-            const SvMyDesign* design = Func7133B4(owner->patterns, slot);
+            const SvMyDesign* design = owner->designs.GetDesign(slot);
             if (design == NULL) {
                 return true;
             }
@@ -259,9 +259,9 @@ bool RemakeTexLoader::LoadFabricAsync(const SvFgName* item, sead::Heap* heap, bo
                 shirt.Func304EA0(3, 0, slot);
             }
         } else if (stage::IsKind(stage::KIND_MODEL_HOUSE, stage)) {
-            SvPlayer* owner = Func6FB8CC();
+            const SvPlayer* owner = Func6FB8CC();
             if (owner != NULL) {
-                const SvMyDesign* design = Func7133B4(owner->patterns, slot);
+                const SvMyDesign* design = owner->designs.GetDesign(slot);
                 if (design != NULL) {
                     result = Func536B74(&shirt, heap, 6, 1, design, true, 0);
                 }

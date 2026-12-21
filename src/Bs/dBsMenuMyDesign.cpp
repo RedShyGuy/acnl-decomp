@@ -118,9 +118,9 @@ const s32 ICON_TEXTURE_SIZE = 32;
 const s32 BUTTON_CURSOR_TIMER = 11;
 
 // the designs of the current player
-DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
+DECOMP_ALWAYS_INLINE SvPlayerDesigns* GetDesigns()
 {
-    return g_PlayerWork.own.pPlayer->patterns;
+    return &g_PlayerWork.own.pPlayer->designs;
 }
 
 } // namespace
@@ -230,13 +230,13 @@ void BsMenuMyDesign::Action_Redesign()
     } else if (netgame::IsMultiPlayer()) {
         m_Message = netgame::IsMultiplePlayer() ? SYS_ERROR_COMMUNICATION : SYS_ERROR_STATION_GATE;
     } else {
-        SvMyDesign* designs = GetDesigns();
-        if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+        SvPlayerDesigns* designs = GetDesigns();
+        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             Change(&BsMenuMyDesign::State_ProEditConfirm);
             return;
         }
         designs = GetDesigns();
-        BsMenuMgr::s_Unknown950DB0 = Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex()));
+        BsMenuMgr::s_Unknown950DB0 = designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
         BsMenuMgr::s_Unknown950D26 = 1;
         Change(&BsMenuMyDesign::State_WindowOut);
         return;
@@ -335,8 +335,8 @@ void BsMenuMyDesign::Trans_WindowIn()
 void BsMenuMyDesign::Action_Wear()
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    SvMyDesign* designs = player->patterns;
-    if (!Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+    SvPlayerDesigns* designs = &player->designs;
+    if (!designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
         // the choices where to wear it
         m_SubChoice.m_Window.m_pAttachPane = m_Control.GetCurrentParentPane();
         nn::math::VEC3 position;
@@ -347,7 +347,7 @@ void BsMenuMyDesign::Action_Wear()
         return;
     }
     // a pro design: its clothes item is worn
-    const SvFgName item = PlayerMakeDesignItem(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
+    const SvFgName item = PlayerMakeDesignItem(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     const item::ClothesPart part = GetItemClothesPart(&item);
     SvPlayerOutfit* outfit = &player->playerAppearance.playerOutfit;
     SvPlayerInventory* inventory = &player->inventory;
@@ -409,7 +409,7 @@ wear:
         Func2BFDE0(inventory, outfit->GetHat(), 0, 1);
     }
     camera::StartState2B();
-    PlayerWearDesign(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
+    PlayerWearDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), isBottomOff);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -418,8 +418,8 @@ void BsMenuMyDesign::Action_Erase()
 {
     m_Choice.m_Window.m_IsCursorRestored = false;
     const s32 index = m_Control.GetPressedIndex();
-    SvMyDesign* designs = GetDesigns();
-    if (Func713388(designs, Func7133A0(designs, static_cast<u8>(index)))->IsCreatedByCurrentPlayer()) {
+    SvPlayerDesigns* designs = GetDesigns();
+    if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index)))->IsCreatedByCurrentPlayer()) {
         Change(&BsMenuMyDesign::State_UndressForErase);
         return;
     }
@@ -463,8 +463,8 @@ void BsMenuMyDesign::Action_Quit()
 // 0x00257C1C (name is ours)
 bool BsMenuMyDesign::BuildDropChoices()
 {
-    SvMyDesign* designs = GetDesigns();
-    DesignWords words(Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetDropTargetIndex()))));
+    SvPlayerDesigns* designs = GetDesigns();
+    DesignWords words(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex()))));
     if (BsMenuMgr::Get()->m_HandMode != 0) {
         m_Choice.m_Window.SetNameVisible(false);
         m_Choice.m_Window.m_CanFlip = false;
@@ -505,9 +505,9 @@ void BsMenuMyDesign::State_Main()
                 if (index != -1) {
                     // 0x00993600 (guard 0x00950EF0)
                     static nn::math::VEC3 s_NameOffset(0.0f, 0.0f, 0.0f);
-                    SvMyDesign* designs = GetDesigns();
+                    SvPlayerDesigns* designs = GetDesigns();
                     DesignWords words(
-                        Func713388(designs, Func7133A0(designs, static_cast<u8>(control->GetSelectedIndex()))));
+                        designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetSelectedIndex()))));
                     m_NameWindow.Open(&words.title, control->GetCurrentParentPane(), &s_NameOffset);
                 }
             }
@@ -610,7 +610,7 @@ void BsMenuMyDesign::Action_SpreadWall()
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -676,7 +676,7 @@ void BsMenuMyDesign::Trans_Undress()
 {
     if (m_Choice.CallGetCursor() == DROP_COPY) {
         // the design that is overwritten comes off
-        PlayerTakeOffDesign(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetDropTargetIndex())));
+        PlayerTakeOffDesign(GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetDropTargetIndex())));
     }
 }
 
@@ -726,11 +726,11 @@ void BsMenuMyDesign::Action_Copy()
     DragIconControl* control = &m_Control;
     control->GetDropTargetIndex();
     control->GetCurrentIndex();
-    SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
+    SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
     SvMyDesign* target =
-        static_cast<SvMyDesign*>(Func20C4C8(designs, Func7133A0(designs, static_cast<u8>(control->GetDropTargetIndex()))));
+        static_cast<SvMyDesign*>(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetDropTargetIndex()))));
     target->Assign(
-        static_cast<SvMyDesign*>(Func20C4C8(designs, Func7133A0(designs, static_cast<u8>(control->GetCurrentIndex())))));
+        static_cast<SvMyDesign*>(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(control->GetCurrentIndex())))));
     m_Nodes[control->GetDropTargetIndex()].Refresh();
     control->EndDrag(false, SE_SYS_ITEM_ICON_SET);
     Change(&BsMenuMyDesign::State_Layer1End);
@@ -739,10 +739,10 @@ void BsMenuMyDesign::Action_Copy()
 // 0x00258AF0 (name is ours)
 void BsMenuMyDesign::Action_Swap()
 {
-    SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
+    SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
     DragIconControl* control = &m_Control;
     const u8 current = control->GetCurrentIndex();
-    Func20C5B4(designs, static_cast<u8>(control->GetDropTargetIndex()), current);
+    designs->SwapOrder(static_cast<u8>(control->GetDropTargetIndex()), current);
     MyDesignDragIconNode* target = &m_Nodes[control->GetDropTargetIndex()];
     MyDesignDragIconNode* node = &m_Nodes[control->GetCurrentIndex()];
     SvMyDesign* design = target->m_pDesign;
@@ -756,12 +756,12 @@ void BsMenuMyDesign::Action_Swap()
 // 0x00258BA8 (name is ours)
 void BsMenuMyDesign::Action_WearHat()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHat(), 0, 1);
     }
-    PlayerWearDesignHat(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
+    PlayerWearDesignHat(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -776,7 +776,7 @@ void BsMenuMyDesign::Action_SpreadFloor()
         Func2BFDE0(inventory, flooring, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 0, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -785,15 +785,15 @@ void BsMenuMyDesign::Action_SpreadFloor()
 bool BsMenuMyDesign::BuildChoices(s32 slot)
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    SvMyDesign* designs = player->patterns;
-    const SvMyDesign* design = Func713388(designs, Func7133A0(designs, static_cast<u8>(slot)));
+    SvPlayerDesigns* designs = &player->designs;
+    const SvMyDesign* design = designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(slot)));
     DesignWords words(design);
     OutfitAccessor accessor(&player->playerAppearance.playerOutfit);
     const bool isWetSuit = GetItemParamKind(accessor.GetTops()) == item::PARAM_KIND_WET_SUIT;
     const bool isPro = design->IsWearable();
     bool isTops = false;
     if (isPro) {
-        const SvFgName item = PlayerMakeDesignItem(Func7133A0(designs, static_cast<u8>(slot)));
+        const SvFgName item = PlayerMakeDesignItem(designs->GetOrderedIndex(static_cast<u8>(slot)));
         isTops = GetItemClothesPart(&item) == item::CLOTHES_PART_TOPS;
     }
     script::ChoiceStandardItem* choice = &m_Choice;
@@ -879,7 +879,7 @@ void BsMenuMyDesign::Action_SpreadQuit()
 void BsMenuMyDesign::Action_DisplayOnGround()
 {
     const s32 handle =
-        fgobj::RequestDisplayPattern(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetPressedIndex())), 4);
+        fgobj::RequestDisplayPattern(GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 4);
     m_PlaceHandle = handle;
     if (handle == -1) {
         m_Message = SYS_ERROR_NO_DESIGN_SPACE;
@@ -985,7 +985,7 @@ void BsMenuMyDesign::Action_SpreadWallRotated()
         Func2BFDE0(inventory, wallpaper, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetWallpaper(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1007,10 +1007,10 @@ void BsMenuMyDesign::Trans_DragSelectWait()
 // 0x0025961C (name is ours)
 void BsMenuMyDesign::Action_RoomHat()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_CUSTOM_DESIGN_FEMALE_HAT,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1031,7 +1031,7 @@ void BsMenuMyDesign::Action_SpreadFloorRotated()
         Func2BFDE0(inventory, flooring, 0, 1);
     }
     SvFgName item(static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT));
-    item.Func304EA0(0, 0, Func7133A0(player->patterns, static_cast<u8>(m_Control.GetPressedIndex())));
+    item.Func304EA0(0, 0, player->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     BsCharRoomViewMgr::SetFlooring(&item, 1, true);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1129,17 +1129,17 @@ void BsMenuMyDesign::Action_DisplayInRoom()
     if (!CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
         return;
     }
-    const u8 index = Func7133A0(SvGetCurrentPlayer()->patterns, static_cast<u8>(m_Control.GetPressedIndex()));
+    const u8 index = SvGetCurrentPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
     BsFtrMgr::CreateFtrArg arg;
     switch (BsFtrMgr::FindPlaceOfMyDesignCanvas(&arg, index, false)) {
     case BsFtrMgr::PLACE_RESULT_OK: {
-        SvMyDesign* designs = GetDesigns();
-        if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+        SvPlayerDesigns* designs = GetDesigns();
+        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             // a pro design: shown on a mannequin
             designs = GetDesigns();
             BsFtrMgr::CreateFtrArg proArg;
             BsFtrMgr::FindPlaceOfMyDesign(&proArg, SvFgName::NAME_IKADA_TROPHY,
-                                          Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                          designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
             BsFtrMgr::CreateFtrActor(proArg);
             Change(&BsMenuMyDesign::State_Layer1End);
         } else {
@@ -1171,7 +1171,7 @@ void BsMenuMyDesign::Action_PlaceOnWall()
     if (!CheckPrivateRoom(SYS_ERROR_PATTERN_VISITOR, SYS_ERROR_EXHIBITION_COMPANY)) {
         return;
     }
-    const u8 index = Func7133A0(SvGetCurrentPlayer()->patterns, static_cast<u8>(m_Control.GetPressedIndex()));
+    const u8 index = SvGetCurrentPlayer()->designs.GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
     BsFtrMgr::CreateFtrArg arg;
     switch (BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_PATTERN_WALL_CANVAS, index, 1, true)) {
     case BsFtrMgr::PLACE_RESULT_CANNOT_HANG:
@@ -1191,14 +1191,14 @@ void BsMenuMyDesign::Action_PlaceOnWall()
         Change(&BsMenuMyDesign::State_Warning);
         break;
     case BsFtrMgr::PLACE_RESULT_OK: {
-        SvMyDesign* designs = GetDesigns();
-        if (Func713388(designs, Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
+        SvPlayerDesigns* designs = GetDesigns();
+        if (designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())))->IsWearable()) {
             // a pro design: shown on the wall
             ftr::AddWallClothesInitiative(&arg.item);
             designs = GetDesigns();
             BsFtrMgr::CreateFtrArg proArg;
             BsFtrMgr::FindPlaceOfMyDesign(&proArg, SvFgName::NAME_IKADA_TROPHY,
-                                          Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, true);
+                                          designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, true);
             BsFtrMgr::CreateFtrActor(proArg);
             Change(&BsMenuMyDesign::State_Layer1End);
         } else if (CheckPrivateRoom(SYS_ERROR_PLACE_COMPANY, SYS_ERROR_EXHIBITION_COMPANY)) {
@@ -1221,12 +1221,12 @@ void BsMenuMyDesign::Action_PlaceOnWall()
 // 0x00259F1C (name is ours)
 void BsMenuMyDesign::Action_WearClothes()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetTopWear(), 0, 1);
     }
-    PlayerWearDesignClothes(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
+    PlayerWearDesignClothes(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     camera::StartState2B();
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1267,8 +1267,9 @@ void BsMenuMyDesign::State_UndressForErase()
     }
     DragIconControl* control = &m_Control;
     const s32 index = control->GetSelectedIndex();
-    SvMyDesign* designs = SvGetCurrentPlayer()->patterns;
-    static_cast<SvMyDesign*>(Func20C50C(designs, Func7133A0(designs, static_cast<u8>(index))))->InitNew();
+    SvPlayerDesigns* designs = &SvGetCurrentPlayer()->designs;
+    const_cast<SvMyDesign*>(static_cast<const SvPlayerDesigns*>(designs)->GetDesign(designs->GetOrderedIndex(static_cast<u8>(index))))
+        ->InitNew();
     m_Nodes[control->GetSelectedIndex()].Refresh();
     SoundMgr::PlaySound(SE_SYS_ERASE, control->GetCurrentPan());
     Change(&BsMenuMyDesign::State_Layer1End);
@@ -1283,16 +1284,16 @@ void BsMenuMyDesign::Trans_SelectWait()
 // 0x0025A140 けすために脱ぐ
 void BsMenuMyDesign::Trans_UndressForErase()
 {
-    PlayerTakeOffDesign(Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetSelectedIndex())));
+    PlayerTakeOffDesign(GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetSelectedIndex())));
 }
 
 // 0x0025A178 (name is ours)
 void BsMenuMyDesign::Action_RoomPainting()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_PATTERN_EASEL,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1300,12 +1301,12 @@ void BsMenuMyDesign::Action_RoomPainting()
 // 0x0025A200 (name is ours)
 void BsMenuMyDesign::Action_WearUmbrella()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {
         Func2BFDE0(&player->inventory, player->playerAppearance.playerOutfit.GetHeldItem(), 0, 1);
     }
-    PlayerTakeDesignUmbrella(Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())));
+    PlayerTakeDesignUmbrella(designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())));
     Change(&BsMenuMyDesign::State_Layer1End);
 }
 
@@ -1316,7 +1317,7 @@ void BsMenuMyDesign::State_ProEdit()
         return;
     }
     if (BsMenuMgr::s_Result) {
-        BsMenuMgr::s_Unknown950DB0 = Func7133A0(GetDesigns(), static_cast<u8>(m_Control.GetPressedIndex()));
+        BsMenuMgr::s_Unknown950DB0 = GetDesigns()->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex()));
         BsMenuMgr::s_Unknown950D26 = 1;
         Change(&BsMenuMyDesign::State_WindowOut);
         return;
@@ -1395,10 +1396,10 @@ bool BsMenuMyDesign::BuildWallDisplayChoices()
 // 0x0025A630 (name is ours)
 void BsMenuMyDesign::Action_RoomClothes()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1406,10 +1407,10 @@ void BsMenuMyDesign::Action_RoomClothes()
 // 0x0025A6B8 (name is ours)
 void BsMenuMyDesign::Action_RoomUmbrella()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_CUSTOM_DESIGN_UMBRELLA,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1417,10 +1418,10 @@ void BsMenuMyDesign::Action_RoomUmbrella()
 // 0x0025A740 (name is ours)
 void BsMenuMyDesign::Action_WallClothes()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_CUSTOM_DESIGN_T_SHIRT_WALL,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     ftr::AddWallClothesInitiative(&arg.item);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
@@ -1429,10 +1430,10 @@ void BsMenuMyDesign::Action_WallClothes()
 // 0x0025A7D0 (name is ours)
 void BsMenuMyDesign::Action_WallCanvas()
 {
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     BsFtrMgr::CreateFtrArg arg;
     BsFtrMgr::FindPlaceOfMyDesign(&arg, SvFgName::NAME_PATTERN_WALL_CANVAS,
-                                  Func7133A0(designs, static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
+                                  designs->GetOrderedIndex(static_cast<u8>(m_Control.GetPressedIndex())), 1, false);
     BsFtrMgr::CreateFtrActor(arg);
     Change(&BsMenuMyDesign::State_Layer1End);
 }
@@ -1724,12 +1725,13 @@ void BsMenuMyDesign::SetupIcons()
     description.format = nw::gfx::res::ResTexture::FORMAT_RGBA4;
     description.isCleared = false;
     description.isAllocated = true;
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     for (u32 i = 0; i < DESIGN_NUM; i++) {
         MyDesignDragIconNode* node = &m_Nodes[i];
         node->Setup(i, &m_Reader);
         node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-        node->m_pDesign = const_cast<SvMyDesign*>(Func7133B4(designs, Func7133A0(designs, static_cast<u8>(i))));
+        node->m_pDesign = const_cast<SvMyDesign*>(
+            static_cast<const SvPlayerDesigns*>(designs)->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i))));
         node->Refresh();
         node->MyDesignDragIconNode::SetSounds(true);
         g_FormatBuffer.format("%s_%02d", "B_dsgn", i);

@@ -1408,7 +1408,7 @@ oml::framework::Result AcNpc::Calc()
         m_Flags.Set(FLAG_MATRIX_DIRTY, true);
     }
     if (isFalling) {
-        m_MoveTest.Test(static_cast<const nn::math::VEC3*>(&m_Position), static_cast<const nn::math::VEC3*>(&m_BackupPosition), this, 15.5f, 2,
+        m_MoveTest.Test(static_cast<nn::math::VEC3*>(&m_Position), static_cast<const nn::math::VEC3*>(&m_BackupPosition), this, 15.5f, 2,
                         bgcheck::MoveTest::GetDefaultMask(), 0);
     } else {
         if (!IsFlag(FLAG_FIXED_HEIGHT)) {

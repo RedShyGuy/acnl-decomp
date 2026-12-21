@@ -667,7 +667,7 @@ bool PlayerModel::ExchangeParts()
     const s32 handBone = m_BoneIndices[BONE_R_HAND];
     ExchangeBankKeywordUnknown3 skinColor;
     Func20D3E8(&skinColor, m_Tan);
-    const SvMyDesign* designs = GetPlayerOfAppearance(m_pAppearance)->patterns;
+    const SvPlayerDesigns* designs = &GetPlayerOfAppearance(m_pAppearance)->designs;
 
     // the cap, the head and the accessory: all loaded first, then one shown per frame
     PlayerCapBank* cap = GetCapBank();

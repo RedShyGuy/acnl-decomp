@@ -1690,13 +1690,13 @@ bool AcPlayer::ApplyMove(u32 kind)
     }
     if (!isTested) {
         m_MoveTest.Reset();
-    } else if (m_MoveTest.IsHit(15)) {
+    } else if (m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
         m_Unknown1552 = 8;
     }
     if (!isControlled) {
         return true;
     }
-    if (isTested && m_MoveTest.IsHit(16)) {
+    if (isTested && m_MoveTest.IsHit(bgcheck::MoveTest::RAISED_TO_GROUND)) {
         u32 i;
         for (i = 0; i < 5; i++) {
             const nn::math::VEC3 position(m_Position.x + s_CheckOffsets[i].x, m_Position.y + s_CheckOffsets[i].y,
@@ -1710,7 +1710,7 @@ bool AcPlayer::ApplyMove(u32 kind)
             m_Unknown1558 = m_Position;
         }
     }
-    m_State.flags.Set(PlayerState::FLAG_UNKNOWN_4, isReset || m_MoveTest.IsHit(15));
+    m_State.flags.Set(PlayerState::FLAG_UNKNOWN_4, isReset || m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES));
     if (m_State.flags.Test(PlayerState::FLAG_SWIMMING)) {
         nn::math::VEC3 min;
         nn::math::VEC3 max;
@@ -2329,10 +2329,10 @@ void AcPlayer::PutRunSmoke(const nn::math::VEC3* position, const math::Angle16* 
     if (m_ActionFlags.Test(ACTION_FLAG_IS_INDOOR) || m_ActionFlags.Test(ACTION_FLAG_UNKNOWN_23)) {
         return;
     }
-    if (m_MoveTest.IsHit(1)) {
+    if (m_MoveTest.IsHit(bgcheck::MoveTest::HIT_FRONT)) {
         return;
     }
-    if (m_MoveTest.IsHit(15)) {
+    if (m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES)) {
         const f32 moved = std::sqrt(GetDistanceSquaredXZ(&m_Position, &m_BackupPosition));
         if (Func651E94() > moved) {
             return;

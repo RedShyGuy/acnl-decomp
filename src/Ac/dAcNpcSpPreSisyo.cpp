@@ -98,7 +98,7 @@ void AcNpcSpPreSisyo::UpdateStateWander()
     if (m_WaitTimer.value != 0) {
         m_WaitTimer.value--;
     }
-    if (m_Speed != 0.0f && (m_Body.IsTouching(1) || m_Body.IsTouching(2) || m_MoveTest.IsHit(15))) {
+    if (m_Speed != 0.0f && (m_Body.IsTouching(1) || m_Body.IsTouching(2) || m_MoveTest.IsHit(bgcheck::MoveTest::HIT_SIDES))) {
         if (m_StuckFrames.value != static_cast<u32>(-1)) {
             m_StuckFrames.value++;
         }

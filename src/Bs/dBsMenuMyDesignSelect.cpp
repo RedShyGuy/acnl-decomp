@@ -39,9 +39,9 @@ const u32 ICON_HEAP_SIZE = 0x6400;
 const s32 ICON_TEXTURE_SIZE = 32;
 
 // the designs of the current player
-DECOMP_ALWAYS_INLINE SvMyDesign* GetDesigns()
+DECOMP_ALWAYS_INLINE SvPlayerDesigns* GetDesigns()
 {
-    return g_PlayerWork.own.pPlayer->patterns;
+    return &g_PlayerWork.own.pPlayer->designs;
 }
 } // namespace
 
@@ -229,8 +229,8 @@ void BsMenuMyDesignSelect::State_Main()
 {
     DragIconControl* control = &m_Control;
     if (control->UpdateNameWindow(&m_NameWindow, &m_NameIndex, &m_PendingNameIndex, &DragIconControl::GetNameIndex)) {
-        SvMyDesign* designs = GetDesigns();
-        DesignWords words(Func713388(designs, Func7133A0(designs, static_cast<u8>(m_NameIndex))));
+        SvPlayerDesigns* designs = GetDesigns();
+        DesignWords words(designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(m_NameIndex))));
         m_NameWindow.Open(&words.title, m_Nodes[m_NameIndex].GetParentPane(), &VEC3_ZERO);
     }
     ControlButtonBase* buttons = &m_Buttons.m_Control;
@@ -277,7 +277,7 @@ void BsMenuMyDesignSelect::Trans_Undress()
 {
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (player != NULL) {
-        PlayerTakeOffDesign(Func7133A0(player->patterns, static_cast<u8>(m_Selected)));
+        PlayerTakeOffDesign(player->designs.GetOrderedIndex(static_cast<u8>(m_Selected)));
     }
     m_IsBusy = true;
 }
@@ -394,7 +394,7 @@ oml::framework::Result BsMenuMyDesignSelect::Finalize()
     if (m_Buttons.m_Control.GetDecidedIndex() != Control2Button::BUTTON_RIGHT) {
         BsMenuMgr::s_Result = 0;
     } else {
-        BsMenuMgr::s_Unknown950DB0 = Func7133A0(g_PlayerWork.own.pPlayer->patterns, static_cast<u8>(m_Selected));
+        BsMenuMgr::s_Unknown950DB0 = g_PlayerWork.own.pPlayer->designs.GetOrderedIndex(static_cast<u8>(m_Selected));
         BsMenuMgr::s_Result = 1;
     }
     return oml::framework::RESULT_SUCCESS;
@@ -415,13 +415,14 @@ void BsMenuMyDesignSelect::SetupIcons()
     description.format = nw::gfx::res::ResTexture::FORMAT_RGBA4;
     description.isCleared = false;
     description.isAllocated = true;
-    SvMyDesign* designs = GetDesigns();
+    SvPlayerDesigns* designs = GetDesigns();
     for (u32 i = 0; i < DESIGN_NUM; i++) {
-        Func713388(designs, Func7133A0(designs, static_cast<u8>(i)));
+        designs->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i)));
         MyDesignDragIconNode* node = &m_Nodes[i];
         node->Setup(i, &m_Reader);
         node->m_Texture = nw::gfx::res::ResImageTexture::CreateDynamic(description, &m_Allocator);
-        node->m_pDesign = const_cast<SvMyDesign*>(Func7133B4(designs, Func7133A0(designs, static_cast<u8>(i))));
+        node->m_pDesign = const_cast<SvMyDesign*>(
+            static_cast<const SvPlayerDesigns*>(designs)->GetDesign(designs->GetOrderedIndex(static_cast<u8>(i))));
         node->Refresh();
         node->MyDesignDragIconNode::SetSounds(false);
         g_FormatBuffer.format("%s_%02d", "B_dsgn", i);

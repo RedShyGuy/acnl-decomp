@@ -343,7 +343,7 @@ void BsFireworkMgr::FireDesign(s32 index)
     const u32 design = Func725C54(&GetGardenPlus()->data.townData.unk_0x1C7A8, index);
     SvPlayer* svPlayer = GetGardenPlus()->data.players.Get(player & 0xFF);
     if (svPlayer != NULL && svPlayer->playerInfo.IsValid()) {
-        const SvMyDesign* myDesign = Func713388(svPlayer->patterns, design);
+        const SvMyDesign* myDesign = svPlayer->designs.GetDesign(design);
         env::StartFlash(SvFgName::Func6BBA4C(myDesign->mainColors & 0xF) & 0xFF, FLASH_FRAMES, 40, 90);
     }
     if (PlayerIsOwnSaveValid() && !GetGardenData()->townData.townFlags.unk_0xE_1) {

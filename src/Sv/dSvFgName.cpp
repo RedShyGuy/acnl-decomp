@@ -2763,7 +2763,7 @@ design:
         if (player == NULL) {
             return false;
         }
-        const SvMyDesign* design = Func7133B4(player->patterns, index);
+        const SvMyDesign* design = player->designs.GetDesign(index);
         if (design == NULL || !design->creatorData.IsSamePersonalId(&player->playerInfo)) {
             return false;
         }

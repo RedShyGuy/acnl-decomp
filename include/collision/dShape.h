@@ -45,7 +45,7 @@ struct Contact
 {
     // (empty; the arrays of contacts are built with __aeabi_vec_ctor)
     Contact(); // 0x006F8EB4
-    Contact& operator=(const Contact& other); // 0x006F8E90
+    Contact(const Contact& other); // 0x006F8E90
 
     nn::math::VEC3 point;  // 0x00
     nn::math::VEC3 normal; // 0x0C

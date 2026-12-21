@@ -66,7 +66,7 @@ s32 PosterTalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& nod
             if (player != NULL) {
                 SvMuseumExhibit* exhibit = GetGardenData()->townData.museum.GetExhibit(static_cast<u8>(m_Index));
                 exhibit->exhibitPoster.Assign(
-                    static_cast<SvMyDesign*>(Func20C4C8(player->patterns, BsMenuMgr::s_Unknown950DB0)));
+                    static_cast<SvMyDesign*>(player->designs.GetDesign(BsMenuMgr::s_Unknown950DB0)));
             }
         }
         break;

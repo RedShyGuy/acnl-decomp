@@ -176,9 +176,9 @@ void BsReturnSaveMgr::UpdateLoad()
         SoundMgr::SOnGameLoaded();
         SvPlayer* player = SvGetCurrentPlayer();
         for (u32 i = 0; i < 10; i++) {
-            player->patterns[i].Assign(&m_Patterns[i]);
+            player->designs.patterns[i].Assign(&m_Designs.patterns[i]);
         }
-        std::memcpy(player->patternOrder, m_PatternOrder, sizeof(m_PatternOrder));
+        std::memcpy(player->designs.patternOrder, m_Designs.patternOrder, sizeof(m_Designs.patternOrder));
         SvGetCurrentPlayer()->unk_0x8F99 = m_PlayerUnk8F99;
         SvStorageDataUnk14CB4* storage = GetStorage(GetSharedData());
         std::memcpy(&storage->unk_0x208, &m_StorageUnk208, sizeof(m_StorageUnk208));
@@ -237,9 +237,9 @@ oml::framework::Result BsReturnSaveMgr::Initialize()
     DataStore::createInstance(NULL);
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     for (u32 i = 0; i < 10; i++) {
-        m_Patterns[i].Assign(&player->patterns[i]);
+        m_Designs.patterns[i].Assign(&player->designs.patterns[i]);
     }
-    std::memcpy(m_PatternOrder, player->patternOrder, sizeof(m_PatternOrder));
+    std::memcpy(m_Designs.patternOrder, player->designs.patternOrder, sizeof(m_Designs.patternOrder));
     m_PlayerUnk8F99 = g_PlayerWork.own.pPlayer->unk_0x8F99;
     const SvStorageDataUnk14CB4* storage = GetStorage(&GetGardenPlus()->sharedData);
     m_StorageUnk214 = storage->unk_0x214;

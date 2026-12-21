@@ -897,13 +897,3 @@ void Func27A698(SvDesignStand* stands, s32 days)
         }
     }
 }
-
-// (a design of an array of designs; the array itself for 10 or more)
-// 0x007133B4
-const SvMyDesign* Func7133B4(const SvMyDesign* designs, u32 index)
-{
-    if (index < 10) {
-        return designs + index;
-    }
-    return designs;
-}

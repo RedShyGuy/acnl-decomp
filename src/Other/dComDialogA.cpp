@@ -455,8 +455,8 @@ void ComDialogA::InsertPerson(script::UiMgr* ui, void* arg)
 void ComDialogA::InsertDesign(script::UiMgr* ui, void* arg)
 {
     SvPlayer* player = SvGetCurrentPlayer();
-    const u8 slot = Func7133A0(player->patterns, static_cast<u8>(g_CommonDialogArg.wordKind));
-    const DesignWords words(static_cast<SvMyDesign*>(Func20C4C8(player->patterns, slot)));
+    const u8 slot = player->designs.GetOrderedIndex(static_cast<u8>(g_CommonDialogArg.wordKind));
+    const DesignWords words(static_cast<SvMyDesign*>(player->designs.GetDesign(slot)));
     ui->GetPhrase()->SetWord2B4(words.creator, 0);
     ui->GetPhrase()->SetTag17_5(words.title);
 }
@@ -497,8 +497,8 @@ void ComDialogA::SetupText()
         break;
     default: {
         SvPlayer* player = SvGetCurrentPlayer();
-        const u8 slot = Func7133A0(player->patterns, static_cast<u8>(g_CommonDialogArg.wordKind));
-        const DesignWords words(static_cast<SvMyDesign*>(Func20C4C8(player->patterns, slot)));
+        const u8 slot = player->designs.GetOrderedIndex(static_cast<u8>(g_CommonDialogArg.wordKind));
+        const DesignWords words(static_cast<SvMyDesign*>(player->designs.GetDesign(slot)));
         script::UiMgr::s_pInstance->GetPhrase()->SetWord2B4(words.creator, 0);
         script::UiMgr::s_pInstance->GetPhrase()->SetTag17_5(words.title);
         break;

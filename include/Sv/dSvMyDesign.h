@@ -230,13 +230,3 @@ void AssignDesign(SvMyDesign* design, const SvMyDesign* src); // 0x006AB940
 void SwapDesigns(SvMyDesign* a, SvMyDesign* b); // 0x006AB95C
 // (the designs of the current player changed as a guest: their bits to ftr::RemoveDesignObjects, the flags cleared; false: none)
 bool Func6ABAE4(); // 0x006ABAE4
-
-// (game code, not decompiled yet; names after the addresses) the designs of a player: the design of an index (two copies),
-// the flags isGuestDesign cleared, one of them is set
-void* Func20C50C(SvMyDesign* designs, u32 index); // 0x0020C50C
-// the places a and b of the order of the designs (SvPlayer::patternOrder) are swapped
-void Func20C5B4(SvMyDesign* designs, u32 a, u32 b); // 0x0020C5B4
-// the design of an index (0..9) becomes a copy of src (false: no such design)
-bool Func20C4E0(SvMyDesign* designs, u32 index, const SvMyDesign* src); // 0x0020C4E0
-void Func20C524(SvMyDesign* designs); // 0x0020C524
-bool Func7133CC(const SvMyDesign* designs); // 0x007133CC

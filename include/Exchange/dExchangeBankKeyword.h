@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "Bank/bank_Extern.h"
 #include "Sv/dSvFgName.h"
+#include "Sv/dSvPlayer.h"
 
 // The keywords of the exchange banks: what a slot holds (class names from the template arguments in the RTTI; the
 // members are ours, their meanings are unknown so far). EMPTY is the item of an empty keyword (NAME_EMPTY 0x7FFE or
@@ -41,11 +42,11 @@ struct ExchangeBankKeywordMyDesignFgNameEx
     ExchangeBankKeywordMyDesignFgNameEx() : m_Name(static_cast<SvFgName::ID>(EMPTY)), m_pUnknown4(NULL), m_pUnknown8(NULL) {}
     explicit ExchangeBankKeywordMyDesignFgNameEx(const SvFgName& name) : m_Name(name), m_pUnknown4(NULL), m_pUnknown8(NULL) {}
     // (PlayerModel) an item with the designs of a player (SvPlayerUnk0::patterns)
-    ExchangeBankKeywordMyDesignFgNameEx(const SvFgName& name, const SvMyDesign* designs)
+    ExchangeBankKeywordMyDesignFgNameEx(const SvFgName& name, const SvPlayerDesigns* designs)
         : m_Name(name), m_pUnknown4(designs), m_pUnknown8(NULL)
     {
     }
-    ExchangeBankKeywordMyDesignFgNameEx(const SvFgName& name, const SvMyDesign* designs,
+    ExchangeBankKeywordMyDesignFgNameEx(const SvFgName& name, const SvPlayerDesigns* designs,
                                         const ExchangeBankKeywordUnknown3& color)
         : m_Name(name), m_pUnknown4(designs), m_pUnknown8(NULL), m_UnknownC(color)
     {
@@ -71,11 +72,11 @@ struct ExchangeBankKeywordMyDesignFgNameEx
         if (m_pUnknown4 == NULL) {
             return NULL;
         }
-        return Func7133B4(m_pUnknown4, index);
+        return m_pUnknown4->GetDesign(index);
     }
 
     SvFgName m_Name;                       // 0x0
-    const SvMyDesign* m_pUnknown4;         // 0x4 (Func7133B4 gives the data from it when m_pUnknown8 is NULL)
+    const SvPlayerDesigns* m_pUnknown4;    // 0x4 (the designs of the player; GetDesign gives the data when m_pUnknown8 is NULL)
     const void* m_pUnknown8;               // 0x8 (data passed to the item loader)
     ExchangeBankKeywordUnknown3 m_UnknownC; // 0xC
 };
@@ -85,7 +86,7 @@ struct PlayerCapBankKeyword : public ExchangeBankKeywordMyDesignFgNameEx<SvFgNam
 {
     PlayerCapBankKeyword() : m_HairColor(-1) {}
     // (PlayerModel) the cap item with the designs of the player, the skin color and the hair color
-    PlayerCapBankKeyword(const SvFgName& name, const SvMyDesign* designs, const ExchangeBankKeywordUnknown3& color,
+    PlayerCapBankKeyword(const SvFgName& name, const SvPlayerDesigns* designs, const ExchangeBankKeywordUnknown3& color,
                          s32 hairColor)
         : ExchangeBankKeywordMyDesignFgNameEx<SvFgName::NAME_EMPTY>(name, designs, color), m_HairColor(hairColor)
     {

@@ -143,7 +143,7 @@ bool Func5C4948(); // 0x005C4948
 // the player number no plays no save number any more (for the own player number also no own player)
 void PlayerClearSaveNo(u32 no); // 0x005C4ED0
 // the design the hat of the player of saveNo shows (NULL: no player, or the hat shows no design)
-SvMyDesign* PlayerGetHatDesign(PlayerSaveNumber saveNo); // 0x005C4F70
+const SvMyDesign* PlayerGetHatDesign(PlayerSaveNumber saveNo); // 0x005C4F70
 // the player sits in the boat (BOAT_SITTING, or SIT_TALK there)
 bool PlayerIsSittingInBoat(netgame::PlayerNo player); // 0x005C505C
 // (the functions only the CRO modules call; names are ours)
@@ -268,8 +268,8 @@ void PlayerSaveStates(); // 0x005C5874
 // the house of the own player's save number (NULL for a player of another town; name is ours)
 SvPlayerHouse* PlayerGetOwnHouse(); // 0x005C58D0
 // the design (SvPlayer::patterns) the player of saveNo holds / wears as top (NULL: none; names are ours)
-SvMyDesign* PlayerGetHeldItemDesign(PlayerSaveNumber saveNo); // 0x005C5A0C
-SvMyDesign* PlayerGetTopWearDesign(PlayerSaveNumber saveNo); // 0x005C5AA0
+const SvMyDesign* PlayerGetHeldItemDesign(PlayerSaveNumber saveNo); // 0x005C5A0C
+const SvMyDesign* PlayerGetTopWearDesign(PlayerSaveNumber saveNo); // 0x005C5AA0
 // PlayerCanStartPoseTalk with LIE / STAND / SIT, strict (names are ours)
 bool PlayerCanStartLieTalk(); // 0x005C5B34
 bool PlayerCanStartStandTalk(); // 0x005C5B40

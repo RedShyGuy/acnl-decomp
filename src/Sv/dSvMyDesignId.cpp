@@ -81,7 +81,9 @@ SvMyDesign* GetDesign(u16 id)
     const u32 sub = (id >> 4) & 15;
     switch ((id >> 8) & 15) {
     case DESIGN_KIND_PLAYER:
-        return static_cast<SvMyDesign*>(Func20C50C(SvGetPlayer(static_cast<PlayerSaveNumber>(sub))->patterns, index));
+        // (the original calls the const copy of GetDesign)
+        return const_cast<SvMyDesign*>(
+            static_cast<const SvPlayerDesigns&>(SvGetPlayer(static_cast<PlayerSaveNumber>(sub))->designs).GetDesign(index));
     case DESIGN_KIND_VILLAGER:
         return &GetGardenData()->GetNpcData()->villagers.Func305AC0(sub)->pattern;
     case DESIGN_KIND_DISPLAY:
@@ -113,12 +115,12 @@ void UnregisterDesignLoader(item::ResLoader* loader)
 u16 FindDesignId(const SvMyDesign* design)
 {
     for (u16 player = 0; player < 8; player++) {
-        SvPlayer* svPlayer = SvGetPlayer(static_cast<PlayerSaveNumber>(player & 0xFF));
+        const SvPlayer* svPlayer = SvGetPlayer(static_cast<PlayerSaveNumber>(player & 0xFF));
         if (svPlayer == NULL) {
             continue;
         }
         for (u16 i = 0; i < 10; i++) {
-            if (Func20C50C(svPlayer->patterns, i) == design) {
+            if (svPlayer->designs.GetDesign(i) == design) {
                 return (DESIGN_KIND_PLAYER << 8) | (player << 4) | i;
             }
         }
@@ -230,17 +232,17 @@ bool Func6ABAE4()
     if (player == NULL) {
         return false;
     }
-    SvMyDesign* designs = player->patterns;
-    if (!Func7133CC(designs)) {
+    SvPlayerDesigns* designs = &player->designs;
+    if (!designs->HasGuestDesign()) {
         return false;
     }
     u8 bits[2] = {0, 0};
     for (u32 i = 0; i < 10; i++) {
-        if (static_cast<SvMyDesign*>(Func20C4C8(designs, i))->isGuestDesign && i < 10) {
+        if (static_cast<SvMyDesign*>(designs->GetDesign(i))->isGuestDesign && i < 10) {
             bits[i >> 3] |= 1 << (i & 7);
         }
     }
-    Func20C524(designs);
+    designs->ClearGuestDesignFlags();
     ftr::RemoveDesignObjects(netgame::GetDefaultSaveNo(4), bits);
     return true;
 }

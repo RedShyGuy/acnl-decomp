@@ -2895,9 +2895,9 @@ void PlayerClearSaveNo(u32 no)
 }
 
 // 0x005C4F70 (name is ours)
-SvMyDesign* PlayerGetHatDesign(PlayerSaveNumber saveNo)
+const SvMyDesign* PlayerGetHatDesign(PlayerSaveNumber saveNo)
 {
-    SvPlayer* player = SvGetPlayer(saveNo);
+    const SvPlayer* player = SvGetPlayer(saveNo);
     if (player == NULL) {
         return NULL;
     }
@@ -2905,7 +2905,7 @@ SvMyDesign* PlayerGetHatDesign(PlayerSaveNumber saveNo)
     if (!Func76BBF0(&hat) && !Func76BA5C(&hat)) {
         return NULL;
     }
-    return static_cast<SvMyDesign*>(Func20C50C(player->patterns, hat.Func76CAE0() % 10));
+    return player->designs.GetDesign(hat.Func76CAE0() % 10);
 }
 
 // 0x005C5004 (name is ours)
@@ -3253,9 +3253,9 @@ SvPlayer* netgame::GetSvPlayer(PlayerNo player)
 }
 
 // 0x005C5A0C (name is ours)
-SvMyDesign* PlayerGetHeldItemDesign(PlayerSaveNumber saveNo)
+const SvMyDesign* PlayerGetHeldItemDesign(PlayerSaveNumber saveNo)
 {
-    SvPlayer* player = SvGetPlayer(saveNo);
+    const SvPlayer* player = SvGetPlayer(saveNo);
     if (player == NULL) {
         return NULL;
     }
@@ -3263,13 +3263,13 @@ SvMyDesign* PlayerGetHeldItemDesign(PlayerSaveNumber saveNo)
     if (!Func76BBF0(&item) && !Func76BA5C(&item)) {
         return NULL;
     }
-    return static_cast<SvMyDesign*>(Func20C50C(player->patterns, item.Func76CAE0() % 10));
+    return player->designs.GetDesign(item.Func76CAE0() % 10);
 }
 
 // 0x005C5AA0 (name is ours)
-SvMyDesign* PlayerGetTopWearDesign(PlayerSaveNumber saveNo)
+const SvMyDesign* PlayerGetTopWearDesign(PlayerSaveNumber saveNo)
 {
-    SvPlayer* player = SvGetPlayer(saveNo);
+    const SvPlayer* player = SvGetPlayer(saveNo);
     if (player == NULL) {
         return NULL;
     }
@@ -3277,7 +3277,7 @@ SvMyDesign* PlayerGetTopWearDesign(PlayerSaveNumber saveNo)
     if (!Func76BBF0(&top) && !Func76BA5C(&top)) {
         return NULL;
     }
-    return static_cast<SvMyDesign*>(Func20C50C(player->patterns, top.Func76CAE0() % 10));
+    return player->designs.GetDesign(top.Func76CAE0() % 10);
 }
 
 // 0x005C5B34 (name is ours)
@@ -3391,7 +3391,7 @@ bool PlayerWearDesignHat(u32 slot, u32 hatType)
     SvFgName item;
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (slot < 10 && player != NULL) {
-        const SvMyDesign* design = Func713388(player->patterns, slot);
+        const SvMyDesign* design = player->designs.GetDesign(slot);
         if (hatType - SvMyDesign::PATTERN_TYPE_HORNED_HAT > 1) {
             hatType = design->GetHatType();
         }
@@ -4284,7 +4284,7 @@ DECOMP_ALWAYS_INLINE SvFgName MakeDesignHat(u32 slot, u32 hatType)
         return SvFgName::s_Empty;
     }
     if (hatType - SvMyDesign::PATTERN_TYPE_HORNED_HAT > 1) {
-        hatType = Func713388(player->patterns, slot)->GetHatType();
+        hatType = player->designs.GetDesign(slot)->GetHatType();
     }
     SvFgName::Name id;
     if (hatType == SvMyDesign::PATTERN_TYPE_HORNED_HAT) {
@@ -4309,7 +4309,7 @@ DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE SvFgName PlayerMakeDesignItem(u32 slot)
     if (slot >= 10 || g_PlayerWork.own.pPlayer == NULL) {
         return SvFgName::s_Empty;
     }
-    const u8 type = Func713388(g_PlayerWork.own.pPlayer->patterns, slot)->patternType;
+    const u8 type = g_PlayerWork.own.pPlayer->designs.GetDesign(slot)->patternType;
     if (static_cast<u32>(type - SvMyDesign::PATTERN_TYPE_HORNED_HAT) <= 1u) {
         return MakeDesignHat(slot, SvMyDesign::PATTERN_TYPE_FROM_DESIGN);
     }
@@ -5171,7 +5171,7 @@ DECOMP_NOINLINE SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType)
     if (player == NULL) {
         return SvFgName::s_Empty;
     }
-    const SvMyDesign* design = Func713388(player->patterns, slot);
+    const SvMyDesign* design = player->designs.GetDesign(slot);
     if (clothesType > SvMyDesign::PATTERN_TYPE_SLEEVELESS_SHIRT) {
         clothesType = design->GetClothesType();
     }

@@ -49,9 +49,8 @@ public:
 
     u8 _unk8D[3];                               // (the tail padding of ITalkRecept stays free: SvMyDesign is word
                                                 // aligned in the original)
-    SvMyDesign m_Patterns[10];                  // 0x0090 SvPlayer::patterns
-    u8 m_PatternOrder[10];                      // 0x54F0 SvPlayer::patternOrder
-    u8 _unk54FA[6];
+    SvPlayerDesigns m_Designs;                  // 0x0090 SvPlayer::designs
+    u8 _unk54FC[4];
     SvStorageDataUnk14CB4Unk208 m_StorageUnk208; // 0x5500 SvStorageDataUnk14CB4::unk_0x208
     u32 m_StorageUnk214;                        // 0x550C SvStorageDataUnk14CB4::unk_0x214
     SvPlayerUnk8F99 m_PlayerUnk8F99;            // 0x5510 SvPlayer::unk_0x8F99
@@ -61,7 +60,7 @@ public:
     u8 m_DataStoreStep;                         // 0x55B9
     u8 m_SaveStep;                              // 0x55BA
 };
-ASSERT_OFFSET(BsReturnSaveMgr, m_Patterns, 0x90);
+ASSERT_OFFSET(BsReturnSaveMgr, m_Designs, 0x90);
 ASSERT_OFFSET(BsReturnSaveMgr, m_PlayerUnk8F99, 0x5510);
 ASSERT_OFFSET(BsReturnSaveMgr, m_Request, 0x5580);
 ASSERT_SIZE(BsReturnSaveMgr, 0x55C0);
