@@ -17,11 +17,11 @@ public:
     _DDL_GameSession() : m_StructureVersion(0) {}
     virtual nn::nex::Gathering* Clone() const; // 0x0072B814 slot 0x08 | fefates:bytes
     virtual nn::nex::String GetGatheringType() const { return String(L"GameSession"); } // 0x0072B7CC slot 0x0C | mk7dlp:bytes
-    virtual bool IsA(const nn::nex::String& typeName) const { return String::IsEqual(typeName.m_pString, L"GameSession"); } // 0x0072B7EC slot 0x10
+    virtual bool IsA(const nn::nex::String& typeName) const { return typeName.IsEqual(L"GameSession"); } // 0x0072B7EC slot 0x10
     // 0x0072B8B4 slot 0x14
     virtual bool IsAKindOf(const nn::nex::String& typeName) const
     {
-        return String::IsEqual(typeName.m_pString, L"GameSession") || Gathering::IsAKindOf(typeName);
+        return typeName.IsEqual(L"GameSession") || Gathering::IsAKindOf(typeName);
     }
     virtual void StreamIn(nn::nex::Message* pMessage) const { Add(pMessage, *this); } // 0x0072B844 slot 0x18 | fefates:bytes
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x00383F88 slot 0x1C | fefates:bytes

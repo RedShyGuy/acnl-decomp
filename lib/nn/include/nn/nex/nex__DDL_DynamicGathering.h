@@ -22,11 +22,11 @@ public:
     // 0x0039B6B8 slot 0x04 | fefates:bytes (deleting dtor)
     virtual nn::nex::Gathering* Clone() const; // 0x0072CECC slot 0x08 | fefates:bytes
     virtual nn::nex::String GetGatheringType() const { return String(L"DynamicGathering"); } // 0x0072CE6C slot 0x0C | mk7dlp:bytes
-    virtual bool IsA(const nn::nex::String& typeName) const { return String::IsEqual(typeName.m_pString, L"DynamicGathering"); } // 0x0072CE98 slot 0x10
+    virtual bool IsA(const nn::nex::String& typeName) const { return typeName.IsEqual(L"DynamicGathering"); } // 0x0072CE98 slot 0x10
     // 0x0072CF48 slot 0x14
     virtual bool IsAKindOf(const nn::nex::String& typeName) const
     {
-        return String::IsEqual(typeName.m_pString, L"DynamicGathering") || Gathering::IsAKindOf(typeName);
+        return typeName.IsEqual(L"DynamicGathering") || Gathering::IsAKindOf(typeName);
     }
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x003846C8 slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x0039B66C slot 0x1C | fefates:bytes

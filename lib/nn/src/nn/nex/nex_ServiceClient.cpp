@@ -106,5 +106,11 @@ nn::nex::ProtocolRegistry* nn::nex::ServiceClient::GetProtocolRegistry() const
     return RVClientCore::GetInstance()->m_pProtocolRegistry;
 }
 
+// (name is ours; see the header)
+bool nn::nex::ServiceClient::UnregisterProtocol(nn::nex::ClientProtocol* pProtocol)
+{
+    return true;
+}
+
 } // namespace nex
 } // namespace nn

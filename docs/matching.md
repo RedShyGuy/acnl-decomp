@@ -24,6 +24,13 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - `bl X; pop {..., pc}` instead of the tail call `b X`: X is an inline function (header) or a template
   that was emitted in this file but not inlined. `b X` is an ordinary function.
 - Functions that the original always calls belong in the .cpp, not inline in the header.
+- ARMCC inlines a function that is not tiny only at a few call sites per file (about 7); with more, every
+  call goes to an out-of-line copy. Its cost estimate counts the source form: a helper class around an
+  intrinsic makes an inline function too expensive (nn::os `AtomicAdd` with `__ldrex`/`__strex` directly
+  in the loop is inlined at every nex `ReleaseRef`, the version over `ExclusiveAccess` was not). An
+  unused return value counts too (`ReleaseRef` returns nothing).
+- The nex blobs (`*_Blob.cpp`) are real: the static initializers of the original are named after them
+  (`__sti___25_RendezVousClient_Blob_cpp`).
 - A derived destructor that only destroys its base: callers in other files call the base destructor
   directly, so the derived destructor is `virtual ~X() {}` inline in the header.
 
@@ -49,6 +56,12 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
 - `nop` in a destructor chain or a function: the call of an empty function that is defined out of line
   in a .cpp (armlink removed the call).
 - A missing empty base destructor: `virtual ~X() {}` inline in the header.
+- Any statement in a destructor body keeps the vptr store, even one that compiles to nothing
+  (`(void)0`, a call of an empty inline function); an empty body drops it.
+- `mov r0, #imm` where a call with its arguments set up should be: armlink put the only instruction of
+  a tiny function (`return true;`) in the place of the call. The function is out of line in another
+  file than its callers; the body itself may be gone from the binary (nex
+  `ServiceClient::UnregisterProtocol`).
 
 ## Results and locks
 
@@ -91,6 +104,12 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   `memcpy` (0x2F85E4), `__rt_memcpy_w`, `__rt_memclr`, ... `tools/decomp/addresses.py` maps the names.
 - Some pia files call `nnnstdMemCpy` / `nnnstdMemMove` instead of `memcpy` / `memmove`; the call target
   shows which one.
+
+## Constants
+
+- A constant bound to a `const T&` parameter (nex `qResult(const int&)`) is loaded from an object when it
+  is a `const int` variable or a `static const` member; the original folds it or makes a temporary on
+  the stack, so such constants are enumerators (nex result codes, `qResult::SUCCESS`).
 
 ## Other patterns
 

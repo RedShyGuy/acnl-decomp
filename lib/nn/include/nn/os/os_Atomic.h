@@ -84,25 +84,19 @@ private:
 // Atomically adds delta, returns the new value.
 inline s32 AtomicAdd(volatile s32* p, s32 delta)
 {
-    ExclusiveAccess<s32> access(p);
-    s32 value;
     s32 newValue;
     do {
-        value = access.Load();
-        newValue = value + delta;
-    } while (!access.Store(newValue));
+        newValue = __ldrex(p) + delta;
+    } while (__strex(newValue, p) != 0);
     return newValue;
 }
 
 inline s16 AtomicAdd(volatile s16* p, s16 delta)
 {
-    ExclusiveAccess<s16> access(p);
-    s16 value;
     s16 newValue;
     do {
-        value = access.Load();
-        newValue = value + delta;
-    } while (!access.Store(newValue));
+        newValue = __ldrex(p) + delta;
+    } while (__strex(newValue, p) != 0);
     return newValue;
 }
 

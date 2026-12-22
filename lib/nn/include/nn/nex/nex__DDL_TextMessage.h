@@ -20,8 +20,8 @@ public:
     virtual ~_DDL_TextMessage() {} // 0x00384288 slot 0x00
     virtual nn::nex::Data* Clone() const; // 0x0072B950 slot 0x08
     virtual nn::nex::String GetDataType() const { return String(L"TextMessage"); } // 0x0072B908 slot 0x0C
-    virtual bool IsA(const nn::nex::String& name) const { return String::IsEqual(name.m_pString, L"TextMessage"); } // 0x0072B928 slot 0x10
-    virtual bool IsAKindOf(const nn::nex::String& name) const { return String::IsEqual(name.m_pString, L"TextMessage") || UserMessage::IsAKindOf(name); } // 0x0072BB0C slot 0x14
+    virtual bool IsA(const nn::nex::String& name) const { return name.IsEqual(L"TextMessage"); } // 0x0072B928 slot 0x10
+    virtual bool IsAKindOf(const nn::nex::String& name) const { return name.IsEqual(L"TextMessage") || UserMessage::IsAKindOf(name); } // 0x0072BB0C slot 0x14
     virtual void StreamIn(nn::nex::Message* pMessage) const { Add(pMessage, *this); } // 0x0072BA3C slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x00384120 slot 0x1C
 

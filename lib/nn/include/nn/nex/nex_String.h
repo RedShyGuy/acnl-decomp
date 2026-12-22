@@ -34,6 +34,8 @@ public:
     void Format(const wchar_t* pFormat, ...); // 0x003D1168 | fefates:bytes [tier B]
     // (null is the empty string)
     static bool IsEqual(const wchar_t* pA, const wchar_t* pB); // 0x003D11A4 | fefates:bytes [tier B]
+    // (inline) the same characters as pOther
+    bool IsEqual(const wchar_t* pOther) const { return IsEqual(m_pString, pOther); }
     // (inline) the same characters (a null string is an empty one)
     bool operator==(const String& other) const
     {

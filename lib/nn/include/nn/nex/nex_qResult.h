@@ -15,8 +15,11 @@ namespace nex {
 class qResult
 {
 public:
-    static const s32 SUCCESS = 0x00010001;
-    static const s32 FAILURE = static_cast<s32>(0x80010001);
+    enum
+    {
+        SUCCESS = 0x00010001,
+        FAILURE = static_cast<s32>(0x80010001)
+    };
 
     qResult(); // 0x003D4030 | mk7dlp:callseq-callee [tier A]
     qResult(const bool& isSuccess); // 0x003D3FDC | fefates:callgraph [tier C]

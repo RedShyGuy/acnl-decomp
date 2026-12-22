@@ -15,7 +15,7 @@ nn::nex::Data* nn::nex::_DDL_UserMessage::Clone() const
 // 0x0072BCB0 slot 0x14
 bool nn::nex::_DDL_UserMessage::IsAKindOf(const nn::nex::String& name) const
 {
-    return String::IsEqual(name.m_pString, L"UserMessage") || Data::IsAKindOf(name);
+    return name.IsEqual(L"UserMessage") || Data::IsAKindOf(name);
 }
 
 // 0x00384650 (name is ours)

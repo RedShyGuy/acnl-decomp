@@ -12,7 +12,7 @@ nn::nex::Data* nn::nex::_DDL_Data::Clone() const
 // 0x0072EBA8 slot 0x14
 bool nn::nex::_DDL_Data::IsAKindOf(const nn::nex::String& name) const
 {
-    return String::IsEqual(name.m_pString, L"Data");
+    return name.IsEqual(L"Data");
 }
 
 // 0x003D9AF4 slot 0x18

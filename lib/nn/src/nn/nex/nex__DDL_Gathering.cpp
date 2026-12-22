@@ -12,7 +12,7 @@ nn::nex::Gathering* nn::nex::_DDL_Gathering::Clone() const
 // 0x0072B44C slot 0x14
 bool nn::nex::_DDL_Gathering::IsAKindOf(const nn::nex::String& typeName) const
 {
-    return String::IsEqual(typeName.m_pString, L"Gathering");
+    return typeName.IsEqual(L"Gathering");
 }
 
 // 0x00375F80 (name is ours)

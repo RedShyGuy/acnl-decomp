@@ -59,8 +59,9 @@ public:
     // false if the registry does not take the responder (only a nop in the original at the end that
     // falls into ProtocolRegistry::RegisterProtocol)
     bool RegisterProtocol(nn::nex::ClientProtocol* pProtocol); // 0x00383520 | fefates:bytes [tier B]
-    // (inline; nothing is left of it in this build)
-    bool UnregisterProtocol(nn::nex::ClientProtocol* pProtocol) { return true; }
+    // (nothing is left of it in this build: armlink put its only instruction in the place of every
+    // call, so the body is not in the binary)
+    bool UnregisterProtocol(nn::nex::ClientProtocol* pProtocol);
     // the connection of the stream type (10: the secure one)
     nn::nex::EndPoint* GetConnection(unsigned short streamType) const; // 0x0072AAA4 | fefates:bytes [tier B]
     nn::nex::ProtocolRegistry* GetProtocolRegistry() const; // 0x0072AADC

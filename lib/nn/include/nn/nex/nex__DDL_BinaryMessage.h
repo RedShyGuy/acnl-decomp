@@ -20,11 +20,11 @@ public:
     virtual ~_DDL_BinaryMessage() {} // 0x00390F84 slot 0x00
     virtual nn::nex::Data* Clone() const; // 0x0072C5B8 slot 0x08
     virtual nn::nex::String GetDataType() const { return String(L"BinaryMessage"); } // 0x0072C568 slot 0x0C
-    virtual bool IsA(const nn::nex::String& name) const { return String::IsEqual(name.m_pString, L"BinaryMessage"); } // 0x0072C58C slot 0x10
+    virtual bool IsA(const nn::nex::String& name) const { return name.IsEqual(L"BinaryMessage"); } // 0x0072C58C slot 0x10
     // 0x0072C77C slot 0x14
     virtual bool IsAKindOf(const nn::nex::String& name) const
     {
-        return String::IsEqual(name.m_pString, L"BinaryMessage") || UserMessage::IsAKindOf(name);
+        return name.IsEqual(L"BinaryMessage") || UserMessage::IsAKindOf(name);
     }
     virtual void StreamIn(nn::nex::Message* pMessage) const { Add(pMessage, *this); } // 0x0072C6AC slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x00390E1C slot 0x1C

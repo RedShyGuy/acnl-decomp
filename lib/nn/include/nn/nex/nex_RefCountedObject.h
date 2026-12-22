@@ -19,15 +19,13 @@ public:
 
     // (inline)
     void AcquireRef() { nn::os::detail::AtomicAdd(&m_RefCount, 1); }
-    // (inline) true if the object was deleted
-    bool ReleaseRef()
+    // (inline) deletes the object when the last reference is released
+    void ReleaseRef()
     {
         if (nn::os::detail::AtomicAdd(&m_RefCount, -1) == 0 && !m_IsDeleted) {
             m_IsDeleted = true;
             delete this;
-            return true;
         }
-        return false;
     }
 
     volatile s32 m_RefCount; // 0x4
