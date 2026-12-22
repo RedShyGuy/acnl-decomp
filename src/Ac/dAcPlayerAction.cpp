@@ -87,8 +87,8 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
 
-#include <cstring>
-#include <cmath>
+#include <string.h>
+#include <math.h>
 #include "Ac/dAcNpcSpMaikoExtern.h"
 #include "Bs/dBsMenuMgrExtern.h"
 #include "Bs/dBsShowMgr.h"
@@ -158,7 +158,7 @@ s32 g_Unknown954F5C = -1;
 
 namespace {
 // (inline) sets the ten words to -1
-DECOMP_ALWAYS_INLINE void ResetUnknown954F38()
+inline void ResetUnknown954F38()
 {
     g_Unknown954F38 = -1;
     g_Unknown954F3C = -1;
@@ -1746,7 +1746,7 @@ void AcPlayer::UpdatePickUpMain()
 namespace {
 
 // marks the unit of the object at the float (name is ours)
-DECOMP_ALWAYS_INLINE void MarkFloatTarget(AcPlayer* player, ToolBank* bank)
+inline void MarkFloatTarget(AcPlayer* player, ToolBank* bank)
 {
     nn::math::VEC3 position = player->GetFloatTargetPosition();
     bank->SetHookedTarget(&position);
@@ -2234,7 +2234,7 @@ bool AcPlayer::InterruptAction()
 }
 
 // 0x0067AF50 (name is ours)
-DECOMP_NOIPA f32 AcPlayer::GetInterruptIdleFrame()
+f32 AcPlayer::GetInterruptIdleFrame()
 {
     return 8.0f;
 }
@@ -2688,7 +2688,7 @@ bool AcPlayer::StartSignboardWait(const nn::math::VEC3& position, math::Angle16 
 namespace {
 
 // the height at position nearer to y of the ground and of the background, unless that one is not below limit
-DECOMP_ALWAYS_INLINE f32 GetWaterHitHeight(const nn::math::VEC3& position, f32 y, f32 limit)
+inline f32 GetWaterHitHeight(const nn::math::VEC3& position, f32 y, f32 limit)
 {
     const f32 background = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
     const f32 ground = FdInfo::GetHeight(position, FIELD_NAME_CURRENT);
@@ -6008,7 +6008,7 @@ bool AcPlayer::StartPickUpWait(const SvFgName* item, s32 x, s32 z, u8 layer, u8 
     return DoAction(PlayerAction::PICK_UP_WAIT, state, false);
 }
 
-DECOMP_ALWAYS_INLINE bool AcPlayer::StartRodOutImpl(const nn::math::VEC3* position, u8 next)
+inline bool AcPlayer::StartRodOutImpl(const nn::math::VEC3* position, u8 next)
 {
     PlayerState* state = GetScratchState();
     ActionRodOut* data = state->GetActionData<ActionRodOut>();
@@ -6886,7 +6886,7 @@ void AcPlayer::UpdateThink()
 }
 
 // (inline) the splash of the net in the water at position (the surface at height), when the water is wide enough
-DECOMP_ALWAYS_INLINE void AcPlayer::StartNetSplash(const nn::math::VEC3* position, f32 height, f32 radius)
+inline void AcPlayer::StartNetSplash(const nn::math::VEC3* position, f32 height, f32 radius)
 {
     if (IsPart95E93EAround(position, radius)) {
         const nn::math::VEC3 splash(position->x, height, position->z);
@@ -6898,7 +6898,7 @@ DECOMP_ALWAYS_INLINE void AcPlayer::StartNetSplash(const nn::math::VEC3* positio
 }
 
 // (inline) PlayerAction::NET_CATCH with item, when it is an insect, a feather or a snow crystal
-DECOMP_ALWAYS_INLINE void AcPlayer::StartNetCatch(const SvFgName* item)
+inline void AcPlayer::StartNetCatch(const SvFgName* item)
 {
     const bool isPocketsFull = IsPocketsFull();
     PlayerState* state = GetScratchState();
@@ -8252,7 +8252,7 @@ void AcPlayer::BeginDoorEnter(const PlayerState*)
         m_Unknown5AC[5] = 8;
         // (a door on another height: the player walks to it)
         const f32 height = FdInfo::GetHeightOrBgHeight(position, FIELD_NAME_CURRENT);
-        if (__builtin_fabsf(height - m_Position.y) > FdInfo::UNIT_WORLD_SIZE_HALF_ZF) {
+        if (__fabsf(height - m_Position.y) > FdInfo::UNIT_WORLD_SIZE_HALF_ZF) {
             m_ActionFlags.On(ACTION_FLAG_UNKNOWN_65);
         } else {
             m_ActionFlags.Clear(ACTION_FLAG_UNKNOWN_65);
@@ -8668,7 +8668,7 @@ void AcPlayer::UpdateHandtoolEat()
     StartRest(8.0f);
 }
 
-DECOMP_ALWAYS_INLINE void AcPlayer::StartPickUpShowOff(const SvFgName* item, s32 x, s32 z, u8 placeType,
+inline void AcPlayer::StartPickUpShowOff(const SvFgName* item, s32 x, s32 z, u8 placeType,
                                                        const nn::math::VEC3* position)
 {
     PlayerState* state = GetScratchState();
@@ -9117,7 +9117,7 @@ math::Angle16 AcPlayer::GetUnitTiltAngle(const nn::math::VEC3* position, s32 x, 
 namespace {
 
 // the sound of the first new item that has one (Func5C5004), else SE_ACT_CLOTHES_CMN_CHANGE
-DECOMP_ALWAYS_INLINE void PlayChangeOutfitSe(AcPlayer* player, const AcPlayer::ActionChangeOutfit* data)
+inline void PlayChangeOutfitSe(AcPlayer* player, const AcPlayer::ActionChangeOutfit* data)
 {
     const u32 num = data->itemNum;
     for (u32 i = 0; i < num; i++) {
@@ -9134,7 +9134,7 @@ DECOMP_ALWAYS_INLINE void PlayChangeOutfitSe(AcPlayer* player, const AcPlayer::A
 }
 
 // the item of layer at position (SvFgName::s_Empty without a field)
-DECOMP_ALWAYS_INLINE const SvFgName* GetSeatFgAt(const nn::math::VEC3* position, u32 layer)
+inline const SvFgName* GetSeatFgAt(const nn::math::VEC3* position, u32 layer)
 {
     const nn::math::VEC3 at = *position;
     Field* field = FdInfo::GetCurrentField();
@@ -11062,7 +11062,7 @@ bool AcPlayer::StartChangeOutfit(const ActionChangeOutfitItem* items, u32 itemNu
 namespace {
 
 // a part of the outfit next that differs from current is added to items (at most three)
-DECOMP_ALWAYS_INLINE void AddChangedOutfitPart(AcPlayer::ActionChangeOutfitItem* items, u32* itemNum,
+inline void AddChangedOutfitPart(AcPlayer::ActionChangeOutfitItem* items, u32* itemNum,
                                                const SvPlayerOutfit* next, const SvPlayerOutfit* current,
                                                const SvFgName* (SvPlayerOutfit::*get)() const, u8 slot)
 {
@@ -13891,7 +13891,7 @@ bool AcPlayer::CheckStartButtonActions(bool isCheckOnly)
     if (m_Stamps[2].unknown10[3] == 0) {
         return false;
     }
-    if (__builtin_fabsf(m_Position.y - FdInfo::GetHeightOrBgHeight(static_cast<const nn::math::VEC3&>(m_Position),
+    if (__fabsf(m_Position.y - FdInfo::GetHeightOrBgHeight(static_cast<const nn::math::VEC3&>(m_Position),
                                                                    FIELD_NAME_CURRENT)) <= 1.0f) {
         const s32 x = m_MapPosition.x;
         const s32 z = m_MapPosition.z;
@@ -17622,7 +17622,7 @@ bool AcPlayer::StartMessage(u8 message, u8 file, const nn::math::VEC3* target)
 }
 
 // (the body of StartHammerSwing; UpdateHammerBegin embeds it)
-DECOMP_ALWAYS_INLINE bool AcPlayer::StartHammerSwingInline(u8 target, u32 targetId, const nn::math::VEC3* position,
+inline bool AcPlayer::StartHammerSwingInline(u8 target, u32 targetId, const nn::math::VEC3* position,
                                                                   math::Angle16 angle)
 {
     PlayerState* state = GetScratchState();
@@ -17643,7 +17643,7 @@ bool AcPlayer::StartHammerSwing(u8 target, u32 targetId, const nn::math::VEC3* p
 namespace {
 
 // the Mii of a Mii mask item is copied into the save of the player playerNo
-DECOMP_ALWAYS_INLINE void CopyMiiOfMask(netgame::PlayerNo playerNo, const SvFgName* item)
+inline void CopyMiiOfMask(netgame::PlayerNo playerNo, const SvFgName* item)
 {
     if (!IsMiiMask(item)) {
         return;
@@ -19643,7 +19643,7 @@ void AcPlayer::MoveToStatePosition()
 namespace {
 
 // puts the hat and the accessory of BARBER_RESTORE_OUTFIT on the outfit of the save data (name is ours)
-DECOMP_ALWAYS_INLINE void ApplyBarberRestoreToSave(netgame::PlayerNo playerNo,
+inline void ApplyBarberRestoreToSave(netgame::PlayerNo playerNo,
                                                    const AcPlayer::ActionBarberRestoreOutfit* data)
 {
     SvFgName hat;
@@ -19660,7 +19660,7 @@ DECOMP_ALWAYS_INLINE void ApplyBarberRestoreToSave(netgame::PlayerNo playerNo,
 
 // puts the costume part of HALLOWEEN_CHANGE on the outfit of the save data (ARMCC inlines ApplySvHalloweenChange
 // into BeginHalloweenChange; name is ours)
-DECOMP_ALWAYS_INLINE void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const AcPlayer::ActionHalloweenChange* data)
+inline void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const AcPlayer::ActionHalloweenChange* data)
 {
     SvPlayer* player = SvGetNetPlayer(playerNo);
     if (player == NULL) {
@@ -19705,7 +19705,7 @@ DECOMP_ALWAYS_INLINE void ApplyHalloweenToSave(netgame::PlayerNo playerNo, const
 }
 
 // the new appearance in the save of the player (EndBarberChangeAppearance, ApplySvBarberChangeAppearance; name is ours)
-DECOMP_ALWAYS_INLINE void ApplyBarberToSave(netgame::PlayerNo playerNo, const AcPlayer::ActionBarberChangeAppearance* data)
+inline void ApplyBarberToSave(netgame::PlayerNo playerNo, const AcPlayer::ActionBarberChangeAppearance* data)
 {
     const s32 hairStyle = data->hairStyle;
     const s32 hairColor = data->hairColor;
@@ -21440,7 +21440,7 @@ void AcPlayer::BeginSlingshotShootEnd(const PlayerState*)
 }
 
 // (the body of GetHammerBody; BeginHammerBegin embeds it)
-DECOMP_ALWAYS_INLINE void AcPlayer::GetHammerBodyInline(nn::math::VEC3* center, f32* radius, f32* height) const
+inline void AcPlayer::GetHammerBodyInline(nn::math::VEC3* center, f32* radius, f32* height) const
 {
     // 0x0094EF7C (guard 0x0094EF78)
     static const f32 s_HammerBodyBottom = FdInfo::UNIT_WORLD_SIZE_XF * 0.35f;
@@ -22623,7 +22623,7 @@ void AcPlayer::ApplySvShakeTreeMain(netgame::PlayerNo, const PlayerState*)
 }
 
 // (the inline form of FindStrcAtUnit; name is ours)
-static DECOMP_ALWAYS_INLINE Actor* FindStrcAtUnitInline(s32 x, s32 z)
+static inline Actor* FindStrcAtUnitInline(s32 x, s32 z)
 {
     if (BsStrcMgr::s_InitState != BsStrcMgr::INIT_STATE_READY || BsStrcMgr::s_pInstance == NULL) {
         return NULL;

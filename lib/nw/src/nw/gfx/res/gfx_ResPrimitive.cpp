@@ -35,7 +35,7 @@ void nw::gfx::res::ResPrimitive::Setup(os::IAllocator* pAllocator)
         pStream->commandSize = DRAW_COMMAND_SIZE;
 
         // the indices uploaded once (a stream that already has its copy keeps it)
-        if (pStream->pLocationAddress != nullptr) {
+        if (pStream->pLocationAddress != NULL) {
             pStream->locationArea = 0;
             continue;
         }
@@ -52,7 +52,7 @@ void nw::gfx::res::ResPrimitive::Setup(os::IAllocator* pAllocator)
         case ResTexture::LOCATION_VRAM_A:
         case ResTexture::LOCATION_VRAM_B: {
             const u32 vramArea = area & 0x30000;
-            void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(vramArea, PURPOSE_VERTEX_BUFFER,
+            void* pCopy = nn::gx::detail::s_pAllocate(vramArea, PURPOSE_VERTEX_BUFFER,
                                                                   reinterpret_cast<GLuint>(pBufferObjects[i]), size);
             g_pAddVramDmaCommand(pStream->data.ToPtr(), pCopy, size);
             pStream->pLocationAddress = pCopy;
@@ -60,7 +60,7 @@ void nw::gfx::res::ResPrimitive::Setup(os::IAllocator* pAllocator)
             break;
         }
         case ResTexture::LOCATION_FCRAM_COPY: {
-            void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(0x10000, PURPOSE_VERTEX_BUFFER,
+            void* pCopy = nn::gx::detail::s_pAllocate(0x10000, PURPOSE_VERTEX_BUFFER,
                                                                   reinterpret_cast<GLuint>(pBufferObjects[i]), size);
             nnnstdMemCpy(pCopy, pStream->data.ToPtr(), size);
             nngxlowStoreDataCache(reinterpret_cast<unsigned>(pCopy), size);

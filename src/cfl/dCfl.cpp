@@ -1,5 +1,5 @@
 #include "cfl/dCfl.h"
-#include <cstring>
+#include <string.h>
 #include "Bank/bank_Extern.h"
 #include "Other/dHeapUtil.h"
 #include "cfl/MiiIcon.h"
@@ -12,6 +12,7 @@
 #include "graphic/dCurrentSetter.h"
 #include "graphic/dScreenCamera.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_BindSymbolVSFloat.h"
 #include "nn/gr/CTR/gr_FragmentLight.h"
 #include "nn/gr/CTR/gr_FrameBuffer.h"
@@ -40,7 +41,7 @@ extern const nn::math::MTX34 MTX34_IDENTITY;
 
 namespace cfl {
 // the helpers of the module (only used here)
-DECOMP_NOINLINE void ClearLight(int index);
+void ClearLight(int index);
 void MakeIcons();
 void SetFragmentLight(const nw::gfx::FragmentLight* light, int index);
 void DrawOpaque(nw::gfx::MeshRenderer* renderer, void* userData);
@@ -55,7 +56,6 @@ void SetDistanceAttenuation(const nw::gfx::res::ResFragmentLight& light, int ind
 void Draw(bool isTranslucent);
 
 namespace {
-using nn::gr::CTR::detail::CommandHeader;
 using nn::gr::CTR::FragmentLight;
 
 // the heaps of the module (sizes from the binary)
@@ -117,7 +117,7 @@ void* s_pWork;
 nw::gfx::res::ResFragmentShader s_FragmentShader;
 // the multiplied color of the drawn model (the constant color of the combiner stage 3)
 // 0x009524F8
-u32 s_ColorCommand[2] = {0, CommandHeader(REG_TEXENV3_COLOR)};
+u32 s_ColorCommand[2] = {0, PICA_COMMAND_HEADER(REG_TEXENV3_COLOR)};
 // the symbols of the shader (CFL_SetShaderParameter)
 // 0x00952500
 nn::gr::CTR::BindSymbolVSFloat s_PosMtxSymbol;
@@ -142,9 +142,9 @@ g3d::Func s_Func;
 // 0x00952548
 u32 s_TexMtxCommand[12] = {
     0,
-    CommandHeader(REG_VSH_FLOATUNIFORM_INDEX),
+    PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX),
     0,
-    CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
+    PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
     0,
     0,
     0x39000000,
@@ -178,15 +178,15 @@ CFLNetInformation s_NetInformation;
 // the state of the drawing of the models: combiners, culling, the color mask
 // 0x0085893C
 extern const u32 s_DrawStateCommands[42] = {
-    0, CommandHeader(REG_TEXENV_UPDATE_BUFFER, 0x2),
-    2, CommandHeader(REG_FACECULLING_CONFIG),
-    0x1F41, CommandHeader(REG_DEPTH_COLOR_MASK),
-    0x0FF30FF3, CommandHeader(REG_TEXENV0_SOURCE, 0xF, 4, true), 0, 0, 0xFFFFFFFF, 0,
-    0x0FFF0F1F, CommandHeader(REG_TEXENV1_SOURCE, 0xF, 4, true), 0, 1, 0xFFFFFFFF, 0,
-    0x0FFF0F12, CommandHeader(REG_TEXENV2_SOURCE, 0xF, 4, true), 0, 8, 0xFFFFFFFF, 0,
-    0x0FFF0FEF, CommandHeader(REG_TEXENV3_SOURCE, 0xF, 4, true), 0, 1, 0xFFFFFFFF, 0,
-    0x0FFF0FFF, CommandHeader(REG_TEXENV4_SOURCE, 0xF, 4, true), 0, 0, 0xFFFFFFFF, 0,
-    0x0FFF0FFF, CommandHeader(REG_TEXENV5_SOURCE, 0xF, 4, true), 0, 0, 0xFFFFFFFF, 0,
+    0, PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x2),
+    2, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG),
+    0x1F41, PICA_COMMAND_HEADER(REG_DEPTH_COLOR_MASK),
+    0x0FF30FF3, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 4), 0, 0, 0xFFFFFFFF, 0,
+    0x0FFF0F1F, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV1_SOURCE, 0xF, 4), 0, 1, 0xFFFFFFFF, 0,
+    0x0FFF0F12, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV2_SOURCE, 0xF, 4), 0, 8, 0xFFFFFFFF, 0,
+    0x0FFF0FEF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV3_SOURCE, 0xF, 4), 0, 1, 0xFFFFFFFF, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV4_SOURCE, 0xF, 4), 0, 0, 0xFFFFFFFF, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV5_SOURCE, 0xF, 4), 0, 0, 0xFFFFFFFF, 0,
 };
 
 namespace {
@@ -209,10 +209,10 @@ inline void PutIdentityViewMtx()
     nngxGetCmdlistParameteri(CMDLIST_CURRENT_ADDRESS, reinterpret_cast<GLint*>(&command));
     u32* start = command;
     command[0] = s_ViewMtxRegister | FLOATUNIFORM_FLOAT32;
-    command[1] = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+    command[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     command += 2;
     nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &MTX34_IDENTITY,
-                                     CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                     PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
     command += 14;
     MoveCommandPointer(command, start);
 }
@@ -843,7 +843,7 @@ void Draw(bool isTranslucent)
     nngxAdd3DCommand(s_TexMtxCommand, sizeof(s_TexMtxCommand), true);
     for (u32 i = 0; i < LOOKUP_TABLE_NUM; i++) {
         if (s_LookupTables[i].ptr() != NULL) {
-            u32 indexCommand[2] = {0, CommandHeader(REG_LIGHTING_LUT_INDEX)};
+            u32 indexCommand[2] = {0, PICA_COMMAND_HEADER(REG_LIGHTING_LUT_INDEX)};
             indexCommand[0] = i << 8;
             nngxAdd3DCommand(indexCommand, sizeof(indexCommand), true);
             const nw::gfx::res::ResImageLookupTableData* lut = s_LookupTables[i].ptr();

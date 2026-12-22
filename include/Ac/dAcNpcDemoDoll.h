@@ -15,13 +15,13 @@ public:
     AcNpcDemoDoll() : AcNpcDemoDollBase(&m_Model, &m_Recept), m_Model(true, true, true), m_Recept(this) {}
     virtual ~AcNpcDemoDoll(); // 0x0020ECB8 slot 0x00
     // 0x0020EBB8 slot 0x04 (deleting dtor)
-    bool EndInitialize() override; // 0x0020E9D0 slot 0x80
+    bool EndInitialize(); // 0x0020E9D0 slot 0x80
     virtual NpcModelBase* vf_0xF4(); // 0x0020EBAC slot 0xF4
     virtual void* vf_0xF8(); // 0x00713F14 slot 0xF8
     virtual NpcModel* vf_0xFC(); // 0x0020EBA0 slot 0xFC
     virtual void* vf_0x100(); // 0x00713F08 slot 0x100
-    bool LoadModel() override; // 0x0020EA5C slot 0x164
-    bool UnloadModel() override; // 0x00304254 slot 0x168
+    bool LoadModel(); // 0x0020EA5C slot 0x164
+    bool UnloadModel(); // 0x00304254 slot 0x168
 
     NpcModel m_Model;               // 0xB24
     NpcDemoDollTalkRecept m_Recept; // 0xFF8

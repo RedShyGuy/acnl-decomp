@@ -9,9 +9,9 @@ namespace sead {
 // 0x00976354
 sead::Heap* sead::IDisposer::s_pDestructedHeap = reinterpret_cast<Heap*>(1);
 // 0x00976358
-sead::HeapMgr* sead::HeapMgr::s_pInstance = nullptr;
+sead::HeapMgr* sead::HeapMgr::s_pInstance = NULL;
 // 0x0097635C
-sead::Arena* sead::HeapMgr::s_pArena = nullptr;
+sead::Arena* sead::HeapMgr::s_pArena = NULL;
 // 0x00976360
 sead::AtomicCounter sead::HeapMgr::s_HeapIdCounter;
 // 0x00976364
@@ -39,7 +39,7 @@ sead::HeapMgr::~HeapMgr()
 void sead::HeapMgr::initialize(Arena* arena)
 {
     s_pArena = arena;
-    s_Instance.mAllocFailedCallback = nullptr;
+    s_Instance.mAllocFailedCallback = NULL;
     SafeStringBase<char> name("RootHeap");
     Heap* root = ExpHeap::CreateRoot(arena->mStart, arena->mSize, &name, false);
     s_RootHeaps.pushBack(root);
@@ -52,7 +52,7 @@ void sead::HeapMgr::initialize(u32 size)
     ScopedLock lock(getHeapTreeLockCS_());
     s_pArena = &s_DefaultArena;
     s_DefaultArena.initialize(size);
-    s_Instance.mAllocFailedCallback = nullptr;
+    s_Instance.mAllocFailedCallback = NULL;
     SafeStringBase<char> name("RootHeap");
     Heap* root = ExpHeap::CreateRoot(s_pArena->mStart, s_pArena->mSize, &name, false);
     s_RootHeaps.pushBack(root);
@@ -62,13 +62,13 @@ void sead::HeapMgr::initialize(u32 size)
 // 0x00139E30 (name is ours)
 sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
 {
-    u32* cache = nullptr;
-    if (ThreadMgr::s_pInstance != nullptr) {
+    u32* cache = NULL;
+    if (ThreadMgr::s_pInstance != NULL) {
         Thread* thread = ThreadMgr::s_pInstance->getCurrentThread();
-        if (thread != nullptr) {
+        if (thread != NULL) {
             cache = &thread->mFindContainHeapCache;
             Heap* heap = reinterpret_cast<Heap*>(__atomic_fetch_or(cache, 1, __ATOMIC_RELAXED));
-            if (heap != nullptr && heap->mChildren.mCount == 0 && heap->isInclude(ptr)) {
+            if (heap != NULL && heap->mChildren.mCount == 0 && heap->isInclude(ptr)) {
                 __atomic_fetch_and(cache, ~1u, __ATOMIC_RELAXED);
                 return heap;
             }
@@ -77,11 +77,11 @@ sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
     }
 
     ScopedLock lock(getHeapTreeLockCS_());
-    if (cache != nullptr) {
+    if (cache != NULL) {
         Heap* cached = reinterpret_cast<Heap*>(*cache);
-        if (cached != nullptr) {
+        if (cached != NULL) {
             Heap* found = cached->findContainHeap_(ptr);
-            if (found != nullptr) {
+            if (found != NULL) {
                 if (found != cached) {
                     *cache = reinterpret_cast<u32>(found);
                 }
@@ -91,8 +91,8 @@ sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
     }
     for (Heap** it = s_RootHeaps.begin(); it != s_RootHeaps.end(); it++) {
         Heap* found = (*it)->findContainHeap_(ptr);
-        if (found != nullptr) {
-            if (cache != nullptr) {
+        if (found != NULL) {
+            if (cache != NULL) {
                 *cache = reinterpret_cast<u32>(found);
             }
             return found;
@@ -100,14 +100,14 @@ sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
     }
     for (Heap** it = s_IndependentHeaps.begin(); it != s_IndependentHeaps.end(); it++) {
         Heap* found = (*it)->findContainHeap_(ptr);
-        if (found != nullptr) {
-            if (cache != nullptr) {
+        if (found != NULL) {
+            if (cache != NULL) {
                 *cache = reinterpret_cast<u32>(found);
             }
             return found;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0012CD58 | nintendogs:callseq-callee [tier A]
@@ -141,11 +141,11 @@ bool removeFromCache(u32* cache, Heap* heap)
 void sead::HeapMgr::removeFromFindContainHeapCache_(Heap* heap)
 {
     ThreadMgr* mgr = ThreadMgr::s_pInstance;
-    if (mgr == nullptr) {
+    if (mgr == NULL) {
         return;
     }
     Thread* mainThread = mgr->mMainThread;
-    if (mainThread != nullptr) {
+    if (mainThread != NULL) {
         while (!removeFromCache(&mainThread->mFindContainHeapCache, heap)) {
             Thread::sleep(TickSpan::fromMicroSeconds(10));
         }

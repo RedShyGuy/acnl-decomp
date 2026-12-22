@@ -36,7 +36,7 @@ class NatTraverser : public ::nn::pia::common::RootObject
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_RESOLVING_SERVER_ADDRESS = 1,
@@ -54,7 +54,11 @@ public:
     // 0x003E68B4 slot 0x04 (deleting dtor)
     virtual nn::Result Startup(nn::pia::common::CallContext* pCallContext); // 0x003E6714 slot 0x08 | slot vf_0x08 of nn::pia::inet::NatTraverser
     virtual void Cleanup(); // 0x003E6694 slot 0x0C | fefates:bytes
-    virtual void Trace(u64 flag) const; // 0x0072EFF0 slot 0x10
+    // 0x0072EFF0 slot 0x10
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result CreateProtocols(); // 0x003E526C | fefates:bytes [tier B]
     void stopNatSession(); // 0x003E5124 | fefates:callgraph [tier C]

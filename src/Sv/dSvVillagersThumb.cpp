@@ -1,6 +1,5 @@
 // The villagers of the town and the data around them (SvVillagers, Sv/dSvNpc.h; names are ours). The Thumb part (built
 // with -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml.h"
 #include "Ac/dAcNpcNml_TalkRcpt.h"
@@ -70,7 +69,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "stage/stage_Extern.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 
@@ -81,7 +80,7 @@ const u32 VILLAGER_NUM = 10;
 
 namespace {
 // the index is cleared (BitSet32::Remove inline)
-DECOMP_ALWAYS_INLINE void RemoveInline(BitSet32* set, u32 index)
+inline void RemoveInline(BitSet32* set, u32 index)
 {
     if (index < set->num && (set->bits & (1 << index))) {
         set->bits &= ~(1 << index);
@@ -90,7 +89,7 @@ DECOMP_ALWAYS_INLINE void RemoveInline(BitSet32* set, u32 index)
 }
 
 // the villager of the index if it is a valid villager (NULL otherwise)
-DECOMP_ALWAYS_INLINE SvNpc* GetValidVillagerOf(SvNpc* npcs, s32 index)
+inline SvNpc* GetValidVillagerOf(SvNpc* npcs, s32 index)
 {
     SvNpc* npc = static_cast<u32>(index) < 10 ? &npcs[index] : NULL;
     if (npc == NULL || !npc->Func2FE4C0()) {
@@ -100,13 +99,13 @@ DECOMP_ALWAYS_INLINE SvNpc* GetValidVillagerOf(SvNpc* npcs, s32 index)
 }
 
 // the index is set (BitSet32::Test inline)
-DECOMP_ALWAYS_INLINE bool TestInline(const BitSet32* set, u32 index)
+inline bool TestInline(const BitSet32* set, u32 index)
 {
     return index < set->num && (set->bits & (1 << index));
 }
 
 // the index is set (BitSet32::Add inline)
-DECOMP_ALWAYS_INLINE void AddInline(BitSet32* set, u32 index)
+inline void AddInline(BitSet32* set, u32 index)
 {
     if (index < set->num && !(set->bits & (1 << index))) {
         set->bits |= 1 << index;
@@ -115,7 +114,7 @@ DECOMP_ALWAYS_INLINE void AddInline(BitSet32* set, u32 index)
 }
 
 // (inline) the number of the valid home records of the villager
-DECOMP_ALWAYS_INLINE s32 CountValidHomes(const SvNpc* npc)
+inline s32 CountValidHomes(const SvNpc* npc)
 {
     s32 count = 0;
     for (u32 i = 0; i < 16; i++) {
@@ -127,7 +126,7 @@ DECOMP_ALWAYS_INLINE s32 CountValidHomes(const SvNpc* npc)
 }
 
 // (inline) the sum of the flag fields 0 (unk_0x0_0) of the valid home records
-DECOMP_ALWAYS_INLINE s32 SumHomeFlags0(const SvNpc* npc)
+inline s32 SumHomeFlags0(const SvNpc* npc)
 {
     s32 sum = 0;
     for (u32 i = 0; i < 16; i++) {
@@ -139,7 +138,7 @@ DECOMP_ALWAYS_INLINE s32 SumHomeFlags0(const SvNpc* npc)
 }
 
 // (inline) the largest band (unk_0xB9_1) of the valid home records
-DECOMP_ALWAYS_INLINE u32 GetMaxHomeBand(const SvNpc* npc)
+inline u32 GetMaxHomeBand(const SvNpc* npc)
 {
     u32 max = 0;
     for (u32 i = 0; i < 16; i++) {
@@ -154,7 +153,7 @@ DECOMP_ALWAYS_INLINE u32 GetMaxHomeBand(const SvNpc* npc)
 }
 
 // (inline) the fewest days between today and the times unk_0xD6 of the valid home records (-1: none)
-DECOMP_ALWAYS_INLINE s32 GetMinHomeDays(const SvNpc* npc, const nn::fnd::DateTimeParameters* today)
+inline s32 GetMinHomeDays(const SvNpc* npc, const nn::fnd::DateTimeParameters* today)
 {
     s32 min = -1;
     for (u32 i = 0; i < 16; i++) {
@@ -179,7 +178,7 @@ const u32 ROOM_LAYOUT_ITEM_NUM = 12;
 const u32 ROOM_LAYOUT_SIZE = ROOM_LAYOUT_ITEM_NUM * sizeof(FgDataItem);
 
 // (inline) the villager of the index if it is valid (Func2FE4C0), else NULL
-DECOMP_ALWAYS_INLINE SvNpc* GetValidNpc(SvNpc* npcs, u32 index)
+inline SvNpc* GetValidNpc(SvNpc* npcs, u32 index)
 {
     SvNpc* npc = index < VILLAGER_NUM ? &npcs[index] : NULL;
     if (npc == NULL || !npc->Func2FE4C0()) {
@@ -189,13 +188,13 @@ DECOMP_ALWAYS_INLINE SvNpc* GetValidNpc(SvNpc* npcs, u32 index)
 }
 
 // (inline) the u16 mask of villagers at g_NpcDayState +4
-DECOMP_ALWAYS_INLINE u16* GetNpcDayStateMask()
+inline u16* GetNpcDayStateMask()
 {
     return &g_NpcDayState.unk_0x4;
 }
 
 // the bit of the save number in the status bits 3..6 of the villager (SvNpcStatus::unk_0x0_3)
-DECOMP_ALWAYS_INLINE void ClearStatusPlayerBit(SvNpcStatus* status, u32 saveNo)
+inline void ClearStatusPlayerBit(SvNpcStatus* status, u32 saveNo)
 {
     if (saveNo < 4) {
         status->unk_0x0_3 &= ~(1 << saveNo);
@@ -203,7 +202,7 @@ DECOMP_ALWAYS_INLINE void ClearStatusPlayerBit(SvNpcStatus* status, u32 saveNo)
 }
 
 // the villager of the index if it is a valid villager (NULL otherwise)
-DECOMP_ALWAYS_INLINE SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
+inline SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
 {
     SvNpc* npc = static_cast<u32>(index) < 10 ? &npcs[index] : NULL;
     if (npc == NULL || !npc->Func2FE4C0()) {
@@ -213,7 +212,7 @@ DECOMP_ALWAYS_INLINE SvNpc* GetValidVillager(SvNpc* npcs, s32 index)
 }
 
 // the first villager whose NpcNml record has the bit of unk_0x44 (-1: none)
-DECOMP_ALWAYS_INLINE s32 FindVillagerWithRecordBit(u32 bit)
+inline s32 FindVillagerWithRecordBit(u32 bit)
 {
     for (s32 i = 0; i < 10; i++) {
         NpcNmlRecord* record = Func2FE4A0(i);
@@ -225,7 +224,7 @@ DECOMP_ALWAYS_INLINE s32 FindVillagerWithRecordBit(u32 bit)
 }
 
 // the slot (0/1) of the birthday list whose record bit (9 + slot) is set, the bit is cleared (-1: none)
-DECOMP_ALWAYS_INLINE s32 TakeBirthdaySlot(NpcNmlRecord* record)
+inline s32 TakeBirthdaySlot(NpcNmlRecord* record)
 {
     for (s32 slot = 0; slot < 2; slot++) {
         if (record->IsNpcNmlRecordBit(9 + slot)) {
@@ -237,7 +236,7 @@ DECOMP_ALWAYS_INLINE s32 TakeBirthdaySlot(NpcNmlRecord* record)
 }
 
 // a villager in the state 3 of unk_0x250F gets the state 2
-DECOMP_ALWAYS_INLINE void ResetVillagerState3(SvNpc* npcs, s32 index)
+inline void ResetVillagerState3(SvNpc* npcs, s32 index)
 {
     SvNpc* npc = GetValidVillager(npcs, index);
     if (npc != NULL && npc->unk_0x250F == 3) {
@@ -246,7 +245,7 @@ DECOMP_ALWAYS_INLINE void ResetVillagerState3(SvNpc* npcs, s32 index)
 }
 
 // (inline) the years of the birthday letters that a villager sent to the players (SvNpc::birthdayLetterYears)
-DECOMP_ALWAYS_INLINE u16* GetLetterYears(SvNpc* npc)
+inline u16* GetLetterYears(SvNpc* npc)
 {
     return npc->birthdayLetterYears;
 }
@@ -258,7 +257,7 @@ const u32 HOME_HISTORY_NUM = 0x10;
 const u16 NPC_DEFAULT_YEAR = 2011;
 
 // (inline, like BitSet32::Add/Remove) a place of the set is set / cleared
-DECOMP_ALWAYS_INLINE void AddBit(BitSet32* set, u32 index)
+inline void AddBit(BitSet32* set, u32 index)
 {
     if (index < set->num && !(set->bits & (1 << index))) {
         set->bits |= 1 << index;
@@ -266,7 +265,7 @@ DECOMP_ALWAYS_INLINE void AddBit(BitSet32* set, u32 index)
     }
 }
 
-DECOMP_ALWAYS_INLINE void RemoveBit(BitSet32* set, u32 index)
+inline void RemoveBit(BitSet32* set, u32 index)
 {
     if (index < set->num && (set->bits & (1 << index))) {
         set->bits &= ~(1 << index);
@@ -275,7 +274,7 @@ DECOMP_ALWAYS_INLINE void RemoveBit(BitSet32* set, u32 index)
 }
 
 // (inline) the villager of the index (NULL: out of range)
-DECOMP_ALWAYS_INLINE SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
+inline SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
 {
     return index < VILLAGER_NUM ? &npcs[index] : NULL;
 }
@@ -289,7 +288,7 @@ const u32 PERSONALITY_NUM = 8;
 const u32 EXCLUDED_PERSONALITIES = 0x88;
 
 // (inline, like BitSet32::SetBits) the bits are set and counted again
-DECOMP_ALWAYS_INLINE void SetBitsInline(BitSet32* set, u32 bits)
+inline void SetBitsInline(BitSet32* set, u32 bits)
 {
     set->count = 0;
     set->bits = bits;
@@ -302,13 +301,13 @@ DECOMP_ALWAYS_INLINE void SetBitsInline(BitSet32* set, u32 bits)
 }
 
 // (inline) the move state of a villager (status bits 9..10)
-DECOMP_ALWAYS_INLINE u32 GetMoveState(const SvNpc* npc)
+inline u32 GetMoveState(const SvNpc* npc)
 {
     return npc->status.unk_0x1_1;
 }
 
 // (inline) the first villager slot that is free (no valid villager or, with isState6, one with unk_0x2508 6)
-DECOMP_ALWAYS_INLINE SvNpc* FindFreeVillagerSlot(SvNpc* npcs, bool isState6)
+inline SvNpc* FindFreeVillagerSlot(SvNpc* npcs, bool isState6)
 {
     for (u32 i = 0; i < VILLAGER_NUM; i++) {
         SvNpc* npc = &npcs[i];
@@ -320,19 +319,19 @@ DECOMP_ALWAYS_INLINE SvNpc* FindFreeVillagerSlot(SvNpc* npcs, bool isState6)
 }
 
 // (inline) the villagers of the save data
-DECOMP_ALWAYS_INLINE SvNpc* GetTownVillagers()
+inline SvNpc* GetTownVillagers()
 {
     return GetGardenPlus()->data.npcData.villagers.npcs;
 }
 
 // (inline) the years of the players (SvNpc::birthdayLetterYears)
-DECOMP_ALWAYS_INLINE u16* GetNpcYears(SvNpc* npc)
+inline u16* GetNpcYears(SvNpc* npc)
 {
     return npc->birthdayLetterYears;
 }
 
 // (inline, like Func1141BC) the band 0..5 of a value by the six limits of the table 0x0088FC68
-DECOMP_ALWAYS_INLINE u8 GetValueBand(u32 value)
+inline u8 GetValueBand(u32 value)
 {
     for (s32 i = 0; i < 6; i++) {
         if (g_Unknown88FC68[i] <= value) {
@@ -343,7 +342,7 @@ DECOMP_ALWAYS_INLINE u8 GetValueBand(u32 value)
 }
 
 // (inline) the villager is the object of the phrase delegate
-DECOMP_ALWAYS_INLINE void SetNpcPhraseDelegate(SvNpc* npc)
+inline void SetNpcPhraseDelegate(SvNpc* npc)
 {
     g_NpcPhraseDelegate.mObject = npc;
     // TODO(merge): g_NpcPhraseDelegate.mMethod = &SvNpc::SetBirthdayWords (0x00113704 is a member function of
@@ -2833,7 +2832,7 @@ void SvVillagers::AddNewVillagers(const SvTownId* town)
     personalities.count = 0;
     for (u32 n = 0; n < 5; n++) {
         // the number of the villagers of each personality
-        u32 counts[PERSONALITY_NUM] = {};
+        u32 counts[PERSONALITY_NUM] = {0};
         for (u32 i = 0; i < VILLAGER_NUM; i++) {
             const SvNpc* npc = &npcs[i];
             if (npc->npc.Func302050() && Func2FE510(npc) < PERSONALITY_NUM) {
@@ -3516,7 +3515,7 @@ void SvVillagers::Func309100()
 }
 
 // 0x0030B848 (name is ours)
-DECOMP_NOINLINE u8 SvVillagers::Func30B848(const SvNpcRef* npc) const
+u8 SvVillagers::Func30B848(const SvNpcRef* npc) const
 {
     if (!npc->Func302050()) {
         return 33;
@@ -3544,7 +3543,7 @@ DECOMP_NOINLINE u8 SvVillagers::Func30B848(const SvNpcRef* npc) const
 }
 
 // 0x0030B9F4 (name is ours)
-DECOMP_NOINLINE u8 SvVillagers::Func30B9F4(const SvNpcRef* npc) const
+u8 SvVillagers::Func30B9F4(const SvNpcRef* npc) const
 {
     if (npc->Func302050()) {
         const SvNpcDataUnk173F0* record = &unk_0x173EC;
@@ -3570,7 +3569,7 @@ DECOMP_NOINLINE u8 SvVillagers::Func30B9F4(const SvNpcRef* npc) const
 }
 
 // 0x0030BF78 (name is ours)
-DECOMP_NOINLINE void SvVillagers::Func30BF78(BitSet32* set, s32 value)
+void SvVillagers::Func30BF78(BitSet32* set, s32 value)
 {
     s32 sick = GetSickVillager(npcs, false);
     for (s32 i = 0; i < 10; i++) {
@@ -3607,7 +3606,7 @@ DECOMP_NOINLINE void SvVillagers::Func30BF78(BitSet32* set, s32 value)
 // (the partners of the two villagers of the birthday list: a villager of the set, marked with the NpcNml record bit 9 + slot,
 // is taken out of the set; slot -1: both)
 // 0x0030C174 (name is ours)
-DECOMP_NOINLINE void SvVillagers::Func30C174(BitSet32* villagers, s32 value)
+void SvVillagers::Func30C174(BitSet32* villagers, s32 value)
 {
     const s32 sick = GetSickVillager(npcs, false);
     s32 missing = 0;
@@ -3690,7 +3689,7 @@ DECOMP_NOINLINE void SvVillagers::Func30C174(BitSet32* villagers, s32 value)
 }
 
 // 0x0030C3A0 (name is ours)
-DECOMP_NOINLINE void SvVillagers::Func30C3A0(u32 id)
+void SvVillagers::Func30C3A0(u32 id)
 {
     if (id >= 399) {
         return;
@@ -3705,7 +3704,7 @@ DECOMP_NOINLINE void SvVillagers::Func30C3A0(u32 id)
 }
 
 // 0x0030C60C (name is ours)
-DECOMP_NOINLINE void ClearNpcDataUnk19574List(SvNpcDataUnk19574* list)
+void ClearNpcDataUnk19574List(SvNpcDataUnk19574* list)
 {
     for (s32 i = 0; i < 16; i++) {
         SvNpcDataUnk19574* entry = &list[i];
@@ -3799,7 +3798,7 @@ void SvVillagers::PairRandomVillagers(BitSet32* set, bool isSecond)
 }
 
 // 0x0030E90C (name is ours)
-DECOMP_NOINLINE Bits64 SvVillagers::Func30E90C(SvNpc* npc, u32 a, u32 b, u32 c, u32 d)
+Bits64 SvVillagers::Func30E90C(SvNpc* npc, u32 a, u32 b, u32 c, u32 d)
 {
     // TODO(merge): the result is a bit set of 33 bits (five bytes; Func81501C, SetBit33)
     Bits64 bits;
@@ -3894,7 +3893,7 @@ DECOMP_NOINLINE Bits64 SvVillagers::Func30E90C(SvNpc* npc, u32 a, u32 b, u32 c, 
 }
 
 // 0x0030ECEC (name is ours)
-DECOMP_NOINLINE void SvVillagers::Func30ECEC(s32 index, u32 kind)
+void SvVillagers::Func30ECEC(s32 index, u32 kind)
 {
     if (static_cast<u32>(index) >= 10) {
         return;
@@ -4070,7 +4069,7 @@ void SvVillagers::ClearVillagers()
 }
 
 // 0x00310C48 (name is ours)
-DECOMP_NOINLINE void Func310C48(SvNpc* list, const SvNpc* npc)
+void Func310C48(SvNpc* list, const SvNpc* npc)
 {
     if (!Func313844(npc->npc.villagerId)) {
         return;
@@ -4155,7 +4154,7 @@ DECOMP_NOINLINE void Func310C48(SvNpc* list, const SvNpc* npc)
 }
 
 // 0x003110F4 (name is ours)
-DECOMP_NOINLINE void SvVillagers::Func3110F4(s32 index, SvNpc* npc, bool flag)
+void SvVillagers::Func3110F4(s32 index, SvNpc* npc, bool flag)
 {
     SvNpc* self = static_cast<u32>(index) < 10 ? &npcs[index] : NULL;
     if (self != NULL && self->Func2FE4C0() && self->npc.Func302050()) {

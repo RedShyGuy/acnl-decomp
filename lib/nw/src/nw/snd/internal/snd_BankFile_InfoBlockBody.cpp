@@ -19,7 +19,7 @@ const nw::snd::internal::BankFile::Instrument* nw::snd::internal::BankFile::Info
         return static_cast<const Instrument*>(pTable->GetReferedItem(programNo));
     case TYPE_NULL_INSTRUMENT:
     default:
-        return nullptr;
+        return NULL;
     }
 }
 

@@ -29,20 +29,20 @@ void (SvCensus::*const s_ClearEventValueFunctions[12])() = {
 };
 
 // (inline) the date is set (not 0)
-DECOMP_ALWAYS_INLINE bool IsValid(const SvDate* date)
+inline bool IsValid(const SvDate* date)
 {
     return date->year != 0 && date->month != 0 && date->day != 0;
 }
 
 // (inline) the date is that day
-DECOMP_ALWAYS_INLINE bool IsSameDay(const SvDate* date, const nn::fnd::DateTimeParameters& day)
+inline bool IsSameDay(const SvDate* date, const nn::fnd::DateTimeParameters& day)
 {
     return date->year == static_cast<u16>(day.year) && date->month == static_cast<u8>(day.month) &&
            date->day == static_cast<u8>(day.day);
 }
 
 // (inline) the year of the winter of a year: from November on the next year, kept in [2012, 2051)
-DECOMP_ALWAYS_INLINE u16 KeepYear(u16 year)
+inline u16 KeepYear(u16 year)
 {
     return year >= 2051 ? 2012 : year;
 }

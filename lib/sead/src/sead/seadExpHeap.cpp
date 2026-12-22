@@ -3,7 +3,7 @@
 #include "sead/seadExpHeap.h"
 #include "sead/seadHeapMgr.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 #include "sead/seadFixedSafeString.h"
 
@@ -23,9 +23,9 @@ sead::ExpHeap* sead::ExpHeap::CreateRoot(void* start, u32 size, const SafeString
 {
     size = (size + 3) & ~3u;
     if (size <= sizeof(ExpHeap) + sizeof(MemBlock)) {
-        return nullptr;
+        return NULL;
     }
-    ExpHeap* heap = new (start) ExpHeap(*name, nullptr, start, size, HEAP_DIRECTION_FORWARD, enableLock);
+    ExpHeap* heap = new (start) ExpHeap(*name, NULL, start, size, HEAP_DIRECTION_FORWARD, enableLock);
     heap->initializeFreeList_();
     return heap;
 }
@@ -34,10 +34,10 @@ sead::ExpHeap* sead::ExpHeap::CreateRoot(void* start, u32 size, const SafeString
 sead::ExpHeap* sead::ExpHeap::tryCreate(u32 size, const SafeStringBase<char>& name, Heap* parent, HeapDirection direction,
                                         bool enableLock)
 {
-    if (parent == nullptr) {
+    if (parent == NULL) {
         parent = HeapMgr::s_pInstance->getCurrentHeap();
-        if (parent == nullptr) {
-            return nullptr;
+        if (parent == NULL) {
+            return NULL;
         }
     }
     if (size == 0) {
@@ -46,11 +46,11 @@ sead::ExpHeap* sead::ExpHeap::tryCreate(u32 size, const SafeStringBase<char>& na
         size = (size + 3) & ~3u;
     }
     if (size <= sizeof(ExpHeap) + sizeof(MemBlock)) {
-        return nullptr;
+        return NULL;
     }
     void* memory = parent->tryAlloc(size, direction * 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     // the heap object at the start or at the end of its memory (seen from the parent)
     if (parent->mDirection == HEAP_DIRECTION_REVERSE) {
@@ -105,8 +105,8 @@ uptr alignDown(uptr value, u32 alignment)
 void* moveTo(ExpHeap* heap, void* ptr, u8* memory, u32 newSize, s32 alignment, u32 copySize)
 {
     void* newMemory = heap->tryAlloc(newSize, alignment);
-    if (newMemory == nullptr) {
-        return nullptr;
+    if (newMemory == NULL) {
+        return NULL;
     }
     std::memcpy(newMemory, memory, copySize);
     heap->free(ptr);
@@ -117,11 +117,11 @@ void* moveTo(ExpHeap* heap, void* ptr, u8* memory, u32 newSize, s32 alignment, u
 // 0x00139208 (name after pead::ExpHeap)
 void sead::ExpHeap::pushToFreeList_(MemBlock* block)
 {
-    MemBlock* prev = nullptr;
+    MemBlock* prev = NULL;
     for (MemBlock* it = mFreeList.front(); it != mFreeList.endObj(); it = mFreeList.next(it)) {
         if (it > block) {
             bool isMerged = false;
-            if (prev != nullptr && prev->getMemoryEnd() == reinterpret_cast<u8*>(block)) {
+            if (prev != NULL && prev->getMemoryEnd() == reinterpret_cast<u8*>(block)) {
                 prev->mSize += block->mAlignOffset + block->mSize + sizeof(MemBlock);
                 block = prev;
                 isMerged = true;
@@ -150,8 +150,8 @@ void sead::ExpHeap::pushToFreeList_(MemBlock* block)
 sead::ExpHeap::MemBlock* sead::ExpHeap::allocFromHead_(u32 size, s32 alignment)
 {
     MemBlock* block = findFreeMemBlockFromHead_(size, alignment, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     u8* memory = block->getMemory();
     u32 offset = alignUp(reinterpret_cast<uptr>(memory), alignment) - reinterpret_cast<uptr>(memory);
@@ -177,8 +177,8 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::allocFromHead_(u32 size, s32 alignment)
 sead::ExpHeap::MemBlock* sead::ExpHeap::allocFromTail_(u32 size)
 {
     MemBlock* block = findFreeMemBlockFromTail_(size, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     u32 rest = block->mSize - size;
     if (rest > sizeof(MemBlock)) {
@@ -198,8 +198,8 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::allocFromTail_(u32 size)
 sead::ExpHeap::MemBlock* sead::ExpHeap::allocFromTail_(u32 size, s32 alignment)
 {
     MemBlock* block = findFreeMemBlockFromTail_(size, alignment, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     uptr start = reinterpret_cast<uptr>(block->getMemory()) + (block->mSize - size);
     u32 usedSize = size + (start - alignDown(start, alignment));
@@ -237,7 +237,7 @@ s32 sead::ExpHeap::compareMemBlockAddress_(const void* a, const void* b)
 // 0x0074F304 (name after pead::ExpHeap)
 sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, FindMode mode) const
 {
-    MemBlock* found = nullptr;
+    MemBlock* found = NULL;
     for (MemBlock* it = mFreeList.front(); it != mFreeList.endObj(); it = mFreeList.next(it)) {
         if (size > it->mSize) {
             continue;
@@ -245,7 +245,7 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, Find
         if (mode == FIND_MODE_FIRST_FIT) {
             return it;
         }
-        if (found == nullptr) {
+        if (found == NULL) {
             found = it;
         } else if (mode == FIND_MODE_SMALLEST_FIT) {
             if (found->mSize > it->mSize) {
@@ -263,7 +263,7 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, Find
 // 0x0074F3A8 (name after pead::ExpHeap)
 sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 alignment, FindMode mode) const
 {
-    MemBlock* found = nullptr;
+    MemBlock* found = NULL;
     for (MemBlock* it = mFreeList.front(); it != mFreeList.endObj(); it = mFreeList.next(it)) {
         if (it->mSize < size) {
             continue;
@@ -275,7 +275,7 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 
         if (mode == FIND_MODE_FIRST_FIT) {
             return it;
         }
-        if (found == nullptr) {
+        if (found == NULL) {
             found = it;
         } else if (mode == FIND_MODE_SMALLEST_FIT) {
             if (found->mSize > it->mSize) {
@@ -293,15 +293,15 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 
 // 0x0074F478 (name after pead::ExpHeap)
 sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromTail_(u32 size, s32 alignment, FindMode mode) const
 {
-    MemBlock* found = nullptr;
-    for (MemBlock* it = mFreeList.backOrNull(); it != nullptr && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
+    MemBlock* found = NULL;
+    for (MemBlock* it = mFreeList.backOrNull(); it != NULL && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
         if (it->mSize >= size) {
             uptr start = reinterpret_cast<uptr>(it->getMemory()) + (it->mSize - size);
             if (start - alignDown(start, alignment) + size <= it->mSize) {
                 if (mode == FIND_MODE_FIRST_FIT) {
                     return it;
                 }
-                if (found == nullptr) {
+                if (found == NULL) {
                     found = it;
                 } else if (mode == FIND_MODE_SMALLEST_FIT) {
                     if (found->mSize > it->mSize) {
@@ -320,13 +320,13 @@ sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromTail_(u32 size, s32 
 
 inline sead::ExpHeap::MemBlock* sead::ExpHeap::findFreeMemBlockFromTail_(u32 size, FindMode mode) const
 {
-    MemBlock* found = nullptr;
-    for (MemBlock* it = mFreeList.backOrNull(); it != nullptr && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
+    MemBlock* found = NULL;
+    for (MemBlock* it = mFreeList.backOrNull(); it != NULL && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
         if (size <= it->mSize) {
             if (mode == FIND_MODE_FIRST_FIT) {
                 return it;
             }
-            if (found == nullptr) {
+            if (found == NULL) {
                 found = it;
             } else if (mode == FIND_MODE_SMALLEST_FIT) {
                 if (found->mSize > it->mSize) {
@@ -374,7 +374,7 @@ void sead::ExpHeap::destroy()
     Heap* parent = mParent;
     void* start = mStart;
     this->~ExpHeap();
-    if (parent != nullptr && parent->isFreeable()) {
+    if (parent != NULL && parent->isFreeable()) {
         parent->free(start);
     }
 }
@@ -382,7 +382,7 @@ void sead::ExpHeap::destroy()
 // 0x0055EBF0 slot 0x14 (name after pead::ExpHeap)
 u32 sead::ExpHeap::adjust()
 {
-    if (mParent == nullptr) {
+    if (mParent == NULL) {
         return mSize;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
@@ -396,10 +396,10 @@ u32 sead::ExpHeap::adjust()
         // the free block at the end goes back to the parent
         MemBlock* lastFree = mFreeList.backOrNull();
         MemBlock* lastUsed = mUseList.backOrNull();
-        if (reinterpret_cast<uptr>(lastFree) > reinterpret_cast<uptr>(lastUsed) && lastFree != nullptr) {
+        if (reinterpret_cast<uptr>(lastFree) > reinterpret_cast<uptr>(lastUsed) && lastFree != NULL) {
             u32 size = reinterpret_cast<u8*>(lastFree) - static_cast<u8*>(mStart);
             mFreeList.erase(lastFree);
-            if (mParent->resizeBack(mStart, size) != nullptr) {
+            if (mParent->resizeBack(mStart, size) != NULL) {
                 mSize = size;
                 newSize = size;
             }
@@ -408,11 +408,11 @@ u32 sead::ExpHeap::adjust()
         // the free block at the start goes back to the parent
         MemBlock* firstFree = mFreeList.frontOrNull();
         MemBlock* firstUsed = mUseList.frontOrNull();
-        if ((firstUsed == nullptr || reinterpret_cast<uptr>(firstUsed) > reinterpret_cast<uptr>(firstFree)) && firstFree != nullptr) {
+        if ((firstUsed == NULL || reinterpret_cast<uptr>(firstUsed) > reinterpret_cast<uptr>(firstFree)) && firstFree != NULL) {
             u32 size = mSize - (firstFree->mAlignOffset + firstFree->mSize) - sizeof(MemBlock);
             mFreeList.erase(firstFree);
             void* start = mParent->resizeFront(mStart, size);
-            if (start != nullptr) {
+            if (start != NULL) {
                 mSize = size;
                 mStart = start;
                 newSize = size;
@@ -432,7 +432,7 @@ void* sead::ExpHeap::tryAlloc(u32 size, s32 alignment)
     u32 allocSize = size < 4 ? 4 : size;
     if (mSize <= allocSize || !isPowerOfTwo(absAlignment(alignment))) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, alignment);
-        return nullptr;
+        return NULL;
     }
     allocSize = (allocSize + 3) & ~3u;
     ConditionalScopedLock lock(&mCS, isEnableLock());
@@ -452,9 +452,9 @@ void* sead::ExpHeap::tryAlloc(u32 size, s32 alignment)
             block = allocFromTail_(allocSize, align);
         }
     }
-    if (block == nullptr) {
+    if (block == NULL) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, allocSize, align);
-        return nullptr;
+        return NULL;
     }
     block->mHeapCheckTag = mHeapId;
     return block->getMemory();
@@ -463,7 +463,7 @@ void* sead::ExpHeap::tryAlloc(u32 size, s32 alignment)
 // 0x0055EAEC slot 0x1C (name after pead::ExpHeap)
 void sead::ExpHeap::free(void* ptr)
 {
-    if (ptr == nullptr) {
+    if (ptr == NULL) {
         return;
     }
     if (!isInclude(ptr)) {
@@ -474,7 +474,7 @@ void sead::ExpHeap::free(void* ptr)
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     MemBlock* block = MemBlock::fromMemory(ptr);
-    if (block == nullptr) {
+    if (block == NULL) {
         dumpUseList();
         dumpFreeList();
         return;
@@ -492,13 +492,13 @@ void sead::ExpHeap::free(void* ptr)
 void* sead::ExpHeap::resizeFront(void* ptr, u32 newSize)
 {
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     MemBlock* block = MemBlock::fromMemory(ptr);
     newSize = (newSize + 3) & ~3u;
     if (block->mSize < newSize) {
-        return nullptr;
+        return NULL;
     }
     if (block->mSize == newSize) {
         return block->getMemory();
@@ -524,13 +524,13 @@ void* sead::ExpHeap::resizeFront(void* ptr, u32 newSize)
 void* sead::ExpHeap::resizeBack(void* ptr, u32 newSize)
 {
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     MemBlock* block = MemBlock::fromMemory(ptr);
     newSize = (newSize + 3) & ~3u;
     if (block->mSize < newSize) {
-        return nullptr;
+        return NULL;
     }
     if (block->mSize == newSize) {
         return block->getMemory();
@@ -549,18 +549,18 @@ void* sead::ExpHeap::resizeBack(void* ptr, u32 newSize)
 // 0x0055E2D0 slot 0x28
 void* sead::ExpHeap::tryRealloc(void* ptr, u32 newSize, s32 alignment)
 {
-    if (ptr == nullptr) {
+    if (ptr == NULL) {
         return tryAlloc(newSize, alignment);
     }
     if (newSize == 0) {
         free(ptr);
-        return nullptr;
+        return NULL;
     }
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     if (alignment < 0) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     MemBlock* block = MemBlock::fromMemory(ptr);
@@ -595,7 +595,7 @@ void* sead::ExpHeap::tryRealloc(void* ptr, u32 newSize, s32 alignment)
 void sead::ExpHeap::freeAll()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
+    dispose_(NULL, NULL);
     mUseList.clear();
     mFreeList.clear();
     initializeFreeList_();
@@ -645,7 +645,7 @@ u32 sead::ExpHeap::getMaxAllocatableSize(s32 alignment) const
             block = findFreeMemBlockFromHead_(4, FIND_MODE_LARGEST_FIT);
         } else {
             block = findFreeMemBlockFromHead_(4, align, FIND_MODE_LARGEST_FIT);
-            if (block == nullptr) {
+            if (block == NULL) {
                 return 0;
             }
             uptr memory = reinterpret_cast<uptr>(block->getMemory());
@@ -657,14 +657,14 @@ u32 sead::ExpHeap::getMaxAllocatableSize(s32 alignment) const
             block = findFreeMemBlockFromTail_(4, FIND_MODE_LARGEST_FIT);
         } else {
             block = findFreeMemBlockFromTail_(4, align, FIND_MODE_LARGEST_FIT);
-            if (block == nullptr) {
+            if (block == NULL) {
                 return 0;
             }
             uptr start = reinterpret_cast<uptr>(block->getMemory()) + block->mSize - 4;
             offset = start - alignDown(start, align);
         }
     }
-    if (block == nullptr) {
+    if (block == NULL) {
         return 0;
     }
     return block->mSize - offset;

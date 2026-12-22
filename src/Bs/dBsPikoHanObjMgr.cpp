@@ -33,7 +33,7 @@ const u32 SEND_TIME_DELAY = 750;
 const u32 PHASE_4_FRAMES = 200;
 
 // the members of the object of the module
-DECOMP_ALWAYS_INLINE PikoHanObjFields* GetFields(AcPikoHanObj* obj)
+inline PikoHanObjFields* GetFields(AcPikoHanObj* obj)
 {
     return reinterpret_cast<PikoHanObjFields*>(obj);
 }

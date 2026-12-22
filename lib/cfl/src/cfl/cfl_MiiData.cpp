@@ -1,8 +1,9 @@
 #include "cfl/cfl_Api.h"
+#include "byteswap.h"
 #include "nn/cfg/CTR/CTR_Api.h"
 #include "nn/ubl/ubl_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // replaces names with characters the font cannot show ('%', '\\', '@', U+FF20, the private use area
@@ -91,7 +92,7 @@ const CFLiOfficialDataInterface s_OfficialDataInterface = {CFLi_GetOfficialDataN
 
 extern "C" {
 // 0x001555D0 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsHomeAuthorID(const CFLiAuthorID* id)
+bool CFLi_IsHomeAuthorID(const CFLiAuthorID* id)
 {
     const CFLiAuthorID* home = CFLi_GetUserID();
     return id->data[0] == home->data[0] && id->data[1] == home->data[1] && id->data[2] == home->data[2] &&
@@ -99,7 +100,7 @@ DECOMP_NOINLINE bool CFLi_IsHomeAuthorID(const CFLiAuthorID* id)
 }
 
 // 0x00155628 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsNTRMiiID(const CFLiCreateID* id)
+bool CFLi_IsNTRMiiID(const CFLiCreateID* id)
 {
     u8 flags = *reinterpret_cast<const u8*>(id);
     return !(flags & 0x10) && (flags & 0x40);
@@ -115,7 +116,7 @@ bool CFLi_IsNullAuthorID(const CFLiAuthorID* id)
 }
 
 // 0x001556A4 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsNullMiiID(const CFLiCreateID* id)
+bool CFLi_IsNullMiiID(const CFLiCreateID* id)
 {
     if (id == NULL) {
         return false;
@@ -124,25 +125,25 @@ DECOMP_NOINLINE bool CFLi_IsNullMiiID(const CFLiCreateID* id)
 }
 
 // 0x00155658 (name is ours)
-DECOMP_NOINLINE bool CFLi_IsNormalMiiID(const CFLiCreateID* id)
+bool CFLi_IsNormalMiiID(const CFLiCreateID* id)
 {
     return (*reinterpret_cast<const u8*>(id) & 0x80) >> 7;
 }
 
 // 0x001557E4 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE bool CFLi_IsTemporaryMiiID(const CFLiCreateID* id)
+bool CFLi_IsTemporaryMiiID(const CFLiCreateID* id)
 {
     return (*reinterpret_cast<const u8*>(id) & 0x20) >> 5;
 }
 
 // 0x001557F4 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsValidMiiID(const CFLiCreateID* id)
+bool CFLi_IsValidMiiID(const CFLiCreateID* id)
 {
     return !CFLi_IsNullMiiID(id) && !CFLi_IsTemporaryMiiID(id);
 }
 
 // 0x001556EC | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_IsSameMiiID(const CFLiCreateID* a, const CFLiCreateID* b)
+bool CFLi_IsSameMiiID(const CFLiCreateID* a, const CFLiCreateID* b)
 {
     if (!CFLi_IsValidMiiID(a) || !CFLi_IsValidMiiID(b)) {
         return false;
@@ -152,7 +153,7 @@ DECOMP_NOINLINE bool CFLi_IsSameMiiID(const CFLiCreateID* a, const CFLiCreateID*
 }
 
 // 0x00155850 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFLi_IsValidStoreDataInner(const CFLStoreData* data)
+bool CFLi_IsValidStoreDataInner(const CFLStoreData* data)
 {
     bool valid = false;
     if (CFLi_GetCRC16(0, data, sizeof(CFLStoreData)) == 0) {
@@ -166,7 +167,7 @@ DECOMP_NOINLINE bool CFLi_IsValidStoreDataInner(const CFLStoreData* data)
 }
 
 // 0x00154CDC | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_GetDefaultCreateIDonCTR(CFLiCreateID* id, int index)
+void CFLi_GetDefaultCreateIDonCTR(CFLiCreateID* id, int index)
 {
     if (index < 6) {
         *id = s_DefaultCreateID;
@@ -175,7 +176,7 @@ DECOMP_NOINLINE void CFLi_GetDefaultCreateIDonCTR(CFLiCreateID* id, int index)
 }
 
 // 0x00154D0C | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_GetDefaultMiiDataCore(CFLiMiiDataCore* data, int index)
+void CFLi_GetDefaultMiiDataCore(CFLiMiiDataCore* data, int index)
 {
     CFLiCharInfo info;
     CFLiRFLMiiData rfl;
@@ -188,13 +189,13 @@ DECOMP_NOINLINE void CFLi_GetDefaultMiiDataCore(CFLiMiiDataCore* data, int index
 }
 
 // 0x0015454C | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_ClearCreatorName(CFLiMiiDataOfficial* data)
+void CFLi_ClearCreatorName(CFLiMiiDataOfficial* data)
 {
     std::memset(data->creatorName, 0, sizeof(data->creatorName));
 }
 
 // 0x0013A95C | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_GetStoreDataFromPackedData(CFLStoreData* store, const CFLiMiiDataCore* core, bool withBirthday,
+void CFLi_GetStoreDataFromPackedData(CFLStoreData* store, const CFLiMiiDataCore* core, bool withBirthday,
                                      const u16* creatorName)
 {
     if (&store->official.core != core) {
@@ -216,14 +217,14 @@ DECOMP_NOINLINE void CFLi_GetStoreDataFromPackedData(CFLStoreData* store, const 
 }
 
 // 0x00156D84 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_SwapRFLMiiDataEndian(void* dst, const void* src, u32 size)
+void CFLi_SwapRFLMiiDataEndian(void* dst, const void* src, u32 size)
 {
     u16* out = static_cast<u16*>(dst);
     const u16* in = static_cast<const u16*>(src);
     const u8* base = static_cast<const u8*>(src);
     // the flags and the name
     while (in < reinterpret_cast<const u16*>(base + 0x16)) {
-        *out++ = __builtin_bswap16(*in++);
+        *out++ = ByteSwap16(*in++);
     }
     // height, build and the ID are bytes
     while (in < reinterpret_cast<const u16*>(base + 0x20)) {
@@ -231,17 +232,17 @@ DECOMP_NOINLINE void CFLi_SwapRFLMiiDataEndian(void* dst, const void* src, u32 s
     }
     // the parts
     while (in < reinterpret_cast<const u16*>(base + 0x36)) {
-        *out++ = __builtin_bswap16(*in++);
+        *out++ = ByteSwap16(*in++);
     }
     // the name of the author follows in the full format
     const u16* end = reinterpret_cast<const u16*>(base + (size & ~1));
     while (in < end) {
-        *out++ = __builtin_bswap16(*in++);
+        *out++ = ByteSwap16(*in++);
     }
 }
 
 // 0x00156E14 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE void CFLi_UnpackMiiDataCore(CFLiCharInfo* info, const CFLiMiiDataCore* data, bool withBirthday,
+void CFLi_UnpackMiiDataCore(CFLiCharInfo* info, const CFLiMiiDataCore* data, bool withBirthday,
                             const u16* creatorName)
 {
     info->miiVersion = data->version;
@@ -324,7 +325,7 @@ DECOMP_NOINLINE void CFLi_UnpackMiiDataCore(CFLiCharInfo* info, const CFLiMiiDat
 }
 
 // 0x00155CBC | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_PackMiiDataCore(CFLiMiiDataCore* data, u16* creatorName, const CFLiCharInfo* info, bool withBirthday)
+void CFLi_PackMiiDataCore(CFLiMiiDataCore* data, u16* creatorName, const CFLiCharInfo* info, bool withBirthday)
 {
     data->version = info->miiVersion;
     data->copyable = info->copyable;
@@ -412,7 +413,7 @@ DECOMP_NOINLINE void CFLi_PackMiiDataCore(CFLiMiiDataCore* data, u16* creatorNam
 
 // returns whether a name was replaced
 // 0x0015723C | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFLi_UnpackRFLMiiDataCore(CFLiCharInfo* info, const CFLiRFLMiiData* data, const u16* creatorName)
+bool CFLi_UnpackRFLMiiDataCore(CFLiCharInfo* info, const CFLiRFLMiiData* data, const u16* creatorName)
 {
     info->miiVersion = 3;
     info->faceType = data->faceType;
@@ -500,7 +501,7 @@ DECOMP_NOINLINE bool CFLi_UnpackRFLMiiDataCore(CFLiCharInfo* info, const CFLiRFL
 }
 
 // 0x0015775C | nintendogs:bytes [tier B]
-DECOMP_NOINLINE bool CFLi_VerifyCharInfo(const CFLiCharInfo* info, bool checkName)
+bool CFLi_VerifyCharInfo(const CFLiCharInfo* info, bool checkName)
 {
     if (info->faceType > 11 || info->faceColor > 5 || info->faceTex > 11 || info->faceMake > 11 ||
         info->hairType > 131 || info->hairColor > 7 || info->hairFlip > 1 || info->eyeType > 59 ||
@@ -567,7 +568,7 @@ DECOMP_NOINLINE bool CFLi_VerifyCharInfo(const CFLiCharInfo* info, bool checkNam
 }
 
 // 0x001567B0 | nintendogs:callgraph [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFLi_ReplaceProhibitedCharInfo(CFLiCharInfo* info)
+bool CFLi_ReplaceProhibitedCharInfo(CFLiCharInfo* info)
 {
     bool special;
     if (!CFLi_IsValidMiiID(&info->createID) || CFLi_IsNormalMiiID(&info->createID)) {

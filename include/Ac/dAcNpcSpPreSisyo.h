@@ -26,18 +26,18 @@ public:
     {
     public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, STR_SPNPC_NAME_SHRUNK) { m_Unknown275 = false; }
-        ~TalkRecept() override;
+        ~TalkRecept();
         // the name, then the start of the flow of the stage
-        void vf_0x104() override; // 0x0027EC88 slot 0x104
+        void vf_0x104(); // 0x0027EC88 slot 0x104
         // the events that hand the Signature Sheet over (Event::KIND_NPC_PASS/KIND_PLAYER_PASS/KIND_PLAYER_PUT_AWAY/
         // KIND_NPC_PUT_AWAY)
-        void vf_0x108(const Event* event) override; // 0x0027EDF4 slot 0x108
+        void vf_0x108(const Event* event); // 0x0027EDF4 slot 0x108
         // the event 7: nothing
-        s32 vf_0x140(u16 param0, u16 param1) override; // 0x0027ECF8 slot 0x140
+        s32 vf_0x140(u16 param0, u16 param1); // 0x0027ECF8 slot 0x140
         // the branch 96 (parameter 0): 0 when the player has a Signature Sheet in the pockets, else 1
-        s32 vf_0x144(u32* index, u32 param) override; // 0x0027ED00 slot 0x144
+        s32 vf_0x144(u32* index, u32 param); // 0x0027ED00 slot 0x144
         // the branch 97 (parameter 0): the signatures of the petition: 0 none, 1 some, 2 all
-        s32 vf_0x148(u32* index, u32 param) override; // 0x0027ED94 slot 0x148
+        s32 vf_0x148(u32* index, u32 param); // 0x0027ED94 slot 0x148
 
         bool m_Unknown275; // 0x275 (cleared after a talk)
     };
@@ -72,21 +72,21 @@ public:
     virtual ~AcNpcSpPreSisyo(); // 0x0027F7D4 slot 0x00
     // 0x0027F6E0 slot 0x04 (deleting dtor)
     // (only the slot of DemoActor; a nop that falls into it)
-    bool vf_0x4C(DemoActor* actor) override; // 0x00770574 slot 0x4C
-    bool StartInitialize() override; // 0x0010B011 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0010AFE5 slot 0x7C
+    bool vf_0x4C(DemoActor* actor); // 0x00770574 slot 0x4C
+    bool StartInitialize(); // 0x0010B011 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0010AFE5 slot 0x7C
     // the state by the stage
-    bool EndInitialize() override; // 0x0010AF91 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x0010B021 slot 0x88
+    bool EndInitialize(); // 0x0010AF91 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x0010B021 slot 0x88
     // after a talk: from STATE_WAIT_DEMO to STATE_WANDER
-    void vf_0x11C() override; // 0x0027F184 slot 0x11C
-    void vf_0x120() override; // 0x0027EEEC slot 0x120
+    void vf_0x11C(); // 0x0027F184 slot 0x11C
+    void vf_0x120(); // 0x0027EEEC slot 0x120
     // the update of the state
-    bool vf_0x144() override; // 0x0027EEF0 slot 0x144
+    bool vf_0x144(); // 0x0027EEF0 slot 0x144
 
     // the state: its begin function (an inline function of the original; the Thumb code calls its copy in the shared
     // code)
-    DECOMP_EMIT_COPY void ChangeState(u32 state) // 0x00305DF0
+    void ChangeState(u32 state) // 0x00305DF0
     {
         m_State = state;
         (this->*s_States[state].begin)();

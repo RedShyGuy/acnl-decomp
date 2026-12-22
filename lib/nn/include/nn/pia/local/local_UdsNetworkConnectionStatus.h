@@ -15,7 +15,7 @@ class UdsNetworkConnectionStatus : public ::nn::pia::local::LocalConnectionStatu
 {
 public:
     UdsNetworkConnectionStatus() {}
-    virtual u8 GetNodeCount() const; // 0x007316B8 slot 0x00 (name is ours)
+    virtual u8 GetNodeCount() const { return m_Status.nodeCount; } // 0x007316B8 slot 0x00 (name is ours)
 
     nn::uds::CTR::ConnectionStatus m_Status; // 0x04
 };

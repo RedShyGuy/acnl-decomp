@@ -66,7 +66,7 @@ class AcFtr : public ::UtlBase<DemoActor>, public ::bgcheck::MoveBg, public ::Ob
 public:
     // the kind of the furniture actor (ParamItemEntry::ftr; the class that BsFtrMgr::CreateFtrActor creates for it, from
     // the table 0x00A194E4 of the static initializer 0x007A0594)
-    enum FtrKind : u8
+    enum FtrKind
     {
         FTR_KIND_DEFAULT = 0,          // AcFtr
         FTR_KIND_LOOP_1 = 1,           // AcFtrLoop
@@ -158,7 +158,7 @@ public:
     };
 
     // the shape of the furniture in units (ParamItemEntry::shape & 15; 5 and more count as SHAPE_1X1)
-    enum Shape : u8
+    enum Shape
     {
         SHAPE_1X1 = 0,
         SHAPE_2X1 = 1, // two units side by side
@@ -169,14 +169,14 @@ public:
     };
 
     // the layer of the room the furniture stands on (GetLayer; the layer of Field::GetFg; names are ours)
-    enum Layer : u8
+    enum Layer
     {
         LAYER_FLOOR = 0,
         LAYER_ON_FTR = 1, // on top of another furniture (m_ParentLink)
     };
 
     // m_State (the begin functions s_StateFuncs and the update functions s_UpdateFuncs)
-    enum State : u8
+    enum State
     {
         STATE_APPEAR = 0,     // the item is thrown and the furniture grows with a bounce
         STATE_APPEARED = 1,   // until the sound of the appearance ends
@@ -195,7 +195,7 @@ public:
     };
 
     // m_Flags
-    enum Flag : u16
+    enum Flag
     {
         FLAG_INITIALIZED = 1 << 0,     // EndInitialize ran
         FLAG_UNKNOWN_1 = 1 << 1,       // set by EndInitialize (not on display) and after the bounce
@@ -216,7 +216,7 @@ public:
     };
 
     // m_HeightMode (the height of the model in GetMatrix)
-    enum HeightMode : u8
+    enum HeightMode
     {
         HEIGHT_MODE_NONE = 0,
         HEIGHT_MODE_ON_FTR = 1, // on other furniture (the height from ModuleFtr; not for wall items)
@@ -225,7 +225,7 @@ public:
     };
 
     // the light of the item (bits 4-5 of the byte 0x1B of the ParamItemEntry; GetLightKind)
-    enum LightKind : u8
+    enum LightKind
     {
         LIGHT_KIND_NONE = 0,
         LIGHT_KIND_UNKNOWN_1 = 1,
@@ -234,7 +234,7 @@ public:
     };
 
     // the shadow shape of the item (bits 2-3 of the byte 0x1B of the ParamItemEntry)
-    enum ShadowShape : u8
+    enum ShadowShape
     {
         SHADOW_SHAPE_NONE = 0,
         SHADOW_SHAPE_UNKNOWN_1 = 1, // SHADOW_KIND_UNKNOWN_0
@@ -243,7 +243,7 @@ public:
     };
 
     // the kind of the blob shadow (GetShadowKind, the kind of SetShadow)
-    enum ShadowKind : u8
+    enum ShadowKind
     {
         SHADOW_KIND_UNKNOWN_0 = 0,
         SHADOW_KIND_UNKNOWN_1 = 1,
@@ -251,7 +251,7 @@ public:
     };
 
     // the type of the furniture of an item (Func7493C4, GetFtrType; only the values this file uses)
-    enum FtrType : u8
+    enum FtrType
     {
         FTR_TYPE_UNKNOWN_1 = 1, // CanCarry
         FTR_TYPE_UNKNOWN_4 = 4, // a wall item 80 above the floor (GetDrawMatrix)
@@ -259,7 +259,7 @@ public:
     };
 
     // the mode of GetWorldPosition (for wall items)
-    enum WorldPositionMode : u8
+    enum WorldPositionMode
     {
         WORLD_POSITION_MODE_DRAW = 0,       // the position of the draw matrix
         WORLD_POSITION_MODE_MATRIX = 1,     // the position of m_Mtx
@@ -278,10 +278,10 @@ public:
         static const u32 UNIT_NUM = 9;
         static const u32 EXTRA_UNIT_NUM = 2;
 
-        DECOMP_NOINLINE FtrUnitList(); // 0x005762BC
+        FtrUnitList(); // 0x005762BC
 
         // (an inline copy)
-        DECOMP_NOINLINE Unit* GetUnit(u32 index); // 0x00752880
+        Unit* GetUnit(u32 index); // 0x00752880
 
         void Add(s32 x, s32 z)
         {
@@ -324,9 +324,9 @@ public:
         static const u32 SLOT_NUM = 4;
 
         // the items on the units of the furniture are taken (false: no place left)
-        DECOMP_NOINLINE bool Setup(AcFtr* ftr); // 0x00577790
+        bool Setup(AcFtr* ftr); // 0x00577790
         // the items go back to the field at their new places
-        DECOMP_NOINLINE void Release(AcFtr* ftr); // 0x00577A40
+        void Release(AcFtr* ftr); // 0x00577A40
         void Draw(AcFtr* ftr, bool isVisible); // 0x00577BC4
 
         void Clear()
@@ -367,7 +367,7 @@ public:
         bool Setup(const nw::gfx::res::ResModelData* model, bool isNight); // 0x00576688
         void Update(); // 0x005767B4
         // the value of the first material (1: none; an inline copy)
-        DECOMP_NOINLINE f32 GetValue(); // 0x007528C0
+        f32 GetValue(); // 0x007528C0
 
         MaterialDayNight m_Items[ITEM_NUM]; // 0x00
         s8 m_Num;                           // 0xA0 (0 / 1: any)
@@ -403,7 +403,7 @@ public:
     // (0x10; used by the derived classes)
     struct Unknown804
     {
-        DECOMP_NOINLINE Unknown804(); // 0x005720C4
+        Unknown804(); // 0x005720C4
 
         nn::math::VEC3 position; // 0x0
         u8 unknownC;             // 0xC
@@ -429,20 +429,20 @@ public:
     // 0x00775564 (deleting thunk 176)
     // 0x00776418 (thunk 300)
     // 0x007763D8 (deleting thunk 300)
-    bool CanCalc() const override; // 0x0056F15C slot 0x20
-    oml::framework::Result Calc() override; // 0x00576834 slot 0x24
-    oml::framework::Result Draw() override; // 0x005760B4 slot 0x30
+    bool CanCalc() const; // 0x0056F15C slot 0x20
+    oml::framework::Result Calc(); // 0x00576834 slot 0x24
+    oml::framework::Result Draw(); // 0x005760B4 slot 0x30
     void OnNotify(); // 0x0056FC8C slot 0x38
-    u32 GetTypeMask() override; // 0x00751DF4 slot 0x3C (name is ours)
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x00577D9C slot 0x50
+    u32 GetTypeMask(); // 0x00751DF4 slot 0x3C (name is ours)
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x00577D9C slot 0x50
     // the talk position
-    const nn::math::VEC3_* vf_0x58() override; // 0x0075198C slot 0x58
-    bool StartInitialize() override; // 0x0056F4EC slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0056F1AC slot 0x7C
-    bool EndInitialize() override; // 0x0056ED34 slot 0x80
-    bool StartFinalize() override; // 0x005719F8 slot 0x84
-    oml::framework::Result UpdateFinalize() override; // 0x00571984 slot 0x88
-    bool EndFinalize() override; // 0x00570B10 slot 0x8C
+    const nn::math::VEC3_* vf_0x58(); // 0x0075198C slot 0x58
+    bool StartInitialize(); // 0x0056F4EC slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0056F1AC slot 0x7C
+    bool EndInitialize(); // 0x0056ED34 slot 0x80
+    bool StartFinalize(); // 0x005719F8 slot 0x84
+    oml::framework::Result UpdateFinalize(); // 0x00571984 slot 0x88
+    bool EndFinalize(); // 0x00570B10 slot 0x8C
     // the furniture is in STATE_IDLE (BsFtrMgr: only then it can be talked to or carry items)
     virtual bool IsIdle(); // 0x00752418 slot 0x90
     // (AcFtrAudio) the menu of the stereo or its talk runs (the base: false)
@@ -453,7 +453,7 @@ public:
     // (AcFtrAudio) the stereo is switched on in the state (the base: false)
     virtual bool IsMusicOnState(u32 state); // 0x0075206C slot 0x9C
     // the player pushes against the box (MoveBg slot 0x08; object: the actor of the movement test)
-    void OnTouch(const nn::math::VEC3* direction, void* object, u32 flags, f32 radius) override; // 0x0057591C slot 0xA0
+    void OnTouch(const nn::math::VEC3* direction, void* object, u32 flags, f32 radius); // 0x0057591C slot 0xA0
     // 0x007727C8 (thunk 104)
     // the hooks of the steps of Initialize (true: done)
     virtual bool OnStartInitialize(); // 0x0057504C slot 0xA4
@@ -487,79 +487,79 @@ public:
     virtual void OnRotateEnd(); // 0x00577F10 slot 0xFC
     virtual void OnRotate(bool isLeft); // 0x00576308 slot 0x100
     // the event 96 of the flow (parameter 0: the item of the talk, on audio furniture that is off; 1: the two items)
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x0057039C slot 0x104
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0057039C slot 0x104
     // 0x00570394 (thunk 176)
     // 0x007763D0 (thunk 300)
     // the word 0: the item of the talk; else the music of the room
-    void GetWord2C0(script::IWord* word, u32 index) override; // 0x0057498C slot 0x108
+    void GetWord2C0(script::IWord* word, u32 index); // 0x0057498C slot 0x108
     // 0x00574984 (thunk 176)
 
     // --- inline copies of the original (0x007510AC..0x00752D94)
-    DECOMP_NOINLINE bool IsOn(); // 0x007510AC
-    DECOMP_NOINLINE bool IsTheremin(); // 0x007510B8
-    DECOMP_NOINLINE bool IsWallItem(); // 0x007510D0
-    DECOMP_NOINLINE void GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math::Angle16* angle,
+    bool IsOn(); // 0x007510AC
+    bool IsTheremin(); // 0x007510B8
+    bool IsWallItem(); // 0x007510D0
+    void GetUnits(FtrUnitList* out, const nn::math::VEC3* offset, const math::Angle16* angle,
                                   nn::math::MTX34* mtx); // 0x007510E4
-    DECOMP_NOINLINE bool IsRoomParamFlag2(); // 0x007518B0
-    DECOMP_NOINLINE const SvFgName* GetOrientedItem(); // 0x007518CC
-    DECOMP_NOINLINE bool IsChair21(); // 0x00751998
-    DECOMP_NOINLINE u8 GetRoomParam0(); // 0x007519B0
-    DECOMP_NOINLINE const nn::math::VEC3* GetCenterPosition(); // 0x007519D4
-    DECOMP_NOINLINE bool IsChair16Or17(); // 0x00751A48
-    DECOMP_NOINLINE void GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset,
+    bool IsRoomParamFlag2(); // 0x007518B0
+    const SvFgName* GetOrientedItem(); // 0x007518CC
+    bool IsChair21(); // 0x00751998
+    u8 GetRoomParam0(); // 0x007519B0
+    const nn::math::VEC3* GetCenterPosition(); // 0x007519D4
+    bool IsChair16Or17(); // 0x00751A48
+    void GetDrawMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset,
                                        const math::Angle16* angle); // 0x00751A64
-    DECOMP_NOINLINE void GetDrawTranslation(nn::math::VEC3* out); // 0x00751D5C
-    DECOMP_NOINLINE u8 GetPlaceType(); // 0x00751D80
-    DECOMP_NOINLINE bool IsChair15(); // 0x00751D88
-    DECOMP_NOINLINE bool IsChair17Or18(); // 0x00751DA0
-    DECOMP_NOINLINE void MulMatrix(nn::math::VEC3* out, const nn::math::VEC3* v); // 0x00751DC4
-    DECOMP_NOINLINE u8 GetParamKind(); // 0x00751DD8
-    DECOMP_NOINLINE u16 GetAngle(); // 0x00751DFC
-    DECOMP_NOINLINE void GetRotatedSize(nn::math::VEC3* out); // 0x00751E38
-    DECOMP_NOINLINE bool IsRoomParamFlag3(); // 0x00751ED0
-    DECOMP_NOINLINE bool HasItemOnTop(); // 0x00751EEC
-    DECOMP_NOINLINE u32 GetQuarter(); // 0x00751FB8
-    DECOMP_NOINLINE u32 GetShadowKind(); // 0x0075200C
-    DECOMP_NOINLINE bool IsBirthdayTable(); // 0x00752058
-    DECOMP_NOINLINE SvFgName* GetItem(); // 0x00752074
+    void GetDrawTranslation(nn::math::VEC3* out); // 0x00751D5C
+    u8 GetPlaceType(); // 0x00751D80
+    bool IsChair15(); // 0x00751D88
+    bool IsChair17Or18(); // 0x00751DA0
+    void MulMatrix(nn::math::VEC3* out, const nn::math::VEC3* v); // 0x00751DC4
+    u8 GetParamKind(); // 0x00751DD8
+    u16 GetAngle(); // 0x00751DFC
+    void GetRotatedSize(nn::math::VEC3* out); // 0x00751E38
+    bool IsRoomParamFlag3(); // 0x00751ED0
+    bool HasItemOnTop(); // 0x00751EEC
+    u32 GetQuarter(); // 0x00751FB8
+    u32 GetShadowKind(); // 0x0075200C
+    bool IsBirthdayTable(); // 0x00752058
+    SvFgName* GetItem(); // 0x00752074
     // the dust of the appearance (false: no particle)
-    DECOMP_NOINLINE bool StartDust(); // 0x00752080
-    DECOMP_NOINLINE ssys::ma::HeapAllocator* GetModelAllocator(); // 0x007521D8
-    DECOMP_NOINLINE bool IsOnChanged(); // 0x00752240
+    bool StartDust(); // 0x00752080
+    ssys::ma::HeapAllocator* GetModelAllocator(); // 0x007521D8
+    bool IsOnChanged(); // 0x00752240
     // the furniture carries other furniture (layer 0 and type 1)
-    DECOMP_NOINLINE bool CanCarry(); // 0x0075225C
+    bool CanCarry(); // 0x0075225C
     // the unit of the furniture on the field (false: not placed)
-    DECOMP_NOINLINE bool GetPlacedUnit(s32* x, s32* z, const nn::math::VEC3* offset,
+    bool GetPlacedUnit(s32* x, s32* z, const nn::math::VEC3* offset,
                                        const math::Angle16* angle); // 0x00752298
-    DECOMP_NOINLINE bool IsChair20(); // 0x00752400
+    bool IsChair20(); // 0x00752400
     // mode: WorldPositionMode
-    DECOMP_NOINLINE void GetWorldPosition(nn::math::VEC3* out, u32 mode); // 0x0075242C
-    DECOMP_NOINLINE bool IsPreviewPlace(); // 0x0075251C
-    DECOMP_NOINLINE ssys::ma::HeapAllocator* GetSoundAllocator(); // 0x00752530
-    DECOMP_NOINLINE void GetSize(nn::math::VEC3* out); // 0x00752594
-    DECOMP_NOINLINE bool IsSmallStage(); // 0x007526C0
+    void GetWorldPosition(nn::math::VEC3* out, u32 mode); // 0x0075242C
+    bool IsPreviewPlace(); // 0x0075251C
+    ssys::ma::HeapAllocator* GetSoundAllocator(); // 0x00752530
+    void GetSize(nn::math::VEC3* out); // 0x00752594
+    bool IsSmallStage(); // 0x007526C0
     // the same item stood on the unit in the field of the stage and of the stage before (the fossils of the tour)
-    DECOMP_NOINLINE bool IsSameInPreviousStage(); // 0x00752714
-    DECOMP_NOINLINE bool IsTv(); // 0x00752824
-    DECOMP_NOINLINE u16 GetFtrSoundKind(); // 0x00752840
-    DECOMP_NOINLINE bool IsBed(); // 0x0075285C
-    DECOMP_NOINLINE u8 GetFtrKind(); // 0x0075288C
-    DECOMP_NOINLINE u8 GetItemKind(); // 0x0075296C
-    DECOMP_NOINLINE u8 GetShape(); // 0x0075298C
-    DECOMP_NOINLINE bool IsAudio(); // 0x007529AC
-    DECOMP_NOINLINE bool IsChair(); // 0x007529D0
-    DECOMP_NOINLINE bool IsChest(); // 0x007529F4
-    DECOMP_NOINLINE bool IsRemakeOrgel(); // 0x00752A18
-    DECOMP_NOINLINE u8 GetLayer(); // 0x00752A3C
-    DECOMP_NOINLINE bool IsChair11Or18(); // 0x00752A4C
-    DECOMP_NOINLINE bool IsChair12(); // 0x00752A68
-    DECOMP_NOINLINE void GetMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const math::Angle16* angle,
+    bool IsSameInPreviousStage(); // 0x00752714
+    bool IsTv(); // 0x00752824
+    u16 GetFtrSoundKind(); // 0x00752840
+    bool IsBed(); // 0x0075285C
+    u8 GetFtrKind(); // 0x0075288C
+    u8 GetItemKind(); // 0x0075296C
+    u8 GetShape(); // 0x0075298C
+    bool IsAudio(); // 0x007529AC
+    bool IsChair(); // 0x007529D0
+    bool IsChest(); // 0x007529F4
+    bool IsRemakeOrgel(); // 0x00752A18
+    u8 GetLayer(); // 0x00752A3C
+    bool IsChair11Or18(); // 0x00752A4C
+    bool IsChair12(); // 0x00752A68
+    void GetMatrix(nn::math::MTX34* out, const nn::math::VEC3* offset, const math::Angle16* angle,
                                    bool isFull); // 0x00752A80
-    DECOMP_NOINLINE f32 GetTopHeight(); // 0x00752D1C
-    DECOMP_NOINLINE u8 GetFtrType(); // 0x00752D50
-    DECOMP_NOINLINE bool IsChair22(); // 0x00752D64
-    DECOMP_NOINLINE bool IsChair13(); // 0x00752D7C
-    DECOMP_NOINLINE bool IsChair14(); // 0x00752D94
+    f32 GetTopHeight(); // 0x00752D1C
+    u8 GetFtrType(); // 0x00752D50
+    bool IsChair22(); // 0x00752D64
+    bool IsChair13(); // 0x00752D7C
+    bool IsChair14(); // 0x00752D94
 
     // the light of the item (LightKind; inline in the original)
     u8 GetLightKind() const
@@ -582,7 +582,7 @@ public:
     void SetupLight(); // 0x0056F9C0
     void UpdateShadow(const nn::math::VEC3* position); // 0x0056FCA0
     u32 GetUnitInfo(const nn::math::VEC3* offset, const math::Angle16* angle); // 0x0056FE34
-    DECOMP_NOINLINE bool SetupRemake(nw::os::IAllocator* allocator); // 0x0056FF7C
+    bool SetupRemake(nw::os::IAllocator* allocator); // 0x0056FF7C
     bool CanRotate(const math::Angle16* angle, bool isOnTable); // 0x00570550
     bool CanRotateOnTable(const math::Angle16* angle); // 0x005705BC
     void AddToParent(); // 0x0057087C
@@ -594,7 +594,7 @@ public:
     bool UpdateAnims(u32 mask, f32 speed); // 0x005712D8
     // (the callers in ftr/dFtrApi.cpp pass an argument that is not used)
     bool SetStateSold(u32 unused); // 0x005713D0
-    DECOMP_NOINLINE bool SetState(u32 state); // 0x005713D8
+    bool SetState(u32 state); // 0x005713D8
     void ToggleLight(bool keepPrevious); // 0x00571598
     bool MatchesAnimCount(s32 count, u32 mask); // 0x005715C4
     void SetupShadow(); // 0x00571628
@@ -641,7 +641,7 @@ public:
     void SetAudioNextIsOn(); // 0x00574024
     void BuildAnims(u32 index, u32 playMode, u32 frame, f32 speed, u32 mask); // 0x00574040
     bool BuildSkeletalAnim(nw::anim::res::ResAnim anim, u32 playMode, f32 speed); // 0x00574260
-    DECOMP_NOINLINE void PlaceReddSoldOutSign(); // 0x005742E4
+    void PlaceReddSoldOutSign(); // 0x005742E4
     void UpdateTalk(); // 0x005744B8
     void UpdateAudioIgnoreMaster(); // 0x005744E4
     bool BeginVanish(); // 0x00574518
@@ -663,8 +663,8 @@ public:
     void SetAudioIgnoreMaster(bool isIgnoreMaster); // 0x00575054
     void PlayAnimsFromEnd(u32 index, u32 playMode, u32 mask, f32 speed); // 0x00575070
     bool ChangeSkeletalAnimToEnd(nw::anim::res::ResAnim anim, u32 playMode, f32 speed); // 0x00575218
-    DECOMP_NOIPA void AlignToTarget2X1(const nn::math::VEC3* target, bool force); // 0x00575274
-    DECOMP_NOIPA void AlignToTarget3X2(const nn::math::VEC3* target, bool force); // 0x00575528
+    void AlignToTarget2X1(const nn::math::VEC3* target, bool force); // 0x00575274
+    void AlignToTarget3X2(const nn::math::VEC3* target, bool force); // 0x00575528
     void RegisterBg(); // 0x00576CB0
     void UpdateUnits(bool flag, const nn::math::VEC3* offset, math::Angle16 angle, bool updateIndex); // 0x0057630C
     void MoveBy(const nn::math::VEC3* offset, math::Angle16 angle, bool updateCache, bool detach); // 0x00576AAC

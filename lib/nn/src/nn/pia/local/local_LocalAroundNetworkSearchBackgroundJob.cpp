@@ -13,18 +13,18 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalAroundNetworkSearchBackgroun
     } else {
         m_pCallContext->SignalFailure(result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x00425C88 (name is ours)
 void nn::pia::local::LocalAroundNetworkSearchBackgroundJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -44,19 +44,13 @@ nn::Result nn::pia::local::LocalAroundNetworkSearchBackgroundJob::Startup(nn::pi
 }
 
 // 0x00425D74
-nn::pia::local::LocalAroundNetworkSearchBackgroundJob::LocalAroundNetworkSearchBackgroundJob() : m_Setting(), m_pCallContext(nullptr)
+nn::pia::local::LocalAroundNetworkSearchBackgroundJob::LocalAroundNetworkSearchBackgroundJob() : m_Setting(), m_pCallContext(NULL)
 {
 }
 
 // 0x00425DD4
 // 0x00425DC0 (deleting dtor)
 nn::pia::local::LocalAroundNetworkSearchBackgroundJob::~LocalAroundNetworkSearchBackgroundJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00731808
-void nn::pia::local::LocalAroundNetworkSearchBackgroundJob::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -100,11 +100,11 @@ public:
     // 0x00776E48 (thunk)
     // 0x00776E34 (deleting thunk)
     // 0x0019930C (deleting dtor)
-    ~BsMenuEdit() override; // 0x0019931C slot 0x00
-    oml::framework::Result Initialize() override; // 0x00196E98 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00197A40 slot 0x18
-    oml::framework::Result Calc() override; // 0x00197654 slot 0x24
-    oml::framework::Result Draw() override; // 0x00196C0C slot 0x30
+    ~BsMenuEdit(); // 0x0019931C slot 0x00
+    oml::framework::Result Initialize(); // 0x00196E98 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00197A40 slot 0x18
+    oml::framework::Result Calc(); // 0x00197654 slot 0x24
+    oml::framework::Result Draw(); // 0x00196C0C slot 0x30
 
     // the request of the next editor (a normal design: slot and pattern type; a special one: garden slot and slot)
     static void SetSettings(u32 slot, u32 patternType); // 0x00195178

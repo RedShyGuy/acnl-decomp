@@ -31,7 +31,7 @@ const f32 CURSOR_OFFSET_Y = -60.0f;
 const s32 VISIBLE_COLUMNS = 8;
 
 // the button looks pressed
-DECOMP_ALWAYS_INLINE void ShowPressed(ButtonActionNode& node)
+inline void ShowPressed(ButtonActionNode& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, node.m_IsPressed);

@@ -49,7 +49,7 @@ public:
     void setRomArchive(const SafeStringBase<char>& path); // 0x00125C48
 
     // where the archive is (names are ours)
-    enum ArchiveKind : u8
+    enum ArchiveKind
     {
         ARCHIVE_KIND_NONE = 0,
         ARCHIVE_KIND_ROM = 1,

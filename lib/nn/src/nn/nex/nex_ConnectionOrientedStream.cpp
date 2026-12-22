@@ -1,21 +1,15 @@
 #include "nn/nex/nex_ConnectionOrientedStream.h"
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_RootTransport.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the result of the functions the stream does not implement
-const int RESULT_NOT_IMPLEMENTED = static_cast<int>(0x80010002);
-// a handler is registered already
-const int RESULT_ALREADY_REGISTERED = static_cast<int>(0x8001000E);
-} // namespace
-
 // 0x003B1D7C | fefates:bytes-fuzzy [tier B]
 nn::nex::ConnectionOrientedStream::ConnectionOrientedStream(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport) : Stream(type)
 {
-    Network::AcquireInstanceInline();
-    m_pEventHandler = nullptr;
+    Network::AcquireInstance();
+    m_pEventHandler = NULL;
     m_pTransport = pTransport;
     m_Port = 0;
 }
@@ -33,7 +27,7 @@ bool nn::nex::ConnectionOrientedStream::StartListen(unsigned char port, unsigned
     if (!m_pTransport->m_StreamManager.RegisterStream(this, port, &m_Port)) {
         return false;
     }
-    if (pPort != nullptr) {
+    if (pPort != NULL) {
         *pPort = m_Port;
     }
     return true;
@@ -58,7 +52,7 @@ bool nn::nex::ConnectionOrientedStream::OpenEndPoint(nn::nex::EndPoint* pEndPoin
 // 0x003B1CA0 slot 0x30 (name is ours)
 nn::nex::EndPoint* nn::nex::ConnectionOrientedStream::FindEndPointByPrincipalID(unsigned principalId)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x003B1CA8 slot 0x34 (name is ours)
@@ -70,13 +64,7 @@ u32 nn::nex::ConnectionOrientedStream::GetNumberOfConnectionIDs()
 // 0x003B1C98 slot 0x38 (name is ours)
 nn::nex::EndPoint* nn::nex::ConnectionOrientedStream::FindEndPointByConnectionID(unsigned connectionId)
 {
-    return nullptr;
-}
-
-// 0x0072D534 slot 0x3C (name is ours)
-nn::nex::qVector<u32> nn::nex::ConnectionOrientedStream::GetConnectionIDs()
-{
-    return qVector<u32>();
+    return NULL;
 }
 
 // 0x003B1C94 slot 0x44 (name is ours)
@@ -106,7 +94,7 @@ nn::nex::qResult nn::nex::ConnectionOrientedStream::Terminate()
 // 0x003B1CD0 slot 0x54 (name is ours)
 nn::nex::qResult nn::nex::ConnectionOrientedStream::RegisterEventHandler(nn::nex::TransportEventHandler* pHandler)
 {
-    if (m_pEventHandler != nullptr) {
+    if (m_pEventHandler != NULL) {
         return qResult(RESULT_ALREADY_REGISTERED);
     }
     m_pEventHandler = pHandler;

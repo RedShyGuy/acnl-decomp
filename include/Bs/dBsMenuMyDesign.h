@@ -42,16 +42,16 @@ public:
     BsMenuMyDesign(); // 0x0025B628 (name after the RTTI)
     // 0x0025B76C (deleting dtor)
     virtual ~BsMenuMyDesign(); // 0x0025B77C slot 0x00
-    oml::framework::Result Initialize() override; // 0x0025AA14 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0025B0B0 slot 0x18
-    oml::framework::Result Calc() override; // 0x0025AEC0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0025A9C4 slot 0x30
-    void OnClose() override; // 0x00257278 slot 0x44
+    oml::framework::Result Initialize(); // 0x0025AA14 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0025B0B0 slot 0x18
+    oml::framework::Result Calc(); // 0x0025AEC0 slot 0x24
+    oml::framework::Result Draw(); // 0x0025A9C4 slot 0x30
+    void OnClose(); // 0x00257278 slot 0x44
 
 private:
     // false (and the warning) while the private room has company: messageCompany when another player is in it,
     // messageExhibition in the exhibition room
-    DECOMP_NOINLINE bool CheckPrivateRoom(s32 messageCompany, s32 messageExhibition); // 0x00259FA8
+    bool CheckPrivateRoom(s32 messageCompany, s32 messageExhibition); // 0x00259FA8
     // the choices of the design of slot / of a design dropped onto another one / of Wear / of Spread in Room / of
     // Display in Room / of Place on Wall (all true)
     bool BuildChoices(s32 slot); // 0x00258CF0

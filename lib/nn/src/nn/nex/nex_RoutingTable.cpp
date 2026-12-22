@@ -35,7 +35,7 @@ bool nn::nex::RoutingTable::Add(const nn::nex::InetAddress& destination, const n
     if (destination.IsSame(via)) {
         return false;
     }
-    std::pair<Map::iterator, bool> result = m_Entries.m_Tree.InsertInline(Map::value_type(destination, RTEntry(via, m_Timeout)));
+    std::pair<Map::iterator, bool> result = m_Entries.insert(Map::value_type(destination, RTEntry(via, m_Timeout)));
     if (result.second) {
         return true;
     }
@@ -50,7 +50,7 @@ bool nn::nex::RoutingTable::Add(const nn::nex::InetAddress& destination, const n
 // 0x003606EC | fefates:bytes [tier B]
 bool nn::nex::RoutingTable::Remove(const nn::nex::InetAddress& destination)
 {
-    return m_Entries.EraseInline(destination) == 1;
+    return m_Entries.erase(destination) == 1;
 }
 
 // 0x00360828 | fefates:bytes [tier B]
@@ -74,23 +74,3 @@ bool nn::nex::RoutingTable::Find(const nn::nex::InetAddress& destination, nn::ne
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// the functions of the tree of the routing table
-// 0x007F7F00 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>,
-                          __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-                          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::iterator
-__rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>,
-          __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-// 0x007F78A4 (name is ours)
-template __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::iterator __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::erase(iterator it);
-// 0x007F8040 (name is ours)
-template void __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::_C_erase(Node* pNode);
-// 0x007F807C | fefates:bytes [tier B]
-template __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::iterator __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry> > >::_C_insert(Node* pNode, Node* pParent, const std::pair<const nn::nex::InetAddress, nn::nex::RoutingTable::RTEntry>& value);
-} // namespace __rw

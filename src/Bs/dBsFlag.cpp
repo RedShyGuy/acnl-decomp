@@ -18,7 +18,7 @@
 #include "stage/stage_Api.h"
 #include "Sv/dSvFgName.h"
 #include "Sv/dSvFgNameExtern.h"
-#include <cmath>
+#include <math.h>
 
 extern const nn::math::VEC3 VEC3_ZERO;
 

@@ -8,7 +8,7 @@
 #include "nn/math/math_Api.h"
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
+#include <math.h>
 #include <float.h>
 #include "script/dScriptExtern.h"
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "imgdb/imgdb_Types.h"
 
@@ -10,7 +10,7 @@ namespace imgdb {
 class ImageDbRecordLink
 {
 public:
-    DECOMP_EMIT_COPY ImageDbRecordLink() { std::memset(this, 0, sizeof(*this)); } // 0x0013F9A0 | nintendogs:callgraph [tier C]
+    ImageDbRecordLink() { std::memset(this, 0, sizeof(*this)); } // 0x0013F9A0 | nintendogs:callgraph [tier C]
 
     void Initialize();
     void SetImageKind(ImageKind kind);

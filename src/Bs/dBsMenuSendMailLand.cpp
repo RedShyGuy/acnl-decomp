@@ -41,7 +41,7 @@ const BsMenuSendMailLand::Info BsMenuSendMailLand::s_StateInfos[10] = {
 };
 
 // (inline) the letter of a slot
-DECOMP_ALWAYS_INLINE SvMail* BsMenuSendMailLand::GetMail(s32 slot)
+inline SvMail* BsMenuSendMailLand::GetMail(s32 slot)
 {
     if (m_Post.IsLetterSlot(slot)) {
         return m_Post.GetMail(slot);
@@ -53,7 +53,7 @@ DECOMP_ALWAYS_INLINE SvMail* BsMenuSendMailLand::GetMail(s32 slot)
 }
 
 // (inline) the letters that cannot be sent are disabled
-DECOMP_ALWAYS_INLINE void BsMenuSendMailLand::DisableUnsendableLetters()
+inline void BsMenuSendMailLand::DisableUnsendableLetters()
 {
     for (u32 i = 0; i < LETTER_NUM; i++) {
         const SvMail* mail = GetMail(i);

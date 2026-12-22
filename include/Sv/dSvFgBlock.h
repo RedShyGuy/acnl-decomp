@@ -7,7 +7,7 @@
 // The items of one block (acre) of a field, 16*16 units (name and layout after libgarden sv/SvFgBlock.hpp; the function
 // names are ours). The town and island data hold them for the blocks with items (SvTownMap, SvTownDataUnk1CA92).
 struct SvFgBlock {
-    DECOMP_EMIT_COPY SvFgBlock() {} // 0x006F08EC
+    SvFgBlock() {} // 0x006F08EC
     // (only the items are destroyed)
     ~SvFgBlock(); // 0x001399DC
 
@@ -16,7 +16,7 @@ struct SvFgBlock {
 
     // the item of a unit (the position is taken modulo 16; two copies)
     // 0x007713B4 (copy)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvFgName* GetFg(s32 x, s32 z) // 0x002FAEF0
+    SvFgName* GetFg(s32 x, s32 z) // 0x002FAEF0
     {
         return &items[z & (UNIT_BASE_NUM - 1)][x & (UNIT_BASE_NUM - 1)];
     }

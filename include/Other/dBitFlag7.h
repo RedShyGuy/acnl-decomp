@@ -10,7 +10,7 @@ struct BitFlag7
 
     BitFlag7() : m_Bits(0) {}
 
-    DECOMP_NOINLINE void Set(u32 bit, bool on); // 0x003169A4
+    void Set(u32 bit, bool on); // 0x003169A4
     // (inline) false for bits outside
     bool Test(u32 bit) const { return bit < BIT_NUM && (((&m_Bits)[bit >> 3] >> (bit & 7)) & 1) != 0; }
     // (inline) sets a bit without the range test (AcPlayer::UpdateHammerSwing)

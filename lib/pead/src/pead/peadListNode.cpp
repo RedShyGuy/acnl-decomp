@@ -8,7 +8,7 @@ void pead::ListNode::insertFront_(ListNode* node)
     mPrev = node;
     node->mNext = this;
     node->mPrev = prev;
-    if (prev != nullptr) {
+    if (prev != NULL) {
         prev->mNext = node;
     }
 }
@@ -16,13 +16,13 @@ void pead::ListNode::insertFront_(ListNode* node)
 // 0x0053D930 (name after sead)
 void pead::ListNode::erase_()
 {
-    if (mPrev != nullptr) {
+    if (mPrev != NULL) {
         mPrev->mNext = mNext;
     }
-    if (mNext != nullptr) {
+    if (mNext != NULL) {
         mNext->mPrev = mPrev;
     }
-    mNext = nullptr;
-    mPrev = nullptr;
+    mNext = NULL;
+    mPrev = NULL;
 }
 } // namespace pead

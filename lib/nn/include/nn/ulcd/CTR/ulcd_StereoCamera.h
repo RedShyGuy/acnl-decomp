@@ -40,10 +40,17 @@ public:
                                nn::math::PivotDirection pivot, bool readSlider); // 0x0047EC28 (name is ours)
 
     // parallax of a point at this distance from the camera, relative to the level width
-    f32 GetParallax(f32 distance) const; // 0x007374E4 | nintendogs:bytes [tier A]
+    // 0x007374E4 | nintendogs:bytes [tier A]
+    f32 GetParallax(f32 distance) const
+    {
+        if (distance <= 0.0f) {
+            return 0.0f;
+        }
+        return (distance - m_BasePlaneDistance) * m_EyeOffset / distance / m_BasePlaneWidth;
+    }
 
     f32 GetParallaxLimitOnScreen() const; // 0x0073751C (name is ours)
-    f32 GetParallaxScale() const; // 0x00737560 (name is ours)
+    f32 GetParallaxScale() const { return m_EyeOffset / m_BasePlaneWidth; } // 0x00737560 (name is ours)
 
     // (inline; names are ours)
     f32 GetBasePlaneDistance() const { return m_BasePlaneDistance; }

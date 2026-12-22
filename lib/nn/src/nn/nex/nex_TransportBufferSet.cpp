@@ -8,8 +8,8 @@ namespace nex {
 void nn::nex::TransportBufferSet::ReleaseAll(qReservedQueue<Entry*>* pEntries)
 {
     while (pEntries->m_Count != 0) {
-        Entry* pEntry = pEntries->m_Buffer.m_pBegin[pEntries->m_ReadIndex];
-        if (pEntry != nullptr) {
+        Entry* pEntry = pEntries->m_Buffer[pEntries->m_ReadIndex];
+        if (pEntry != NULL) {
             Release(pEntry);
         }
         pEntries->m_ReadIndex = (pEntries->m_ReadIndex + 1) % pEntries->m_Capacity;
@@ -22,12 +22,12 @@ nn::nex::TransportBufferSet::Entry* nn::nex::TransportBufferSet::Allocate()
 {
     if (m_FreeEntries.m_Count == 0) {
         m_FailureCount++;
-        return nullptr;
+        return NULL;
     }
     Buffer* pBuffer;
-    if (m_pTransportBuffer != nullptr) {
+    if (m_pTransportBuffer != NULL) {
         TransportBuffer* pTransportBuffer = m_pTransportBuffer;
-        pBuffer = nullptr;
+        pBuffer = NULL;
         ScopedCS lock(pTransportBuffer->m_Lock);
         qReservedQueue<Buffer*>* pBuffers = pTransportBuffer->m_pBuffers;
         if (pBuffers->m_Count != 0) {
@@ -40,8 +40,8 @@ nn::nex::TransportBufferSet::Entry* nn::nex::TransportBufferSet::Allocate()
     } else {
         pBuffer = new Buffer(m_BufferSize);
     }
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
     m_HasData = true;
     Entry* pEntry = m_FreeEntries.PopFront();
@@ -53,12 +53,12 @@ nn::nex::TransportBufferSet::Entry* nn::nex::TransportBufferSet::Allocate()
 // 0x00390A24 (name is ours)
 void nn::nex::TransportBufferSet::Release(Entry* pEntry)
 {
-    if (pEntry == nullptr) {
+    if (pEntry == NULL) {
         return;
     }
     Buffer* pBuffer = pEntry->m_pBuffer;
-    if (pBuffer != nullptr) {
-        if (m_pTransportBuffer == nullptr) {
+    if (pBuffer != NULL) {
+        if (m_pTransportBuffer == NULL) {
             delete pBuffer;
         } else {
             TransportBuffer* pTransportBuffer = m_pTransportBuffer;
@@ -83,7 +83,7 @@ nn::nex::TransportBufferSet::TransportBufferSet(nn::nex::TransportBuffer* pTrans
 nn::nex::TransportBufferSet::~TransportBufferSet()
 {
     while (m_FreeEntries.m_Count != 0) {
-        Entry* pEntry = m_FreeEntries.m_Buffer.m_pBegin[m_FreeEntries.m_ReadIndex];
+        Entry* pEntry = m_FreeEntries.m_Buffer[m_FreeEntries.m_ReadIndex];
         delete pEntry;
         m_FreeEntries.m_ReadIndex = (m_FreeEntries.m_ReadIndex + 1) % m_FreeEntries.m_Capacity;
         m_FreeEntries.m_Count--;

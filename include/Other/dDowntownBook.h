@@ -18,13 +18,13 @@ public:
     static const u32 SIDE_NUM = 2;
 
     DowntownBook(); // 0x001FFA1C
-    ~DowntownBook() override; // 0x001FFA30 slot 0x00
+    ~DowntownBook(); // 0x001FFA30 slot 0x00
     // 0x001FFA2C slot 0x04 (deleting dtor)
-    void Build() override; // 0x001FF730 slot 0x08
-    void Reset() override; // 0x001FFA04 slot 0x0C
-    u32 GetNum() override; // 0x00712FB8 slot 0x10
+    void Build(); // 0x001FF730 slot 0x08
+    void Reset(); // 0x001FFA04 slot 0x0C
+    u32 GetNum(); // 0x00712FB8 slot 0x10
     // the entry of the side of the town (the first entry of side 0 when index is too large)
-    Entry Get(u32 index) override; // 0x00712F1C slot 0x14
+    Entry Get(u32 index); // 0x00712F1C slot 0x14
 
     static u32 s_Nums[SIDE_NUM];
     static Entry s_Entries[SIDE_NUM][ENTRY_NUM];

@@ -8,7 +8,7 @@
 namespace nn {
 namespace camera {
 namespace CTR {
-enum Port : u8
+enum Port
 {
     PORT_NONE = 0,
     PORT_CAM1 = 1 << 0,
@@ -16,7 +16,7 @@ enum Port : u8
     PORT_BOTH = PORT_CAM1 | PORT_CAM2,
 };
 
-enum CameraSelect : u8
+enum CameraSelect
 {
     SELECT_NONE = 0,
     SELECT_OUT1 = 1 << 0,
@@ -28,7 +28,7 @@ enum CameraSelect : u8
     SELECT_ALL = SELECT_OUT1 | SELECT_IN1 | SELECT_OUT2,
 };
 
-enum Context : u8
+enum Context
 {
     CONTEXT_NONE = 0,
     CONTEXT_A = 1 << 0,
@@ -36,7 +36,7 @@ enum Context : u8
     CONTEXT_BOTH = CONTEXT_A | CONTEXT_B,
 };
 
-enum Flip : u8
+enum Flip
 {
     FLIP_NONE = 0,
     FLIP_HORIZONTAL = 1,
@@ -45,7 +45,7 @@ enum Flip : u8
 };
 
 // (type name after 3dbrew)
-enum Size : u8
+enum Size
 {
     SIZE_VGA = 0,
     SIZE_QVGA = 1,
@@ -58,7 +58,7 @@ enum Size : u8
     SIZE_CTR_BOTTOM_LCD = SIZE_QVGA,
 };
 
-enum FrameRate : u8
+enum FrameRate
 {
     FRAME_RATE_15 = 0,
     FRAME_RATE_15_TO_5 = 1,
@@ -75,7 +75,7 @@ enum FrameRate : u8
     FRAME_RATE_30_TO_10 = 12,
 };
 
-enum PhotoMode : u8
+enum PhotoMode
 {
     PHOTO_MODE_NORMAL = 0,
     PHOTO_MODE_PORTRAIT = 1,
@@ -84,7 +84,7 @@ enum PhotoMode : u8
     PHOTO_MODE_LETTER = 4,
 };
 
-enum ShutterSoundType : u8
+enum ShutterSoundType
 {
     SHUTTER_SOUND_TYPE_NORMAL = 0,
     SHUTTER_SOUND_TYPE_MOVIE = 1,

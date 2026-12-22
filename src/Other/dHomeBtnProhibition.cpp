@@ -2,7 +2,7 @@
 #include "Other/dHomeBtnProhibition.h"
 
 // 0x00953CD0
-HomeBtnProhibition* HomeBtnProhibition::s_pInstance = nullptr;
+HomeBtnProhibition* HomeBtnProhibition::s_pInstance = NULL;
 
 // ctor address unknown
 HomeBtnProhibition::HomeBtnProhibition()

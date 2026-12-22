@@ -24,13 +24,13 @@ public:
 
     // (inline)
     _DDL_MatchmakeSessionSearchCriteria() : m_StructureVersion(REVISION), m_Attributes(0) {}
-    virtual ~_DDL_MatchmakeSessionSearchCriteria(); // 0x003CBBCC slot 0x00 | fefates:callseq
-    // 0x003CBB58 slot 0x04 (deleting dtor)
+    // 0x003CBB58 (deleting dtor)
+    virtual ~_DDL_MatchmakeSessionSearchCriteria() {} // 0x003CBBCC slot 0x00 | fefates:callseq
     nn::nex::_DDL_MatchmakeSessionSearchCriteria& operator=(const nn::nex::_DDL_MatchmakeSessionSearchCriteria& other); // 0x003CBC3C
 
     static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MatchmakeSessionSearchCriteria& data); // 0x003CB984 | fefates:bytes [tier B]
     // (inline; no instance in the binary)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MatchmakeSessionSearchCriteria* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MatchmakeSessionSearchCriteria* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

@@ -13,7 +13,7 @@ u8* nn::pia::common::Packet::AssignPayload(unsigned int size)
 {
     u32 newSize = m_Size + size;
     if (newSize > BUFFER_SIZE_MAX) {
-        return nullptr;
+        return NULL;
     }
     u8* p = reinterpret_cast<u8*>(this) + m_Size;
     m_Size = newSize;

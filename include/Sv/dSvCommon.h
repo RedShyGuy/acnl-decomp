@@ -6,12 +6,6 @@
 
 #include "decomp.h"
 
-// (only dHelpers30.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline SvDate constructor, which the
-// Thumb game code calls)
-#ifndef SV_COMMON_EMIT_COPY
-#define SV_COMMON_EMIT_COPY
-#endif
-
 // The 64-bit values of the save data have an alignment of 4 in the original (ARMCC reads them with ldm/stm, the time
 // constructor copies with __ARM_common_memcpy4_8, and they lie at offsets that are only multiples of 4), so the save
 // structures need no packing for them (names are ours).
@@ -49,7 +43,7 @@ struct SvTime {
     // (ARMCC's out-of-line copy of the implicit assignment, called from the Thumb code; its tail call of
     // __ARM_common_memcpy4_8 became a nop that falls into it)
     // (defaulted, so that it stays trivial: a user-provided body made GCC copy SvTime members one by one everywhere)
-    SV_COMMON_EMIT_COPY SvTime& operator=(const SvTime& other) = default; // 0x00307F1C
+    SvTime& operator=(const SvTime& other) = default; // 0x00307F1C
 
     // the days between a time and a date (the last two arguments are always 1)
     s32 Func303850(const nn::fnd::DateTimeParameters* date, s32 a, s32 b) const; // 0x00303850
@@ -68,10 +62,10 @@ ASSERT_SIZE(SvTime, 0x8);
 struct SvDate {
     // (names are ours) cleared / cleared and set (SetSvDate)
     // 0x00300734 (copy)
-    SV_COMMON_EMIT_COPY constexpr SvDate() : year(0), month(0), day(0) {} // 0x003020B8
+    SvDate() : year(0), month(0), day(0) {} // 0x003020B8
     SvDate(u16 year, u8 month, u8 day); // 0x005CBA08
     // (name is ours) the date is set (like SetSvDate 0x005CB9F8, with another order of the stores)
-    DECOMP_NOINLINE void Set(u16 year, u8 month, u8 day); // 0x0020DE04
+    void Set(u16 year, u8 month, u8 day); // 0x0020DE04
     // (name is ours) the date is set (year, month and day not 0)
     bool IsValid() const; // 0x00300148
 

@@ -2,7 +2,7 @@
 #include "sead/seadNew.h"
 #include "sead/seadRandom.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x001257D0 (name is ours)
@@ -12,7 +12,7 @@ void sead::PtrArrayImpl::allocBuffer(s32 ptrNumMax, Heap* heap, s32 alignment)
         return;
     }
     void* buffer = ::operator new(ptrNumMax * sizeof(void*), heap, alignment, std::nothrow);
-    if (buffer != nullptr) {
+    if (buffer != NULL) {
         mPtrs = static_cast<void**>(buffer);
         mPtrNum = 0;
         mPtrNumMax = ptrNumMax;
@@ -22,7 +22,7 @@ void sead::PtrArrayImpl::allocBuffer(s32 ptrNumMax, Heap* heap, s32 alignment)
 // 0x005412B4 (name is ours)
 void sead::PtrArrayImpl::setBuffer(s32 ptrNumMax, void* buffer)
 {
-    if (ptrNumMax > 0 && buffer != nullptr) {
+    if (ptrNumMax > 0 && buffer != NULL) {
         mPtrNum = 0;
         mPtrNumMax = ptrNumMax;
         mPtrs = static_cast<void**>(buffer);
@@ -32,9 +32,9 @@ void sead::PtrArrayImpl::setBuffer(s32 ptrNumMax, void* buffer)
 // 0x00541110 | nintendogs:bytes [tier A]
 void sead::PtrArrayImpl::freeBuffer()
 {
-    if (mPtrs != nullptr) {
+    if (mPtrs != NULL) {
         delete[] mPtrs;
-        mPtrs = nullptr;
+        mPtrs = NULL;
         mPtrNum = 0;
         mPtrNumMax = 0;
     }

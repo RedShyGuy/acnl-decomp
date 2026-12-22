@@ -18,7 +18,7 @@ inline bool IsSameFrame(f32 frame1, f32 frame2)
 
 // 0x004B71C0 (name is ours)
 // the value of a Hermite curve at the frame
-DECOMP_NOINLINE f32 GetHermiteCurveValue(f32 frame, const res::HermiteKey* keys, u32 keySize)
+f32 GetHermiteCurveValue(f32 frame, const res::HermiteKey* keys, u32 keySize)
 {
     if (keySize == 1 || frame <= keys[0].frame) {
         return keys[0].value;
@@ -94,7 +94,7 @@ inline const T* GetKeys(const res::AnimationTarget& animTarget)
 } // namespace
 
 // 0x004B6AC0 | nintendogs:bytes [tier A]
-nw::lyt::AnimTransformBasic::AnimTransformBasic() : m_pTextures(nullptr), m_pAnimLinks(nullptr), m_AnimLinkNum(0)
+nw::lyt::AnimTransformBasic::AnimTransformBasic() : m_pTextures(NULL), m_pAnimLinks(NULL), m_AnimLinkNum(0)
 {
 }
 
@@ -102,10 +102,10 @@ nw::lyt::AnimTransformBasic::AnimTransformBasic() : m_pTextures(nullptr), m_pAni
 // 0x004B6AF8 (deleting dtor)
 nw::lyt::AnimTransformBasic::~AnimTransformBasic()
 {
-    if (m_pAnimLinks != nullptr) {
+    if (m_pAnimLinks != NULL) {
         Layout::FreeMemory(m_pAnimLinks);
     }
-    if (m_pTextures != nullptr) {
+    if (m_pTextures != NULL) {
         Layout::FreeMemory(m_pTextures);
     }
 }
@@ -120,11 +120,11 @@ void nw::lyt::AnimTransformBasic::SetResource(const res::AnimationBlock* pRes, R
 void nw::lyt::AnimTransformBasic::SetResource(const res::AnimationBlock* pRes, ResourceAccessor* pResAccessor, u16 animNum)
 {
     m_pRes = pRes;
-    m_pTextures = nullptr;
+    m_pTextures = NULL;
 
     if (pRes->fileNum > 0) {
         m_pTextures = Layout::NewArray<TextureInfo>(pRes->fileNum);
-        if (m_pTextures != nullptr) {
+        if (m_pTextures != NULL) {
             const u32* fileNameOffsets = reinterpret_cast<const u32*>(pRes + 1);
             for (int i = 0; i < pRes->fileNum; ++i) {
                 const char* fileName = reinterpret_cast<const char*>(reinterpret_cast<uptr>(fileNameOffsets) + fileNameOffsets[i]);
@@ -134,7 +134,7 @@ void nw::lyt::AnimTransformBasic::SetResource(const res::AnimationBlock* pRes, R
     }
 
     m_pAnimLinks = Layout::NewArray<AnimationLink>(animNum);
-    if (m_pAnimLinks != nullptr) {
+    if (m_pAnimLinks != NULL) {
         m_AnimLinkNum = animNum;
     }
 }
@@ -144,15 +144,15 @@ void nw::lyt::AnimTransformBasic::Bind(Pane* pPane, bool bRecursive, bool bDisab
 {
     const res::AnimationBlock* pAnimBlock = m_pRes;
     const u32* animContOffsets = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pAnimBlock) + pAnimBlock->animContOffsetsOffset);
-    AnimationLink* pCrAnimLink = nullptr;
+    AnimationLink* pCrAnimLink = NULL;
 
     for (u16 i = 0; i < pAnimBlock->animContNum; ++i) {
         const res::AnimationContent& animCont = *reinterpret_cast<const res::AnimationContent*>(reinterpret_cast<uptr>(pAnimBlock) + animContOffsets[i]);
         if (animCont.type == res::ANIMCONTENTTYPE_PANE) {
             Pane* pFindPane = pPane->FindPaneByName(animCont.name, bRecursive);
-            if (pFindPane != nullptr) {
+            if (pFindPane != NULL) {
                 pCrAnimLink = FindUnbindLink(pCrAnimLink);
-                if (pCrAnimLink == nullptr) {
+                if (pCrAnimLink == NULL) {
                     break;
                 }
                 pCrAnimLink->Set(this, i, bDisable);
@@ -161,9 +161,9 @@ void nw::lyt::AnimTransformBasic::Bind(Pane* pPane, bool bRecursive, bool bDisab
             }
         } else {
             Material* pFindMat = pPane->FindMaterialByName(animCont.name, bRecursive);
-            if (pFindMat != nullptr) {
+            if (pFindMat != NULL) {
                 pCrAnimLink = FindUnbindLink(pCrAnimLink);
-                if (pCrAnimLink == nullptr) {
+                if (pCrAnimLink == NULL) {
                     break;
                 }
                 pCrAnimLink->Set(this, i, bDisable);
@@ -179,13 +179,13 @@ void nw::lyt::AnimTransformBasic::Bind(Material* pMaterial, bool bDisable)
 {
     const res::AnimationBlock* pAnimBlock = m_pRes;
     const u32* animContOffsets = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pAnimBlock) + pAnimBlock->animContOffsetsOffset);
-    AnimationLink* pCrAnimLink = nullptr;
+    AnimationLink* pCrAnimLink = NULL;
 
     for (u16 i = 0; i < pAnimBlock->animContNum; ++i) {
         const res::AnimationContent& animCont = *reinterpret_cast<const res::AnimationContent*>(reinterpret_cast<uptr>(pAnimBlock) + animContOffsets[i]);
         if (animCont.type == res::ANIMCONTENTTYPE_MATERIAL && internal::EqualsMaterialName(pMaterial->GetName(), animCont.name)) {
             pCrAnimLink = FindUnbindLink(pCrAnimLink);
-            if (pCrAnimLink == nullptr) {
+            if (pCrAnimLink == NULL) {
                 break;
             }
             pCrAnimLink->Set(this, i, bDisable);
@@ -243,7 +243,7 @@ void nw::lyt::AnimTransformBasic::Animate(u32 idx, Pane* pPane)
 // 0x004B673C slot 0x0C | nintendogs:bytes
 void nw::lyt::AnimTransformBasic::Animate(u32 idx, Material* pMaterial)
 {
-    if (m_pRes == nullptr) {
+    if (m_pRes == NULL) {
         return;
     }
 
@@ -279,7 +279,7 @@ void nw::lyt::AnimTransformBasic::Animate(u32 idx, Material* pMaterial)
             }
             break;
         case res::ANIMKIND_TEXTURE_PATTERN:
-            if (m_pTextures != nullptr) {
+            if (m_pTextures != NULL) {
                 for (int j = 0; j < animInfo.num; ++j) {
                     const res::AnimationTarget& animTarget = *reinterpret_cast<const res::AnimationTarget*>(reinterpret_cast<uptr>(&animInfo) + animTargetOffsets[j]);
                     if (animTarget.id < pMaterial->GetTexMapNum()) {

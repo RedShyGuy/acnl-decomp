@@ -176,7 +176,7 @@ void SoundFxMgr::ApplySend(s32 fx, f32 send)
     }
 }
 
-DECOMP_ALWAYS_INLINE s32 SoundFxMgr::GetFxType(stage::Name stage)
+inline s32 SoundFxMgr::GetFxType(stage::Name stage)
 {
     if (stage == stage::NAME_CLUB444 || stage == stage::NAME_CLUB444_LIVE) {
         return FX_CLUB;

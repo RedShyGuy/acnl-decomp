@@ -15,9 +15,9 @@ nw::lyt::Group::Group(const res::Group* pResGroup, Pane* pRootPane) : m_UserAllo
         reinterpret_cast<const char (*)[res::RESOURCE_NAME_LENGTH]>(pResGroup + 1);
     for (int i = 0; i < pResGroup->paneNum; ++i) {
         Pane* pFindPane = pRootPane->FindPaneByName(paneNames[i], true);
-        if (pFindPane != nullptr) {
+        if (pFindPane != NULL) {
             void* pMem = Layout::AllocMemory(sizeof(PaneLink));
-            if (pMem != nullptr) {
+            if (pMem != NULL) {
                 PaneLink* pPaneLink = new (pMem) PaneLink;
                 pPaneLink->m_pTarget = pFindPane;
                 m_PaneLinkList.PushBack(pPaneLink);

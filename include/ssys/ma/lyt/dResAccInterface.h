@@ -18,7 +18,7 @@ public:
 
     nw::lyt::ResourceAccessor* GetResourceAccessor() const { return m_pResourceAccessor; }
     // (name is ours)
-    DECOMP_EMIT_COPY void* GetResource(u32 type, const char* name) const // 0x00568A08
+    void* GetResource(u32 type, const char* name) const // 0x00568A08
     {
         return m_pResourceAccessor->GetResource(type, name, NULL);
     }

@@ -20,7 +20,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "stage/stage_Extern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 

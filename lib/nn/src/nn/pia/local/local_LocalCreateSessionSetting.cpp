@@ -1,6 +1,6 @@
 #include "nn/pia/local/local_LocalCreateSessionSetting.h"
 #include "nn/pia/common/common_Result.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -25,12 +25,6 @@ nn::pia::local::LocalCreateSessionSetting::LocalCreateSessionSetting() : m_Appli
 // 0x00420300
 // 0x004202F8 (deleting dtor)
 nn::pia::local::LocalCreateSessionSetting::~LocalCreateSessionSetting()
-{
-    // empty (in the original too)
-}
-
-// 0x007316A0
-void nn::pia::local::LocalCreateSessionSetting::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/gfx/gfx_AnimGroup.h"
@@ -33,8 +33,8 @@ u32 nw::gfx::AmbientLight::Initialize(os::IAllocator* pAllocator)
 u32 nw::gfx::AmbientLight::CreateOriginalValue(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(res::ResAmbientLightData), 4);
-    res::ResAmbientLightData* pCopy = nullptr;
-    if (pMemory != nullptr) {
+    res::ResAmbientLightData* pCopy = NULL;
+    if (pMemory != NULL) {
         pCopy = new (pMemory) res::ResAmbientLightData(*static_cast<const res::ResAmbientLightData*>(GetResSceneObject().ptr()));
     }
     m_pOriginalValue = pCopy;
@@ -81,12 +81,12 @@ nw::gfx::AmbientLight* nw::gfx::AmbientLight::Create(SceneNode* pParent, res::Re
 {
     const res::ResAmbientLightData* pResource = res::DynamicCastData<res::ResAmbientLightData>(resObject.ptr(), res::ResAmbientLightData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(AmbientLight), 4);
-    AmbientLight* pLight = nullptr;
-    if (pMemory != nullptr) {
-        pLight = new (pMemory) AmbientLight(pAllocator, res::ResTransformNode(pResource), description, nullptr, nullptr);
+    AmbientLight* pLight = NULL;
+    if (pMemory != NULL) {
+        pLight = new (pMemory) AmbientLight(pAllocator, res::ResTransformNode(pResource), description, NULL, NULL);
     }
     pLight->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pLight);
     }
     return pLight;
@@ -97,7 +97,7 @@ nw::gfx::AmbientLight* nw::gfx::AmbientLight::Create(SceneNode* pParent, res::Re
 nw::gfx::AmbientLight::~AmbientLight()
 {
     DestroyOriginalValue();
-    if (m_pOwnResource != nullptr) {
+    if (m_pOwnResource != NULL) {
         res::DestroyDynamicResSceneObject(m_pResourceAllocator, m_pOwnResource);
     }
 }

@@ -6,14 +6,6 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-} // namespace
 
 // 0x00395390 slot 0x20
 void nn::nex::AuthenticationClient::UpdateProtocolsDefaultCredentials(nn::nex::Credentials* pCredentials)
@@ -28,14 +20,14 @@ bool nn::nex::AuthenticationClient::Login(nn::nex::ProtocolCallContext* pContext
 {
     m_CallDeadline = pContext->m_Deadline;
     TicketManager* pManager = m_pTicketManager;
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     JobTicketManagerLogin* pJob =
         new JobTicketManagerLogin(pContext->m_Id, pManager, pResult, name, pPassword, &m_PrincipalId, pConnectionData, pServerName, pData);
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
     return true;
 }
 
@@ -43,13 +35,13 @@ bool nn::nex::AuthenticationClient::Login(nn::nex::ProtocolCallContext* pContext
 // 0x003954AC (deleting dtor)
 nn::nex::AuthenticationClient::~AuthenticationClient()
 {
-    if (m_pKerberos != nullptr) {
+    if (m_pKerberos != NULL) {
         delete m_pKerberos;
     }
-    if (m_pTicketManager != nullptr) {
+    if (m_pTicketManager != NULL) {
         delete m_pTicketManager;
     }
-    if (m_pProtocol != nullptr) {
+    if (m_pProtocol != NULL) {
         delete m_pProtocol;
     }
     AnyDataAdapter::Unregister();

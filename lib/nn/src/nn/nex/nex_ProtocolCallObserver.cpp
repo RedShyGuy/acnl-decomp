@@ -9,8 +9,8 @@ ProtocolCallObserver* ProtocolCallObserver::s_pInstance;
 // 0x0039A4FC (name is ours)
 void nn::nex::ProtocolCallObserver::NotifyCallBegins()
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
-    if (s_pInstance != nullptr) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    if (s_pInstance != NULL) {
         s_pInstance->OnCallBegins();
     }
 }
@@ -18,9 +18,9 @@ void nn::nex::ProtocolCallObserver::NotifyCallBegins()
 // 0x0039A554 (name is ours)
 void nn::nex::ProtocolCallObserver::NotifyCallEnds(nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(Scheduler::GetInstanceInline()->m_Lock);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     ProtocolCallObserver* pObserver = s_pInstance;
-    if (pObserver != nullptr && pObserver->IsEnabled()) {
+    if (pObserver != NULL && pObserver->IsEnabled()) {
         pObserver->OnCallEnds(pEndPoint);
     }
 }

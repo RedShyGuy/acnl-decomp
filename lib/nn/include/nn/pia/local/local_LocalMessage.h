@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/pia/common/common_RootObject.h"
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -31,7 +32,8 @@ public:
     static const u32 CHECKSUM_SIZE = 10;
 
     LocalMessage(u8* pBuffer, u32 bufferSize); // 0x00414A74 | fefates:bytes [tier B]
-    virtual ~LocalMessage(); // 0x00414AB0 slot 0x00
+    // 0x00414AAC (deleting dtor)
+    virtual ~LocalMessage() {} // 0x00414AB0
     // 0x00414AAC slot 0x04 (deleting dtor)
     virtual void UpdateMessageHeader(); // 0x00414980 slot 0x08 | fefates:bytes
     // false if the checksum does not match

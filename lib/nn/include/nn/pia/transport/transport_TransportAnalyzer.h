@@ -18,7 +18,7 @@ class TransportAnalyzer : public ::nn::pia::common::RootObject
 {
 public:
     // (inline in CreateInstance)
-    TransportAnalyzer() : m_pConnectionAnalyzer(nullptr), m_IsStarted(false) {}
+    TransportAnalyzer() : m_pConnectionAnalyzer(NULL), m_IsStarted(false) {}
     // (inline in DestroyInstance)
     ~TransportAnalyzer() { Finalize(); }
 

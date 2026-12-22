@@ -73,7 +73,7 @@ nn::Result nn::pia::transport::Transport::initialize(const nn::pia::transport::T
     ThreadStreamManager* pStreamManager = ThreadStreamManager::s_pInstance;
 
     PacketHandler* pPacketHandler = pFactory->CreatePacketHandler();
-    if (pPacketHandler == nullptr) {
+    if (pPacketHandler == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (!pPacketHandler->isKindOf(StationPacketHandler::getTypeInfoStatic())) {
@@ -82,7 +82,7 @@ nn::Result nn::pia::transport::Transport::initialize(const nn::pia::transport::T
     }
     m_pPacketHandler = pPacketHandler->isKindOf(StationPacketHandler::getTypeInfoStatic())
                            ? static_cast<StationPacketHandler*>(pPacketHandler)
-                           : nullptr;
+                           : NULL;
     u32 headerSize = pFactory->GetPacketHeaderSize();
     bool isBroadcast = pStreamManager->m_pOutput->IsBroadcast();
     u32 destinationNumMax = pStreamManager->m_pOutput->GetDestinationNumMax();
@@ -137,7 +137,7 @@ nn::Result nn::pia::transport::Transport::CreateInstance(const Setting& setting)
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new Transport;
@@ -146,7 +146,7 @@ nn::Result nn::pia::transport::Transport::CreateInstance(const Setting& setting)
         return nn::Result();
     }
     delete s_pInstance;
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
     return result;
 }
 
@@ -154,7 +154,7 @@ nn::Result nn::pia::transport::Transport::CreateInstance(const Setting& setting)
 nn::pia::common::IPacketInput* nn::pia::transport::Transport::GetInputStream()
 {
     ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    return common::IsValidPointer(pManager) ? pManager->m_pInput : nullptr;
+    return common::IsValidPointer(pManager) ? pManager->m_pInput : NULL;
 }
 
 // 0x0045FF08 | fefates:bytes [tier B]
@@ -163,7 +163,7 @@ void nn::pia::transport::Transport::DestroyInstance()
     if (common::IsValidPointer(s_pInstance)) {
         s_pInstance->finalize();
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -184,14 +184,14 @@ void nn::pia::transport::Transport::EnableKeepAlive()
 nn::pia::common::IPacketOutput* nn::pia::transport::Transport::GetOutputStream()
 {
     ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    return common::IsValidPointer(pManager) ? pManager->m_pOutput : nullptr;
+    return common::IsValidPointer(pManager) ? pManager->m_pOutput : NULL;
 }
 
 // 0x00460060 | fefates:bytes [tier B]
 void nn::pia::transport::Transport::OutputStreamUpdateEvent()
 {
     ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    if (common::IsValidPointer(pManager) && pManager->m_pOutput != nullptr) {
+    if (common::IsValidPointer(pManager) && pManager->m_pOutput != NULL) {
         pManager->m_pOutput->OnStationConnectionEvent();
     }
 }
@@ -210,8 +210,8 @@ void nn::pia::transport::Transport::SetMonitoringNetworkRtt(bool isSessionBegin)
     // the stations with the least and the most round trip time
     u32 minRtt = 0xFFFF;
     u32 maxRtt = 0;
-    Station* pMinStation = nullptr;
-    Station* pMaxStation = nullptr;
+    Station* pMinStation = NULL;
+    Station* pMaxStation = NULL;
     for (Station** it = pManager->m_ActiveStations.Begin(); it != pManager->m_ActiveStations.End(); it++) {
         if ((*it)->m_State != Station::STATION_STATE_CONNECTED || !(*it)->m_StationAddress.IsValid()) {
             continue;
@@ -279,7 +279,7 @@ void nn::pia::transport::Transport::Cleanup()
 
 // 0x00460314 (name after C++)
 nn::pia::transport::Transport::Setting::Setting()
-    : m_pNetworkFactory(nullptr), m_StationNumMax(0), m_SendPacketNum(0), m_ReceivePacketNum(0), m_AnalysisIntervalSec(0)
+    : m_pNetworkFactory(NULL), m_StationNumMax(0), m_SendPacketNum(0), m_ReceivePacketNum(0), m_AnalysisIntervalSec(0)
 {
 }
 
@@ -361,14 +361,14 @@ void nn::pia::transport::Transport::finalize()
     if (common::IsValidPointer(m_pPacketHandler)) {
         m_pPacketHandler->Finalize();
         delete m_pPacketHandler;
-        m_pPacketHandler = nullptr;
+        m_pPacketHandler = NULL;
     }
     ThreadStreamManager::DestroyInstance();
     StationProtocolManager::s_pInstance->Finalize();
     m_ProtocolManager.Finalize();
     if (common::IsValidPointer(m_pPacketHandler)) {
         delete m_pPacketHandler;
-        m_pPacketHandler = nullptr;
+        m_pPacketHandler = NULL;
     }
     StationManager::s_pInstance->Finalize();
     NetworkRttManager::s_pInstance->Finalize();
@@ -377,8 +377,8 @@ void nn::pia::transport::Transport::finalize()
 
 // 0x004606B0 | fefates:bytes [tier B]
 nn::pia::transport::Transport::Transport()
-    : m_pPacketHandler(nullptr), m_StationNum(0), m_IsStarted(false), m_StreamResult(), m_Unknown0x60(0), m_pRelayRouteManager(nullptr),
-      m_AnalysisIntervalSec(0), m_pStationIdCallback(nullptr), m_pStationIdTable(nullptr), m_IsUsingStationIdTable(false), m_State(common::RESULT_INVALID_STATE)
+    : m_pPacketHandler(NULL), m_StationNum(0), m_IsStarted(false), m_StreamResult(), m_Unknown0x60(0), m_pRelayRouteManager(NULL),
+      m_AnalysisIntervalSec(0), m_pStationIdCallback(NULL), m_pStationIdTable(NULL), m_IsUsingStationIdTable(false), m_State(common::RESULT_INVALID_STATE)
 {
     StationManager::CreateInstance();
     StationProtocolManager::CreateInstance();
@@ -411,12 +411,6 @@ inline nn::pia::transport::Transport::~Transport()
 s32 nn::pia::transport::Transport::GetKeepAliveIntervalMSec() const
 {
     return m_pPacketHandler->m_KeepAliveSender.m_IntervalMSec;
-}
-
-// 0x007370E8
-void nn::pia::transport::Transport::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 // 0x00460028 (name is ours)
@@ -459,40 +453,6 @@ nn::Result nn::pia::transport::Transport::ConvertToStationId(nn::pia::StationId*
         return result;
     }
     *pStationId = entry.m_StationId;
-    return nn::Result();
-}
-
-// 0x00736FB8 | fefates:callseq [tier C]
-nn::Result nn::pia::transport::Transport::ConvertToStationIndex(nn::pia::StationIndex* pStationIndex, nn::pia::StationId stationId) const
-{
-    if (!common::IsValidPointer(pStationIndex)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    if (m_State == common::RESULT_INVALID_STATE || m_State == common::RESULT_INVALID_STATE_TEMPORARY) {
-        return m_State;
-    }
-    if (stationId == GetStationIdOfIndex253()) {
-        *pStationIndex = static_cast<StationIndex>(253);
-        return nn::Result();
-    }
-    if (stationId == GetStationIdOfIndex254()) {
-        *pStationIndex = static_cast<StationIndex>(254);
-        return nn::Result();
-    }
-    if (stationId == GetStationIdOfIndex255()) {
-        *pStationIndex = static_cast<StationIndex>(255);
-        return nn::Result();
-    }
-    if (!m_IsUsingStationIdTable) {
-        *pStationIndex = static_cast<StationIndex>(stationId.m_Low);
-        return nn::Result();
-    }
-    StationIdTable::Entry entry;
-    nn::Result result = m_pStationIdTable->Find(&entry, stationId);
-    if (result.IsFailure()) {
-        return result;
-    }
-    *pStationIndex = entry.m_StationIndex;
     return nn::Result();
 }
 

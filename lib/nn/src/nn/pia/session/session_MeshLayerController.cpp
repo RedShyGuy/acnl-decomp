@@ -14,7 +14,7 @@ namespace session {
 // 0x00439CDC (name is ours)
 void nn::pia::session::MeshLayerController::CleanupMesh()
 {
-    if (Mesh::s_pInstance == nullptr) {
+    if (Mesh::s_pInstance == NULL) {
         return;
     }
     Mesh::s_pInstance->Cleanup();
@@ -39,7 +39,7 @@ nn::Result nn::pia::session::MeshLayerController::StartupMeshCore(nn::pia::sessi
     Mesh::s_pInstance->SetHostCandidateCallback(Session::GetHostCandidatePriority);
     Mesh::s_pInstance->m_IdentificationCallback = Session::GetCurrentSessionId;
 
-    const u8* pIdentificationData = nullptr;
+    const u8* pIdentificationData = NULL;
     if (m_IsIdentificationDataSet) {
         pIdentificationData = m_IdentificationData;
     }
@@ -89,7 +89,7 @@ void nn::pia::session::MeshLayerController::vf_0x38()
 void nn::pia::session::MeshLayerController::SetOtherSessionId(u32 sessionId)
 {
     Session* pSession = Session::s_pInstance;
-    if (pSession != nullptr) {
+    if (pSession != NULL) {
         pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] = sessionId;
     }
 }
@@ -98,7 +98,7 @@ void nn::pia::session::MeshLayerController::SetOtherSessionId(u32 sessionId)
 void nn::pia::session::MeshLayerController::SetCurrentSessionId(u32 sessionId)
 {
     Session* pSession = Session::s_pInstance;
-    if (pSession != nullptr) {
+    if (pSession != NULL) {
         pSession->m_SessionIds[pSession->m_CurrentIndex] = sessionId;
     }
 }
@@ -107,8 +107,8 @@ void nn::pia::session::MeshLayerController::SetCurrentSessionId(u32 sessionId)
 nn::pia::session::JointSessionJob* nn::pia::session::MeshLayerController::GetJointSessionJob()
 {
     Session* pSession = Session::s_pInstance;
-    if (pSession == nullptr) {
-        return nullptr;
+    if (pSession == NULL) {
+        return NULL;
     }
     return pSession->m_pJointSessionJob;
 }
@@ -122,7 +122,7 @@ bool nn::pia::session::MeshLayerController::HasOtherSession(u32, u32)
 // 0x00439F9C (name is ours)
 void nn::pia::session::MeshLayerController::ClearUnknown0x69()
 {
-    transport::Transport::s_pInstance->m_pStationIdCallback = nullptr;
+    transport::Transport::s_pInstance->m_pStationIdCallback = NULL;
     m_Unknown0x69 = false;
 }
 
@@ -140,7 +140,7 @@ nn::Result nn::pia::session::MeshLayerController::Startup(bool isHostMigrationEn
     m_BandwidthCheckPacketSize = bandwidthCheckPacketSize;
     m_BandwidthCheckDurationMSec = bandwidthCheckDurationMSec;
     m_IsBandwidthCheckOneWay = isBandwidthCheckOneWay;
-    if (pIdentificationData == nullptr) {
+    if (pIdentificationData == NULL) {
         m_IsIdentificationDataSet = false;
     } else {
         m_IsIdentificationDataSet = true;
@@ -149,7 +149,7 @@ nn::Result nn::pia::session::MeshLayerController::Startup(bool isHostMigrationEn
         m_IdentificationData[35] = pIdentificationData[35];
         m_IdentificationData[34] = pIdentificationData[34];
     }
-    if (pPlayerName != nullptr) {
+    if (pPlayerName != NULL) {
         nnnstdMemCpy(&m_PlayerName, pPlayerName, sizeof(m_PlayerName));
     } else {
         memset(&m_PlayerName, 0, sizeof(m_PlayerName));
@@ -157,12 +157,6 @@ nn::Result nn::pia::session::MeshLayerController::Startup(bool isHostMigrationEn
     transport::Transport::s_pInstance->m_pStationIdCallback = Session::s_pInstance->GetStationIdCallback();
     m_Unknown0x69 = value;
     return nn::Result();
-}
-
-// 0x00733920 (name is ours)
-bool nn::pia::session::MeshLayerController::vf_0x34() const
-{
-    return m_Unknown0x69;
 }
 
 } // namespace session

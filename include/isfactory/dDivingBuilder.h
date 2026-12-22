@@ -12,7 +12,7 @@ public:
     DivingBuilder(Field* field, sead::Random* random, TourData* tourData) : IslandBuilder(field, random, tourData)
     {
     }
-    ~DivingBuilder() override;
+    ~DivingBuilder();
 };
 ASSERT_SIZE(DivingBuilder, 0x10);
 } // namespace isfactory

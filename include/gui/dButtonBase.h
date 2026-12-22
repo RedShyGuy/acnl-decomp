@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "gui/dWidget.h"
@@ -65,7 +65,7 @@ public:
     };
 
     ButtonBase(); // 0x004F3A64
-    ~ButtonBase() override; // 0x004F3AF8 slot 0x00
+    ~ButtonBase(); // 0x004F3AF8 slot 0x00
     // 0x004F3AC8 slot 0x04 (deleting dtor)
     // enabled (STATE_IDLE) or disabled (STATE_DISABLED); with playAnimation the disabling animation is played,
     // otherwise the animation of STATE_IDLE is set; keepAnimation: the animations are not touched; STATE_LOCKED stays
@@ -85,7 +85,7 @@ public:
 
 protected:
     // the animations of the description that play are stopped
-    DECOMP_NOINLINE void StopAnimations(); // 0x004F379C
+    void StopAnimations(); // 0x004F379C
     // (inline) the sounds left at SOUND_DEFAULT get the defaults, the description and the group name are taken
     void SetDescription(Description* desc, const s32* defaultSounds)
     {

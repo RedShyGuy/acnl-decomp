@@ -4,6 +4,7 @@
 #include "g3d/g3d_System.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/gx_Api.h"
 #include "nw/gfx/gfx_Camera.h"
@@ -13,9 +14,8 @@
 #include "sead/seadExpHeap.h"
 #include "sead/seadSafeStringBase.h"
 #include "ssys/ma/dFlushCache.h"
-#include <cstring>
+#include <string.h>
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // 0x009513F0 (name is ours)
 bool BsSeadParticleDrawBase::s_IsDepthOffsetEnabled = true;
@@ -90,15 +90,15 @@ void BsSeadParticleDrawBase::DrawFuncTranslucent(nw::gfx::MeshRenderer* renderer
 u32* BsSeadParticleDrawBase::PutDepthCommands(u32* command, f32 offset)
 {
     *command++ = 1;
-    *command++ = CommandHeader(REG_DEPTHMAP_ENABLE);
+    *command++ = PICA_COMMAND_HEADER(REG_DEPTHMAP_ENABLE);
     *command++ = nn::gr::CTR::Float32ToFloat24(DEPTH_SCALE);
-    *command++ = CommandHeader(REG_DEPTHMAP_SCALE);
+    *command++ = PICA_COMMAND_HEADER(REG_DEPTHMAP_SCALE);
     f32 depthOffset = 0.0f;
     if (s_IsDepthOffsetEnabled) {
         depthOffset = 0.0f - DEPTH_SCALE * offset * DEPTH_OFFSET_UNIT / DEPTH_MAX_24;
     }
     *command++ = nn::gr::CTR::Float32ToFloat24(depthOffset);
-    *command++ = CommandHeader(REG_DEPTHMAP_OFFSET);
+    *command++ = PICA_COMMAND_HEADER(REG_DEPTHMAP_OFFSET);
     return command;
 }
 

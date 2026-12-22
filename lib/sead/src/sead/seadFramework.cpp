@@ -10,12 +10,12 @@ namespace sead {
 // 0x0012D0FC (name is ours)
 void sead::Framework::initialize(const InitializeArg& arg)
 {
-    if (arg.arena != nullptr) {
+    if (arg.arena != NULL) {
         HeapMgr::initialize(arg.arena);
     } else {
         HeapMgr::initialize(arg.heapSize);
     }
-    Heap* root = HeapMgr::s_RootHeaps.size() > 0 ? HeapMgr::s_RootHeaps.at(0) : nullptr;
+    Heap* root = HeapMgr::s_RootHeaps.size() > 0 ? HeapMgr::s_RootHeaps.at(0) : NULL;
     ExpHeap* heap = ExpHeap::create(0, "sead::ThreadMgr", root, Heap::HEAP_DIRECTION_FORWARD, false);
     ThreadMgr::createInstance(heap);
     ThreadMgr::s_pInstance->initialize(heap);
@@ -25,9 +25,9 @@ void sead::Framework::initialize(const InitializeArg& arg)
 
 // (out of line: the derived constructors call it)
 // 0x0013374C | mk7dlp:bytes
-DECOMP_NOINLINE sead::Framework::Framework()
-    : mResetRequested(false), mResetParameter(nullptr), mResetEvent(), mTaskMgr(nullptr), mMethodTreeMgr(nullptr),
-      mMethodTreeMgrHeap(nullptr)
+sead::Framework::Framework()
+    : mResetRequested(false), mResetParameter(NULL), mResetEvent(), mTaskMgr(NULL), mMethodTreeMgr(NULL),
+      mMethodTreeMgrHeap(NULL)
 {
 }
 
@@ -40,7 +40,7 @@ void sead::Framework::procReset_()
     mResetEvent.fire(mResetParameter);
     mTaskMgr->destroyAllAndCreateRoot();
     mResetRequested = false;
-    mResetParameter = nullptr;
+    mResetParameter = NULL;
 }
 
 // 0x00562670 slot 0x24 (name is ours)
@@ -109,16 +109,16 @@ void sead::Framework::runImpl_()
 // 0x005627A4 (deleting dtor)
 sead::Framework::~Framework()
 {
-    if (mTaskMgr != nullptr) {
+    if (mTaskMgr != NULL) {
         mTaskMgr->finalize();
         delete mTaskMgr;
-        mTaskMgr = nullptr;
+        mTaskMgr = NULL;
     }
-    if (mMethodTreeMgr != nullptr) {
+    if (mMethodTreeMgr != NULL) {
         delete mMethodTreeMgr;
-        mMethodTreeMgr = nullptr;
+        mMethodTreeMgr = NULL;
     }
-    if (mMethodTreeMgrHeap != nullptr) {
+    if (mMethodTreeMgrHeap != NULL) {
         mMethodTreeMgrHeap->destroy();
     }
 }

@@ -12,13 +12,13 @@ public:
     HideAndSeekBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~HideAndSeekBuilder() override;
-    void SetupItems() override;
-    void Setup1C() override;
-    void Setup24() override;
+    ~HideAndSeekBuilder();
+    void SetupItems();
+    void Setup1C();
+    void Setup24();
 
     // a random id 0..251 for which Func5CAF84 and Func5CB03C hold (252 if there is none; name is ours)
-    DECOMP_NOINLINE u8 PickRandomId(sead::Random* random); // 0x007058A4
+    u8 PickRandomId(sead::Random* random); // 0x007058A4
 };
 ASSERT_SIZE(HideAndSeekBuilder, 0x10);
 } // namespace isfactory

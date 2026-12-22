@@ -114,7 +114,7 @@ s32 sead::ptcl::EmitterSet::getEmitCnt(s32 idx) const
 {
     if (mNumEmitter > idx) {
         EmitterInstance* emitter = mInstance[mNumEmitter - idx - 1];
-        if (emitter != nullptr && emitter->mCalc != nullptr) {
+        if (emitter != NULL && emitter->mCalc != NULL) {
             return emitter->mEmitCnt;
         }
     }

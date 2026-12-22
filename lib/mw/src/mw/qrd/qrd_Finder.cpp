@@ -1,6 +1,6 @@
-#include <cmath>
-#include <cstdlib>
-#include <cstring>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "mw/qrd/qrd_Internal.h"
 
@@ -33,7 +33,7 @@ inline f32 Angle(const PatternPoint* a, const PatternPoint* b, const PatternPoin
 // counts the dark and light runs through (x, y) to find a 1:1:3:1:1 pattern; returns the centre or -0.0f
 inline f32 CrossCheckVertical(s32 x, s32 y, s32 maxCount, s32 height)
 {
-    s32 counts[5] = {};
+    s32 counts[5] = {0};
     s32 i = y;
 
     while (i >= 0 && !IsLight(x, i))
@@ -323,7 +323,7 @@ bool SetPatternListItem(PatternList* list, const PatternPoint* point, s32 index)
 }
 
 // 0x00168FA0
-DECOMP_NOINLINE PatternList* CreatePatternList(s32 capacity)
+PatternList* CreatePatternList(s32 capacity)
 {
     PatternList* list = static_cast<PatternList*>(Allocate(sizeof(PatternList)));
     list->items = NULL;
@@ -621,7 +621,7 @@ bool HandlePossibleCenter(const s32* counts, s32 y, s32 end, const BitImage* ima
         return false;
     }
 
-    s32 horizontalCounts[5] = {};
+    s32 horizontalCounts[5] = {0};
     f32 refinedX = CrossCheckHorizontal(centerX, centerY, counts[2], image->width, horizontalCounts);
     if (refinedX == -0.0f)
     {
@@ -663,7 +663,7 @@ s32 SearchFinderPatterns(const BitImage* image, FinderPattern** finders, s32* co
     PatternList* candidates = CreatePatternList(3);
     for (s32 y = 0; y < image->height; y += skip)
     {
-        s32 counts[5] = {};
+        s32 counts[5] = {0};
         s32 state = 0;
         for (s32 x = 0; x < image->width; x++)
         {

@@ -33,22 +33,22 @@ public:
     // the heaps (in the structure heap of HeapInit), the exterior and the door with its sound at world
     void Initialize(const SvHouseExterior* exterior, const nn::math::VEC3* world); // 0x005346E4
 
-    virtual bool Load() override; // 0x00534210 slot 0x08
-    virtual void Build(const void* houseData) override; // 0x00533CB4 slot 0x0C
-    virtual void Finalize() override; // 0x00534A50 slot 0x10
-    virtual void Update(const nn::math::VEC3* world, bool isPaused) override; // 0x00533CA8 slot 0x14
-    virtual void UpdateMatrix(const nn::math::MTX34& matrix) override; // 0x005349D0 slot 0x18
-    virtual void AddToScene() override; // 0x005349A8 slot 0x1C
-    virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player) override; // 0x00534888 slot 0x20
+    virtual bool Load(); // 0x00534210 slot 0x08
+    virtual void Build(const void* houseData); // 0x00533CB4 slot 0x0C
+    virtual void Finalize(); // 0x00534A50 slot 0x10
+    virtual void Update(const nn::math::VEC3* world, bool isPaused); // 0x00533CA8 slot 0x14
+    virtual void UpdateMatrix(const nn::math::MTX34& matrix); // 0x005349D0 slot 0x18
+    virtual void AddToScene(); // 0x005349A8 slot 0x1C
+    virtual void OpenDoor(bool isSecondAnim, netgame::PlayerNo player); // 0x00534888 slot 0x20
     virtual void OpenDoorWithChime(bool isSecondAnim, netgame::PlayerNo player,
-                                   const u8* packedMelody) override; // 0x00534990 slot 0x24
-    virtual bool HoldDoorOpen(bool isSecondAnim) override; // 0x00534894 slot 0x28
-    virtual void CloseDoor() override; // 0x005348A0 slot 0x2C
-    virtual void UpdateColor(const void* houseData) override; // 0x005348B8 slot 0x30
-    virtual void vf_0x34() override; // 0x005348AC slot 0x34
-    virtual void vf_0x38() override; // 0x005348B4 slot 0x38
-    virtual void vf_0x3C() override; // 0x005348B0 slot 0x3C
-    DECOMP_EMIT_COPY virtual u32 GetResourceFreeSize() override; // 0x00749178 slot 0x40
+                                   const u8* packedMelody); // 0x00534990 slot 0x24
+    virtual bool HoldDoorOpen(bool isSecondAnim); // 0x00534894 slot 0x28
+    virtual void CloseDoor(); // 0x005348A0 slot 0x2C
+    virtual void UpdateColor(const void* houseData); // 0x005348B8 slot 0x30
+    virtual void vf_0x34(); // 0x005348AC slot 0x34
+    virtual void vf_0x38(); // 0x005348B4 slot 0x38
+    virtual void vf_0x3C(); // 0x005348B0 slot 0x3C
+    virtual u32 GetResourceFreeSize(); // 0x00749178 slot 0x40
 
 private:
     // (inline) the color of the walls: constant color 2 of "m_wall" from m_Color and the brightness of the light

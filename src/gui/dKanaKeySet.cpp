@@ -1,6 +1,6 @@
 #include "gui/dKanaKeySet.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "Sound/dSoundLabel.h"
@@ -136,8 +136,8 @@ bool KanaKeySet::Initialize(s32 label)
     // the animations of the key panes ("" none)
     // 0x0095F2D0 (guard 0x0095F194)
     static const char* s_KanaAnimNames[6] = {s_AnimN0S1, "", s_AnimS1T0, "", "", s_AnimI0};
-    u32 paneAnimNums[6] = {};
-    s32 charIndices[KANA_LABEL_NUM] = {};
+    u32 paneAnimNums[6] = {0};
+    s32 charIndices[KANA_LABEL_NUM] = {0};
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
     lyt::AnmObject* paneAnims[6][detail::PANE_ANIM_MAX];
     char name[64];

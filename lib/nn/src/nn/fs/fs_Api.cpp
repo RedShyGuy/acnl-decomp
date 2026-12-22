@@ -14,45 +14,24 @@
 #include "nn/fslow/fslow_Api.h"
 #include "nn/srv/srv_Api.h"
 #include "nn/svc/svc_Api.h"
-
 #include <new>
 #include <string.h>
 
 namespace nn {
 namespace fs {
 namespace {
-
-using CTR::MPCore::detail::ArchivePath;
-using CTR::MPCore::detail::FileServerArchive;
 using CTR::MPCore::detail::IArchive;
-
 // results; the names are ours
 const bit32 RESULT_SRV_ALREADY_INITIALIZED = 0x08A067F9;    // info, invalid state, srv, 1017
 const bit32 RESULT_NOT_INITIALIZED = 0xE0A046DB;            // usage, invalid state, fs, 731: no Initialize
-const bit32 RESULT_ALREADY_MOUNTED = 0xC92044E7;            // status, summary 9, fs, 231: the save data is mounted
 const bit32 RESULT_SAVE_DATA_NOT_FOUND = 0xC8804464;        // status, not found, fs, 100
 const bit32 RESULT_EXT_SAVE_DATA_NOT_FOUND = 0xC8804482;    // status, not found, fs, 130
-const bit32 RESULT_ROM_NOT_READABLE = 0xF96047A2;           // fatal, internal, fs, 930: GetRomRequiredMemorySize failed
-
 const char PORT_NAME[] = "fs:USER";
-
-// archive ids (3dbrew "Filesystem services")
-const u32 ARCHIVE_ID_SAVE_DATA = 0x00000004;
 const u32 ARCHIVE_ID_SDMC = 0x00000009;
-
-// ArchivePath type (3dbrew "FS Path")
-const u32 PATH_TYPE_EMPTY = 1;
-
 // the high word of the save ids of shared extra save data
 const u64 SHARED_EXT_SAVE_DATA_ID_HIGH = 0x0004800000000000ULL;
-
-// FormatSaveData: the blocks of a save data
-const u32 SAVE_DATA_BLOCKS = 512;
-// ControlArchive: commit the save data (3dbrew "FS:ControlArchive" action 0)
-const u32 CONTROL_ARCHIVE_COMMIT = 0;
 // the secure value slot of the save data
 const u32 SECURE_VALUE_SLOT = 0x1000;
-
 // 0x00975F15 (names are ours)
 CTR::MPCore::detail::UserFileSystem s_UserFileSystem;
 // 0x00975F18
@@ -69,10 +48,6 @@ nn::Result ConvertExtSaveDataResult(nn::Result result)
     return result;
 }
 
-// the program's own image (3dbrew "Filesystem services")
-const u32 ARCHIVE_ID_SELF_NCCH = 0x00000003;
-// ArchivePath type (3dbrew "FS Path")
-const u32 PATH_TYPE_BINARY = 2;
 // the ProgramDataPath type that "patch:" opens
 const u32 PROGRAM_DATA_PATH_TYPE_PATCH = 5;
 
@@ -105,7 +80,6 @@ nn::Result RegisterOrDelete(const char* name, IArchive* archive)
     }
     return result;
 }
-
 } // namespace
 
 // 0x00123B20 | tier C (confirmed by the code)
@@ -115,7 +89,7 @@ nn::Result MountSharedExtSaveData(const char* name, u32 saveId)
     specifier.Make(MEDIA_TYPE_NAND, saveId);
     IArchive* archive;
     nn::Result result = CTR::MPCore::detail::OpenSharedExtSaveData(&archive, specifier);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return RegisterOrDelete(name, archive);
@@ -145,10 +119,10 @@ nn::Result GetPriority(s32* priority)
 }
 
 // 0x0013AF50 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE nn::fs::ipc::FileSystem detail::GetIpcFileSystem()
+nn::fs::ipc::FileSystem detail::GetIpcFileSystem()
 {
     if (!s_Session.IsValid()) {
-        nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_NOT_INITIALIZED), nn::err::CTR::GetCurrentAddress());
+        nn::err::CTR::ThrowFatalErrAllIfFailure(nn::Result(RESULT_NOT_INITIALIZED));
     }
     return nn::fs::ipc::FileSystem(s_Session);
 }
@@ -157,26 +131,6 @@ DECOMP_NOINLINE nn::fs::ipc::FileSystem detail::GetIpcFileSystem()
 bool IsInitialized()
 {
     return s_Session.IsValid();
-}
-
-// 0x003460E4 | nintendogs:callseq [tier A]
-nn::Result MountSaveData(const char* name)
-{
-    if (CTR::MPCore::detail::s_pSaveDataArchive != 0) {
-        return nn::Result(RESULT_ALREADY_MOUNTED);
-    }
-    IArchive* archive;
-    nn::Result result = CTR::MPCore::detail::OpenSpecialArchiveRaw(&archive, ARCHIVE_ID_SAVE_DATA);
-    if (result.IsFailure()) {
-        return result;
-    }
-    result = CTR::MPCore::detail::RegisterArchive(name, archive, false, false);
-    if (result.IsSuccess()) {
-        CTR::MPCore::detail::s_pSaveDataArchive = archive;
-    } else {
-        archive->DeleteObject();
-    }
-    return result;
 }
 
 // 0x00346160 (name is ours)
@@ -190,36 +144,6 @@ nn::Result MountAccessibleSaveData(const char* name, u32 saveId)
         }
     }
     return result;
-}
-
-// 0x003461B0 | fefates:bytes [tier B]
-nn::Result CommitSaveData(const char* name)
-{
-    IArchive* archive = CTR::MPCore::detail::FindArchive(name);
-    if (archive == 0) {
-        return nn::Result(CTR::MPCore::detail::RESULT_ARCHIVE_NOT_FOUND);
-    }
-    u8 input;
-    u8 output;
-    return nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session)
-        .ControlArchive(static_cast<FileServerArchive*>(archive)->GetArchiveHandle(), CONTROL_ARCHIVE_COMMIT, &input,
-                        sizeof(input), &output, sizeof(output));
-}
-
-// 0x0034620C | nintendogs:callseq [tier A]
-nn::Result FormatSaveData(u32 maxFiles, u32 maxDirectories, bool duplicateData)
-{
-    u32 directoryBuckets = nn::fslow::QueryOptimalBucketCount(maxDirectories);
-    u32 fileBuckets = nn::fslow::QueryOptimalBucketCount(maxFiles);
-    // an empty path (the service does not look at its byte)
-    u8 empty;
-    ArchivePath path;
-    path.type = PATH_TYPE_EMPTY;
-    path.data = &empty;
-    path.size = sizeof(empty);
-    return nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session)
-        .FormatSaveData(ARCHIVE_ID_SAVE_DATA, path.type, path.data, path.size, SAVE_DATA_BLOCKS, maxDirectories, maxFiles,
-                        directoryBuckets, fileBuckets, duplicateData);
 }
 
 // 0x00346288 | nintendogs:callgraph [tier A]
@@ -257,23 +181,13 @@ nn::Result MountExtSaveData(const char* name, u64 saveId)
     return RegisterOrDelete(name, archive);
 }
 
-// 0x003465E8 | nintendogs:bytes-fuzzy [tier A]
-nn::Result CreateExtSaveData(u64 saveId, const void* smdh, size_t smdhSize, u32 maxDirectories, u32 maxFiles)
-{
-    nn::fs::ExtSaveDataSpecifier specifier;
-    specifier.Make(MEDIA_TYPE_SDMC, saveId);
-    // no size limit
-    return ConvertExtSaveDataResult(nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session)
-                                        .CreateExtSaveData(specifier, maxDirectories, maxFiles, -1, smdh, smdhSize));
-}
-
 // 0x0034667C | nintendogs:bytes [tier A]
 nn::Result DeleteExtSaveData(u64 saveId)
 {
     nn::fs::ExtSaveDataSpecifier specifier;
     specifier.Make(MEDIA_TYPE_SDMC, saveId);
     nn::Result result = ConvertExtSaveDataResult(detail::GetIpcFileSystem().DeleteExtSaveData(specifier));
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return nn::Result();
@@ -284,7 +198,7 @@ nn::Result MountSpecialArchive(const char* name, u32 archiveId)
 {
     IArchive* archive;
     nn::Result result = CTR::MPCore::detail::OpenSpecialArchiveRaw(&archive, archiveId);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return RegisterOrDelete(name, archive);
@@ -295,32 +209,6 @@ nn::Result MountSpecialArchive(const char* name, u32 archiveId)
 nn::Result GetSdmcSize(s64* totalSize, s64* freeSize)
 {
     return GetFileSystemSizeCore(totalSize, freeSize, SYSTEM_MEDIA_TYPE_SDMC);
-}
-
-// 0x00346744 | nintendogs:bytes [tier A]
-nn::Result GetFileSystemSizeCore(s64* totalSize, s64* freeSize, nn::fs::SystemMediaType mediaType)
-{
-    *freeSize = 0;
-    *totalSize = 0;
-    nn::fs::ArchiveResource resource;
-    nn::Result result = nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session).GetArchiveResource(&resource, mediaType);
-    if (result.IsFailure()) {
-        return result;
-    }
-    *freeSize = static_cast<u64>(resource.freeClusters) * resource.clusterSize;
-    *totalSize = static_cast<u64>(resource.partitionClusters) * resource.clusterSize;
-    return nn::Result();
-}
-
-// 0x003468C4 (name is ours)
-nn::Result SetSaveArchiveSecureValue(const char* name, u32 slot, u64 value, bool unknown)
-{
-    IArchive* archive = CTR::MPCore::detail::FindArchive(name);
-    if (archive == 0) {
-        return nn::Result(CTR::MPCore::detail::RESULT_ARCHIVE_NOT_FOUND);
-    }
-    return nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session)
-        .SetSaveArchiveSecureValue(static_cast<FileServerArchive*>(archive)->GetArchiveHandle(), slot, value, unknown);
 }
 
 // 0x0034691C | fefates:bytes [tier B]
@@ -366,43 +254,16 @@ nn::Result MountSdmc(const char* name)
 {
     IArchive* archive;
     nn::Result result = CTR::MPCore::detail::OpenSpecialArchiveRaw(&archive, ARCHIVE_ID_SDMC);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return RegisterOrDelete(name, archive);
 }
 
-// --- RomFs ---
-
-// 0x001290D8 | fefates:bytes [tier B]
-s32 GetRomRequiredMemorySizeImpl(u32 maxFiles, u32 maxDirectories, bool useCache, const nn::fs::CTR::ProgramDataPath& path)
-{
-    // an empty path (the service does not look at its byte)
-    u8 empty;
-    nn::fs::Attributes attributes = {};
-    nn::Handle handle;
-    nn::Result result = nn::fs::ipc::FileSystem(CTR::MPCore::detail::s_Session).OpenFileDirectly(
-        &handle, TRANSACTION_NONE, ARCHIVE_ID_SELF_NCCH, PATH_TYPE_EMPTY, &empty, sizeof(empty), PATH_TYPE_BINARY,
-        reinterpret_cast<const u8*>(&path), sizeof(path), OPEN_MODE_READ, attributes);
-    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
-    FileServerArchive::File* file = new (CTR::MPCore::detail::s_FileHeap.Allocate()) FileServerArchive::File(handle);
-    if (file == 0) {
-        nn::svc::CloseHandle(handle);
-        nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_ROM_NOT_READABLE), nn::err::CTR::GetCurrentAddress());
-    }
-    s32 size = CTR::MPCore::detail::RomFsArchive::GetRequiredMemorySize(file, maxFiles, maxDirectories, useCache);
-    if (size <= 0) {
-        nn::svc::CloseHandle(handle);
-        nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_ROM_NOT_READABLE), nn::err::CTR::GetCurrentAddress());
-    }
-    file->Close();
-    return size;
-}
-
 // 0x0012FE60 | fefates:bytes [tier B]
 s32 GetRomRequiredMemorySize(u32 maxFiles, u32 maxDirectories, bool useCache)
 {
-    nn::fs::CTR::ProgramDataPath path = {};
+    nn::fs::CTR::ProgramDataPath path = {0};
     return GetRomRequiredMemorySizeImpl(maxFiles, maxDirectories, useCache, path);
 }
 
@@ -416,11 +277,11 @@ s32 GetRomPatchRequiredMemorySize(u32 maxFiles, u32 maxDirectories, bool useCach
 // 0x001363B4 | fefates:bytes [tier B]
 nn::Result MountRom(const char* name, u32 maxFiles, u32 maxDirectories, void* buffer, size_t bufferSize, bool useCache)
 {
-    nn::fs::CTR::ProgramDataPath path = {};
+    nn::fs::CTR::ProgramDataPath path = {0};
     IArchive* archive;
     nn::err::CTR::ThrowFatalErrAllIfFailure(OpenRomArchive(&archive, maxFiles, maxDirectories, buffer, bufferSize, useCache, path));
     nn::Result result = CTR::MPCore::detail::RegisterArchive(name, archive, false, false);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         archive->DeleteObject();
         nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     }
@@ -434,7 +295,7 @@ nn::Result MountRomPatch(const char* name, u32 maxFiles, u32 maxDirectories, voi
     IArchive* archive;
     nn::err::CTR::ThrowFatalErrAllIfFailure(OpenRomArchive(&archive, maxFiles, maxDirectories, buffer, bufferSize, useCache, path));
     nn::Result result = CTR::MPCore::detail::RegisterArchive(name, archive, false, false);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         archive->DeleteObject();
         nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     }
@@ -456,16 +317,15 @@ nn::Result MountContent(const char* name, nn::fs::MediaType mediaType, u64 progr
     path.contentIndex = contentIndex;
     IArchive* archive;
     nn::Result result = CTR::MPCore::detail::OpenDataContent(&archive, path, maxFiles, maxDirectories, buffer, bufferSize, useCache);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     result = CTR::MPCore::detail::RegisterArchive(name, archive, IsAddOnContent(programId), false);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         archive->DeleteObject();
         return result;
     }
     return result;
 }
-
 } // namespace fs
 } // namespace nn

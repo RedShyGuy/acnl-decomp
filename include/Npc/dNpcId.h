@@ -15,7 +15,7 @@ struct SvEncValue;
 // characters of two more groups have ids from 0x1000 and from 0x2000. Each of the two groups has an enum text (sead
 // EnumText, parsed on the first use) with the model name of each id ("xxx_h"); the group from 0x2000 is the one of the
 // table UnknownA8513C (the special NPCs, AcNpcSp). The characters themselves are not named here.
-enum NpcIdRange : u32 {
+enum NpcIdRange {
     NPC_ID_VILLAGER_NUM = 399,
     // the group from 0x1000 (16 ids)
     NPC_ID_OTHER_FIRST = 0x1000,

@@ -22,18 +22,6 @@ nn::pia::session::JoinSessionSetting::~JoinSessionSetting()
     // empty (in the original too)
 }
 
-// 0x00733910 slot 0x08 (name is ours)
-nn::pia::session::ISessionInfo* nn::pia::session::JoinSessionSetting::GetSessionInfo() const
-{
-    return m_pSessionInfo;
-}
-
-// 0x00733918 slot 0x10
-void nn::pia::session::JoinSessionSetting::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace session
 } // namespace pia
 } // namespace nn

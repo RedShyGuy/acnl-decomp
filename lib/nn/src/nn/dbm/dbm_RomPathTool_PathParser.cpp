@@ -13,7 +13,7 @@ const u32 MAX_NAME_LENGTH = 256;
 
 // 0x0035115C | nintendogs:callgraph [tier A]
 nn::dbm::RomPathTool::PathParser::PathParser()
-    : mPrevStart(nullptr), mPrevEnd(nullptr), mNext(nullptr), mFinished(false)
+    : mPrevStart(NULL), mPrevEnd(NULL), mNext(NULL), mFinished(false)
 {
 }
 

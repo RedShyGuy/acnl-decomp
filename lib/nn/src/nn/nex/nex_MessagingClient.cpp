@@ -21,7 +21,7 @@ bool nn::nex::MessagingClient::DeliverMessage(nn::nex::ProtocolCallContext* pCon
                                               const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& oUserMessage, unsigned int flags, unsigned int lifeTime)
 {
     UserMessage* pMessage = static_cast<UserMessage*>(oUserMessage.m_pObject);
-    if (pMessage == nullptr || pMessage->m_strSubject.GetLength() > MAX_SUBJECT_LENGTH) {
+    if (pMessage == NULL || pMessage->m_strSubject.GetLength() > MAX_SUBJECT_LENGTH) {
         return false;
     }
     if (pMessage->IsAKindOf(String(L"TextMessage"))) {
@@ -49,10 +49,10 @@ void nn::nex::MessagingClient::UpdateProtocolsDefaultCredentials(nn::nex::Creden
         return;
     }
     // the server moves from the broker of the old credentials to the one of the new ones
-    if (m_pDefaultCredentials != nullptr && m_pDefaultCredentials->m_pStreamManager != nullptr) {
+    if (m_pDefaultCredentials != NULL && m_pDefaultCredentials->m_pStreamManager != NULL) {
         m_pDefaultCredentials->m_pStreamManager->m_pBroker->UnregisterServerProtocol(MESSAGE_DELIVERY_PROTOCOL_ID);
     }
-    if (pCredentials != nullptr && pCredentials->m_pStreamManager != nullptr) {
+    if (pCredentials != NULL && pCredentials->m_pStreamManager != NULL) {
         pCredentials->m_pStreamManager->m_pBroker->RegisterServerProtocol(MESSAGE_DELIVERY_PROTOCOL_ID, &m_DeliveryServer);
     }
 }
@@ -66,7 +66,7 @@ void nn::nex::MessagingClient::RegisterNotificationHandler(nn::nex::MessagingNot
 // 0x0037A0C0 (name is ours)
 void nn::nex::MessagingClient::UnregisterNotificationHandler()
 {
-    m_DeliveryServer.SetHandler(nullptr);
+    m_DeliveryServer.SetHandler(NULL);
 }
 
 // 0x0037A0FC
@@ -106,7 +106,7 @@ nn::nex::MessagingClient::~MessagingClient()
         s_PrototypeUseCount--;
     }
     UnregisterNotificationHandler();
-    SetDefaultCredentials(nullptr);
+    SetDefaultCredentials(NULL);
     AnyDataAdapter::Unregister();
 }
 

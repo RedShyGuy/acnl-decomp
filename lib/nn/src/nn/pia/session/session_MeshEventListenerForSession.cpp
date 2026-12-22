@@ -45,7 +45,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEvent(const nn::pia::sessi
         pSession->m_Unknown0x100 = true;
     }
     // the joining jobs note some events
-    if (pSession->m_pJoinSessionJob != nullptr && pSession->m_pJoinSessionJob->IsRunning()) {
+    if (pSession->m_pJoinSessionJob != NULL && pSession->m_pJoinSessionJob->IsRunning()) {
         if (event.m_Type == Mesh::EVENT_TYPE_19) {
             pSession->m_pJoinSessionJob->m_IsMeshEvent19 = true;
         }
@@ -56,7 +56,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEvent(const nn::pia::sessi
             pSession->m_pJoinSessionJob->m_IsConnectionFailed = true;
         }
     }
-    if (pSession->m_pAutoMatchmakeJob != nullptr && pSession->m_pAutoMatchmakeJob->IsRunning()) {
+    if (pSession->m_pAutoMatchmakeJob != NULL && pSession->m_pAutoMatchmakeJob->IsRunning()) {
         if (event.m_Type == Mesh::EVENT_TYPE_19) {
             pSession->m_pAutoMatchmakeJob->m_IsMeshEvent19 = true;
         }
@@ -67,7 +67,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEvent(const nn::pia::sessi
             pSession->m_pAutoMatchmakeJob->m_IsConnectionFailed = true;
         }
     }
-    if (pSession->m_pJointSessionJob != nullptr && pSession->m_pJointSessionJob->IsRunning()) {
+    if (pSession->m_pJointSessionJob != NULL && pSession->m_pJointSessionJob->IsRunning()) {
         if (event.m_Type == Mesh::EVENT_TYPE_19) {
             pSession->m_pJointSessionJob->m_IsMeshEvent19 = true;
         }
@@ -172,7 +172,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
     transport::StationIdTable::Entry entry;
     u32 principalId = 0;
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(event.m_StationIndex);
-    if (pStation != nullptr) {
+    if (pStation != NULL) {
         principalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(pStation);
     }
     switch (event.m_Type) {
@@ -195,7 +195,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
             pEntry->m_Key = principalId;
             StationIdStatusTable::Entry* pStatus = pSession->m_pStationIdStatusTable->Find(joinedEntry.m_StationId);
             u32 sessionId = GetSessionIdOfStation(pStation);
-            if (pStatus != nullptr) {
+            if (pStatus != NULL) {
                 pStatus->m_Status = 0;
                 pStatus->m_Unknown0x1 = 0;
                 pStatus->m_IsValid = true;
@@ -236,7 +236,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
             }
         } else {
             transport::Station* pJoinedStation = transport::StationManager::s_pInstance->GetStation(event.m_StationIndex);
-            if (pJoinedStation != nullptr) {
+            if (pJoinedStation != NULL) {
                 u32 joinedPrincipalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(pJoinedStation);
                 if (joinedPrincipalId != 0) {
                     bool isNew = true;
@@ -341,7 +341,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
             entry.m_StationId = GetStationIdOfIndex253();
             entry.m_StationIndex = STATION_INDEX_UNIDENTIFIED;
             transport::Station* pLeftStation = transport::StationManager::s_pInstance->GetStation(event.m_StationIndex);
-            if (pLeftStation != nullptr) {
+            if (pLeftStation != NULL) {
                 u32 leftPrincipalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(pLeftStation);
                 if (leftPrincipalId != 0) {
                     pTable->Find(&entry, leftPrincipalId);
@@ -412,7 +412,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
             break;
         }
         transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(event.m_StationIndex);
-        if (pHostStation == nullptr) {
+        if (pHostStation == NULL) {
             break;
         }
         u32 hostPrincipalId = transport::StationConnectionInfoTable::s_pInstance->GetPrincipalIdByStation(pHostStation);
@@ -509,7 +509,7 @@ void nn::pia::session::MeshEventListenerForSession::OnEventWithStationIdTable(co
         StationIndex hostStationIndex = Mesh::s_pInstance->m_HostStationIndex;
         if (principalId == pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]->vf_0x90() && event.m_StationIndex != hostStationIndex) {
             transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(hostStationIndex);
-            if (pHostStation != nullptr) {
+            if (pHostStation != NULL) {
                 if (pHostStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
                     pHostStation->m_Unknown0x68 = true;
                 } else {

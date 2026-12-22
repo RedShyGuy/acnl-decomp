@@ -12,26 +12,17 @@ class DataStoreRatingInfoWithSlot : public ::nn::nex::_DDL_DataStoreRatingInfoWi
 public:
     // (inline)
     DataStoreRatingInfoWithSlot() {}
-    virtual ~DataStoreRatingInfoWithSlot(); // 0x003BCFD4 slot 0x00
+    // 0x003BCFD4 slot 0x00
     // 0x003BCFC4 slot 0x04 (deleting dtor)
+    virtual ~DataStoreRatingInfoWithSlot()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreRatingInfoWithSlot, 0x28);
 
-// (out of line)
 template <>
-DECOMP_NOINLINE qVector<qVector<DataStoreRatingInfoWithSlot> >::~qVector();
-template <>
-DECOMP_NOINLINE qVector<DataStoreRatingInfoWithSlot>::qVector(const qVector<DataStoreRatingInfoWithSlot>& other);
-template <>
-DECOMP_NOINLINE void _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot>>::Extract(Message* pMessage, Type* pVector);
+void _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> >::Extract(Message* pMessage, Type* pVector);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-template <>
-DECOMP_NOINLINE vector<nn::nex::DataStoreRatingInfoWithSlot, nn::nex::MemAllocator<nn::nex::DataStoreRatingInfoWithSlot> >::~vector();
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreRatingInfoWithSlot, nn::nex::MemAllocator<nn::nex::DataStoreRatingInfoWithSlot> >::_C_insert_aux(nn::nex::DataStoreRatingInfoWithSlot* pos, const nn::nex::DataStoreRatingInfoWithSlot& value);
-template <>
-DECOMP_NOINLINE void vector<nn::nex::qVector<nn::nex::DataStoreRatingInfoWithSlot>, nn::nex::MemAllocator<nn::nex::qVector<nn::nex::DataStoreRatingInfoWithSlot> > >::_C_insert_aux(nn::nex::qVector<nn::nex::DataStoreRatingInfoWithSlot>* pos, const nn::nex::qVector<nn::nex::DataStoreRatingInfoWithSlot>& value);
-} // namespace std

@@ -4,7 +4,7 @@
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "Sv/dSvCommon.h"
@@ -19,15 +19,9 @@
 #include "Sv/dSvPlayerFlags.h"
 #include "Sv/dSvPlayerActivity.h"
 
-// (only dSvTownShopsDayThumb.cpp sets it to DECOMP_EMIT_COPY: the one Thumb copy of the inline
-// SvPlayerOutfit::operator= 0x0010AC4D; elsewhere it stays inline)
-#ifndef SV_PLAYER_OUTFIT_EMIT_COPY
-#define SV_PLAYER_OUTFIT_EMIT_COPY
-#endif
-
 struct SvEmoticons {
     // (copy for the game; name is ours) the player has an emotion
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasAny() const // 0x00717478
+    bool HasAny() const // 0x00717478
     {
         for (u32 i = 0; i < 0x28; i++) {
             if (emoticons[i] != 0) {
@@ -37,12 +31,12 @@ struct SvEmoticons {
         return false;
     }
     // (copies for the game; names are ours) the slot holds a reaction
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsSet(u32 slot) const // 0x0071742C
+    bool IsSet(u32 slot) const // 0x0071742C
     {
         return emoticons[slot] != 0;
     }
     // the index of the name of a reaction id (STR_Emoticon: id - 1) when it is one of the 40 reactions, else -1
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndex(u8 id) const // 0x00717354
+    s32 GetNameIndex(u8 id) const // 0x00717354
     {
         for (s32 i = 0; i < 0x28; i++) {
             if (s_ReactionIds[i] == id) {
@@ -55,8 +49,8 @@ struct SvEmoticons {
     void Swap(u32 a, u32 b); // 0x0024E35C
     // (copies in the collection area; names are ours) the id (below 47) is one of the 40 reactions / the place of the
     // reaction in slot among the 40 reactions (-1: none) / all 40 reactions are in the slots (initiative JokesOnYou)
-    DECOMP_NOINLINE bool IsReaction(u8 id) const; // 0x00717398
-    DECOMP_NOINLINE s32 GetListIndex(u32 slot) const; // 0x007173E4
+    bool IsReaction(u8 id) const; // 0x00717398
+    s32 GetListIndex(u32 slot) const; // 0x007173E4
     bool HasAllReactions() const; // 0x007172B4
 
     // the ids of the 40 reactions (name is ours)
@@ -110,7 +104,7 @@ ASSERT_SIZE(SvPlayerMannequins, 0x62);
 struct SvPlayerBadges {
     static const u32 BADGE_NUM = 24;
     // the level of a badge (badges[])
-    enum Level : u8 {
+    enum Level {
         LEVEL_NONE = 0,
         LEVEL_BRONZE = 1,
         LEVEL_SILVER = 2,
@@ -122,7 +116,7 @@ struct SvPlayerBadges {
     // (badgeValues or what the switch reads) reaches the threshold of its next level (false at gold or for an index of
     // 24 or more) / the first badge that reaches it goes up one level (no caller in code.bin) / the first badge that
     // reaches it (BADGE_NUM: none; no caller in code.bin) / any badge reaches it
-    DECOMP_NOINLINE bool IsLevelReached(u8 index) const; // 0x007168FC
+    bool IsLevelReached(u8 index) const; // 0x007168FC
     void RaiseFirstReachedLevel(); // 0x0024BE84
     u8 FindReachedLevel() const; // 0x00716C38
     bool IsAnyLevelReached() const; // 0x00716C78
@@ -308,14 +302,14 @@ struct SvPlayerSpecialMail {
 
     // (copies in the shared area, called by ModuleIndoor; names are ours) the value / bit 5 / bit 6 of the entry of the
     // kind (0 / false if there is none)
-    DECOMP_NOINLINE u16 GetEntryValue(u32 kind) const; // 0x00716D78
-    DECOMP_NOINLINE bool IsEntryFlag5Set(u32 kind) const; // 0x00716F90
-    DECOMP_NOINLINE bool IsEntryFlag6Set(u32 kind) const; // 0x00716FD0
+    u16 GetEntryValue(u32 kind) const; // 0x00716D78
+    bool IsEntryFlag5Set(u32 kind) const; // 0x00716F90
+    bool IsEntryFlag6Set(u32 kind) const; // 0x00716FD0
     // the last ingredient of the Harvest Festival dish (harvestDish; NAME_EMPTY for a dish out of range; ModuleIndoor)
-    DECOMP_NOINLINE SvFgName GetLastHarvestIngredient() const; // 0x00716D00
+    SvFgName GetLastHarvestIngredient() const; // 0x00716D00
     // a random ingredient of the dish that is no fish (KIND_FISH, KIND_DIVE_FISH), not exclude and not in the pockets
     // of the current player (NAME_EMPTY if there is none; Func24C24C)
-    DECOMP_NOINLINE SvFgName PickHarvestIngredient(const SvFgName& exclude) const; // 0x00716DB0
+    SvFgName PickHarvestIngredient(const SvFgName& exclude) const; // 0x00716DB0
 
     /* 0x0000 */ u32 unk_0x0; // Set to 0 in Player ctor
     /* 0x0004 */ SvFgName gulliverGift;
@@ -563,7 +557,7 @@ ASSERT_SIZE(SvPlayerUnk8EE0, 0x2A);
 
 struct SvCampgroundOrder {
     // (the empty item and 0)
-    DECOMP_NOINLINE SvCampgroundOrder(); // 0x006BDBB0
+    SvCampgroundOrder(); // 0x006BDBB0
 
     /* 0x0000 */ SvFgName item; // the ordered item (empty: a free entry)
     /* 0x0004 */ u16 unk_0x4; // ???; Set to 0 in player ctor
@@ -629,7 +623,7 @@ ASSERT_SIZE(SvPlayerFeatures, 0x6);
 #pragma pack(push, 1)
 struct SvPlayerOutfit {
     // the items in their order (the slots of AcPlayer::ActionChangeOutfit; names are ours)
-    enum Slot : u8 {
+    enum Slot {
         SLOT_HAT = 0,
         SLOT_ACCESSORY = 1,
         SLOT_TOP_WEAR = 2,
@@ -651,7 +645,7 @@ struct SvPlayerOutfit {
     // (game code) the tops are set (underTopWear is cleared; a wet suit is handled apart; name is ours)
     void SetTopWear(const SvFgName& item); // 0x0027B1F4
     // (game code, Thumb) the copy of all items (the member-wise copy; written out so that the one copy can be emitted)
-    SV_PLAYER_OUTFIT_EMIT_COPY SvPlayerOutfit& operator=(const SvPlayerOutfit& other) // 0x0010AC4D
+    SvPlayerOutfit& operator=(const SvPlayerOutfit& other) // 0x0010AC4D
     {
         hat = other.hat;
         accessory = other.accessory;
@@ -827,7 +821,7 @@ ASSERT_SIZE(SvPlayerUnk8EBE, 0x22);
 
 // The value IDs of SvPlayerUnk8F77::GetValue/SetFlag (a second set of flags and small counters of the player like
 // SvPlayerFlags; names after the bit positions until the meanings are known)
-enum SvPlayerUnk8F77Id : u8 {
+enum SvPlayerUnk8F77Id {
     PLAYER_8F77_UNK_0x0_0 = 0,
     PLAYER_8F77_UNK_0x0_1 = 1,
     PLAYER_8F77_UNK_0x0_2 = 2,
@@ -1265,8 +1259,8 @@ struct SvPlayerUnk8FD0 {
 
     // (copies in the shared area; names are ours) the value is in the list (never 0; the search stops at the first free
     // place) / the number of values before the first free place
-    DECOMP_NOINLINE bool Contains(s64 value) const; // 0x00716468
-    DECOMP_NOINLINE s32 GetCount() const; // 0x007164BC
+    bool Contains(s64 value) const; // 0x00716468
+    s32 GetCount() const; // 0x007164BC
 
     // (names are ours) SvStorageDataUnk14CB4::AddUnk208ToCurrentPlayer puts values here (not twice; when all are set,
     // the oldest is dropped); 0 is a free place
@@ -1276,7 +1270,7 @@ ASSERT_SIZE(SvPlayerUnk8FD0, 0x320);
 
 struct SvPlayerUnk9604 {
     // (ARMCC's out-of-line implicit constructor: the letters are built)
-    DECOMP_NOINLINE SvPlayerUnk9604() = default; // 0x00332ED8
+    SvPlayerUnk9604() = default; // 0x00332ED8
 
     /* 0x0000 */ SvMail unk_0x0[5];
 };
@@ -1420,7 +1414,7 @@ struct SvPlayer : SvPlayerUnk0 {
     void AddSavings(u32 value); // 0x00305B84
     void SubSavings(u32 value); // 0x00614804
     // the loan still to pay: 0 when the house upgrade is finished (copy in the common area, always called; name is ours)
-    DECOMP_NOINLINE DECOMP_EMIT_COPY u32 GetDebt() const // 0x0076F0E8
+    u32 GetDebt() const // 0x0076F0E8
     {
         if (unk_0x8F77.unk_0xC_4 || playerFlags.houseUpgradeFinished) {
             return 0;
@@ -1429,7 +1423,7 @@ struct SvPlayer : SvPlayerUnk0 {
     }
     void AddMedals(u32 value); // 0x006BE928
     // (a copy in the collection area; name is ours) debtAmount (unlike GetDebt also after the upgrade)
-    DECOMP_NOINLINE u32 GetDebtAmount() const; // 0x0076E7C0
+    u32 GetDebtAmount() const; // 0x0076E7C0
     // (open) only SvApplyGameStart: the bee sting is gone, the flags 0x20.3/0x18.3/0x26.7 are reset under conditions
     void Func6BE93C(); // 0x006BE93C
     void SubMedals(u32 value); // 0x006BE9E8
@@ -1439,10 +1433,10 @@ struct SvPlayer : SvPlayerUnk0 {
     u16 GetEncyclopediaSize(item::Kind kind, u32 index) const;
 
     // the checksum of the first part of the player (checksum1; names are ours, index and isLogged are not used)
-    DECOMP_NOINLINE void UpdateChecksum1(u32 index); // 0x007136FC
-    DECOMP_NOINLINE bool IsChecksum1Valid(u32 index, bool isLogged); // 0x00713724
+    void UpdateChecksum1(u32 index); // 0x007136FC
+    bool IsChecksum1Valid(u32 index, bool isLogged); // 0x00713724
     // both checksums (a copy in the shared area; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void UpdateChecksums(u32 index); // 0x0076F0B4
+    void UpdateChecksums(u32 index); // 0x0076F0B4
 
     // the flag of each mannequin the player has received (playerFlags) but owns no more (pockets, island box, dressers,
     // first layer of the rooms) is set
@@ -1518,8 +1512,8 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x9604 */ SvPlayerUnk9604 unk_0x9604;
     /* 0xA284 */ u8 unk_0xA284[4];
     /* 0xA288 */ SvEncyclopediaSizes encyclopediaSizes;
-    /* 0xA3E4 */ u8 unk_0xA3E4[0x40] = {}; // a bit for each index below 512 (Func6BE028)
-    /* 0xA424 */ u8 unk_0xA424[0x40] = {}; // a bit for each index below 512 (Func6BE05C)
+    /* 0xA3E4 */ u8 unk_0xA3E4[0x40] = {0}; // a bit for each index below 512 (Func6BE028)
+    /* 0xA424 */ u8 unk_0xA424[0x40] = {0}; // a bit for each index below 512 (Func6BE05C)
     /* 0xA464 */ s32 unk_0xA464; // a random value 0..4, another one than before (Func6BE210)
     /* 0xA468 */ SvCampgroundOrder campgroundOrders[3];
     /* 0xA47A */ SvPlayerTownFruit townFruit; // the fruit of the own town (ScStage copies it to the players; a guest plants with it)
@@ -1533,8 +1527,8 @@ struct SvPlayerData {
     // the player (NULL for an index of 4 or more)
     SvPlayer* Get(u32 index); // 0x002FB9EC (name is ours)
     // the checksums of the players / all of them are right (names are ours)
-    DECOMP_NOINLINE void UpdateChecksums(); // 0x0071AE00
-    DECOMP_NOINLINE bool AreChecksumsValid(bool isLogged); // 0x0071AE60
+    void UpdateChecksums(); // 0x0071AE00
+    bool AreChecksumsValid(bool isLogged); // 0x0071AE60
     // the player with a player id (IsSamePlayer: only the player part of a personal id is compared; NULL: none; name is
     // ours)
     SvPlayer* Find(const SvPlayerId* id); // 0x0071AC00
@@ -1601,9 +1595,9 @@ void SvClearSantaBag(SvFgName* bag); // 0x001B5184
 void SvFillSantaBag(SvFgName* bag); // 0x001B51E0
 // (copies in the collection area; names are ours) the item of a slot (a usual item or one of SvFgName::Func769190; else,
 // and for an invalid slot, the empty item) / the slot holds no such item / the item of the slot BsMenuMgr::s_SantaBagIndex
-DECOMP_NOINLINE const SvFgName* SvGetSantaBagItem(const SvFgName* bag, u32 index); // 0x0070CB28
-DECOMP_NOINLINE bool SvIsSantaBagSlotEmpty(const SvFgName* bag, u32 index); // 0x0070CA88
-DECOMP_NOINLINE const SvFgName* SvGetSelectedSantaBagItem(const SvFgName* bag); // 0x0070CAD0
+const SvFgName* SvGetSantaBagItem(const SvFgName* bag, u32 index); // 0x0070CB28
+bool SvIsSantaBagSlotEmpty(const SvFgName* bag, u32 index); // 0x0070CA88
+const SvFgName* SvGetSelectedSantaBagItem(const SvFgName* bag); // 0x0070CAD0
 // (game code, not decompiled yet; names are ours) the dressers (three holders of six pages of ten items) and the secret
 // storage (four holders of nine pages): the first empty slot of a page (-1: none) and an item is put into a slot (the
 // item that was there is returned)

@@ -9,6 +9,7 @@
 #include "nn/nex/nex_PseudoGlobalVariable.h"
 #include "nn/nex/nex_RTT.h"
 #include "nn/nex/nex_SignatureBytes.h"
+#include "nn/nex/nex_SlidingWindow.h"
 #include "nn/nex/nex_Time.h"
 #include "nn/nex/nex_qMap.h"
 #include "nn/nex/nex_qResult.h"
@@ -104,6 +105,9 @@ ASSERT_SIZE(PRUDPEndPointStatistics, 0xD0);
 class PRUDPEndPoint : public ::nn::nex::EndPoint
 {
 public:
+    // the sleep time of the spin tests
+    static const u32 SPIN_SLEEP_TIME = 50;
+
     typedef LogicalClockTmpl<u16, s16> SequenceId;
 
     // the flags of the type/flags word of the packets (the names are ours)
@@ -120,9 +124,16 @@ public:
     // 0x00368998 slot 0x04 (deleting dtor)
     virtual void ResetStatistics(); // 0x003636AC slot 0x08
     virtual bool GetStatistics(void* pStatistics); // 0x0072A65C slot 0x0C
-    virtual u32 GetPendingReliablePacketCount(); // 0x0072A8E0 slot 0x10
-    virtual void GetPendingReliablePacketCounts(nn::nex::qVector<u32>* pCounts); // 0x0072A8F0 slot 0x14
-    virtual u16 GetMaxSubstreamId(); // 0x0072A8B0 slot 0x18
+    virtual u32 GetPendingReliablePacketCount() { return m_SlidingWindows[0]->m_Packets.size(); } // 0x0072A8E0 slot 0x10
+    // 0x0072A8F0 slot 0x14
+    virtual void GetPendingReliablePacketCounts(nn::nex::qVector<u32>* pCounts)
+    {
+        pCounts->clear();
+        for (int i = 0; i < m_MaxSubstreamId + 1; i++) {
+            pCounts->push_back(m_SlidingWindows[i]->m_Packets.size());
+        }
+    }
+    virtual u16 GetMaxSubstreamId() { return static_cast<u8>(m_MaxSubstreamId); } // 0x0072A8B0 slot 0x18
     virtual bool IsNotConnected(); // 0x00362EB4 slot 0x1C | fefates:bytes
     virtual bool IsConnecting(); // 0x00362C18 slot 0x20 | slot vf_0x20 of nn::nex::EndPoint
     virtual bool IsDisconnecting(); // 0x00362FE0 slot 0x24 | fefates:bytes
@@ -136,16 +147,16 @@ public:
     virtual u32 GetMaxSilenceTime(); // 0x00363248 slot 0x48 | slot vf_0x48 of nn::nex::EndPoint
     virtual void SetPeerConnected(); // 0x00363200 slot 0x4C | slot vf_0x4C of nn::nex::EndPoint
     virtual void SetPeerDisconnected(); // 0x00364718 slot 0x50 | slot vf_0x50 of nn::nex::EndPoint
-    virtual u8 GetConnectionState() const; // 0x0072A8C0 slot 0x54 | slot vf_0x54 of nn::nex::EndPoint
+    virtual u8 GetConnectionState() const { return m_ConnectionState; } // 0x0072A8C0 slot 0x54 | slot vf_0x54 of nn::nex::EndPoint
     virtual bool SetConnectionState(nn::nex::EndPoint::_ConnectionState state); // 0x00363998 slot 0x58 | fefates:bytes-fuzzy
     virtual bool IsAnyPacketProcessed(); // 0x00364724 slot 0x60 | fefates:bytes
-    virtual u32 GetSignaledFaultError() const; // 0x0072A8C8 slot 0x64 | slot vf_0x64 of nn::nex::EndPoint
-    virtual u32 GetLastRTT(); // 0x0072A98C slot 0x68
-    virtual u32 GetRTO(); // 0x0072A650 slot 0x6C
+    virtual u32 GetSignaledFaultError() const { return m_FaultEvent; } // 0x0072A8C8 slot 0x64 | slot vf_0x64 of nn::nex::EndPoint
+    virtual u32 GetLastRTT() { return m_RTT.m_Last; } // 0x0072A98C slot 0x68
+    virtual u32 GetRTO() { return m_RTT.m_Smoothed >> 3; } // 0x0072A650 slot 0x6C
     virtual nn::nex::qResult _Connect(nn::nex::Buffer* pConnectData, nn::nex::Buffer* pReplyData, CompletionCallback pCallback, const nn::nex::UserContext& context, unsigned int timeout); // 0x00367DA8 slot 0x70 | fefates:bytes-fuzzy
     virtual nn::nex::qResult _Disconnect(CompletionCallback pCallback, const nn::nex::UserContext& context, unsigned int timeout); // 0x00362744 slot 0x74 | slot vf_0x74 of nn::nex::EndPoint
     virtual nn::nex::qResult _Send(nn::nex::Buffer* pBuffer, unsigned int flags, bool copy, unsigned char substreamId, unsigned int id); // 0x003670DC slot 0x78 | slot vf_0x78 of nn::nex::EndPoint
-    virtual u64 GetSupportedFunctionsFlags() const; // 0x0072A8D0 slot 0x7C | slot vf_0x7C of nn::nex::EndPoint
+    virtual u64 GetSupportedFunctionsFlags() const { return m_PeerSupportedFunctions; } // 0x0072A8D0 slot 0x7C | slot vf_0x7C of nn::nex::EndPoint
     virtual void SignalFaultEvent(unsigned int error, bool isProcessed); // 0x0036320C slot 0x88 | fefates:bytes
     virtual void SetEncryptionKey(const nn::nex::Key& key); // 0x0035D984 slot 0x8C | fefates:bytes
     virtual const nn::nex::Key& GetEncryptionKey(); // 0x00362FFC slot 0x90 | slot vf_0x90 of nn::nex::EndPoint

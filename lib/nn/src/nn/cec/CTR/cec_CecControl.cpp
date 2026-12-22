@@ -197,14 +197,14 @@ nn::Result nn::cec::CTR::CecControl::Finalize()
     }
     if (s_IsNdmInitialized) {
         nn::Result ndmResult = nn::ndm::Finalize();
-        if (ndmResult.IsFailure()) {
+        if (IsFailure(ndmResult)) {
             return ndmResult;
         }
         s_IsDaemonSuspended = false;
         s_IsNdmInitialized = false;
     }
     result = detail::FinalizeCecControl();
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     FinalizeAllocFunc();

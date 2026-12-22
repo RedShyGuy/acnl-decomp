@@ -18,8 +18,8 @@ public:
     explicit RendezVousLogoutOperation(BackEndServices* pBackEndServices) : RendezVousOperation(pBackEndServices) {}
     virtual ~RendezVousLogoutOperation(); // 0x003B85E8 slot 0x00
     // 0x003B85D8 (deleting dtor)
-    virtual u32 GetTypeImpl() const; // 0x0072D9A8 slot 0x0C
-    virtual const wchar_t* GetName() const; // 0x0072D97C slot 0x10
+    virtual u32 GetTypeImpl() const { return TYPE; } // 0x0072D9A8 slot 0x0C
+    virtual const wchar_t* GetName() const { return L"RendezVousLogout"; } // 0x0072D97C slot 0x10
     virtual void vf_0x14(); // 0x003B85D4 slot 0x14
 };
 } // namespace nex

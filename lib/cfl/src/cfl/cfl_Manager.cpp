@@ -3,7 +3,7 @@
 #include "nn/cfg/CTR/CTR_Api.h"
 #include "nn/fnd/fnd_DateTime.h"
 
-#include <cstring>
+#include <string.h>
 
 // the state of CFL (one group of globals in the original; names are ours)
 // 0x00976294
@@ -59,19 +59,19 @@ inline s32 GetStatus()
 
 extern "C" {
 // 0x0013DDCC | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFL_IsAvailable()
+bool CFL_IsAvailable()
 {
     return s_pManager != NULL;
 }
 
 // 0x001555C0 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE bool CFLi_IsHDModeEnabled()
+bool CFLi_IsHDModeEnabled()
 {
     return s_HDMode;
 }
 
 // 0x00153468 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE u32 CFL_GetWorkSize(bool hd)
+u32 CFL_GetWorkSize(bool hd)
 {
     u32 iconSize;
     if (s_HDMode) {
@@ -87,7 +87,7 @@ DECOMP_NOINLINE u32 CFL_GetWorkSize(bool hd)
 }
 
 // 0x0013A4F4 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE DECOMP_NOIPA bool CFLi_GetWorking()
+bool CFLi_GetWorking()
 {
     if (!CFL_IsAvailable()) {
         return false;
@@ -96,14 +96,14 @@ DECOMP_NOINLINE DECOMP_NOIPA bool CFLi_GetWorking()
 }
 
 // 0x00156D70 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE void CFLi_SetWorking(bool working)
+void CFLi_SetWorking(bool working)
 {
     CFLi_GetManager()->working = working;
 }
 
 // ends the asynchronous operation; the first result stays
 // 0x00154660 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_EndWorkingReason(s32 status, s32 reason)
+void CFLi_EndWorkingReason(s32 status, s32 reason)
 {
     CFLi_GetManager()->working = false;
     s32 current = CFLi_GetManager()->status;
@@ -114,14 +114,14 @@ DECOMP_NOINLINE void CFLi_EndWorkingReason(s32 status, s32 reason)
 }
 
 // 0x0013A4C4 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFLi_GetFileBroken(int file)
+bool CFLi_GetFileBroken(int file)
 {
     u32 flags = s_pManager != NULL ? s_pManager->flags : s_Flags;
     return (flags & (1 << file)) != 0;
 }
 
 // 0x00156984 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_SetFileBroken(int file)
+void CFLi_SetFileBroken(int file)
 {
     CFLiManager* manager = s_pManager;
     if (manager != NULL) {
@@ -142,7 +142,7 @@ void CFLi_SetModelDrawDoneCallback(CFLiDrawDoneCallback callback)
 }
 
 // 0x00135D24 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFL_IsResourceCached()
+bool CFL_IsResourceCached()
 {
     bool cached = false;
     if (CFL_IsAvailable()) {
@@ -155,7 +155,7 @@ DECOMP_NOINLINE bool CFL_IsResourceCached()
 }
 
 // 0x00135CD0 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE bool CFL_FreeCachedResource()
+bool CFL_FreeCachedResource()
 {
     bool failed = true;
     if (CFL_IsAvailable() && !CFLi_GetWorking()) {
@@ -215,7 +215,7 @@ s32 CFL_InitRes(void* work, const void* res, u32 resSize, bool hd)
 }
 
 // 0x0012F730 | nintendogs:bytes-fuzzy [tier B]
-DECOMP_NOINLINE void CFL_Exit()
+void CFL_Exit()
 {
     CFLi_Exit(false);
 }
@@ -245,19 +245,19 @@ void CFLi_Exit(bool keepDatabase)
 } // extern "C"
 
 // 0x0013DEDC | nintendogs:callgraph [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE CFLiManager* CFLi_GetManager()
+CFLiManager* CFLi_GetManager()
 {
     return s_pManager;
 }
 
 // 0x0013DEEC (name is ours)
-DECOMP_NOINLINE void* CFLi_AllocateMemory(u32 size, s32 alignment)
+void* CFLi_AllocateMemory(u32 size, s32 alignment)
 {
     return s_pManager->heap->Allocate(size, alignment);
 }
 
 // 0x0013DEBC | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_FreeMemory(void* ptr)
+void CFLi_FreeMemory(void* ptr)
 {
     if (ptr != NULL) {
         s_pManager->heap->Free(ptr);
@@ -265,13 +265,13 @@ DECOMP_NOINLINE void CFLi_FreeMemory(void* ptr)
 }
 
 // 0x0013AA80 | nintendogs:callseq-callee [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFL_GetAsyncStatus()
+s32 CFL_GetAsyncStatus()
 {
     return GetStatus();
 }
 
 // 0x0013A8E0 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE s32 CFL_WaitAsync()
+s32 CFL_WaitAsync()
 {
     s32 status;
     do {
@@ -281,7 +281,7 @@ DECOMP_NOINLINE s32 CFL_WaitAsync()
 }
 
 // 0x0016E244 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE s32 CFL_GetLastReason()
+s32 CFL_GetLastReason()
 {
     CFLiManager* manager = s_pManager;
     return manager != NULL ? manager->reason : s_LastReason;
@@ -295,7 +295,7 @@ bool CFLi_Get_C1()
 }
 
 // 0x00175A9C (name is ours)
-DECOMP_NOINLINE u32 CFLi_GetWorkSizeWithoutRes()
+u32 CFLi_GetWorkSizeWithoutRes()
 {
     u32 iconSize = s_HDMode ? 512 : 128;
     u32 size = iconSize * iconSize * 3;

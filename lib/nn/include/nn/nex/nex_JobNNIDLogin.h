@@ -11,6 +11,9 @@ namespace nex {
 class JobNNIDLogin : public ::nn::nex::JobLogin
 {
 public:
+    // the time between the tests of the waiting step (ms)
+    static const int WAIT_TIME = 250;
+
     // the login data (the layout is from StepGameLogin; the names are ours)
     struct LoginData
     {

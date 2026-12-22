@@ -6,7 +6,7 @@
 #include "netgame/dGameFunctions.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
 #include "nw/snd/internal/snd_SequenceSound.h"
-#include <cstring>
+#include <string.h>
 #include "script/dScriptExtern.h"
 
 // 0x0083B954

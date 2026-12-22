@@ -1,5 +1,4 @@
 // The checksum of the villager data is Thumb code (built with -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Sv/dSvChecksum.h"
 #include "Sv/dSvNpc.h"

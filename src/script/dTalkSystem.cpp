@@ -1038,7 +1038,7 @@ u16 CharToSpeechSound(u32 c, u32)
 // 0x0060526C (name is ours)
 void TalkState::SetSpeaker(const TalkAttribute* attribute)
 {
-    sead::CheckedArray<u8, 4> voices = {};
+    sead::CheckedArray<u8, 4> voices = {0};
     ITalkRecept* recept = pOwner->m_pRecept;
     if (recept != NULL) {
         recept->GetVoices(&voices);

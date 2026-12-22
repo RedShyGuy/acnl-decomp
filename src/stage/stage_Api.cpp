@@ -12,7 +12,7 @@
 #include "stage/stage_Data.h"
 #include "stage/stage_Tables.h"
 
-#include <cstring>
+#include <string.h>
 #include "Other/dActor.h"
 
 namespace stage {

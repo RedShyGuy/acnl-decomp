@@ -7,7 +7,7 @@ namespace math {
 struct VEC4
 {
     VEC4() {}
-    constexpr VEC4(f32 fx, f32 fy, f32 fz, f32 fw) : x(fx), y(fy), z(fz), w(fw) {}
+    VEC4(f32 fx, f32 fy, f32 fz, f32 fw) : x(fx), y(fy), z(fz), w(fw) {}
 
     f32 x;
     f32 y;

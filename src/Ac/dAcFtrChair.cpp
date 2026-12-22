@@ -1,6 +1,6 @@
 #include "Ac/dAcFtrChair.h"
 #include "ftr/dFtrApi.h"
-#include <cmath>
+#include <math.h>
 #include "Ac/dAcPlayer_ActionPosition.h"
 #include "Item/item_Api.h"
 #include "Player/dPlayerApi.h"

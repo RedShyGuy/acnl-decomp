@@ -26,7 +26,7 @@ struct SvPwpProject;
 struct SvTownDataUnk1AE50;
 
 // the labels of the message file Script/Bbs/BBS_Pworks (the label numbers; names after the English texts)
-enum BbsPworksLabel : u8 {
+enum BbsPworksLabel {
     BBS_PWORKS_NEW_MAYOR = 1,                   // the new mayor (word: the name of the mayor)
     BBS_PWORKS_FUNDRAISING = 2,                 // a project is being funded (word: the name of the structure)
     BBS_PWORKS_FUNDRAISING_MUSEUM_2F = 3,
@@ -51,7 +51,7 @@ enum BbsPworksLabel : u8 {
 
 // the labels of the message file Script/Bbs/BBS_Event that the code uses (the label numbers; names after the English
 // texts; the tables of dSvBbsNotice.cpp hold the others as numbers)
-enum BbsEventLabel : u8 {
+enum BbsEventLabel {
     BBS_EVENT_SUMMER_FIREWORKS = 16,            // the fireworks show starts this Sunday
     BBS_EVENT_HALLOWEEN = 18,                   // October 31st is Halloween
     BBS_EVENT_HARVEST_FESTIVAL = 19,            // the Harvest Festival on Thursday, November <day>
@@ -135,12 +135,12 @@ extern void (EvBbsNotice::*const g_EvBbsNoticeNone)(script::Phrase*);
 extern void (StrcBbsNotice::*const g_StrcBbsNoticeNone)(script::Phrase*);
 
 // (ARM) the object and the method of a delegate are set / cleared (the method becomes none)
-DECOMP_NOINLINE void BindEvBbsNotice(sead::Delegate1<EvBbsNotice, script::Phrase*>* delegate, EvBbsNotice* object,
+void BindEvBbsNotice(sead::Delegate1<EvBbsNotice, script::Phrase*>* delegate, EvBbsNotice* object,
                                      void (EvBbsNotice::*method)(script::Phrase*)); // 0x003021CC
-DECOMP_NOINLINE void UnbindEvBbsNotice(sead::Delegate1<EvBbsNotice, script::Phrase*>* delegate); // 0x003021E0
-DECOMP_NOINLINE void BindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate, StrcBbsNotice* object,
+void UnbindEvBbsNotice(sead::Delegate1<EvBbsNotice, script::Phrase*>* delegate); // 0x003021E0
+void BindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate, StrcBbsNotice* object,
                                        void (StrcBbsNotice::*method)(script::Phrase*)); // 0x003022BC
-DECOMP_NOINLINE void UnbindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate); // 0x003022CC
+void UnbindStrcBbsNotice(sead::Delegate1<StrcBbsNotice, script::Phrase*>* delegate); // 0x003022CC
 
 // TODO(merge): the other members of SmallBitArray (Other/dHelpers30.h): the constructor, SetAll and Get (the ARM copies
 // of each N, called through veneers from Thumb), and Set for N = 23 (SmallBitArray<N>::Set is only instantiated for

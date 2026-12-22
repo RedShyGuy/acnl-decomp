@@ -38,7 +38,7 @@ nn::Result nn::pia::transport::StationProtocolManager::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new StationProtocolManager();
@@ -54,9 +54,9 @@ nn::pia::transport::RttProtocol* nn::pia::transport::StationProtocolManager::Get
 // 0x0045BFE4 | fefates:callgraph [tier C]
 void nn::pia::transport::StationProtocolManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 

@@ -40,7 +40,7 @@ class AcObjectBase : public ::Actor, public virtual ::ObjectResource
 {
 public:
     // the steps of Initialize
-    enum InitState : u8
+    enum InitState
     {
         INIT_STATE_NONE = 0,
         INIT_STATE_STARTED = 1, // Setup ran, the model is not created yet

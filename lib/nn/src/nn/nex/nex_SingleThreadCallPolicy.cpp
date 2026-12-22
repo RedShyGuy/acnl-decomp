@@ -26,12 +26,5 @@ nn::nex::SingleThreadCallPolicy::SingleThreadCallPolicy() : m_CallDepth(0), m_Th
 {
 }
 
-// 0x0039E2A4
-// 0x0039E28C (deleting dtor)
-nn::nex::SingleThreadCallPolicy::~SingleThreadCallPolicy()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 } // namespace nex
 } // namespace nn

@@ -20,7 +20,7 @@ void nw::gfx::ParticleEmitter::GetMemorySizeInternal(os::MemorySizeCalculator* p
         pSize->Add(PARAMETER_SIZE);
     }
     const res::ResParticleVolumeData* pResVolume = pResource->volume.To<res::ResParticleVolumeData>();
-    if (pResVolume != nullptr && pResVolume->isResourceCopied) {
+    if (pResVolume != NULL && pResVolume->isResourceCopied) {
         const u32 size = GetVolumeSize(pResVolume->typeInfo);
         if (size != 0) {
             pSize->Add(size);
@@ -46,47 +46,47 @@ nw::gfx::ParticleEmitter* nw::gfx::ParticleEmitter::Create(SceneNode* pParent, r
     const res::ResParticleEmitterData* pResource =
         res::DynamicCastData<res::ResParticleEmitterData>(resObject.ptr(), res::ResParticleEmitterData::TYPE);
 
-    void* pParameters = nullptr;
+    void* pParameters = NULL;
     if (pResource->isParameterCopied) {
         pParameters = pAllocator->Alloc(PARAMETER_SIZE, 4);
-        if (pParameters == nullptr) {
-            return nullptr;
+        if (pParameters == NULL) {
+            return NULL;
         }
         nnnstdMemCpy(pParameters, &pResource->isParameterCopied, PARAMETER_SIZE);
     }
 
-    res::ResParticleVolumeData* pVolume = nullptr;
+    res::ResParticleVolumeData* pVolume = NULL;
     const res::ResParticleVolumeData* pResVolume = pResource->volume.To<res::ResParticleVolumeData>();
-    if (pResVolume != nullptr && pResVolume->isResourceCopied) {
+    if (pResVolume != NULL && pResVolume->isResourceCopied) {
         const u32 size = GetVolumeSize(pResVolume->typeInfo);
         if (size != 0) {
             pVolume = static_cast<res::ResParticleVolumeData*>(pAllocator->Alloc(size, 4));
         }
-        if (pVolume == nullptr) {
-            if (pParameters != nullptr) {
+        if (pVolume == NULL) {
+            if (pParameters != NULL) {
                 pAllocator->Free(pParameters);
             }
-            return nullptr;
+            return NULL;
         }
         nnnstdMemCpy(pVolume, pResVolume, size);
     }
 
     void* pMemory = pAllocator->Alloc(sizeof(ParticleEmitter), 4);
-    if (pMemory == nullptr) {
-        if (pParameters != nullptr) {
+    if (pMemory == NULL) {
+        if (pParameters != NULL) {
             pAllocator->Free(pParameters);
         }
-        if (pVolume != nullptr) {
+        if (pVolume != NULL) {
             pAllocator->Free(pVolume);
         }
-        return nullptr;
+        return NULL;
     }
     ParticleEmitter* pEmitter = new (pMemory) ParticleEmitter(pAllocator, res::ResTransformNode(pResource), description, pParameters, pVolume);
     if (pEmitter->Initialize(pAllocator) & RESULT_FAILURE_MASK) {
         SafeDestroy(pEmitter);
-        return nullptr;
+        return NULL;
     }
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pEmitter);
     }
     return pEmitter;
@@ -96,10 +96,10 @@ nw::gfx::ParticleEmitter* nw::gfx::ParticleEmitter::Create(SceneNode* pParent, r
 // 0x0049BBF8 (deleting dtor)
 nw::gfx::ParticleEmitter::~ParticleEmitter()
 {
-    if (m_pParameters != nullptr) {
+    if (m_pParameters != NULL) {
         GetAllocator()->Free(m_pParameters);
     }
-    if (m_pVolume != nullptr) {
+    if (m_pVolume != NULL) {
         GetAllocator()->Free(m_pVolume);
     }
 }

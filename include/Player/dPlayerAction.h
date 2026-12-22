@@ -6,7 +6,7 @@
 
 // the actions of a player (values and names after libgarden; its placeholders ACT_xx are UNKNOWN_<n> here)
 namespace PlayerAction {
-enum Name : u8
+enum Name
 {
     HIDE = 0,
     INTERRUPTION = 1,

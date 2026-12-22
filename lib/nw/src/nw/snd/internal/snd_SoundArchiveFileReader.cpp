@@ -24,7 +24,7 @@ inline const BinaryTable<u32>* GetWaveArchiveIdTableOf(const SoundArchiveFile::S
     const SoundArchiveFile::WaveSoundGroupInfo* pWaveSoundGroupInfo =
         pGroupInfo->detailInfo.typeId == SoundArchiveFile::TYPE_WAVE_SOUND_GROUP_INFO
             ? static_cast<const SoundArchiveFile::WaveSoundGroupInfo*>(GetReferedPointer(pGroupInfo, pGroupInfo->detailInfo))
-            : nullptr;
+            : NULL;
     return static_cast<const BinaryTable<u32>*>(GetReferedPointer(pWaveSoundGroupInfo, pWaveSoundGroupInfo->waveArchiveIdTable));
 }
 } // namespace
@@ -33,7 +33,7 @@ inline const BinaryTable<u32>* GetWaveArchiveIdTableOf(const SoundArchiveFile::S
 nw::snd::SoundArchive::SoundType nw::snd::internal::SoundArchiveFileReader::GetSoundType(u32 soundId) const
 {
     const SoundArchiveFile::SoundInfo* pInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pInfo == nullptr) {
+    if (pInfo == NULL) {
         return SoundArchive::SOUND_TYPE_INVALID;
     }
     return static_cast<SoundArchive::SoundType>(pInfo->GetSoundType());
@@ -55,7 +55,7 @@ u32 nw::snd::internal::SoundArchiveFileReader::GetItemPrefetchFileId(u32 id) con
 bool nw::snd::internal::SoundArchiveFileReader::ReadWaveSoundInfo(u32 soundId, SoundArchive::WaveSoundInfo* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     if (pSoundInfo->GetSoundType() != SoundArchive::SOUND_TYPE_WAVE) {
@@ -73,7 +73,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadWaveSoundInfo(u32 soundId, S
 bool nw::snd::internal::SoundArchiveFileReader::ReadSoundGroupInfo(u32 soundGroupId, SoundArchive::SoundGroupInfo* pInfo) const
 {
     const SoundArchiveFile::SoundGroupInfo* pGroupInfo = m_pInfoBlockBody->GetSoundGroupInfo(soundGroupId);
-    if (pGroupInfo == nullptr) {
+    if (pGroupInfo == NULL) {
         return false;
     }
     pInfo->startId = pGroupInfo->startId;
@@ -86,7 +86,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSoundGroupInfo(u32 soundGrou
 bool nw::snd::internal::SoundArchiveFileReader::ReadSequenceSoundInfo(u32 soundId, SoundArchive::SequenceSoundInfo* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     if (pSoundInfo->GetSoundType() != SoundArchive::SOUND_TYPE_SEQ) {
@@ -105,7 +105,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSequenceSoundInfo(u32 soundI
 bool nw::snd::internal::SoundArchiveFileReader::ReadBankInfo(u32 bankId, SoundArchive::BankInfo* pInfo) const
 {
     const SoundArchiveFile::BankInfo* pBankInfo = m_pInfoBlockBody->GetBankInfo(bankId);
-    if (pBankInfo == nullptr) {
+    if (pBankInfo == NULL) {
         return false;
     }
     pInfo->fileId = pBankInfo->fileId;
@@ -116,7 +116,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadBankInfo(u32 bankId, SoundAr
 bool nw::snd::internal::SoundArchiveFileReader::ReadSoundInfo(u32 soundId, SoundArchive::SoundInfo* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     pInfo->fileId = pSoundInfo->fileId;
@@ -134,7 +134,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSoundInfo(u32 soundId, Sound
 bool nw::snd::internal::SoundArchiveFileReader::ReadWaveArchiveInfo(u32 waveArchiveId, SoundArchive::WaveArchiveInfo* pInfo) const
 {
     const SoundArchiveFile::WaveArchiveInfo* pArchiveInfo = m_pInfoBlockBody->GetWaveArchiveInfo(waveArchiveId);
-    if (pArchiveInfo == nullptr) {
+    if (pArchiveInfo == NULL) {
         return false;
     }
     pInfo->fileId = pArchiveInfo->fileId;
@@ -147,7 +147,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadWaveArchiveInfo(u32 waveArch
 bool nw::snd::internal::SoundArchiveFileReader::ReadFileInfo(u32 fileId, SoundArchive::FileInfo* pInfo, int /*index*/) const
 {
     const SoundArchiveFile::FileInfo* pFileInfo = m_pInfoBlockBody->GetFileInfo(fileId);
-    if (pFileInfo == nullptr) {
+    if (pFileInfo == NULL) {
         return false;
     }
     switch (pFileInfo->GetFileLocationType()) {
@@ -174,7 +174,7 @@ const nw::snd::internal::BinaryTable<u32>* nw::snd::internal::SoundArchiveFileRe
     case SoundArchive::ITEM_TYPE_SOUND:
         // the table of the sound group of the wave sound
         if (m_pInfoBlockBody->GetSoundInfo(id)->GetSoundType() != SoundArchive::SOUND_TYPE_WAVE) {
-            return nullptr;
+            return NULL;
         }
         for (u32 i = 0; i < m_pInfoBlockBody->GetSoundGroupInfoReferenceTable()->count; ++i) {
             const SoundArchiveFile::SoundGroupInfo* pGroupInfo =
@@ -183,7 +183,7 @@ const nw::snd::internal::BinaryTable<u32>* nw::snd::internal::SoundArchiveFileRe
                 return GetWaveArchiveIdTableOf(pGroupInfo);
             }
         }
-        return nullptr;
+        return NULL;
     case SoundArchive::ITEM_TYPE_SOUND_GROUP:
         return GetWaveArchiveIdTableOf(m_pInfoBlockBody->GetSoundGroupInfo(id));
     case SoundArchive::ITEM_TYPE_BANK: {
@@ -191,7 +191,7 @@ const nw::snd::internal::BinaryTable<u32>* nw::snd::internal::SoundArchiveFileRe
         return static_cast<const BinaryTable<u32>*>(GetReferedPointer(pBankInfo, pBankInfo->waveArchiveIdTable));
     }
     default:
-        return nullptr;
+        return NULL;
     }
 }
 
@@ -223,14 +223,14 @@ void nw::snd::internal::SoundArchiveFileReader::SetStringBlock(const void* pStri
 // 0x004C9970 | nintendogs:bytes [tier C]
 void nw::snd::internal::SoundArchiveFileReader::Finalize()
 {
-    m_pStringBlockBody = nullptr;
-    m_pInfoBlockBody = nullptr;
+    m_pStringBlockBody = NULL;
+    m_pInfoBlockBody = NULL;
     m_Unknown0x40 = 0;
 }
 
 // 0x004C9984 | nintendogs:bytes [tier C]
 nw::snd::internal::SoundArchiveFileReader::SoundArchiveFileReader()
-    : m_pStringBlockBody(nullptr), m_pInfoBlockBody(nullptr), m_Unknown0x40(0)
+    : m_pStringBlockBody(NULL), m_pInfoBlockBody(NULL), m_Unknown0x40(0)
 {
 }
 
@@ -243,12 +243,12 @@ u32 nw::snd::internal::SoundArchiveFileReader::GetFileCount() const
 // 0x00740CB0 | nintendogs:bytes [tier A]
 const char* nw::snd::internal::SoundArchiveFileReader::GetItemLabel(u32 id) const
 {
-    if (m_pStringBlockBody == nullptr) {
-        return nullptr;
+    if (m_pStringBlockBody == NULL) {
+        return NULL;
     }
     const u32 strId = m_pInfoBlockBody->GetItemStringId(id);
     if (strId == SoundArchive::INVALID_ID) {
-        return nullptr;
+        return NULL;
     }
     return m_pStringBlockBody->GetString(strId);
 }
@@ -269,13 +269,13 @@ u32 nw::snd::internal::SoundArchiveFileReader::GetSoundCount() const
 bool nw::snd::internal::SoundArchiveFileReader::ReadGroupInfo(u32 groupId, SoundArchive::GroupInfo* pInfo) const
 {
     const SoundArchiveFile::GroupInfo* pGroupInfo = m_pInfoBlockBody->GetGroupInfo(groupId);
-    if (pGroupInfo == nullptr) {
+    if (pGroupInfo == NULL) {
         return false;
     }
     pInfo->fileId = pGroupInfo->fileId;
     u32 fileSize = SoundArchive::INVALID_ID;
     const SoundArchiveFile::FileInfo* pFileInfo = m_pInfoBlockBody->GetFileInfo(pGroupInfo->fileId);
-    if (pFileInfo == nullptr) {
+    if (pFileInfo == NULL) {
         return false;
     }
     switch (pFileInfo->GetFileLocationType()) {
@@ -302,7 +302,7 @@ u32 nw::snd::internal::SoundArchiveFileReader::GetPlayerCount() const
 bool nw::snd::internal::SoundArchiveFileReader::ReadPlayerInfo(u32 playerId, SoundArchive::PlayerInfo* pInfo) const
 {
     const SoundArchiveFile::PlayerInfo* pPlayerInfo = m_pInfoBlockBody->GetPlayerInfo(playerId);
-    if (pPlayerInfo == nullptr) {
+    if (pPlayerInfo == NULL) {
         return false;
     }
     pInfo->playableSoundMax = pPlayerInfo->playableSoundMax;
@@ -314,11 +314,11 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadPlayerInfo(u32 playerId, Sou
 bool nw::snd::internal::SoundArchiveFileReader::ReadSound3DInfo(u32 soundId, SoundArchive::Sound3DInfo* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     const SoundArchive::Sound3DInfo* pSound3DInfo = static_cast<const SoundArchive::Sound3DInfo*>(pSoundInfo->GetSound3DInfo());
-    if (pSound3DInfo == nullptr) {
+    if (pSound3DInfo == NULL) {
         return false;
     }
     pInfo->flags = pSound3DInfo->flags;
@@ -332,7 +332,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSound3DInfo(u32 soundId, Sou
 bool nw::snd::internal::SoundArchiveFileReader::ReadSoundUserParam(u32 soundId, int index, u32& value) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     return pSoundInfo->ReadUserParam(index, value);
@@ -348,7 +348,7 @@ u32 nw::snd::internal::SoundArchiveFileReader::GetWaveArchiveCount() const
 bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo(u32 soundId, SoundArchive::StreamSoundInfo* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     if (pSoundInfo->GetSoundType() != SoundArchive::SOUND_TYPE_STRM) {
@@ -361,7 +361,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo(u32 soundId,
         pInfo->allocateTrackFlags = pStreamSoundInfo->allocateTrackFlags;
         pInfo->allocateChannelCount = pStreamSoundInfo->allocateChannelCount;
         const SoundArchiveFile::StreamSoundInfo::StreamSoundExtension* pExtension = pStreamSoundInfo->GetStreamSoundExtension();
-        pInfo->streamFileType = pExtension != nullptr ? pExtension->streamTypeInfo & 0xFF : 1;
+        pInfo->streamFileType = pExtension != NULL ? pExtension->streamTypeInfo & 0xFF : 1;
         pInfo->pitch = pStreamSoundInfo->pitch;
         const u32 sendValue = *pStreamSoundInfo->GetSendValue();
         pInfo->mainSend = sendValue;
@@ -386,7 +386,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo(u32 soundId,
         pTrackInfoTable = pStreamSoundInfo->GetTrackInfoTable();
     }
 
-    if (pTrackInfoTable != nullptr) {
+    if (pTrackInfoTable != NULL) {
         const u32 trackCount = pTrackInfoTable->count;
         for (u32 i = 0; i < trackCount && i < SoundArchive::STREAM_TRACK_MAX; ++i) {
             SoundArchive::StreamTrackInfo& track = pInfo->trackInfo[i];
@@ -432,7 +432,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo(u32 soundId,
 bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo2(u32 soundId, SoundArchive::StreamSoundInfo2* pInfo) const
 {
     const SoundArchiveFile::SoundInfo* pSoundInfo = m_pInfoBlockBody->GetSoundInfo(soundId);
-    if (pSoundInfo == nullptr) {
+    if (pSoundInfo == NULL) {
         return false;
     }
     if (pSoundInfo->GetSoundType() != SoundArchive::SOUND_TYPE_STRM) {
@@ -441,7 +441,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadStreamSoundInfo2(u32 soundId
     if (m_Header.version >= VERSION_STREAM_SOUND_INFO) {
         const SoundArchiveFile::StreamSoundInfo::StreamSoundExtension* pExtension =
             pSoundInfo->GetStreamSoundInfo()->GetStreamSoundExtension();
-        if (pExtension == nullptr) {
+        if (pExtension == NULL) {
             return false;
         }
         pInfo->isLoop = ((pExtension->streamTypeInfo >> 8) & 0xFF) == 1;
@@ -461,7 +461,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSoundArchivePlayerInfo(Sound
 {
     const SoundArchiveFile::SoundArchivePlayerInfo* pPlayerInfo =
         static_cast<const SoundArchiveFile::SoundArchivePlayerInfo*>(m_pInfoBlockBody->GetSoundArchivePlayerInfo());
-    if (pPlayerInfo == nullptr) {
+    if (pPlayerInfo == NULL) {
         return false;
     }
     pInfo->sequenceSoundMax = pPlayerInfo->sequenceSoundMax;
@@ -482,7 +482,7 @@ bool nw::snd::internal::SoundArchiveFileReader::ReadSoundArchivePlayerInfo(Sound
 // 0x0074125C | fefates:bytes [tier B]
 u32 nw::snd::internal::SoundArchiveFileReader::GetItemId(const char* pLabel) const
 {
-    if (m_pStringBlockBody == nullptr) {
+    if (m_pStringBlockBody == NULL) {
         return SoundArchive::INVALID_ID;
     }
     return m_pStringBlockBody->GetItemIdImpl(SoundArchiveFile::StringBlockBody::SECTIONS_PATRICIA_TREE, pLabel);

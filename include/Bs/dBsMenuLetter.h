@@ -40,11 +40,11 @@ public:
     }
     // 0x001FCB54 (deleting dtor)
     virtual ~BsMenuLetter(); // 0x001FCB64 slot 0x00
-    oml::framework::Result Initialize() override; // 0x001FBDAC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001FC400 slot 0x18
-    oml::framework::Result Calc() override; // 0x001FC33C slot 0x24
-    oml::framework::Result Draw() override; // 0x001FBD80 slot 0x30
-    void OnClose() override; // 0x001FB344 slot 0x44
+    oml::framework::Result Initialize(); // 0x001FBDAC slot 0x0C
+    oml::framework::Result Finalize(); // 0x001FC400 slot 0x18
+    oml::framework::Result Calc(); // 0x001FC33C slot 0x24
+    oml::framework::Result Draw(); // 0x001FBD80 slot 0x30
+    void OnClose(); // 0x001FB344 slot 0x44
 
 private:
     // the text boxes and the texts of the letter

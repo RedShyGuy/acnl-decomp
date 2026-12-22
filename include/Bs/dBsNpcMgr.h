@@ -131,8 +131,8 @@ public:
     // the number of NPCs of the list
     u32 GetNpcNum() const { return m_Npcs.GetSize(); }
     // calls func for every NPC of the list (inline; the copy lies in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Foreach(NpcForeachFunction& func); // 0x00317044
-    DECOMP_ALWAYS_INLINE void ForeachImpl(NpcForeachFunction& func);
+    inline void Foreach(NpcForeachFunction& func); // 0x00317044
+    inline void ForeachImpl(NpcForeachFunction& func);
 
     // the first NPC with the info (NULL: none)
     AcNpc* FindNpc(const stage::NpcInfo* info); // 0x006962E0
@@ -177,7 +177,7 @@ public:
     void PlaceWalkingVillagers(); // 0x006964F4
     // a new position for the walking villager index
     void PlaceWalkingVillager(nn::math::VEC3* out, s32 index); // 0x00698B08
-    DECOMP_ALWAYS_INLINE bool PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num, const u32* defaultWeights,
+    inline bool PlaceByMethods(nn::math::VEC3* position, s8 (*units)[2], s32 num, const u32* defaultWeights,
                                              const PlaceMethod* methods);
     // the placement methods (see PlaceMethod)
     bool PlaceMethod0(nn::math::VEC3* position, s8 (*units)[2], s32 num); // 0x0069B324
@@ -190,7 +190,7 @@ public:
     // m_DailyOrder: 1..4 in a random order of the day
     void PickDailyOrder(); // 0x006973C4
     // the entry of m_DailyOrder for an index (taken modulo 4)
-    DECOMP_EMIT_COPY u8 GetDailyOrder(s32 index) const // 0x00766FFC
+    u8 GetDailyOrder(s32 index) const // 0x00766FFC
     {
         const s32 i = index % static_cast<s32>(DAILY_ORDER_NUM);
         return m_DailyOrder[static_cast<u32>(i) < DAILY_ORDER_NUM ? i : 0];
@@ -201,7 +201,7 @@ public:
     bool AddActorUnit(Actor* actor); // 0x00697B0C
     bool RemoveActorUnit(Actor* actor); // 0x00698960
     // an actor of m_ActorUnits stands on the unit (the copy of an inline function; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsActorUnit(s32 x, s32 z) const // 0x00767028
+    bool IsActorUnit(s32 x, s32 z) const // 0x00767028
     {
         const s32 num = m_ActorUnits.GetSize();
         const ActorUnit* unit = m_ActorUnits.first;
@@ -237,7 +237,7 @@ public:
     // the banks for the NPCs of a stage command (the villagers count as kind 0, the special characters as kind 1;
     // CreateSpecialNpcs inlines it); false: no banks
     bool PrepareBanks(const stage::Command* command); // 0x00699650
-    DECOMP_ALWAYS_INLINE bool PrepareBanksImpl(const stage::Command* command);
+    inline bool PrepareBanksImpl(const stage::Command* command);
     // the guard boxes of the town: in front of the train station, the second one where Func6FA888 says, two through a
     // module
     void SetupVillageGuards(); // 0x0069976C
@@ -283,7 +283,7 @@ public:
     // the doors of the houses follow their villagers (one villager per frame) while this console controls the stage
     void CalcStageControl(); // 0x0069ACEC
     // the special character of an event or a day of today (s_EventNpcs; false: none)
-    DECOMP_NOINLINE bool CreateEventNpc(); // 0x0069AECC
+    bool CreateEventNpc(); // 0x0069AECC
     // the broadcasts of the pitfalls (offline)
     void OnMoveOutPitfall(); // 0x0069B094
     void OnStrugglePitfall(); // 0x0069B2B4
@@ -318,7 +318,7 @@ public:
     static bool HasCleaningVisit(); // 0x0069FD44
     // an event secretary is in the stage (EventSecretarySearchFunc; the static version is false without the manager)
     static bool SIsEventSecretaryPresent(); // 0x0069FE20
-    DECOMP_NOINLINE bool IsEventSecretaryPresent(); // 0x0069FE30
+    bool IsEventSecretaryPresent(); // 0x0069FE30
     // the villagers whose state belongs to the current stage (a shop, the club, a room of the museum) as AcNpcDt
     void CreateStageVillagers(); // 0x0069FEA8
     // (with bankNum banks of villagers) the NPCs of Func51D990 in the shops, the club and the museum rooms as AcNpcDt,
@@ -354,11 +354,11 @@ public:
     void CreateResetsan(); // 0x0069BEC8
     // the special character that s_State requests (in front of the structure of Func106314), or the villager who asked
     // for a visit; the requests are cleared (false: nothing)
-    DECOMP_NOINLINE bool CreateRequestedNpc(); // 0x0069C078
+    bool CreateRequestedNpc(); // 0x0069C078
     // the visiting special character of today (s_VisitorNpcs; false: none)
-    DECOMP_NOINLINE bool CreateVisitorNpc(); // 0x0069C764
+    bool CreateVisitorNpc(); // 0x0069C764
     // the special character of a special day (the first one whose conditions hold; false: none)
-    DECOMP_NOINLINE bool CreateSpecialDayNpc(); // 0x0069C944
+    bool CreateSpecialDayNpc(); // 0x0069C944
     // the first NPC of the kind: its function 0x0057A600 (0: none)
     s32 PassToNpcOfKind57A600(u8 kind, const void* arg); // 0x0069D290
     // the same for AcNpc::Func57A8FC (false: none)
@@ -503,7 +503,7 @@ public:
     // (a NPC; only it may talk outside of a network game, see AcNpc::Func752DE0; meaning unknown)
     static AcNpc* s_Unknown951180;
     // s_Unknown951180 becomes NULL if it is npc (an inline function of the original; its copy lies in the shared code)
-    DECOMP_EMIT_COPY static void ClearUnknown951180(AcNpc* npc) // 0x00305EBC
+    static void ClearUnknown951180(AcNpc* npc) // 0x00305EBC
     {
         if (s_Unknown951180 == npc) {
             s_Unknown951180 = NULL;

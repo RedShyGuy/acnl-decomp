@@ -45,18 +45,6 @@ nn::pia::transport::Protocol::~Protocol()
     // nothing to do: the members are destroyed by the compiler
 }
 
-// 0x00736E78 | slot vf_0x20 of nn::pia::transport::Protocol
-bool nn::pia::transport::Protocol::IsEnableProtocolFiltering() const
-{
-    return true;
-}
-
-// 0x00736E80 (name after StepSequenceJob::Trace)
-void nn::pia::transport::Protocol::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace transport
 } // namespace pia
 } // namespace nn

@@ -13,7 +13,7 @@ BsLightAmbientClub* BsLightAmbientClub::s_pInstance;
 namespace {
 
 // a preset from its light file (path is the buffer of all files)
-DECOMP_ALWAYS_INLINE void LoadPreset(BsLightAmbientParam* param, sead::BufferedSafeStringBase<char>* path, const char* name)
+inline void LoadPreset(BsLightAmbientParam* param, sead::BufferedSafeStringBase<char>* path, const char* name)
 {
     sead::StringFormatter formatter(path);
     formatter.append(name).flush();

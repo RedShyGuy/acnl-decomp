@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x0039BFF4 slot 0x00
-// 0x0039BFE4 (deleting dtor)
-nn::nex::_DDL_RVConnectionData::~_DDL_RVConnectionData()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0039BD24
 void nn::nex::_DDL_RVConnectionData::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_RVConnectionData* pData)
 {

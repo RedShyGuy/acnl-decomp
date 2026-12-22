@@ -22,7 +22,7 @@ inline bool HasTable(ResFragmentLightingTable table, int index)
 void nw::gfx::res::ResFragmentShader::Cleanup()
 {
     ResFragmentLightingTable table = GetLightingTable();
-    if (table.m_pData != nullptr) {
+    if (table.m_pData != NULL) {
         table.Cleanup();
     }
 }

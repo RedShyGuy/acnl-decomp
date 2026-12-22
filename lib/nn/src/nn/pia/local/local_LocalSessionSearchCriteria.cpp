@@ -34,13 +34,6 @@ nn::pia::local::LocalSessionSearchCriteria::~LocalSessionSearchCriteria()
 {
     // empty (in the original too)
 }
-
-// 0x007316B4
-void nn::pia::local::LocalSessionSearchCriteria::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

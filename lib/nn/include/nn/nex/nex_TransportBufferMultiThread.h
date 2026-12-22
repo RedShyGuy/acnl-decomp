@@ -35,7 +35,7 @@ public:
     struct Slot
     {
         // (inline)
-        Slot() : m_Port(0), m_pSocket(nullptr) {}
+        Slot() : m_Port(0), m_pSocket(NULL) {}
 
         u16 m_Port;               // 0x00
         QueuingSocket* m_pSocket; // 0x04
@@ -49,7 +49,7 @@ public:
     virtual bool InsertSocketPort(unsigned short port, nn::nex::QueuingSocket* pSocket); // 0x003BAA6C slot 0x10
     virtual void EraseSocketPort(unsigned short port); // 0x003BA81C slot 0x14
     virtual void SetPriority(int priority); // 0x003BA788 slot 0x18
-    virtual int GetPriority(); // 0x0072DDDC slot 0x1C
+    virtual int GetPriority() { return m_pSendThread->m_Priority; } // 0x0072DDDC slot 0x1C
 
     // the function of a receive thread
     void RunReceive(int slot); // 0x003BAF54

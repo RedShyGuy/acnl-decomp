@@ -8,7 +8,7 @@ namespace session {
 nn::pia::common::ExecuteResult nn::pia::session::UpdateSessionSettingJob::CompleteProcess()
 {
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     // the monitoring data counts the changes
     u8 count = common::g_SessionStateMonitoringContent.m_Unknown0x3D4;
     common::g_SessionStateMonitoringContent.m_Unknown0x3D4 = count == 0xFF ? 1 : count + 1;
@@ -18,11 +18,11 @@ nn::pia::common::ExecuteResult nn::pia::session::UpdateSessionSettingJob::Comple
 // 0x00442B50
 void nn::pia::session::UpdateSessionSettingJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -32,19 +32,13 @@ void nn::pia::session::UpdateSessionSettingJob::Cleanup()
 }
 
 // 0x00442B9C
-nn::pia::session::UpdateSessionSettingJob::UpdateSessionSettingJob() : m_pCallContext(nullptr)
+nn::pia::session::UpdateSessionSettingJob::UpdateSessionSettingJob() : m_pCallContext(NULL)
 {
 }
 
 // 0x00442BEC
 // 0x00442BC4 (deleting dtor)
 nn::pia::session::UpdateSessionSettingJob::~UpdateSessionSettingJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073416C
-void nn::pia::session::UpdateSessionSettingJob::Trace(u64) const
 {
     // empty (in the original too)
 }

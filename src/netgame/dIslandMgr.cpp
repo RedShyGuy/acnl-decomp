@@ -40,7 +40,7 @@ const u32 TOUR_NUM = 64;
 const u32 RETRY_FRAMES = 600;
 
 // sends a packet without data to the guests
-DECOMP_ALWAYS_INLINE void SendToGuests(u8 packet)
+inline void SendToGuests(u8 packet)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
@@ -54,7 +54,7 @@ DECOMP_ALWAYS_INLINE void SendToGuests(u8 packet)
 }
 
 // fills the data of the tour and sends it to the guests
-DECOMP_ALWAYS_INLINE void SendTourData(const u8* data)
+inline void SendTourData(const u8* data)
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     PacketQueue& queue = mgr->m_PacketQueue;
@@ -68,7 +68,7 @@ DECOMP_ALWAYS_INLINE void SendTourData(const u8* data)
     }
 }
 
-DECOMP_ALWAYS_INLINE void SetupTour(s8 tourName)
+inline void SetupTour(s8 tourName)
 {
     u8* tour = reinterpret_cast<u8*>(TourData::s_pInstance);
     Func6C4D50(tour);
@@ -83,14 +83,14 @@ DECOMP_ALWAYS_INLINE void SetupTour(s8 tourName)
     }
 }
 
-DECOMP_ALWAYS_INLINE bool AreOthersInRetire(NetGameMgr* mgr)
+inline bool AreOthersInRetire(NetGameMgr* mgr)
 {
     return mgr->GetPlayerCount() - 1 == mgr->m_StageMgr.m_Stages.GetPlayerCount(stage::NAME_RANDOM_MATCHING_RETIRE) &&
            mgr->m_StageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;
 }
 
 // sets the bit to according to the bit from
-DECOMP_ALWAYS_INLINE void MoveFlag(volatile u8& flags, u8 from, u8 to)
+inline void MoveFlag(volatile u8& flags, u8 from, u8 to)
 {
     if ((flags & from) != 0) {
         flags |= to;
@@ -99,10 +99,10 @@ DECOMP_ALWAYS_INLINE void MoveFlag(volatile u8& flags, u8 from, u8 to)
     }
 }
 
-DECOMP_ALWAYS_INLINE void ToTourDesk()
+inline void ToTourDesk()
 {
     stage::GetTransitionMgr()->ClearReturnPoint();
-    math::Angle16 rotations[PLAYER_NO_MAX] = {};
+    math::Angle16 rotations[PLAYER_NO_MAX] = {0};
     stage::GetTransitionMgr()->TransitionWithStartPositions(stage::NAME_TOUR_DESK, PLAYER_ACTION_EXIT_CONNECTION_WALK, PLAYER_ACTION_HIDE,
                                                             PLAYER_ACTION_IDLE, PLAYER_ACTION_2, &s_TourDeskPositions[0], &rotations[0],
                                                             &s_TourDeskPositions[1], &rotations[1], &s_TourDeskPositions[2], &rotations[2],
@@ -110,7 +110,7 @@ DECOMP_ALWAYS_INLINE void ToTourDesk()
     Func2D5DC0();
 }
 
-DECOMP_ALWAYS_INLINE void ShowTourTelop()
+inline void ShowTourTelop()
 {
     BsTelop::ShowTourTelop(BsTelop::TELOP_TOUR_DEPARTING, static_cast<TourName>(g_TourStatus.tourName));
 }
@@ -1414,7 +1414,7 @@ bool netgame::IslandMgr::EndSeaReturnDemo()
     return true;
 }
 
-DECOMP_ALWAYS_INLINE s32 netgame::IslandMgr::FindStayingPrincipal(u32 principalId) const
+inline s32 netgame::IslandMgr::FindStayingPrincipal(u32 principalId) const
 {
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         if (m_StayingPrincipals[i] == principalId) {
@@ -1425,7 +1425,7 @@ DECOMP_ALWAYS_INLINE s32 netgame::IslandMgr::FindStayingPrincipal(u32 principalI
 }
 
 // the principal ids of the players that stay in the session
-DECOMP_ALWAYS_INLINE void netgame::IslandMgr::StoreStayingPrincipals()
+inline void netgame::IslandMgr::StoreStayingPrincipals()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     AvatarMgr& avatars = mgr->m_AvatarMgr;

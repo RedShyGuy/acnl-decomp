@@ -16,7 +16,7 @@ public:
     // 0x0013E56C (falls into ~SoundMelodyPlayerBase)
     // 0x003222B0 (deleting dtor)
     virtual ~SoundMelodyPlayerPos();
-    virtual void PlayNote(f32 frames) override; // 0x003221F8 slot 0x08
+    virtual void PlayNote(f32 frames); // 0x003221F8 slot 0x08
 
     // the values of the object, then SoundMelodyPlayerBase::Calc
     void Calc(); // 0x0032C434

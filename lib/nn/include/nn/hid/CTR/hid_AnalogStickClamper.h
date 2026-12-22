@@ -11,7 +11,7 @@ class AnalogStickClamper
 {
 public:
     // the clamping of the stick (ClampStickCircle / Cross / Minimum of hidlow)
-    enum ClampMode : u8 {
+    enum ClampMode {
         CLAMP_MODE_CIRCLE = 0,
         CLAMP_MODE_CROSS = 1,
         CLAMP_MODE_MINIMUM = 2,

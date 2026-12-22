@@ -41,8 +41,8 @@ struct SvSharedDataUnk0 {
     void Clear(); // 0x001E08AC
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x00710174
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x00710198
+    void UpdateChecksum(); // 0x00710174
+    bool IsChecksumValid(); // 0x00710198
 
     // (names are ours) the bit of each player of the town whose personal ID is set is set / the bit of one player
     // (nothing for index >= 4) / of all players is cleared
@@ -52,7 +52,7 @@ struct SvSharedDataUnk0 {
     // (name is ours; a copy in the shared code) the bit of the player index of the town is set (false for index >= 4)
     bool IsTownPlayer(u32 index) const; // 0x00710084
     // (name is ours; two copies in the shared code) the stored transferable ID is the one of this console
-    DECOMP_NOINLINE bool IsTransferableIdOfConsole() const; // 0x007100BC
+    bool IsTransferableIdOfConsole() const; // 0x007100BC
     // (names are ours) the transferable ID of the console is stored / cleared, with hasTransferableId. Set after the
     // parental controls PIN was entered (BsMenuBestFriendListMgr) or by the flow event 93
     void SetTransferableId(); // 0x001E07DC
@@ -92,8 +92,8 @@ struct SvSharedDataUnk24 {
     void Func2D44E4(); // 0x002D44E4
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x007208A4
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x007208CC
+    void UpdateChecksum(); // 0x007208A4
+    bool IsChecksumValid(); // 0x007208CC
 
     /* 0x0000 */ u32 checksum;
     /* 0x0004 */ u8 unk_0x4[0xBE4];
@@ -176,7 +176,7 @@ ASSERT_SIZE(SvStorageDataUnk14E54Head, 0x64);
 // (a part of SvStorageDataUnk14CB4 that BsReturnSaveMgr keeps over a visit of the dream suite; names are ours)
 struct SvStorageDataUnk14E54 : SvStorageDataUnk14E54Head {
     // (the members are constructed; also called by the BOSS data function 0x00179B30 and BsReturnSaveMgr)
-    DECOMP_NOINLINE SvStorageDataUnk14E54(); // 0x002A769C
+    SvStorageDataUnk14E54(); // 0x002A769C
 
     /* 0x0064 */ u32 unk_0x64; // a value of SetUnk1A0 (passed on the stack, so no float); not cleared by the constructor
 };
@@ -185,7 +185,7 @@ ASSERT_SIZE(SvStorageDataUnk14E54, 0x68);
 // (name is ours) a record of SvStorageDataUnk14CB4::unk_0x0 with the date when it was added
 struct SvStorageDataUnk14CB4Entry : SvStorageDataUnk14E54Head {
     // (the members are constructed; the copy that __aeabi_vec_ctor calls)
-    DECOMP_NOINLINE SvStorageDataUnk14CB4Entry(); // 0x001DEEC8
+    SvStorageDataUnk14CB4Entry(); // 0x001DEEC8
     // (inline in the original)
     void Clear();
 
@@ -220,7 +220,7 @@ struct SvStorageDataUnk14CB4 {
     void ClearUnk208(); // 0x001DF248
     void ClearUnk1A0(); // 0x001DF26C
     void ClearRecords(); // 0x001DF2E0
-    DECOMP_NOINLINE void Clear(); // 0x001DF37C
+    void Clear(); // 0x001DF37C
 
     /* 0x0000 */ SvStorageDataUnk14CB4Entry unk_0x0[4]; // the records (AddRecord)
     /* 0x01A0 */ SvStorageDataUnk14E54 unk_0x1A0; // (kept by BsReturnSaveMgr)
@@ -249,7 +249,7 @@ struct SvStorageDataUnk14ED4 {
     // (from ModuleIncSave) STATE_VALID
     static u32 GetValidState(); // 0x001B1F60
     // unk_0x4 is STATE_VALID (a copy in the collection area; name is ours)
-    DECOMP_NOINLINE bool IsValid() const; // 0x0070BE0C
+    bool IsValid() const; // 0x0070BE0C
 
     // SvCalcCrc32C of the bytes from unk_0x4 to the end
     /* 0x0000 */ u32 checksum;
@@ -390,8 +390,8 @@ struct SvSharedData {
     // letter pool, the census data, the tourney records and some words of the storage data (not unk_0x0, unk_0x14CB4)
     void Reset(); // 0x001DF9E8
     // the checksums of all parts / all of them are right (names are ours)
-    DECOMP_NOINLINE void UpdateChecksums(); // 0x0070FAA4
-    DECOMP_NOINLINE bool IsValid(bool isLogged); // 0x0070FAF0
+    void UpdateChecksums(); // 0x0070FAA4
+    bool IsValid(bool isLogged); // 0x0070FAF0
 
     /* 0x0000 */ SvSharedDataUnk0 unk_0x0;
     /* 0x0024 */ SvSharedDataUnk24 unk_0x24;

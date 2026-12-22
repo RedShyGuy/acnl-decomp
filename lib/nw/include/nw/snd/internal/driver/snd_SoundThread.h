@@ -55,7 +55,7 @@ public:
 
     SoundThread(); // 0x004CBB44 | nintendogs:bytes [tier A]
     // (inline; registered by the guard of GetInstance)
-    DECOMP_EMIT_COPY ~SoundThread() {} // 0x004CBBE4
+    ~SoundThread() {} // 0x004CBBE4
 
     static SoundThread& GetInstance(); // 0x004CB3E4 | nintendogs:callgraph [tier A]
 
@@ -68,7 +68,7 @@ public:
 
     void FrameProcess(); // 0x004CB4B8 | fefates:bytes [tier B]
     // the load statistics of a frame that took tick
-    DECOMP_NOINLINE void CalcProcessCost(const nn::os::Tick& tick); // 0x004CB620 | nintendogs:callgraph [tier A]
+    void CalcProcessCost(const nn::os::Tick& tick); // 0x004CB620 | nintendogs:callgraph [tier A]
     void SetProfileBuffer(SoundThreadProfile* pProfiles, int count); // 0x004CB854 | nintendogs:bytes [tier A]
     void ClearProfileBuffer(); // 0x004CB9E4 | nintendogs:bytes [tier A]
 

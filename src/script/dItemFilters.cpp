@@ -16,7 +16,7 @@
 namespace {
 // the case of the request of NNPC_Q01_Req in SvPlayerUnk8D4C::unk_0xE (the case of the branch 97, +3 with the
 // parameter 1; the value unk_0xC is an item id or the group of an insect / a fish; names are ours)
-enum Q01RequestKind : u8 {
+enum Q01RequestKind {
     Q01_REQUEST_ITEM_0 = 0,
     Q01_REQUEST_ITEM_1 = 1,
     Q01_REQUEST_INSECT_GROUP = 2, // an insect of the group (Func76ABE0)

@@ -23,7 +23,11 @@ public:
     LocalMatchCreateSessionJob(); // 0x00421314
     virtual ~LocalMatchCreateSessionJob(); // 0x00421348 slot 0x00
     // 0x00421338 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316AC slot 0x14
+    // 0x007316AC slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // (armlink placed it in front of the one of the base)
     virtual void Cleanup(); // 0x00438144 slot 0x18
     virtual nn::Result vf_0x1C(const nn::pia::session::CreateSessionSetting* pSetting); // 0x00420C24 slot 0x1C

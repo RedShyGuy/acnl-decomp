@@ -16,11 +16,11 @@ class _DDL_DataStoreKeyValue : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreKeyValue() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreKeyValue(); // 0x0039ED80 slot 0x00
-    // 0x0039ED58 slot 0x04 (deleting dtor)
+    // 0x0039ED58 (deleting dtor)
+    virtual ~_DDL_DataStoreKeyValue() {} // 0x0039ED80 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreKeyValue& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreKeyValue& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -34,7 +34,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreKeyValue* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreKeyValue* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

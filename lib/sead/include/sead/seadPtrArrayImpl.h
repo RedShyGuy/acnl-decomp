@@ -13,7 +13,7 @@ class Random;
 class PtrArrayImpl
 {
 public:
-    PtrArrayImpl() : mPtrNum(0), mPtrNumMax(0), mPtrs(nullptr) {}
+    PtrArrayImpl() : mPtrNum(0), mPtrNumMax(0), mPtrs(NULL) {}
 
     // the memory of the pointers (name is ours)
     void setBuffer(s32 ptrNumMax, void* buffer); // 0x005412B4
@@ -61,7 +61,7 @@ public:
     T* popFront()
     {
         if (mPtrNum <= 0) {
-            return nullptr;
+            return NULL;
         }
         T* ptr = at(0);
         nnnstdMemMove(mPtrs, mPtrs + 1, mPtrNum * sizeof(void*) - sizeof(void*));

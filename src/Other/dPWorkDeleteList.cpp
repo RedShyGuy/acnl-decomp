@@ -27,7 +27,7 @@ PWorkDeleteList::~PWorkDeleteList()
 }
 
 // (inline) the map marks the structure of an item
-DECOMP_ALWAYS_INLINE void PWorkDeleteList::MarkStructure(s32 item)
+inline void PWorkDeleteList::MarkStructure(s32 item)
 {
     const SvStrc strc = *GetGardenPlus()->data.strcData.GetStrc(m_StrcIndices[item]);
     m_Map.AddBuildingIcon(strc.xCoord, strc.yCoord, 8, true);

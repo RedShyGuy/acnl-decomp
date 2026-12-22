@@ -42,7 +42,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::OpenParticipationAsync(nn::pia
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = m_pNetwork->AllowParticipating();
@@ -54,7 +54,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::OpenParticipationAsync(nn::pia
     m_Unknown0x4 = true;
     pCallContext->InitiateCall();
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return nn::Result();
 }
 
@@ -64,7 +64,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::CloseParticipationAsync(nn::pi
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = m_pNetwork->DisallowParticipating(true);
@@ -75,7 +75,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::CloseParticipationAsync(nn::pi
     m_Unknown0x4 = false;
     pCallContext->InitiateCall();
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return nn::Result();
 }
 
@@ -109,7 +109,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::JoinAsync(nn::pia::common::Cal
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_Request != REQUEST_NONE) {
+    if (m_pCallContext != NULL || m_Request != REQUEST_NONE) {
         return common::RESULT_INVALID_STATE;
     }
     nn::Result result = m_pNetwork->ConnectNetworkAsync(GetConnectNetworkSetting());
@@ -134,13 +134,13 @@ nn::Result nn::pia::local::LocalMatchmakeSession::LeaveAsync(nn::pia::common::Ca
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_Request != REQUEST_NONE) {
+    if (m_pCallContext != NULL || m_Request != REQUEST_NONE) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     nn::Result result = m_pNetwork->DisconnectNetworkAsync();
     if (result.IsFailure()) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return result;
     }
     m_Request = REQUEST_DISCONNECT;
@@ -154,13 +154,13 @@ nn::Result nn::pia::local::LocalMatchmakeSession::BrowseAsync(nn::pia::common::C
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_Request != REQUEST_NONE) {
+    if (m_pCallContext != NULL || m_Request != REQUEST_NONE) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     nn::Result result = m_pNetwork->ScanNetworkAsync(m_SearchCriteria.m_LocalCommunicationId, m_SearchCriteria.m_SubId);
     if (result.IsFailure()) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return result;
     }
     m_Request = REQUEST_SCAN;
@@ -174,13 +174,13 @@ nn::Result nn::pia::local::LocalMatchmakeSession::CreateAsync(nn::pia::common::C
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_Request != REQUEST_NONE) {
+    if (m_pCallContext != NULL || m_Request != REQUEST_NONE) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     nn::Result result = m_pNetwork->CreateNetworkAsync(m_pCreateNetworkSetting);
     if (result.IsFailure()) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return result;
     }
     m_Request = REQUEST_CREATE;
@@ -235,7 +235,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsJoinCompleted(u32*, void*, u32*)
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_Request = REQUEST_NONE;
     return true;
 }
@@ -252,7 +252,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsLeaveCompleted()
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_Request = REQUEST_NONE;
     return true;
 }
@@ -273,13 +273,13 @@ nn::Result nn::pia::local::LocalMatchmakeSession::UnregisterAsync(nn::pia::commo
     if (!IsValidCallContext(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_Request != REQUEST_NONE) {
+    if (m_pCallContext != NULL || m_Request != REQUEST_NONE) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     nn::Result result = m_pNetwork->DestroyNetworkAsync();
     if (result.IsFailure()) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return result;
     }
     m_Request = REQUEST_DESTROY;
@@ -318,7 +318,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsUnregisterCompleted()
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_Request = REQUEST_NONE;
     return true;
 }
@@ -342,11 +342,11 @@ void nn::pia::local::LocalMatchmakeSession::Cleanup()
     default:
         break;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_Request = REQUEST_NONE;
     m_Unknown0x4 = false;
@@ -361,8 +361,8 @@ nn::Result nn::pia::local::LocalMatchmakeSession::vf_0xA4()
 
 // 0x0041CB38
 nn::pia::local::LocalMatchmakeSession::LocalMatchmakeSession()
-    : m_pNetwork(LocalNetwork::s_pInstance), m_pCreateNetworkSetting(nullptr), m_pConnectNetworkSetting(nullptr), m_SearchCriteria(),
-      m_Request(REQUEST_NONE), m_pCallContext(nullptr)
+    : m_pNetwork(LocalNetwork::s_pInstance), m_pCreateNetworkSetting(NULL), m_pConnectNetworkSetting(NULL), m_SearchCriteria(),
+      m_Request(REQUEST_NONE), m_pCallContext(NULL)
 {
 }
 
@@ -370,31 +370,7 @@ nn::pia::local::LocalMatchmakeSession::LocalMatchmakeSession()
 // 0x0041CBB4 (deleting dtor)
 nn::pia::local::LocalMatchmakeSession::~LocalMatchmakeSession()
 {
-    m_pNetwork = nullptr;
-}
-
-// 0x007311E8
-bool nn::pia::local::LocalMatchmakeSession::vf_0x88() const
-{
-    if (!common::IsValidPointer(m_pNetwork)) {
-        return false;
-    }
-    return m_pNetwork->IsHost();
-}
-
-// 0x0073120C
-u32 nn::pia::local::LocalMatchmakeSession::vf_0x90() const
-{
-    if (!common::IsValidPointer(m_pNetwork)) {
-        return 255;
-    }
-    return m_pNetwork->m_pNetworkManager->m_HostTransportId;
-}
-
-// 0x00731230
-u16 nn::pia::local::LocalMatchmakeSession::vf_0x68() const
-{
-    return 0;
+    m_pNetwork = NULL;
 }
 
 } // namespace local

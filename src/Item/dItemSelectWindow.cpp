@@ -1,6 +1,6 @@
 #include "Item/dItemSelectWindow.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"

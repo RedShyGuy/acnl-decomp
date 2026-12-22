@@ -1,4 +1,5 @@
 #include "nn/nex/nex_PRUDPMessageV0.h"
+#include "byteswap.h"
 #include "nn/nex/nex_ByteStream.h"
 #include "nn/nex/nex_Key.h"
 #include "nn/nex/nex_LiteBuffer.h"
@@ -10,18 +11,6 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// (inline) the position moves by size; false behind the end
-inline bool Skip(ByteStream* pStream, u32 size)
-{
-    u32 position = pStream->m_Position + size;
-    if (position > pStream->m_pBuffer->m_ContentSize) {
-        return false;
-    }
-    pStream->m_Position = position;
-    return true;
-}
-} // namespace
 
 // 0x0037190C | fefates:bytes
 bool nn::nex::PRUDPMessageV0::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize)
@@ -40,7 +29,7 @@ bool nn::nex::PRUDPMessageV0::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
         return false;
     }
     // the session id and the packet signature
-    if (!Skip(pStream, sizeof(u8)) || !Skip(pStream, SIGNATURE_SIZE)) {
+    if (!pStream->Skip(sizeof(u8)) || !pStream->Skip(SIGNATURE_SIZE)) {
         return false;
     }
     u16 sequenceId = 0;
@@ -49,10 +38,10 @@ bool nn::nex::PRUDPMessageV0::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
     }
     pPacket->m_SequenceId.m_Value = sequenceId;
     u32 type = pPacket->GetType();
-    if ((type == Packet::TYPE_SYN || type == Packet::TYPE_CONNECT) && !Skip(pStream, SIGNATURE_SIZE)) {
+    if ((type == Packet::TYPE_SYN || type == Packet::TYPE_CONNECT) && !pStream->Skip(SIGNATURE_SIZE)) {
         return false;
     }
-    if (pPacket->GetType() == Packet::TYPE_DATA && !Skip(pStream, sizeof(u8))) {
+    if (pPacket->GetType() == Packet::TYPE_DATA && !pStream->Skip(sizeof(u8))) {
         return false;
     }
     u16 payloadSize = 0;
@@ -70,10 +59,10 @@ bool nn::nex::PRUDPMessageV0::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
         return false;
     }
     // the payload and the checksum
-    if (!Skip(pStream, payloadSize + 1)) {
+    if (!pStream->Skip(payloadSize + 1)) {
         return false;
     }
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = size;
     }
     return true;
@@ -99,30 +88,30 @@ void nn::nex::PRUDPMessageV0::CalcSignatureHelper(const nn::nex::Packet* pPacket
     u32 value = 0;
     switch (method) {
     case SIGNATURE_METHOD_ADDRESS:
-        if (pGenerator != nullptr) {
+        if (pGenerator != NULL) {
             // the address and the port in host order
             struct
             {
                 u32 m_Address;
                 u16 m_Port;
             } address;
-            address.m_Address = __builtin_bswap32(pPacket->m_Address.m_SockAddr.m_Address);
-            address.m_Port = __builtin_bswap16(pPacket->m_Address.m_SockAddr.m_Port);
+            address.m_Address = ByteSwap32(pPacket->m_Address.m_SockAddr.m_Address);
+            address.m_Port = ByteSwap16(pPacket->m_Address.m_SockAddr.m_Port);
             value = pGenerator->m_pChecksumAlgorithm->ComputeChecksumForTransport(reinterpret_cast<const u8*>(&address), 6);
         }
         break;
     case SIGNATURE_METHOD_PAYLOAD: {
         KeyedChecksumAlgorithm* pAlgorithm = Stream::GetSettings(type)->m_pChecksumAlgorithm;
-        if (pAlgorithm == nullptr) {
+        if (pAlgorithm == NULL) {
             value = SIGNATURE_NO_ALGORITHM;
             break;
         }
         Buffer* pPayload = pPacket->m_pPayload;
-        if (pPayload == nullptr || pPayload->m_ContentSize == 0) {
+        if (pPayload == NULL || pPayload->m_ContentSize == 0) {
             value = SIGNATURE_NO_DATA;
             break;
         }
-        const u8* data[2] = {nullptr, pPayload->m_pData + pPayload->m_HeaderSize};
+        const u8* data[2] = {NULL, pPayload->m_pData + pPayload->m_HeaderSize};
         u32 sizes[2] = {0, pPayload->m_ContentSize};
         value = pAlgorithm->ComputeChecksumForTransportArray(data, sizes, 2);
         break;
@@ -137,17 +126,17 @@ void nn::nex::PRUDPMessageV0::CalcSignatureHelper(const nn::nex::Packet* pPacket
         const u8* pData = buffer.m_pData + buffer.m_HeaderSize;
         u32 size = buffer.m_ContentSize;
         KeyedChecksumAlgorithm* pAlgorithm = Stream::GetSettings(type)->m_pChecksumAlgorithm;
-        if (pAlgorithm == nullptr) {
+        if (pAlgorithm == NULL) {
             value = SIGNATURE_NO_ALGORITHM;
             break;
         }
         Buffer* pPayload = pPacket->m_pPayload;
-        if (pPayload == nullptr || pPayload->m_ContentSize == 0) {
+        if (pPayload == NULL || pPayload->m_ContentSize == 0) {
             if (size == 0) {
                 value = SIGNATURE_NO_DATA;
                 break;
             }
-            if (pPayload == nullptr) {
+            if (pPayload == NULL) {
                 value = pAlgorithm->ComputeChecksumForTransport(pData, size);
                 break;
             }
@@ -163,7 +152,7 @@ void nn::nex::PRUDPMessageV0::CalcSignatureHelper(const nn::nex::Packet* pPacket
         u8 sessionId = pPacket->m_SessionId;
         u8 sourcePort = pPacket->m_SourcePort;
         u8 destinationPort = pPacket->m_DestinationPort;
-        if (pPacket->m_pPayload != nullptr) {
+        if (pPacket->m_pPayload != NULL) {
             payloadSize = pPacket->m_pPayload->m_ContentSize;
         }
         LiteBuffer<8> header;
@@ -173,7 +162,7 @@ void nn::nex::PRUDPMessageV0::CalcSignatureHelper(const nn::nex::Packet* pPacket
         header.AppendData(&destinationPort, sizeof(destinationPort), header.m_Size);
         header.AppendData(&payloadSize, sizeof(payloadSize), header.m_Size);
         KeyedChecksumAlgorithm* pAlgorithm = Stream::GetSettings(type)->m_pChecksumAlgorithm;
-        if (pAlgorithm == nullptr) {
+        if (pAlgorithm == NULL) {
             value = SIGNATURE_NO_ALGORITHM;
             break;
         }
@@ -203,7 +192,7 @@ int nn::nex::PRUDPMessageV0::CalcExpectedSignature(const nn::nex::Packet* pPacke
 // 0x00371EC8 slot 0x10
 nn::nex::PRUDPMessageInterface::SignatureMethod nn::nex::PRUDPMessageV0::DecideSignatureMethod(const nn::nex::Packet* pPacket, nn::nex::Stream::Type type, bool isOutgoing)
 {
-    if (Stream::GetSettings(type)->m_pChecksumAlgorithm == nullptr || pPacket->m_Unknown0x88 != 0) {
+    if (Stream::GetSettings(type)->m_pChecksumAlgorithm == NULL || pPacket->m_Unknown0x88 != 0) {
         return SIGNATURE_METHOD_ADDRESS;
     }
     if (type == 10 || type == 2) {
@@ -290,12 +279,12 @@ bool nn::nex::PRUDPMessageV0::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStr
     }
     Stream::Type streamType = static_cast<Stream::Type>(pPacket->GetStreamType());
     Buffer* pMessage = pStream->m_pBuffer;
-    if (pPacket->m_pPayload != nullptr) {
+    if (pPacket->m_pPayload != NULL) {
         // the payload compressed and encrypted with the algorithms of the stream type
         CompressionAlgorithm* pCompression = Stream::GetSettings(streamType)->m_pCompressionAlgorithm;
         Buffer compressed(pPacket->m_pPayload->m_ContentSize + 64);
         Buffer* pData;
-        if (pCompression == nullptr) {
+        if (pCompression == NULL) {
             pData = pPacket->m_pPayload;
         } else {
             pCompression->Compress(*pPacket->m_pPayload, &compressed);
@@ -303,7 +292,7 @@ bool nn::nex::PRUDPMessageV0::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStr
         }
         EncryptionAlgorithm* pEncryption = Stream::GetSettings(streamType)->m_pEncryptionAlgorithm;
         Buffer encrypted(pData->m_ContentSize);
-        if (pEncryption != nullptr) {
+        if (pEncryption != NULL) {
             pEncryption->Encrypt(*pData, &encrypted);
             pData = &encrypted;
         }
@@ -396,11 +385,11 @@ bool nn::nex::PRUDPMessageV0::Unpack(nn::nex::ByteStream* pStream, nn::nex::Pack
                 isUnpacked = true;
                 if (pPacket->m_pPayload->m_ContentSize != 0) {
                     EncryptionAlgorithm* pEncryption = Stream::GetSettings(streamType)->m_pEncryptionAlgorithm;
-                    if (pEncryption != nullptr) {
+                    if (pEncryption != NULL) {
                         pEncryption->Decrypt(pPacket->m_pPayload);
                     }
                     CompressionAlgorithm* pCompression = Stream::GetSettings(streamType)->m_pCompressionAlgorithm;
-                    if (pCompression != nullptr) {
+                    if (pCompression != NULL) {
                         Buffer* pData = pPacket->m_pPayload;
                         int result;
                         {
@@ -419,7 +408,7 @@ bool nn::nex::PRUDPMessageV0::Unpack(nn::nex::ByteStream* pStream, nn::nex::Pack
     }
     pPacket->m_MessageVersion = 0;
     pBuffer->m_ContentSize = contentSize;
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = end;
     }
     return isUnpacked;

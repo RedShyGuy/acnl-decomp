@@ -12,19 +12,18 @@ class DataStoreDeleteParam : public ::nn::nex::_DDL_DataStoreDeleteParam
 public:
     // (inline)
     DataStoreDeleteParam() {}
-    virtual ~DataStoreDeleteParam(); // 0x003962B0 slot 0x00
+    // 0x003962B0 slot 0x00
     // 0x003962AC slot 0x04 (deleting dtor)
+    virtual ~DataStoreDeleteParam()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreDeleteParam, 0x18);
 
 // (out of line)
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreDeleteParam>::Add(Message* pMessage, const nn::nex::DataStoreDeleteParam& value);
+void DDLClassMetaType<DataStoreDeleteParam>::Add(Message* pMessage, const nn::nex::DataStoreDeleteParam& value);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void vector<nn::nex::DataStoreDeleteParam, nn::nex::MemAllocator<nn::nex::DataStoreDeleteParam> >::_C_insert_aux(nn::nex::DataStoreDeleteParam* pos, const nn::nex::DataStoreDeleteParam& value);
-} // namespace std

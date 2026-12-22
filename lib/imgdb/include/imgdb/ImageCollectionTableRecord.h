@@ -10,7 +10,7 @@ namespace imgdb {
 class ImageCollectionTableRecord
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_EMPTY = 0,
         STATE_KNOWN = 1,             // to be checked by the cleanup

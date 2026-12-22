@@ -29,15 +29,15 @@ struct PtclPreviewModel
 struct PtclModelData
 {
     PtclModelData(Heap* heap, PtclEditorSetting* setting); // 0x0055CFD4
-    DECOMP_NOINLINE ~PtclModelData();
+    ~PtclModelData();
 
     // the matrix of bone index of the model (the model itself without a skeleton; inline, the copy is called)
-    DECOMP_NOINLINE Matrix34<f32> getMtx(s32 index) const // 0x0074ECE4
+    Matrix34<f32> getMtx(s32 index) const // 0x0074ECE4
     {
         const nn::math::MTX34* mtx;
-        if (mSkeleton != nullptr) {
+        if (mSkeleton != NULL) {
             mtx = &(*mSkeleton->GetWorldMatrices())[index];
-        } else if (mModel == nullptr) {
+        } else if (mModel == NULL) {
             mtx = &Matrix34<f32>::ident;
         } else {
             mtx = &mModel->mMtx;
@@ -92,7 +92,7 @@ public:
 
     // the animation starts again
     void start(); // 0x00555CDC | mk7dlp
-    DECOMP_EMIT_COPY bool isValidModel() const { return mData->field_0x88 != nullptr || mData->mModel != nullptr; } // 0x0074ECC8 | mk7dlp
+    bool isValidModel() const { return mData->field_0x88 != NULL || mData->mModel != NULL; } // 0x0074ECC8 | mk7dlp
     // the settings of no model
     void reset_(); // 0x00555B7C
     // the file names of the paths

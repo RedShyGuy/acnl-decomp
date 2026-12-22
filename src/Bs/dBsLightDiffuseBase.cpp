@@ -26,7 +26,7 @@ inline nw::ut::FloatColor ToFloatColor(const BsLightColor& color)
 }
 
 // the value of table for the time of the day, blended between the four values at 0, 6, 12 and 18 o'clock
-DECOMP_ALWAYS_INLINE s16 GetRotationOfTime(const s16* table)
+inline s16 GetRotationOfTime(const s16* table)
 {
     const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
     s32 index = now->hour / 6;

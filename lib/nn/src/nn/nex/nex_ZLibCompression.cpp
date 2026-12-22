@@ -2,7 +2,7 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_ZLib.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 namespace nn {
@@ -14,16 +14,16 @@ void* nn::nex::zlib::Allocate(void*, unsigned int items, unsigned int size)
 {
     u32 count;
     if (items == 0 || size == 0 || (count = items * size) == 0) {
-        return nullptr;
+        return NULL;
     }
     u32* pBlock = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + count));
-    if (pBlock == nullptr) {
-        return nullptr;
+    if (pBlock == NULL) {
+        return NULL;
     }
     std::memset(pBlock, 0, sizeof(u32) + count);
     *pBlock = count;
     u8* pArray = reinterpret_cast<u8*>(pBlock + 1);
-    if (pArray != nullptr) {
+    if (pArray != NULL) {
         std::memset(pArray, 0, count);
     }
     return pArray;
@@ -32,8 +32,8 @@ void* nn::nex::zlib::Allocate(void*, unsigned int items, unsigned int size)
 // 0x00161504 (name is ours)
 void nn::nex::zlib::Free(void*, void* pAddress)
 {
-    if (pAddress != nullptr) {
-        MemoryManager::FreeInline(static_cast<u32*>(pAddress) - 1);
+    if (pAddress != NULL) {
+        MemoryManager::Free(static_cast<u32*>(pAddress) - 1);
     }
 }
 
@@ -61,10 +61,10 @@ nn::nex::ZLibCompression::~ZLibCompression()
 {
     nexZlib_inflateEnd(&m_pStreams->m_Inflate);
     nexZlib_deflateEnd(&m_pStreams->m_Deflate);
-    if (m_pStreams != nullptr) {
-        MemoryManager::FreeInline(m_pStreams);
+    if (m_pStreams != NULL) {
+        MemoryManager::Free(m_pStreams);
     }
-    m_pStreams = nullptr;
+    m_pStreams = NULL;
 }
 
 // 0x0037E804 slot 0x08 | slot vf_0x08 of nn::nex::CompressionAlgorithm

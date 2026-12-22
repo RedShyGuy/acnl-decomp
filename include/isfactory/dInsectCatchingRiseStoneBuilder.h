@@ -12,8 +12,8 @@ public:
     InsectCatchingRiseStoneBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~InsectCatchingRiseStoneBuilder() override;
-    void Setup1C() override;
+    ~InsectCatchingRiseStoneBuilder();
+    void Setup1C();
 };
 ASSERT_SIZE(InsectCatchingRiseStoneBuilder, 0x10);
 } // namespace isfactory

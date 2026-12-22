@@ -3,7 +3,7 @@
 #include "nn/math/math_Api.h"
 #include "sead/seadMathCalcCommon.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace ssys {
 namespace ma {

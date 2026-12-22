@@ -24,7 +24,7 @@ inline void FreeLastSection(FrameHeap* pHeap, bool isCallbackDone)
         while (pNode != pSection->m_BlockList.begin().GetNode()) {
             pNode = pNode->m_pPrev;
             FrameHeap::Block* pBlock = reinterpret_cast<FrameHeap::Block*>(pNode);
-            if (pBlock->m_Callback != nullptr) {
+            if (pBlock->m_Callback != NULL) {
                 pBlock->m_Callback(pBlock->m_pBuffer, pBlock->m_Size, pBlock->m_pCallbackArg);
             }
         }
@@ -50,11 +50,11 @@ int nw::snd::internal::FrameHeap::SaveState()
 // 0x00138540 | nintendogs:bytes [tier A]
 bool nw::snd::internal::FrameHeap::Create(void* pStartAddress, u32 size)
 {
-    if (m_pFrameHeap != nullptr) {
+    if (m_pFrameHeap != NULL) {
         ClearSection();
         m_pFrameHeap->Free(FREE_ALL);
         m_pFrameHeap->Destroy();
-        m_pFrameHeap = nullptr;
+        m_pFrameHeap = NULL;
     }
     u8* pStart = ut::RoundUp(static_cast<u8*>(pStartAddress), 4);
     u8* pEnd = static_cast<u8*>(pStartAddress) + size;
@@ -62,14 +62,14 @@ bool nw::snd::internal::FrameHeap::Create(void* pStartAddress, u32 size)
         return false;
     }
     m_pFrameHeap = ut::FrameHeap::Create(pStart, pEnd - pStart, 0);
-    if (m_pFrameHeap == nullptr) {
+    if (m_pFrameHeap == NULL) {
         return false;
     }
     return NewSection();
 }
 
 // 0x001385C4 | nintendogs:bytes [tier A]
-nw::snd::internal::FrameHeap::FrameHeap() : m_pFrameHeap(nullptr)
+nw::snd::internal::FrameHeap::FrameHeap() : m_pFrameHeap(NULL)
 {
 }
 
@@ -93,7 +93,7 @@ void nw::snd::internal::FrameHeap::LoadState(int level)
 bool nw::snd::internal::FrameHeap::NewSection()
 {
     void* pMemory = m_pFrameHeap->Alloc(sizeof(Section), 4);
-    if (pMemory == nullptr) {
+    if (pMemory == NULL) {
         return false;
     }
     Section* pSection = new (pMemory) Section;
@@ -115,10 +115,10 @@ void nw::snd::internal::FrameHeap::ClearSection()
 bool nw::snd::internal::FrameHeap::ProcessCallback(int level)
 {
     bool isDone = false;
-    u8* pStart = nullptr;
+    u8* pStart = NULL;
     uptr end = 0;
-    FreeCallback callback = nullptr;
-    void* pCallbackArg = nullptr;
+    FreeCallback callback = NULL;
+    void* pCallbackArg = NULL;
     bool isSameCallback = true;
     int index = m_SectionList.size();
     ut::LinkListNode* pNode = m_SectionList.end().GetNode();
@@ -151,7 +151,7 @@ bool nw::snd::internal::FrameHeap::ProcessCallback(int level)
     } while (pNode != m_SectionList.begin().GetNode());
 
     if (end != 0 && isSameCallback) {
-        if (callback != nullptr) {
+        if (callback != NULL) {
             callback(pStart, end - reinterpret_cast<uptr>(pStart), pCallbackArg);
         }
         isDone = true;
@@ -170,25 +170,25 @@ void nw::snd::internal::FrameHeap::Clear()
 // 0x00141B20 | nintendogs:bytes [tier A]
 void nw::snd::internal::FrameHeap::Destroy()
 {
-    if (m_pFrameHeap == nullptr) {
+    if (m_pFrameHeap == NULL) {
         return;
     }
     ClearSection();
     m_pFrameHeap->Free(FREE_ALL);
     m_pFrameHeap->Destroy();
-    m_pFrameHeap = nullptr;
+    m_pFrameHeap = NULL;
 }
 
 // 0x004D4B3C | nintendogs:bytes [tier A]
 void* nw::snd::internal::FrameHeap::Alloc(u32 size, FreeCallback callback, void* pCallbackArg)
 {
     void* pMemory = m_pFrameHeap->Alloc(ut::RoundUp(size, 32) + BLOCK_HEADER_SIZE, 32);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     Block* pBlock = static_cast<Block*>(pMemory);
-    pBlock->m_Link.m_pNext = nullptr;
-    pBlock->m_Link.m_pPrev = nullptr;
+    pBlock->m_Link.m_pNext = NULL;
+    pBlock->m_Link.m_pPrev = NULL;
     pBlock->m_pBuffer = static_cast<u8*>(pMemory) + BLOCK_HEADER_SIZE;
     pBlock->m_Size = size;
     pBlock->m_Callback = callback;

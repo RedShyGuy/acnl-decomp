@@ -59,7 +59,7 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
     case common::CallContext::STATE_CALL_SUCCESS:
     case common::CallContext::STATE_CALL_FAILURE:
     case common::CallContext::STATE_CALL_CANCEL:
-        if (pCallContext->m_Result.IsFailure()) {
+        if (IsFailure(pCallContext->m_Result)) {
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         break;
@@ -79,10 +79,10 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
 nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::SendConnectionResponse()
 {
     StationProtocol* pProtocol = m_pStation->m_pStationProtocol;
-    if (pProtocol == nullptr) {
+    if (pProtocol == NULL) {
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    u8 buffer[RESPONSE_SIZE] = {};
+    u8 buffer[RESPONSE_SIZE] = {0};
     pProtocol->MakeConnectionResponseData(buffer, m_IsRelay);
     StationIndex stationIndex = STATION_INDEX_UNIDENTIFIED;
     if (m_IsRelay) {
@@ -108,7 +108,7 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
 // 0x0045EC7C | fefates:bytes [tier B]
 bool nn::pia::transport::ProcessConnectionRequestJob::StartupRelayConnection(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
 {
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return false;
     }
     m_pStation = pStation;
@@ -146,9 +146,9 @@ nn::pia::common::ExecuteResult nn::pia::transport::ProcessConnectionRequestJob::
 // 0x0045EE98 | fefates:bytes [tier B]
 void nn::pia::transport::ProcessConnectionRequestJob::Cleanup()
 {
-    m_pStation = nullptr;
+    m_pStation = NULL;
     if (m_AckId != 0) {
-        if (ResendingMessageManager::s_pInstance != nullptr) {
+        if (ResendingMessageManager::s_pInstance != NULL) {
             ResendingMessageManager::s_pInstance->StopResending(m_AckId);
         }
         m_AckId = 0;
@@ -162,7 +162,7 @@ void nn::pia::transport::ProcessConnectionRequestJob::Cleanup()
 // 0x0045EEF4 | fefates:bytes [tier B]
 bool nn::pia::transport::ProcessConnectionRequestJob::Startup(nn::pia::transport::Station* pStation, int timeoutMSec, bool isInverseConnection)
 {
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return false;
     }
     m_pStation = pStation;
@@ -201,22 +201,16 @@ nn::pia::transport::ProcessConnectionRequestJob::ProcessConnectionRequestJob() :
 // 0x0045F0FC (deleting dtor)
 nn::pia::transport::ProcessConnectionRequestJob::~ProcessConnectionRequestJob()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             m_pCallContext->~CallContext();
             pead::FreeMemory(m_pCallContext);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
-}
-
-// 0x00736D0C slot 0x14
-void nn::pia::transport::ProcessConnectionRequestJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

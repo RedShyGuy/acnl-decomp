@@ -7,8 +7,7 @@ namespace {
 const u32 TYPE_FACTOR = 1000;
 } // namespace
 
-// 0x003B9AD4 slot 0x0C
-// 0x007780D4 (thunk)
+// 0x003B9AD4
 void nn::nex::MyNotificationEventHandler::FilterByParam1(unsigned int param1)
 {
     m_Param1 = param1;
@@ -16,25 +15,6 @@ void nn::nex::MyNotificationEventHandler::FilterByParam1(unsigned int param1)
     NotificationEvent* pEvent = m_Events.begin();
     for (; pEvent != m_Events.end(); pEvent++) {
         if (pEvent->m_uiParam1 == param1) {
-            break;
-        }
-    }
-    if (pEvent != m_Events.end()) {
-        *m_pResult = *pEvent;
-        m_IsFound = true;
-    }
-    m_Events.clear();
-}
-
-// 0x003B9B84 slot 0x10
-// 0x00778180 (thunk)
-void nn::nex::MyNotificationEventHandler::FilterByParam64(unsigned long long param)
-{
-    m_UsesParam64 = true;
-    m_Param64 = param;
-    NotificationEvent* pEvent = m_Events.begin();
-    for (; pEvent != m_Events.end(); pEvent++) {
-        if ((static_cast<u64>(pEvent->m_uiParam2) << 32 | pEvent->m_uiParam1) == param) {
             break;
         }
     }

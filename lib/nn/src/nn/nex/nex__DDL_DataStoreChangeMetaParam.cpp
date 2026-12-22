@@ -24,12 +24,5 @@ nn::nex::_DDL_DataStoreChangeMetaParam& nn::nex::_DDL_DataStoreChangeMetaParam::
     return *this;
 }
 
-// 0x003C1530 slot 0x00
-// 0x003C1520 (deleting dtor)
-nn::nex::_DDL_DataStoreChangeMetaParam::~_DDL_DataStoreChangeMetaParam()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 } // namespace nex
 } // namespace nn

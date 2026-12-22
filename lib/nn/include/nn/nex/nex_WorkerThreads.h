@@ -15,7 +15,7 @@ namespace nex {
 class WorkerThreads : public ::nn::nex::RootObject
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_RUNNING = 0,
         STATE_STOPPING = 1,

@@ -10,22 +10,22 @@ sead::TreeNode::TreeNode()
 // 0x00561590 | nintendogs:bytes [tier A]
 void sead::TreeNode::detachSubTree()
 {
-    if (mPrev != nullptr) {
+    if (mPrev != NULL) {
         mPrev->mNext = mNext;
-        if (mNext != nullptr) {
+        if (mNext != NULL) {
             mNext->mPrev = mPrev;
-            mNext = nullptr;
+            mNext = NULL;
         }
-        mPrev = nullptr;
-        mParent = nullptr;
+        mPrev = NULL;
+        mParent = NULL;
     } else {
-        if (mParent != nullptr) {
+        if (mParent != NULL) {
             mParent->mChild = mNext;
-            mParent = nullptr;
+            mParent = NULL;
         }
-        if (mNext != nullptr) {
+        if (mNext != NULL) {
             mNext->mPrev = mPrev;
-            mNext = nullptr;
+            mNext = NULL;
         }
     }
 }
@@ -34,7 +34,7 @@ void sead::TreeNode::detachSubTree()
 void sead::TreeNode::pushBackChild(TreeNode* node)
 {
     node->detachSubTree();
-    if (mChild == nullptr) {
+    if (mChild == NULL) {
         mChild = node;
         node->mParent = this;
     } else {
@@ -46,7 +46,7 @@ void sead::TreeNode::pushBackChild(TreeNode* node)
 void sead::TreeNode::pushFrontChild(TreeNode* node)
 {
     node->detachSubTree();
-    if (mChild == nullptr) {
+    if (mChild == NULL) {
         mChild = node;
         node->mParent = this;
     } else {
@@ -61,7 +61,7 @@ void sead::TreeNode::pushFrontChild(TreeNode* node)
 void sead::TreeNode::clearChildLinksRecursively_()
 {
     TreeNode* child = mChild;
-    while (child != nullptr) {
+    while (child != NULL) {
         TreeNode* next = child->mNext;
         child->clearChildLinksRecursively_();
         child->clearLinks();

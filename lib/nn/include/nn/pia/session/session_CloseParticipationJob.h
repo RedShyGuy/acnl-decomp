@@ -25,7 +25,11 @@ public:
     CloseParticipationJob(); // 0x0043F474
     virtual ~CloseParticipationJob(); // 0x0043F4D4 slot 0x00
     // 0x0043F4B0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00734054 slot 0x14
+    // 0x00734054 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // (names are ours)
     nn::Result Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId, nn::pia::session::CommonMatchmakeSession* pSession); // 0x0043F384

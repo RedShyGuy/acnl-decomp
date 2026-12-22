@@ -33,12 +33,12 @@ public:
     static const u32 STAR_NUM = 2;
 
     BsMenuTourSelect(); // 0x002B6148 (name after the RTTI)
-    ~BsMenuTourSelect() override; // 0x002B6430 slot 0x00
+    ~BsMenuTourSelect(); // 0x002B6430 slot 0x00
     // 0x002B6420 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002B5970 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002B60BC slot 0x18
-    oml::framework::Result Calc() override; // 0x002B5EA4 slot 0x24
-    oml::framework::Result Draw() override; // 0x002B5928 slot 0x30
+    oml::framework::Result Initialize(); // 0x002B5970 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002B60BC slot 0x18
+    oml::framework::Result Calc(); // 0x002B5EA4 slot 0x24
+    oml::framework::Result Draw(); // 0x002B5928 slot 0x30
 
 private:
     // the texts of the selected tour on the upper screen (isWindowIn: the stars are opaque, else the fade shows them)

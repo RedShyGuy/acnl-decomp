@@ -50,7 +50,7 @@ inline void MoveToNextPart(s32* x, s32* z, u8 direction)
 } // namespace
 
 // (inline in the instance of ForEachBlock)
-DECOMP_ALWAYS_INLINE void ishutfact2::FossilItemsSetter::operator()(const Vector2i& block)
+inline void ishutfact2::FossilItemsSetter::operator()(const Vector2i& block)
 {
     if (m_pField == NULL) {
         return;

@@ -3,7 +3,7 @@
 namespace sead {
 // (never set in the binary)
 // 0x009762F8
-UnusedMgr* UnusedMgr::s_pInstance = nullptr;
+UnusedMgr* UnusedMgr::s_pInstance = NULL;
 
 // 0x00540B90 (name is ours)
 void sead::UnusedMgr::setPair0x134(u32 first, u32 second)

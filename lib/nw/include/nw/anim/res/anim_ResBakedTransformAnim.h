@@ -42,7 +42,7 @@ class ResBakedTransformAnim : public ResMemberAnim
 {
 public:
     // (inline)
-    explicit ResBakedTransformAnim(const void* pData = nullptr) : ResMemberAnim(pData) {}
+    explicit ResBakedTransformAnim(const void* pData = NULL) : ResMemberAnim(pData) {}
     const ResBakedTransformAnimData* ptr() const { return reinterpret_cast<const ResBakedTransformAnimData*>(m_pData); }
 
     // the flags the curves gave (the trivial parts) into the transform, with the composite ones

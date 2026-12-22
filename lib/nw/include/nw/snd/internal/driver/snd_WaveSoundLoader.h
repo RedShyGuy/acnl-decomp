@@ -24,7 +24,7 @@ public:
     struct Arg
     {
         // (inline)
-        Arg() : soundArchive(nullptr), soundDataManager(nullptr), soundPlayer(nullptr), index(0) {}
+        Arg() : soundArchive(NULL), soundDataManager(NULL), soundPlayer(NULL), index(0) {}
 
         const SoundArchive* soundArchive;         // 0x00
         const SoundDataManager* soundDataManager; // 0x04 (NULL: none)
@@ -50,7 +50,7 @@ public:
     {
     public:
         // (inline)
-        DataLoadTask() : m_pWaveSoundFile(nullptr), m_pWaveFile(nullptr) {}
+        DataLoadTask() : m_pWaveSoundFile(NULL), m_pWaveFile(NULL) {}
         virtual ~DataLoadTask(); // 0x004C9BB8 slot 0x00
 
         virtual void Execute(); // 0x004CD88C slot 0x08 | fefates:bytes
@@ -70,11 +70,11 @@ public:
     void Initialize(const Arg& arg)
     {
         m_Task.m_Status = Task::STATUS_FREE;
-        m_Task.m_pWaveFile = nullptr;
-        m_Task.m_pWaveSoundFile = nullptr;
+        m_Task.m_pWaveFile = NULL;
+        m_Task.m_pWaveSoundFile = NULL;
         m_Task.m_IsSucceeded = false;
         m_Task.m_Arg = arg;
-        m_Task.m_pPlayerHeap = nullptr;
+        m_Task.m_pPlayerHeap = NULL;
     }
     // whether the task still runs
     bool IsInUse(); // 0x004CD9B8 | fefates:callgraph [tier C]

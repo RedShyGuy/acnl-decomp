@@ -42,7 +42,7 @@ public:
         const char* name;                           // 0x8
     };
     // the icon groups (m_SelectKind; 0: none)
-    enum SelectKind : u8
+    enum SelectKind
     {
         SELECT_NONE = 0,
         SELECT_HOUSE = 1,
@@ -106,7 +106,7 @@ public:
     // the next icon of a group with the cursor (true when one is selected)
     bool SelectByCursor(s32 group, bool isDecided); // 0x00221EC0
     // (inline) the icon blinks as the selected one
-    DECOMP_ALWAYS_INLINE void SelectIcon(MapIcon* icon, u8 kind, s32 index)
+    inline void SelectIcon(MapIcon* icon, u8 kind, s32 index)
     {
         if (m_pSelected != icon && m_pSelected != NULL && m_pSelected->m_IsLoop == 1) {
             m_pSelected->StopLoop();
@@ -119,14 +119,14 @@ public:
         }
     }
     // (inline) the next free building / project icon with a type
-    DECOMP_ALWAYS_INLINE MapIcon* NextBuildingIcon(u8 type)
+    inline MapIcon* NextBuildingIcon(u8 type)
     {
         MapIcon* icon = &m_BuildingIcons[m_BuildingNum];
         icon->SetType(type);
         m_BuildingNum++;
         return icon;
     }
-    DECOMP_ALWAYS_INLINE MapIcon* NextProjectIcon(u8 type)
+    inline MapIcon* NextProjectIcon(u8 type)
     {
         MapIcon* icon = &m_ProjectIcons[m_ProjectNum];
         icon->SetType(type);
@@ -135,7 +135,7 @@ public:
     }
     // the icons in the order of their height (drawn from back to front)
     void AddToSortList(MapIcon* icon); // 0x00221978
-    DECOMP_NOINLINE void RebuildSortList(); // 0x00221D4C
+    void RebuildSortList(); // 0x00221D4C
 
     // the texts (in m_Text)
     const script::IWord* GetMapNameText(u32 index); // 0x00220830

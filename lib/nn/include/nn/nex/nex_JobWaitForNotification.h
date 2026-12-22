@@ -22,6 +22,9 @@ class NotificationEventManager;
 class JobWaitForNotification : public ::nn::nex::StepSequenceJob, public ::nn::nex::NonCopyable
 {
 public:
+    // the time between the tests of the wait (ms)
+    static const int WAIT_TIME = 16;
+
     // (inline in WaitForNotification)
     JobWaitForNotification() : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_IsRegistered(false) {}
     virtual ~JobWaitForNotification(); // 0x0039D4FC slot 0x00

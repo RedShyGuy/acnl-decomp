@@ -19,6 +19,9 @@ namespace nex {
 class CallContext : public ::nn::nex::RefCountedObject
 {
 public:
+    // the time between two tests of Wait (ms)
+    static const u32 SPIN_SLEEP_TIME = 10;
+
     enum State
     {
         STATE_AVAILABLE = 0,
@@ -55,7 +58,14 @@ public:
     virtual ~CallContext(); // 0x003573B0 slot 0x00 | fefates:callgraph [tier C]
     // 0x00357380 slot 0x04 (deleting dtor)
     // (inline in the original, with a copy out of line)
-    virtual bool vf_0x08(); // 0x0072A0D8 slot 0x08
+    // 0x0072A0D8 slot 0x08
+    virtual bool vf_0x08()
+    {
+        if (!(m_Flags & FLAG_UNKNOWN_8)) {
+            return true;
+        }
+        return (m_Flags & FLAG_UNKNOWN_4) != 0;
+    }
     // the derived classes see each state change before it is made
     virtual void BeginTransition(nn::nex::CallContext::State state, nn::nex::qResult result, bool isSignaled); // 0x00356D18 slot 0x0C
     // after the completion callbacks

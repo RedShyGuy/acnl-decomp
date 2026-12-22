@@ -15,8 +15,12 @@ public:
     static const u32 DEFAULT_ATTRIBUTE_COUNT = 6;
     static const u32 MAX_ATTRIBUTE_VALUES = 100;
 
-    virtual ~MatchmakeSessionSearchCriteria(); // 0x003C3034 slot 0x00 | fefates:callseq
+    // 0x003C3034 slot 0x00 | fefates:callseq
     // 0x003C2FC0 slot 0x04 (deleting dtor)
+    virtual ~MatchmakeSessionSearchCriteria()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
     // fefates has the names at +4 with one value; this version formats two values into the
     // range string (its first instruction moves the second one)
     void SetMaxParticipants(u16 value1, u16 value2); // 0x003C2B8C | fefates:bytes [tier B]
@@ -35,19 +39,6 @@ public:
     MatchmakeSessionSearchCriteria(); // 0x003C2F18 | fefates:bytes [tier B]
 };
 
-template <>
-DECOMP_NOINLINE qList<MatchmakeSessionSearchCriteria>::qList();
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE void list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::clear();
-
-template <>
-DECOMP_NOINLINE list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::~list();
-
-template <>
-DECOMP_NOINLINE list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >& list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >::operator=(const list<nn::nex::MatchmakeSessionSearchCriteria, nn::nex::MemAllocator<nn::nex::MatchmakeSessionSearchCriteria> >& other);
-} // namespace std

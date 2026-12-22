@@ -10,14 +10,14 @@ nw::gfx::SkeletalModel* nw::gfx::SkeletalModel::Builder::Create(SceneNode* pPare
 {
     GfxPtr<Skeleton> skeleton;
     bool isSharingSkeleton = true;
-    if (m_pSharedSkeleton != nullptr) {
+    if (m_pSharedSkeleton != NULL) {
         skeleton = GfxPtr<Skeleton>(m_pSharedSkeleton, false);
     } else {
         // a skeleton of its own, the local transforms from the bones
         const res::ResSkeletonData* pResSkeleton =
             static_cast<const res::ResSkeletalModelData*>(resource.ptr())->skeleton.To<res::ResSkeletonData>();
         const int boneCount = pResSkeleton->boneCount;
-        void* pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(CalculatedTransform), 32) : nullptr;
+        void* pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(CalculatedTransform), 32) : NULL;
         Skeleton::TransformArray localTransforms(pBuffer, boneCount, pAllocator);
         ut::ResDicPatricia bones = {pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>()};
         for (int i = 0; i < pResSkeleton->boneCount; ++i) {
@@ -29,12 +29,12 @@ nw::gfx::SkeletalModel* nw::gfx::SkeletalModel::Builder::Create(SceneNode* pPare
     }
 
     void* pMemory = pAllocator->Alloc(sizeof(SkeletalModel), 4);
-    SkeletalModel* pModel = nullptr;
-    if (pMemory != nullptr) {
+    SkeletalModel* pModel = NULL;
+    if (pMemory != NULL) {
         pModel = new (pMemory) SkeletalModel(pAllocator, res::ResModel(resource.ptr()), m_Description, skeleton, isSharingSkeleton);
     }
     pModel->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pModel);
     }
     return pModel;

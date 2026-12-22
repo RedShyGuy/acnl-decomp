@@ -57,7 +57,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
 #include "time/time_Extern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 
@@ -118,19 +118,19 @@ class SearchNpcCB : public BsNpcMgr::NpcForeachFunction
 {
 public:
     explicit SearchNpcCB(s32 villager) : m_Villager(villager), m_pNpc(NULL) {}
-    void Invoke(AcNpc* npc) override; // 0x00527060 slot 0x00
+    void Invoke(AcNpc* npc); // 0x00527060 slot 0x00
 
     s32 m_Villager;
     AcNpc* m_pNpc;
 };
 
-DECOMP_ALWAYS_INLINE const nw::gfx::Camera* GetCameraNode(const BsCamera* camera)
+inline const nw::gfx::Camera* GetCameraNode(const BsCamera* camera)
 {
     return nw::gfx::DynamicCast<nw::gfx::Camera>(camera->m_MainG3dCamera.m_pNode);
 }
 
 // the position of the world on the upper screen (the projection of the turned screen: x from its second row)
-DECOMP_ALWAYS_INLINE void Project(nn::math::VEC3* out, const nn::math::MTX44& projection)
+inline void Project(nn::math::VEC3* out, const nn::math::MTX44& projection)
 {
     const f32 x = out->x;
     const f32 y = out->y;
@@ -144,20 +144,20 @@ DECOMP_ALWAYS_INLINE void Project(nn::math::VEC3* out, const nn::math::MTX44& pr
     out->z = row2;
 }
 
-DECOMP_ALWAYS_INLINE void SetPaneX(nw::lyt::Pane* pane, f32 x)
+inline void SetPaneX(nw::lyt::Pane* pane, f32 x)
 {
     nn::math::VEC3 translate = pane->m_Translate;
     translate.x = x;
     pane->SetTranslate(translate);
 }
 
-DECOMP_ALWAYS_INLINE f32 Truncate(f32 value)
+inline f32 Truncate(f32 value)
 {
     return static_cast<f32>(static_cast<s32>(value));
 }
 
 // the name of a player
-DECOMP_ALWAYS_INLINE void SetPlayerName(script::IWord* out, s32 player)
+inline void SetPlayerName(script::IWord* out, s32 player)
 {
     script::WordFix<9> name;
     Func56DE5C(&name, player);
@@ -165,7 +165,7 @@ DECOMP_ALWAYS_INLINE void SetPlayerName(script::IWord* out, s32 player)
 }
 
 // the height the balloons may use (less while other things are shown at the top)
-DECOMP_ALWAYS_INLINE f32 GetTopLimit()
+inline f32 GetTopLimit()
 {
     if (BsTimeBelWindow::IsMoneyShown() || (BsTimeBelWindow::s_State.isShown != 0 && BsTimeBelWindow::s_State.mode != 0)) {
         return 80.0f;
@@ -317,7 +317,7 @@ BsBalloonChat::Balloon* BsBalloonChat::Balloon::Insert(Balloon* balloon)
     return this;
 }
 
-DECOMP_ALWAYS_INLINE void BsBalloonChat::Balloon::SetupText()
+inline void BsBalloonChat::Balloon::SetupText()
 {
     m_MessageRender.SetText(&m_ShownMessage);
     m_MessageRender.CommitText();
@@ -330,7 +330,7 @@ DECOMP_ALWAYS_INLINE void BsBalloonChat::Balloon::SetupText()
     m_Offset.x = m_Offset.x - nameWidth + m_HalfWidth;
 }
 
-DECOMP_ALWAYS_INLINE void BsBalloonChat::Balloon::PlaySound()
+inline void BsBalloonChat::Balloon::PlaySound()
 {
     // (the original reads the sounds of the players from 0x00847218 and 0x00847228)
     static const u32 s_ChatSounds[4] = {SE_SYS_BALLOON_PLY_0, SE_SYS_BALLOON_PLY_1, SE_SYS_BALLOON_PLY_2, SE_SYS_BALLOON_PLY_3};
@@ -693,7 +693,7 @@ BsBalloonChat::Balloon::Balloon()
 {
 }
 
-DECOMP_ALWAYS_INLINE void BsBalloonChat::SendState(u32 player, const script::IWord* text, u8 kind, u32 value)
+inline void BsBalloonChat::SendState(u32 player, const script::IWord* text, u8 kind, u32 value)
 {
     if (netgame::IsMultiPlayer()) {
         ChatState state;
@@ -911,7 +911,7 @@ void BsBalloonChat::ShowVillager(s32 villager, s32 reply)
     balloon->Request(KIND_VILLAGER, villager, personality < 4 ? &m_NpcAnims[0] : &m_NpcAnims[1], FRAMES_NPC);
 }
 
-DECOMP_ALWAYS_INLINE bool BsBalloonChat::ShowReport(u32 index)
+inline bool BsBalloonChat::ShowReport(u32 index)
 {
     const s32 player = netgame::GetMyPlayerNo();
     Balloon* balloon = &m_Balloons[0];

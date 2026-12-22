@@ -1,7 +1,7 @@
 #include "Ac/dAcFtrBed.h"
 #include "ftr/dFtrApi.h"
-#include <cmath>
-#include <cstdlib>
+#include <math.h>
+#include <stdlib.h>
 #include "Ac/dAcFtrExtern.h"
 #include "Ac/dAcPlayer.h"
 #include "Audio/dAudioObjFurnitureBase.h"

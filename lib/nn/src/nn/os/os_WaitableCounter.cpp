@@ -13,9 +13,11 @@ void nn::os::WaitableCounter::Initialize()
         return;
     }
     nn::Handle arbiter;
-    if (nn::svc::CreateAddressArbiter(&arbiter).IsSuccess()) {
-        s_ArbitrationObject = arbiter;
+    nn::Result result = nn::svc::CreateAddressArbiter(&arbiter);
+    if (result.IsFailure()) {
+        return;
     }
+    s_ArbitrationObject = arbiter;
 }
 
 } // namespace os

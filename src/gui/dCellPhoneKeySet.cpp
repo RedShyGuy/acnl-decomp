@@ -1,6 +1,6 @@
 #include "gui/dCellPhoneKeySet.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "Other/dRegion.h"
@@ -187,7 +187,7 @@ bool CellPhoneKeySet::Initialize(s32 label)
     static const char* s_CellPhoneAnimNames[6] = {s_AnimN0S1, "", s_AnimS1T0, s_AnimT0S1, "", s_AnimI0};
     s32 mulKeyNum = 0;
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
-    u32 paneAnimNums[6] = {};
+    u32 paneAnimNums[6] = {0};
     lyt::AnmObject* paneAnims[6][detail::PANE_ANIM_MAX];
     char name[64];
     nw::ut::FormatString(name, sizeof(name), "%s.bclyt", s_LayoutName);

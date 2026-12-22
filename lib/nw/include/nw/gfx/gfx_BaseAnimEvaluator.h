@@ -30,7 +30,7 @@ public:
     // a new animation (bound again to the group)
     virtual u32 ChangeAnim(anim::res::ResAnim animData); // slot 0x24
     // the buffer of the values of the last frame (NULL: none)
-    virtual void* GetCacheBuffer() const { return nullptr; } // 0x0073A85C slot 0x28
+    virtual void* GetCacheBuffer() const { return NULL; } // 0x0073A85C slot 0x28
     virtual u32 GetCacheSize() const { return 0; } // 0x0073A870 slot 0x2C
     // a buffer of size bytes for the cache (not freed by the evaluator; NULL: none)
     virtual void SetCacheBuffer(void* pBuffer, u32 size); // slot 0x30

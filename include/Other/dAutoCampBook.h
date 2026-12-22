@@ -13,17 +13,17 @@ public:
     static const u32 ENTRY_NUM = 5;
 
     AutoCampBook(); // 0x001F8718
-    ~AutoCampBook() override; // 0x001F8790 slot 0x00
+    ~AutoCampBook(); // 0x001F8790 slot 0x00
     // 0x001F878C slot 0x04 (deleting dtor)
     // Setup by the side of the ocean of the town
-    void Build() override; // 0x001F8590 slot 0x08
+    void Build(); // 0x001F8590 slot 0x08
     // (clears the table)
-    void Reset() override; // 0x001F870C slot 0x0C
+    void Reset(); // 0x001F870C slot 0x0C
     // the entries with a structure
-    u32 GetNum() override; // 0x007128A0 slot 0x10
+    u32 GetNum(); // 0x007128A0 slot 0x10
     // the index-th entry with a structure
-    Entry Get(u32 index) override; // 0x00712770 slot 0x14
-    void Clear() override; // 0x001F86A4 slot 0x1C
+    Entry Get(u32 index); // 0x00712770 slot 0x14
+    void Clear(); // 0x001F86A4 slot 0x1C
 
     // the table is set for the side isRight of the ocean (also called by 0x0024186C and 0x006A6E64)
     void Setup(bool isRight); // 0x001F85D0

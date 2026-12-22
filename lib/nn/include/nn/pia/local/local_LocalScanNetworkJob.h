@@ -20,7 +20,11 @@ public:
     LocalScanNetworkJob(); // 0x0041A340
     virtual ~LocalScanNetworkJob(); // 0x0041A3C8 slot 0x00
     // 0x0041A384 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007311CC slot 0x14
+    // 0x007311CC slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult WaitForCancel(); // 0x0041A0E4 | fefates:bytes [tier B]
     common::ExecuteResult WaitScanNetwork(); // 0x0041A13C

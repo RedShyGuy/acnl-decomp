@@ -24,7 +24,15 @@ public:
     virtual ~LocalAroundNetworkStatusMessage(); // 0x00423CEC slot 0x00
     // 0x00423CE8 slot 0x04 (deleting dtor)
     virtual void UpdateMessageHeader(); // 0x00423CCC slot 0x08
-    virtual bool ParseMessageHeader(); // 0x00423CA4 slot 0x0C
+    // 0x00423CA4 slot 0x0C
+    virtual bool ParseMessageHeader()
+    {
+        if (!LocalMessage::ParseMessageHeader()) {
+            return false;
+        }
+        m_Value = *reinterpret_cast<u32*>(m_pBuffer + HEADER_SIZE);
+        return true;
+    }
 
     u32 m_Value; // 0x14
 };

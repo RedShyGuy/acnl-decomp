@@ -6,5 +6,5 @@
 nw::gfx::SceneTraverser* nw::gfx::SceneTraverser::Builder::Create(nw::os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(SceneTraverser), 4);
-    return pMemory != nullptr ? new (pMemory) SceneTraverser(pAllocator) : nullptr;
+    return pMemory != NULL ? new (pMemory) SceneTraverser(pAllocator) : NULL;
 }

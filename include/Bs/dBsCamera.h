@@ -19,13 +19,13 @@ class BsCamera : public ::Base
 {
 public:
     BsCamera(); // 0x006902E4
-    ~BsCamera() override; // 0x0069037C slot 0x00
+    ~BsCamera(); // 0x0069037C slot 0x00
     // 0x00690348 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0068FFC0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00690288 slot 0x18
-    oml::framework::Result Calc() override; // 0x006901A0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0068FF6C slot 0x30
-    u32 GetTypeMask() override; // 0x00766EAC slot 0x3C (name is ours)
+    oml::framework::Result Initialize(); // 0x0068FFC0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00690288 slot 0x18
+    oml::framework::Result Calc(); // 0x006901A0 slot 0x24
+    oml::framework::Result Draw(); // 0x0068FF6C slot 0x30
+    u32 GetTypeMask(); // 0x00766EAC slot 0x3C (name is ours)
 
     // (title screen) the cameras are made now (BsNpcMgr, once the NPCs of the title are placed)
     static void InitializeOnTitle(); // 0x0068FCFC

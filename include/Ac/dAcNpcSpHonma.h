@@ -125,39 +125,39 @@ public:
         }
         // (the destructor is the one of NpcTalkRecept)
         // 0x001F1C74 slot 0x04 (deleting dtor)
-        ~TalkRecept() override;
+        ~TalkRecept();
         // the name; the flow NPC_Honma_Exhibition in the real estate agency, else NPC_Honma_Vip
-        void vf_0x104() override; // 0x001EDE2C slot 0x104
+        void vf_0x104(); // 0x001EDE2C slot 0x104
         // (only the call of the base; a nop that falls into NpcSpTalkRecept::OnBranch)
-        s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x0029DFE8 slot 0x120
+        s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0029DFE8 slot 0x120
         // the event 7 by the flow
-        s32 vf_0x140(u16 param0, u16 param1) override; // 0x001EDF14 slot 0x140
+        s32 vf_0x140(u16 param0, u16 param1); // 0x001EDF14 slot 0x140
         // the branches 96, 98 and 102 by the flow
-        s32 vf_0x144(u32* index, u32 param) override; // 0x001EE338 slot 0x144
-        s32 vf_0x14C(u32* index, u32 param) override; // 0x001EE504 slot 0x14C
-        s32 vf_0x15C(u32* index, u32 param) override; // 0x001EE590 slot 0x15C
+        s32 vf_0x144(u32* index, u32 param); // 0x001EE338 slot 0x144
+        s32 vf_0x14C(u32* index, u32 param); // 0x001EE504 slot 0x14C
+        s32 vf_0x15C(u32* index, u32 param); // 0x001EE590 slot 0x15C
 
         // the choice of the themes: four of the eight on a page (the theme of the house is left out), "choose another
         // one" and "never mind"
-        DECOMP_NOINLINE s32 SetupThemeChoice(); // 0x001EE0A8
+        s32 SetupThemeChoice(); // 0x001EE0A8
         // the room of the house (SvRoomIndex) in STR_SPNpc_honma_HRA
-        DECOMP_NOINLINE StrSpNpcHonmaHraLabel GetRoomWord(u32 room); // 0x001EE6CC
+        StrSpNpcHonmaHraLabel GetRoomWord(u32 room); // 0x001EE6CC
         // the next story with Tom Nook can be told (the player knows the character of it, lyleFlag.lyleWhatsNew)
-        DECOMP_NOINLINE bool HasNextStory(); // 0x001EDC5C
+        bool HasNextStory(); // 0x001EDC5C
         // the events and branches by the flow
-        DECOMP_NOINLINE s32 EventVip(u16 param0, u16 param1); // 0x001EE77C
-        DECOMP_NOINLINE s32 EventTheme(u16 param0, u16 param1); // 0x001EE9F4
-        DECOMP_NOINLINE s32 EventCommentary(u16 param0, u16 param1); // 0x001EED38
-        DECOMP_NOINLINE s32 EventExhibition(u16 param0, u16 param1); // 0x001F04D4
-        DECOMP_NOINLINE s32 BranchCommentary(u32* index, u32 param); // 0x001F0DE8
-        DECOMP_NOINLINE s32 BranchExhibition(u32* index, u32 param); // 0x001F11B4
-        DECOMP_NOINLINE s32 BranchCommentary98(u32* index, u32 param); // 0x001F195C
+        s32 EventVip(u16 param0, u16 param1); // 0x001EE77C
+        s32 EventTheme(u16 param0, u16 param1); // 0x001EE9F4
+        s32 EventCommentary(u16 param0, u16 param1); // 0x001EED38
+        s32 EventExhibition(u16 param0, u16 param1); // 0x001F04D4
+        s32 BranchCommentary(u32* index, u32 param); // 0x001F0DE8
+        s32 BranchExhibition(u32* index, u32 param); // 0x001F11B4
+        s32 BranchCommentary98(u32* index, u32 param); // 0x001F195C
         // (inline; ARMCC has a copy per event) the comment on hhaItem1/hhaItem2 by its kind and value, the points of
         // hhaItem3/hhaItem4 by its kind
-        DECOMP_ALWAYS_INLINE s32 CommentItem(u16 item, u8 kind, u8 value);
-        DECOMP_ALWAYS_INLINE s32 CommentPoints(u16 item, u8 kind);
+        inline s32 CommentItem(u16 item, u8 kind, u8 value);
+        inline s32 CommentPoints(u16 item, u8 kind);
         // (inline) the string number of label as the word index of the talk
-        DECOMP_ALWAYS_INLINE void SetPhraseWord(const char* label, s32 number, u32 index);
+        inline void SetPhraseWord(const char* label, s32 number, u32 index);
 
         // the messages of NPC_Honma_3P by lyleFlag.lyleWhatsNew: the stories, then (hasAskedWhatsNew) the remarks
         static const u8 s_StoryMessages[26];
@@ -198,21 +198,21 @@ public:
     virtual ~AcNpcSpHonma(); // 0x001F20B8 slot 0x00
     // 0x001F1FA8 slot 0x04 (deleting dtor)
     // in reach and turned to him; outside the town also in front of his desk
-    bool vf_0x4C(DemoActor* actor) override; // 0x007125A4 slot 0x4C
+    bool vf_0x4C(DemoActor* actor); // 0x007125A4 slot 0x4C
     // at the second home unit of the stage
-    bool StartInitialize() override; // 0x00109719 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x001096ED slot 0x7C
-    bool EndInitialize() override; // 0x00109645 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x0010976D slot 0x88
+    bool StartInitialize(); // 0x00109719 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x001096ED slot 0x7C
+    bool EndInitialize(); // 0x00109645 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x0010976D slot 0x88
     // the state after a talk
-    void vf_0x11C() override; // 0x001F1E20 slot 0x11C
+    void vf_0x11C(); // 0x001F1E20 slot 0x11C
     // Tom Nook (model "rci") takes part in the talk
-    void vf_0x120() override; // 0x001F1CDC slot 0x120
+    void vf_0x120(); // 0x001F1CDC slot 0x120
     // the update of the state
-    bool vf_0x144() override; // 0x001F1DD8 slot 0x144
+    bool vf_0x144(); // 0x001F1DD8 slot 0x144
 
     // the state: its begin function (the copy is called from the Thumb code)
-    DECOMP_NOINLINE void ChangeState(u32 state); // 0x00304028
+    void ChangeState(u32 state); // 0x00304028
 
     // the begin and update functions of the states (s_States)
     void BeginStateVisit(); // 0x001F1CC8

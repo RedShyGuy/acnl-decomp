@@ -1,7 +1,12 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_Credentials.h"
+#include "nn/nex/nex_EndPoint.h"
+#include "nn/nex/nex_ProtocolCallContext.h"
+#include "nn/nex/nex_RVClientCore.h"
 #include "nn/nex/nex_RootObject.h"
+#include "nn/nex/nex_Scheduler.h"
 
 namespace nn {
 namespace nex {
@@ -26,12 +31,30 @@ public:
     virtual bool Bind(nn::nex::Credentials* pCredentials); // 0x0036D528 slot 0x0C
     virtual bool Unbind(); // 0x0036D5A4 slot 0x10
     virtual bool IsConnected() const; // 0x0072AA08 slot 0x14
-    virtual bool IsFaulty() const; // 0x0072AB28 slot 0x18 | fefates:bytes
+    // 0x0072AB28 slot 0x18 | fefates:bytes
+    virtual bool IsFaulty() const
+    {
+        if (m_pDefaultCredentials == NULL || m_IsLocal) {
+            return false;
+        }
+        EndPoint* pConnection = m_pDefaultCredentials->m_pConnection;
+        return pConnection != NULL && pConnection->IsFaulty();
+    }
     virtual void ConnectionStateHasChanged(); // 0x0036D524 slot 0x1C
     virtual void UpdateProtocolsDefaultCredentials(nn::nex::Credentials* pCredentials) = 0; // slot 0x20
     // the call goes to the connection of its credentials (or of the default ones); false if there
     // is none
-    virtual bool SetCallOwner(nn::nex::ProtocolCallContext* pContext); // 0x0072AAEC slot 0x24
+    // 0x0072AAEC slot 0x24
+    virtual bool SetCallOwner(nn::nex::ProtocolCallContext* pContext)
+    {
+        Credentials* pCredentials = pContext->m_pCredentials != NULL ? pContext->m_pCredentials : m_pDefaultCredentials;
+        if (pCredentials == NULL || pCredentials->m_pConnection == NULL) {
+            return false;
+        }
+        EndPoint* pConnection = pCredentials->m_pConnection;
+        pContext->SetOwner(pConnection, pConnection->m_ConnectionId);
+        return true;
+    }
     void SetDefaultCredentials(nn::nex::Credentials* pCredentials); // 0x0036D488 | fefates:bytes [tier B]
     // false if the registry does not take the responder (only a nop in the original at the end that
     // falls into ProtocolRegistry::RegisterProtocol)

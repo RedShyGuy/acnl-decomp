@@ -22,11 +22,11 @@ public:
 
     ChangeStockMyDesign(); // 0x002F93C0 (name after the RTTI)
     // 0x002F94B8 (deleting dtor)
-    ~ChangeStockMyDesign() override; // 0x002F94E0 slot 0x00
+    ~ChangeStockMyDesign(); // 0x002F94E0 slot 0x00
     // the icon textures and their heap (a nop at the end falls into ChangeListBase::Finalize)
-    void Finalize() override; // 0x00267D40 slot 0x0C
+    void Finalize(); // 0x00267D40 slot 0x0C
     // the icons of the current page
-    void UpdateList() override; // 0x002F8B44 slot 0x20
+    void UpdateList(); // 0x002F8B44 slot 0x20
 
     // the list and the icons (once; the icons get the node indices from firstIndex + 6, the textures their own heap)
     bool Setup(s32 firstIndex, ssys::ma::lyt::ArcResAccReader* reader); // 0x002F866C
@@ -39,12 +39,12 @@ public:
     // the design at a node index is replaced by design
     void SetDesign(s32 index, const SvMyDesign* design); // 0x002F91BC
     // (inline copies) the node index is one of the icons / a design is stored there / the design stored there
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsIconIndex(s32 index) const // 0x007244E4
+    bool IsIconIndex(s32 index) const // 0x007244E4
     {
         return m_FirstIconIndex <= index && index < m_FirstIconIndex + ICON_NUM;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasDesign(s32 index); // 0x00724510
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(s32 index); // 0x0072457C
+    bool HasDesign(s32 index); // 0x00724510
+    SvMyDesign* GetDesign(s32 index); // 0x0072457C
     // (inline) the slot of a node index (-1: not an icon)
     s32 GetSlot(s32 index) const
     {

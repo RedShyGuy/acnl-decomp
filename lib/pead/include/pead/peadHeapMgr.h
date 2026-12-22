@@ -7,7 +7,7 @@
 #include "pead/peadIDelegate1.h"
 #include "pead/peadPtrArray.h"
 
-#include <cstddef>
+#include <stddef.h>
 #include <new>
 
 namespace pead {
@@ -33,7 +33,7 @@ public:
     };
     typedef IDelegate1<const AllocFailedCallbackArg*> AllocFailedCallback;
 
-    HeapMgr() : mAllocFailedCallback(nullptr) {}
+    HeapMgr() : mAllocFailedCallback(NULL) {}
     virtual ~HeapMgr(); // 0x0053D80C slot 0x00
     // 0x0053D808 slot 0x04 (deleting dtor)
 
@@ -72,10 +72,10 @@ u32 GetMemoryBlockInfo(const void* ptr); // 0x00538754
 // on deletion their number comes from the size of the memory block (GetMemoryBlockInfo, called even when the
 // destructor is trivial). Inline everywhere; the names are ours.
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewArray(u32 num, Heap* heap)
+inline T* NewArray(u32 num, Heap* heap)
 {
     T* p = static_cast<T*>(AllocMemory(num * sizeof(T), heap));
-    if (p != nullptr) {
+    if (p != NULL) {
         for (u32 i = 0; i < num; i++) {
             ::new (&p[i]) T();
         }
@@ -84,7 +84,7 @@ DECOMP_ALWAYS_INLINE T* NewArray(u32 num, Heap* heap)
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE void DeleteArray(T* p)
+inline void DeleteArray(T* p)
 {
     u32 num = GetMemoryBlockInfo(p) / sizeof(T);
     for (u32 i = 0; i < num; i++) {
@@ -100,10 +100,10 @@ void* operator new(size_t size, pead::Heap* heap, int alignment); // 0x0053B33C
 namespace pead {
 // the same with an alignment (operator new(size, heap, alignment); name is ours)
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewArray(u32 num, Heap* heap, int alignment)
+inline T* NewArray(u32 num, Heap* heap, int alignment)
 {
     T* p = static_cast<T*>(::operator new(num * sizeof(T), heap, alignment));
-    if (p != nullptr) {
+    if (p != NULL) {
         for (u32 i = 0; i < num; i++) {
             ::new (&p[i]) T();
         }

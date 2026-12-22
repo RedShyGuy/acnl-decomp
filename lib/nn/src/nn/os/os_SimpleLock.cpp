@@ -9,37 +9,37 @@ namespace {
 
 // free -> locked (keeps the number of woken waiters as waiters)
 struct TakeIfFree {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter <= 0) {
-            return false;
+        if (counter > 0) {
+            newCounter = -counter;
+            return true;
         }
-        counter = -counter;
-        return true;
+        return false;
     }
 };
 
 // locked -> locked with one more waiter
 struct AddWaiterIfLocked {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter >= 0) {
-            return false;
+        if (counter < 0) {
+            newCounter = counter - 1;
+            return true;
         }
-        counter = counter - 1;
-        return true;
+        return false;
     }
 };
 
 // woken waiter: free -> locked, one waiter less
 struct TakeAsWaiter {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter <= 0) {
-            return false;
+        if (counter > 0) {
+            newCounter = 1 - counter;
+            return true;
         }
-        counter = 1 - counter;
-        return true;
+        return false;
     }
 };
 
@@ -49,23 +49,23 @@ struct TakeAsWaiter {
 void nn::os::SimpleLock::Unlock()
 {
     // locked -> free
+    detail::ExclusiveAccess<s32> access(&mCounter);
     s32 counter;
+    s32 newCounter;
     do {
-        counter = -detail::LoadExclusive(&mCounter);
-    } while (detail::StoreExclusive(&mCounter, counter));
-    if (counter > 1) {
+        counter = access.Load();
+        newCounter = -counter;
+    } while (!access.Store(newCounter));
+    if (newCounter > 1) {
         // somebody waits: wake one of them
-        nn::svc::ArbitrateAddress(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(&mCounter),
-                                  ARBITRATION_TYPE_SIGNAL, 1, 0);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, 1);
     }
 }
 
 // 0x00130724 | nintendogs:callgraph [tier A]
 void nn::os::SimpleLock::Initialize()
 {
-    do {
-        detail::LoadExclusive(&mCounter);
-    } while (detail::StoreExclusive(&mCounter, 1));
+    detail::AtomicStore(&mCounter, 1);
 }
 
 // 0x0013073C | nintendogs:callgraph [tier A]
@@ -89,8 +89,7 @@ void nn::os::SimpleLock::LockImpl()
         }
     }
     do {
-        nn::svc::ArbitrateAddress(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(&mCounter),
-                                  ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0, 0);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0);
     } while (!detail::AtomicUpdateConditional(&mCounter, TakeAsWaiter()));
 }
 

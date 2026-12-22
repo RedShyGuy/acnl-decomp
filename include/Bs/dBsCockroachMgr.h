@@ -23,7 +23,7 @@ public:
     static const u32 COCKROACH_NUM = 2;
 
     // the steps of Initialize (m_InitState)
-    enum InitState : u8
+    enum InitState
     {
         INIT_STATE_NONE = 0,
         INIT_STATE_HEAP = 1, // the checks are done and the heap is made (then the file is loaded)
@@ -33,8 +33,8 @@ public:
     // the state of a cockroach in the netgame (4 bytes; one netgame state each)
     struct NetState
     {
-        DECOMP_NOINLINE NetState(); // 0x0029EF84
-        DECOMP_NOINLINE void Reset(); // 0x0029EF64
+        NetState(); // 0x0029EF84
+        void Reset(); // 0x0029EF64
 
         u32 unknown0 : 2;
         u32 isCreated : 4;  // 0x00.2 the actor of the stage control was created (its +0x94 was set)
@@ -47,18 +47,18 @@ public:
     // a slot that an AcCockroach enters itself into (it clears it when it goes away; Func14FF70/Func14FDB0)
     struct Link
     {
-        DECOMP_NOINLINE Link(); // 0x001BEFA8
-        DECOMP_NOINLINE ~Link(); // 0x001BEFB4
+        Link(); // 0x001BEFA8
+        ~Link(); // 0x001BEFB4
 
         AcCockroach* pCockroach; // 0x0
     };
 
     BsCockroachMgr(); // 0x00251820
     virtual ~BsCockroachMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x00251384 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002517C4 slot 0x18
-    oml::framework::Result Calc() override; // 0x0025166C slot 0x24
-    oml::framework::Result Draw() override; // 0x0025137C slot 0x30
+    oml::framework::Result Initialize(); // 0x00251384 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002517C4 slot 0x18
+    oml::framework::Result Calc(); // 0x0025166C slot 0x24
+    oml::framework::Result Draw(); // 0x0025137C slot 0x30
 
     // (called by ModuleIndoor) a position is outside the room or on a unit whose height is not the floor height (on the
     // stage control or alone; the others: false)

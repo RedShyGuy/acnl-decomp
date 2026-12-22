@@ -7,6 +7,7 @@
 #include "g3d/g3d_System.h"
 #include "math/dAngle16.h"
 #include "nn/gr/CTR/CTR_Api.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Shader.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
 #include "nn/gx/gx_Api.h"
@@ -31,7 +32,6 @@
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // 0x00951868
 const char* BsWeatherSnow::s_ResourcePath = "Weather/snow_model.bcres";
@@ -324,9 +324,9 @@ void BsWeatherSnow::DrawFlakes(nw::gfx::MeshRenderer* /*renderer*/)
         world.m[1][3] = 0.0f;
         world.m[2][3] = 0.0f;
         *command++ = m_World.m_Start | 0x80000000;
-        *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+        *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
         nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &world,
-                                         CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                         PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
         command += 14;
         Flake* flake = m_Flakes;
         for (s32 i = 0; i < FLAKE_NUM; i++, flake++) {
@@ -349,7 +349,7 @@ void BsWeatherSnow::DrawFlakes(nw::gfx::MeshRenderer* /*renderer*/)
             f32 scale = flake->m_IsMelting ? flake->m_MeltFrame * (1.0f / MELT_FRAME_NUM) : 1.0f;
             // the vector (x, y, z, size): the uniform registers take w first
             *command++ = m_Trans.m_Start | 0x80000000;
-            *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+            *command++ = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
             f32* values = reinterpret_cast<f32*>(command);
             values[0] = scale;
             values[1] = z;

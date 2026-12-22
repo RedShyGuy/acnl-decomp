@@ -2,7 +2,7 @@
 #include "Bs/dBsObjCheckMgr.h"
 #include "collision/dCylinder.h"
 #include "Other/dActor.h"
-#include <cfloat>
+#include <float.h>
 
 // 0x006AD3B8 (name is ours)
 void ObjcBody::SetUnknown34(u32 value)

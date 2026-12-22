@@ -5,6 +5,7 @@
 #include "nn/nex/nex_DDLTypes.h"
 #include "nn/nex/nex_ProtocolRegistry.h"
 #include "nn/nex/nex_RVClientCore.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -12,13 +13,11 @@ namespace nex {
 SecureConnectionProtocolClient::ProtoReturnFunction SecureConnectionProtocolClient::s_ProtoReturnFunctions[METHOD_COUNT];
 
 namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
 
 // (inline) the connection data of the stations
 inline void ExtractReturn(Message* pMessage, qList<ConnectionData>* pList)
 {
-    if (pList != nullptr) {
+    if (pList != NULL) {
         _Type_std_list<_DDL_ConnectionData>::Extract(pMessage, pList);
     } else {
         qList<ConnectionData> temporary[1];
@@ -39,7 +38,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegister(nn::nex::ProtocolCall
         return false;
     }
     _Type_std_list<_Type_stationurl>::Add(&message, urls);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pConnectionId);
         pContext->AddReturnValuePtr(pPublicURL);
@@ -60,7 +59,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallRegisterEx(nn::nex::ProtocolCa
     }
     _Type_std_list<_Type_stationurl>::Add(&message, urls);
     data.StreamIn(&message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pConnectionId);
         pContext->AddReturnValuePtr(pPublicURL);
@@ -148,7 +147,7 @@ bool nn::nex::SecureConnectionProtocolClient::CallRequestConnectionData(nn::nex:
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&connectionId), sizeof(connectionId));
     message.AppendRaw(reinterpret_cast<const u8*>(&principalId), sizeof(principalId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pIsSuccess);
         pContext->AddReturnValuePtr(pConnectionData);
     }
@@ -163,11 +162,11 @@ void nn::nex::SecureConnectionProtocolClient::ExtractCallSpecificResults(nn::nex
     pMessage->ExtractPrimitive(&methodId);
     methodId &= 0x7FFF;
     if (methodId == 0 || methodId > METHOD_COUNT) {
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     ProtoReturnFunction pFunction = s_ProtoReturnFunctions[methodId - 1];
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         pFunction(pMessage, pContext);
     }
 }
@@ -190,19 +189,6 @@ nn::nex::SecureConnectionProtocolClient::SecureConnectionProtocolClient(unsigned
         SecureConnectionProtocolClient* pResponder = new SecureConnectionProtocolClient(0);
         RVClientCore::GetInstance()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
     }
-}
-
-// 0x003C4338 slot 0x00
-// 0x003C4328 (deleting dtor)
-nn::nex::SecureConnectionProtocolClient::~SecureConnectionProtocolClient()
-{
-    // nothing to do
-}
-
-// 0x0072DEB0 slot 0x54
-nn::nex::ClientProtocol* nn::nex::SecureConnectionProtocolClient::CreateResponder() const
-{
-    return new SecureConnectionProtocolClient(0);
 }
 
 } // namespace nex

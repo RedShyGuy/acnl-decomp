@@ -17,8 +17,8 @@ template <typename T>
 class TListNode : public ListNode
 {
 public:
-    TListNode() : ListNode(), mData(), mList(nullptr) {}
-    explicit TListNode(T data) : ListNode(), mData(data), mList(nullptr) {}
+    TListNode() : ListNode(), mData(), mList(NULL) {}
+    explicit TListNode(T data) : ListNode(), mData(data), mList(NULL) {}
 
     T mData;         // 0x8
     TList<T>* mList; // 0xC, the list the node is in
@@ -31,7 +31,7 @@ class TList : public ListImpl
 public:
     void pushBack(TListNode<T>* node)
     {
-        if (node->mList != nullptr) {
+        if (node->mList != NULL) {
             node->mList->erase(node);
         }
         node->mList = this;
@@ -40,7 +40,7 @@ public:
     }
     void erase(TListNode<T>* node)
     {
-        node->mList = nullptr;
+        node->mList = NULL;
         node->erase_();
         mCount--;
     }

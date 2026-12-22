@@ -37,7 +37,7 @@ inline void CopyString(char* dst, u32 dstSize, const char* src)
 struct Size
 {
     // (inline)
-    DECOMP_EMIT_COPY Size() : width(0.0f), height(0.0f) {} // 0x004B80A0 (name is ours)
+    Size() : width(0.0f), height(0.0f) {} // 0x004B80A0 (name is ours)
     Size(f32 w, f32 h) : width(w), height(h) {}
 
     f32 width;  // 0x0
@@ -58,7 +58,7 @@ struct TexSize
 ASSERT_SIZE(TexSize, 0x4);
 
 // the texture formats of a BCLIM image (the order of the format table 0x008A3B20)
-enum TexFormat : u8 {
+enum TexFormat {
     TEXFORMAT_L8,
     TEXFORMAT_A8,
     TEXFORMAT_LA4,
@@ -107,12 +107,12 @@ class AnimationLink
 {
 public:
     // (inline)
-    AnimationLink() : m_pAnimTransform(nullptr), m_Index(0), m_IsDisable(false) {}
+    AnimationLink() : m_pAnimTransform(NULL), m_Index(0), m_IsDisable(false) {}
 
     // (inline)
     void Reset()
     {
-        m_pAnimTransform = nullptr;
+        m_pAnimTransform = NULL;
         m_Index = 0;
         m_IsDisable = false;
     }

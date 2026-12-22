@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 
-#include <cstring>
+#include <string.h>
 #include "nw/gfx/res/gfx_ResPrimitive.h"
 #include "nw/gfx/res/gfx_ResShader.h"
 #include "nw/gfx/res/gfx_ResShape.h"
@@ -55,7 +55,7 @@ class VertexAttributeIterator
 public:
     // (inline) at the first attribute
     explicit VertexAttributeIterator(const res::ResSeparateDataShapeData* pShape)
-        : m_pShape(pShape), m_pInterleaved(nullptr), m_Index(0), m_SubIndex(-1)
+        : m_pShape(pShape), m_pInterleaved(NULL), m_Index(0), m_SubIndex(-1)
     {
         const res::ResVertexAttributeData* pAttribute = GetAttribute(0);
         if (pAttribute->flags & res::ResVertexAttributeData::FLAG_INTERLEAVED) {
@@ -69,21 +69,21 @@ public:
     // (inline) the attribute (of an interleaved stream: only usage, format and dimension)
     const res::ResVertexAttributeData* operator*() const
     {
-        if (m_pInterleaved != nullptr) {
+        if (m_pInterleaved != NULL) {
             return m_pInterleaved->attributes.To<ut::Offset>()[m_SubIndex].To<res::ResVertexAttributeData>();
         }
         return GetAttribute(m_Index);
     }
 
     // to the next attribute (past the last: the end)
-    DECOMP_EMIT_COPY VertexAttributeIterator& operator++() // 0x004B234C (name is ours)
+    VertexAttributeIterator& operator++() // 0x004B234C (name is ours)
     {
-        if (m_pInterleaved != nullptr) {
+        if (m_pInterleaved != NULL) {
             ++m_SubIndex;
             if (m_SubIndex < m_pInterleaved->attributeCount) {
                 return *this;
             }
-            m_pInterleaved = nullptr;
+            m_pInterleaved = NULL;
             m_SubIndex = -1;
         }
         ++m_Index;
@@ -112,64 +112,60 @@ private:
 };
 ASSERT_SIZE(VertexAttributeIterator, 0x10);
 
-// The copies of vectors and matrices into commands (reversed, or behind a command header) and the
-// fixed-size word copies: hand-written assembly in the original, so the bodies are copied from the
-// binary as naked functions (like nn::math::ARMv6).
-#define GFX_ASM __attribute__((naked))
-void NWCopyVec4Reverse(float*, const float*) GFX_ASM; // 0x0014E1F0 | nintendogs:bytes [tier A]
-void NWCopyVec4WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E208 | nintendogs:bytes [tier A]
-void NWCopyMtx24Reverse(float*, const float*) GFX_ASM; // 0x0014E224 | nintendogs:bytes [tier A]
-void NWCopyMtx24WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E24C | nintendogs:bytes [tier A]
-void NWCopyMtx34Reverse(float*, const float*) GFX_ASM; // 0x0014E278 | nintendogs:bytes [tier A]
-void NWCopyMtx34WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E2B0 | nintendogs:callgraph [tier A]
-void NWCopyMtx44Reverse(float*, const float*) GFX_ASM; // 0x0014E2EC | nintendogs:bytes [tier A]
-void NWCopyMtx44WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E334 | nintendogs:callgraph [tier A]
-void NWCopyVec3Reverse(float*, const float*) GFX_ASM; // 0x0014E380 | nintendogs:bytes [tier A]
-void NWCopyVec3WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E39C | nintendogs:bytes [tier A]
-void NWCopyMtx23Reverse(float*, const float*) GFX_ASM; // 0x0014E3BC | nintendogs:bytes [tier A]
-void NWCopyMtx23WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E3E8 | nintendogs:bytes [tier A]
-void NWCopyMtx33Reverse(float*, const float*) GFX_ASM; // 0x0014E418 | nintendogs:bytes [tier A]
-void NWCopyMtx33WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E454 | nintendogs:bytes [tier A]
-void NWCopyMtx43Reverse(float*, const float*) GFX_ASM; // 0x0014E494 | nintendogs:bytes [tier A]
-void NWCopyMtx43WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E4E0 | nintendogs:bytes [tier A]
-void NWCopyVec2Reverse(float*, const float*) GFX_ASM; // 0x0014E530 | nintendogs:bytes [tier A]
-void NWCopyVec2WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E54C | nintendogs:bytes [tier A]
-void NWCopyMtx22Reverse(float*, const float*) GFX_ASM; // 0x0014E56C | nintendogs:bytes [tier A]
-void NWCopyMtx22WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E598 | nintendogs:bytes [tier A]
-void NWCopyMtx32Reverse(float*, const float*) GFX_ASM; // 0x0014E5C8 | nintendogs:bytes [tier A]
-void NWCopyMtx32WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E604 | nintendogs:bytes [tier A]
-void NWCopyMtx42Reverse(float*, const float*) GFX_ASM; // 0x0014E644 | nintendogs:bytes [tier A]
-void NWCopyMtx42WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E690 | nintendogs:bytes [tier A]
-void NWCopyVec1Reverse(float*, const float*) GFX_ASM; // 0x0014E6E0 | nintendogs:bytes [tier A]
-void NWCopyVec1WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E6FC | nintendogs:bytes [tier A]
-void NWCopyMtx21Reverse(float*, const float*) GFX_ASM; // 0x0014E71C | nintendogs:bytes [tier A]
-void NWCopyMtx21WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E748 | nintendogs:bytes [tier A]
-void NWCopyMtx31Reverse(float*, const float*) GFX_ASM; // 0x0014E778 | nintendogs:bytes [tier A]
-void NWCopyMtx31WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E7B4 | nintendogs:bytes [tier A]
-void NWCopyMtx41Reverse(float*, const float*) GFX_ASM; // 0x0014E7F4 | nintendogs:bytes [tier A]
-void NWCopyMtx41WithHeader(float*, const float*, unsigned) GFX_ASM; // 0x0014E840 | nintendogs:bytes [tier A]
+void NWCopyVec4Reverse(float*, const float*); // 0x0014E1F0 | nintendogs:bytes [tier A]
+void NWCopyVec4WithHeader(float*, const float*, unsigned); // 0x0014E208 | nintendogs:bytes [tier A]
+void NWCopyMtx24Reverse(float*, const float*); // 0x0014E224 | nintendogs:bytes [tier A]
+void NWCopyMtx24WithHeader(float*, const float*, unsigned); // 0x0014E24C | nintendogs:bytes [tier A]
+void NWCopyMtx34Reverse(float*, const float*); // 0x0014E278 | nintendogs:bytes [tier A]
+void NWCopyMtx34WithHeader(float*, const float*, unsigned); // 0x0014E2B0 | nintendogs:callgraph [tier A]
+void NWCopyMtx44Reverse(float*, const float*); // 0x0014E2EC | nintendogs:bytes [tier A]
+void NWCopyMtx44WithHeader(float*, const float*, unsigned); // 0x0014E334 | nintendogs:callgraph [tier A]
+void NWCopyVec3Reverse(float*, const float*); // 0x0014E380 | nintendogs:bytes [tier A]
+void NWCopyVec3WithHeader(float*, const float*, unsigned); // 0x0014E39C | nintendogs:bytes [tier A]
+void NWCopyMtx23Reverse(float*, const float*); // 0x0014E3BC | nintendogs:bytes [tier A]
+void NWCopyMtx23WithHeader(float*, const float*, unsigned); // 0x0014E3E8 | nintendogs:bytes [tier A]
+void NWCopyMtx33Reverse(float*, const float*); // 0x0014E418 | nintendogs:bytes [tier A]
+void NWCopyMtx33WithHeader(float*, const float*, unsigned); // 0x0014E454 | nintendogs:bytes [tier A]
+void NWCopyMtx43Reverse(float*, const float*); // 0x0014E494 | nintendogs:bytes [tier A]
+void NWCopyMtx43WithHeader(float*, const float*, unsigned); // 0x0014E4E0 | nintendogs:bytes [tier A]
+void NWCopyVec2Reverse(float*, const float*); // 0x0014E530 | nintendogs:bytes [tier A]
+void NWCopyVec2WithHeader(float*, const float*, unsigned); // 0x0014E54C | nintendogs:bytes [tier A]
+void NWCopyMtx22Reverse(float*, const float*); // 0x0014E56C | nintendogs:bytes [tier A]
+void NWCopyMtx22WithHeader(float*, const float*, unsigned); // 0x0014E598 | nintendogs:bytes [tier A]
+void NWCopyMtx32Reverse(float*, const float*); // 0x0014E5C8 | nintendogs:bytes [tier A]
+void NWCopyMtx32WithHeader(float*, const float*, unsigned); // 0x0014E604 | nintendogs:bytes [tier A]
+void NWCopyMtx42Reverse(float*, const float*); // 0x0014E644 | nintendogs:bytes [tier A]
+void NWCopyMtx42WithHeader(float*, const float*, unsigned); // 0x0014E690 | nintendogs:bytes [tier A]
+void NWCopyVec1Reverse(float*, const float*); // 0x0014E6E0 | nintendogs:bytes [tier A]
+void NWCopyVec1WithHeader(float*, const float*, unsigned); // 0x0014E6FC | nintendogs:bytes [tier A]
+void NWCopyMtx21Reverse(float*, const float*); // 0x0014E71C | nintendogs:bytes [tier A]
+void NWCopyMtx21WithHeader(float*, const float*, unsigned); // 0x0014E748 | nintendogs:bytes [tier A]
+void NWCopyMtx31Reverse(float*, const float*); // 0x0014E778 | nintendogs:bytes [tier A]
+void NWCopyMtx31WithHeader(float*, const float*, unsigned); // 0x0014E7B4 | nintendogs:bytes [tier A]
+void NWCopyMtx41Reverse(float*, const float*); // 0x0014E7F4 | nintendogs:bytes [tier A]
+void NWCopyMtx41WithHeader(float*, const float*, unsigned); // 0x0014E840 | nintendogs:bytes [tier A]
 // (symbols.json names the start of the copy functions "copy_asm_declarations")
-u32* FastWordCopyAsm_2(u32*, u32*) GFX_ASM; // 0x0014E890 | nintendogs:bytes
-u32* FastWordCopyAsm_4(u32*, u32*) GFX_ASM; // 0x0014E8AC | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_6(u32*, u32*) GFX_ASM; // 0x0014E8C8 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_8(u32*, u32*) GFX_ASM; // 0x0014E8E4 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_10(u32*, u32*) GFX_ASM; // 0x0014E904 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_12(u32*, u32*) GFX_ASM; // 0x0014E934 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_14(u32*, u32*) GFX_ASM; // 0x0014E964 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_16(u32*, u32*) GFX_ASM; // 0x0014E994 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_18(u32*, u32*) GFX_ASM; // 0x0014E9C8 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_20(u32*, u32*) GFX_ASM; // 0x0014EA0C | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_22(u32*, u32*) GFX_ASM; // 0x0014EA50 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_24(u32*, u32*) GFX_ASM; // 0x0014EA94 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_26(u32*, u32*) GFX_ASM; // 0x0014EADC | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_28(u32*, u32*) GFX_ASM; // 0x0014EB34 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_30(u32*, u32*) GFX_ASM; // 0x0014EB8C | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_32(u32*, u32*) GFX_ASM; // 0x0014EBE4 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_34(u32*, u32*) GFX_ASM; // 0x0014EC40 | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_36(u32*, u32*) GFX_ASM; // 0x0014ECAC | nintendogs:bytes [tier A]
-u32* FastWordCopyAsm_38(u32*, u32*) GFX_ASM; // 0x0014ED18 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_2(u32*, u32*); // 0x0014E890 | nintendogs:bytes
+u32* FastWordCopyAsm_4(u32*, u32*); // 0x0014E8AC | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_6(u32*, u32*); // 0x0014E8C8 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_8(u32*, u32*); // 0x0014E8E4 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_10(u32*, u32*); // 0x0014E904 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_12(u32*, u32*); // 0x0014E934 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_14(u32*, u32*); // 0x0014E964 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_16(u32*, u32*); // 0x0014E994 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_18(u32*, u32*); // 0x0014E9C8 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_20(u32*, u32*); // 0x0014EA0C | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_22(u32*, u32*); // 0x0014EA50 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_24(u32*, u32*); // 0x0014EA94 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_26(u32*, u32*); // 0x0014EADC | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_28(u32*, u32*); // 0x0014EB34 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_30(u32*, u32*); // 0x0014EB8C | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_32(u32*, u32*); // 0x0014EBE4 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_34(u32*, u32*); // 0x0014EC40 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_36(u32*, u32*); // 0x0014ECAC | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_38(u32*, u32*); // 0x0014ED18 | nintendogs:bytes [tier A]
 // the 78 words copied, the end of the destination returned
-u32* FastWordCopyAsm_78(u32* pDst, u32* pSrc) GFX_ASM; // 0x0014ED84 | nintendogs:bytes [tier A]
+u32* FastWordCopyAsm_78(u32* pDst, u32* pSrc); // 0x0014ED84 | nintendogs:bytes [tier A]
 // all vertex attributes fixed to 0, the buffers off (to the current command list)
 void ClearVertexAttribute(); // 0x004B22E4 | nintendogs:bytes [tier A]
 // the geometry stage for the vertex shader alone or with a geometry shader; returns the bytes

@@ -10,13 +10,13 @@ template <int N>
 class InstSelect : public ::SelectBase
 {
 public:
-    DECOMP_NOINLINE InstSelect()
+    InstSelect()
     {
         m_RowNum = N;
         m_pContents = m_Contents;
         m_pNodes = m_Nodes;
     }
-    DECOMP_NOINLINE virtual ~InstSelect() {}
+    virtual ~InstSelect() {}
 
     ContentNode m_Contents[N];      // 0xAEC
     ButtonActionNode m_Nodes[N];    // 0xAEC + N * 0x1C

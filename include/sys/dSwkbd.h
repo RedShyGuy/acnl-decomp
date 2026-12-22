@@ -121,7 +121,7 @@ extern bool g_IsFinished;                         // the keyboard has ended (or 
 extern bool g_IsBufferOwned;                      // g_pTextBuffer is deleted by Destroy
 // the kinds of the keyboard (g_KeyboardKind; names after the menus that set them and the titles of
 // TextAreaOneLineComTitle; 17 and 18: more characters are forbidden)
-enum KeyboardKind : u8
+enum KeyboardKind
 {
     KEYBOARD_KIND_CHAT = 0,
     KEYBOARD_KIND_COMMENT = 1,           // the comment of the TPC
@@ -163,7 +163,7 @@ extern ssys::ma::LoadSplit g_MessageFile;
 extern ssys::ma::LoadSplit g_StyleFile;
 
 // the lines of the text manager (NULL: none; inline, the copy is called by the keyboard code)
-DECOMP_EMIT_COPY inline LineManager* GetLineManager() // 0x00523F48
+inline LineManager* GetLineManager() // 0x00523F48
 {
     return g_pTextManager != NULL ? g_pTextManager->m_pLineManager : NULL;
 }

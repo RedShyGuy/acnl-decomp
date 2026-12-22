@@ -1,5 +1,6 @@
 #include "nn/gr/CTR/gr_FragmentLight_Source.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
@@ -26,7 +27,7 @@ nn::gr::CTR::FragmentLight::Source::Source()
 u32* nn::gr::CTR::FragmentLight::Source::MakeAllCommand(u32* command) const
 {
     *command++ = LightColor(m_Specular0R, m_Specular0G, m_Specular0B);
-    *command++ = detail::CommandHeader(0x140 + m_Id * 16, 0xF, 11, true);
+    *command++ = PICA_COMMAND_HEADER_SEQUENCE(0x140 + m_Id * 16, 0xF, 11);
     *command++ = LightColor(m_Specular1R, m_Specular1G, m_Specular1B);
     *command++ = LightColor(m_DiffuseR, m_DiffuseG, m_DiffuseB);
     *command++ = LightColor(m_AmbientR, m_AmbientG, m_AmbientB);

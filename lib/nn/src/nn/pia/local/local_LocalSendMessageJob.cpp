@@ -1,10 +1,11 @@
 #include "nn/pia/local/local_LocalSendMessageJob.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_TimeSpan.h"
 #include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalNetworkManager.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -76,7 +77,7 @@ nn::Result nn::pia::local::LocalSendMessageJob::SetMessage(u8 type, const void* 
     if (size > BUFFER_SIZE) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    std::memcpy(m_pBuffer, pData, size);
+    nnnstdMemCpy(m_pBuffer, pData, size);
     m_Type = type;
     m_AckValue = ackValue;
     m_DestinationBitmap = destinationBitmap;
@@ -97,16 +98,10 @@ nn::pia::local::LocalSendMessageJob::LocalSendMessageJob()
 // 0x0041A6F8 (deleting dtor)
 nn::pia::local::LocalSendMessageJob::~LocalSendMessageJob()
 {
-    if (m_pBuffer != nullptr) {
+    if (m_pBuffer != NULL) {
         common::DeleteArray(m_pBuffer);
-        m_pBuffer = nullptr;
+        m_pBuffer = NULL;
     }
-}
-
-// 0x007311D0
-void nn::pia::local::LocalSendMessageJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

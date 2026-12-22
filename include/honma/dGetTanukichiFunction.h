@@ -13,7 +13,7 @@ class GetTanukichiFunction : public ::BsNpcMgr::NpcForeachFunction
 {
 public:
     explicit GetTanukichiFunction(AcNpcSpHonma* owner) : m_pOwner(owner) {}
-    void Invoke(AcNpc* npc) override; // 0x005A4224 slot 0x00
+    void Invoke(AcNpc* npc); // 0x005A4224 slot 0x00
 
     AcNpcSpHonma* m_pOwner; // 0x4 (its m_pTanukichi is set)
 };

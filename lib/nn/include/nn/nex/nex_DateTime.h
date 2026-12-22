@@ -32,6 +32,7 @@ public:
     // (inline) the packed value
     explicit DateTime(u64 value) : m_Value(value) {}
     DateTime(const nn::nex::DateTime& other); // 0x003D4B40 | fefates:callgraph [tier C]
+    ~DateTime() {}
     // (year 1900-9999; an invalid date is s_pNever)
     DateTime(unsigned short year, unsigned char month, unsigned char day, unsigned char hour, unsigned char minute,
              unsigned char second); // 0x003D4B4C | fefates:bytes-fuzzy [tier B]
@@ -40,7 +41,29 @@ public:
     // the local time of the system
     static void GetSystemTime(nn::nex::DateTime& dateTime); // 0x003D494C | fefates:bytes [tier B]
     // the seconds since 2000-03-01 minus 59 days (with the leap day rule only before 2000)
-    u64 ToEpochTime() const; // 0x0072E644 | fefates:bytes [tier B]
+    // 0x0072E644 | fefates:bytes [tier B]
+    u64 ToEpochTime() const
+    {
+        s32 year = GetYear() - 2000;
+        s32 month = GetMonth();
+        s32 shiftedMonth;
+        if (month <= 2) {
+            shiftedMonth = month + 9;
+            year--;
+        } else {
+            shiftedMonth = month - 3;
+        }
+        s32 leapDay = 1;
+        if (year < 0 && year % 400 != 0) {
+            if (year % 100 == 0) {
+                leapDay = 0;
+            } else if ((year & 3) != 0) {
+                leapDay = 0;
+            }
+        }
+        s32 days = (year / 100) * 146097 / 4 + (year % 100) * 1461 / 4 + (153 * shiftedMonth + 2) / 5 + (GetDay() - 1) + leapDay + 59;
+        return static_cast<s64>(days) * 86400 + GetSecond() + (static_cast<u64>(GetMinute()) * 60 + static_cast<u64>(GetHour()) * 3600);
+    }
     operator unsigned long long() const; // 0x0072E99C | fefates:callseq-callee [tier B]
     // the packed value (a second copy of the conversion; the name is ours)
     u64 GetValue() const; // 0x003D4C58
@@ -54,7 +77,15 @@ public:
     // the date and time of seconds since 1970-01-01
     void SetUnixTime(s64 seconds); // 0x003D4A64
     // the date as an nn::fnd::DateTime (the epoch of fnd if it is invalid)
-    nn::fnd::DateTime ToFndDateTime() const; // 0x0072E7D8
+    // 0x0072E7D8
+    nn::fnd::DateTime ToFndDateTime() const
+    {
+        nn::fnd::DateTime dateTime = nn::fnd::DateTime::MIN_DATETIME;
+        if (nn::fnd::DateTime::IsValidParameters(GetYear(), GetMonth(), GetDay(), GetHour(), GetMinute(), GetSecond(), 0)) {
+            dateTime = nn::fnd::DateTime(GetYear(), GetMonth(), GetDay(), GetHour(), GetMinute(), GetSecond(), 0);
+        }
+        return dateTime;
+    }
 
     // the fields (inline in the original; armlink placed copies at the end of the code)
     u8 GetDay() const; // 0x0072E904

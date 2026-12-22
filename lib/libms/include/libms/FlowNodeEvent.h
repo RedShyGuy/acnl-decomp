@@ -16,8 +16,8 @@ public:
 
     virtual ~FlowNodeEvent();
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasNext() const { return m_pNode->next != NONE; } // 0x00756994 (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u16 GetNext() const { return m_pNode->next; } // 0x007569B0 (name is ours)
+    bool HasNext() const { return m_pNode->next != NONE; } // 0x00756994 (name is ours)
+    u16 GetNext() const { return m_pNode->next; } // 0x007569B0 (name is ours)
 };
 ASSERT_SIZE(FlowNodeEvent, 0x8);
 

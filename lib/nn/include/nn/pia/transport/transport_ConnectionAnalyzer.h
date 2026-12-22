@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/transport/transport_ConnectionAnalysisData.h"
+#include "nn/pia/transport/transport_Transport.h"
 
 namespace nn {
 namespace pia {

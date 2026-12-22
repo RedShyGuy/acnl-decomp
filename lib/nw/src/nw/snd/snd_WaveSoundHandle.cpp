@@ -7,14 +7,14 @@ namespace snd {
 // 0x00132530 | fefates:bytes [tier B]
 void nw::snd::WaveSoundHandle::DetachSound()
 {
-    if (m_pSound == nullptr) {
+    if (m_pSound == NULL) {
         return;
     }
     if (m_pSound->m_pTempSpecialHandle == this) {
-        m_pSound->m_pTempSpecialHandle = nullptr;
+        m_pSound->m_pTempSpecialHandle = NULL;
     }
-    if (m_pSound != nullptr) {
-        m_pSound = nullptr;
+    if (m_pSound != NULL) {
+        m_pSound = NULL;
     }
 }
 

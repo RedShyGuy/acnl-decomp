@@ -22,13 +22,13 @@ class BsMenuMapVillage : public ::Base, public ::state::Mode<BsMenuMapVillage>
 {
 public:
     // (inlined in Create<BsMenuMapVillage> 0x007F024C)
-    DECOMP_ALWAYS_INLINE BsMenuMapVillage();
-    ~BsMenuMapVillage() override; // 0x002B401C slot 0x00
+    inline BsMenuMapVillage();
+    ~BsMenuMapVillage(); // 0x002B401C slot 0x00
     // 0x002B400C slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002B38BC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002B3D68 slot 0x18
-    oml::framework::Result Calc() override; // 0x002B3C68 slot 0x24
-    oml::framework::Result Draw() override; // 0x002B3878 slot 0x30
+    oml::framework::Result Initialize(); // 0x002B38BC slot 0x0C
+    oml::framework::Result Finalize(); // 0x002B3D68 slot 0x18
+    oml::framework::Result Calc(); // 0x002B3C68 slot 0x24
+    oml::framework::Result Draw(); // 0x002B3878 slot 0x30
 
     // (called by BsMenuMap) the map goes out / comes in again, an icon is chosen with the cursor
     void Close(); // 0x002B3B9C

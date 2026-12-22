@@ -38,7 +38,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitForCa
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     m_pCallContext->SignalCancel();
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -54,18 +54,18 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitDestr
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     case common::CallContext::STATE_CALL_SUCCESS:
         m_pCallContext->SignalSuccess(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
             LocalNetwork::s_pInstance->m_pMigrationManager->ClearNodeInfo();
         }
         break;
     case common::CallContext::STATE_CALL_FAILURE:
         m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     case common::CallContext::STATE_CALL_CANCEL:
         m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -127,7 +127,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitUntil
     if (LocalNetwork::s_pInstance->m_pNetworkManager->GetNodeNum() == 1 || GetElapsedMSec(m_StartTime) > TIMEOUT_MSEC) {
         if (LocalNetwork::s_pInstance->m_pBackgroundProcessJob->StartupDestroyNetwork(m_pBackgroundCallContext).IsFailure()) {
             m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             if (m_IsHostMigration) {
                 LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
             }
@@ -163,11 +163,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalDestroyNetworkJob::WaitUntil
 void nn::pia::local::LocalDestroyNetworkJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_IsHostMigration) {
         LocalNetwork::s_pInstance->m_pMigrationManager->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
@@ -194,7 +194,7 @@ nn::Result nn::pia::local::LocalDestroyNetworkJob::Startup(nn::pia::common::Call
 }
 
 // 0x0041E408
-nn::pia::local::LocalDestroyNetworkJob::LocalDestroyNetworkJob() : m_pCallContext(nullptr), m_SendTime(), m_StartTime(), m_UpdateSessionTime(), m_IsHostMigration(false)
+nn::pia::local::LocalDestroyNetworkJob::LocalDestroyNetworkJob() : m_pCallContext(NULL), m_SendTime(), m_StartTime(), m_UpdateSessionTime(), m_IsHostMigration(false)
 {
     m_pBackgroundCallContext = common::NewObject<common::CallContext>();
 }
@@ -203,15 +203,9 @@ nn::pia::local::LocalDestroyNetworkJob::LocalDestroyNetworkJob() : m_pCallContex
 // 0x0041E474 (deleting dtor)
 nn::pia::local::LocalDestroyNetworkJob::~LocalDestroyNetworkJob()
 {
-    if (m_pBackgroundCallContext != nullptr) {
+    if (m_pBackgroundCallContext != NULL) {
         common::DeleteObject(m_pBackgroundCallContext);
     }
-}
-
-// 0x007315C4
-void nn::pia::local::LocalDestroyNetworkJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

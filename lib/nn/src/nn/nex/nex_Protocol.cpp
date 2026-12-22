@@ -6,12 +6,11 @@
 #include "nn/nex/nex_ProtocolCallContext.h"
 #include "nn/nex/nex_ProtocolRequestBroker.h"
 #include "nn/nex/nex_ProtocolRequestBrokerInterface.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_FAILURE = qResult::FAILURE;
 // the outcome byte of a response
 const u8 OUTCOME_FAILURE = 0;
 const u8 OUTCOME_SUCCESS = 1;
@@ -160,12 +159,6 @@ void nn::nex::Protocol::vf_0x44()
 void nn::nex::Protocol::vf_0x48()
 {
     // nothing to do in this build
-}
-
-// 0x0072E9E8
-nn::nex::Protocol* nn::nex::Protocol::Clone()
-{
-    return nullptr;
 }
 
 // 0x0072E9F0 | fefates:bytes [tier B]

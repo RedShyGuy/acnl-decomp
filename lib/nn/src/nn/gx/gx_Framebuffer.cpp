@@ -2,7 +2,7 @@
 #include "nn/gx/gx_Api.h"
 #include "nn/gx/detail/gx_Inline.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
-#include <cstring>
+#include <string.h>
 
 // The framebuffer manager of the GL functions.
 
@@ -55,12 +55,12 @@ FramebufferManager* s_pFramebufferManager;
 // 0x0012E4E4 (name is ours)
 Framebuffer* CreateFramebuffer()
 {
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
-    if (pAllocate == nullptr) {
-        return nullptr;
+    GxAllocateFunction pAllocate = s_pAllocate;
+    if (pAllocate == NULL) {
+        return NULL;
     }
     Framebuffer* p = static_cast<Framebuffer*>(pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_OBJECT, 0, sizeof(Framebuffer)));
-    if (p != nullptr) {
+    if (p != NULL) {
         memset(p, 0, sizeof(Framebuffer));
     }
     return p;
@@ -76,11 +76,11 @@ int __fb_initializeFBManager(void* pMemory)
 {
     s_pFramebufferManager = static_cast<FramebufferManager*>(pMemory);
     Framebuffer* pFramebuffer = CreateFramebuffer();
-    if (pFramebuffer == nullptr) {
+    if (pFramebuffer == NULL) {
         return -1;
     }
     pFramebuffer->m_Unknown0x20 = 0;
-    pFramebuffer->m_pNext = nullptr;
+    pFramebuffer->m_pNext = NULL;
     FramebufferManager* pManager = s_pFramebufferManager;
     pManager->m_pFramebuffers = pFramebuffer;
     pManager->m_Unknown0x4 = 0;
@@ -105,11 +105,11 @@ Surface* __fb_getCurrentFBDepthSurface()
 // 0x0013D848 | nintendogs:bytes [tier B]
 void __fb_detachSurfaceContainer(Surface* pSurface)
 {
-    if (pSurface == nullptr) {
+    if (pSurface == NULL) {
         return;
     }
     FramebufferManager* pManager = s_pFramebufferManager;
-    for (Framebuffer* p = pManager->m_pFramebuffers; p != nullptr; p = p->m_pNext) {
+    for (Framebuffer* p = pManager->m_pFramebuffers; p != NULL; p = p->m_pNext) {
         for (s32 i = 0; i < static_cast<s32>(ATTACHMENT_COUNT); i++) {
             FramebufferAttachment* pAttachment = &p->m_Attachments[i];
             if (pAttachment->m_pSurface != pSurface) {
@@ -118,7 +118,7 @@ void __fb_detachSurfaceContainer(Surface* pSurface)
             if (pManager->m_pCurrent == p) {
                 s_pGlState->m_DirtyFlags |= DIRTY_FRAMEBUFFER;
             }
-            pAttachment->m_pSurface = nullptr;
+            pAttachment->m_pSurface = NULL;
             pAttachment->_unknown0x0[0] = 0;
             pAttachment->_unknown0x0[1] = 0;
             pAttachment->_unknown0x0[2] = 0;
@@ -137,19 +137,19 @@ void __fbv_validateFBValidator(const u32* pDirtyFlags)
     GLsizei width = 0;
     GLsizei height = 0;
     GLenum status;
-    if (pColor == nullptr && pFramebuffer->m_Attachments[ATTACHMENT_DEPTH].m_pSurface == nullptr) {
+    if (pColor == NULL && pFramebuffer->m_Attachments[ATTACHMENT_DEPTH].m_pSurface == NULL) {
         status = STATUS_INCOMPLETE_MISSING_ATTACHMENT;
     } else {
         status = STATUS_INCOMPLETE_ATTACHMENT;
         Surface* pDepth = pFramebuffer->m_Attachments[ATTACHMENT_DEPTH].m_pSurface;
-        if (pColor != nullptr) {
+        if (pColor != NULL) {
             if (!IsSurfaceReady(pColor)) {
                 goto done;
             }
             width = pColor->m_Width;
             height = pColor->m_Height;
         }
-        if (pDepth != nullptr) {
+        if (pDepth != NULL) {
             if (!IsSurfaceReady(pDepth)) {
                 goto done;
             }
@@ -179,12 +179,12 @@ done:
     width = 0;
     height = 0;
     // a new buffer: the old ones are flushed and invalidated first
-    if ((pColor != nullptr && pState->m_ColorAddress != pColor->m_Address) || (pDepth != nullptr && pState->m_DepthAddress != pDepth->m_Address) ||
+    if ((pColor != NULL && pState->m_ColorAddress != pColor->m_Address) || (pDepth != NULL && pState->m_DepthAddress != pDepth->m_Address) ||
         (pState->m_UpdatedStates & STATE_FRAMEBUFFER) != 0) {
         PutCommand(1, COMMAND_FRAMEBUFFER_FLUSH);
         PutCommand(1, COMMAND_FRAMEBUFFER_INVALIDATE);
     }
-    if (pFramebuffer->m_Attachments[ATTACHMENT_COLOR].m_pSurface == nullptr) {
+    if (pFramebuffer->m_Attachments[ATTACHMENT_COLOR].m_pSurface == NULL) {
         pState->m_HasColorBuffer = false;
     } else {
         pState->m_HasColorBuffer = true;
@@ -215,7 +215,7 @@ done:
         width = pColor->m_Width;
         height = pColor->m_Height;
     }
-    if (pFramebuffer->m_Attachments[ATTACHMENT_DEPTH].m_pSurface == nullptr) {
+    if (pFramebuffer->m_Attachments[ATTACHMENT_DEPTH].m_pSurface == NULL) {
         pState->m_HasDepthBuffer = false;
         pState->m_HasStencilBuffer = false;
     } else {

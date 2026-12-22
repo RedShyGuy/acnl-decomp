@@ -67,7 +67,7 @@ inline nn::Result nn::gxlow::CTR::InterruptRelayQueueRx::TryDequeue(u8* pId)
 void nn::gxlow::CTR::InterruptReceiver::Initialize()
 {
     m_Lock.Initialize();
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     for (u32 i = 0; i < HANDLER_COUNT; i++) {
         m_Handlers[i] = 0;
     }
@@ -97,7 +97,6 @@ void nn::gxlow::CTR::InterruptReceiver::Initialize()
     m_IsFirstInitialization = (result == nn::Result(RESULT_FIRST_INITIALIZATION));
 
     m_Thread.Start(ReceiverThreadFunc, reinterpret_cast<uptr>(this), reinterpret_cast<uptr>(m_Stack + STACK_SIZE), THREAD_PRIORITY);
-    m_Lock.Exit();
 }
 
 // 0x0013142C | fefates:bytes [tier B]
@@ -130,7 +129,7 @@ void nn::gxlow::CTR::InterruptReceiver::ReceiverThreadFunc(uptr param)
             if (result == nn::Result(RESULT_QUEUE_EMPTY)) {
                 break;
             }
-            self->m_Lock.Enter();
+            nn::os::CriticalSection::ScopedLock lock(self->m_Lock);
             if (self->m_Handlers[id] != 0) {
                 self->m_Handlers[id]();
             }
@@ -139,7 +138,6 @@ void nn::gxlow::CTR::InterruptReceiver::ReceiverThreadFunc(uptr param)
             if (state == HANDLER_STATE_WAITING) {
                 self->m_HandlerDoneEvent.Signal();
             }
-            self->m_Lock.Exit();
         }
     }
 }

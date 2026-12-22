@@ -8,7 +8,7 @@ namespace event {
 class EventAnniversary;
 
 // the events (names after the event lists of Nookipedia and animalcrossingwiki.de for New Leaf - Welcome amiibo)
-enum EventId : u8
+enum EventId
 {
     EVENT_ID_FISHING_TOURNEY = 0, // 3rd Saturday of January, March, May, November, 2nd of February, April, October, December
     EVENT_ID_MOTHERS_DAY = 1, // 2nd Sunday of May; UK: Mothering Sunday, Spain: 1st, France: last Sunday of May; Korea: Parents' Day (May 8)

@@ -22,7 +22,7 @@
 #include "Sv/dSvNpc.h"
 #include "Sv/dSvPlayer.h"
 
-#include <cstring>
+#include <string.h>
 
 // What the arms of a NPC with a coffee do when an animation begins (class name after the RTTI of its delegate, the function
 // name is ours).
@@ -49,22 +49,22 @@ const f32 PUT_AWAY_SOUND_FRAME = 9.0f;
 const u32 SPECIAL_NUM = 72;
 
 // the NPC plays the animation / waits / turns to the angle
-DECOMP_ALWAYS_INLINE void PlayAnim(AcNpc* npc, u16 animId)
+inline void PlayAnim(AcNpc* npc, u16 animId)
 {
     npc->m_Action.RequestState13(0, animId, 2, 0.0f, g_Unknown8816A4, 0);
 }
 
-DECOMP_ALWAYS_INLINE void PlayWait(AcNpc* npc)
+inline void PlayWait(AcNpc* npc)
 {
     npc->m_Action.RequestState0(0, g_Unknown8816A4);
 }
 
-DECOMP_ALWAYS_INLINE void TurnTo(AcNpc* npc, s16 angle)
+inline void TurnTo(AcNpc* npc, s16 angle)
 {
     npc->m_Action.RequestState4(0, &angle, &g_Unknown9547E2, 0, g_Unknown8816A4);
 }
 
-DECOMP_ALWAYS_INLINE void SetHandState(const NpcDemoDollTalkRecept::ItemEvent* event, AcNpc* npc, u8 state)
+inline void SetHandState(const NpcDemoDollTalkRecept::ItemEvent* event, AcNpc* npc, u8 state)
 {
     BsHandItem::s_pInstance->SetState(event->handIndex, npc, state);
 }
@@ -101,7 +101,7 @@ void NpcDemoDollTalkRecept::SetNpcs(NpcList* npcs)
     m_pNpcs = npcs;
 }
 
-DECOMP_ALWAYS_INLINE void NpcDemoDollTalkRecept::Look(const Command::Args* args)
+inline void NpcDemoDollTalkRecept::Look(const Command::Args* args)
 {
     AcNpc* npc = GetNpc(args->pair.npc);
     AcNpc* target = GetNpc(args->pair.target);
@@ -418,13 +418,13 @@ void NpcDemoDollTalkRecept::vf_0x144()
     // empty (in the original too)
 }
 
-DECOMP_ALWAYS_INLINE void NpcDemoDollTalkRecept::DollItemCtrl::SetItem(const SvFgName& item, u8 wrap)
+inline void NpcDemoDollTalkRecept::DollItemCtrl::SetItem(const SvFgName& item, u8 wrap)
 {
     m_Item = item;
     m_Wrap = wrap;
 }
 
-DECOMP_ALWAYS_INLINE void NpcDemoDollTalkRecept::DollItemCtrl::PlayPass(AcNpc* giver)
+inline void NpcDemoDollTalkRecept::DollItemCtrl::PlayPass(AcNpc* giver)
 {
     m_IsFish = m_Item.GetKind() == item::KIND_FISH;
     PlayAnim(giver, m_IsFish ? HumanAnimName::TRANS_PASS1 : HumanAnimName::TRANS_PASS_1);

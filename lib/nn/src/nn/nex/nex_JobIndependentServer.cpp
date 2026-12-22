@@ -6,28 +6,21 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_ErrorCodeConverter.h"
 #include "nn/nex/nex_IndependentServer.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_HttpStatus.h"
 #include "nn/os/CTR/detail/detail_Api.h"
 #include "nn/svc/svc_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results of the job (the names are ours)
-const int RESULT_TIMEOUT = static_cast<int>(0x8001000B);
-const int RESULT_REQUEST_FAILED = static_cast<int>(0x8001000C);
-const int RESULT_RESTRICTED = static_cast<int>(0x80650013);
-const int RESULT_AUTHENTICATION_REJECTED = static_cast<int>(0x80680001);
-const int RESULT_FRIENDS_SERVER_ERROR = static_cast<int>(0x80680003);
-const int RESULT_FRIENDS_SERVER_ERROR_260 = static_cast<int>(0x80680004);
-const int RESULT_FRIENDS_SERVER_ERROR_261 = static_cast<int>(0x80680005);
 // the friends server is busy with another request
 const u32 RESULT_FRIENDS_BUSY = 0xC8A0C7F0;
 // the result of the login of a console that is logged in already
 const u32 RESULT_ALREADY_LOGGED_IN = 0xD8A0C4F5;
 // the successful results of the friends server
-const s32 HTTP_STATUS_OK = 200;
 const s32 GAME_AUTHENTICATION_SUCCESS = 1;
 const s32 SERVICE_LOCATOR_SUCCESS = 7;
 // the descriptions of failed friends requests with their own results
@@ -35,8 +28,6 @@ const u32 DESCRIPTION_260 = 260;
 const u32 DESCRIPTION_261 = 261;
 // the description of a wait that timed out
 const u32 DESCRIPTION_TIMEOUT = 0x3FE;
-// the time between the tests of a waiting step (ms)
-const int WAIT_TIME = 250;
 // the service of the service locator request
 const char* const SERVICE_LOCATOR_PREFIX = "0000";
 // the network error codes of rejected authentications (by HTTP status / by result)
@@ -85,7 +76,7 @@ void nn::nex::JobIndependentServer::Start()
 // 0x00396A60 (name is ours)
 void nn::nex::JobIndependentServer::WaitForLogin()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -94,7 +85,7 @@ void nn::nex::JobIndependentServer::WaitForLogin()
         return;
     }
     nn::Result waitResult = nn::svc::WaitSynchronization1(m_Event.GetHandle(), 0);
-    if (waitResult.IsFailure()) {
+    if (IsFailure(waitResult)) {
         nn::os::CTR::detail::HandleInternalError(waitResult);
     }
     if (waitResult.GetDescription() == DESCRIPTION_TIMEOUT) {
@@ -103,7 +94,7 @@ void nn::nex::JobIndependentServer::WaitForLogin()
     }
     m_Event.Close();
     nn::Result result = nn::friends::CTR::detail::GetLastResponseResult();
-    if (result.IsSuccess() || result.GetPrintableBits() == RESULT_ALREADY_LOGGED_IN) {
+    if (IsSuccess(result) || result.GetPrintableBits() == RESULT_ALREADY_LOGGED_IN) {
         SetStep(Step(&JobIndependentServer::RequestGameAuthentication, ""));
     } else {
         m_pServer->m_LastErrorCode = nn::friends::CTR::detail::ResultToErrorCode(result);
@@ -117,11 +108,11 @@ void nn::nex::JobIndependentServer::WaitForLogin()
 // 0x00396BDC (name is ours)
 void nn::nex::JobIndependentServer::RequestGameAuthentication()
 {
-    wchar_t name[12] = {};
+    wchar_t name[12] = {0};
     m_Event.Initialize(nn::os::RESET_TYPE_ONESHOT);
     m_Event.ClearSignal();
     nn::Result result = nn::friends::CTR::detail::RequestGameAuthenticationWithoutLogin(&m_Event, m_GameServerId, name, 0, 0);
-    if (result.IsSuccess()) {
+    if (IsSuccess(result)) {
         SetStep(Step(&JobIndependentServer::WaitForGameAuthentication, ""));
         return;
     }
@@ -129,7 +120,7 @@ void nn::nex::JobIndependentServer::RequestGameAuthentication()
         CompleteJob(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -140,14 +131,14 @@ void nn::nex::JobIndependentServer::RequestGameAuthentication()
 // 0x00396D58 (name is ours)
 void nn::nex::JobIndependentServer::RequestServiceLocator()
 {
-    char keyHash[12] = {};
+    char keyHash[12] = {0};
     char service[8];
     std::memcpy(service, SERVICE_LOCATOR_PREFIX, sizeof(service));
     m_Event.Initialize(nn::os::RESET_TYPE_ONESHOT);
     m_Event.ClearSignal();
     std::strncpy(keyHash, m_pAccessKey, 8);
     nn::Result result = nn::friends::CTR::detail::RequestServiceLocatorWithoutLogin(&m_Event, m_GameServerId, keyHash, service, 0, 0);
-    if (result.IsSuccess()) {
+    if (IsSuccess(result)) {
         SetStep(Step(&JobIndependentServer::WaitForServiceLocator, ""));
         return;
     }
@@ -155,7 +146,7 @@ void nn::nex::JobIndependentServer::RequestServiceLocator()
         CompleteJob(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -166,7 +157,7 @@ void nn::nex::JobIndependentServer::RequestServiceLocator()
 // 0x00396EE4 (name is ours)
 void nn::nex::JobIndependentServer::WaitForGameAuthentication()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -202,7 +193,7 @@ void nn::nex::JobIndependentServer::WaitForGameAuthentication()
 // 0x00397108 (name is ours)
 void nn::nex::JobIndependentServer::WaitForServiceLocator()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -241,7 +232,7 @@ void nn::nex::JobIndependentServer::WaitForServiceLocator()
 void nn::nex::JobIndependentServer::CompleteJob(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         IndependentServer* pServer = m_pServer;
         if (pServer->m_LastErrorCode == 0) {
             if (result.m_Code == RESULT_AUTHENTICATION_REJECTED) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalSessionSearchCriteria.h"
 #include "nn/pia/session/session_CommonMatchmakeSession.h"
 
@@ -25,7 +26,7 @@ class LocalMatchmakeSession : public ::nn::pia::session::CommonMatchmakeSession
 {
 public:
     // the running call of the network
-    enum Request : u8
+    enum Request
     {
         REQUEST_NONE = 0,
         REQUEST_CREATE = 1,
@@ -59,15 +60,29 @@ public:
     virtual bool IsModifyAttributeCompleted(); // 0x0041C508 slot 0x5C
     virtual nn::Result vf_0x60(nn::pia::common::CallContext* pCallContext, u32 sessionId); // 0x0041C3B0 slot 0x60
     virtual bool vf_0x64(u32 index, u32* pValue); // 0x0041C500 slot 0x64
-    virtual u16 vf_0x68() const; // 0x00731230 slot 0x68
+    virtual u16 vf_0x68() const { return 0; } // 0x00731230 slot 0x68
     virtual nn::Result vf_0x74(u32 value); // 0x0041C9E8 slot 0x74
     virtual nn::Result vf_0x78(nn::pia::common::CallContext* pCallContext, u32 sessionId); // 0x0041C7B0 slot 0x78
     // the participation is open (LocalNetwork::GetParticipationState)
     virtual bool vf_0x7C(); // 0x0041C9F0 slot 0x7C
     // the local station is the host of the network
-    virtual bool vf_0x88() const; // 0x007311E8 slot 0x88
+    // 0x007311E8 slot 0x88
+    virtual bool vf_0x88() const
+    {
+        if (!common::IsValidPointer(m_pNetwork)) {
+            return false;
+        }
+        return m_pNetwork->IsHost();
+    }
     // the transport id of the host of the network (255 without a network)
-    virtual u32 vf_0x90() const; // 0x0073120C slot 0x90
+    // 0x0073120C slot 0x90
+    virtual u32 vf_0x90() const
+    {
+        if (!common::IsValidPointer(m_pNetwork)) {
+            return 255;
+        }
+        return m_pNetwork->m_pNetworkManager->m_HostTransportId;
+    }
     virtual nn::Result vf_0xA4(); // 0x0041CB2C slot 0xA4
     // the network setting of the session setting (CreateSessionJob)
     virtual void SetCreateSessionSetting(const nn::pia::local::LocalCreateSessionSetting* pSetting); // 0x0041CAA4 slot 0xA8

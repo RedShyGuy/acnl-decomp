@@ -14,9 +14,9 @@ public:
     // 0x00248744
     // 0x00248734 (deleting dtor)
     virtual ~SoundTv07Hero();
-    virtual void Start() override; // 0x0024837C slot 0x08
-    virtual void OnLoaded() override; // 0x00248724 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x00248400 slot 0x10
+    virtual void Start(); // 0x0024837C slot 0x08
+    virtual void OnLoaded(); // 0x00248724 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x00248400 slot 0x10
 
     u16 m_IsTrackMuted; // 0xE2 the track bits 63 of the music are muted (changes every second scene change)
     u16 m_ChangeCount;  // 0xE4

@@ -23,7 +23,7 @@ void nn::ngc::ProfanityFilterTemporaryPool::Free(void* buffer, u32 unitCount)
 
 namespace {
 // unitCount free units in a row from the units begin to end (name is ours)
-DECOMP_ALWAYS_INLINE void* AllocateIn(ProfanityFilterTemporaryPool* pool, u32 begin, u32 end, u32 unitCount)
+inline void* AllocateIn(ProfanityFilterTemporaryPool* pool, u32 begin, u32 end, u32 unitCount)
 {
     u8* usedMap = pool->m_UsedMap;
     for (u32 index = begin; index < end; index++) {

@@ -20,14 +20,14 @@ public:
 
     BsTourFieldResMgr(); // 0x002CB260
     virtual ~BsTourFieldResMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Calc() override; // 0x002CB258 slot 0x24
-    oml::framework::Result Draw() override; // 0x002CB250 slot 0x30
-    bool StartInitialize() override; // 0x002CACCC slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x002CA624 slot 0x44
-    bool EndInitialize() override; // 0x002CA610 slot 0x48
-    bool StartFinalize() override; // 0x002CB070 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002CB068 slot 0x50
-    bool EndFinalize() override; // 0x002CAEC0 slot 0x54
+    oml::framework::Result Calc(); // 0x002CB258 slot 0x24
+    oml::framework::Result Draw(); // 0x002CB250 slot 0x30
+    bool StartInitialize(); // 0x002CACCC slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x002CA624 slot 0x44
+    bool EndInitialize(); // 0x002CA610 slot 0x48
+    bool StartFinalize(); // 0x002CB070 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002CB068 slot 0x50
+    bool EndFinalize(); // 0x002CAEC0 slot 0x54
 
     static BsTourFieldResMgr* GetInstance(); // 0x002CB058
     // the item layout of a file of the tour (NULL if it is not loaded)

@@ -12,9 +12,9 @@ public:
     FossilDigBuilder(Field* field, sead::Random* random, TourData* tourData) : PeninsulaBuilder(field, random, tourData)
     {
     }
-    ~FossilDigBuilder() override;
-    void Setup1C() override;
-    void Setup24() override;
+    ~FossilDigBuilder();
+    void Setup1C();
+    void Setup24();
 };
 ASSERT_SIZE(FossilDigBuilder, 0x10);
 } // namespace isfactory

@@ -9,7 +9,7 @@ namespace transport {
 // messages big endian). The type name is from the signatures; the members are ours.
 // The protocol types. The names are from PacketAnalysisData::Print (BANDWIDTH_CHECKER from its
 // class, Print has no name for it); the enumerator names are ours.
-enum ProtocolType : u16
+enum ProtocolType
 {
     PROTOCOL_TYPE_RELAY = 0x0080,
     PROTOCOL_TYPE_KEEP_ALIVE = 0x00C0,

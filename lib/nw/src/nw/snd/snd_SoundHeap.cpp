@@ -67,7 +67,7 @@ void nw::snd::SoundHeap::DisposeCallbackFunc(void* pMemory, u32 size, void*)
 void* nw::snd::SoundHeap::Alloc(u32 size)
 {
     nn::os::CriticalSection::ScopedLock lock(m_CriticalSection);
-    return Alloc(size, DisposeCallbackFunc, nullptr);
+    return Alloc(size, DisposeCallbackFunc, NULL);
 }
 
 // 0x004D4F90 | nintendogs:bytes [tier B]

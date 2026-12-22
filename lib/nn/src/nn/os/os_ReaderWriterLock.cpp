@@ -9,68 +9,61 @@ namespace {
 
 // free for writing -> taken by a writer (the readers inside stay counted)
 struct TakeForWrite {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter <= 0) {
-            return false;
+        if (counter > 0) {
+            newCounter = -counter;
+            return true;
         }
-        counter = -counter;
-        return true;
+        return false;
     }
 };
 
 // taken by a writer -> free (the sign turns back)
 struct ReleaseFromWrite {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        counter = -counter;
+        newCounter = -counter;
         return true;
     }
 };
 
 // free -> taken by a writer, only without readers
 struct TakeForWriteIfFree {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter != 1) {
-            return false;
+        if (counter == 1) {
+            newCounter = -1;
+            return true;
         }
-        counter = -1;
-        return true;
+        return false;
     }
 };
 
 // one more reader, unless a writer has it
 struct AddReader {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
-        if (counter <= 0) {
-            return false;
+        if (counter > 0) {
+            newCounter = counter + 1;
+            return true;
         }
-        counter++;
-        return true;
+        return false;
     }
 };
 
 // one reader less (counted towards -1 while a writer waits)
 struct RemoveReader {
-    bool operator()(s32& counter) const
+    bool operator()(s32& newCounter, const s32& counter) const
     {
         if (counter >= 0) {
-            counter--;
+            newCounter = counter - 1;
         } else {
-            counter++;
+            newCounter = counter + 1;
         }
         return true;
     }
 };
-
-// sleeps while the counter is below value
-void WaitWhileLessThan(volatile s32* counter, s32 value)
-{
-    nn::svc::ArbitrateAddress(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(counter),
-                              ARBITRATION_TYPE_WAIT_IF_LESS_THAN, value, 0);
-}
 
 } // namespace
 
@@ -103,11 +96,11 @@ void nn::os::ReaderWriterLock::LockForWrite()
 {
     // close the lock for new readers (or wait until another writer is done)
     while (!detail::AtomicUpdateConditional(&mCounter, TakeForWrite())) {
-        WaitWhileLessThan(&mCounter, 0);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0);
     }
     // wait until the readers inside have left
     while (mCounter != -1) {
-        WaitWhileLessThan(&mCounter, -1);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, -1);
     }
 }
 
@@ -115,7 +108,7 @@ void nn::os::ReaderWriterLock::LockForWrite()
 void nn::os::ReaderWriterLock::UnlockForWrite()
 {
     detail::AtomicUpdateConditional(&mCounter, ReleaseFromWrite());
-    detail::ArbitrateSignal(&mCounter, -1);
+    detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, -1);
 }
 
 // 0x0013658C (name is ours)
@@ -128,7 +121,7 @@ bool nn::os::ReaderWriterLock::TryLockForWrite()
 void nn::os::ReaderWriterLock::LockForRead()
 {
     while (!detail::AtomicUpdateConditional(&mCounter, AddReader())) {
-        WaitWhileLessThan(&mCounter, 0);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0);
     }
 }
 
@@ -138,7 +131,7 @@ void nn::os::ReaderWriterLock::UnlockForRead()
     detail::AtomicUpdateConditional(&mCounter, RemoveReader());
     // the last reader lets a waiting writer in
     if (mCounter == -1) {
-        detail::ArbitrateSignal(&mCounter, -1);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, -1);
     }
 }
 

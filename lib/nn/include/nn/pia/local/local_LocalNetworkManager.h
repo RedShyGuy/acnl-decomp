@@ -4,9 +4,13 @@
 #include "nn/Result.h"
 #include "nn/os/os_Event.h"
 #include "nn/pia/common/common_CriticalSection.h"
+#include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_Time.h"
+#include "nn/pia/local/local_LocalConnectionStatus.h"
+#include "nn/pia/local/local_LocalNetworkSetting.h"
 #include "nn/pia/local/local_LocalNetworkTypes.h"
+#include "nn/pia/local/local_LocalSendMessageJob.h"
 
 namespace nn {
 namespace pia {
@@ -57,7 +61,7 @@ public:
     static const u8 TRANSPORT_ID_INVALID = 255;
 
     // the message types
-    enum MessageType : u8
+    enum MessageType
     {
         MESSAGE_TYPE_DATA = 1,
         MESSAGE_TYPE_UPDATE_SESSION = 17,
@@ -111,7 +115,11 @@ public:
     // all clients (name is ours)
     virtual nn::Result EjectAllClients() = 0; // slot 0x78
     virtual nn::Result CreateSessionId() = 0; // slot 0x7C
-    virtual void vf_0x80(); // 0x00731184 slot 0x80
+    // 0x00731184 slot 0x80
+    virtual void vf_0x80()
+    {
+        // empty (in the original too)
+    }
     virtual void SetupParams() = 0; // slot 0x84
     virtual nn::Result StartupImpl() = 0; // slot 0x88
     virtual void CleanupImpl() = 0; // slot 0x8C
@@ -155,7 +163,14 @@ public:
     // the application data part of the beacon (without the system data of pia)
     void RemoveBeaconSystemData(void* pBuffer, const void* pBeacon, u32 size) const; // 0x00730EFC (name after LocalMigrationManager's)
     // the number of the nodes in the connection status (name is ours)
-    u8 GetConnectedNodeNum(); // 0x00730F70
+    // 0x00730F70
+    u8 GetConnectedNodeNum()
+    {
+        m_ConnectionStatusCriticalSection.Lock();
+        u8 num = m_pConnectionStatus->GetNodeCount();
+        m_ConnectionStatusCriticalSection.Unlock();
+        return num;
+    }
     u32 GetConnectedTransportIdBitmap(bool isLocalExcluded) const; // 0x00730FB4 | fefates:bytes [tier B]
     u8 ConvertLocalNodeIdToTransportId(u16 nodeId) const; // 0x00731024 | fefates:bytes [tier B]
     u16 ConvertTransportIdToLocalNodeId(u8 transportId) const; // 0x007310A0 | fefates:bytes [tier B]

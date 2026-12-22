@@ -86,20 +86,20 @@ public:
 
     NpcModelBase(); // 0x0020674C
     // PlayAnim of HumanModel (with FLAG_UPPER_BODY in slot 1 from the bone chest), then the root and the callback
-    bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed, u8 morphType) override; // 0x0020639C slot 0x00
+    bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed, u8 morphType); // 0x0020639C slot 0x00
     // the frames of the animations and the face
-    void vf_0x08() override; // 0x004F14A0 slot 0x08
+    void vf_0x08(); // 0x004F14A0 slot 0x08
     // the animations are evaluated and the height offset follows the animation
-    void vf_0x0C() override; // 0x00206534 slot 0x0C
+    void vf_0x0C(); // 0x00206534 slot 0x0C
     // the world matrices with the head turned
-    void vf_0x10() override; // 0x001AC808 slot 0x10
+    void vf_0x10(); // 0x001AC808 slot 0x10
     // the model goes into the first sort group (after slot 0x4C)
-    void vf_0x14() override; // 0x004EE434 slot 0x14
-    HumanFaceAnimControl* GetFaceCtrl() override; // 0x0020630C slot 0x18
+    void vf_0x14(); // 0x004EE434 slot 0x14
+    HumanFaceAnimControl* GetFaceCtrl(); // 0x0020630C slot 0x18
     virtual ~NpcModelBase(); // 0x00206954 slot 0x1C
     // 0x002068B8 slot 0x20 (deleting dtor)
     // the world matrix (scaled by m_Scale in y and z), turned with the curve of the world at the root
-    void SetMtx(const nn::math::MTX34* mtx) override; // 0x00204228 slot 0x24
+    void SetMtx(const nn::math::MTX34* mtx); // 0x00204228 slot 0x24
     // (Unload)
     virtual bool vf_0x2C(); // 0x00304260 slot 0x2C
     // Load with info (the model index and the flag of the derived class)
@@ -194,7 +194,7 @@ public:
 
 private:
     // the common part of the setup functions (the old model is finalized, the new one built from loader)
-    DECOMP_ALWAYS_INLINE bool SetupModelImpl(g3d::ResourceLoader* loader, u16 modelIndex, u32 bufferOption,
+    inline bool SetupModelImpl(g3d::ResourceLoader* loader, u16 modelIndex, u32 bufferOption,
                                              ssys::ma::Allocator* allocator);
 };
 ASSERT_OFFSET(NpcModelBase, m_ResourceLoader, 0x15C);

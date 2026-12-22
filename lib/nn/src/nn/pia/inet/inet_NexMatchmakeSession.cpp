@@ -1,4 +1,5 @@
 #include "nn/pia/inet/inet_NexMatchmakeSession.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/nex/nex_AutoMatchmakeParam.h"
 #include "nn/nex/nex_CreateMatchmakeSessionParam.h"
 #include "nn/nex/nex_ErrorCodeConverter.h"
@@ -31,7 +32,7 @@
 #include "nn/pia/session/session_Session.h"
 #include "nn/pia/session/session_SessionInfoList.h"
 #include "pead/peadHeapMgr.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -71,7 +72,7 @@ inline bool IsExpired(const common::Time& deadline)
 
 inline void RemoveSessionEntry(u32 sessionId)
 {
-    if (session::Session::s_pInstance->m_pMeshLayerController != nullptr) {
+    if (session::Session::s_pInstance->m_pMeshLayerController != NULL) {
         static_cast<NexMatchMeshLayerController*>(session::Session::s_pInstance->m_pMeshLayerController)->RemoveSessionEntry(sessionId);
     }
 }
@@ -131,7 +132,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::Bind(nn::nex::NgsBridgeInterface*
 {
     m_pNgsBridge = pNgsBridge;
     nex::Credentials* pCredentials = pNgsBridge->GetCredentials();
-    if (pCredentials == nullptr) {
+    if (pCredentials == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (!m_pClient->Bind(pCredentials)) {
@@ -146,12 +147,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::vf_0x60(nn::pia::common::CallCont
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->FindBySingleID(&m_NexCallContext, sessionId, &m_Gathering)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -182,7 +183,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsFindGatheringCompleted(nn::nex::Gathe
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -193,7 +194,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::ModifyAttributeAsync(nn::pia::com
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     if (index >= NexCreateSessionSetting::ATTRIBUTE_NUM) {
@@ -201,7 +202,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::ModifyAttributeAsync(nn::pia::com
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->ModifyCurrentGameAttribute(&m_NexCallContext, sessionId, index, value)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -214,12 +215,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::OpenParticipationAsync(nn::pia::c
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->OpenParticipation(&m_NexCallContext, sessionId)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -232,12 +233,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::CloseParticipationAsync(nn::pia::
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->CloseParticipation(&m_NexCallContext, sessionId)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -258,16 +259,16 @@ bool nn::pia::inet::NexMatchmakeSession::vf_0x64(u32 index, u32* pValue)
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     }
     case nex::CallContext::STATE_SUCCESS: {
         nex::MatchmakeSession* pSession = static_cast<nex::MatchmakeSession*>(m_Gathering.Get());
         *pValue = pSession->GetAttribute(index);
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         pSession->Reset();
-        m_Gathering.m_pObject = nullptr;
+        m_Gathering.m_pObject = NULL;
         delete pSession;
         break;
     }
@@ -284,13 +285,13 @@ nn::Result nn::pia::inet::NexMatchmakeSession::FindSessionByOwnerAsync(nn::pia::
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     nex::ResultRange range(offset, num);
     if (!m_pClient->FindByOwner(&m_NexCallContext, ownerPrincipalId, range, m_pGatherings)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext->InitiateCall();
@@ -304,13 +305,13 @@ nn::Result nn::pia::inet::NexMatchmakeSession::GetJoinedSessionsAsync(nn::pia::c
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     m_pPrincipalIds->push_back(principalId);
     if (!m_pClient->GetPlayingSession(&m_NexCallContext, *m_pPrincipalIds, m_pPlayingSessions)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -330,12 +331,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::ClearSystemPasswordAsync(nn::pia:
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->ClearMatchmakeSessionSystemPassword(&m_NexCallContext, sessionId)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -364,7 +365,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsModifyAttributeCompleted()
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -383,13 +384,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsOpenParticipationCompleted()
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         m_Unknown0x4 = true;
         common::g_SessionStateMonitoringContent.m_Unknown0x3C9 = 1;
@@ -405,7 +406,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::AutoMatchmakeAsync(nn::pia::commo
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -425,7 +426,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::AutoMatchmakeAsync(nn::pia::commo
         break;
     }
     if (!isCalled) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -438,13 +439,13 @@ nn::Result nn::pia::inet::NexMatchmakeSession::JoinAsync(nn::pia::common::CallCo
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     m_pJoinParam->m_GatheringId = sessionId;
     if (!m_pClient->JoinMatchmakeSession(&m_NexCallContext, *m_pJoinParam, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     pCallContext->InitiateCall();
@@ -511,7 +512,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::UpdateSessionSettingAsync(nn::pia
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -520,7 +521,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::UpdateSessionSettingAsync(nn::pia
         return common::RESULT_INVALID_STATE;
     }
     if (!m_pClient->UpdateMatchmakeSession(&m_NexCallContext, *m_pUpdateParam)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -541,13 +542,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsCloseParticipationCompleted()
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         m_Unknown0x4 = false;
         common::g_SessionStateMonitoringContent.m_Unknown0x3C9 = 0;
@@ -563,14 +564,14 @@ nn::Result nn::pia::inet::NexMatchmakeSession::LeaveAsync(nn::pia::common::CallC
     nn::Result result;
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         result = common::RESULT_INVALID_ARGUMENT;
-    } else if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    } else if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         result = common::RESULT_INVALID_STATE;
     } else {
         m_pCallContext = pCallContext;
         m_SessionId = sessionId;
         if (!m_pClient->EndParticipation(&m_NexCallContext, m_SessionId, nex::String(L""))) {
             result = common::RESULT_UNREGISTER_FAILED;
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         } else {
             m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
             m_pCallContext->InitiateCall();
@@ -588,18 +589,18 @@ nn::Result nn::pia::inet::NexMatchmakeSession::BrowseAsync(nn::pia::common::Call
     if (!common::IsValidPointer(pCallContext)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pSearchCriteria->GetSize() == 0 || m_pResultRanges->GetSize() == 0) {
+    if (m_pSearchCriteria->size() == 0 || m_pResultRanges->size() == 0) {
         return common::RESULT_INVALID_STATE;
     }
     if (pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->BrowseMatchmakeSession(&m_NexCallContext, m_pSearchCriteria->front(), m_pResultRanges->front(), m_pGatherings)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext->InitiateCall();
@@ -613,7 +614,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::CreateAsync(nn::pia::common::Call
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -621,7 +622,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::CreateAsync(nn::pia::common::Call
     param.m_SourceMatchmakeSession = *m_pSourceSession;
     param.m_JoinMessage = m_pSourceSession->m_Description;
     if (!m_pClient->CreateMatchmakeSession(&m_NexCallContext, param, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -634,12 +635,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::GenerateSystemPasswordAsync(nn::p
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->GenerateMatchmakeSessionSystemPassword(&m_NexCallContext, sessionId, m_pSystemPassword)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -689,13 +690,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsFindSessionByOwnerCompleted()
         break;
     }
     case nex::CallContext::STATE_SUCCESS: {
-        for (nex::qList<GatheringHolder>::Node* pNode = m_pGatherings->GetFirst(); !m_pGatherings->IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (!pNode->m_Value.Get()->IsA(nex::String("MatchmakeSession"))) {
+        for (nex::qList<GatheringHolder>::iterator it = m_pGatherings->begin(); it != m_pGatherings->end(); ++it) {
+            if (!it->Get()->IsA(nex::String("MatchmakeSession"))) {
                 continue;
             }
-            const nex::MatchmakeSession* pSession = static_cast<const nex::MatchmakeSession*>(pNode->m_Value.Get());
+            const nex::MatchmakeSession* pSession = static_cast<const nex::MatchmakeSession*>(it->Get());
             NexSessionInfo* pInfo = static_cast<NexSessionInfoList*>(m_pSessionInfoList)->Add();
-            if (pInfo == nullptr) {
+            if (pInfo == NULL) {
                 break;
             }
             nex::qVector<u8> buffer(pSession->m_ApplicationBuffer.begin(), pSession->m_ApplicationBuffer.end());
@@ -719,7 +720,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsFindSessionByOwnerCompleted()
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_pGatherings->clear();
     m_NexCallContext.Reset();
     return true;
@@ -740,12 +741,12 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetJoinedSessionsCompleted(u32 numMax
         break;
     }
     case nex::CallContext::STATE_SUCCESS:
-        if (m_pPlayingSessions->GetSize() > numMax) {
+        if (m_pPlayingSessions->size() > numMax) {
             m_pCallContext->SignalFailure(common::RESULT_BUFFER_SHORTAGE);
         } else {
             u32 num = 0;
-            for (nex::qList<nex::PlayingSession>::Node* pNode = m_pPlayingSessions->GetFirst(); !m_pPlayingSessions->IsEnd(pNode); pNode = pNode->m_pNext) {
-                pSessionIds[num] = pNode->m_Value.GetMatchmakeSession()->m_Id;
+            for (nex::qList<nex::PlayingSession>::iterator it = m_pPlayingSessions->begin(); it != m_pPlayingSessions->end(); ++it) {
+                pSessionIds[num] = it->GetMatchmakeSession()->m_Id;
                 num++;
             }
             *pNum = num;
@@ -755,7 +756,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetJoinedSessionsCompleted(u32 numMax
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_pPlayingSessions->clear();
     m_pPrincipalIds->clear();
     m_NexCallContext.Reset();
@@ -768,7 +769,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::UpdateApplicationBufferAsync(nn::
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -778,7 +779,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::UpdateApplicationBufferAsync(nn::
         isFailed = !m_pClient->UpdateApplicationBuffer(&m_NexCallContext, sessionId, buffer);
     }
     if (isFailed) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -824,7 +825,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsClearSystemPasswordCompleted()
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -835,12 +836,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::GetOwnerAsync(nn::pia::common::Ca
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->FindBySingleID(&m_NexCallContext, sessionId, &m_Gathering)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
@@ -854,7 +855,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::vf_0x50(nn::pia::common::CallCont
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -862,7 +863,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::vf_0x50(nn::pia::common::CallCont
         return common::RESULT_INVALID_STATE;
     }
     if (!m_pClient->GetSessionURLs(&m_NexCallContext, sessionId, m_pSessionUrls)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -910,7 +911,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeCompleted(u32* pSessionI
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
@@ -928,7 +929,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeCompleted(u32* pSessionI
     nn::Result result = NexFacade::ConvertNexSessionKeyToSignatureSetting(pSession->m_SessionKey, &m_SignatureSetting);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
     } else {
         session::Session* pPiaSession = session::Session::s_pInstance;
@@ -936,7 +937,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeCompleted(u32* pSessionI
         m_Unknown0x3C = pPiaSession->m_Unknown0x8C == pSession->m_OwnerPrincipalId;
         if (m_IsHost ? !m_Unknown0x3C : m_Unknown0x3C) {
             m_pCallContext->SignalFailure(common::RESULT_HOST_OWNER_MISMATCH);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             m_NexCallContext.Reset();
         } else {
             m_Unknown0x38 = pSession->m_OwnerPrincipalId;
@@ -944,25 +945,25 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeCompleted(u32* pSessionI
             m_SessionId = pSession->m_Id;
             *pSessionId = m_SessionId;
             m_Unknown0x4 = pSession->m_IsOpenParticipation;
-            if (pApplicationData != nullptr && pApplicationDataSize != nullptr) {
+            if (pApplicationData != NULL && pApplicationDataSize != NULL) {
                 nex::qVector<u8> buffer;
                 buffer.assign(pSession->m_ApplicationBuffer.begin(), pSession->m_ApplicationBuffer.end());
                 std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
                 *pApplicationDataSize = buffer.end() - buffer.begin();
             }
-            if (pJointSessionId != nullptr && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
+            if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
                 if (!pSession->m_MatchmakeParam.GetParamLGFPC(pJointSessionId)) {
                     *pJointSessionId = 0;
                 }
             }
             m_pCallContext->SignalSuccess(nn::Result());
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             m_NexCallContext.Reset();
         }
     }
     if (m_MatchmakeSystemType == 2) {
-        m_SourceGathering.m_pObject = nullptr;
-        m_Gathering.m_pObject = nullptr;
+        m_SourceGathering.m_pObject = NULL;
+        m_Gathering.m_pObject = NULL;
     }
     return true;
 }
@@ -1018,13 +1019,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsJoinCompleted(u32* pJointSessionId, v
         }
         m_Unknown0x38 = pSession->m_OwnerPrincipalId;
         m_Unknown0x4 = pSession->m_IsOpenParticipation;
-        if (pApplicationData != nullptr && pApplicationDataSize != nullptr) {
+        if (pApplicationData != NULL && pApplicationDataSize != NULL) {
             nex::qVector<u8> buffer;
             buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
-            std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
+            nnnstdMemCpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
             *pApplicationDataSize = buffer.end() - buffer.begin();
         }
-        if (pJointSessionId != nullptr && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
+        if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
             if (!m_pMatchmakeSession->m_MatchmakeParam.GetParamLGFPC(pJointSessionId)) {
                 *pJointSessionId = 0;
             }
@@ -1035,7 +1036,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsJoinCompleted(u32* pJointSessionId, v
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1058,12 +1059,12 @@ bool nn::pia::inet::NexMatchmakeSession::IsUpdateSessionSettingCompleted()
         }
         m_pUpdateParam->Reset();
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_pUpdateParam->Reset();
         m_NexCallContext.Reset();
         return true;
@@ -1090,7 +1091,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsLeaveCompleted()
         }
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     }
     case nex::CallContext::STATE_SUCCESS:
@@ -1100,7 +1101,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsLeaveCompleted()
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     default:
         if (!IsExpired(m_Deadline)) {
@@ -1110,7 +1111,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsLeaveCompleted()
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     }
     RemoveSessionEntry(m_SessionId);
@@ -1124,14 +1125,14 @@ nn::Result nn::pia::inet::NexMatchmakeSession::UnregisterAsync(nn::pia::common::
     nn::Result result;
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         result = common::RESULT_INVALID_ARGUMENT;
-    } else if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    } else if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         result = common::RESULT_INVALID_STATE;
     } else {
         m_pCallContext = pCallContext;
         m_SessionId = sessionId;
         if (!m_pClient->UnregisterGathering(&m_NexCallContext, sessionId)) {
             result = common::RESULT_UNREGISTER_FAILED;
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         } else {
             m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
             m_pCallContext->InitiateCall();
@@ -1162,7 +1163,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::GetSessionStatusAsync(nn::pia::co
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_SessionId != sessionId) {
@@ -1170,7 +1171,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::GetSessionStatusAsync(nn::pia::co
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->GetMatchmakeSession(&m_NexCallContext, m_SessionId, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
@@ -1195,11 +1196,11 @@ bool nn::pia::inet::NexMatchmakeSession::IsBrowseCompleted()
         break;
     }
     case nex::CallContext::STATE_SUCCESS: {
-        for (nex::qList<GatheringHolder>::Node* pNode = m_pGatherings->GetFirst(); !m_pGatherings->IsEnd(pNode); pNode = pNode->m_pNext) {
-            const nex::MatchmakeSession* pSession = static_cast<const nex::MatchmakeSession*>(pNode->m_Value.Get());
+        for (nex::qList<GatheringHolder>::iterator it = m_pGatherings->begin(); it != m_pGatherings->end(); ++it) {
+            const nex::MatchmakeSession* pSession = static_cast<const nex::MatchmakeSession*>(it->Get());
             nex::qVector<u8> buffer(pSession->m_ApplicationBuffer.begin(), pSession->m_ApplicationBuffer.end());
             NexSessionInfo* pInfo = static_cast<NexSessionInfoList*>(m_pSessionInfoList)->Add();
-            if (pInfo == nullptr) {
+            if (pInfo == NULL) {
                 break;
             }
             SetSessionInfo(pInfo, pSession, buffer);
@@ -1222,7 +1223,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsBrowseCompleted()
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_pGatherings->clear();
     m_NexCallContext.Reset();
     return true;
@@ -1250,7 +1251,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsCreateCompleted(u32* pSessionId)
         nn::Result result = NexFacade::ConvertNexSessionKeyToSignatureSetting(m_pMatchmakeSession->m_SessionKey, &m_SignatureSetting);
         if (result.IsFailure()) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return true;
         }
         m_SessionId = m_pMatchmakeSession->m_Id;
@@ -1265,14 +1266,14 @@ bool nn::pia::inet::NexMatchmakeSession::IsCreateCompleted(u32* pSessionId)
         m_Unknown0x38 = pSession->m_OwnerPrincipalId;
         m_Unknown0x4 = pSession->m_IsOpenParticipation;
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1304,7 +1305,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGenerateSystemPasswordCompleted(wchar
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1346,7 +1347,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsUpdateApplicationBufferCompleted()
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1359,7 +1360,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::AutoMatchmakeWithParticipantsAsyn
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -1381,7 +1382,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::AutoMatchmakeWithParticipantsAsyn
         isCalled = m_pClient->AutoMatchmake(&m_NexCallContext, param, m_pMatchmakeSession);
     }
     if (!isCalled) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -1410,7 +1411,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::JoinWithParticipantsAsync(nn::pia
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -1426,7 +1427,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::JoinWithParticipantsAsync(nn::pia
         m_pJoinParam->m_JoinMatchmakeSessionOption = 1;
     }
     if (!m_pClient->JoinMatchmakeSession(&m_NexCallContext, *m_pJoinParam, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -1440,7 +1441,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::MigrateOwnerAsync(nn::pia::common
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -1448,7 +1449,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::MigrateOwnerAsync(nn::pia::common
         m_pPrincipalIds->push_back(pPrincipalIds[i]);
     }
     if (!m_pClient->MigrateGatheringOwnership(&m_NexCallContext, sessionId, *m_pPrincipalIds)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
@@ -1470,7 +1471,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetOwnerCompleted(u32* pOwnerPrincipa
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1478,10 +1479,10 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetOwnerCompleted(u32* pOwnerPrincipa
         nex::MatchmakeSession* pSession = static_cast<nex::MatchmakeSession*>(m_Gathering.Get());
         *pOwnerPrincipalId = pSession->m_OwnerPrincipalId;
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         pSession->Reset();
         m_NexCallContext.Reset();
-        m_Gathering.m_pObject = nullptr;
+        m_Gathering.m_pObject = NULL;
         delete pSession;
         return true;
     }
@@ -1492,7 +1493,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetOwnerCompleted(u32* pOwnerPrincipa
         m_NexCallContext.Cancel(nex::CallContext::STATE_CANCELLED);
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
 }
@@ -1511,7 +1512,7 @@ bool nn::pia::inet::NexMatchmakeSession::vf_0x54(nn::pia::transport::StationConn
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_pSessionUrls->clear();
         m_NexCallContext.Reset();
         return true;
@@ -1521,11 +1522,11 @@ bool nn::pia::inet::NexMatchmakeSession::vf_0x54(nn::pia::transport::StationConn
         m_pSessionUrls->clear();
         if (result.IsFailure()) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return true;
         }
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1541,7 +1542,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::CreateWithParticipantsAsync(nn::p
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
@@ -1558,7 +1559,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::CreateWithParticipantsAsync(nn::p
         param.m_CreateMatchmakeSessionOption = 1;
     }
     if (!m_pClient->CreateMatchmakeSession(&m_NexCallContext, param, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -1581,7 +1582,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsUnregisterCompleted()
         }
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     }
     case nex::CallContext::STATE_SUCCESS:
@@ -1591,7 +1592,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsUnregisterCompleted()
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     default:
         if (!IsExpired(m_Deadline)) {
@@ -1601,7 +1602,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsUnregisterCompleted()
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_NexCallContext.Reset();
         m_pMatchmakeSession->Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         break;
     }
     RemoveSessionEntry(m_SessionId);
@@ -1625,7 +1626,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetSessionStatusCompleted()
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1642,7 +1643,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetSessionStatusCompleted()
         m_MaxParticipants = pSession->m_MaxParticipants;
         m_MinParticipants = pSession->m_MinParticipants;
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1653,7 +1654,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetSessionStatusCompleted()
         m_NexCallContext.Cancel(nex::CallContext::STATE_CANCELLED);
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
 }
@@ -1752,7 +1753,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
@@ -1764,7 +1765,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
     nn::Result result = NexFacade::ConvertNexSessionKeyToSignatureSetting(m_pMatchmakeSession->m_SessionKey, &m_SignatureSetting);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1773,7 +1774,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
     m_Unknown0x3C = session::Session::s_pInstance->m_Unknown0x8C == pSession->m_OwnerPrincipalId;
     if (m_IsHost ? !m_Unknown0x3C : m_Unknown0x3C) {
         m_pCallContext->SignalFailure(common::RESULT_HOST_OWNER_MISMATCH);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
@@ -1782,13 +1783,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
     m_SessionId = m_pMatchmakeSession->m_Id;
     *pSessionId = m_SessionId;
     m_Unknown0x4 = m_pMatchmakeSession->m_IsOpenParticipation;
-    if (pApplicationData != nullptr && pApplicationDataSize != nullptr) {
+    if (pApplicationData != NULL && pApplicationDataSize != NULL) {
         nex::qVector<u8> buffer;
         buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
         std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
         *pApplicationDataSize = buffer.end() - buffer.begin();
     }
-    if (pJointSessionId != nullptr && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
+    if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
         if (!m_pMatchmakeSession->m_MatchmakeParam.GetParamLGFPC(pJointSessionId)) {
             *pJointSessionId = 0;
         }
@@ -1797,7 +1798,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsAutoMatchmakeWithParticipantsComplete
         session::Session::s_pInstance->SetJoinable(m_SessionId, m_pMatchmakeSession->m_IsOpenParticipation);
     }
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1855,13 +1856,13 @@ bool nn::pia::inet::NexMatchmakeSession::IsJoinWithParticipantsCompleted(u32* pJ
         }
         m_Unknown0x38 = pSession->m_OwnerPrincipalId;
         m_Unknown0x4 = pSession->m_IsOpenParticipation;
-        if (pApplicationData != nullptr && pApplicationDataSize != nullptr) {
+        if (pApplicationData != NULL && pApplicationDataSize != NULL) {
             nex::qVector<u8> buffer;
             buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
             std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
             *pApplicationDataSize = buffer.end() - buffer.begin();
         }
-        if (pJointSessionId != nullptr && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
+        if (pJointSessionId != NULL && session::Session::s_pInstance->m_pMeshLayerController->vf_0x34()) {
             if (!m_pMatchmakeSession->m_MatchmakeParam.GetParamLGFPC(pJointSessionId)) {
                 *pJointSessionId = 0;
             }
@@ -1872,7 +1873,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsJoinWithParticipantsCompleted(u32* pJ
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1891,14 +1892,14 @@ bool nn::pia::inet::NexMatchmakeSession::IsMigrateOwnerCompleted()
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_pPrincipalIds->clear();
         m_NexCallContext.Reset();
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_pPrincipalIds->clear();
         m_NexCallContext.Reset();
         return true;
@@ -1910,7 +1911,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsMigrateOwnerCompleted()
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_pPrincipalIds->clear();
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
 }
@@ -1950,7 +1951,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsCreateWithParticipantsCompleted(u32* 
         m_Unknown0x38 = pSession->m_OwnerPrincipalId;
         m_SessionId = pSession->m_Id;
         *pSessionId = m_SessionId;
-        if (pApplicationData != nullptr && pApplicationDataSize != nullptr) {
+        if (pApplicationData != NULL && pApplicationDataSize != NULL) {
             nex::qVector<u8> buffer;
             buffer.assign(m_pMatchmakeSession->m_ApplicationBuffer.begin(), m_pMatchmakeSession->m_ApplicationBuffer.end());
             std::memcpy(pApplicationData, buffer.begin(), buffer.end() - buffer.begin());
@@ -1962,7 +1963,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsCreateWithParticipantsCompleted(u32* 
     default:
         return false;
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_NexCallContext.Reset();
     return true;
 }
@@ -1985,12 +1986,12 @@ nn::Result nn::pia::inet::NexMatchmakeSession::vf_0x78(nn::pia::common::CallCont
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     if (!m_pClient->GetMatchmakeSession(&m_NexCallContext, sessionId, m_pMatchmakeSession)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_Deadline = GetTimeAfter(CALL_TIMEOUT_MSEC);
@@ -2014,14 +2015,14 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetMatchmakeSessionCompleted(nn::nex:
             s_NetworkErrorCode = nex::ErrorCodeConverter::ConvertToNetworkErrorCode(result);
             m_pCallContext->SignalFailure(common::RESULT_FATAL_196);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     }
     case nex::CallContext::STATE_SUCCESS:
         *ppSession = m_pMatchmakeSession;
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_NexCallContext.Reset();
         return true;
     default:
@@ -2031,7 +2032,7 @@ bool nn::pia::inet::NexMatchmakeSession::IsGetMatchmakeSessionCompleted(nn::nex:
         m_NexCallContext.Cancel(nex::CallContext::STATE_CANCELLED);
         m_pCallContext->SignalFailure(common::RESULT_UNREGISTER_FAILED);
         m_NexCallContext.Reset();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
 }
@@ -2045,52 +2046,52 @@ u32 nn::pia::inet::NexMatchmakeSession::ConvertSelectionMethod(u8 method)
     if (method == 1) {
         return 4;
     }
-    if (method == 2) {
-        return 5;
+    if (method != 2) {
+        return 0;
     }
-    return 0;
+    return 5;
 }
 
 // 0x003FEFF0 slot 0x08
 void nn::pia::inet::NexMatchmakeSession::Cleanup()
 {
-    m_SourceGathering.m_pObject = nullptr;
-    m_Gathering.m_pObject = nullptr;
-    if (m_pSearchCriteria != nullptr) {
+    m_SourceGathering.m_pObject = NULL;
+    m_Gathering.m_pObject = NULL;
+    if (m_pSearchCriteria != NULL) {
         m_pSearchCriteria->clear();
     }
-    if (m_pResultRanges != nullptr) {
+    if (m_pResultRanges != NULL) {
         m_pResultRanges->clear();
     }
     m_pSessionInfoList->Clear();
-    if (m_pGatherings != nullptr) {
+    if (m_pGatherings != NULL) {
         m_pGatherings->clear();
     }
-    if (m_pSessionUrls != nullptr) {
+    if (m_pSessionUrls != NULL) {
         m_pSessionUrls->clear();
     }
     m_SessionId = 0;
     m_pMatchmakeSession->Reset();
     m_pJoinParam->Reset();
     m_pUpdateParam->Reset();
-    if (m_pUnknown0x7C != nullptr) {
+    if (m_pUnknown0x7C != NULL) {
         m_pUnknown0x7C->clear();
     }
-    if (m_pPlayingSessions != nullptr) {
+    if (m_pPlayingSessions != NULL) {
         m_pPlayingSessions->clear();
     }
-    if (m_pPrincipalIds != nullptr) {
+    if (m_pPrincipalIds != NULL) {
         m_pPrincipalIds->clear();
     }
     if (m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         m_NexCallContext.Cancel(nex::CallContext::STATE_CANCELLED);
         m_NexCallContext.Reset();
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     CommonMatchmakeSession::Cleanup();
     m_Unknown0x3C = false;
@@ -2105,8 +2106,8 @@ void nn::pia::inet::NexMatchmakeSession::Cleanup()
 nn::Result nn::pia::inet::NexMatchmakeSession::Unbind()
 {
     m_pClient->Unbind();
-    if (m_pNgsBridge != nullptr) {
-        m_pNgsBridge = nullptr;
+    if (m_pNgsBridge != NULL) {
+        m_pNgsBridge = NULL;
     }
     return nn::Result();
 }
@@ -2117,13 +2118,13 @@ nn::Result nn::pia::inet::NexMatchmakeSession::FindGatheringAsync(nn::pia::commo
     if (!common::IsValidPointer(pCallContext) || pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pCallContext != nullptr || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (m_pCallContext != NULL || m_NexCallContext.m_State == nex::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_pCallContext = pCallContext;
     delete m_Gathering.Release();
     if (!m_pClient->FindBySingleID(&m_NexCallContext, sessionId, &m_Gathering)) {
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::RESULT_UNREGISTER_FAILED;
     }
     m_pCallContext->InitiateCall();
@@ -2132,7 +2133,7 @@ nn::Result nn::pia::inet::NexMatchmakeSession::FindGatheringAsync(nn::pia::commo
 
 // 0x003FF280
 nn::pia::inet::NexMatchmakeSession::NexMatchmakeSession()
-    : m_SessionId(0), m_pCallContext(nullptr), m_IsHost(false), m_Unknown0x110(0), m_MatchmakeSystemType(0)
+    : m_SessionId(0), m_pCallContext(NULL), m_IsHost(false), m_Unknown0x110(0), m_MatchmakeSystemType(0)
 {
     m_Unknown0x3C = false;
     m_Unknown0x38 = 0;
@@ -2170,71 +2171,71 @@ nn::pia::inet::NexMatchmakeSession::NexMatchmakeSession()
 // 0x003FF8EC (deleting dtor)
 nn::pia::inet::NexMatchmakeSession::~NexMatchmakeSession()
 {
-    if (m_pClient != nullptr) {
+    if (m_pClient != NULL) {
         m_pClient->~MatchmakeExtensionClient();
         pead::FreeMemory(m_pClient);
-        m_pClient = nullptr;
+        m_pClient = NULL;
     }
-    if (m_pSourceSession != nullptr) {
+    if (m_pSourceSession != NULL) {
         m_pSourceSession->~MatchmakeSession();
         pead::FreeMemory(m_pSourceSession);
-        m_pSourceSession = nullptr;
+        m_pSourceSession = NULL;
     }
-    if (m_pSearchCriteria != nullptr) {
+    if (m_pSearchCriteria != NULL) {
         m_pSearchCriteria->~qList();
         pead::FreeMemory(m_pSearchCriteria);
-        m_pSearchCriteria = nullptr;
+        m_pSearchCriteria = NULL;
     }
-    if (m_pResultRanges != nullptr) {
+    if (m_pResultRanges != NULL) {
         m_pResultRanges->~qList();
         pead::FreeMemory(m_pResultRanges);
-        m_pResultRanges = nullptr;
+        m_pResultRanges = NULL;
     }
-    if (m_pGatherings != nullptr) {
+    if (m_pGatherings != NULL) {
         m_pGatherings->~qList();
         pead::FreeMemory(m_pGatherings);
-        m_pGatherings = nullptr;
+        m_pGatherings = NULL;
     }
-    if (m_pSessionUrls != nullptr) {
+    if (m_pSessionUrls != NULL) {
         m_pSessionUrls->~qList();
         pead::FreeMemory(m_pSessionUrls);
-        m_pSessionUrls = nullptr;
+        m_pSessionUrls = NULL;
     }
-    if (m_pUpdateParam != nullptr) {
+    if (m_pUpdateParam != NULL) {
         m_pUpdateParam->~UpdateMatchmakeSessionParam();
         pead::FreeMemory(m_pUpdateParam);
-        m_pUpdateParam = nullptr;
+        m_pUpdateParam = NULL;
     }
-    if (m_pMatchmakeSession != nullptr) {
+    if (m_pMatchmakeSession != NULL) {
         m_pMatchmakeSession->~MatchmakeSession();
         pead::FreeMemory(m_pMatchmakeSession);
-        m_pMatchmakeSession = nullptr;
+        m_pMatchmakeSession = NULL;
     }
-    if (m_pJoinParam != nullptr) {
+    if (m_pJoinParam != NULL) {
         m_pJoinParam->~JoinMatchmakeSessionParam();
         pead::FreeMemory(m_pJoinParam);
-        m_pJoinParam = nullptr;
+        m_pJoinParam = NULL;
     }
-    if (m_pSystemPassword != nullptr) {
+    if (m_pSystemPassword != NULL) {
         m_pSystemPassword->~String();
         pead::FreeMemory(m_pSystemPassword);
-        m_pSystemPassword = nullptr;
+        m_pSystemPassword = NULL;
     }
-    m_pSessionInfoList = nullptr;
-    if (m_pUnknown0x7C != nullptr) {
+    m_pSessionInfoList = NULL;
+    if (m_pUnknown0x7C != NULL) {
         m_pUnknown0x7C->~qList();
         pead::FreeMemory(m_pUnknown0x7C);
-        m_pUnknown0x7C = nullptr;
+        m_pUnknown0x7C = NULL;
     }
-    if (m_pPlayingSessions != nullptr) {
+    if (m_pPlayingSessions != NULL) {
         m_pPlayingSessions->~qList();
         pead::FreeMemory(m_pPlayingSessions);
-        m_pPlayingSessions = nullptr;
+        m_pPlayingSessions = NULL;
     }
-    if (m_pPrincipalIds != nullptr) {
+    if (m_pPrincipalIds != NULL) {
         m_pPrincipalIds->~qList();
         pead::FreeMemory(m_pPrincipalIds);
-        m_pPrincipalIds = nullptr;
+        m_pPrincipalIds = NULL;
     }
 }
 

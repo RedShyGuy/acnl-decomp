@@ -33,7 +33,7 @@
 #include "script/dStrMgr.h"
 #include "script/dWordPtrSv.h"
 #include "time/time_Api.h"
-#include <cstring>
+#include <string.h>
 
 // Thumb game helpers of the area 0x30B000..0x316000 (names are ours unless noted).
 

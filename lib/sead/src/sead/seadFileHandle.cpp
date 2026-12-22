@@ -5,7 +5,7 @@ namespace sead {
 // 0x0053F184 (deleting dtor)
 sead::FileHandle::~FileHandle()
 {
-    if (mOriginalDevice != nullptr) {
+    if (mOriginalDevice != NULL) {
         mOriginalDevice->tryClose(this);
     }
 }
@@ -13,7 +13,7 @@ sead::FileHandle::~FileHandle()
 // 0x0053F054 (name is ours)
 bool sead::FileHandle::close()
 {
-    if (mOriginalDevice == nullptr) {
+    if (mOriginalDevice == NULL) {
         return false;
     }
     return mOriginalDevice->tryClose(this);
@@ -22,7 +22,7 @@ bool sead::FileHandle::close()
 // 0x0053F074 (name is ours)
 bool sead::FileHandle::read(u32* readSize, u8* buffer, u32 size)
 {
-    if (mDevice == nullptr) {
+    if (mDevice == NULL) {
         return false;
     }
     return mDevice->tryRead(readSize, this, buffer, size);
@@ -31,7 +31,7 @@ bool sead::FileHandle::read(u32* readSize, u8* buffer, u32 size)
 // 0x0053F0A0 (name is ours)
 bool sead::FileHandle::seek(s32 offset, FileDevice::SeekOrigin origin)
 {
-    if (mDevice == nullptr) {
+    if (mDevice == NULL) {
         return false;
     }
     return mDevice->trySeek(this, offset, origin);
@@ -40,7 +40,7 @@ bool sead::FileHandle::seek(s32 offset, FileDevice::SeekOrigin origin)
 // 0x0053F10C (name is ours)
 bool sead::FileHandle::write(u32* writtenSize, const u8* buffer, u32 size)
 {
-    if (mDevice == nullptr) {
+    if (mDevice == NULL) {
         return false;
     }
     return mDevice->tryWrite(writtenSize, this, buffer, size);

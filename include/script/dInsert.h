@@ -232,7 +232,7 @@ public:
 
 protected:
     // the inflection of the word for its tags (InflectEngine)
-    DECOMP_NOINLINE void Inflect(IWord* word); // 0x005EE778
+    void Inflect(IWord* word); // 0x005EE778
 
 public:
     IMeasure* m_pMeasure; // 0x00004 the measure of the inserted texts (the grammar tags pick the widest form while measuring)

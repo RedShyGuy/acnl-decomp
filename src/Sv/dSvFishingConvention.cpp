@@ -4,7 +4,7 @@
 
 #include "Sv/dSvTown.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsNpcMgr.h"
@@ -78,12 +78,12 @@ public:
 
 namespace {
 // (inline) two towns / villager references are the same
-DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 
-DECOMP_ALWAYS_INLINE bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
+inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
 {
     return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
 }
@@ -99,7 +99,7 @@ void (svfscnve::FishingBbsNotice::*const s_FishingNoNoticeMethod)(script::Phrase
 } // namespace
 
 // (inline) a place is removed: the places below move up, the last place is cleared
-DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvFishingConvention* convention, u32 place)
+inline void RemovePlaceInline(SvFishingConvention* convention, u32 place)
 {
     switch (place) {
     case 0:
@@ -125,7 +125,7 @@ DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvFishingConvention* convention, u32
 
 // (inline) a villager is picked from the set: first one that may take part, then one of state 1 (else the others are
 // removed), then a free villager of the town (-2: none)
-DECOMP_ALWAYS_INLINE s32 PickVillager(SvFishingConvention* convention, BitSet32* villagers, bool isFirst, bool check)
+inline s32 PickVillager(SvFishingConvention* convention, BitSet32* villagers, bool isFirst, bool check)
 {
     BitSet32 set;
     set = *villagers;
@@ -218,7 +218,7 @@ SvPersonalId* SvFishingConvention::GetPlacePlayer(s32 place)
 }
 
 // 0x0030096C (name is ours)
-DECOMP_NOINLINE bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* fish, u16 points)
+bool SvFishingConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* fish, u16 points)
 {
     if (!npc->Func302050()) {
         return false;
@@ -297,7 +297,7 @@ void SvFishingConvention::EnterPlayer(const SvPersonalId* player, const SvFgName
 }
 
 // 0x00300E90 (name is ours)
-DECOMP_NOINLINE bool SvFishingConvention::VillagerCatch(const SvNpcRef* npc)
+bool SvFishingConvention::VillagerCatch(const SvNpcRef* npc)
 {
     if (npc == NULL) {
         return false;
@@ -341,7 +341,7 @@ DECOMP_NOINLINE bool SvFishingConvention::VillagerCatch(const SvNpcRef* npc)
 }
 
 // 0x00301BDC (name is ours)
-DECOMP_NOINLINE void SvFishingConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd::DateTimeParameters* date, bool isLimited)
+void SvFishingConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd::DateTimeParameters* date, bool isLimited)
 {
     if (npc == NULL) {
         return;
@@ -404,7 +404,7 @@ DECOMP_NOINLINE void SvFishingConvention::VillagerCatchAtTime(const SvNpcRef* np
 }
 
 // 0x003022F8 (name is ours)
-DECOMP_NOINLINE void SvFishingConvention::AdvanceTime(bool a, bool b, bool c)
+void SvFishingConvention::AdvanceTime(bool a, bool b, bool c)
 {
     if (!(flags & 1) || (flags & 2)) {
         return;
@@ -543,7 +543,7 @@ void SvFishingConvention::Start()
 }
 
 // 0x003039D0 (name is ours)
-DECOMP_NOINLINE bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a, bool b, bool c)
+bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a, bool b, bool c)
 {
     (void)b;
     if (static_cast<u32>(index) >= 10) {
@@ -597,7 +597,7 @@ DECOMP_NOINLINE bool SvFishingConvention::CanVillagerTakePart(s32 index, bool a,
 }
 
 // 0x00303C6C (name is ours)
-DECOMP_NOINLINE void SvFishingConvention::GivePrizes(s32 value)
+void SvFishingConvention::GivePrizes(s32 value)
 {
     const nn::fnd::DateTimeParameters today = time::GetGameDate();
     if (time::SvTimeIsValid(&startTime)) {
@@ -650,7 +650,7 @@ DECOMP_NOINLINE void SvFishingConvention::GivePrizes(s32 value)
 }
 
 // 0x0030454C (name is ours)
-DECOMP_NOINLINE void SvFishingConvention::PostResultNotice()
+void SvFishingConvention::PostResultNotice()
 {
     if (!time::SvTimeIsValid(&endTime)) {
         return;
@@ -723,7 +723,7 @@ template sead::IDelegate1<script::Phrase*>* sead::Delegate1<svfscnve::FishingBbs
 
 namespace {
 // (inline) the next Fishing Tourney from a date: the next Saturday on the day of the event
-DECOMP_ALWAYS_INLINE nn::fnd::DateTimeParameters GetNextFishingDay(const nn::fnd::DateTimeParameters* from)
+inline nn::fnd::DateTimeParameters GetNextFishingDay(const nn::fnd::DateTimeParameters* from)
 {
     nn::fnd::DateTimeParameters date = *from;
     time::Func308EF0(&date);

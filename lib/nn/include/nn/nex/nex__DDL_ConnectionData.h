@@ -21,11 +21,11 @@ public:
 
     // (inline)
     _DDL_ConnectionData() : m_StructureVersion(0) {}
-    virtual ~_DDL_ConnectionData(); // 0x00394CFC slot 0x00
-    // 0x00394CDC slot 0x04 (deleting dtor)
+    // 0x00394CDC (deleting dtor)
+    virtual ~_DDL_ConnectionData() {} // 0x00394CFC slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_ConnectionData& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_ConnectionData& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -39,7 +39,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_ConnectionData* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_ConnectionData* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

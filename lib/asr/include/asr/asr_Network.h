@@ -61,15 +61,15 @@ ASSERT_OFFSET(NetworkBuilder, trash, 0x65C4);
 
 void DebugMessage(s32 level, u32 code);
 void GlobalInitialize(); // 0x0015A714
-DECOMP_NOINLINE void DctInitialize(Dct* dct, s32, s32 inputNum); // 0x00152CAC
+void DctInitialize(Dct* dct, s32, s32 inputNum); // 0x00152CAC
 void RecognizerInitialize(Recognizer* rec, VadParams* params, s32, s32, s32); // 0x00162B4C
 s32 RecognizerLoadFiles(Recognizer* rec, u8 language, const File* files, s32 fileNum); // 0x00162C90
 void NetworkReset(Recognizer* rec); // 0x00163CE8
 s32 NetworkBuild(Recognizer* rec, s32, const char* const* words, const s16* ids, s32 num); // 0x00163B20
 
 // the triphones of a word from the decision trees
-DECOMP_NOINLINE s32 PriorGetTotalStates(const PhoneTree* tree); // 0x0016152C
-DECOMP_NOINLINE s32 PriorGetEdgeStates(const PhoneTree* tree, const PhoneInfo* phones, s32* states); // 0x0016153C
+s32 PriorGetTotalStates(const PhoneTree* tree); // 0x0016152C
+s32 PriorGetEdgeStates(const PhoneTree* tree, const PhoneInfo* phones, s32* states); // 0x0016153C
 s32 PriorGetStates(const PhoneTree* tree, const PhoneInfo* phones, const u8* context, s32* states); // 0x001615E0
 Network* NetworkBuildWords(NetworkBuilder* builder, u8 language, const char* const* words, const s16* ids, s32 num,
                            void* tables, const Dictionary* dict, const PhoneTree* tree); // 0x00161884

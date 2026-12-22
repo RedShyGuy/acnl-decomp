@@ -12,8 +12,8 @@ public:
     BsCfl(); // 0x0057C8D4
     virtual ~BsCfl(); // 0x0057C8FC slot 0x00
     // 0x0057C8EC slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0057C8BC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0057C8CC slot 0x18
-    oml::framework::Result Calc() override; // 0x0057C8C4 slot 0x24
-    oml::framework::Result Draw() override; // 0x0057C8AC slot 0x30
+    oml::framework::Result Initialize(); // 0x0057C8BC slot 0x0C
+    oml::framework::Result Finalize(); // 0x0057C8CC slot 0x18
+    oml::framework::Result Calc(); // 0x0057C8C4 slot 0x24
+    oml::framework::Result Draw(); // 0x0057C8AC slot 0x30
 };

@@ -42,7 +42,7 @@ public:
     static StandardSkeleton* Create(res::ResSkeleton resSkeleton, int maxCallbacks, bool isFixedSizeMemory,
                                     TransformArray localTransforms, os::IAllocator* pAllocator); // 0x0049C520 | nintendogs:callseq [tier A]
     // (inline) the memory Create takes (without the local transforms)
-    DECOMP_ALWAYS_INLINE static void GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res::ResSkeleton resSkeleton, int maxCallbacks)
+    inline static void GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res::ResSkeleton resSkeleton, int maxCallbacks)
     {
         const int boneCount = resSkeleton.GetBoneCount();
         pSize->Add(sizeof(StandardSkeleton));

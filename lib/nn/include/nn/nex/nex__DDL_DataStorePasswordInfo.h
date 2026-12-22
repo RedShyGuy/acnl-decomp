@@ -14,11 +14,11 @@ class _DDL_DataStorePasswordInfo : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStorePasswordInfo() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStorePasswordInfo(); // 0x003BBCE8 slot 0x00
-    // 0x003BBCE4 slot 0x04 (deleting dtor)
+    // 0x003BBCE4 (deleting dtor)
+    virtual ~_DDL_DataStorePasswordInfo() {} // 0x003BBCE8 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePasswordInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePasswordInfo& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -33,7 +33,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePasswordInfo* pData); // 0x003BBC00
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePasswordInfo* pData); // 0x003BBC00
 
     u8 m_StructureVersion; // 0x04
     u64 m_DataId; // 0x08

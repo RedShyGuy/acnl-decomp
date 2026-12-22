@@ -20,7 +20,12 @@ public:
     void Finalize(); // 0x00140634 | nintendogs:bytes [tier A]
     nn::Result AttachAndMap(nn::Handle handle, size_t size, u32 otherPermission, u32 myPermission); // 0x0034C364 | nintendogs:callgraph [tier A]
     nn::Result TryInitialize(void* address, size_t size, u32 myPermission, u32 otherPermission); // 0x0034C400 | fefates:bytes [tier B]
-    ~TransferMemoryBlock(); // 0x0034C480
+    // 0x0034C480
+    ~TransferMemoryBlock()
+    {
+        Finalize();
+        // ~HandleObject closes the handle
+    }
 
 private:
     // mHandle (HandleObject)  // 0x14

@@ -15,10 +15,10 @@ class MessageDeliveryServer : public ::nn::nex::_Proto_MessageDeliveryProtocolSe
 {
 public:
     // (inline)
-    MessageDeliveryServer() : m_pHandler(nullptr) {}
-    virtual ~MessageDeliveryServer(); // 0x0039A678 slot 0x00
+    MessageDeliveryServer() : m_pHandler(NULL) {}
+    virtual ~MessageDeliveryServer() { SetHandler(NULL); } // 0x0039A678 slot 0x00
     // 0x0039A624 slot 0x04 (deleting dtor)
-    virtual nn::nex::Protocol* Clone(); // 0x0072CE0C slot 0x4C
+    virtual nn::nex::Protocol* Clone() { return new MessageDeliveryServer(); } // 0x0072CE0C slot 0x4C
     virtual void DeliverMessage(nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& oUserMessage); // 0x0039A5D0 slot 0x5C
 
     // (inline) the handler is set under the lock of the scheduler

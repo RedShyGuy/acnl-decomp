@@ -12,8 +12,8 @@ public:
     InsectCatchingButterflyBuilder(Field* field, sead::Random* random, TourData* tourData) : VillageBuilder(field, random, tourData)
     {
     }
-    ~InsectCatchingButterflyBuilder() override;
-    void Setup1C() override;
+    ~InsectCatchingButterflyBuilder();
+    void Setup1C();
 };
 ASSERT_SIZE(InsectCatchingButterflyBuilder, 0x10);
 } // namespace isfactory

@@ -32,7 +32,7 @@ inline nn::pia::transport::ReliableSlidingWindow* nn::pia::transport::ReliablePr
 // 0x00452664 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::ReliableProtocol::Initialize(unsigned int sendNum, unsigned int receiveNum)
 {
-    if (m_pWindows != nullptr) {
+    if (m_pWindows != NULL) {
         return common::RESULT_ALREADY_INITIALIZED;
     }
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
@@ -72,7 +72,7 @@ nn::Result nn::pia::transport::ReliableProtocol::ReceiveImpl(nn::pia::StationInd
         }
         nn::Result result = m_pWindows[i].PopData(pBuffer, pSize, bufferSize);
         if (result.IsSuccess()) {
-            if (common::WatermarkManager::s_pInstance != nullptr) {
+            if (common::WatermarkManager::s_pInstance != NULL) {
                 common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(m_pWindows[i].m_ReceiveCount);
             }
             *pStationIndex = m_pWindows[i].m_PeerStationIndex;
@@ -111,7 +111,7 @@ nn::Result nn::pia::transport::ReliableProtocol::UpdateProtocolEvent(const nn::p
 // 0x004529C0 | fefates:callseq [tier C]
 nn::Result nn::pia::transport::ReliableProtocol::Send(nn::pia::StationIndex stationIndex, const void* pData, unsigned int size)
 {
-    if (m_pWindows == nullptr) {
+    if (m_pWindows == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
@@ -138,7 +138,7 @@ nn::Result nn::pia::transport::ReliableProtocol::Send(nn::pia::StationIndex stat
                 if (result.IsFailure()) {
                     return result;
                 }
-                if (common::WatermarkManager::s_pInstance != nullptr) {
+                if (common::WatermarkManager::s_pInstance != NULL) {
                     common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
                 }
             }
@@ -162,7 +162,7 @@ nn::Result nn::pia::transport::ReliableProtocol::Send(nn::pia::StationIndex stat
         }
         return result;
     }
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
     }
     return result;
@@ -211,7 +211,7 @@ nn::Result nn::pia::transport::ReliableProtocol::Receive(nn::pia::StationId* pSt
 // 0x00452CEC | fefates:bytes-fuzzy
 nn::Result nn::pia::transport::ReliableProtocol::Startup(nn::pia::StationIndex localStationIndex)
 {
-    if (m_pWindows == nullptr) {
+    if (m_pWindows == NULL) {
         return common::RESULT_NOT_INITIALIZED;
     }
     if (m_LocalStationIndex != STATION_INDEX_UNIDENTIFIED) {
@@ -241,9 +241,9 @@ nn::Result nn::pia::transport::ReliableProtocol::Dispatch()
         if (static_cast<u8>(m_StationNum) > sourceStationIndex && m_LocalStationIndex != sourceStationIndex) {
             ReliableSlidingWindow* pWindow = GetWindow(sourceStationIndex);
             if (pWindow->IsInCommunication() && pWindow->AnalyzeProtocolMessage(*pReader).IsSuccess() &&
-                common::WatermarkManager::s_pInstance != nullptr) {
+                common::WatermarkManager::s_pInstance != NULL) {
                 common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
-                if (common::WatermarkManager::s_pInstance != nullptr) {
+                if (common::WatermarkManager::s_pInstance != NULL) {
                     common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(pWindow->m_ReceiveCount);
                 }
             }
@@ -274,19 +274,19 @@ void nn::pia::transport::ReliableProtocol::Finalize()
 {
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
     m_StationNum = 0;
-    if (m_pWindows != nullptr) {
+    if (m_pWindows != NULL) {
         common::DeleteArray(m_pWindows);
-        m_pWindows = nullptr;
+        m_pWindows = NULL;
     }
 }
 
 // 0x00452FC4 | fefates:bytes [tier B]
 nn::pia::transport::ReliableProtocol::ReliableProtocol()
-    : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_StationNum(0), m_pWindows(nullptr), m_DispatchIndex(0)
+    : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_StationNum(0), m_pWindows(NULL), m_DispatchIndex(0)
 {
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->SetName("ReliableProtocol send buffer num");
-        if (common::WatermarkManager::s_pInstance != nullptr) {
+        if (common::WatermarkManager::s_pInstance != NULL) {
             common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->SetName("ReliableProtocol receive buffer num");
         }
     }
@@ -297,29 +297,6 @@ nn::pia::transport::ReliableProtocol::ReliableProtocol()
 nn::pia::transport::ReliableProtocol::~ReliableProtocol()
 {
     Finalize();
-}
-
-// 0x00735668
-u16 nn::pia::transport::ReliableProtocol::GetProtocolType() const
-{
-    return PROTOCOL_TYPE_RELIABLE;
-}
-
-// 0x00735670 (name is ours)
-bool nn::pia::transport::ReliableProtocol::IsInCommunication(nn::pia::StationId stationId) const
-{
-    StationIndex stationIndex = Conv2StationIndex(stationId);
-    if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED || static_cast<u8>(m_StationNum) <= stationIndex ||
-        m_LocalStationIndex == stationIndex) {
-        return false;
-    }
-    return GetWindow(stationIndex)->IsInCommunication();
-}
-
-// 0x007356D0
-void nn::pia::transport::ReliableProtocol::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

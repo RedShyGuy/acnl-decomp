@@ -32,7 +32,7 @@ public:
     virtual bool IsCreateCompleted(u32* pSessionId); // 0x0041A98C slot 0x24
     virtual void SetCreateSessionSetting(const nn::pia::local::LocalCreateSessionSetting* pSetting); // 0x0041AA28 slot 0xA8
     virtual nn::Result SetJoinSetting(const nn::pia::local::LocalSessionInfo* pInfo, const void* pPassphrase, u32 passphraseSize); // 0x0041AAAC slot 0xAC
-    virtual nn::pia::local::LocalConnectNetworkSetting* GetConnectNetworkSetting(); // 0x007311D4 slot 0xB0
+    virtual nn::pia::local::LocalConnectNetworkSetting* GetConnectNetworkSetting() { return &m_ConnectNetworkSetting; } // 0x007311D4 slot 0xB0
 
     nn::pia::local::LocalConnectNetworkSetting m_ConnectNetworkSetting;        // 0x074, of the join
     nn::pia::local::UdsNetworkDescription m_NetworkDescription;                // 0x178, of the join

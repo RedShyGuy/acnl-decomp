@@ -29,7 +29,7 @@ void sead::NullFaderTask::pauseDrawChild(bool)
 // 0x0054322C slot 0x50
 sead::MethodTreeNode* sead::NullFaderTask::getMethodTreeNode(s32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00543234 slot 0x64

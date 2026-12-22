@@ -49,7 +49,7 @@ public:
     // the own archive itm_slct_win.arc is read
     bool ReadArchive(); // 0x0031F264
     // (inline, copy in the shared area) whether the window waits
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsWaiting() const { return GetState() == &ItemSelectNameWindow::State_Wait; } // 0x00724BD0
+    bool IsWaiting() const { return GetState() == &ItemSelectNameWindow::State_Wait; } // 0x00724BD0
 
 private:
     // the window fits the text

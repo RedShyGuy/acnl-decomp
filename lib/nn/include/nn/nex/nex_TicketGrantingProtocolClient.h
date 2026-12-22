@@ -37,7 +37,7 @@ public:
     virtual ~TicketGrantingProtocolClient(); // 0x003BF758 slot 0x00
     // 0x003BF748 (deleting dtor)
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003BF08C slot 0x50 | fefates:bytes
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072DE60 slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new TicketGrantingProtocolClient(0); } // 0x0072DE60 slot 0x54
 
     bool CallLogin(nn::nex::ProtocolCallContext* pContext, nn::nex::qResult* pResult, const nn::nex::String& name, unsigned int* pPrincipalId, nn::nex::Buffer* pTicket,
                    nn::nex::RVConnectionData* pConnectionData, nn::nex::String* pServerName); // 0x003BF538

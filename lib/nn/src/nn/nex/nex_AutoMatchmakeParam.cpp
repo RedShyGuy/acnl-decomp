@@ -5,7 +5,7 @@ namespace nex {
 // 0x00387440 (name is ours)
 void nn::nex::AutoMatchmakeParam::SetSearchCriteria(const qList<MatchmakeSessionSearchCriteria>& criteria)
 {
-    m_SearchCriteria.AssignInline(criteria);
+    m_SearchCriteria.operator=(criteria);
 }
 
 // 0x00387808
@@ -19,13 +19,6 @@ nn::nex::AutoMatchmakeParam::AutoMatchmakeParam()
     m_SearchCriteria = qList<MatchmakeSessionSearchCriteria>();
     m_TargetGatherings = qList<u32>();
     m_ParticipationCount = 1;
-}
-
-// 0x0038795C slot 0x00
-// 0x0038794C (deleting dtor)
-nn::nex::AutoMatchmakeParam::~AutoMatchmakeParam()
-{
-    // nothing to do
 }
 
 } // namespace nex

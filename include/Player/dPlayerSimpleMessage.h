@@ -14,7 +14,7 @@ class PlayerSimpleMessage : public ::script::ITalkRecept
 {
 public:
     // the fanfare that starts with the message (m_Fanfare)
-    enum Fanfare : u8
+    enum Fanfare
     {
         FANFARE_NONE = 0,
         FANFARE_GET_1 = 1,     // FieldMusic::StartFanfareGet
@@ -55,10 +55,10 @@ public:
                  s32 pageNumber4, u32 pageIndex, SvFgName item, s32 value, s32 choiceNumber0, s32 choiceNumber1,
                  s32 choiceNumber2, s32 choiceNumber3); // 0x002FBCB4
     // no message runs or is requested (inline copy in the shared code)
-    DECOMP_NOINLINE inline bool CanRequest() const; // 0x0072478C
+    inline bool CanRequest() const; // 0x0072478C
     // the number at the begin of the running talk (-1: none runs) (inline copy in the shared code; name is ours)
-    DECOMP_NOINLINE inline s32 GetBeginNumber() const; // 0x007247BC
-    DECOMP_NOINLINE inline bool IsActive() const; // 0x007247B0 (name is ours)
+    inline s32 GetBeginNumber() const; // 0x007247BC
+    inline bool IsActive() const; // 0x007247B0 (name is ours)
 
     u8 m_IsActive : 1;           // 0x79 bit 0: the message runs
     u8 m_IsMixRequested : 1;     // 0x79 bit 1: the start adds the mix 36 of the music (TrackMixer::MIX_UNKNOWN_36)

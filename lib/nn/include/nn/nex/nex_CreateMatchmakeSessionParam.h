@@ -11,8 +11,12 @@ class CreateMatchmakeSessionParam : public ::nn::nex::_DDL_CreateMatchmakeSessio
 {
 public:
     CreateMatchmakeSessionParam(); // 0x003BCBF0
-    virtual ~CreateMatchmakeSessionParam(); // 0x003BCD08 slot 0x00
+    // 0x003BCD08 slot 0x00
     // 0x003BCCF8 slot 0x04 (deleting dtor)
+    virtual ~CreateMatchmakeSessionParam()
+    {
+        // nothing to do
+    }
 };
 } // namespace nex
 } // namespace nn

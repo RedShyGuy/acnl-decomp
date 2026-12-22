@@ -23,7 +23,7 @@ void nn::pia::inet::NexDisconnectStationJob::OnDisconnected(nn::pia::transport::
     // the station is gone for good unless the game says otherwise
     bool isGone = true;
     s32 (*pCallback)(const transport::StationIdTable::Entry*) = transport::Transport::s_pInstance->m_pStationIdCallback;
-    if (pCallback != nullptr) {
+    if (pCallback != NULL) {
         u32 principalId;
         if (pStation->GetPrincipalId(&principalId).IsFailure()) {
             return;
@@ -54,12 +54,6 @@ nn::pia::inet::NexDisconnectStationJob::NexDisconnectStationJob()
 // 0x004588E4 | slot vf_0x00 of nn::pia::common::Job
 // 0x00404070 (deleting dtor)
 nn::pia::inet::NexDisconnectStationJob::~NexDisconnectStationJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0072F518 slot 0x14 | slot vf_0x14 of nn::pia::common::StepSequenceJob
-void nn::pia::inet::NexDisconnectStationJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

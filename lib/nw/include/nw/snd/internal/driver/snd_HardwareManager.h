@@ -30,7 +30,7 @@ public:
     // a DSP effect of an aux bus (0 delay, 1 reverb)
     struct DspEffect
     {
-        enum State : u8
+        enum State
         {
             STATE_NONE = 0,
             STATE_ENABLED = 1,
@@ -38,7 +38,7 @@ public:
         };
 
         // (inline)
-        DECOMP_EMIT_COPY DspEffect() : pEffect(nullptr), state(STATE_NONE) {} // 0x004CD1F4
+        DspEffect() : pEffect(NULL), state(STATE_NONE) {} // 0x004CD1F4
 
         void* pEffect; // 0x0 nn::snd::CTR::DspFxDelay or DspFxReverb
         State state;   // 0x4

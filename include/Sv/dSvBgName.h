@@ -4,7 +4,7 @@
 
 // The ground of a block of a field (the acre id; enumerators after libgarden sv/SvBgName.hpp, which names them after
 // the models of the grounds: GRD_* outside, IDR_* the rooms and buildings).
-enum SvBgName : u16
+enum SvBgName
 {
     BG_NAME_GRD_F_0 = 0x0000,
     BG_NAME_GRD_F_1 = 0x0001,

@@ -6,16 +6,16 @@ namespace nw {
 namespace lyt {
 namespace internal {
 // 0x004BEBF8 | nintendogs:bytes [tier A]
-nw::lyt::internal::TexCoordAry::TexCoordAry() : m_Cap(0), m_Num(0), m_pData(nullptr)
+nw::lyt::internal::TexCoordAry::TexCoordAry() : m_Cap(0), m_Num(0), m_pData(NULL)
 {
 }
 
 // 0x004BE988 | nintendogs:bytes [tier A]
 void nw::lyt::internal::TexCoordAry::Free()
 {
-    if (m_pData != nullptr) {
+    if (m_pData != NULL) {
         Layout::FreeMemory(m_pData);
-        m_pData = nullptr;
+        m_pData = NULL;
         m_Cap = 0;
         m_Num = 0;
     }
@@ -27,7 +27,7 @@ void nw::lyt::internal::TexCoordAry::Reserve(u8 num)
     if (m_Cap < num) {
         Free();
         m_pData = reinterpret_cast<TexCoordQuad*>(Layout::NewArray<nn::math::VEC2>(num * 4));
-        if (m_pData != nullptr) {
+        if (m_pData != NULL) {
             m_Cap = num;
         }
     }
@@ -36,7 +36,7 @@ void nw::lyt::internal::TexCoordAry::Reserve(u8 num)
 // 0x004BEA34 | nintendogs:bytes-fuzzy [tier A]
 void nw::lyt::internal::TexCoordAry::SetSize(u8 num)
 {
-    if (m_pData != nullptr && num <= m_Cap) {
+    if (m_pData != NULL && num <= m_Cap) {
         // 0x00AEFF48
         static const TexCoordQuad texCoords = {
             nn::math::VEC2(0.0f, 0.0f),

@@ -37,13 +37,13 @@ public:
     static const s32 INFO_TEXT_NUM = 5;
 
     // (inlined in Create<BsMenuModelHomeBoard> 0x007F1C8C)
-    DECOMP_ALWAYS_INLINE BsMenuModelHomeBoard();
-    ~BsMenuModelHomeBoard() override; // 0x00319010 slot 0x00
+    inline BsMenuModelHomeBoard();
+    ~BsMenuModelHomeBoard(); // 0x00319010 slot 0x00
     // 0x00319000 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0031749C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00318AA8 slot 0x18
-    oml::framework::Result Calc() override; // 0x003183BC slot 0x24
-    oml::framework::Result Draw() override; // 0x00317458 slot 0x30
+    oml::framework::Result Initialize(); // 0x0031749C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00318AA8 slot 0x18
+    oml::framework::Result Calc(); // 0x003183BC slot 0x24
+    oml::framework::Result Draw(); // 0x00317458 slot 0x30
 
     // the board goes out (BsMenuRoomMgr::Close)
     void Close(); // 0x0031552C

@@ -3,9 +3,7 @@
 #include "nn/applet/CTR/detail/detail_Api.h"
 #include "nn/dbg/dbg_Api.h"
 #include "nn/os/os_ThreadLocalRegion.h"
-
 #include <stdlib.h>
-
 // ARM C++ runtime: the default unexpected handler (Thumb code at 0x001007A4, reached through the
 // ARM veneer below; the name is ours), and the exception buffer setup that is only linked in
 // when used (weak; ACNL's literal is 0)
@@ -17,7 +15,6 @@ namespace nn {
 namespace os {
 namespace CTR {
 namespace {
-
 // what the ARM C++ runtime keeps per thread (member names are ours)
 struct CppExceptionEnvironment {
     void* caughtExceptions;             // 0x00
@@ -33,7 +30,6 @@ struct CppExceptionEnvironment {
 // in the thread local region: +0x5C points to the environment at +0x60
 const s32 TLR_CPP_EXCEPTION_POINTER = 0x5C / 4;
 const s32 TLR_CPP_EXCEPTION_ENVIRONMENT = 0x60 / 4;
-
 const u8 RUNNING_MODE_EXT_A = 2;
 const u8 RUNNING_MODE_EXT_B = 4;
 
@@ -51,13 +47,7 @@ bool IsTargetPlatformSnake()
     }
     return platform != nn::ptm::CTR::TARGET_PLATFORM_CTR;
 }
-
 } // namespace
-
-// 0x0097F00C (names are ours)
-uptr s_WramAddress;
-// 0x0097F010
-size_t s_WramSize;
 
 // 0x0011D4C8 | fefates:bytes [tier B]
 bool IsRunOnSnake()
@@ -96,25 +86,6 @@ bool IsRunningAsExtApplication()
     }
     return false;
 }
-
-// 0x00144B70 | tier C
-uptr GetWramAddress()
-{
-    return s_WramAddress;
-}
-
-// 0x00144B60 | tier C
-size_t GetWramSize()
-{
-    return s_WramSize;
-}
-
-// 0x0014316C
-bool IsWramEnabled()
-{
-    return s_WramSize != 0;
-}
-
 } // namespace CTR
 } // namespace os
 } // namespace nn

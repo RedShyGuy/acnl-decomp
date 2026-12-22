@@ -31,6 +31,10 @@ class AnyObjectHolder;
 class BackEndServices : public ::nn::nex::RootObject
 {
 public:
+    // the session id and the type (public) of the station URLs of the servers
+    static const int SERVER_SESSION_ID = 1;
+    static const int SERVER_URL_TYPE = 2;
+
     // the function that runs before the termination (it completes the call context)
     typedef void (*PreTerminateFunction)(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext);
     // the function that creates the stream manager of the login (null: a ClientStreamManager)

@@ -19,7 +19,7 @@ public:
     }
 
     // (the copy of all RoadSearchCand<...>::Cand)
-    bool IsCandidateXZ(s32 x, s32 z) override; // 0x002E6098 slot 0x04
+    bool IsCandidateXZ(s32 x, s32 z); // 0x002E6098 slot 0x04
 
     FilterFunc m_pFilter; // 0x1C
     void* m_pUserData;    // 0x20

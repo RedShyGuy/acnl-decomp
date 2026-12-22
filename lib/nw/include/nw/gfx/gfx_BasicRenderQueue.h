@@ -53,9 +53,9 @@ public:
     // (inline) a queue with room for capacity elements (isFixedSize: no more)
     BasicRenderQueue(os::IAllocator* pAllocator, int capacity, bool isFixedSize)
         : GfxObject(pAllocator),
-          m_Elements(isFixedSize ? TContainer(capacity != 0 ? pAllocator->Alloc(capacity * sizeof(Element), 32) : nullptr, capacity, pAllocator)
+          m_Elements(isFixedSize ? TContainer(capacity != 0 ? pAllocator->Alloc(capacity * sizeof(Element), 32) : NULL, capacity, pAllocator)
                                  : TContainer(pAllocator)),
-          m_pOpaqueKeyFactory(nullptr), m_pTranslucentKeyFactory(nullptr), m_pAdditiveKeyFactory(nullptr), m_pSubtractiveKeyFactory(nullptr),
+          m_pOpaqueKeyFactory(NULL), m_pTranslucentKeyFactory(NULL), m_pAdditiveKeyFactory(NULL), m_pSubtractiveKeyFactory(NULL),
           m_IsKeyCachingEnabled(false)
     {
     }
@@ -69,16 +69,16 @@ public:
     {
         m_Elements.clear();
         m_IsKeyCachingEnabled = false;
-        if (pOpaqueKeyFactory != nullptr) {
+        if (pOpaqueKeyFactory != NULL) {
             m_pOpaqueKeyFactory = pOpaqueKeyFactory;
         }
-        if (pTranslucentKeyFactory != nullptr) {
+        if (pTranslucentKeyFactory != NULL) {
             m_pTranslucentKeyFactory = pTranslucentKeyFactory;
         }
-        if (pAdditiveKeyFactory != nullptr) {
+        if (pAdditiveKeyFactory != NULL) {
             m_pAdditiveKeyFactory = pAdditiveKeyFactory;
         }
-        if (pSubtractiveKeyFactory != nullptr) {
+        if (pSubtractiveKeyFactory != NULL) {
             m_pSubtractiveKeyFactory = pSubtractiveKeyFactory;
         }
     }
@@ -110,7 +110,7 @@ private:
         case res::ResMaterialData::TRANSLUCENCY_KIND_ADDITIVE:
             return m_pAdditiveKeyFactory;
         default:
-            return nullptr;
+            return NULL;
         }
     }
 };
@@ -125,7 +125,7 @@ typename BasicRenderQueue<TElement, TContainer, TKeyFactory>::Element*
 BasicRenderQueue<TElement, TContainer, TKeyFactory>::Enqueue(const Element& element, f32 depth, u8 translucencyKind, u8 layer)
 {
     if (!m_Elements.push_back(element)) {
-        return nullptr;
+        return NULL;
     }
     Element* pElement = m_Elements.end() - 1;
     if (m_IsKeyCachingEnabled && translucencyKind != res::ResMaterialData::TRANSLUCENCY_KIND_TRANSLUCENT) {

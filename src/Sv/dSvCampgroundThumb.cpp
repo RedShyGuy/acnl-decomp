@@ -1,6 +1,5 @@
 // The campground of the town (SvCampground, Sv/dSvTown.h; names are ours). The Thumb part (built with -mthumb -mfloat-
 // abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsNpcMgrExtern.h"
@@ -18,13 +17,13 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "sead/seadFixedSafeString.h"
 #include "stage/stage_Api.h"
 #include "time/time_Extern.h"
-#include <cstddef>
+#include <stddef.h>
 
 extern const s32 g_CampgroundWeights[3][8];
 
 namespace {
 // (inline) an index 0..7 picked with the weights (7 when the random value lies beyond them)
-DECOMP_ALWAYS_INLINE void PickWeighted(u8* out, const s32* weights)
+inline void PickWeighted(u8* out, const s32* weights)
 {
     s32 sum = 0;
     for (s32 i = 0; i < 8; i++) {

@@ -55,7 +55,7 @@ public:
     void reCreateEmitter(EmitterSet* set, s32 resId, s32 emitterSetId, u8 groupId); // 0x0054FCC0 | mk7dlp
     // the sets that use one of the emitter data of resData again (or kills them)
     void reCreateEmitter(void** resData, s32 num, s32 resId, s32 emitterSetId, bool killOnly); // 0x005502EC | mk7dlp
-    DECOMP_NOINLINE void killEmitter(EmitterInstance* emitter); // 0x0054F6EC | mk7dlp:bytes-fuzzy [tier B]
+    void killEmitter(EmitterInstance* emitter); // 0x0054F6EC | mk7dlp:bytes-fuzzy [tier B]
     void killEmitterGroup(u8 groupId); // 0x00550490 | mk7dlp
     void killAll(); // 0x0054FA8C (name is ours)
     // whether an emitter of the group exists (name is ours)

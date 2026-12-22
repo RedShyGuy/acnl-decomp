@@ -16,13 +16,13 @@ class _DDL_NotificationEvent : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_NotificationEvent() : m_StructureVersion(0) {}
-    virtual ~_DDL_NotificationEvent(); // 0x0039F438 slot 0x00
-    // 0x0039F418 slot 0x04 (deleting dtor)
+    // 0x0039F418 (deleting dtor)
+    virtual ~_DDL_NotificationEvent() {} // 0x0039F438 slot 0x00
     // (out of line in the original; the name is ours)
     nn::nex::_DDL_NotificationEvent& operator=(const nn::nex::_DDL_NotificationEvent& other); // 0x0039F454
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_NotificationEvent& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_NotificationEvent& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -39,7 +39,7 @@ public:
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_NotificationEvent* pData); // 0x0039F2EC
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_NotificationEvent* pData); // 0x0039F2EC
 
     u8 m_StructureVersion; // 0x04
     u32 m_pidSource; // 0x08

@@ -43,7 +43,7 @@ nn::Result nn::os::SharedMemoryBlock::Map(size_t size, bool readOnly)
     mIsReadOnly = readOnly;
     nn::Result result = nn::svc::MapMemoryBlock(mHandle, address, readOnly ? PERMISSION_R : PERMISSION_RW,
                                                 PERMISSION_DONT_CARE);
-    if (result.IsSuccess()) {
+    if (IsSuccess(result)) {
         mIsMapped = true;
     }
     return result;
@@ -58,7 +58,7 @@ void nn::os::SharedMemoryBlock::Finalize()
     if (mAddress != 0) {
         if (mIsMapped) {
             nn::Result result = nn::svc::UnmapMemoryBlock(mHandle, mAddress);
-            if (result.IsFailure()) {
+            if (IsFailure(result)) {
                 CTR::detail::HandleInternalError(result);
             }
             detail::FreeToSharedMemorySpace(this);
@@ -68,13 +68,6 @@ void nn::os::SharedMemoryBlock::Finalize()
         }
     }
     Close();
-}
-
-// 0x0034C1FC
-nn::os::SharedMemoryBlock::~SharedMemoryBlock()
-{
-    Finalize();
-    // ~HandleObject closes the handle
 }
 
 } // namespace os

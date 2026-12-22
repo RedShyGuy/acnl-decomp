@@ -16,7 +16,7 @@ public:
     // 0x00594BF0 (deleting dtor)
     // Update; outdoors without other players the kinds of thrown items start the ants / the search for the
     // Rafflesia of BsInsectFieldMgr
-    s32 Execute() override; // 0x00594B58 slot 0x20
+    s32 Execute(); // 0x00594B58 slot 0x20
 
     // the flight from from to the position of the object (the target), starting at scale
     void StartThrow(const nn::math::VEC3* from, f32 scale); // 0x00594AA4

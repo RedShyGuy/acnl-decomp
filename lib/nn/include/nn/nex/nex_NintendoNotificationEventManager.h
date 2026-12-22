@@ -17,18 +17,6 @@ public:
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the original calls erase(first, last) of the handlers out of line; defined in
-// nex_NintendoNotificationEventManager.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::NintendoNotificationEventHandler*, nn::nex::NintendoNotificationEventHandler*,
-                          __ident<nn::nex::NintendoNotificationEventHandler*, nn::nex::NintendoNotificationEventHandler*>, std::less<nn::nex::NintendoNotificationEventHandler*>,
-                          nn::nex::MemAllocator<nn::nex::NintendoNotificationEventHandler*> >::iterator
-__rb_tree<nn::nex::NintendoNotificationEventHandler*, nn::nex::NintendoNotificationEventHandler*,
-          __ident<nn::nex::NintendoNotificationEventHandler*, nn::nex::NintendoNotificationEventHandler*>, std::less<nn::nex::NintendoNotificationEventHandler*>,
-          nn::nex::MemAllocator<nn::nex::NintendoNotificationEventHandler*> >::erase(iterator first, iterator last);
-} // namespace __rw
-
 namespace nn {
 namespace nex {
 // The server of the Nintendo notification events: the events go to the parent manager (the clone
@@ -42,10 +30,10 @@ public:
     virtual ~NintendoNotificationEventManager(); // 0x003CA7E0 slot 0x00 | fefates:bytes
     // 0x003CA7D0 slot 0x04 | fefates:callseq (deleting dtor)
     // (inline in the original, with a copy out of line)
-    virtual nn::nex::Protocol* Clone(); // 0x0072DF00 slot 0x4C
+    virtual nn::nex::Protocol* Clone() { return new NintendoNotificationEventManager(this); } // 0x0072DF00 slot 0x4C
     virtual void ProcessNintendoNotificationEvent(const nn::nex::NintendoNotificationEvent& event); // 0x003CA5F4 slot 0x5C | fefates:bytes
 
-    std::set<NintendoNotificationEventHandler*> m_Handlers; // 0x40
+    qSet<NintendoNotificationEventHandler*> m_Handlers; // 0x40
     NintendoNotificationEventManager* m_pParent;            // 0x5C
 };
 ASSERT_OFFSET(NintendoNotificationEventManager, m_pParent, 0x5C);

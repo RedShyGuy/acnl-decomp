@@ -18,7 +18,7 @@ extern nn::Handle s_Session; // 0x00975BB0
 
 // the session of the service; with isCheckOnly it is closed again (names are ours)
 nn::Result InitializeBase(nn::Handle* session, const char* name, bool isCheckOnly); // 0x00481998
-DECOMP_NOINLINE void FinalizeBase(nn::Handle* session); // 0x00131CE8
+void FinalizeBase(nn::Handle* session); // 0x00131CE8
 
 // the application gets the cameras back / gives them up (the HOME menu; applet)
 void ArriveApplication(); // 0x0012BD6C | fefates:bytes [tier B]

@@ -39,13 +39,13 @@ const s32 BUTTON_POSITION = 1;
 const u8 JUMP_MODE = 3;
 
 // (inline) the control chooses (or chose) a button
-DECOMP_ALWAYS_INLINE bool IsDeciding(const ButtonActionControl& control)
+inline bool IsDeciding(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) the disabled flag of a control
-DECOMP_ALWAYS_INLINE void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
+inline void SetControlDisabled(ButtonActionControl& control, bool isDisabled)
 {
     if (isDisabled) {
         control.m_Flags |= ButtonActionControl::DISABLED;

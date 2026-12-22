@@ -23,7 +23,11 @@ public:
     LeaveSessionJob(); // 0x004341C8
     virtual ~LeaveSessionJob(); // 0x0043423C slot 0x00
     // 0x00434214 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338D8 slot 0x14
+    // 0x007338D8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // sets the step LeaveMesh
     virtual void vf_0x18(); // 0x00433E1C slot 0x18
     // the mesh is left: the next step of the network
@@ -39,7 +43,7 @@ public:
     // the host migration did not end in time
     virtual void vf_0x30(); // 0x00433CB4 slot 0x30
     // how long the host waits for the migration after it left (ms)
-    virtual s32 GetHostMigrationWaitMSec(); // 0x007338D0 slot 0x34
+    virtual s32 GetHostMigrationWaitMSec() { return 0; } // 0x007338D0 slot 0x34
     virtual void vf_0x38(); // 0x00433CA4 slot 0x38
     // the cleanup of the network (Cleanup calls it first)
     virtual void vf_0x3C(); // 0x0043341C slot 0x3C

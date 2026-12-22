@@ -4,7 +4,7 @@
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 #include "sead/seadSafeStringBase.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00950360 (name is ours)
 BsGrRenderer* BsGrRenderer::s_pInstance = NULL;

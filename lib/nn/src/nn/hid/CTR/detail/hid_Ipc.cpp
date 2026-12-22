@@ -13,10 +13,8 @@ const bit32 COMMAND_ENABLE_ACCELEROMETER = 0x00110000;
 const bit32 COMMAND_DISABLE_ACCELEROMETER = 0x00120000;
 const bit32 COMMAND_DISABLE_GYROSCOPE_LOW = 0x00140000;
 
-inline nn::Result SendCommand(bit32 header)
+inline nn::Result Send(bit32* command)
 {
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -49,19 +47,25 @@ nn::Result nn::hid::CTR::detail::Ipc::GetIPCHandles(nn::Handle* pSharedMemory, n
 // 0x003545F0 | tier C
 nn::Result nn::hid::CTR::detail::Ipc::DisableGyroscopeLow()
 {
-    return SendCommand(COMMAND_DISABLE_GYROSCOPE_LOW);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_DISABLE_GYROSCOPE_LOW;
+    return Send(command);
 }
 
 // 0x00354620 | nintendogs:bytes [tier B]
 nn::Result nn::hid::CTR::detail::Ipc::EnableAccelerometer()
 {
-    return SendCommand(COMMAND_ENABLE_ACCELEROMETER);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_ENABLE_ACCELEROMETER;
+    return Send(command);
 }
 
 // 0x00354650 (name after 3dbrew)
 nn::Result nn::hid::CTR::detail::Ipc::DisableAccelerometer()
 {
-    return SendCommand(COMMAND_DISABLE_ACCELEROMETER);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_DISABLE_ACCELEROMETER;
+    return Send(command);
 }
 
 } // namespace detail

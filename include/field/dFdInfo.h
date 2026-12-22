@@ -105,7 +105,7 @@ public:
     static bool IsAttributeADOrPart95E93E2(const nn::math::VEC3& wpos, FieldName field); // 0x006C61DC
     static bool IsAttributeAD_B1(const nn::math::VEC3& wpos, FieldName field); // 0x006C6C5C
     static bool IsAttribute02_03_04_A2_A5_F8(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field); // 0x006C658C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE static bool IsAttribute02_03_04_A2_A5_F8(s32 x, s32 z, FieldName field) // 0x002FCAFC
+    static bool IsAttribute02_03_04_A2_A5_F8(s32 x, s32 z, FieldName field) // 0x002FCAFC
     {
         s32 blockX = 0;
         s32 blockZ = 0;
@@ -157,16 +157,16 @@ public:
     static bool Is95EC3BWithout7C_FB(s32 x, s32 z, FieldName field); // 0x006C7AA4
 
     // the attribute of a unit (0 outside of the field)
-    DECOMP_NOINLINE static FieldAttribute GetAttribute(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field); // 0x006C6628
-    DECOMP_NOINLINE static FieldAttribute GetAttribute(s32 x, s32 z, FieldName field); // 0x00315660
-    DECOMP_NOINLINE static FieldAttribute GetAttribute(const nn::math::VEC3& wpos, FieldName field); // 0x006C65D8
+    static FieldAttribute GetAttribute(s32 blockX, s32 blockZ, s32 unitX, s32 unitZ, FieldName field); // 0x006C6628
+    static FieldAttribute GetAttribute(s32 x, s32 z, FieldName field); // 0x00315660
+    static FieldAttribute GetAttribute(const nn::math::VEC3& wpos, FieldName field); // 0x006C65D8
     // the attribute of the part of the unit at a world position (FieldAttributeParts: the triangle of the position); on
     // the shore BsWaveMgr decides whether the water part is wet; 0 outside of the field, SOIL_14 on an auto camp stage
     // without the block
     static FieldAttribute GetPartAttribute(const nn::math::VEC3& wpos, FieldName field); // 0x006C63DC
 
     // world position -> unit
-    DECOMP_NOINLINE static void ToUnit(s32& x, s32& z, const nn::math::VEC3& wpos); // 0x00316FAC | libgarden [tier A]
+    static void ToUnit(s32& x, s32& z, const nn::math::VEC3& wpos); // 0x00316FAC | libgarden [tier A]
     static Vector2i ToUnit(const nn::math::VEC3& wpos);            // 0x0052F500
     // block and local unit -> unit
     static void ToUnit(s32& x, s32& z, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ); // 0x006A7968
@@ -175,15 +175,15 @@ public:
     static void ToBlock(s32& blockX, s32& blockZ, s32 x, s32 z); // 0x006A7750
     static Vector2i ToBlock(const Vector2i& unit);              // 0x0052F4A8
     // world position -> block
-    DECOMP_NOINLINE static Vector2i ToBlock(const nn::math::VEC3& wpos); // 0x0052F42C
+    static Vector2i ToBlock(const nn::math::VEC3& wpos); // 0x0052F42C
     // unit -> unit in its block
     static Vector2i ToLocalUnit(const Vector2i& unit); // 0x0052F3B0
     // world position -> unit in its block
     static Vector2i ToLocalUnit(const nn::math::VEC3& wpos); // 0x0052F2CC
     // unit -> block and unit in it
-    DECOMP_NOINLINE static void ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, s32 x, s32 z); // 0x006A7998 | libgarden [tier A]
+    static void ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, s32 x, s32 z); // 0x006A7998 | libgarden [tier A]
     // world position -> block and unit in it
-    DECOMP_NOINLINE static void ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, const nn::math::VEC3& wpos); // 0x006A74C4
+    static void ToBlockAndLocalUnit(s32& blockX, s32& blockZ, s32& unitX, s32& unitZ, const nn::math::VEC3& wpos); // 0x006A74C4
 
     // unit -> world position of its corner (y 0)
     static void ToWorld(nn::math::VEC3* out, s32 x, s32 z);          // 0x006A68AC
@@ -195,7 +195,7 @@ public:
     static void ToCenterWorld(nn::math::VEC3* out, s32 x, s32 z);                                // 0x006A69E4
     static void ToCenterWorld(nn::math::VEC3* out, const Vector2i& unit);                       // 0x0052F638
     static void ToCenterWorld(nn::math::VEC3* out, const Vector2i& block, const Vector2i& unit); // 0x0052F6A4
-    DECOMP_NOINLINE static void ToCenterWorld(nn::math::VEC3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ); // 0x00307158
+    static void ToCenterWorld(nn::math::VEC3* out, s32 blockX, s32 blockZ, s32 unitX, s32 unitZ); // 0x00307158
     // the center of the unit of a world position (y 0)
     static void ToCenterWorld(nn::math::VEC3* out, const nn::math::VEC3& wpos); // 0x006A691C
     // the center of a unit with the height of the unit (GetUnitHeight in field 0)

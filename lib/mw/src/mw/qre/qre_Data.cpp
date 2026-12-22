@@ -1,5 +1,5 @@
-#include <cstdlib>
-#include <cstring>
+#include <stdlib.h>
+#include <string.h>
 
 #include "mw/qre/qre_Internal.h"
 
@@ -95,7 +95,7 @@ s32 DetectMode(const u8* data, u32 size)
 }
 
 // 0x00157AE0
-DECOMP_NOINLINE s32 GetCharCountBits(s32 version, s32 mode)
+s32 GetCharCountBits(s32 version, s32 mode)
 {
     switch (mode)
     {
@@ -393,7 +393,7 @@ bool BuildDataStream(s32* version, u8* level, u8* mode, DataSpec* data, s32* cod
             s32 groupNum = segments[s].count / 3 + (rest != 0 ? 1 : 0);
             for (s32 g = 0; g < groupNum; g++)
             {
-                char digits[4] = {};
+                char digits[4] = {0};
                 s32 num = g >= groupNum - 1 && rest != 0 ? (rest == 2 ? 2 : 1) : 3;
                 std::strncpy(digits, reinterpret_cast<const char*>(src + g * 3), num);
                 for (s32 k = 0; k < 3; k++)
@@ -741,7 +741,7 @@ s32 SplitSegments(s32 version, const DataSpec* data, Segment** out)
 }
 
 // 0x0016A0EC
-DECOMP_NOINLINE s32 GetAlphanumericIndex(s32 c)
+s32 GetAlphanumericIndex(s32 c)
 {
     for (s32 i = 0; i < 45; i++)
     {

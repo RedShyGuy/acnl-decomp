@@ -14,9 +14,9 @@ public:
     typedef void (*Callback)(const nn::math::VEC3* contact, u32 flags, void* object);
 
     GuardBox(); // 0x006154C0
-    ~GuardBox() override; // 0x00317F74 slot 0x00
+    ~GuardBox(); // 0x00317F74 slot 0x00
     // 0x006154E0 (deleting dtor)
-    void OnGuard(const nn::math::VEC3* contact, u32 flags, void* object) override; // 0x00615434 slot 0x0C
+    void OnGuard(const nn::math::VEC3* contact, u32 flags, void* object); // 0x00615434 slot 0x0C
 
     // an unturned box of size on base
     void Set(const nn::math::VEC3& base, const nn::math::VEC3& size, u32 group, u32 mask, Callback callback); // 0x0061546C

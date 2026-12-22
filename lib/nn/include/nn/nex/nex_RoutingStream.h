@@ -68,18 +68,3 @@ ASSERT_SIZE(RoutingStream, 0xB8);
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the range erases of the maps of the routing stream are out of line; nex_RoutingStream.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time>,
-                          __select1st<std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time>, std::pair<nn::nex::InetAddress, nn::nex::InetAddress>>, std::less<std::pair<nn::nex::InetAddress, nn::nex::InetAddress>>,
-                          nn::nex::MemAllocator<std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time> > >::iterator
-__rb_tree<std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time>,
-          __select1st<std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time>, std::pair<nn::nex::InetAddress, nn::nex::InetAddress>>, std::less<std::pair<nn::nex::InetAddress, nn::nex::InetAddress>>,
-          nn::nex::MemAllocator<std::pair<const std::pair<nn::nex::InetAddress, nn::nex::InetAddress>, nn::nex::Time> > >::erase(iterator first, iterator last);
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::Time>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::Time>, nn::nex::InetAddress>,
-                          std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::Time> > >::iterator
-__rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, nn::nex::Time>, __select1st<std::pair<const nn::nex::InetAddress, nn::nex::Time>, nn::nex::InetAddress>,
-          std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, nn::nex::Time> > >::erase(iterator first, iterator last);
-} // namespace __rw

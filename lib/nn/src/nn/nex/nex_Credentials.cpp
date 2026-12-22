@@ -13,7 +13,7 @@ nn::nex::Credentials::~Credentials()
 nn::nex::EndPoint* nn::nex::Credentials::GetConnection(unsigned short streamType) const
 {
     if (streamType == 0) {
-        return nullptr;
+        return NULL;
     }
     return streamType == STREAM_TYPE_SECURE ? m_pSecureConnection : m_pConnection;
 }

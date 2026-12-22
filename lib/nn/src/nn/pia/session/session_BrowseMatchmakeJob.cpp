@@ -10,18 +10,18 @@ namespace session {
 nn::pia::common::ExecuteResult nn::pia::session::BrowseMatchmakeJob::CompleteProcess()
 {
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
 // 0x00439964
 void nn::pia::session::BrowseMatchmakeJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -35,7 +35,7 @@ nn::Result nn::pia::session::BrowseMatchmakeJob::Startup(nn::pia::common::CallCo
     if (!common::IsValidPointer(pSession)) {
         return common::RESULT_INVALID_STATE;
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
@@ -52,19 +52,13 @@ nn::Result nn::pia::session::BrowseMatchmakeJob::Startup(nn::pia::common::CallCo
 }
 
 // 0x00439A58
-nn::pia::session::BrowseMatchmakeJob::BrowseMatchmakeJob() : m_pCallContext(nullptr)
+nn::pia::session::BrowseMatchmakeJob::BrowseMatchmakeJob() : m_pCallContext(NULL)
 {
 }
 
 // 0x00439A88
 // 0x00439A78 (deleting dtor)
 nn::pia::session::BrowseMatchmakeJob::~BrowseMatchmakeJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0073390C
-void nn::pia::session::BrowseMatchmakeJob::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -34,7 +34,7 @@ public:
     virtual ~Model(); // 0x004F1B34 slot 0x00 | libgarden
     // 0x004F1B24 (deleting dtor)
     // puts the meshes back into the order of the resource and destroys the node
-    void Finalize() override; // 0x004F18F8 slot 0x0C | libgarden
+    void Finalize(); // 0x004F18F8 slot 0x0C | libgarden
 
     // the node of a resource (a model or another transform node); false if it could not be made (names are ours)
     bool Create(nw::gfx::res::ResSceneObject resource, nw::os::IAllocator* allocator, nw::os::IAllocator* deviceAllocator,

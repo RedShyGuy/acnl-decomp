@@ -24,7 +24,7 @@ public:
     ObjectState() : m_State(STATE_NONE), m_StateFrames(0) {}
     virtual ~ObjectState() {}
 
-    DECOMP_NOINLINE void ChangeState(s32 state);
+    void ChangeState(s32 state);
 
     // (inline) the update of the state, then the frame count (unless it is FRAMES_STOPPED)
     void UpdateState()

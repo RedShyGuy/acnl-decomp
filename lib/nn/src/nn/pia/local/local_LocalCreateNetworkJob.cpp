@@ -15,7 +15,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitForCan
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     m_pCallContext->SignalCancel();
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -35,12 +35,12 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitCreate
     case common::CallContext::STATE_CALL_SUCCESS:
         LocalNetwork::s_pInstance->m_pNetworkManager->vf_0x10();
         m_pCallContext->SignalSuccess(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     case common::CallContext::STATE_CALL_FAILURE:
     case common::CallContext::STATE_CALL_CANCEL:
         m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -51,11 +51,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalCreateNetworkJob::WaitCreate
 void nn::pia::local::LocalCreateNetworkJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -77,7 +77,7 @@ nn::Result nn::pia::local::LocalCreateNetworkJob::Startup(nn::pia::common::CallC
 }
 
 // 0x0041AF3C
-nn::pia::local::LocalCreateNetworkJob::LocalCreateNetworkJob() : m_pCallContext(nullptr)
+nn::pia::local::LocalCreateNetworkJob::LocalCreateNetworkJob() : m_pCallContext(NULL)
 {
     m_pBackgroundCallContext = common::NewObject<common::CallContext>();
 }
@@ -86,15 +86,9 @@ nn::pia::local::LocalCreateNetworkJob::LocalCreateNetworkJob() : m_pCallContext(
 // 0x0041AF80 (deleting dtor)
 nn::pia::local::LocalCreateNetworkJob::~LocalCreateNetworkJob()
 {
-    if (m_pBackgroundCallContext != nullptr) {
+    if (m_pBackgroundCallContext != NULL) {
         common::DeleteObject(m_pBackgroundCallContext);
     }
-}
-
-// 0x007311DC
-void nn::pia::local::LocalCreateNetworkJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

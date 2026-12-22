@@ -39,7 +39,7 @@ const u32 MESSAGE_WORD_SIZE = 201;
 const u32 PERMIT_POINTS = 3;
 
 // (inline) the messages of the bulletin board
-DECOMP_ALWAYS_INLINE SvBulletinBoard* GetBoard()
+inline SvBulletinBoard* GetBoard()
 {
     return &GetGardenData()->townData.bulletinBoard;
 }

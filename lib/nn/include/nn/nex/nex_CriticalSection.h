@@ -21,7 +21,7 @@ public:
     virtual void Enter(); // 0x00377540 slot 0x08
     virtual void Leave(); // 0x00377560 slot 0x0C
     // (inline in the original, with a copy out of line)
-    virtual bool IsForced(); // 0x0072B6C8 slot 0x10
+    virtual bool IsForced() { return false; } // 0x0072B6C8 slot 0x10
 
     MutexPrimitive m_Mutex;      // 0x04
     LockChecker m_LockChecker;   // 0x14

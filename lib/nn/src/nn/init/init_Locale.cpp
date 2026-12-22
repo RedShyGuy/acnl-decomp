@@ -9,7 +9,7 @@ extern "C" {
 void nninitLocale()
 {
     clib::CLibraryLocale* pLocale = GetCLibraryLocale();
-    pLocale->m_pCtypeClasses = GetCtypeLocale(0, nullptr) + 1;
-    pLocale->m_pNumeric = GetNumericLocale(0, nullptr);
+    pLocale->m_pCtypeClasses = GetCtypeLocale(0, NULL) + 1;
+    pLocale->m_pNumeric = GetNumericLocale(0, NULL);
 }
 } // extern "C"

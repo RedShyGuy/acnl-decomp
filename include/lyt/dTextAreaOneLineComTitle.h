@@ -26,10 +26,10 @@ public:
     }
     virtual ~TextAreaOneLineComTitle(); // 0x005095C4 slot 0x00
     // 0x00509530 slot 0x04 (deleting dtor)
-    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader) override; // 0x005086F0 slot 0x10
+    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader); // 0x005086F0 slot 0x10
     // the text into the three boxes of four characters (their font narrowed to fit)
-    void vf_0x18() override; // 0x00507E90 slot 0x18
-    const char* GetLayoutName() override { return "cmn_title_win"; } // 0x00747950 slot 0x1C
+    void vf_0x18(); // 0x00507E90 slot 0x18
+    const char* GetLayoutName() { return "cmn_title_win"; } // 0x00747950 slot 0x1C
 
     // the title and the second line of the kind of keyboard
     void SetTitle(); // 0x005084E4

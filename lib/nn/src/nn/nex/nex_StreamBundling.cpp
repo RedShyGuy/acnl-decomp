@@ -3,7 +3,7 @@
 namespace nn {
 namespace nex {
 // 0x0096C92B (name is ours)
-bool g_Unknown0x96C92B;
+bool g_Unknown0x96C92B = false;
 // 0x0096C92C (name is ours)
 bool g_Unknown0x96C92C = true;
 // 0x0096C92D (name is ours)

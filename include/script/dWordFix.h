@@ -2,18 +2,18 @@
 
 #include "decomp.h"
 #include "script/dWordPtr.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // the additional data of the fixed words (libgarden: WordFix::Info with color, begin, buf; values as the code sets them)
 struct WordInfo
 {
-    DECOMP_NOINLINE WordInfo(); // 0x005F56CC
+    WordInfo(); // 0x005F56CC
     ~WordInfo() {}
 
-    DECOMP_NOINLINE WordInfo& operator=(const WordInfo& info); // 0x005F565C
-    DECOMP_NOINLINE void Reset(); // 0x005F56AC (name is ours)
-    DECOMP_NOINLINE void SetColor(u8 color); // 0x005F56C4 (name is ours)
+    WordInfo& operator=(const WordInfo& info); // 0x005F565C
+    void Reset(); // 0x005F56AC (name is ours)
+    void SetColor(u8 color); // 0x005F56C4 (name is ours)
 
     // the inflection of the word from its tag 14/0 (InflectEngine); the grammar tags of SeqEngine use it
     u8 color;   // 0x0 the grammatical gender (GENDER tags: 1, 2, 3 select the 1st, 2nd, 3rd form; 4 by default = unknown)

@@ -17,7 +17,7 @@ public:
     virtual ~_DDL_MessageRecipient() {}
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MessageRecipient& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MessageRecipient& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -31,7 +31,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MessageRecipient* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_MessageRecipient* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

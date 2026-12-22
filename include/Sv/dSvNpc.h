@@ -4,7 +4,7 @@
 //
 // Offsets in /* */ are relative to the struct and verified by the ASSERT_SIZE checks.
 
-#include <cstring>
+#include <string.h>
 #include <stddef.h>
 
 #include "decomp.h"
@@ -50,16 +50,16 @@ struct SvNpcPlayerLetter {
     };
 
     // empty (like SvFgName(): the word 0x00007FFE)
-    constexpr SvNpcPlayerLetter() : item(SvFgName::NAME_EMPTY), kind(KIND_NONE), days(0) {}
+    SvNpcPlayerLetter() : item(SvFgName::NAME_EMPTY), kind(KIND_NONE), days(0) {}
 
     // the four bytes as one word (like SvFgName::GetWord/SetWord)
     u32 GetWord() const
     {
         u32 word;
-        __builtin_memcpy(&word, this, sizeof(word));
+        memcpy(&word, this, sizeof(word));
         return word;
     }
-    void SetWord(u32 word) { __builtin_memcpy(static_cast<void*>(this), &word, sizeof(word)); }
+    void SetWord(u32 word) { memcpy(static_cast<void*>(this), &word, sizeof(word)); }
 
     /* 0x0 */ u16 item; // the attached item (SvFgName::Name)
     /* 0x2 */ s8 kind;  // Kind
@@ -288,7 +288,7 @@ ASSERT_SIZE(SvNpcHomeHistoryFlags, 0xA);
 struct SvNpcHomeHistory {
     // (Thumb, name is ours) the two item lists become empty, the letters of the player are cleared, then the record
     // (ClearNpcHomeHistory); the original builds the records of SvNpc and SvNpcDataUnk1767A with __aeabi_vec_ctor
-    DECOMP_NOINLINE SvNpcHomeHistory(); // 0x00113FFC (Thumb)
+    SvNpcHomeHistory(); // 0x00113FFC (Thumb)
 
     // a record of a player at a villager is cleared (the defaults of the constructor)
     void ClearNpcHomeHistory(); // 0x00308394 (Thumb)
@@ -410,7 +410,7 @@ struct BitSet32;
 struct SvNpc {
     // (Thumb, name is ours) the members are built, then the villager is cleared (ClearVillager); called by the
     // constructors of SvNpcData, netgame::SaveBlock and the static initializer 0x00792BCC (__aeabi_vec_ctor)
-    DECOMP_NOINLINE SvNpc(); // 0x00113D2C (Thumb)
+    SvNpc(); // 0x00113D2C (Thumb)
 
     // (Thumb; names after the address) the functions of the table g_NpcDayStateFuncs (pointers to members of the class of
     // the villager, called on the first of the ten villagers of the town): a state of the day for a random villager of
@@ -763,7 +763,7 @@ ASSERT_SIZE(SvTimeCapsuleList, 0x202);
 // time = now) on almost every day change, and RollSickness then counts 0 days since that time: nobody gets sick, except
 // on a day on which two villagers have their birthday.
 struct SvNpcSickness {
-    enum State : u8 {
+    enum State {
         STATE_SICK = 0,
         // well again; the thanks are sent on the next day change
         STATE_WELL = 1,
@@ -912,7 +912,7 @@ ASSERT_SIZE(SvNpcDataUnk1767A, 0xF7C);
 
 struct SvNpcDataUnk19574 {
     // (Thumb) only the date is built (the original builds the lists with __aeabi_vec_ctor)
-    DECOMP_NOINLINE SvNpcDataUnk19574(); // 0x001141E8 (Thumb)
+    SvNpcDataUnk19574(); // 0x001141E8 (Thumb)
 
     /* 0x0000 */ u32 unk_0x0[2]; // (cleared as two words: ClearNpcDataUnk19574List)
     /* 0x0008 */ SvDate unk_0x8;
@@ -1172,8 +1172,8 @@ struct SvNpcData {
     SvNpcData(); // 0x00112598 (Thumb)
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x00119870 (Thumb)
-    DECOMP_NOINLINE bool IsChecksumValid(bool isLogged); // 0x0011988C (Thumb)
+    void UpdateChecksum(); // 0x00119870 (Thumb)
+    bool IsChecksumValid(bool isLogged); // 0x0011988C (Thumb)
     void Func112550(); // 0x00112550 (Thumb)
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x22BC8 of this data

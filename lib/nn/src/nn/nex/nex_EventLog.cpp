@@ -1,5 +1,5 @@
 #include "nn/nex/nex_EventLog.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -33,7 +33,7 @@ void nn::nex::EventLog::AppendLevel(wchar_t* pBuffer, u32 size, u8 level)
         pName = L"Unknown";
         break;
     }
-    if (pName == nullptr) {
+    if (pName == NULL) {
         return;
     }
     swprintf(pBuffer + wcslen(pBuffer), size, L"%ls|", pName);

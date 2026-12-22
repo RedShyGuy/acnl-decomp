@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_EndPoint.h"
 #include "nn/nex/nex_ServiceClient.h"
 
 namespace nn {
@@ -25,7 +26,12 @@ public:
     NATTraversalRelayClient(); // 0x003B1580 | fefates:bytes [tier B]
     virtual ~NATTraversalRelayClient(); // 0x003B160C slot 0x00 | fefates:bytes
     // 0x003B15A8 slot 0x04 (deleting dtor)
-    virtual bool IsConnected() const; // 0x0072D280 slot 0x14 | fefates:bytes
+    // 0x0072D280 slot 0x14 | fefates:bytes
+    virtual bool IsConnected() const
+    {
+        EndPoint* pConnection = GetConnection(PROTOCOL_ID);
+        return pConnection != NULL && pConnection->IsConnected();
+    }
     virtual void ConnectionStateHasChanged(); // 0x003B1310 slot 0x1C | mk7dlp:callseq
     virtual void UpdateProtocolsDefaultCredentials(nn::nex::Credentials* pCredentials); // 0x003B1430 slot 0x20 | fefates:bytes
     virtual nn::nex::NATTraversalRelayProtocol* CreateNATTraversalRelayProtocol(); // 0x003B13C0 slot 0x28 | fefates:bytes

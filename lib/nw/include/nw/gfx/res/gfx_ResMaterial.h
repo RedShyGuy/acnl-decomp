@@ -75,7 +75,7 @@ class ResMaterialColor
 {
 public:
     // (inline)
-    explicit ResMaterialColor(const void* pData = nullptr) : m_pData(static_cast<const ResMaterialColorData*>(pData)) {}
+    explicit ResMaterialColor(const void* pData = NULL) : m_pData(static_cast<const ResMaterialColorData*>(pData)) {}
     const ResMaterialColorData* ptr() const { return m_pData; }
 
     const ResMaterialColorData* m_pData; // 0x0
@@ -192,10 +192,10 @@ public:
     static const u32 RESULT_NOT_CUBE_TEXTURE = 0x20;
 
     // (inline)
-    explicit ResMaterial(const void* pData = nullptr) : m_pData(static_cast<const ResMaterialData*>(pData)) {}
+    explicit ResMaterial(const void* pData = NULL) : m_pData(static_cast<const ResMaterialData*>(pData)) {}
     const ResMaterialData* ptr() const { return m_pData; }
     ResMaterialData* ptr() { return const_cast<ResMaterialData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
 
     void Cleanup(); // 0x0013B800 | nintendogs:bytes [tier A]
     u32 SetupShader(os::IAllocator* pAllocator, ResShader shader, ResGraphicsFile graphicsFile); // 0x004A5CA0 | nintendogs:bytes [tier A]

@@ -28,7 +28,7 @@ public:
     static DriverCommandManager& GetInstance(); // 0x001415C0 | nintendogs:callgraph [tier A]
     static DriverCommandManager& GetInstanceForTaskThread(); // 0x004C9288 | nintendogs:callgraph [tier A]
 
-    DECOMP_NOINLINE DriverCommandManager(); // 0x001418BC | nintendogs:bytes-fuzzy [tier A]
+    DriverCommandManager(); // 0x001418BC | nintendogs:bytes-fuzzy [tier A]
     ~DriverCommandManager(); // 0x00143B88 | nintendogs:bytes [tier A]
 
     void Initialize(void* pBuffer, u32 size); // 0x004C8E88 | nintendogs:callseq [tier A]
@@ -62,8 +62,8 @@ public:
     void ReleaseCommandList(DriverCommand* pCommand)
     {
         m_FinishedTag = pCommand->tag;
-        if (pCommand != nullptr) {
-            while (pCommand->next != nullptr) {
+        if (pCommand != NULL) {
+            while (pCommand->next != NULL) {
                 pCommand = pCommand->next;
             }
             m_ReadIndex = pCommand->memoryNext;

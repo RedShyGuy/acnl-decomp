@@ -25,11 +25,11 @@ public:
     BsPartsSaveMgr() : m_InstanceNum(0) {}
     virtual ~BsPartsSaveMgr() {}
     // the first instance loads the file (RETRY until the request is done)
-    oml::framework::Result Initialize() override;
+    oml::framework::Result Initialize();
     // the last instance saves the file and frees it (RETRY until the request is done)
-    oml::framework::Result Finalize() override;
-    oml::framework::Result Calc() override;
-    oml::framework::Result Draw() override;
+    oml::framework::Result Finalize();
+    oml::framework::Result Calc();
+    oml::framework::Result Draw();
 
     // the save kind of T0 in SvSave: the flag "saving" is set / the file is written (8 without data) / the flag is
     // cleared

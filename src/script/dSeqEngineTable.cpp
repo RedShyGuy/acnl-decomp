@@ -4,9 +4,9 @@
 
 namespace script {
 // 0x00891744
-const char16* const SeqEngine::s_EpenthesisTexts[2] = {u"ad", u"ed"};
+const char16* const SeqEngine::s_EpenthesisTexts[2] = {L"ad", L"ed"};
 // 0x0089174C
-const char16* const SeqEngine::s_ConjunctionTexts[2] = {u"a", u"e"};
+const char16* const SeqEngine::s_ConjunctionTexts[2] = {L"a", L"e"};
 
 // 0x00892144
 const SeqEngine::TagId SeqEngine::s_GenderExTags[38] = {

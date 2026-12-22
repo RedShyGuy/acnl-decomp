@@ -14,10 +14,10 @@ extern const u16 UNKNOWN_PLAYER_ID;
 // townId; the others are ours)
 struct AvatarId
 {
-    DECOMP_NOINLINE AvatarId() : playerId(INVALID_PLAYER_ID), townId(0) {} // 0x006261F8
-    DECOMP_NOINLINE ~AvatarId(); // 0x00626214
+    AvatarId() : playerId(INVALID_PLAYER_ID), townId(0) {} // 0x006261F8
+    ~AvatarId(); // 0x00626214
 
-    DECOMP_NOINLINE void Reset(); // 0x006261B4
+    void Reset(); // 0x006261B4
     void Set(const SvPersonalId& id); // 0x006261D0
     void Set(const u16& newPlayerId, const u16& newTownId); // 0x006261E4
     bool IsValid() const { return playerId != INVALID_PLAYER_ID && townId != 0; }

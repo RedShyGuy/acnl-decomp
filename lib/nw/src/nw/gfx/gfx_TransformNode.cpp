@@ -34,7 +34,7 @@ u32 nw::gfx::TransformNode::CreateCallbacks(os::IAllocator* pAllocator)
     u32 result = RESULT_SUCCESS;
     NodeCallbackList<TransformNode>* pCallbacks = NodeCallbackList<TransformNode>::Create(
         pAllocator, m_TransformDescription.isFixedSizeMemory, m_TransformDescription.maxCallbacks);
-    if (pCallbacks == nullptr) {
+    if (pCallbacks == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     m_pCalculatedCallbacks = pCallbacks;
@@ -55,7 +55,7 @@ void nw::gfx::TransformNode::UpdateTransform(WorldMatrixUpdater* pWorldMatrixUpd
     } else if (m_TraversalResults & TRAVERSAL_DIRTY) {
         const CalculatedTransform* pParentWorldTransform;
         const CalculatedTransform* pParentLocalTransform;
-        if (m_pParent != nullptr) {
+        if (m_pParent != NULL) {
             pParentWorldTransform = &m_pParent->TrackbackWorldTransform();
             pParentLocalTransform = &m_pParent->TrackbackLocalTransform();
         } else {
@@ -88,7 +88,7 @@ void nw::gfx::TransformNode::InheritTraversalResults()
 {
     SceneNode::InheritTraversalResults();
     if (m_Transform.IsEnabledFlags(CalculatedTransform::FLAG_IS_DIRTY) ||
-        (m_pParent != nullptr && (m_pParent->m_TraversalResults & TRAVERSAL_DIRTY))) {
+        (m_pParent != NULL && (m_pParent->m_TraversalResults & TRAVERSAL_DIRTY))) {
         m_TraversalResults |= TRAVERSAL_DIRTY;
     } else {
         m_TraversalResults &= ~TRAVERSAL_DIRTY;
@@ -127,9 +127,9 @@ nw::gfx::TransformNode* nw::gfx::TransformNode::Create(SceneNode* pParent, res::
                                                        os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(TransformNode), 4);
-    TransformNode* pNode = pMemory != nullptr ? new (pMemory) TransformNode(pAllocator, resNode, description) : nullptr;
+    TransformNode* pNode = pMemory != NULL ? new (pMemory) TransformNode(pAllocator, resNode, description) : NULL;
     pNode->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pNode);
     }
     return pNode;
@@ -137,7 +137,7 @@ nw::gfx::TransformNode* nw::gfx::TransformNode::Create(SceneNode* pParent, res::
 
 // 0x0049926C | nintendogs:callgraph [tier A]
 nw::gfx::TransformNode::TransformNode(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description)
-    : SceneNode(pAllocator, resNode, description), m_Unknown0xFC(nn::math::MTX34::Identity()), m_Unknown0x12C(false), m_pCalculatedCallbacks(nullptr), m_Unknown0x134(true),
+    : SceneNode(pAllocator, resNode, description), m_Unknown0xFC(nn::math::MTX34::Identity()), m_Unknown0x12C(false), m_pCalculatedCallbacks(NULL), m_Unknown0x134(true),
       m_TransformDescription(description)
 {
     if (resNode.IsValid()) {
@@ -152,9 +152,9 @@ nw::gfx::TransformNode::TransformNode(os::IAllocator* pAllocator, res::ResTransf
 // 0x004995EC (deleting dtor)
 nw::gfx::TransformNode::~TransformNode()
 {
-    if (m_pCalculatedCallbacks != nullptr) {
+    if (m_pCalculatedCallbacks != NULL) {
         m_pCalculatedCallbacks->Destroy();
-        m_pCalculatedCallbacks = nullptr;
+        m_pCalculatedCallbacks = NULL;
     }
 }
 

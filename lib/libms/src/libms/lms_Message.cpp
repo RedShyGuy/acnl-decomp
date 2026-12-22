@@ -54,7 +54,7 @@ const void* LMS_GetText(LMS_MessageBinary* message, s32 index)
 }
 
 // 0x00159E3C (name is ours)
-DECOMP_NOINLINE s32 LMS_GetTextIndexByLabel(LMS_MessageBinary* message, const char* label)
+s32 LMS_GetTextIndexByLabel(LMS_MessageBinary* message, const char* label)
 {
     if (message->lbl1 == -1)
     {

@@ -16,11 +16,11 @@ public:
     // (inline)
     DefaultMicroAgent() : m_LineA(0.0f), m_LineB(0.0f), m_LineC(0.0f) {}
 
-    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to) override; // 0x0071BF98 slot 0x00
+    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to); // 0x0071BF98 slot 0x00
     // the distance to the goal column / row of the window (-1: none)
-    f32 GetEstimate(const RoadSearchNode* node) override; // 0x0071BF28 slot 0x04
+    f32 GetEstimate(const RoadSearchNode* node); // 0x0071BF28 slot 0x04
     // node lies in m_Quarter
-    bool IsGoal(const RoadSearchNode* node) override; // 0x0071C070 slot 0x08
+    bool IsGoal(const RoadSearchNode* node); // 0x0071C070 slot 0x08
 
     s32 m_GoalX;                  // 0x04 the column of the goal in the window (-1: the route does not move in x)
     s32 m_GoalZ;                  // 0x08 the row (-1: the route does not move in z)

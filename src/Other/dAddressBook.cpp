@@ -1,5 +1,4 @@
 #include "decomp.h"
-#define ADDRESS_BOOK_EMIT_COPY DECOMP_EMIT_COPY
 #include "Other/dAddressBook.h"
 
 // 0x00AB8DF4

@@ -17,7 +17,7 @@ namespace {
 // the heap of the task manager is the current heap while a task is made (nothing changes without one)
 inline Heap* setCurrentHeapIfAny(Heap* heap)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         return reinterpret_cast<Heap*>(1);
     }
     return HeapMgr::s_pInstance->setCurrentHeap_(heap);
@@ -44,7 +44,7 @@ inline void setHeapNames(TaskBase* task)
 {
     for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
         Heap* heap = task->mHeapArray.mHeaps[i];
-        if (heap != nullptr) {
+        if (heap != NULL) {
             heap->mINamableName = task->mINamableName;
         }
     }
@@ -57,7 +57,7 @@ inline void clearList(TList<TaskBase*>& list)
     while (node != &list.mStartEnd) {
         TListNode<TaskBase*>* taskNode = static_cast<TListNode<TaskBase*>*>(node);
         node = node->mNext;
-        if (taskNode->mList != nullptr) {
+        if (taskNode->mList != NULL) {
             list.erase(taskNode);
         }
     }
@@ -72,17 +72,17 @@ void sead::TaskMgr::createHeap_(HeapArray* heapArray, const TaskBase::CreateArg&
     mCriticalSection.lock();
     for (s32 i = 0; i < num; i++) {
         const TaskHeapPolicy& policy = getPolicy(arg.heapPolicies, i);
-        Heap* heap = nullptr;
+        Heap* heap = NULL;
         if (!policy.dontCreate) {
             Heap* parent = policy.parent;
-            if (parent == nullptr) {
-                if (arg.parent != nullptr) {
+            if (parent == NULL) {
+                if (arg.parent != NULL) {
                     parent = arg.parent->mHeapArray.mHeaps[i];
                 } else {
                     parent = mHeapArray.mHeaps[i];
                 }
             }
-            if (parent != nullptr) {
+            if (parent != NULL) {
                 Heap::HeapDirection direction =
                     policy.fromTail ? Heap::HEAP_DIRECTION_REVERSE : Heap::HEAP_DIRECTION_FORWARD;
                 if (policy.sizeLeftInParent == 0 || policy.size != 0) {
@@ -107,7 +107,7 @@ bool sead::TaskMgr::isDestroyable_(TaskBase* task)
 {
     mCriticalSection.lock();
     if ((task->mInternalFlag & 2) != 0 && (task->mInternalFlag & 4) != 0 && task->mState == TaskBase::STATE_RUNNING) {
-        while (task->child() != nullptr) {
+        while (task->child() != NULL) {
             if (!isDestroyable_(task->child()->val())) {
                 mCriticalSection.unlock();
                 return false;
@@ -126,13 +126,13 @@ void sead::TaskMgr::appendToList_(TList<TaskBase*>& list, TaskBase* task)
 {
     mCriticalSection.lock();
     TListNode<TaskBase*>* taskNode = &task->mTaskListNode;
-    if (taskNode->mList != nullptr) {
+    if (taskNode->mList != NULL) {
         taskNode->mList->erase(taskNode);
     }
     for (ListNode* node = list.mStartEnd.mNext; node != &list.mStartEnd; node = node->mNext) {
         TListNode<TaskBase*>* otherNode = static_cast<TListNode<TaskBase*>*>(node);
         if (otherNode->mData->mTag < task->mTag) {
-            if (taskNode->mList != nullptr) {
+            if (taskNode->mList != NULL) {
                 taskNode->mList->erase(taskNode);
             }
             taskNode->mList = otherNode->mList;
@@ -154,14 +154,14 @@ void sead::TaskMgr::calcCreation_()
     }
     TaskCreateContextMgr* contextMgr = mTaskCreateContextMgr;
     if (contextMgr->list.mCount != 0) {
-        TaskCreateContext* context = nullptr;
-        if (contextMgr->list.mCount > 0 && contextMgr->list.mStartEnd.mNext != nullptr) {
+        TaskCreateContext* context = NULL;
+        if (contextMgr->list.mCount > 0 && contextMgr->list.mStartEnd.mNext != NULL) {
             context = reinterpret_cast<TaskCreateContext*>(reinterpret_cast<u8*>(contextMgr->list.mStartEnd.mNext) -
                                                            offsetof(TaskCreateContext, listNode));
         }
-        if (context != nullptr) {
+        if (context != NULL) {
             TaskBase* task = context->task;
-            if (task == nullptr) {
+            if (task == NULL) {
                 HeapArray heapArray;
                 createHeap_(&heapArray, context->createArg);
                 task = doCreateTask_(context->createArg, &heapArray);
@@ -170,7 +170,7 @@ void sead::TaskMgr::calcCreation_()
                 changeTaskState_(task, TaskBase::STATE_PREPARE);
             } else if (task->mState == TaskBase::STATE_PREPARE_DONE) {
                 changeTaskState_(task, TaskBase::STATE_RUNNING);
-                if (context->createArg.createdTask != nullptr) {
+                if (context->createArg.createdTask != NULL) {
                     *context->createArg.createdTask = task;
                 }
                 context->createdEvent.fire(task);
@@ -202,7 +202,7 @@ sead::TaskBase* sead::TaskMgr::doCreateTask_(const TaskBase::CreateArg& arg, Hea
     restoreCurrentHeap(previous);
     task->mClassID = classID;
     task->mTag = tag;
-    if (arg.parent != nullptr) {
+    if (arg.parent != NULL) {
         arg.parent->pushBackChild(task);
     }
     mCriticalSection.unlock();
@@ -217,7 +217,7 @@ sead::TaskBase* sead::TaskMgr::createTaskSync(const TaskBase::CreateArg& arg)
     createHeap_(&heapArray, arg);
     TaskBase* task = doCreateTask_(arg, &heapArray);
     setHeapNames(task);
-    if (arg.instanceCallback != nullptr) {
+    if (arg.instanceCallback != NULL) {
         arg.instanceCallback(task);
     }
     task->mState = TaskBase::STATE_PREPARE;
@@ -232,12 +232,12 @@ sead::TaskBase* sead::TaskMgr::createTaskSync(const TaskBase::CreateArg& arg)
     }
     changeTaskState_(task, TaskBase::STATE_PREPARE_DONE);
     changeTaskState_(task, TaskBase::STATE_RUNNING);
-    if (arg.createdSlot != nullptr) {
+    if (arg.createdSlot != NULL) {
         DelegateEvent<TaskBase*> event;
         event.connect(arg.createdSlot);
         event.fire(task);
     }
-    if (arg.createdTask != nullptr) {
+    if (arg.createdTask != NULL) {
         *arg.createdTask = task;
     }
     mCriticalSection.unlock();
@@ -249,14 +249,14 @@ sead::TaskBase* sead::TaskMgr::createTaskSync(const TaskBase::CreateArg& arg)
 void sead::TaskMgr::doDestroyTask_(TaskBase* task)
 {
     mCriticalSection.lock();
-    while (task->child() != nullptr) {
+    while (task->child() != NULL) {
         doDestroyTask_(task->child()->val());
     }
     if (changeTaskState_(task, TaskBase::STATE_DEAD)) {
         task->TTreeNode<TaskBase*>::detachAll();
         HeapArray heapArray = task->mHeapArray;
         for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
-            if (heapArray.mHeaps[i] != nullptr) {
+            if (heapArray.mHeaps[i] != NULL) {
                 heapArray.mHeaps[i]->destroy();
             }
         }
@@ -313,21 +313,21 @@ bool sead::TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
         }
         task->mState = TaskBase::STATE_PREPARE;
         appendToList_(mPrepareList, task);
-        if (mPrepareThread != nullptr && !mPrepareThread->sendMessage(1, MessageQueue::BLOCK_TYPE_NO_BLOCK)) {
+        if (mPrepareThread != NULL && !mPrepareThread->sendMessage(1, MessageQueue::BLOCK_TYPE_NO_BLOCK)) {
             break;
         }
         mCriticalSection.unlock();
         return true;
     case TaskBase::STATE_PREPARE_DONE:
         task->mState = TaskBase::STATE_PREPARE_DONE;
-        if (task->mTaskListNode.mList != nullptr) {
+        if (task->mTaskListNode.mList != NULL) {
             task->mTaskListNode.mList->erase(&task->mTaskListNode);
         }
         mCriticalSection.unlock();
         return true;
     case TaskBase::STATE_RUNNING:
         task->mState = TaskBase::STATE_RUNNING;
-        if (task->mTaskListNode.mList != nullptr) {
+        if (task->mTaskListNode.mList != NULL) {
             task->mTaskListNode.mList->erase(&task->mTaskListNode);
         }
         appendToList_(mActiveList, task);
@@ -351,7 +351,7 @@ bool sead::TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
     case TaskBase::STATE_DEAD:
         task->exit();
         task->mState = TaskBase::STATE_DEAD;
-        if (task->mTaskListNode.mList != nullptr) {
+        if (task->mTaskListNode.mList != NULL) {
             task->mTaskListNode.mList->erase(&task->mTaskListNode);
         }
         mCriticalSection.unlock();
@@ -373,22 +373,22 @@ bool sead::TaskMgr::doRequestCreateTask_(const TaskBase::CreateArg& arg, Delegat
         return false;
     }
     TaskCreateContext* context = contextMgr->freeHead;
-    if (context != nullptr) {
+    if (context != NULL) {
         contextMgr->freeHead = *reinterpret_cast<TaskCreateContext**>(context);
         context = new (context) TaskCreateContext();
     }
     contextMgr->list.mStartEnd.insertFront_(&context->listNode);
     contextMgr->list.mCount++;
-    if (context == nullptr) {
+    if (context == NULL) {
         mCriticalSection.unlock();
         return false;
     }
     context->createArg = arg;
     DelegateEvent<TaskBase*>::Slot* createdSlot = arg.createdSlot;
-    if (slot != nullptr) {
+    if (slot != NULL) {
         context->createdEvent.connect(slot);
     }
-    if (createdSlot != nullptr) {
+    if (createdSlot != NULL) {
         context->createdEvent.connect(createdSlot);
     }
     mCriticalSection.unlock();
@@ -399,7 +399,7 @@ bool sead::TaskMgr::doRequestCreateTask_(const TaskBase::CreateArg& arg, Delegat
 void sead::TaskMgr::destroyAllAndCreateRoot()
 {
     mCriticalSection.lock();
-    if (mRootTask != nullptr && mParentFramework->mMethodTreeMgr->mCriticalSection.tryLock()) {
+    if (mRootTask != NULL && mParentFramework->mMethodTreeMgr->mCriticalSection.tryLock()) {
         doDestroyTask_(mRootTask);
         mParentFramework->mMethodTreeMgr->mCriticalSection.unlock();
     }
@@ -408,7 +408,7 @@ void sead::TaskMgr::destroyAllAndCreateRoot()
     clearList(mDyingList);
     clearList(mDestroyableList);
     for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
-        if (mHeapArray.mHeaps[i] != nullptr) {
+        if (mHeapArray.mHeaps[i] != NULL) {
             mHeapArray.mHeaps[i]->freeAll();
         }
     }
@@ -435,7 +435,7 @@ void sead::TaskMgr::initialize_()
     TaskConstructArg constructArg;
     constructArg.heapArray = &heapArray;
     constructArg.taskMgr = this;
-    constructArg.parameter = nullptr;
+    constructArg.parameter = NULL;
     mNullFaderTask = new (heap, 4) NullFaderTask(constructArg);
     mNullFaderTask->mINamableName = "NullFader";
     mNullFaderTask->mState = TaskBase::STATE_RUNNING;
@@ -445,12 +445,12 @@ void sead::TaskMgr::initialize_()
     if (num > 0) {
         TaskCreateContext* buffer = static_cast<TaskCreateContext*>(
             operator new(sizeof(TaskCreateContext) * num, heap, 4, std::nothrow));
-        if (buffer != nullptr) {
+        if (buffer != NULL) {
             contextMgr->freeHead = buffer;
             for (s32 i = 0; i < num - 1; i++) {
                 *reinterpret_cast<TaskCreateContext**>(&buffer[i]) = &buffer[i + 1];
             }
-            *reinterpret_cast<TaskCreateContext**>(&buffer[num - 1]) = nullptr;
+            *reinterpret_cast<TaskCreateContext**>(&buffer[num - 1]) = NULL;
             contextMgr->buffer = buffer;
             contextMgr->num = num;
         }
@@ -461,24 +461,24 @@ void sead::TaskMgr::initialize_()
 // 0x005605C0 (name is ours; symbols.json: prepare_)
 void sead::TaskMgr::finalize()
 {
-    if (mPrepareThread != nullptr) {
+    if (mPrepareThread != NULL) {
         mPrepareThread->quitAndDestroySingleThread(false);
-        if (mPrepareThread != nullptr) {
+        if (mPrepareThread != NULL) {
             delete mPrepareThread;
         }
-        mPrepareThread = nullptr;
+        mPrepareThread = NULL;
     }
-    if (mRootTask != nullptr) {
+    if (mRootTask != NULL) {
         if (mParentFramework->mMethodTreeMgr->mCriticalSection.tryLock()) {
             doDestroyTask_(mRootTask);
             mParentFramework->mMethodTreeMgr->mCriticalSection.unlock();
         }
-        mRootTask = nullptr;
+        mRootTask = NULL;
     }
     for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
-        if (mHeapArray.mHeaps[i] != nullptr) {
+        if (mHeapArray.mHeaps[i] != NULL) {
             mHeapArray.mHeaps[i]->destroy();
-            mHeapArray.mHeaps[i] = nullptr;
+            mHeapArray.mHeaps[i] = NULL;
         }
     }
 }
@@ -486,28 +486,28 @@ void sead::TaskMgr::finalize()
 // 0x00560694 | nintendogs:callseq [tier A]
 void sead::TaskMgr::prepare_(Thread*, s32)
 {
-    TaskBase* task = nullptr;
+    TaskBase* task = NULL;
     mCriticalSection.lock();
     if (mPrepareList.mStartEnd.mNext != &mPrepareList.mStartEnd) {
         task = static_cast<TListNode<TaskBase*>*>(mPrepareList.mStartEnd.mNext)->mData;
     }
     mCriticalSection.unlock();
-    if (task != nullptr) {
+    if (task != NULL) {
         Heap* previous = setCurrentHeapIfAny(task->mHeapArray.mHeaps[task->mHeapArray.mPrimaryIndex]);
         task->prepare();
         // the request of the task
         TaskCreateContextMgr* contextMgr = mTaskCreateContextMgr;
-        TaskCreateContext* context = nullptr;
-        if (contextMgr->list.mCount > 0 && contextMgr->list.mStartEnd.mNext != nullptr) {
+        TaskCreateContext* context = NULL;
+        if (contextMgr->list.mCount > 0 && contextMgr->list.mStartEnd.mNext != NULL) {
             context = reinterpret_cast<TaskCreateContext*>(reinterpret_cast<u8*>(contextMgr->list.mStartEnd.mNext) -
                                                            offsetof(TaskCreateContext, listNode));
         }
-        while (context != nullptr && context->task != task) {
+        while (context != NULL && context->task != task) {
             ListNode* next = context->listNode.mNext;
             context = next != &contextMgr->list.mStartEnd
                           ? reinterpret_cast<TaskCreateContext*>(reinterpret_cast<u8*>(next) -
                                                                  offsetof(TaskCreateContext, listNode))
-                          : nullptr;
+                          : NULL;
         }
         for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
             const TaskHeapPolicy& policy = getPolicy(context->createArg.heapPolicies, i);
@@ -529,13 +529,13 @@ sead::TaskMgr* sead::TaskMgr::create(const InitializeArg& arg)
 
 // 0x00560800 (name is ours)
 sead::TaskMgr::TaskMgr(const InitializeArg& arg)
-    : hostio::Node(), mCriticalSection(), mParentFramework(arg.parentFramework), mPrepareThread(nullptr),
-      mNullFaderTask(nullptr), mPrepareList(), mPrepareDoneList(), mActiveList(), mStaticList(), mDyingList(),
-      mDestroyableList(), mHeapArray(), mMaxCreateQueueSize(arg.createQueueSize), mRootTask(nullptr),
-      mRootTaskCreateArg(), mInitializeArg(arg), mCalcDestructionNode(nullptr)
+    : hostio::Node(), mCriticalSection(), mParentFramework(arg.parentFramework), mPrepareThread(NULL),
+      mNullFaderTask(NULL), mPrepareList(), mPrepareDoneList(), mActiveList(), mStaticList(), mDyingList(),
+      mDestroyableList(), mHeapArray(), mMaxCreateQueueSize(arg.createQueueSize), mRootTask(NULL),
+      mRootTaskCreateArg(), mInitializeArg(arg), mCalcDestructionNode(NULL)
 {
     for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
-        Heap* parent = i < HeapMgr::s_RootHeaps.size() ? HeapMgr::s_RootHeaps.at(i) : nullptr;
+        Heap* parent = i < HeapMgr::s_RootHeaps.size() ? HeapMgr::s_RootHeaps.at(i) : NULL;
         mHeapArray.mHeaps[i] = ExpHeap::create(0, "sead::TaskMgr", parent, Heap::HEAP_DIRECTION_FORWARD, false);
     }
     initialize_();
@@ -545,15 +545,15 @@ sead::TaskMgr::TaskMgr(const InitializeArg& arg)
 
 void sead::TaskMgr::requestCreateRootTask_()
 {
-    mRootTask = nullptr;
+    mRootTask = NULL;
     mRootTaskCreateArg.tag = TaskBase::TAG_APP;
     mRootTaskCreateArg.createdTask = &mRootTask;
-    mRootTaskCreateArg.fader = nullptr;
+    mRootTaskCreateArg.fader = NULL;
     mCriticalSection.lock();
-    if (mRootTaskCreateArg.fader != nullptr) {
+    if (mRootTaskCreateArg.fader != NULL) {
         mRootTaskCreateArg.fader->requestCreateTask(mRootTaskCreateArg);
     } else {
-        doRequestCreateTask_(mRootTaskCreateArg, nullptr);
+        doRequestCreateTask_(mRootTaskCreateArg, NULL);
     }
     mCriticalSection.unlock();
 }

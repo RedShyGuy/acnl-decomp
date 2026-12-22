@@ -34,7 +34,7 @@ void nw::snd::internal::driver::StreamBufferPool::Free(void* pBlock)
 void* nw::snd::internal::driver::StreamBufferPool::Alloc()
 {
     if (m_BlockCount <= m_AllocCount) {
-        return nullptr;
+        return NULL;
     }
     const int byteCount = static_cast<int>(ut::RoundUp(m_BlockCount, 8)) / 8;
     for (int byteIndex = 0; byteIndex < byteCount; byteIndex++) {
@@ -52,13 +52,13 @@ void* nw::snd::internal::driver::StreamBufferPool::Alloc()
             mask <<= 1;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004CE76C (name is ours)
 void nw::snd::internal::driver::StreamBufferPool::Finalize()
 {
-    m_pBuffer = nullptr;
+    m_pBuffer = NULL;
     m_Size = 0;
     m_BlockSize = 0;
     m_BlockCount = 0;

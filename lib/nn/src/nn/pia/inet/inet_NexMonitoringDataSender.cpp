@@ -136,24 +136,18 @@ nn::pia::inet::NexMonitoringDataSender::NexMonitoringDataSender()
 // 0x00404F24 (deleting dtor)
 nn::pia::inet::NexMonitoringDataSender::~NexMonitoringDataSender()
 {
-    if (m_pDataBuffer != nullptr) {
+    if (m_pDataBuffer != NULL) {
         common::DeleteArray(m_pDataBuffer);
-        m_pDataBuffer = nullptr;
+        m_pDataBuffer = NULL;
     }
-    if (m_pCompressBuffer != nullptr) {
+    if (m_pCompressBuffer != NULL) {
         common::DeleteArray(m_pCompressBuffer);
-        m_pCompressBuffer = nullptr;
+        m_pCompressBuffer = NULL;
     }
-    if (m_pZlibWorkBuffer != nullptr) {
+    if (m_pZlibWorkBuffer != NULL) {
         common::DeleteArray(m_pZlibWorkBuffer);
-        m_pZlibWorkBuffer = nullptr;
+        m_pZlibWorkBuffer = NULL;
     }
-}
-
-// 0x0072F52C slot 0x14
-void nn::pia::inet::NexMonitoringDataSender::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

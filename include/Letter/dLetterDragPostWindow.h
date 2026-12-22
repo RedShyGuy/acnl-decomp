@@ -13,9 +13,9 @@ class LetterDragPostWindow : public ::LetterDragWindowBase, public ::state::Mode
 {
 public:
     LetterDragPostWindow(); // 0x00320100
-    void Update() override; // 0x00320024 slot 0x08
-    void Draw() override; // 0x0031FDDC slot 0x0C
-    void Finalize() override; // 0x00320020 slot 0x10
+    void Update(); // 0x00320024 slot 0x08
+    void Draw(); // 0x0031FDDC slot 0x0C
+    void Finalize(); // 0x00320020 slot 0x10
     // the kinds of Setup: the in/out animations of ltr_win
     enum Kind
     {

@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_MemoryFileStream.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {
@@ -48,7 +48,7 @@ void nw::snd::internal::MemoryFileStream::Seek(s32 offset, u32 origin)
 // 0x004C8588 | nintendogs:bytes [tier A]
 void nw::snd::internal::MemoryFileStream::Close()
 {
-    m_pData = nullptr;
+    m_pData = NULL;
     m_Size = 0;
     m_Position = 0;
 }

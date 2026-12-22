@@ -25,7 +25,7 @@
 #include "Sv/dSvTown.h"
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00950530
 u8 BsInsectFieldMgr::s_AntState = ANT_STATE_NONE;
@@ -96,23 +96,23 @@ const u8 FLEE_FRAMES = 10;
 const s32 ACTOR_TIMER_FRAMES = 300;
 
 // the weather is rain / snow
-DECOMP_ALWAYS_INLINE bool IsRainWeather(u32 weather)
+inline bool IsRainWeather(u32 weather)
 {
     return weather == weather::WEATHER_RAIN || weather == weather::WEATHER_HEAVY_RAIN;
 }
-DECOMP_ALWAYS_INLINE bool IsSnowWeather(u32 weather)
+inline bool IsSnowWeather(u32 weather)
 {
     return weather == weather::WEATHER_SNOW || weather == weather::WEATHER_HEAVY_SNOW;
 }
 
 // the net state shared with netgame (the member, inline here like in the original)
-DECOMP_ALWAYS_INLINE void ShareNetStateOf(BsInsectFieldMgr* mgr, s32 index)
+inline void ShareNetStateOf(BsInsectFieldMgr* mgr, s32 index)
 {
     mgr->ShareNetState(index);
 }
 
 // the net states from netgame
-DECOMP_ALWAYS_INLINE void CopyNetStates(BsInsectFieldMgr* mgr)
+inline void CopyNetStates(BsInsectFieldMgr* mgr)
 {
     for (u32 i = 0; i < BsInsectFieldMgr::MAX_ENTRY; i++) {
         std::memcpy(&mgr->m_NetInsectStates[i], netgame::GetState(s_InsectNetStateIds[i]),
@@ -121,13 +121,13 @@ DECOMP_ALWAYS_INLINE void CopyNetStates(BsInsectFieldMgr* mgr)
 }
 
 // the index of the permanent entry / resource of an insect (the ants, else the bees)
-DECOMP_ALWAYS_INLINE u32 GetPermanentIndex(u8 id)
+inline u32 GetPermanentIndex(u8 id)
 {
     return id == item::INSECT_ID_ANT ? 1 : 0;
 }
 
 // the insects that do not like the current weather go away (and the ants in rain)
-DECOMP_ALWAYS_INLINE void StopInsectsForWeather(BsInsectFieldMgr* mgr)
+inline void StopInsectsForWeather(BsInsectFieldMgr* mgr)
 {
     BsInsectFieldMgr::s_Weather = weather::GetCurrentWeather();
     for (BsInsectFieldMgr::ListInsectEntry* entry = mgr->m_pNewest; entry != NULL; entry = entry->next) {
@@ -145,7 +145,7 @@ DECOMP_ALWAYS_INLINE void StopInsectsForWeather(BsInsectFieldMgr* mgr)
 }
 
 // the number of the insects with the id
-DECOMP_ALWAYS_INLINE bool HasInsects(const BsInsectFieldMgr* mgr, u8 id, u32 max)
+inline bool HasInsects(const BsInsectFieldMgr* mgr, u8 id, u32 max)
 {
     u32 count = 0;
     for (BsInsectFieldMgr::ListInsectEntry* entry = mgr->m_pNewest; entry != NULL; entry = entry->next) {
@@ -160,7 +160,7 @@ DECOMP_ALWAYS_INLINE bool HasInsects(const BsInsectFieldMgr* mgr, u8 id, u32 max
 }
 
 // the process of the insect in the entry (in its heap)
-DECOMP_ALWAYS_INLINE void CreateActor(BsInsectFieldMgr* mgr, BsInsectFieldMgr::ListInsectEntry* entry, u8 id, u32 arg,
+inline void CreateActor(BsInsectFieldMgr* mgr, BsInsectFieldMgr::ListInsectEntry* entry, u8 id, u32 arg,
                                       const nn::math::VEC3* position, const math::Angle16Vec3* rotation)
 {
     entry->alloc.m_pHeap->freeAll();

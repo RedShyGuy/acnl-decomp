@@ -44,8 +44,8 @@ nw::gfx::res::ResCameraProjectionUpdater nw::gfx::FrustumProjectionUpdater::GetR
 nw::gfx::FrustumProjectionUpdater* nw::gfx::FrustumProjectionUpdater::Create(os::IAllocator* pAllocator, res::ResFrustumProjectionUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(FrustumProjectionUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) FrustumProjectionUpdater(pAllocator, false, resource.ptr());
 }
@@ -69,7 +69,7 @@ void nw::gfx::FrustumProjectionUpdater::Update(nn::math::MTX44* pProjection, nn:
 // 0x004A3AA4 (deleting dtor)
 nw::gfx::FrustumProjectionUpdater::~FrustumProjectionUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

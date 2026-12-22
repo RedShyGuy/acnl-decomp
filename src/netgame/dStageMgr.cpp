@@ -8,7 +8,7 @@ namespace netgame {
 namespace {
 const u8 SLOT_NONE = 4;
 
-DECOMP_ALWAYS_INLINE void SendStageUpdate(const StageMgr::PlayerStageUpdatePacket& packet, PlayerNo target)
+inline void SendStageUpdate(const StageMgr::PlayerStageUpdatePacket& packet, PlayerNo target)
 {
     PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
     queue.BeginPacket();
@@ -16,7 +16,7 @@ DECOMP_ALWAYS_INLINE void SendStageUpdate(const StageMgr::PlayerStageUpdatePacke
     queue.EndPacket(PACKET_PLAYER_STAGE, target);
 }
 
-DECOMP_ALWAYS_INLINE PlayerNo FindNextInLine(const StageMgr::Transitions& transitions)
+inline PlayerNo FindNextInLine(const StageMgr::Transitions& transitions)
 {
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
         PlayerNo no = static_cast<PlayerNo>(i);

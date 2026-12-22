@@ -1,3 +1,4 @@
+#include "byteswap.h"
 #include "sead/seadEndian.h"
 
 namespace sead {
@@ -44,14 +45,14 @@ u16 swapU16(u16 value)
 // 0x004DE01C (name is ours)
 u32 swapU32(u32 value)
 {
-    return __builtin_bswap32(value);
+    return ByteSwap32(value);
 }
 
 // 0x004DE024 (name is ours)
 u64 swapU64(u64 value)
 {
-    return static_cast<u64>(__builtin_bswap32(static_cast<u32>(value))) << 32 |
-           __builtin_bswap32(static_cast<u32>(value >> 32));
+    return static_cast<u64>(ByteSwap32(static_cast<u32>(value))) << 32 |
+           ByteSwap32(static_cast<u32>(value >> 32));
 }
 } // namespace
 

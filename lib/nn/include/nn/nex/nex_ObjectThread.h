@@ -19,7 +19,7 @@ public:
     typedef void (T::*Method)(A);
 
     // (inline)
-    explicit ObjectThread(const String& name) : ObjectThreadRoot(name), m_Method(nullptr), m_pObject(nullptr) {}
+    explicit ObjectThread(const String& name) : ObjectThreadRoot(name), m_Method(NULL), m_pObject(NULL) {}
     virtual ~ObjectThread() {}
 
     virtual void Run()

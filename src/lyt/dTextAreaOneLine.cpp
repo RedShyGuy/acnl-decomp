@@ -1,7 +1,7 @@
 #include "lyt/dTextAreaOneLine.h"
 
-#include <cmath>
-#include <cstdio>
+#include <math.h>
+#include <stdio.h>
 
 #include "nn/math/math_ARMv6.h"
 #include "nn/math/math_Api.h"

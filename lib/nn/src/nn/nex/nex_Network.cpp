@@ -12,7 +12,7 @@
 #include "nn/nex/nex_UDPTransport.h"
 #include "nn/nex/nex_ZLibCompression.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -61,7 +61,7 @@ u8 g_DefaultChecksumKey[] = {
 };
 
 // 0x0096C925 (name is ours)
-u8 g_CompressionMode;
+u8 g_CompressionMode = 0;
 // 0x0096C926 (name is ours)
 bool g_UsesEncryption = true;
 // 0x0096C927 (name is ours)
@@ -73,7 +73,7 @@ s32 g_CompressionWindowBits = -1;
 // 0x0096C9A8 (name is ours)
 s32 g_CompressionMemoryLevel = -1;
 // 0x0096C9A0 (name is ours)
-u32 g_P2PChecksumKeyLength;
+u32 g_P2PChecksumKeyLength = 0;
 // 0x00AE0478 (name is ours)
 u8 g_P2PChecksumKey[32];
 
@@ -81,8 +81,8 @@ u8 g_P2PChecksumKey[32];
 void nn::nex::Network::AddStationURL(const nn::nex::StationURL& url)
 {
     ScopedCS lock(m_StationUrls.m_Lock);
-    for (qList<StationURL>::Node* pNode = m_StationUrls.m_List.GetFirst(); !m_StationUrls.m_List.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetAddress() == url.GetAddress() && pNode->m_Value.GetPortNumberInline() == url.GetPortNumberInline()) {
+    for (qList<StationURL>::iterator it = m_StationUrls.m_List.begin(); it != m_StationUrls.m_List.end(); ++it) {
+        if (it->GetAddress() == url.GetAddress() && it->GetPortNumber() == url.GetPortNumber()) {
             return;
         }
     }
@@ -92,7 +92,12 @@ void nn::nex::Network::AddStationURL(const nn::nex::StationURL& url)
 // 0x003D2828 | fefates:callgraph [tier C]
 nn::nex::Network* nn::nex::Network::GetInstance()
 {
-    return GetInstanceInline();
+    u32 context = PseudoSingleton::GetCurrentContext();
+    InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, context);
+    if (pInstance == NULL) {
+        return NULL;
+    }
+    return static_cast<Network*>(pInstance->m_pOwner);
 }
 
 // 0x003D2980 | fefates:bytes [tier B]
@@ -105,9 +110,9 @@ void nn::nex::Network::ReleaseInstance()
 bool nn::nex::Network::UpdateStationURL(const nn::nex::StationURL& url)
 {
     ScopedCS lock(m_StationUrls.m_Lock);
-    for (qList<StationURL>::Node* pNode = m_StationUrls.m_List.GetFirst(); !m_StationUrls.m_List.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetAddress() == url.GetAddress()) {
-            m_StationUrls.m_List.erase(pNode);
+    for (qList<StationURL>::iterator it = m_StationUrls.m_List.begin(); it != m_StationUrls.m_List.end(); ++it) {
+        if (it->GetAddress() == url.GetAddress()) {
+            m_StationUrls.m_List.erase(it);
             ScopedCS listLock(m_StationUrls.m_Lock);
             m_StationUrls.m_List.push_back(url);
             return true;
@@ -120,9 +125,9 @@ bool nn::nex::Network::UpdateStationURL(const nn::nex::StationURL& url)
 bool nn::nex::Network::ReplaceLocalURL(const nn::nex::StationURL& target, const nn::nex::StationURL& url)
 {
     ScopedCS lock(m_StationUrls.m_Lock);
-    for (qList<StationURL>::Node* pNode = m_StationUrls.m_List.GetFirst(); !m_StationUrls.m_List.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetAddress() == target.GetAddress() && pNode->m_Value.GetPortNumberInline() == target.GetPortNumberInline()) {
-            pNode->m_Value.Copy(url);
+    for (qList<StationURL>::iterator it = m_StationUrls.m_List.begin(); it != m_StationUrls.m_List.end(); ++it) {
+        if (it->GetAddress() == target.GetAddress() && it->GetPortNumber() == target.GetPortNumber()) {
+            it->Copy(url);
             return true;
         }
     }
@@ -145,7 +150,11 @@ void nn::nex::Network::InitP2PChecksumAlgorithmKey()
 // 0x003D2DC4 (name is ours)
 void nn::nex::Network::AcquireInstance()
 {
-    AcquireInstanceInline();
+    if (GetInstance() != NULL) {
+        GetInstance()->AcquireRef();
+    } else {
+        new Network();
+    }
 }
 
 // 0x003D2E14 | fefates:callgraph [tier C]
@@ -157,21 +166,21 @@ nn::nex::Network::Network()
         m_Singleton.m_pOwner = this;
     }
     Core::AcquireInstance();
-    m_pTransportAdapter = nullptr;
-    if (g_pUnknown0x96CA28 != nullptr) {
+    m_pTransportAdapter = NULL;
+    if (g_pUnknown0x96CA28 != NULL) {
         m_pTransportAdapter = CreateTransportAdapter(g_pUnknown0x96CA28);
         TransportAdapter::s_pInstance = m_pTransportAdapter;
     } else {
         TransportAdapter::s_pInstance = &TransportAdapter::s_DefaultInstance;
     }
-    if (TransportAdapter::s_pInstance->m_pSocketDriver != nullptr) {
+    if (TransportAdapter::s_pInstance->m_pSocketDriver != NULL) {
         SocketDriver::s_pInstance = TransportAdapter::s_pInstance->m_pSocketDriver;
     }
     TransportAdapter::s_pInstance->Load();
     m_pRootTransport = new UDPTransport();
     m_pRootTransport->Start();
     m_pNATTraversalEngine = new NATTraversalEngine();
-    m_pCompression = nullptr;
+    m_pCompression = NULL;
     if (g_CompressionMode != 0 && g_CompressionMode == 1) {
         m_pCompression = new ZLibCompression(g_CompressionWindowBits, g_CompressionMemoryLevel);
     }
@@ -197,13 +206,13 @@ nn::nex::Network::Network()
         Stream::GetSettings(STREAM_TYPE_SECURE)->m_pChecksumAlgorithm = m_pChecksum;
     }
     if (g_UsesP2PChecksum) {
-        if (Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm == nullptr) {
+        if (Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm == NULL) {
             Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm = m_pP2PChecksum;
         }
-        if (Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm == nullptr) {
+        if (Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm == NULL) {
             Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm = m_pP2PChecksum;
         }
-        if (Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm == nullptr) {
+        if (Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm == NULL) {
             Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm = m_pP2PChecksum;
         }
     }
@@ -218,42 +227,42 @@ nn::nex::Network::Network()
 nn::nex::Network::~Network()
 {
     SocketDriver::s_pInstance = SocketDriver::s_pDefaultInstance;
-    if (TransportAdapter::s_pInstance != nullptr) {
+    if (TransportAdapter::s_pInstance != NULL) {
         TransportAdapter::s_pInstance->Unload();
     }
     if (m_pNATTraversalEngine->m_CallContext.m_State == CallContext::STATE_CALL_IN_PROGRESS) {
         m_pNATTraversalEngine->m_CallContext.Cancel(CallContext::STATE_CANCELLED);
     }
-    if (m_pNATTraversalEngine != nullptr) {
+    if (m_pNATTraversalEngine != NULL) {
         delete m_pNATTraversalEngine;
     }
-    m_pNATTraversalEngine = nullptr;
-    if (m_pRootTransport != nullptr) {
+    m_pNATTraversalEngine = NULL;
+    if (m_pRootTransport != NULL) {
         delete m_pRootTransport;
     }
-    m_pRootTransport = nullptr;
+    m_pRootTransport = NULL;
     Core::ReleaseInstance();
-    if (m_pTransportAdapter != nullptr) {
+    if (m_pTransportAdapter != NULL) {
         DeleteTransportAdapter(g_pUnknown0x96CA28, m_pTransportAdapter);
-        m_pTransportAdapter = nullptr;
+        m_pTransportAdapter = NULL;
     }
-    if (m_pCompression != nullptr) {
+    if (m_pCompression != NULL) {
         delete m_pCompression;
-        m_pCompression = nullptr;
+        m_pCompression = NULL;
     }
     if (Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm == m_pP2PChecksum) {
-        Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm = nullptr;
+        Stream::GetSettings(STREAM_TYPE_P2P_9)->m_pChecksumAlgorithm = NULL;
     }
     if (Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm == m_pP2PChecksum) {
-        Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm = nullptr;
+        Stream::GetSettings(STREAM_TYPE_DO)->m_pChecksumAlgorithm = NULL;
     }
     if (Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm == m_pP2PChecksum) {
-        Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm = nullptr;
+        Stream::GetSettings(STREAM_TYPE_P2P_8)->m_pChecksumAlgorithm = NULL;
     }
-    if (m_pChecksum != nullptr) {
+    if (m_pChecksum != NULL) {
         delete m_pChecksum;
     }
-    if (m_pP2PChecksum != nullptr) {
+    if (m_pP2PChecksum != NULL) {
         delete m_pP2PChecksum;
     }
 }

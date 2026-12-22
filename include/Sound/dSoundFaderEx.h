@@ -9,11 +9,11 @@
 class SoundFaderEx : public ::SoundFader
 {
 public:
-    DECOMP_EMIT_COPY SoundFaderEx() : m_Delay(0) {} // 0x00135F64
+    SoundFaderEx() : m_Delay(0) {} // 0x00135F64
     virtual ~SoundFaderEx();
-    virtual void Reset(f32 value) override; // 0x0012F988 slot 0x08
-    virtual f32 Update() override; // 0x0020A9D4 slot 0x0C
-    virtual s32 GetRemainingFrames() const override; // 0x007132C8 slot 0x10 (a copy in the shared area)
+    virtual void Reset(f32 value); // 0x0012F988 slot 0x08
+    virtual f32 Update(); // 0x0020A9D4 slot 0x0C
+    virtual s32 GetRemainingFrames() const; // 0x007132C8 slot 0x10 (a copy in the shared area)
 
     // move to the target in the frames after the delay
     void SetTarget(f32 target, s32 frames, s32 delay); // 0x0020AA30

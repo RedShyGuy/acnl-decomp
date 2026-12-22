@@ -3,9 +3,16 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_CallContext.h"
+#include "nn/pia/common/common_Scheduler.h"
+#include "nn/pia/common/common_SessionBeginMonitoringContent.h"
 #include "nn/pia/common/common_StepSequenceJob.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/session/session_Mesh.h"
+#include "nn/pia/transport/transport_RelayRouteManager.h"
+#include "nn/pia/transport/transport_StationConnectionInfoTable.h"
+#include "nn/pia/transport/transport_StationManager.h"
+#include "pead/hostio/peadNode.h"
 
 namespace nn {
 namespace pia {
@@ -25,7 +32,7 @@ class JoinMeshJob : public ::nn::pia::common::StepSequenceJob
 {
 public:
     // the phase of the join (m_Phase; the monitoring data has it)
-    enum Phase : u8
+    enum Phase
     {
         PHASE_NONE = 0,
         PHASE_CONNECTING_TO_HOST = 1,
@@ -36,7 +43,7 @@ public:
     };
 
     // byte 4 of the join response (m_ResponseCode, the reason of a rejection; names are ours)
-    enum ResponseCode : u8
+    enum ResponseCode
     {
         RESPONSE_CODE_REFUSED = 0,
         RESPONSE_CODE_DENIED = 1,
@@ -50,7 +57,11 @@ public:
     JoinMeshJob(); // 0x0042C030
     virtual ~JoinMeshJob(); // 0x0042C304 slot 0x00
     // 0x0042C1FC slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00733834 slot 0x14
+    // 0x00733834 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     virtual bool StartupImpl(); // 0x0042A19C slot 0x18 | fefates:bytes-fuzzy
     virtual void CleanupImpl(); // 0x0042A198 slot 0x1C
     virtual void SetHostInfoToMonitoringData(const nn::pia::transport::StationConnectionInfo& info); // 0x0042BA68 slot 0x20
@@ -60,7 +71,7 @@ public:
     bool Startup(const nn::pia::transport::StationConnectionInfo& info, nn::pia::common::CallContext* pCallContext); // 0x0042BE9C | fefates:callgraph
     void Cleanup(nn::Result result); // 0x0042BD24 | fefates:callgraph
     // the join response (from MeshProtocol); false if it does not fit the request (name is ours)
-    DECOMP_NOINLINE bool ParseJoinResponse(const u8* pData, u32 size); // 0x0042ACA4
+    bool ParseJoinResponse(const u8* pData, u32 size); // 0x0042ACA4
     // (name is ours)
     Phase GetPhase() const; // 0x0042B28C
 
@@ -80,16 +91,16 @@ public:
     common::ExecuteResult LeaveMesh(); // 0x0042BFC8
 
     // true (with the call context signaled) if the call was canceled
-    DECOMP_NOINLINE bool CheckContextCallCanncelled(); // 0x0042B884 | fefates:bytes-fuzzy [tier B]
+    bool CheckContextCallCanncelled(); // 0x0042B884 | fefates:bytes-fuzzy [tier B]
     // true (with the call context signaled) if the transport or the host station failed
-    DECOMP_NOINLINE bool CheckTransportConnectionStatus(); // 0x0042BB60 | fefates:callgraph [tier C]
-    DECOMP_NOINLINE bool CheckConnectionStateWithHostStation(); // 0x0042BC60 | fefates:callgraph [tier C]
+    bool CheckTransportConnectionStatus(); // 0x0042BB60 | fefates:callgraph [tier C]
+    bool CheckConnectionStateWithHostStation(); // 0x0042BC60 | fefates:callgraph [tier C]
     // the indices from the join response
-    DECOMP_NOINLINE bool UpdateLocalAndHostInformation(nn::pia::StationIndex localStationIndex, nn::pia::StationIndex hostStationIndex); // 0x0042BA6C | fefates:callgraph [tier C]
+    bool UpdateLocalAndHostInformation(nn::pia::StationIndex localStationIndex, nn::pia::StationIndex hostStationIndex); // 0x0042BA6C | fefates:callgraph [tier C]
     // the time since the start (name is ours)
-    DECOMP_NOINLINE void SetElapsedTimeToMonitoringData(); // 0x00733580
+    void SetElapsedTimeToMonitoringData(); // 0x00733580
     // the stations connected through a relay
-    DECOMP_NOINLINE void CheckRelayConnectionForMonitoring() const; // 0x007335D8 | fefates:callgraph [tier C]
+    void CheckRelayConnectionForMonitoring() const; // 0x007335D8 | fefates:callgraph [tier C]
 
     // (inline; names are ours)
     // the call context of the caller fails with the result

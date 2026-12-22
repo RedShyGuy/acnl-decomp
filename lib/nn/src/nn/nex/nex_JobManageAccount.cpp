@@ -4,25 +4,24 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_Data.h"
 #include "nn/nex/nex_KerberosEncryption.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the call could not be sent
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
 
 // (inline) the call context of the job is still registered
 inline bool IsCallContextRegistered(u32 id)
 {
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id) != nullptr;
+    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id) != NULL;
 }
 
 // (inline) the object of the holder is released and deleted
 inline void DeleteObject(AnyObjectHolder<Data, String>& holder)
 {
     Data* pObject = holder.m_pObject;
-    if (pObject != nullptr) {
-        holder.m_pObject = nullptr;
+    if (pObject != NULL) {
+        holder.m_pObject = NULL;
         delete pObject;
     }
 }
@@ -30,7 +29,7 @@ inline void DeleteObject(AnyObjectHolder<Data, String>& holder)
 // (inline) a copy of the object of the holder (pDefault if there is none)
 inline Data* CloneObject(const AnyObjectHolder<Data, String>* pHolder)
 {
-    return pHolder != nullptr && pHolder->m_pObject != nullptr ? pHolder->m_pObject->Clone() : nullptr;
+    return pHolder != NULL && pHolder->m_pObject != NULL ? pHolder->m_pObject->Clone() : NULL;
 }
 } // namespace
 
@@ -53,7 +52,7 @@ void nn::nex::JobManageAccount::CompleteJobImpl(nn::nex::CallContext::State stat
 {
     SetToComplete();
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(state, result, true);
     }
 }
@@ -222,7 +221,7 @@ void nn::nex::JobManageAccount::SelectCall()
         SetStep(Step(&JobManageAccount::CompleteJob, ""));
         return;
     }
-    if (m_pCommand != nullptr) {
+    if (m_pCommand != NULL) {
         m_pCommand->m_Key = m_Key.ToString();
         SetStep(Step(&JobManageAccount::CallAccountManagementCommand, ""));
         return;
@@ -277,9 +276,9 @@ void nn::nex::JobManageAccount::Cancel()
     DeleteObject(m_Data1);
     DeleteObject(m_Data2);
     m_CallContext.Cancel(CallContext::STATE_CANCELLED);
-    if (m_pCommand != nullptr) {
+    if (m_pCommand != NULL) {
         delete m_pCommand;
-        m_pCommand = nullptr;
+        m_pCommand = NULL;
     }
     SetToComplete();
 }
@@ -289,16 +288,16 @@ nn::nex::JobManageAccount::JobManageAccount(unsigned int callContextId, nn::nex:
                                             const nn::nex::String& password, unsigned int groups, const nn::nex::String& email, nn::nex::qResult* pResult, FuncType funcType,
                                             DataHolder* pData1, DataHolder* pData2, DataHolder* pData3, unsigned int* pPid, nn::nex::String* pPidHMAC)
     : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(callContextId), m_pProtocol(pProtocol), m_PrincipalName(principalName), m_Groups(groups),
-      m_Email(email), m_FuncType(funcType), m_pPid(pPid), m_pPidHMAC(pPidHMAC), m_pResult(pResult), m_pIsSuccess(nullptr), m_pCommand(nullptr)
+      m_Email(email), m_FuncType(funcType), m_pPid(pPid), m_pPidHMAC(pPidHMAC), m_pResult(pResult), m_pIsSuccess(NULL), m_pCommand(NULL)
 {
     password.CreateCopy(&m_pPassword);
-    if (pData1 != nullptr && pData1->m_pObject != nullptr) {
+    if (pData1 != NULL && pData1->m_pObject != NULL) {
         m_Data1.Reset(CloneObject(pData1));
     }
-    if (pData2 != nullptr && pData2->m_pObject != nullptr) {
+    if (pData2 != NULL && pData2->m_pObject != NULL) {
         m_Data2.Reset(CloneObject(pData2));
     }
-    if (pData3 != nullptr && pData3->m_pObject != nullptr) {
+    if (pData3 != NULL && pData3->m_pObject != NULL) {
         m_Data3.Reset(CloneObject(pData3));
     } else {
         m_Data3.Reset(new Data());
@@ -314,9 +313,9 @@ nn::nex::JobManageAccount::~JobManageAccount()
     DeleteObject(m_Data1);
     DeleteObject(m_Data2);
     m_CallContext.Cancel(CallContext::STATE_CANCELLED);
-    if (m_pCommand != nullptr) {
+    if (m_pCommand != NULL) {
         delete m_pCommand;
-        m_pCommand = nullptr;
+        m_pCommand = NULL;
     }
 }
 

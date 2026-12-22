@@ -1,5 +1,5 @@
 #include "nn/pia/inet/inet_NexCreateSessionSetting.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {

@@ -20,7 +20,7 @@ public:
 
     // (inline; a copy in the shared area) a tick count at +0x150 (BsPikoHanObjMgr adds its time to the frames of the
     // hammer tour; meaning unknown)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s64 GetUnknown150() const { return m_Unknown150; } // 0x00756B08
+    s64 GetUnknown150() const { return m_Unknown150; } // 0x00756B08
 
     static Mgr* s_pInstance;
 

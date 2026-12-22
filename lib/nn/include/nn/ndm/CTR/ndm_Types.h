@@ -7,7 +7,7 @@ namespace ndm {
 namespace CTR {
 // the background daemons of the system (type names from the symbols, values after 3dbrew "NDM
 // Services")
-enum DaemonName : u8
+enum DaemonName
 {
     DAEMON_NAME_CEC = 0,
     DAEMON_NAME_BOSS = 1,
@@ -24,7 +24,7 @@ const bit32 DAEMON_MASK_FRIENDS = 1 << DAEMON_NAME_FRIENDS;
 const bit32 DAEMON_MASK_ALL = DAEMON_MASK_CEC | DAEMON_MASK_BOSS | DAEMON_MASK_NIM | DAEMON_MASK_FRIENDS;
 
 // what has the network exclusively
-enum ExclusiveMode : u8
+enum ExclusiveMode
 {
     EXCLUSIVE_MODE_NONE = 0,
     EXCLUSIVE_MODE_INFRASTRUCTURE = 1,

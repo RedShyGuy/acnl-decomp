@@ -19,7 +19,7 @@ class AcSimpleTalkBase : public ::UtlBase<DemoActor>
 {
 public:
     // m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_TALKABLE = 1 << 0, // the object can be talked to (vf_0x48)
         FLAG_FACING = 1 << 1,   // the player and the object face each other (m_Facing)
@@ -30,23 +30,23 @@ public:
     virtual ~AcSimpleTalkBase(); // 0x002A8B6C slot 0x00
     // 0x002A8B5C slot 0x04 (deleting dtor)
     // the talk of the frame (ObjTalkRecept::Update)
-    oml::framework::Result Calc() override; // 0x002A8A90 slot 0x24
+    oml::framework::Result Calc(); // 0x002A8A90 slot 0x24
     // FLAG_TALKABLE
-    bool vf_0x48(DemoActor* actor) override; // 0x0071D800 slot 0x48
+    bool vf_0x48(DemoActor* actor); // 0x0071D800 slot 0x48
     // actor (the player) is close enough to start the talk (by the modes of m_Flags, see the class)
-    bool vf_0x4C(DemoActor* actor) override; // 0x0071D5F0 slot 0x4C
+    bool vf_0x4C(DemoActor* actor); // 0x0071D5F0 slot 0x4C
     // the messages of the demo: the talk is told to start (1, 3, 5, 7: ObjTalkRecept::vf_0xFC; 2, 4, 6, 8: it starts
     // at the next frame) or to end (14: EndTalk)
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x002A8AA4 slot 0x50
-    void* vf_0x5C() override; // 0x0071D5E0 slot 0x5C
-    const nn::math::VEC3_* vf_0x60() override; // 0x0071D7F8 slot 0x60
-    bool StartInitialize() override; // 0x002A8A70 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x002A8A68 slot 0x7C
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x002A8AA4 slot 0x50
+    void* vf_0x5C(); // 0x0071D5E0 slot 0x5C
+    const nn::math::VEC3_* vf_0x60(); // 0x0071D7F8 slot 0x60
+    bool StartInitialize(); // 0x002A8A70 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x002A8A68 slot 0x7C
     // the index of the demo actor is GetActorIndex
-    bool EndInitialize() override; // 0x002A8A3C slot 0x80
-    bool StartFinalize() override; // 0x002A8A88 slot 0x84
-    oml::framework::Result UpdateFinalize() override; // 0x002A8A80 slot 0x88
-    bool EndFinalize() override; // 0x002A8A78 slot 0x8C
+    bool EndInitialize(); // 0x002A8A3C slot 0x80
+    bool StartFinalize(); // 0x002A8A88 slot 0x84
+    oml::framework::Result UpdateFinalize(); // 0x002A8A80 slot 0x88
+    bool EndFinalize(); // 0x002A8A78 slot 0x8C
     // the index of the demo actor (DemoActor::SetIndexOnly; by default 0)
     virtual u16 GetActorIndex(); // 0x0071D5E8 slot 0x90
 

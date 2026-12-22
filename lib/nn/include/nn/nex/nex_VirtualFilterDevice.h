@@ -18,17 +18,9 @@ public:
     bool Match(const nn::nex::InetAddress& address); // 0x00394B98 | fefates:bytes [tier B]
 
     u32 m_Unknown0x00;                   // 0x00
-    std::set<InetAddress> m_Addresses;   // 0x04
+    qSet<InetAddress> m_Addresses;   // 0x04
 };
 ASSERT_SIZE(VirtualFilterDevice, 0x20);
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (out of line in the original; nex_VirtualFilterDevice.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, nn::nex::InetAddress, __ident<nn::nex::InetAddress, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-                          nn::nex::MemAllocator<nn::nex::InetAddress> >::iterator
-__rb_tree<nn::nex::InetAddress, nn::nex::InetAddress, __ident<nn::nex::InetAddress, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-          nn::nex::MemAllocator<nn::nex::InetAddress> >::erase(iterator first, iterator last);
-} // namespace __rw

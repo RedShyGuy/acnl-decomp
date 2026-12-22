@@ -50,11 +50,11 @@ public:
     };
 
     BsMenuWhatTreeIsThisTree(); // 0x0033D89C (name after the RTTI)
-    ~BsMenuWhatTreeIsThisTree() override; // 0x0033DAA0
-    oml::framework::Result Initialize() override; // 0x0033D220 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0033D6CC slot 0x18
-    oml::framework::Result Calc() override; // 0x0033D5A8 slot 0x24
-    oml::framework::Result Draw() override; // 0x0033D1B8 slot 0x30
+    ~BsMenuWhatTreeIsThisTree(); // 0x0033DAA0
+    oml::framework::Result Initialize(); // 0x0033D220 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0033D6CC slot 0x18
+    oml::framework::Result Calc(); // 0x0033D5A8 slot 0x24
+    oml::framework::Result Draw(); // 0x0033D1B8 slot 0x30
 
 private:
     // (inline) the first idle heading / line (-1: none; a copy of the line search lies in the area 0x0072xxxx)
@@ -67,7 +67,7 @@ private:
         }
         return -1;
     }
-    DECOMP_NOINLINE DECOMP_NOIPA DECOMP_EMIT_COPY s32 FindIdleLine() const // 0x0072668C
+    s32 FindIdleLine() const // 0x0072668C
     {
         for (u32 i = 0; i < LINE_NUM; i++) {
             if (m_Lines[i].IsIdle()) {

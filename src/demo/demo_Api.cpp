@@ -9,7 +9,7 @@
 #include "netgame/netgame_Api.h"
 #include "stage/stage_Api.h"
 
-#include <cstring>
+#include <string.h>
 #include "field/dStrcMap.h"
 
 namespace demo {
@@ -20,7 +20,7 @@ u8 s_NetResult;
 
 namespace {
 // the kinds of the packet (the first byte)
-enum PacketKind : u8
+enum PacketKind
 {
     PACKET_LOCK = 0,          // lock the actor (guest -> host)
     PACKET_UNLOCK = 1,
@@ -40,7 +40,7 @@ struct Entry
 // the actors held by the players of the host and the requests to them
 struct HolderTable
 {
-    DECOMP_NOINLINE void ProcessRequests(); 
+    void ProcessRequests(); 
 
     Entry holders[6];  // 0x00
     Entry requests[6]; // 0x30
@@ -54,7 +54,7 @@ struct PacketBuffer
         u8 isSet;
     };
 
-    DECOMP_NOINLINE void Process(); 
+    void Process(); 
 
     Packet packets[netgame::PLAYER_NO_MAX];
 };
@@ -740,7 +740,7 @@ void RemoveHolder(u32 actorId)
 
 namespace {
 // (inline in PacketBuffer::Process)
-DECOMP_ALWAYS_INLINE void ProcessPacketImpl(u32 player, const u8* packet)
+inline void ProcessPacketImpl(u32 player, const u8* packet)
 {
     switch (packet[0]) {
     case PACKET_LOCK:
@@ -801,7 +801,7 @@ bool Lock(u32 player, u32 actorId)
 }
 
 // 0x0052DB6C (name is ours)
-DECOMP_NOINLINE void ProcessNet()
+void ProcessNet()
 {
     s_HolderTable.ProcessRequests();
     s_PacketBuffer.Process();

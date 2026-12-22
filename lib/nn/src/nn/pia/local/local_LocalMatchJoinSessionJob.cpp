@@ -51,9 +51,9 @@ nn::Result nn::pia::local::LocalMatchJoinSessionJob::vf_0x30(const nn::pia::sess
 // 0x0041F908
 nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::WaitForCancel()
 {
-    if (GetCurrentMatchmakeSession()->IsJoinCompleted(nullptr, nullptr, nullptr)) {
+    if (GetCurrentMatchmakeSession()->IsJoinCompleted(NULL, NULL, NULL)) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
@@ -66,17 +66,17 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::WaitJoi
     if (IsCancelRequested()) {
         if (!LocalNetwork::s_pInstance->IsConnectNetworkAsyncCompleted() && LocalNetwork::s_pInstance->CancelConnectNetworkAsync().IsFailure()) {
             m_pCallContext->SignalCancel();
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             Cleanup();
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         SetStep(&LocalMatchJoinSessionJob::WaitForCancel, "LocalMatchJoinSessionJob::WaitForCancel");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    if (GetCurrentMatchmakeSession()->IsJoinCompleted(nullptr, nullptr, nullptr)) {
+    if (GetCurrentMatchmakeSession()->IsJoinCompleted(NULL, NULL, NULL)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_pCallContext->SignalFailure(m_CallContext.m_Result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
@@ -87,7 +87,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::WaitJoi
             LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
             if (!pNetwork->IsHost() && !pNetwork->IsClient()) {
                 m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-                m_pCallContext = nullptr;
+                m_pCallContext = NULL;
                 return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
             }
             nn::Result result = LocalFacade::s_pInstance->Startup();
@@ -96,7 +96,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::WaitJoi
             }
             if (result.IsFailure()) {
                 m_pCallContext->SignalFailure(result);
-                m_pCallContext = nullptr;
+                m_pCallContext = NULL;
                 return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
             }
             SetStep(&JoinSessionJob::MeshStartup, "JoinSessionJob::MeshStartup");
@@ -123,14 +123,14 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::JoinMat
 {
     if (IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::Result result = GetCurrentMatchmakeSession()->JoinAsync(&m_CallContext, m_SessionId);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         Cleanup();
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
@@ -173,19 +173,13 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::vf_0x38
 }
 
 // 0x00420028
-nn::pia::local::LocalMatchJoinSessionJob::LocalMatchJoinSessionJob() : m_pSession(nullptr)
+nn::pia::local::LocalMatchJoinSessionJob::LocalMatchJoinSessionJob() : m_pSession(NULL)
 {
 }
 
 // 0x00420058
 // 0x00420048 (deleting dtor)
 nn::pia::local::LocalMatchJoinSessionJob::~LocalMatchJoinSessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00731698
-void nn::pia::local::LocalMatchJoinSessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

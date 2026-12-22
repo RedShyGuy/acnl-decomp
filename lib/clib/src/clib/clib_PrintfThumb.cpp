@@ -76,7 +76,7 @@ extern File __stdout;
 // ---- the output and input of the front ends
 
 // 0x002F7A98 (name is ours)
-DECOMP_NOINLINE void __printf_putc_buffer(int c, void* pArgument)
+void __printf_putc_buffer(int c, void* pArgument)
 {
     char** ppCurrent = static_cast<char**>(pArgument);
     **ppCurrent = c;
@@ -95,7 +95,7 @@ void __printf_putc_limited(int c, void* pArgument)
 }
 
 // 0x002F7B6C (name is ours)
-DECOMP_NOINLINE void __printf_putwc_limited(int c, void* pArgument)
+void __printf_putwc_limited(int c, void* pArgument)
 {
     LimitedWideBuffer* pBuffer = static_cast<LimitedWideBuffer*>(pArgument);
     wchar_t* pCurrent = pBuffer->m_pCurrent;
@@ -122,7 +122,7 @@ int __printf_getc_wide(PrintfState* pState)
 }
 
 // 0x002F7A72 (name is ours)
-DECOMP_NOINLINE int __printf_narrow(const char* pFormat, void* pPutArgument, const u8* pArguments, PrintfPutChar putChar)
+int __printf_narrow(const char* pFormat, void* pPutArgument, const u8* pArguments, PrintfPutChar putChar)
 {
     PrintfState state;
     state.m_pPutArgument = pPutArgument;
@@ -134,7 +134,7 @@ DECOMP_NOINLINE int __printf_narrow(const char* pFormat, void* pPutArgument, con
 }
 
 // 0x002F7B46 (name is ours)
-DECOMP_NOINLINE int __printf_wide(const wchar_t* pFormat, void* pPutArgument, const u8* pArguments, PrintfPutChar putChar)
+int __printf_wide(const wchar_t* pFormat, void* pPutArgument, const u8* pArguments, PrintfPutChar putChar)
 {
     PrintfState state;
     state.m_pPutArgument = pPutArgument;
@@ -148,7 +148,7 @@ DECOMP_NOINLINE int __printf_wide(const wchar_t* pFormat, void* pPutArgument, co
 // ---- the engine
 
 // 0x002F9238 (name is ours)
-DECOMP_NOINLINE int __printf_engine(PrintfState* pState, const u8* pArguments)
+int __printf_engine(PrintfState* pState, const u8* pArguments)
 {
     pState->m_Count = 0;
     for (;;) {
@@ -259,7 +259,7 @@ DECOMP_NOINLINE int __printf_engine(PrintfState* pState, const u8* pArguments)
 // ---- the helpers of the formatters
 
 // 0x002F7D40 (name is ours)
-DECOMP_NOINLINE void __printf_pre_padding(PrintfState* pState)
+void __printf_pre_padding(PrintfState* pState)
 {
     int count = pState->m_Fields[PRINTF_WIDTH];
     u32 flags = pState->m_Flags;
@@ -273,7 +273,7 @@ DECOMP_NOINLINE void __printf_pre_padding(PrintfState* pState)
 }
 
 // 0x002F7D6C (name is ours)
-DECOMP_NOINLINE void __printf_post_padding(PrintfState* pState)
+void __printf_post_padding(PrintfState* pState)
 {
     int count = pState->m_Fields[PRINTF_WIDTH];
     if ((pState->m_Flags & PRINTF_LEFT) == 0) {
@@ -285,7 +285,7 @@ DECOMP_NOINLINE void __printf_post_padding(PrintfState* pState)
 }
 
 // 0x002F7D8E (name is ours)
-DECOMP_NOINLINE int __printf_truncate_signed(int value, PrintfState* pState)
+int __printf_truncate_signed(int value, PrintfState* pState)
 {
     u32 flags = pState->m_Flags;
     if ((flags & PRINTF_CHAR) != 0) {
@@ -298,7 +298,7 @@ DECOMP_NOINLINE int __printf_truncate_signed(int value, PrintfState* pState)
 }
 
 // 0x002F7DA4 (name is ours)
-DECOMP_NOINLINE u32 __printf_truncate_unsigned(u32 value, PrintfState* pState)
+u32 __printf_truncate_unsigned(u32 value, PrintfState* pState)
 {
     u32 flags = pState->m_Flags;
     if ((flags & PRINTF_CHAR) != 0) {
@@ -407,7 +407,7 @@ int __printf_longlong_dec(PrintfState* pState, int c, const u8* pArguments)
 }
 
 // 0x001011E0 (name is ours)
-DECOMP_NOINLINE int __printf_oct_common(PrintfState* pState, u64 value)
+int __printf_oct_common(PrintfState* pState, u64 value)
 {
     int digits = 0;
     while (value != 0) {
@@ -441,7 +441,7 @@ int __printf_longlong_oct(PrintfState* pState, int c, const u8* pArguments)
 }
 
 // 0x00101258 (name is ours)
-DECOMP_NOINLINE int __printf_hex_common(PrintfState* pState, int c, u64 value)
+int __printf_hex_common(PrintfState* pState, int c, u64 value)
 {
     const char* pDigits = (pState->m_Flags & PRINTF_UPPER) != 0 ? s_HexDigitsUpper : s_HexDigitsLower;
     int digits = 0;
@@ -510,7 +510,7 @@ int __printf_count(PrintfState* pState, int c, const u8* pArguments)
 
 // a narrow string into a narrow output: length 1 (%c) or at most the precision (-1: up to the terminator)
 // 0x00100FB0 (name is ours)
-DECOMP_NOINLINE void __printf_out_narrow(PrintfState* pState, const char* pString, u32 length)
+void __printf_out_narrow(PrintfState* pState, const char* pString, u32 length)
 {
     u32 count;
     if (length == 1) {
@@ -534,7 +534,7 @@ DECOMP_NOINLINE void __printf_out_narrow(PrintfState* pState, const char* pStrin
 
 // a wide string into a wide output
 // 0x00101108 (name is ours)
-DECOMP_NOINLINE void __printf_out_wide(PrintfState* pState, const wchar_t* pString, u32 length)
+void __printf_out_wide(PrintfState* pState, const wchar_t* pString, u32 length)
 {
     u32 count;
     if (length == 1) {
@@ -558,9 +558,9 @@ DECOMP_NOINLINE void __printf_out_wide(PrintfState* pState, const wchar_t* pStri
 
 // a narrow (multibyte) string into a wide output (swprintf %s)
 // 0x00101078 (name is ours)
-DECOMP_NOINLINE void __printf_out_narrow_wide(PrintfState* pState, const char* pString, int length)
+void __printf_out_narrow_wide(PrintfState* pState, const char* pString, int length)
 {
-    mbstate_t state = {};
+    mbstate_t state = {0};
     int characters = 0;
     int i = 0;
     while (((pState->m_Flags & PRINTF_PRECISION) == 0 || pState->m_Fields[PRINTF_PRECISION_FIELD] > characters) &&
@@ -585,9 +585,9 @@ DECOMP_NOINLINE void __printf_out_narrow_wide(PrintfState* pState, const char* p
 
 // a wide string into a narrow output (printf %ls): the precision counts bytes
 // 0x00101AD8 (name is ours)
-DECOMP_NOINLINE void __printf_out_wide_narrow(PrintfState* pState, const wchar_t* pString, int length)
+void __printf_out_wide_narrow(PrintfState* pState, const wchar_t* pString, int length)
 {
-    mbstate_t state = {};
+    mbstate_t state = {0};
     char bytes[8];
     u32 count = 0;
     int i = 0;
@@ -619,7 +619,7 @@ DECOMP_NOINLINE void __printf_out_wide_narrow(PrintfState* pState, const wchar_t
 }
 
 // 0x00101AA8 (name is ours)
-DECOMP_NOINLINE int __printf_string_common(PrintfState* pState, const char* pString, int length)
+int __printf_string_common(PrintfState* pState, const char* pString, int length)
 {
     if (pState->m_IsWide != 0) {
         __printf_out_narrow_wide(pState, pString, length);
@@ -647,7 +647,7 @@ int __printf_string(PrintfState* pState, int c, const u8* pArguments)
 }
 
 // 0x00101B9C (name is ours)
-DECOMP_NOINLINE int __printf_wstring_common(PrintfState* pState, const wchar_t* pString, int length)
+int __printf_wstring_common(PrintfState* pState, const wchar_t* pString, int length)
 {
     if (pState->m_IsWide != 0) {
         __printf_out_wide(pState, pString, length);
@@ -745,7 +745,7 @@ int vswprintf(wchar_t* pDestination, size_t size, const wchar_t* pFormat, va_lis
 
 // the format first, then the stream (the order of the C library's internal vfprintf)
 // 0x002F7B7C (name is ours)
-DECOMP_NOINLINE int __vfprintf(const char* pFormat, File* pStream, va_list arguments)
+int __vfprintf(const char* pFormat, File* pStream, va_list arguments)
 {
     int count = __printf_narrow(pFormat, pStream, Arguments(arguments), reinterpret_cast<PrintfPutChar>(fputc));
     if (ferror(pStream) != 0) {

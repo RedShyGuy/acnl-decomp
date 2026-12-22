@@ -19,7 +19,7 @@ class TalkMeasure;
 class Insert;
 
 // (inline) the u16 parameters of a tag (name is ours)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetTagArgs(const Tag* tag, u16* args, u32 num) // 0x0075B01C
+inline void GetTagArgs(const Tag* tag, u16* args, u32 num) // 0x0075B01C
 {
     const u16* param = reinterpret_cast<const u16*>(tag->args);
     for (u32 i = 0; i < num; i++) {

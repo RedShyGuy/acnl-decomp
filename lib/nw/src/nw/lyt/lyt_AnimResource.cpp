@@ -36,7 +36,7 @@ void nw::lyt::AnimResource::Set(const void* pAnimResBuf)
 // 0x0073CAE4 (name is ours)
 u16 nw::lyt::AnimResource::GetGroupNum() const
 {
-    if (m_pTagBlock == nullptr) {
+    if (m_pTagBlock == NULL) {
         return 0;
     }
     return m_pTagBlock->groupNum;
@@ -45,8 +45,8 @@ u16 nw::lyt::AnimResource::GetGroupNum() const
 // 0x0073CAF4 (name is ours)
 const res::AnimationGroupRef* nw::lyt::AnimResource::GetGroupArray() const
 {
-    if (m_pTagBlock == nullptr) {
-        return nullptr;
+    if (m_pTagBlock == NULL) {
+        return NULL;
     }
     return reinterpret_cast<const res::AnimationGroupRef*>(reinterpret_cast<uptr>(m_pTagBlock) + m_pTagBlock->groupsOffset);
 }
@@ -54,7 +54,7 @@ const res::AnimationGroupRef* nw::lyt::AnimResource::GetGroupArray() const
 // 0x0073CBF8 (name is ours)
 bool nw::lyt::AnimResource::IsDescendingBind() const
 {
-    if (m_pTagBlock == nullptr) {
+    if (m_pTagBlock == NULL) {
         return false;
     }
     return (m_pTagBlock->flag & 1) != 0;
@@ -63,7 +63,7 @@ bool nw::lyt::AnimResource::IsDescendingBind() const
 // 0x0073CC14 (name is ours)
 u16 nw::lyt::AnimResource::GetAnimationShareInfoNum() const
 {
-    if (m_pShareBlock == nullptr) {
+    if (m_pShareBlock == NULL) {
         return 0;
     }
     return m_pShareBlock->shareNum;
@@ -72,8 +72,8 @@ u16 nw::lyt::AnimResource::GetAnimationShareInfoNum() const
 // 0x0073CC24 (name is ours)
 const res::AnimationShareInfo* nw::lyt::AnimResource::GetAnimationShareInfoArray() const
 {
-    if (m_pShareBlock == nullptr) {
-        return nullptr;
+    if (m_pShareBlock == NULL) {
+        return NULL;
     }
     return reinterpret_cast<const res::AnimationShareInfo*>(reinterpret_cast<uptr>(m_pShareBlock) + m_pShareBlock->animShareInfoOffset);
 }
@@ -81,7 +81,7 @@ const res::AnimationShareInfo* nw::lyt::AnimResource::GetAnimationShareInfoArray
 // (inline)
 inline u16 nw::lyt::AnimResource::CalcAnimationNum(Pane* pPane, bool bRecursive) const
 {
-    if (m_pResBlock == nullptr) {
+    if (m_pResBlock == NULL) {
         return 0;
     }
 
@@ -90,11 +90,11 @@ inline u16 nw::lyt::AnimResource::CalcAnimationNum(Pane* pPane, bool bRecursive)
     for (u16 i = 0; i < m_pResBlock->animContNum; ++i) {
         const res::AnimationContent* pAnimCont = reinterpret_cast<const res::AnimationContent*>(reinterpret_cast<uptr>(m_pResBlock) + animContOffsets[i]);
         if (pAnimCont->type == res::ANIMCONTENTTYPE_PANE) {
-            if (pPane->FindPaneByName(pAnimCont->name, bRecursive) != nullptr) {
+            if (pPane->FindPaneByName(pAnimCont->name, bRecursive) != NULL) {
                 ++linkNum;
             }
         } else {
-            if (pPane->FindMaterialByName(pAnimCont->name, bRecursive) != nullptr) {
+            if (pPane->FindMaterialByName(pAnimCont->name, bRecursive) != NULL) {
                 ++linkNum;
             }
         }

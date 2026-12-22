@@ -50,7 +50,7 @@ const ::state::Mode<BsMenuMailbox>::Info BsMenuMailbox::s_StateInfos[9] = {
 };
 
 // (inline) the icon of a slot is updated
-DECOMP_ALWAYS_INLINE void BsMenuMailbox::UpdateIcon(s32 slot)
+inline void BsMenuMailbox::UpdateIcon(s32 slot)
 {
     if (m_Post.IsLetterSlot(slot)) {
         m_Post.UpdateIcon(slot);

@@ -8,7 +8,7 @@ namespace nw {
 namespace font {
 // 0x004D88B0 (name is ours)
 nw::font::ResFontBase::ResFontBase()
-    : m_pResource(nullptr), m_pFontInfo(nullptr), m_pTextureObjects(nullptr), m_Filter(FILTER_LINEAR_AT_SMALL | FILTER_LINEAR_AT_LARGE),
+    : m_pResource(NULL), m_pFontInfo(NULL), m_pTextureObjects(NULL), m_Filter(FILTER_LINEAR_AT_SMALL | FILTER_LINEAR_AT_LARGE),
       m_LastCharCode(0), m_LastGlyphIndex(GLYPH_INDEX_NOT_FOUND)
 {
 }
@@ -140,9 +140,9 @@ int nw::font::ResFontBase::GetCharWidth(u16 c) const
 }
 
 // (inline)
-DECOMP_ALWAYS_INLINE const nw::font::CharWidths& nw::font::ResFontBase::GetCharWidthsFromIndex(u16 index) const
+inline const nw::font::CharWidths& nw::font::ResFontBase::GetCharWidthsFromIndex(u16 index) const
 {
-    for (const FontWidth* pWidth = m_pFontInfo->pWidth; pWidth != nullptr; pWidth = pWidth->pNext) {
+    for (const FontWidth* pWidth = m_pFontInfo->pWidth; pWidth != NULL; pWidth = pWidth->pNext) {
         if (pWidth->indexBegin <= index && index <= pWidth->indexEnd) {
             return pWidth->widthTable[index - pWidth->indexBegin];
         }
@@ -204,7 +204,7 @@ int nw::font::ResFontBase::GetCellWidth() const
 void nw::font::ResFontBase::SetLinearFilter(bool atSmall, bool atLarge)
 {
     m_Filter = (atSmall ? FILTER_LINEAR_AT_SMALL : 0) | (atLarge ? FILTER_LINEAR_AT_LARGE : 0);
-    if (m_pResource != nullptr) {
+    if (m_pResource != NULL) {
         // the textures are made again with the new filter
         DeleteTextureNames();
         GenTextureNames();
@@ -236,7 +236,7 @@ int nw::font::ResFontBase::GetNumTextureObject() const
 }
 
 // (inline)
-DECOMP_ALWAYS_INLINE u16 nw::font::ResFontBase::FindGlyphIndex(const FontCodeMap* pMap, u16 c) const
+inline u16 nw::font::ResFontBase::FindGlyphIndex(const FontCodeMap* pMap, u16 c) const
 {
     u16 index = GLYPH_INDEX_NOT_FOUND;
     switch (pMap->mappingMethod) {
@@ -282,7 +282,7 @@ u16 nw::font::ResFontBase::FindGlyphIndex(u16 c) const
     }
     m_LastCharCode = c;
     u16 index = GLYPH_INDEX_NOT_FOUND;
-    for (const FontCodeMap* pMap = m_pFontInfo->pMap; pMap != nullptr; pMap = pMap->pNext) {
+    for (const FontCodeMap* pMap = m_pFontInfo->pMap; pMap != NULL; pMap = pMap->pNext) {
         if (pMap->ccodeBegin <= c && c <= pMap->ccodeEnd) {
             index = FindGlyphIndex(pMap, c);
             break;
@@ -300,7 +300,7 @@ void nw::font::ResFontBase::GetGlyphFromIndex(nw::font::Glyph* pGlyph, u16 index
     const u32 sheetNo = index / cellsPerSheet;
     pGlyph->m_pTexture = pTexGlyph->sheetImage + pTexGlyph->sheetSize * sheetNo;
     pGlyph->m_Widths = GetCharWidthsFromIndex(index);
-    pGlyph->m_pTextureObject = m_pTextureObjects != nullptr ? &m_pTextureObjects[sheetNo] : nullptr;
+    pGlyph->m_pTextureObject = m_pTextureObjects != NULL ? &m_pTextureObjects[sheetNo] : NULL;
 
     const u32 cellNo = index % cellsPerSheet;
     const u32 cellUnitY = cellNo / pTexGlyph->sheetRow;

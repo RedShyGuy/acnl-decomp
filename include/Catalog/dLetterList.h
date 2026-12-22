@@ -21,9 +21,9 @@ public:
     }
     virtual ~LetterList(); // 0x001AD488 slot 0x00
     // 0x001AD448 slot 0x04 (deleting dtor)
-    s32 GetSelectedId() const override { return m_Selected != -1 ? m_Ids[m_Selected] : -1; } // 0x0070BAA4 slot 0x20
-    bool SetupItems() override; // 0x001AD3EC slot 0x34
-    script::IWord* GetItemWord(s32 index) override { return &m_Names[index]; } // 0x0070BAC0 slot 0x64
+    s32 GetSelectedId() const { return m_Selected != -1 ? m_Ids[m_Selected] : -1; } // 0x0070BAA4 slot 0x20
+    bool SetupItems(); // 0x001AD3EC slot 0x34
+    script::IWord* GetItemWord(s32 index) { return &m_Names[index]; } // 0x0070BAC0 slot 0x64
 
     script::WordFix<33> m_Names[ITEM_MAX];  // 0x12CC
     u16 m_Ids[ITEM_MAX];                    // 0x2AE0

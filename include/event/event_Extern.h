@@ -4,12 +4,6 @@
 #include "Sv/dSvCommon.h"
 #include "nn/fnd/fnd_DateTime.h"
 
-// (only dHelpers30.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline GetEntry, which the Thumb game code
-// calls)
-#ifndef EVENT_EXTERN_EMIT_COPY
-#define EVENT_EXTERN_EMIT_COPY
-#endif
-
 // Functions and globals of the game that the events use (not decompiled yet; names are ours, FuncXXXXXX while the purpose
 // is unknown).
 struct VillagerEntry;
@@ -53,7 +47,7 @@ struct UnknownA84AEC
     u8* entries[399]; // 0x10
 
     // the entry of a villager in the table (NULL: no table or id >= 399; inline; name is ours)
-    EVENT_EXTERN_EMIT_COPY const ::VillagerEntry* GetEntry(u32 id) const // 0x00302094
+    const ::VillagerEntry* GetEntry(u32 id) const // 0x00302094
     {
         if (table == NULL || id >= 399) {
             return NULL;

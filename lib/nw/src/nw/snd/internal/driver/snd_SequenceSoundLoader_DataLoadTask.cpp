@@ -23,7 +23,7 @@ void nw::snd::internal::driver::SequenceSoundLoader::DataLoadTask::Execute()
     dataManager.Initialize(m_Arg.soundArchive);
 
     // the sequence file
-    if (m_Arg.loadInfoSeq.address == nullptr && m_Arg.loadInfoSeq.itemId != 0xFFFFFFFF) {
+    if (m_Arg.loadInfoSeq.address == NULL && m_Arg.loadInfoSeq.itemId != 0xFFFFFFFF) {
         const u32 soundId = m_Arg.loadInfoSeq.itemId;
         if (!dataManager.LoadData(soundId, m_pPlayerHeap, SoundArchiveLoader::LOAD_FLAG_SEQUENCE, 0)) {
             m_pPlayerHeap->m_State = PlayerHeap::STATE_TASK_FINISHED;
@@ -39,7 +39,7 @@ void nw::snd::internal::driver::SequenceSoundLoader::DataLoadTask::Execute()
     const SoundArchiveLoader& loader = dataManager;
     for (int i = 0; i < BANK_COUNT; ++i) {
         LoadItemInfo& bankInfo = m_Arg.loadInfoBanks[i];
-        if (bankInfo.address == nullptr) {
+        if (bankInfo.address == NULL) {
             const u32 bankId = bankInfo.itemId;
             if (bankId == 0xFFFFFFFF) {
                 continue;
@@ -51,7 +51,7 @@ void nw::snd::internal::driver::SequenceSoundLoader::DataLoadTask::Execute()
             }
             bankInfo.address = dataManager.detail_GetFileAddressByItemId(bankId);
         }
-        if (bankInfo.itemId == 0xFFFFFFFF || bankInfo.address == nullptr) {
+        if (bankInfo.itemId == 0xFFFFFFFF || bankInfo.address == NULL) {
             continue;
         }
         switch (Util::GetWaveArchiveOfBank(warcInfos[i], warcIsIndividual[i], bankInfo.address, *m_Arg.soundArchive,

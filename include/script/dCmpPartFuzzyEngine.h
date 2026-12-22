@@ -70,7 +70,7 @@ public:
 ASSERT_SIZE(CmpPartFuzzyEngine, 0x70);
 
 // (inline) whether word is text (isPart: is in text), compared with IsFuzzyEqual (name is ours)
-DECOMP_EMIT_COPY inline bool IsFuzzyMatch(const IWord* text, const IWord* word, bool isPart) // 0x0075C5B8
+inline bool IsFuzzyMatch(const IWord* text, const IWord* word, bool isPart) // 0x0075C5B8
 {
     if (isPart) {
         CmpPartFuzzyEngine engine;

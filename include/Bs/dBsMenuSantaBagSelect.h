@@ -20,10 +20,10 @@ public:
     BsMenuSantaBagSelect() : m_IsConfirmDisabled(false) {}
     // 0x0031C7E0 (deleting dtor)
     virtual ~BsMenuSantaBagSelect(); // 0x0031C7F0 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0031C56C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0031C7B4 slot 0x18
-    oml::framework::Result Calc() override; // 0x0031C714 slot 0x24
-    oml::framework::Result Draw() override; // 0x0031C4B4 slot 0x30
+    oml::framework::Result Initialize(); // 0x0031C56C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0031C7B4 slot 0x18
+    oml::framework::Result Calc(); // 0x0031C714 slot 0x24
+    oml::framework::Result Draw(); // 0x0031C4B4 slot 0x30
 
     // the states (names from the table)
     void State_In(); // 0x0031BFC0 In

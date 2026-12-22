@@ -3,6 +3,8 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_RootCaReader.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_HttpStatus.h"
 
 namespace nn {
 namespace nex {
@@ -11,45 +13,17 @@ const char* JobDataStoreFileServer::s_RootCaNames[ROOT_CA_COUNT] = {"CACERT_PUBL
                                                                     "CACERT_PUBLIC_CA_8.der"};
 
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_FAILURE = static_cast<int>(0x80010001);
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_TOO_MANY_RETRIES = static_cast<int>(0x80050019);
-const int RESULT_HTTP_ERROR = static_cast<int>(0x8005001A);
-const int RESULT_NOT_FOUND = static_cast<int>(0x80690004);
-const int RESULT_NO_ROOT_CA = static_cast<int>(0x80690009);
-// the HTTP status codes
-const int STATUS_TEMPORARY_REDIRECT = 307;
-const int STATUS_NOT_FOUND = 404;
-const int STATUS_CONFLICT = 409;
-const int STATUS_INTERNAL_SERVER_ERROR = 500;
 // the largest error body that is kept
 const u32 MAX_ERROR_BODY_SIZE = 10240;
-// the requests of a redirect and of a retry
-const u32 MAX_REDIRECT_COUNT = 5;
 const u32 MAX_RETRY_COUNT = 3;
 
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the status code is not an error
-inline bool IsSuccessStatus(int statusCode)
-{
-    return static_cast<u32>(statusCode - 1) < 299;
-}
 } // namespace
 
 // 0x0039C4D4 slot 0x34 | fefates:callseq
 nn::nex::qResult nn::nex::JobDataStoreFileServer::Initialize(unsigned int callContextId, const nn::nex::String& url, nn::nex::HttpConnection::Method method,
                                                             nn::nex::HttpEventListener* pListener, unsigned int chunkSize)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_URL = url;
     m_Method = method;
@@ -70,7 +44,7 @@ nn::nex::qResult nn::nex::JobDataStoreFileServer::Initialize(unsigned int callCo
 void nn::nex::JobDataStoreFileServer::CompleteJob(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
         } else {
@@ -82,11 +56,10 @@ void nn::nex::JobDataStoreFileServer::CompleteJob(const nn::nex::qResult& result
     SetToComplete();
 }
 
-// 0x0039C6B8 slot 0x38
-// 0x00772274 (thunk)
+// 0x0039C6B8 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -106,11 +79,11 @@ void nn::nex::JobDataStoreFileServer::PrepareRequest(nn::nex::HttpConnection* pC
 // 0x00772358 (thunk)
 bool nn::nex::JobDataStoreFileServer::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return false;
     }
-    if (IsSuccessStatus(m_StatusCode)) {
+    if (IsHttpSuccess(m_StatusCode)) {
         if (m_Method == HttpConnection::METHOD_POST) {
             return true;
         }
@@ -130,7 +103,7 @@ bool nn::nex::JobDataStoreFileServer::ProcessResponse(const unsigned char* pData
 // 0x00772448 (thunk)
 unsigned int nn::nex::JobDataStoreFileServer::PostChunkedBuffer(nn::nex::HttpConnection* pConnection, unsigned char* pBuffer, unsigned int size, bool* pIsLast)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return 0;
     }
@@ -140,7 +113,7 @@ unsigned int nn::nex::JobDataStoreFileServer::PostChunkedBuffer(nn::nex::HttpCon
 // 0x0039C924 | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -149,7 +122,7 @@ void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
         CompleteJob(m_CallContext.m_Result);
         return;
     }
-    if (IsSuccessStatus(m_StatusCode)) {
+    if (IsHttpSuccess(m_StatusCode)) {
         CompleteJob(qResult(RESULT_SUCCESS));
         return;
     }
@@ -159,19 +132,19 @@ void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
         return;
     }
     switch (m_StatusCode) {
-        case STATUS_TEMPORARY_REDIRECT:
-            if (String::IsEqual(m_Location.m_pString, L"") || m_RedirectCount >= MAX_REDIRECT_COUNT) {
+        case HTTP_STATUS_TEMPORARY_REDIRECT:
+            if (String::IsEqual(m_Location.m_pString, L"") || m_RedirectCount >= HTTP_MAX_REDIRECT_COUNT) {
                 CompleteJob(qResult(RESULT_HTTP_ERROR));
                 return;
             }
             m_URL = m_Location;
             SetStep(Step(&JobDataStoreFileServer::StepHttp, ""));
             return;
-        case STATUS_NOT_FOUND:
+        case HTTP_STATUS_NOT_FOUND:
             CompleteJob(qResult(RESULT_NOT_FOUND));
             return;
-        case STATUS_CONFLICT:
-        case STATUS_INTERNAL_SERVER_ERROR:
+        case HTTP_STATUS_CONFLICT:
+        case HTTP_STATUS_INTERNAL_SERVER_ERROR:
             if (m_RedirectCount >= MAX_RETRY_COUNT) {
                 CompleteJob(qResult(RESULT_TOO_MANY_RETRIES));
                 return;
@@ -188,15 +161,15 @@ void nn::nex::JobDataStoreFileServer::StepWaitingForHttp()
 // 0x007724E0 (thunk)
 void nn::nex::JobDataStoreFileServer::ProcessResponseHeader(nn::nex::HttpConnection* pConnection, int statusCode)
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     m_StatusCode = statusCode;
-    if (statusCode == STATUS_TEMPORARY_REDIRECT) {
+    if (statusCode == HTTP_STATUS_TEMPORARY_REDIRECT) {
         pConnection->GetHeaderField("Location", &m_Location);
     }
-    if (IsSuccessStatus(m_StatusCode)) {
+    if (IsHttpSuccess(m_StatusCode)) {
         m_pListener->ProcessResponseHeader(pConnection, statusCode);
     }
 }
@@ -204,7 +177,7 @@ void nn::nex::JobDataStoreFileServer::ProcessResponseHeader(nn::nex::HttpConnect
 // 0x0039CCBC | fefates:bytes [tier B]
 void nn::nex::JobDataStoreFileServer::StepHttp()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }

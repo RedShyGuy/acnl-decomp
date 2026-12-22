@@ -38,7 +38,7 @@ const u32 s_SpentLimits[5] = {12000, 25000, 50000, 100000, 100000};
 const s32 s_RenewalValues[5] = {7, 10, 21, 30, 0};
 
 // (inline) the item of a place: the sold-out sign when it is bought
-DECOMP_ALWAYS_INLINE SvFgName GetShopItem(const SvShopZakka* shop, u32 index)
+inline SvFgName GetShopItem(const SvShopZakka* shop, u32 index)
 {
     if (shop->unk_0x80[index]) {
         if (shop->nooklingsItems[index].Func303BD4()) {
@@ -50,7 +50,7 @@ DECOMP_ALWAYS_INLINE SvFgName GetShopItem(const SvShopZakka* shop, u32 index)
 }
 
 // (inline) the days from a time to today (the date of Func3004A8)
-DECOMP_ALWAYS_INLINE s32 GetDaysToToday(const SvTime* time)
+inline s32 GetDaysToToday(const SvTime* time)
 {
     nn::fnd::DateTimeParameters now;
     time::Func3004A8(&now);
@@ -59,7 +59,7 @@ DECOMP_ALWAYS_INLINE s32 GetDaysToToday(const SvTime* time)
 }
 
 // (inline) the town flags of the save data
-DECOMP_ALWAYS_INLINE SvTownFlags* GetTownFlags()
+inline SvTownFlags* GetTownFlags()
 {
     return &GetGardenData()->townData.townFlags;
 }
@@ -172,7 +172,7 @@ void SvShopZakka::Upgrade(u8 level)
 }
 
 // 0x001E57AC (name is ours)
-DECOMP_NOINLINE void SvShopZakka::UpdateUpgrade(s32 days)
+void SvShopZakka::UpdateUpgrade(s32 days)
 {
     if (days == 0) {
         return;
@@ -374,7 +374,7 @@ bool SvShopZakka::IsDayBeforeRenovation() const
 }
 
 // 0x00711D04 (name is ours)
-DECOMP_NOINLINE bool SvShopZakka::IsRenovationDay() const
+bool SvShopZakka::IsRenovationDay() const
 {
     SvTime time = renovationDate;
     if (!time::SvTimeIsValid(&time)) {
@@ -424,7 +424,7 @@ u32 SvShopZakka::GetTimeServiceHour() const
 }
 
 // 0x00759E24 (name is ours)
-DECOMP_NOINLINE bool SvShopZakka::IsNightOwlOrdinance() const
+bool SvShopZakka::IsNightOwlOrdinance() const
 {
     return GetGardenPlus()->data.townData.townFlags.nightOwlOrdinance;
 }

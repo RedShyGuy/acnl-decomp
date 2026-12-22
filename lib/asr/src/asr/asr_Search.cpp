@@ -1,6 +1,6 @@
 #include "asr/asr_Search.h"
 #include "asr/asr_Frontend.h"
-#include <cstring>
+#include <string.h>
 
 // The distances to the codebook and the Viterbi search over the network.
 namespace asr {
@@ -10,7 +10,7 @@ const s32 BEAM_WIDTH = 2400;
 const u16 WORD_NONE = 0xFFFF;
 const u32 NODE_NEXT_NONE = 0x7FFF;
 
-DECOMP_ALWAYS_INLINE s32 CalcStateScore(Model* model, u32 state)
+inline s32 CalcStateScore(Model* model, u32 state)
 {
     const u16* range = &model->stateRanges[state * 2];
     s32 count = range[0];

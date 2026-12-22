@@ -7,7 +7,7 @@ qChain<ProfilingUnit*, DefaultChainPolicy<ProfilingUnit*> > ProfilingUnit::s_Uni
 // 0x00ADE90C (name is ours)
 CriticalSection ProfilingUnit::s_Lock(0x20000000);
 // 0x0096C97C (name is ours)
-u32 ProfilingUnit::s_NextId;
+u32 ProfilingUnit::s_NextId = 0;
 
 // 0x00369094 | mk7dlp:bytes-fuzzy [tier A]
 void nn::nex::ProfilingUnit::Log()
@@ -39,7 +39,7 @@ void nn::nex::ProfilingUnit::Reset(nn::nex::Time time)
 
 // 0x003692C8 (name is ours)
 nn::nex::ProfilingUnit::ProfilingUnit(const wchar_t* pName, unsigned int unknown0x44)
-    : m_pChainNext(nullptr), m_pChainPrev(nullptr), m_Name(pName), m_Unknown0x60(L""), m_Unknown0x68(L"")
+    : m_pChainNext(NULL), m_pChainPrev(NULL), m_Name(pName), m_Unknown0x60(L""), m_Unknown0x68(L"")
 {
     Time now = SystemClock::GetTime();
     m_Count = 0;

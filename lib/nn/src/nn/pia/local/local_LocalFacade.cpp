@@ -30,7 +30,7 @@ nn::Result nn::pia::local::LocalFacade::CreateInstance()
     if (!IsDuringSetup()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     if (!common::IsValidPointer(LocalNetwork::s_pInstance)) {
@@ -43,9 +43,9 @@ nn::Result nn::pia::local::LocalFacade::CreateInstance()
 // 0x00414710 | fefates:bytes [tier B]
 void nn::pia::local::LocalFacade::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -53,13 +53,13 @@ void nn::pia::local::LocalFacade::DestroyInstance()
 void nn::pia::local::LocalFacade::LocalFacadeUpdateEventCallback(nn::pia::local::LocalUpdateEvent event, u8 nodeId, void*)
 {
     if (event == LOCAL_UPDATE_EVENT_DISCONNECTED) {
-        if (session::Mesh::s_pInstance != nullptr) {
+        if (session::Mesh::s_pInstance != NULL) {
             common::StationAddress address;
             address.SetExtensionId(nodeId);
             session::Mesh::s_pInstance->NotifyLeaveStationAddress(address);
         }
     } else if (event == LOCAL_UPDATE_EVENT_MIGRATION_STARTED) {
-        if (session::Mesh::s_pInstance != nullptr) {
+        if (session::Mesh::s_pInstance != NULL) {
             session::Mesh::s_pInstance->SetHostMigrationStartFlag(true);
         }
     }
@@ -81,7 +81,7 @@ nn::Result nn::pia::local::LocalFacade::Startup()
         return common::RESULT_INVALID_STATE;
     }
     LocalNetwork* pNetwork = LocalNetwork::s_pInstance;
-    if (pNetwork == nullptr) {
+    if (pNetwork == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     u8 localTransportId = pNetwork->m_pNetworkManager->m_LocalTransportId;
@@ -91,7 +91,7 @@ nn::Result nn::pia::local::LocalFacade::Startup()
 
     transport::StationConnectionInfo info;
     ConvertTransportIdToStationConnectionInfo(localTransportId, &info);
-    if (transport::Transport::s_pInstance == nullptr) {
+    if (transport::Transport::s_pInstance == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     transport::StationConnectionInfoTable::s_pInstance->m_LocalInfo = info;
@@ -100,10 +100,10 @@ nn::Result nn::pia::local::LocalFacade::Startup()
     }
     transport::StationConnectionInfoTable::s_pInstance->m_HostInfo = info;
     transport::StationConnectionInfoTable::s_pInstance->m_HostAddress = info.m_PublicLocation.m_StationAddress;
-    if (session::Mesh::s_pInstance != nullptr) {
+    if (session::Mesh::s_pInstance != NULL) {
         session::Mesh::s_pInstance->m_HostMigrationStartFlag = false;
     }
-    LocalNetwork::s_pInstance->RegisterUpdateEventCallback(LocalFacadeUpdateEventCallback, nullptr);
+    LocalNetwork::s_pInstance->RegisterUpdateEventCallback(LocalFacadeUpdateEventCallback, NULL);
     m_IsStarted = true;
     return nn::Result();
 }
@@ -139,12 +139,6 @@ nn::Result nn::pia::local::LocalFacade::ConvertTransportIdToStationConnectionInf
     location.m_ConnectionId = static_cast<u32>(common::Scheduler::s_pInstance->m_DispatchTime.m_Tick);
     pInfo->m_PublicLocation.SetStationLocation(location);
     return nn::Result();
-}
-
-// 0x0072FBAC
-void nn::pia::local::LocalFacade::vf_0x10()
-{
-    // empty (in the original too)
 }
 
 } // namespace local

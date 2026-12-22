@@ -129,7 +129,7 @@ void nw::gfx::GraphicsDevice::InvalidateLookupTable(res::ResImageLookupTable lut
 {
     for (int i = 0; i < LUT_TARGET_COUNT; ++i) {
         if (s_LookupTables[i].ptr() == lut.ptr()) {
-            s_LookupTables[i] = res::ResImageLookupTable(nullptr);
+            s_LookupTables[i] = res::ResImageLookupTable(NULL);
         }
     }
 }
@@ -138,7 +138,7 @@ void nw::gfx::GraphicsDevice::InvalidateLookupTable(res::ResImageLookupTable lut
 void nw::gfx::GraphicsDevice::InvalidateAllLookupTables()
 {
     for (int i = 0; i < LUT_TARGET_COUNT; ++i) {
-        s_LookupTables[i] = res::ResImageLookupTable(nullptr);
+        s_LookupTables[i] = res::ResImageLookupTable(NULL);
     }
 }
 

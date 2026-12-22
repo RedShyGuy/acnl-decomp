@@ -21,9 +21,9 @@ public:
     // 0x002A6450
     // 0x002A6440 (deleting dtor)
     virtual ~SoundTv10Soccer();
-    virtual void Start() override; // 0x002A5CDC slot 0x08
-    virtual void OnLoaded() override; // 0x002A6430 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x002A5D5C slot 0x10
+    virtual void Start(); // 0x002A5CDC slot 0x08
+    virtual void OnLoaded(); // 0x002A6430 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x002A5D5C slot 0x10
 
     u8 m_IsChanged;    // 0xE1 the play changes in this frame
     u16 m_State;       // 0xE2 group * 5 + kind of play (kind 0 normal, 1 call, 2 song, 3 fine play, 4 rough play; group 0 run, 1 talk, 2 run near the goal), 15 goal, 16 miss

@@ -24,13 +24,13 @@ class ISceneUpdater : public ::nw::gfx::GfxObject
 {
 public:
     // which meshes are sorted by their own depth
-    enum DepthSortMode : u8
+    enum DepthSortMode
     {
         DEPTH_SORT_MODE_ALL = 0,              // every mesh
         DEPTH_SORT_MODE_TRANSLUCENT_ONLY = 1, // only translucent meshes (the others at depth 0)
     };
     // how the meshes are sorted
-    enum RenderSortMode : u8
+    enum RenderSortMode
     {
         RENDER_SORT_MODE_MESH = 0,
         // the meshes that are not opaque at the depth of their model (they stay together)

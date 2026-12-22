@@ -14,8 +14,8 @@ class ObjectDeco : public ::fgobj::ObjectExe
 public:
     virtual ~ObjectDeco(); // 0x00592074 slot 0x00
     // 0x00592030 (deleting dtor)
-    bool vf_0x10() override; // 0x00591FFC slot 0x10
-    s32 Execute() override; // 0x00592004 slot 0x20
+    bool vf_0x10(); // 0x00591FFC slot 0x10
+    s32 Execute(); // 0x00592004 slot 0x20
 
     // the decoration at the unit x, z (isTextured: the model "fg_treeB_d_t"); the animation starts at a frame of the
     // unit and the frame counter of the stage

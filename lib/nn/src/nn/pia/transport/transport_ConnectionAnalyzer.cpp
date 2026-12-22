@@ -17,7 +17,7 @@ nn::Result nn::pia::transport::ConnectionAnalyzer::Update()
     if (!common::IsValidPointer(pManager)) {
         return common::RESULT_INVALID_STATE;
     }
-    bool isUpdated[STATION_INDEX_MAX + 1] = {};
+    bool isUpdated[STATION_INDEX_MAX + 1] = {0};
     Station* pLocalStation = pManager->m_pLocalStation;
     for (Station** it = pManager->m_ActiveStations.Begin(); it != pManager->m_ActiveStations.End(); it++) {
         Station* pStation = *it;

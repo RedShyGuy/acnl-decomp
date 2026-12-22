@@ -24,7 +24,7 @@ const u32 TEXTURE_ALIGNMENT = 128;
 const u32 CLOTHES_TEXTURE_HEIGHT = 32;
 
 // (inline) the first texture of the loaded file (pixel-based; the original writes even without one)
-DECOMP_ALWAYS_INLINE nw::gfx::res::ResPixelBasedTextureData* GetFirstTexture(RemakeTexLoader* loader)
+inline nw::gfx::res::ResPixelBasedTextureData* GetFirstTexture(RemakeTexLoader* loader)
 {
     return const_cast<nw::gfx::res::ResPixelBasedTextureData*>(
         nw::gfx::res::DynamicCastData<nw::gfx::res::ResPixelBasedTextureData>(

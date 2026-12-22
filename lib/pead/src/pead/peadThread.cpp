@@ -13,7 +13,6 @@
 namespace pead {
 namespace {
 // 0x008B16B8
-const nn::Handle CURRENT_THREAD(nn::PSEUDO_HANDLE_CURRENT_THREAD);
 } // namespace
 
 // 0x005383C4 slot 0x0C | nintendogs:bytes
@@ -43,7 +42,7 @@ void pead::Thread::setPriority(s32 priority)
     }
     nn::Result result;
     if (ThreadMgr::s_pInstance->getCurrentThread() == this) {
-        result = nn::svc::SetThreadPriority(CURRENT_THREAD, nn::os::detail::ConvertLibraryToSvcPriority(priority));
+        result = nn::svc::SetThreadPriority(nn::PSEUDO_HANDLE_CURRENT_THREAD, nn::os::detail::ConvertLibraryToSvcPriority(priority));
     } else {
         result = nn::svc::SetThreadPriority(mThreadInner->GetHandle(),
                                             nn::os::detail::ConvertLibraryToSvcPriority(priority));
@@ -59,7 +58,7 @@ void pead::Thread::ctrThreadFunc_(uptr arg)
     Thread* thread = reinterpret_cast<Thread*>(arg);
     ThreadMgr::s_pInstance->mThreadPtrTLS.SetValue(arg);
     u32 id;
-    nn::Result result = nn::svc::GetThreadId(&id, CURRENT_THREAD);
+    nn::Result result = nn::svc::GetThreadId(&id, nn::PSEUDO_HANDLE_CURRENT_THREAD);
     if (result.IsFailure()) {
         nn::os::CTR::detail::HandleInternalError(result);
     }
@@ -164,8 +163,8 @@ void pead::Thread::waitDone()
 // 0x0053C328 (name after sead)
 pead::Thread::Thread(Heap* heap, nn::os::Thread* threadInner, u32 id)
     : IDisposer(), INamable(SafeStringBase<char>("NAMESPACE_NAME::MainThread")), mMessageQueue(), mStackSize(0),
-      mListNode(), mCurrentHeap(nullptr), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK), mQuitMessage(0x7FFFFFFF),
-      mId(id), mState(STATE_RUNNING), mThreadInner(threadInner), mStack(nullptr)
+      mListNode(), mCurrentHeap(NULL), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK), mQuitMessage(0x7FFFFFFF),
+      mId(id), mState(STATE_RUNNING), mThreadInner(threadInner), mStack(NULL)
 {
     s32 priority;
     nn::Result result = nn::svc::GetThreadPriority(&priority, threadInner->GetHandle());
@@ -181,16 +180,16 @@ pead::Thread::Thread(Heap* heap, nn::os::Thread* threadInner, u32 id)
 // 0x0053C3EC (name after sead)
 pead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority, MessageQueue::BlockType blockType,
                      MessageQueue::Element quitMessage, s32 stackSize, s32 messageQueueSize)
-    : IDisposer(), INamable(name), mMessageQueue(), mStackSize(stackSize), mListNode(), mCurrentHeap(nullptr),
-      mBlockType(blockType), mQuitMessage(quitMessage), mId(0), mState(STATE_INITIALIZED), mThreadInner(nullptr),
-      mStack(nullptr), mPriority(priority), mCoreNo(nn::os::Thread::CORE_NO_DEFAULT)
+    : IDisposer(), INamable(name), mMessageQueue(), mStackSize(stackSize), mListNode(), mCurrentHeap(NULL),
+      mBlockType(blockType), mQuitMessage(quitMessage), mId(0), mState(STATE_INITIALIZED), mThreadInner(NULL),
+      mStack(NULL), mPriority(priority), mCoreNo(nn::os::Thread::CORE_NO_DEFAULT)
 {
     mListNode.mData = this;
     mMessageQueue.allocate(messageQueueSize, heap);
     mStack = NewArray<u8>(stackSize, heap);
     mThreadInner = ::new (AllocMemory(sizeof(nn::os::Thread), heap)) nn::os::Thread();
     ThreadMgr* mgr = ThreadMgr::s_pInstance;
-    if (mgr != nullptr) {
+    if (mgr != NULL) {
         mgr->mList.pushBack(&mListNode);
     }
 }
@@ -200,11 +199,11 @@ pead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority,
 pead::Thread::~Thread()
 {
     ThreadMgr* mgr = ThreadMgr::s_pInstance;
-    if (mgr == nullptr) {
+    if (mgr == NULL) {
         return;
     }
     if (mgr->mMainThread != this) {
-        if (mListNode.mList != nullptr) {
+        if (mListNode.mList != NULL) {
             mgr->mList.erase(&mListNode);
         }
         switch (mState) {
@@ -219,11 +218,11 @@ pead::Thread::~Thread()
             break;
         }
         mThreadInner->Finalize();
-        if (mThreadInner != nullptr) {
+        if (mThreadInner != NULL) {
             mThreadInner->~Thread();
             FreeMemory(mThreadInner);
         }
-        if (mStack != nullptr) {
+        if (mStack != NULL) {
             DeleteArray(mStack);
         }
     }

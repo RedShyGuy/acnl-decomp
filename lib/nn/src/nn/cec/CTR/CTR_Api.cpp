@@ -60,7 +60,7 @@ void FinalizeAllocFunc()
 // 0x0034F468 | nintendogs:bytes [tier A]
 u32 Base64Str2CecTitleId(const u8* str)
 {
-    char buffer[16] = {};
+    char buffer[16] = {0};
     memcpy(buffer, str, TITLE_ID_STRING_SIZE);
     u32 titleId = 0;
     for (const char* p = buffer; *p != '\0'; p++) {

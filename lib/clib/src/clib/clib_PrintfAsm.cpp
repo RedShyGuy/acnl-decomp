@@ -6,58 +6,70 @@
 #include "clib/clib_Printf.h"
 
 // (the formatter of the conversion c; ll sets bit 7 of the integer conversions, l bit 7 of c and s;
-// armlink built it from one piece per conversion linked in; 0: not a conversion)
+// armlink built it from one piece per conversion linked in; __asm 0: not a conversion)
 // 0x0011C700 (name is ours)
-extern "C" __attribute__((naked)) int __printf_dispatch(clib::PrintfState* pState, int c, const u8* pArguments)
+extern "C" int __printf_dispatch(clib::PrintfState* pState, int c, const u8* pArguments)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "cmp r1, #110\n"
-        "beq __printf_count\n"
-        "cmp r1, #112\n"
-        "beq __printf_pointer\n"
-        "cmp r1, #102\n"
-        "beq __printf_float\n"
-        "cmp r1, #101\n"
-        "beq __printf_float\n"
-        "cmp r1, #103\n"
-        "beq __printf_float\n"
-        "cmp r1, #97\n"
-        "beq __printf_hexfloat\n"
-        "ldr r3, [r0]\n"
-        "lsrs r3, r3, #8\n"
-        "orrcs r1, r1, #128\n"
-        "cmp r1, #105\n"
-        "beq __printf_int_dec\n"
-        "cmp r1, #100\n"
-        "beq __printf_int_dec\n"
-        "cmp r1, #117\n"
-        "beq __printf_int_dec\n"
-        "cmp r1, #111\n"
-        "beq __printf_int_oct\n"
-        "cmp r1, #120\n"
-        "beq __printf_int_hex\n"
-        "cmp r1, #233\n"
-        "beq __printf_longlong_dec\n"
-        "cmp r1, #228\n"
-        "beq __printf_longlong_dec\n"
-        "cmp r1, #245\n"
-        "beq __printf_longlong_dec\n"
-        "cmp r1, #239\n"
-        "beq __printf_longlong_oct\n"
-        "cmp r1, #248\n"
-        "beq __printf_longlong_hex\n"
-        "ldr r3, [r0]\n"
-        "lsrs r3, r3, #7\n"
-        "orrcs r1, r1, #128\n"
-        "cmp r1, #99\n"
-        "beq __printf_char\n"
-        "cmp r1, #115\n"
-        "beq __printf_string\n"
-        "cmp r1, #227\n"
-        "beq __printf_wchar\n"
-        "cmp r1, #243\n"
-        "beq __printf_wstring\n"
-        "movs r0, #0\n"
-        "bx lr\n");
+    IMPORT __printf_count
+    IMPORT __printf_pointer
+    IMPORT __printf_float
+    IMPORT __printf_hexfloat
+    IMPORT __printf_int_dec
+    IMPORT __printf_int_oct
+    IMPORT __printf_int_hex
+    IMPORT __printf_longlong_dec
+    IMPORT __printf_longlong_oct
+    IMPORT __printf_longlong_hex
+    IMPORT __printf_char
+    IMPORT __printf_string
+    IMPORT __printf_wchar
+    IMPORT __printf_wstring
+    cmp r1, #110
+    beq __printf_count
+    cmp r1, #112
+    beq __printf_pointer
+    cmp r1, #102
+    beq __printf_float
+    cmp r1, #101
+    beq __printf_float
+    cmp r1, #103
+    beq __printf_float
+    cmp r1, #97
+    beq __printf_hexfloat
+    ldr r3, [r0]
+    lsrs r3, r3, #8
+    orrcs r1, r1, #128
+    cmp r1, #105
+    beq __printf_int_dec
+    cmp r1, #100
+    beq __printf_int_dec
+    cmp r1, #117
+    beq __printf_int_dec
+    cmp r1, #111
+    beq __printf_int_oct
+    cmp r1, #120
+    beq __printf_int_hex
+    cmp r1, #233
+    beq __printf_longlong_dec
+    cmp r1, #228
+    beq __printf_longlong_dec
+    cmp r1, #245
+    beq __printf_longlong_dec
+    cmp r1, #239
+    beq __printf_longlong_oct
+    cmp r1, #248
+    beq __printf_longlong_hex
+    ldr r3, [r0]
+    lsrs r3, r3, #7
+    orrcs r1, r1, #128
+    cmp r1, #99
+    beq __printf_char
+    cmp r1, #115
+    beq __printf_string
+    cmp r1, #227
+    beq __printf_wchar
+    cmp r1, #243
+    beq __printf_wstring
+    movs r0, #0
+    bx lr
 }

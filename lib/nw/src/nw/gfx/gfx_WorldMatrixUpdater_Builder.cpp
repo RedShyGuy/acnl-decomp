@@ -6,5 +6,5 @@
 nw::gfx::WorldMatrixUpdater* nw::gfx::WorldMatrixUpdater::Builder::Create(nw::os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(WorldMatrixUpdater), 4);
-    return pMemory != nullptr ? new (pMemory) WorldMatrixUpdater(pAllocator) : nullptr;
+    return pMemory != NULL ? new (pMemory) WorldMatrixUpdater(pAllocator) : NULL;
 }

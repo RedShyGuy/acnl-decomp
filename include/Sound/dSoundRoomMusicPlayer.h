@@ -46,14 +46,14 @@ public:
     void Initialize(); // 0x003222C0
     // the ticks of the music that take the milliseconds from a tick on
     u32 CalcTicks(u32 start, u32 milliSeconds); // 0x00322354
-    DECOMP_NOINLINE void UpdateVolume(); // 0x003224A0
-    DECOMP_NOINLINE void Play(s8 isFromStart, u32 milliSeconds); // 0x003226CC
-    DECOMP_NOINLINE void Load(u32 song); // 0x00322A48
-    DECOMP_NOINLINE void Start(u32 tick); // 0x00322C88
+    void UpdateVolume(); // 0x003224A0
+    void Play(s8 isFromStart, u32 milliSeconds); // 0x003226CC
+    void Load(u32 song); // 0x00322A48
+    void Start(u32 tick); // 0x00322C88
     void Update(); // 0x00322E68
     void Stop(s32 fadeFrames); // 0x0012FBF0
-    DECOMP_NOINLINE void Unload(bool isAll); // 0x0012FC94
-    DECOMP_EMIT_COPY bool IsPlaying() const // 0x00724DD0
+    void Unload(bool isAll); // 0x0012FC94
+    bool IsPlaying() const // 0x00724DD0
     {
         return m_State == STATE_PLAYING || m_State == STATE_STOPPING || m_State == STATE_STOPPING_RELOAD;
     }

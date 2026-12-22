@@ -24,7 +24,7 @@ public:
     HemiSphereLight(); // 0x004EF260
     virtual ~HemiSphereLight(); // 0x004EF2A4 slot 0x00
     // 0x004EF294 (deleting dtor)
-    void Update() override; // 0x004EF25C slot 0x08
+    void Update(); // 0x004EF25C slot 0x08
     // a light from above (ground 0.2, sky 0.8, lerp 0.5) in the memory of allocator (NULL: the one of the engine);
     // always true
     virtual bool Initialize(nw::os::IAllocator* allocator); // 0x004EF178 slot 0x10
@@ -34,7 +34,7 @@ public:
     bool SetDirection(const nn::math::VEC3& direction); // 0x004EF0C0
     bool SetLerpFactor(f32 lerpFactor); // 0x004EF150
     bool SetGroundColor(const nw::ut::FloatColor& color); // 0x004EF160
-    DECOMP_EMIT_COPY nw::gfx::res::ResHemiSphereLight& GetResLight() { return m_ResLight; } // 0x004EF254
+    nw::gfx::res::ResHemiSphereLight& GetResLight() { return m_ResLight; } // 0x004EF254
 
     nw::gfx::res::ResHemiSphereLight m_ResLight;   // 0x0C
     nw::gfx::HemiSphereLight* m_pLight;            // 0x10

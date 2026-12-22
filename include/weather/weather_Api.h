@@ -20,7 +20,7 @@ class BsStrcMgr;
 // days of August in the town, always on the tours).
 namespace weather {
 // the weather of an hour
-enum Weather : u8
+enum Weather
 {
     WEATHER_CLEAR = 0,
     WEATHER_LIGHT_CLOUDS = 1,
@@ -35,7 +35,7 @@ enum Weather : u8
 
 // the weather of a day as the forecast (and the television) shows it: the weather of the day or of its first and second
 // half (the TV files tv_program_<kind>: f fine, c cloudy, r rain, s snow)
-enum Forecast : u8
+enum Forecast
 {
     FORECAST_FINE = 0,        // ff
     FORECAST_CLOUDY = 1,      // cc
@@ -51,7 +51,7 @@ enum Forecast : u8
 };
 
 // the daily patterns (only the ones the code names; the others are plain indices)
-enum Pattern : u8
+enum Pattern
 {
     PATTERN_METEOR_SHOWER = 0,   // the night with the meteor shower
     PATTERN_AURORA_FIRST = 1,    // 1..4 and PATTERN_WINTER_SOLSTICE: the aurora can appear (GetAuroraStartTime)

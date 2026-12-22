@@ -111,7 +111,7 @@ class ResMemberAnim
 {
 public:
     // (inline)
-    explicit ResMemberAnim(const void* pData = nullptr) : m_pData(static_cast<const ResMemberAnimData*>(pData)) {}
+    explicit ResMemberAnim(const void* pData = NULL) : m_pData(static_cast<const ResMemberAnimData*>(pData)) {}
     const ResMemberAnimData* ptr() const { return m_pData; }
     u32 GetPrimitiveType() const { return m_pData->primitiveType; }
 

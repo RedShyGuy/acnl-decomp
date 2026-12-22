@@ -46,7 +46,7 @@ const s32 SAVE_RETRIES = 5;
 const u32 EDIT_PATTERN_TYPE = 9;
 
 // the menu out and the background of the filter when the reaction or the chat menu is open
-DECOMP_ALWAYS_INLINE bool CloseTalkMenus(BsMenuMgr* mgr)
+inline bool CloseTalkMenus(BsMenuMgr* mgr)
 {
     if (mgr->m_pBsMenuReaction != NULL || mgr->m_pBsMenuChat != NULL) {
         BsMenuTab::s_Flags |= BsMenuTab::MENU_OUT;

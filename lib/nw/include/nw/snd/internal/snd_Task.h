@@ -13,7 +13,7 @@ class Task
 {
 public:
     // (names are ours)
-    enum Status : u8
+    enum Status
     {
         STATUS_FREE = 0,
         STATUS_APPEND = 1,

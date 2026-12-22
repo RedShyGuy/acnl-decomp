@@ -20,14 +20,14 @@ public:
     // (inline)
     qSortedVector() { m_Values.reserve(2); }
 
-    iterator begin() const { return m_Values.m_pBegin; }
-    iterator end() const { return m_Values.m_pEnd; }
+    iterator begin() { return m_Values.begin(); }
+    iterator end() { return m_Values.end(); }
     u32 size() const { return m_Values.size(); }
     // (inline) the first pair whose key is not less than the key
-    iterator lower_bound(const Key& key) const
+    iterator lower_bound(const Key& key)
     {
-        iterator pFirst = m_Values.m_pBegin;
-        int count = m_Values.m_pEnd - pFirst;
+        iterator pFirst = m_Values.begin();
+        int count = m_Values.end() - pFirst;
         while (count > 0) {
             int half = count / 2;
             iterator pMiddle = pFirst + half;
@@ -41,7 +41,7 @@ public:
         return pFirst;
     }
     // (inline) the pair of the key, else end()
-    iterator find(const Key& key) const
+    iterator find(const Key& key)
     {
         iterator it = lower_bound(key);
         if (it != end() && key < it->first) {
@@ -65,7 +65,7 @@ public:
         if (it == end()) {
             return false;
         }
-        if (m_Values.m_pBegin != m_Values.m_pEnd) {
+        if (m_Values.begin() != m_Values.end()) {
             m_Values.erase(it);
         }
         return true;
@@ -77,15 +77,3 @@ public:
 } // namespace nex
 } // namespace nn
 
-namespace nn {
-namespace nex {
-class QueuingSocket;
-} // namespace nex
-} // namespace nn
-
-namespace std {
-// (out of line; nex_SocketTransport.cpp)
-template <>
-DECOMP_NOINLINE void vector<std::pair<u16, nn::nex::QueuingSocket*>, nn::nex::MemAllocator<std::pair<u16, nn::nex::QueuingSocket*> > >::_C_insert_aux(
-    std::pair<u16, nn::nex::QueuingSocket*>* pos, const std::pair<u16, nn::nex::QueuingSocket*>& value);
-} // namespace std

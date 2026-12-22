@@ -40,7 +40,7 @@ void sead::Controller::setIdle_()
 
 // (out of line: the derived constructors call it)
 // 0x0053E5D0
-DECOMP_NOINLINE sead::Controller::Controller(ControllerMgr* mgr)
+sead::Controller::Controller(ControllerMgr* mgr)
     : ControllerBase(28, 20, 24, 15), mId(ControllerDefine::CONTROLLER_ID_NULL), mMgr(mgr), mAddons(), mWrappers()
 {
     mAddons.initOffset(offsetof(ControllerAddon, mNode));

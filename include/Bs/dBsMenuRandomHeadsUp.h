@@ -19,13 +19,13 @@ class BsMenuRandomHeadsUp : public ::Base, public ::state::Mode<BsMenuRandomHead
 {
 public:
     // (inlined in Create<BsMenuRandomHeadsUp> 0x007F1884)
-    DECOMP_ALWAYS_INLINE BsMenuRandomHeadsUp();
-    ~BsMenuRandomHeadsUp() override; // 0x002F3914 slot 0x00
+    inline BsMenuRandomHeadsUp();
+    ~BsMenuRandomHeadsUp(); // 0x002F3914 slot 0x00
     // 0x002F38C0 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002F3518 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002F3878 slot 0x18
-    oml::framework::Result Calc() override; // 0x002F37DC slot 0x24
-    oml::framework::Result Draw() override; // 0x002F34F8 slot 0x30
+    oml::framework::Result Initialize(); // 0x002F3518 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002F3878 slot 0x18
+    oml::framework::Result Calc(); // 0x002F37DC slot 0x24
+    oml::framework::Result Draw(); // 0x002F34F8 slot 0x30
 
 private:
     // the title and the text of m_Index

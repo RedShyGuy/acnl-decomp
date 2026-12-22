@@ -13,7 +13,7 @@ namespace fgobj {
 // a change requested by this console (libgarden: fgobj::PlaceRequest)
 struct PlaceRequest
 {
-    enum State : u8
+    enum State
     {
         STATE_NONE,
         STATE_IN_PROGRESS,
@@ -22,7 +22,7 @@ struct PlaceRequest
     };
 
     // (inline; a copy for the array constructor)
-    DECOMP_EMIT_COPY PlaceRequest() {} // 0x0059FE04
+    PlaceRequest() {} // 0x0059FE04
 
     // the request is free again (index: its own index in s_PlaceRequests; name is ours)
     void Clear(u8 index)
@@ -50,7 +50,7 @@ extern PlaceRequest s_PlaceRequests[PLACE_REQUEST_NUM];
 // a change that runs at a unit, of any player (libgarden: fgobj::PlaceAction)
 struct PlaceAction
 {
-    enum State : u8
+    enum State
     {
         STATE_NONE,
         STATE_PENDING,
@@ -58,25 +58,25 @@ struct PlaceAction
     };
 
     // (inline; a copy for the array constructor)
-    DECOMP_EMIT_COPY PlaceAction() {} // 0x005A3074
+    PlaceAction() {} // 0x005A3074
 
     // the field object after the action at the unit (the unit gets fg1; for some types only with parameters)
-    DECOMP_NOINLINE void PlaceResult(); // 0x005A1A44
+    void PlaceResult(); // 0x005A1A44
     // the player planted planted (counts for the census and the tours)
-    DECOMP_NOINLINE void OnPlanted(const SvFgName* planted); // 0x005A1C5C
+    void OnPlanted(const SvFgName* planted); // 0x005A1C5C
     // the action starts: the objects and effects of its type
-    DECOMP_NOINLINE void Start(); // 0x005A1D9C
+    void Start(); // 0x005A1D9C
     // the actions of the types that wait for the player (throw, bury, plant, display) start
-    DECOMP_NOINLINE void Update(); // 0x005A22F4
+    void Update(); // 0x005A22F4
     // the item of the unit (an empty unit: a hole) is buried (deep: ObjectBury::FINISH_MODE_TAKE_UP); false without an object
-    DECOMP_NOINLINE bool StartBury(bool deep, u8 animation); // 0x005A2688
+    bool StartBury(bool deep, u8 animation); // 0x005A2688
     // the tree is shaken or cut (with the objects that fall out of it); false without an object
-    DECOMP_NOINLINE bool StartSwing(bool isCut); // 0x005A2774
+    bool StartSwing(bool isCut); // 0x005A2774
     // a rock that gives money is hit / a rock is broken
-    DECOMP_NOINLINE bool HitCoinStone(); // 0x005A2930
-    DECOMP_NOINLINE bool BreakRock(); // 0x005A2C24
+    bool HitCoinStone(); // 0x005A2930
+    bool BreakRock(); // 0x005A2C24
     // the action ends at the other consoles: the unlock request of the unit
-    DECOMP_NOINLINE void SendUnlockRequest(); // 0x005A2F20
+    void SendUnlockRequest(); // 0x005A2F20
 
     SvFgName replace;       // 0x00
     SvFgName fg1;           // 0x04
@@ -113,11 +113,11 @@ extern const u16 s_CoinStoneItems[10];
 extern const u16 s_LuckyStoneItems[6];
 extern const s32 s_LuckyStoneWeights[6];
 // whether the rock at x, z gives something for one more hit (the first hit starts it)
-DECOMP_NOINLINE bool HitCoinStone(s32 x, s32 z); // 0x005A334C
+bool HitCoinStone(s32 x, s32 z); // 0x005A334C
 // the time of the rock runs out: the rock at its unit is spent (SvFgName::ClearUnique)
-DECOMP_NOINLINE void UpdateCoinStone(); // 0x005A3434
+void UpdateCoinStone(); // 0x005A3434
 // the rock is spent now
-DECOMP_NOINLINE void FinishCoinStone(); // 0x005A34C4
+void FinishCoinStone(); // 0x005A34C4
 
 // (names are ours) the type of the request of handle
 PlaceType GetPlaceRequestType(s32 handle); // 0x0059F718
@@ -244,10 +244,10 @@ inline u8 EncodeDirection(s32 dx, s32 dz)
 }
 
 // the action at the unit x, y of stage (-1: none)
-DECOMP_NOINLINE s32 FindPlaceAction(s32 x, s32 y, stage::Name stage); // 0x005A19E0
+s32 FindPlaceAction(s32 x, s32 y, stage::Name stage); // 0x005A19E0
 // a new action (an action at the same unit ends first; dropOffset NULL: none); it starts at once on the current stage
 // when the player is there
-DECOMP_NOINLINE void AddPlaceAction(PlaceType type, netgame::PlayerNo player, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2,
+void AddPlaceAction(PlaceType type, netgame::PlayerNo player, const SvFgName& replace, const SvFgName& fg1, const SvFgName& fg2,
                     u8 x, u8 y, stage::Name stage, PlaceParam param, const u8* dropOffset); // 0x005A2D78
 // the tree cut counters of the units of the town (2 bits per unit, 80 x 64 units from the unit 16, 16)
 const u32 TREE_CUT_COUNTER_WIDTH = 80;

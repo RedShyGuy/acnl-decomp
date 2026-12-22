@@ -37,8 +37,8 @@
 #include "Sv/dSvNpc.h"
 #include "event/event_Extern.h"
 #include "Sv/dSvProcExtern.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include "field/dStrcMap.h"
 #include "script/dScriptExtern.h"
 
@@ -837,7 +837,7 @@ inline bool IsBirdUnit(s32 x, s32 z)
 } // namespace
 
 // the houses of a section of the Happy Home Showcase (the model houses go into m_Unknown68C0, the others into m_Strcs)
-DECOMP_ALWAYS_INLINE void BsStrcMgr::CreateShowcaseHouses(u32 type, u32 section)
+inline void BsStrcMgr::CreateShowcaseHouses(u32 type, u32 section)
 {
     AddressBook* list = GetAddressBook(type);
     const SvExhibitionSection* houses = Func537D80()->GetSection(section);

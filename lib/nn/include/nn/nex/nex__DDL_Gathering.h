@@ -21,12 +21,12 @@ class _DDL_Gathering : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_Gathering() : m_StructureVersion(0) {}
-    virtual ~_DDL_Gathering(); // 0x00375F64 slot 0x00
-    // 0x00375F44 slot 0x04 (deleting dtor)
+    // 0x00375F44 (deleting dtor)
+    virtual ~_DDL_Gathering() {} // 0x00375F64 slot 0x00
     virtual nn::nex::Gathering* Clone() const; // 0x0072B42C slot 0x08 | fefates:bytes
-    virtual nn::nex::String GetGatheringType() const; // 0x0072B3EC slot 0x0C | mk7dlp:bytes
+    virtual nn::nex::String GetGatheringType() const { return String(L"Gathering"); } // 0x0072B3EC slot 0x0C | mk7dlp:bytes
     // whether the type name is the own one / the own one or the one of a base (names are ours)
-    virtual bool IsA(const nn::nex::String& typeName) const; // 0x0072B408 slot 0x10
+    virtual bool IsA(const nn::nex::String& typeName) const { return String::IsEqual(typeName.m_pString, L"Gathering"); } // 0x0072B408 slot 0x10
     virtual bool IsAKindOf(const nn::nex::String& typeName) const; // 0x0072B44C slot 0x14
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x00375BAC slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x00375D10 slot 0x1C

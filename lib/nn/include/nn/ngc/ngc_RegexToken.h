@@ -7,7 +7,7 @@ namespace ngc {
 // A token of a regular expression (RegexScanner -> RegexNfaParser). Names are ours.
 struct RegexToken
 {
-    enum Type : u8
+    enum Type
     {
         TYPE_CHARACTER = 0,             // m_Character
         TYPE_ALTERNATION = 1,           // |

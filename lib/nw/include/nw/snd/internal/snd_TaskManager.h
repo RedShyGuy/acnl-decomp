@@ -27,7 +27,7 @@ public:
     typedef ut::LinkList<Task, 4> TaskList;
 
     // (inline)
-    TaskManager() : m_pCurrentTask(nullptr), m_IsCancelWaitTask(false) {}
+    TaskManager() : m_pCurrentTask(NULL), m_IsCancelWaitTask(false) {}
     ~TaskManager(); // 0x004C6BB0 | fefates:bytes [tier B]
 
     static TaskManager& GetInstance(); // 0x004C698C | nintendogs:callgraph [tier A]
@@ -36,7 +36,7 @@ public:
     void Finalize(); // 0x00143B6C | mk7dlp:callseq-callee [tier A]
     void AppendTask(Task* pTask, TaskPriority priority); // 0x004C688C | nintendogs:bytes [tier A]
     // the first task of a priority (NULL: none), taken out if isRemove
-    DECOMP_NOINLINE Task* GetNextTask(TaskPriority priority, bool isRemove); // 0x004C6A3C | nintendogs:bytes [tier A]
+    Task* GetNextTask(TaskPriority priority, bool isRemove); // 0x004C6A3C | nintendogs:bytes [tier A]
     // the tasks with the id are removed (canceled)
     void RemoveTaskById(u32 id); // 0x004C6AA0 | nintendogs:bytes [tier A]
     // runs the next task, the highest priority first

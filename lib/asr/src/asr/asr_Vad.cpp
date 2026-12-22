@@ -1,5 +1,5 @@
 #include "asr/asr_Frontend.h"
-#include <cstring>
+#include <string.h>
 
 // The voice activity detection: the first frames measure the noise, later frames compare four groups of band energies
 // against it.
@@ -12,7 +12,7 @@ const s32 INITIAL_MAX_LEVEL = -100;
 // after 25 silent frames the noise model follows the frame 25 frames ago
 const s32 NOISE_RING = 25;
 
-DECOMP_ALWAYS_INLINE u32 SumEnergy(const u32* energy)
+inline u32 SumEnergy(const u32* energy)
 {
     return energy[2] + energy[3] + energy[1] + energy[0];
 }
@@ -158,7 +158,7 @@ void VadCalcNoise(s32, s32 flag, Vad* vad)
 }
 
 namespace {
-DECOMP_ALWAYS_INLINE u32 CalcGroupScore(const Vad* vad, s32 group)
+inline u32 CalcGroupScore(const Vad* vad, s32 group)
 {
     s32 difference = vad->energy[group] - vad->noise[group];
     if (difference <= 0) {

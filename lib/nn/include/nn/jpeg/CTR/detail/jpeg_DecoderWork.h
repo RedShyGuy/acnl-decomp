@@ -42,7 +42,7 @@ const u32 HUFFMAN_SPEC_VALUES_OFFSET = 20;
 const u32 HUFFMAN_DECODE_TABLES_OFFSET = 2 * HUFFMAN_SPEC_SIZE;
 
 // values of the Exif/MP data in its byte order, possibly unaligned (names are ours)
-DECOMP_ALWAYS_INLINE u16 ReadU16(const u8* p, bool isLittleEndian)
+inline u16 ReadU16(const u8* p, bool isLittleEndian)
 {
     if (isLittleEndian) {
         return p[0] | (p[1] << 8);
@@ -50,7 +50,7 @@ DECOMP_ALWAYS_INLINE u16 ReadU16(const u8* p, bool isLittleEndian)
     return (p[0] << 8) | p[1];
 }
 
-DECOMP_ALWAYS_INLINE u32 ReadU32(const u8* p, bool isLittleEndian)
+inline u32 ReadU32(const u8* p, bool isLittleEndian)
 {
     if (isLittleEndian) {
         return p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);

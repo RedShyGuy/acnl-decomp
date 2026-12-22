@@ -267,7 +267,7 @@ class ResParticleInitializer
 {
 public:
     // (inline)
-    explicit ResParticleInitializer(const void* pData = nullptr) : m_pData(static_cast<const ResParticleInitializerData*>(pData)) {}
+    explicit ResParticleInitializer(const void* pData = NULL) : m_pData(static_cast<const ResParticleInitializerData*>(pData)) {}
     const ResParticleInitializerData* ptr() const { return m_pData; }
 
     const ResParticleInitializerData* m_pData; // 0x0
@@ -278,7 +278,7 @@ class ResParticleUpdater
 {
 public:
     // (inline)
-    explicit ResParticleUpdater(const void* pData = nullptr) : m_pData(static_cast<const ResParticleUpdaterData*>(pData)) {}
+    explicit ResParticleUpdater(const void* pData = NULL) : m_pData(static_cast<const ResParticleUpdaterData*>(pData)) {}
     const ResParticleUpdaterData* ptr() const { return m_pData; }
 
     const ResParticleUpdaterData* m_pData; // 0x0
@@ -289,7 +289,7 @@ class ResParticleCollection
 {
 public:
     // (inline)
-    explicit ResParticleCollection(const void* pData = nullptr) : m_pData(static_cast<const ResParticleCollectionData*>(pData)) {}
+    explicit ResParticleCollection(const void* pData = NULL) : m_pData(static_cast<const ResParticleCollectionData*>(pData)) {}
     const ResParticleCollectionData* ptr() const { return m_pData; }
 
     const ResParticleCollectionData* m_pData; // 0x0
@@ -300,7 +300,7 @@ class ResParticleSet : public ResSceneObject
 {
 public:
     // (inline)
-    explicit ResParticleSet(const void* pData = nullptr) : ResSceneObject(pData) {}
+    explicit ResParticleSet(const void* pData = NULL) : ResSceneObject(pData) {}
     const ResParticleSetData* ptr() const { return static_cast<const ResParticleSetData*>(m_pData); }
     ResParticleCollection GetCollection() const { return ResParticleCollection(ptr()->collection.ToPtr()); }
 };
@@ -310,7 +310,7 @@ class ResParticleModel : public ResModel
 {
 public:
     // (inline)
-    explicit ResParticleModel(const void* pData = nullptr) : ResModel(pData) {}
+    explicit ResParticleModel(const void* pData = NULL) : ResModel(pData) {}
     const ResParticleModelData* ptr() const { return static_cast<const ResParticleModelData*>(m_pData); }
 };
 ASSERT_SIZE(ResParticleModel, 0x4);

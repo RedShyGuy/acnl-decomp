@@ -16,7 +16,7 @@ sead::Heap* g_pParameterFileHeap;
 
 namespace {
 // (inline) a file is loaded when it has neither data nor a device
-DECOMP_ALWAYS_INLINE void LoadParameterFile(ParameterFiles::Index index, const char* path, s32 alignment)
+inline void LoadParameterFile(ParameterFiles::Index index, const char* path, s32 alignment)
 {
     if (g_ParameterFiles.devices[index] != NULL || g_ParameterFiles.data[index] != NULL) {
         return;

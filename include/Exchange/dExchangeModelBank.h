@@ -28,13 +28,13 @@ public:
     ExchangeModelBank() {}
     virtual ~ExchangeModelBank();
 
-    virtual g3d::SkeletalModel* GetCurrentModel() override; // slot 0x20
+    virtual g3d::SkeletalModel* GetCurrentModel(); // slot 0x20
     // (the original calls its copy directly where a derived class qualifies it, e.g. ToolBank)
-    DECOMP_NOINLINE virtual const g3d::SkeletalModel* GetCurrentModel() const override; // slot 0x24
-    virtual const void* GetCurrentResource(u32 index) const override; // slot 0x28
+    virtual const g3d::SkeletalModel* GetCurrentModel() const; // slot 0x24
+    virtual const void* GetCurrentResource(u32 index) const; // slot 0x28
 
     // (inline) the model of the slot from loader 0 (the model file) with the textures of loader 1 (the item file)
-    DECOMP_ALWAYS_INLINE bool SetupModelWithTextures(u32 slot)
+    inline bool SetupModelWithTextures(u32 slot)
     {
         ssys::ma::HeapAllocator* allocator = this->GetAllocator(slot);
         TLoader* model = this->GetLoader(slot, 0);

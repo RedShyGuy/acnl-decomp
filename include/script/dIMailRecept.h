@@ -16,7 +16,7 @@ class IMailRecept : public ::script::IRecept
 {
 public:
     // the kinds of letters (m_Mode)
-    enum Mode : u8
+    enum Mode
     {
         MODE_NORMAL = 0,  // MailN
         MODE_RANDOM = 1,  // MailR
@@ -24,7 +24,7 @@ public:
         MODE_NONE = 3,
     };
     // the states of the writing (m_Status)
-    enum Status : u8
+    enum Status
     {
         STATUS_RUNNING = 1,
         STATUS_DONE = 2,
@@ -50,7 +50,7 @@ public:
                      s32 fromLabel); // 0x005DDD64
     void SetupBbs(IWord* body, const char* bodyFile, s32 labelA); // 0x005DDED0
     // the letter is written (copy in the shared area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsDone() const { return m_Status == STATUS_DONE; } // 0x00303C18
+    bool IsDone() const { return m_Status == STATUS_DONE; } // 0x00303C18
 
     IWord* m_pToWord;                   // 0x04 the addressee is written here
     IWord* m_pBodyWord;                 // 0x08 the text

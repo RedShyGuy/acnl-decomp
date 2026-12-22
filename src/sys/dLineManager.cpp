@@ -1,6 +1,6 @@
 #include "sys/dLineManager.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/lyt/lyt_TextBox.h"
 #include "sys/dTextManager.h"

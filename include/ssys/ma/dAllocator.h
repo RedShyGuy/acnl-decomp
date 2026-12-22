@@ -15,12 +15,12 @@ namespace ma {
 class Allocator : public ::nw::os::IAllocator
 {
 public:
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Allocator() : m_pHeap(NULL) {} // 0x00120DD0
+    Allocator() : m_pHeap(NULL) {} // 0x00120DD0
     virtual ~Allocator(); // 0x0056B23C slot 0x00 | libgarden
-    void* Alloc(size_t size, u8 alignment) override; // 0x0056B21C slot 0x08
-    void Free(void* p) override; // 0x0056B20C slot 0x0C
+    void* Alloc(size_t size, u8 alignment); // 0x0056B21C slot 0x08
+    void Free(void* p); // 0x0056B20C slot 0x0C
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool SetHeap(sead::Heap* heap) // 0x0012D3B8 (name after libgarden)
+    bool SetHeap(sead::Heap* heap) // 0x0012D3B8 (name after libgarden)
     {
         m_pHeap = heap;
         return true;

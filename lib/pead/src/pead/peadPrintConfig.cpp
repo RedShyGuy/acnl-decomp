@@ -5,7 +5,7 @@ namespace PrintConfig {
 // 0x00AE8298
 DelegateEvent<const PrintEventArg&> s_PrintEvent;
 // 0x0097E428
-IDelegate1<const PrintEventArg&>* s_pPrintDelegate = nullptr;
+IDelegate1<const PrintEventArg&>* s_pPrintDelegate = NULL;
 
 // constructs s_PrintEvent
 // 0x0079A3A8 (static initializer)
@@ -14,7 +14,7 @@ IDelegate1<const PrintEventArg&>* s_pPrintDelegate = nullptr;
 void PrintArg(const PrintEventArg& arg)
 {
     s_PrintEvent.fire(arg);
-    if (s_pPrintDelegate != nullptr) {
+    if (s_pPrintDelegate != NULL) {
         s_pPrintDelegate->invoke(arg);
     } else {
         PrintDefault(arg.mString, arg.mLength);

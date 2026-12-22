@@ -21,7 +21,7 @@ nn::Result nn::pia::transport::SendThreadStream::Initialize(nn::pia::common::IPa
     if (!common::IsValidPointer(pOutput)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(0)->SetName("SendThreadStream buffer num");
     }
     nn::Result result = InitializeCore("Pia SendThreadStream", priority, packetNum, latencyPacketNum, isDropEnabled, 0);
@@ -94,11 +94,11 @@ void nn::pia::transport::SendThreadStream::SetMonitoringData()
 void nn::pia::transport::SendThreadStream::Finalize()
 {
     FinalizeCore();
-    m_pOutput = nullptr;
+    m_pOutput = NULL;
 }
 
 // 0x00453478 | fefates:callseq [tier C]
-nn::pia::transport::SendThreadStream::SendThreadStream() : m_pOutput(nullptr), m_TotalSize(0)
+nn::pia::transport::SendThreadStream::SendThreadStream() : m_pOutput(NULL), m_TotalSize(0)
 {
 }
 

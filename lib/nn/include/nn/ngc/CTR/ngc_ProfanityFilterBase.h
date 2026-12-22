@@ -7,7 +7,7 @@ namespace ngc {
 namespace CTR {
 // The word lists of the shared contents (ngword:/<n>.txt), for the regions and languages (names
 // are ours).
-enum ProfanityFilterPatternList : u8
+enum ProfanityFilterPatternList
 {
     PATTERNLIST_JAPAN_JAPANESE = 0,
     PATTERNLIST_AMERICA_ENGLISH = 1,

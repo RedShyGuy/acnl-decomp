@@ -24,7 +24,7 @@ class Random;
 // and removed from the save data (SvStrcData), the maps and the jump data of the field here.
 
 // the maps of the units (the index into s_pStrcUnitMaps)
-enum StrcUnitMapId : u8
+enum StrcUnitMapId
 {
     STRC_UNIT_MAP_STAGE = 0, // the current stage: the map of its field, or a map of its own (SetupStageStrcUnitMap)
     STRC_UNIT_MAP_TOWN = 1,
@@ -45,8 +45,8 @@ struct StrcUnitMap {
     void Clear(); // 0x002E6034
     void Set(s32 x, s32 z, u8 index); // 0x002E6018
     // (copies in the shared area) a unit has an entry / the index of its entry (-1: none)
-    DECOMP_NOINLINE bool Has(s32 x, s32 z) const; // 0x00721370
-    DECOMP_NOINLINE s32 Get(s32 x, s32 z) const; // 0x00721398
+    bool Has(s32 x, s32 z) const; // 0x00721370
+    s32 Get(s32 x, s32 z) const; // 0x00721398
 
     sead::CheckedArray<sead::CheckedArray<u8, WIDTH>, HEIGHT> m_Units;
 };

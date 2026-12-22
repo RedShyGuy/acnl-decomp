@@ -1,6 +1,6 @@
 #include "gui/dTextArea.h"
 
-#include <cstdio>
+#include <stdio.h>
 #include <new>
 
 #include "gui/dEditArea.h"

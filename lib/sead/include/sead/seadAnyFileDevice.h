@@ -15,7 +15,7 @@ class AnyFileDevice : public ::sead::FileDevice
 public:
     // (inline; the devices are added with pushBack into a buffer the owner sets)
     explicit AnyFileDevice(const SafeStringBase<char>& driveName)
-        : FileDevice(driveName), mDeviceList(), mLastDevice(nullptr)
+        : FileDevice(driveName), mDeviceList(), mLastDevice(NULL)
     {
     }
     virtual ~AnyFileDevice(); // 0x00541754 slot 0x00 | nintendogs:bytes

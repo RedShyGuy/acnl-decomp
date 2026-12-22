@@ -23,7 +23,7 @@ class ContentRomFsArchive : public ::nn::fs::CTR::MPCore::detail::RomFsArchive
 {
 public:
     // not user-provided: "new (p) ContentRomFsArchive()" clears the object first
-    DECOMP_NOINLINE ContentRomFsArchive() = default; // 0x00130368 | nintendogs:bytes [tier A]
+    ContentRomFsArchive(); // 0x00130368 | nintendogs:bytes [tier A]
 
     virtual void DeleteObject(); // 0x003489DC slot 0x30 | fefates:bytes
     virtual ~ContentRomFsArchive(); // 0x00348AB8 slot 0x34, 0x00348A30 slot 0x38 (deleting) | fefates:bytes

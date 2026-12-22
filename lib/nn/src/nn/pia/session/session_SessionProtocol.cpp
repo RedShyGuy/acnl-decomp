@@ -23,7 +23,7 @@ namespace {
 const u64 TRACE_FLAG = 0x40000000;
 
 // the message types (names are ours)
-enum MessageType : u8
+enum MessageType
 {
     MESSAGE_TYPE_SESSION_INFO = 3,
     MESSAGE_TYPE_STATUS = 4,
@@ -68,7 +68,7 @@ nn::Result nn::pia::session::SessionProtocol::CheckWindow(transport::ReliableSli
 nn::Result nn::pia::session::SessionProtocol::SendToStations(const StationId* pTargets, u32 targetNum, const StationId& skipStationId, u32 size,
                                                              bool isMarked)
 {
-    transport::ReliableSlidingWindow* pWindows[STATION_NUM_MAX] = {};
+    transport::ReliableSlidingWindow* pWindows[STATION_NUM_MAX] = {0};
     u32 windowNum = 0;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
     transport::StationIdTable::Entry entry;
@@ -118,9 +118,9 @@ nn::Result nn::pia::session::SessionProtocol::Initialize(u32 stationNum)
     for (u32 i = 0; i < m_WindowNum; i++) {
         nn::Result result = m_pWindows[i].Initialize(2, 2);
         if (result.IsFailure()) {
-            if (m_pWindows != nullptr) {
+            if (m_pWindows != NULL) {
                 common::DeleteArray(m_pWindows);
-                m_pWindows = nullptr;
+                m_pWindows = NULL;
             }
             m_WindowNum = 0;
             return result;
@@ -212,7 +212,7 @@ void nn::pia::session::SessionProtocol::ParseMessage(const ReceivedMessage& mess
         StationId stationId = DeserializeStationId(&pData[6]);
         u8 value2 = pData[14];
         ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-        if (pJob != nullptr) {
+        if (pJob != NULL) {
             pJob->ReceiveStartRequest(stationId, sessionId, value1, value2);
         }
         return;
@@ -223,7 +223,7 @@ void nn::pia::session::SessionProtocol::ParseMessage(const ReceivedMessage& mess
         }
         StationId stationId = DeserializeStationId(&message.m_pData[2]);
         ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-        if (pJob != nullptr) {
+        if (pJob != NULL) {
             pJob->AddRespondedStation(stationId);
         }
         return;
@@ -237,7 +237,7 @@ void nn::pia::session::SessionProtocol::ParseMessage(const ReceivedMessage& mess
         }
         u32 sessionId = common::deserializeU32(&message.m_pData[1]);
         ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-        if (pJob != nullptr && pJob->IsRunning() && Session::s_pInstance->GetJoinedSessionId() == sessionId) {
+        if (pJob != NULL && pJob->IsRunning() && Session::s_pInstance->GetJoinedSessionId() == sessionId) {
             pJob->SetEndReceived();
         }
         return;
@@ -248,7 +248,7 @@ void nn::pia::session::SessionProtocol::ParseMessage(const ReceivedMessage& mess
         }
         StationId stationId = DeserializeStationId(&message.m_pData[2]);
         ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-        if (pJob != nullptr) {
+        if (pJob != NULL) {
             pJob->AddRespondedStation2(stationId);
         }
         return;
@@ -307,7 +307,7 @@ void nn::pia::session::SessionProtocol::ParseMessage(const ReceivedMessage& mess
             return;
         }
         ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-        if (pJob != nullptr) {
+        if (pJob != NULL) {
             pJob->SetEndReceived();
         }
         return;
@@ -324,7 +324,7 @@ nn::Result nn::pia::session::SessionProtocol::SendSessionInfo(u8 phase, u32 valu
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
     transport::StationIdTable::Entry entry;
     nn::Result result = pTable->Find(&entry, m_LocalStationIndex);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     StationId localStationId = entry.m_StationId;
@@ -371,7 +371,7 @@ void nn::pia::session::SessionProtocol::ReceiveSessionInfo(const ReceivedMessage
     u32 value3 = 0;
     u8 signatureMode = 0xFF;
     u8 signatureKeySize = 0;
-    const u8* pSignatureKey = nullptr;
+    const u8* pSignatureKey = NULL;
     if (message.m_Size > 18) {
         value3 = common::deserializeU32(&pData[19]);
         signatureMode = pData[23];
@@ -422,7 +422,7 @@ nn::Result nn::pia::session::SessionProtocol::SendStationList(u8 type, u8 phase,
         offset += sizeof(u64);
     }
     // without targets to the listed stations
-    if (pTargets == nullptr) {
+    if (pTargets == NULL) {
         targetNum = stationNum;
         pTargets = pStationIds;
     }
@@ -818,7 +818,7 @@ void nn::pia::session::SessionProtocol::ReceiveMessage14(const ReceivedMessage& 
     if (pWindow->IsInCommunication()) {
         pWindow->PushData(m_Buffer, 10);
     }
-    if (pJob != nullptr && pJob->IsRunning() && Session::s_pInstance->GetJoinedSessionId() == sessionId) {
+    if (pJob != NULL && pJob->IsRunning() && Session::s_pInstance->GetJoinedSessionId() == sessionId) {
         pJob->ReceiveFinish(value);
     }
 }
@@ -873,12 +873,12 @@ void nn::pia::session::SessionProtocol::ReceiveMessage19(const ReceivedMessage& 
             return;
         }
         StationId localStationId = pSession->m_LocalStationId;
-        SendStationList(MESSAGE_TYPE_STATION_LIST_20, phase, &stationId, 1, &localStationId, nullptr, 0);
+        SendStationList(MESSAGE_TYPE_STATION_LIST_20, phase, &stationId, 1, &localStationId, NULL, 0);
         return;
     }
     if (pSession->GetStatus() == Session::STATUS_JOINT) {
         StationId localStationId = Session::s_pInstance->m_LocalStationId;
-        SendStationList(MESSAGE_TYPE_STATION_LIST_20, phase, &stationId, 1, &localStationId, nullptr, 0);
+        SendStationList(MESSAGE_TYPE_STATION_LIST_20, phase, &stationId, 1, &localStationId, NULL, 0);
         return;
     }
     SendMessage22(phase, stationId);
@@ -927,7 +927,7 @@ void nn::pia::session::SessionProtocol::ReceiveMessage23(const ReceivedMessage& 
     u8 phase = pData[1];
     StationId stationId = DeserializeStationId(&pData[2]);
     ConfigParticipationJobBase* pJob = Session::s_pInstance->m_pConfigParticipationJob;
-    if (pJob == nullptr) {
+    if (pJob == NULL) {
         return;
     }
     // the answer: message 24 with whether the job runs
@@ -959,7 +959,7 @@ void nn::pia::session::SessionProtocol::Cleanup()
 // 0x0043687C
 nn::Result nn::pia::session::SessionProtocol::Startup(nn::pia::StationIndex localStationIndex)
 {
-    if (m_pWindows == nullptr) {
+    if (m_pWindows == NULL) {
         return common::RESULT_NOT_INITIALIZED;
     }
     if (m_LocalStationIndex != STATION_INDEX_UNIDENTIFIED) {
@@ -1000,7 +1000,7 @@ nn::Result nn::pia::session::SessionProtocol::Dispatch()
             continue;
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_pWindows[i].m_PeerStationIndex);
-        if (pStation == nullptr || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
+        if (pStation == NULL || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
             continue;
         }
         u32 size;
@@ -1044,34 +1044,22 @@ nn::Result nn::pia::session::SessionProtocol::Dispatch()
 // 0x00436BF0 (name is ours)
 void nn::pia::session::SessionProtocol::Finalize()
 {
-    if (m_pWindows != nullptr) {
+    if (m_pWindows != NULL) {
         common::DeleteArray(m_pWindows);
-        m_pWindows = nullptr;
+        m_pWindows = NULL;
     }
     m_WindowNum = 0;
 }
 
 // 0x00436C64
 nn::pia::session::SessionProtocol::SessionProtocol()
-    : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_WindowNum(0), m_pWindows(nullptr), m_DispatchIndex(0)
+    : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_WindowNum(0), m_pWindows(NULL), m_DispatchIndex(0)
 {
 }
 
 // 0x00436CA4
 // 0x00436C94 (deleting dtor)
 nn::pia::session::SessionProtocol::~SessionProtocol()
-{
-    // empty (in the original too)
-}
-
-// 0x007338DC
-u16 nn::pia::session::SessionProtocol::GetProtocolType() const
-{
-    return transport::PROTOCOL_TYPE_SESSION;
-}
-
-// 0x007338E4
-void nn::pia::session::SessionProtocol::Trace(u64) const
 {
     // empty (in the original too)
 }

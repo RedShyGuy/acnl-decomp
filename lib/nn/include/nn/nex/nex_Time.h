@@ -12,6 +12,7 @@ public:
     Time() : m_Value(0) {}
     Time(u64 value) : m_Value(value) {}
     Time(const Time& other) : m_Value(other.m_Value) {}
+    ~Time() {}
     Time& operator=(const Time& other)
     {
         m_Value = other.m_Value;
@@ -26,7 +27,7 @@ public:
         }
         return Time(m_Value + milliseconds);
     }
-    // (inline; the order of std::multimap<Time, ...>)
+    // (inline; the order of qMultiMap<Time, ...>)
     bool operator<(const Time& other) const { return m_Value < other.m_Value; }
 
     static Time GetTime(); // 0x003CE128 | fefates:callgraph [tier C]
@@ -34,8 +35,6 @@ public:
     static Time ConvertTimeoutToDeadline(unsigned int timeout); // 0x003CE0B8 | fefates:bytes [tier B]
     // the milliseconds until the deadline (-1 for none, 0 if it passed)
     static unsigned int ConvertDeadlineToTimeout(Time deadline); // 0x003CE074 | fefates:callgraph [tier C]
-    // (where the original inlines it; defined below SystemClock)
-    static unsigned int ConvertDeadlineToTimeoutInline(Time deadline);
 
     u64 m_Value; // 0x0
 };
@@ -72,16 +71,21 @@ public:
     static s64 s_Offset;
 };
 
-inline unsigned int Time::ConvertDeadlineToTimeoutInline(Time deadline)
+inline Time SystemClock::GetTime()
 {
-    if (deadline.m_Value == 0) {
-        return static_cast<unsigned int>(-1);
+    Time time;
+    if (s_IsMonotonic) {
+        time = GetMonotonicTime(false);
+    } else if (s_IsInitialized) {
+        time = GetUncorrectedTime().m_Value + s_Offset;
+    } else {
+        s_IsInitialized = true;
+        s_Offset = 1 - GetUncorrectedTime().m_Value;
+        time = 1;
     }
-    Time now = SystemClock::GetTime();
-    if (now.m_Value >= deadline.m_Value) {
-        return 0;
-    }
-    return deadline.m_Value - now.m_Value;
+    s_LastTime = time;
+    return time;
 }
+
 } // namespace nex
 } // namespace nn

@@ -10,7 +10,7 @@ class ResVec3Anim : public ResMemberAnim
 {
 public:
     // (inline)
-    explicit ResVec3Anim(const void* pData = nullptr) : ResMemberAnim(pData) {}
+    explicit ResVec3Anim(const void* pData = NULL) : ResMemberAnim(pData) {}
     const ResVec3AnimData* ptr() const { return reinterpret_cast<const ResVec3AnimData*>(m_pData); }
 
     // writes the animated components at the frame to the target; returns result with their bits

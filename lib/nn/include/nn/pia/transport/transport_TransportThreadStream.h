@@ -26,7 +26,7 @@ class TransportThreadStream : public ::nn::pia::common::RootObject
 {
 public:
     // m_State; ChangeState sets the state with THREAD_STATE_REQUEST and the thread takes it over
-    enum ThreadState : u8
+    enum ThreadState
     {
         THREAD_STATE_WAITING = 1,
         THREAD_STATE_RUNNING = 2,

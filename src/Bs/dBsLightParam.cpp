@@ -33,7 +33,7 @@ inline void LoadParamFile(T* param, const sead::SafeStringBase<char>& path)
 }
 // the parameters of a file into param (always a variable here)
 template <typename T>
-DECOMP_ALWAYS_INLINE void LoadCatalogParamFile(T* param, const char* name)
+inline void LoadCatalogParamFile(T* param, const char* name)
 {
     sead::FixedSafeString<256> path;
     sead::StringFormatter formatter(&path);

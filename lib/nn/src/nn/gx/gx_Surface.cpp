@@ -1,6 +1,6 @@
 #include "nn/gx/detail/gx_Surface.h"
 #include "nn/gx/gx_Api.h"
-#include <cstdlib>
+#include <stdlib.h>
 
 // The surfaces of the GL functions: their fields for a format and their memory.
 
@@ -161,11 +161,11 @@ namespace detail {
 bool AllocateSurfaceMemory(u32 location, Surface* pSurface)
 {
     bool isAllocated = true;
-    GxAllocateFunction pAllocate = s_Allocator.m_pAllocate;
+    GxAllocateFunction pAllocate = s_pAllocate;
     switch (location) {
     case LOCATION_MAIN: {
-        void* p = pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : nullptr;
-        if (p == nullptr) {
+        void* p = pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : NULL;
+        if (p == NULL) {
             isAllocated = false;
         }
         pSurface->m_Copy = reinterpret_cast<u32>(p);
@@ -176,17 +176,17 @@ bool AllocateSurfaceMemory(u32 location, Surface* pSurface)
     case LOCATION_VRAM_B_WITH_COPY: {
         GLenum area = location == LOCATION_VRAM_A_WITH_COPY ? MEMORY_AREA_VRAM_A : MEMORY_AREA_VRAM_B;
         pSurface->m_Area = area;
-        pSurface->m_Address = reinterpret_cast<u32>(pAllocate != nullptr ? pAllocate(area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : nullptr);
-        pAllocate = s_Allocator.m_pAllocate;
-        pSurface->m_Copy = reinterpret_cast<u32>(pAllocate != nullptr ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : nullptr);
+        pSurface->m_Address = reinterpret_cast<u32>(pAllocate != NULL ? pAllocate(area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : NULL);
+        pAllocate = s_pAllocate;
+        pSurface->m_Copy = reinterpret_cast<u32>(pAllocate != NULL ? pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : NULL);
         if (pSurface->m_Address == 0 || pSurface->m_Copy == 0) {
             // both or none
             isAllocated = false;
-            if (pSurface->m_Address != 0 && s_Allocator.m_pFree != nullptr) {
-                s_Allocator.m_pFree(pSurface->m_Area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Address));
+            if (pSurface->m_Address != 0 && s_pFree != NULL) {
+                s_pFree(pSurface->m_Area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Address));
             }
-            if (pSurface->m_Copy != 0 && s_Allocator.m_pFree != nullptr) {
-                s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Copy));
+            if (pSurface->m_Copy != 0 && s_pFree != NULL) {
+                s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Copy));
             }
         }
         break;
@@ -195,8 +195,8 @@ bool AllocateSurfaceMemory(u32 location, Surface* pSurface)
     case LOCATION_VRAM_B: {
         GLenum area = location == LOCATION_VRAM_A ? MEMORY_AREA_VRAM_A : MEMORY_AREA_VRAM_B;
         pSurface->m_Area = area;
-        void* p = pAllocate != nullptr ? pAllocate(area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : nullptr;
-        if (p == nullptr) {
+        void* p = pAllocate != NULL ? pAllocate(area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, pSurface->m_Size) : NULL;
+        if (p == NULL) {
             isAllocated = false;
         }
         pSurface->m_Address = reinterpret_cast<u32>(p);
@@ -211,25 +211,25 @@ bool AllocateSurfaceMemory(u32 location, Surface* pSurface)
 // 0x0013D8D8 (name is ours)
 void ReleaseSurface(u32 location, Surface* pSurface)
 {
-    GxFreeFunction pFree = s_Allocator.m_pFree;
+    GxFreeFunction pFree = s_pFree;
     switch (location) {
     case LOCATION_MAIN:
-        if (pSurface->m_Copy != 0 && pFree != nullptr) {
+        if (pSurface->m_Copy != 0 && pFree != NULL) {
             pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Copy));
         }
         break;
     case LOCATION_VRAM_A_WITH_COPY:
     case LOCATION_VRAM_B_WITH_COPY:
-        if (pSurface->m_Address != 0 && pFree != nullptr) {
+        if (pSurface->m_Address != 0 && pFree != NULL) {
             pFree(pSurface->m_Area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Address));
         }
-        if (pSurface->m_Copy != 0 && s_Allocator.m_pFree != nullptr) {
-            s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Copy));
+        if (pSurface->m_Copy != 0 && s_pFree != NULL) {
+            s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Copy));
         }
         break;
     case LOCATION_VRAM_A:
     case LOCATION_VRAM_B:
-        if (pSurface->m_Address != 0 && pFree != nullptr) {
+        if (pSurface->m_Address != 0 && pFree != NULL) {
             pFree(pSurface->m_Area, MEMORY_PURPOSE_TEXTURE, pSurface->m_Name, reinterpret_cast<void*>(pSurface->m_Address));
         }
         break;

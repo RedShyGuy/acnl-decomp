@@ -8,7 +8,7 @@
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
 #include "weather/weather_MinuteSeed.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00951708 (name is ours)
 BsThunderMgr* BsThunderMgr::s_pInstance = NULL;

@@ -14,11 +14,11 @@ class _DDL_DataStorePersistenceInfo : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStorePersistenceInfo() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStorePersistenceInfo(); // 0x003C1808 slot 0x00
-    // 0x003C1804 slot 0x04 (deleting dtor)
+    // 0x003C1804 (deleting dtor)
+    virtual ~_DDL_DataStorePersistenceInfo() {} // 0x003C1808 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePersistenceInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePersistenceInfo& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -32,7 +32,7 @@ public:
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePersistenceInfo* pData); // 0x003C1720
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePersistenceInfo* pData); // 0x003C1720
 
     u8 m_StructureVersion; // 0x04
     u32 m_OwnerId; // 0x08

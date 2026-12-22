@@ -40,7 +40,7 @@ class BsMenuCatalog : public ::MenuBase, public ::state::Mode<BsMenuCatalog>
 {
 public:
     // the kinds of the menu (BsMenuMgr::OpenCatalog; the list of a kind is s_CreateLists[kind + 5])
-    enum Kind : u8
+    enum Kind
     {
         KIND_CATALOG = 0,       // the Nook catalog (the book, the lists 0..5)
         KIND_PWORK = 1,         // PWorkList: the public works projects
@@ -51,7 +51,7 @@ public:
         KIND_NONE = 6,
     };
     // the lists (s_CreateLists): the buttons of the book, then the lists of the other kinds
-    enum ListKind : u8
+    enum ListKind
     {
         LIST_FURNITURE = 0,
         LIST_CLOTHES = 1,
@@ -81,12 +81,12 @@ public:
     BsMenuCatalog(); // 0x0021D160 (name after the RTTI)
     // 0x0021D370 (deleting dtor)
     virtual ~BsMenuCatalog(); // 0x0021D380 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0021C82C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0021CFE0 slot 0x18
-    oml::framework::Result Calc() override; // 0x0021CCD0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0021C764 slot 0x30
+    oml::framework::Result Initialize(); // 0x0021C82C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0021CFE0 slot 0x18
+    oml::framework::Result Calc(); // 0x0021CCD0 slot 0x24
+    oml::framework::Result Draw(); // 0x0021C764 slot 0x30
     // (copy in the common area) the list is set up
-    DECOMP_EMIT_COPY bool FUN_00767b30() override // 0x00713F88 slot 0x60
+    bool FUN_00767b30() // 0x00713F88 slot 0x60
     {
         return ::state::Mode<BsMenuCatalog>::GetState() != &BsMenuCatalog::State_ListInit;
     }

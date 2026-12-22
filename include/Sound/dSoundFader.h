@@ -8,7 +8,7 @@
 class SoundFader
 {
 public:
-    DECOMP_EMIT_COPY SoundFader() : m_Value(0.0f), m_Target(0.0f), m_Step(0.0f), m_Frames(-1) {} // 0x0012F8B8
+    SoundFader() : m_Value(0.0f), m_Target(0.0f), m_Step(0.0f), m_Frames(-1) {} // 0x0012F8B8
     virtual ~SoundFader();
     // the value and the target, no movement
     virtual void Reset(f32 value); // 0x0012F8A4 slot 0x08

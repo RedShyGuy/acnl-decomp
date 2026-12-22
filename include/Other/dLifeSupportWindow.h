@@ -30,19 +30,19 @@ public:
     LifeSupportWindow(); // 0x002CF300 (name after the RTTI)
     // 0x002CF494 (deleting dtor)
     // 0x002CF4A4 (thunk)
-    ~LifeSupportWindow() override; // 0x002CF4AC slot 0x00
+    ~LifeSupportWindow(); // 0x002CF4AC slot 0x00
 
-    void StartIn() override; // 0x002CF014 slot 0x0C
+    void StartIn(); // 0x002CF014 slot 0x0C
     // 0x00776BC0 (thunk)
-    bool IsInDone() const override; // 0x0071FE5C slot 0x10
-    void StartOut() override; // 0x002CF02C slot 0x14
+    bool IsInDone() const; // 0x0071FE5C slot 0x10
+    void StartOut(); // 0x002CF02C slot 0x14
     // 0x00776C48 (thunk)
-    bool IsOutDone() const override; // 0x0071FEE0 slot 0x18
+    bool IsOutDone() const; // 0x0071FEE0 slot 0x18
     // 0x002CF044 (thunk)
-    bool Setup() override; // 0x002CF04C slot 0x1C
-    void Update() override; // 0x002CE464 slot 0x20
-    void Draw() override; // 0x002CEFF4 slot 0x24
-    bool Finalize() override; // 0x002CF210 slot 0x28
+    bool Setup(); // 0x002CF04C slot 0x1C
+    void Update(); // 0x002CE464 slot 0x20
+    void Draw(); // 0x002CEFF4 slot 0x24
+    bool Finalize(); // 0x002CF210 slot 0x28
 
     // the states (names from the table)
     void State_Idle(); // 0x002CE45C Idle

@@ -11,7 +11,7 @@ namespace res {
 namespace {
 // 0x004A5990 (name is ours)
 // the stream copied to the area of the location flag (or flushed from the cache if it stays in place)
-DECOMP_NOINLINE void UploadVertexStream(const void* pOwner, ResVertexStreamBaseData* pAttribute, u32 location)
+void UploadVertexStream(const void* pOwner, ResVertexStreamBaseData* pAttribute, u32 location)
 {
     const u32 size = pAttribute->size;
     const u32 area = location & 0xFFFF0000;
@@ -20,7 +20,7 @@ DECOMP_NOINLINE void UploadVertexStream(const void* pOwner, ResVertexStreamBaseD
         nngxlowStoreDataCache(reinterpret_cast<unsigned>(pAttribute->data.ToPtr()), size);
         break;
     case ResTexture::LOCATION_FCRAM_COPY: {
-        void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(0x10000, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pOwner), size);
+        void* pCopy = nn::gx::detail::s_pAllocate(0x10000, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pOwner), size);
         nnnstdMemCpy(pCopy, pAttribute->data.ToPtr(), size);
         nngxlowStoreDataCache(reinterpret_cast<unsigned>(pCopy), size);
         pAttribute->pLocationAddress = pCopy;
@@ -30,7 +30,7 @@ DECOMP_NOINLINE void UploadVertexStream(const void* pOwner, ResVertexStreamBaseD
     case ResTexture::LOCATION_VRAM_A:
     case ResTexture::LOCATION_VRAM_B: {
         const u32 vramArea = area & 0x30000;
-        void* pCopy = nn::gx::detail::s_Allocator.m_pAllocate(vramArea, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pOwner), size);
+        void* pCopy = nn::gx::detail::s_pAllocate(vramArea, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pOwner), size);
         g_pAddVramDmaCommand(pAttribute->data.ToPtr(), pCopy, size);
         pAttribute->pLocationAddress = pCopy;
         pAttribute->locationArea = vramArea;
@@ -46,12 +46,12 @@ DECOMP_NOINLINE void UploadVertexStream(const void* pOwner, ResVertexStreamBaseD
 void nw::gfx::res::ResVertexAttribute::Setup()
 {
     ResVertexStreamBaseData* pData = static_cast<ResVertexStreamBaseData*>(ptr());
-    if ((pData->flags & ResVertexAttributeData::FLAG_CONSTANT) || pData->pLoaded != nullptr) {
+    if ((pData->flags & ResVertexAttributeData::FLAG_CONSTANT) || pData->pLoaded != NULL) {
         return;
     }
     pData->pLoaded = pData;
     // a stream that already has its copy keeps it
-    if (pData->pLocationAddress != nullptr) {
+    if (pData->pLocationAddress != NULL) {
         pData->locationArea = 0;
         return;
     }
@@ -66,15 +66,15 @@ void nw::gfx::res::ResVertexAttribute::Setup()
 void nw::gfx::res::ResVertexAttribute::Cleanup()
 {
     ResVertexStreamBaseData* pData = static_cast<ResVertexStreamBaseData*>(ptr());
-    if ((pData->flags & ResVertexAttributeData::FLAG_CONSTANT) || pData->pLoaded == nullptr) {
+    if ((pData->flags & ResVertexAttributeData::FLAG_CONSTANT) || pData->pLoaded == NULL) {
         return;
     }
     if (pData->locationArea != 0) {
-        nn::gx::detail::s_Allocator.m_pFree(pData->locationArea, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pData->pLoaded),
+        nn::gx::detail::s_pFree(pData->locationArea, PURPOSE_VERTEX_BUFFER, reinterpret_cast<GLuint>(pData->pLoaded),
                                             pData->pLocationAddress);
-        pData->pLocationAddress = nullptr;
+        pData->pLocationAddress = NULL;
     }
-    pData->pLoaded = nullptr;
+    pData->pLoaded = NULL;
 }
 
 } // namespace res

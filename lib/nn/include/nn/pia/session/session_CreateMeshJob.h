@@ -21,7 +21,11 @@ public:
     CreateMeshJob(); // 0x00431098
     virtual ~CreateMeshJob(); // 0x004310CC slot 0x00
     // 0x004310B8 slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x0073386C slot 0x14
+    // 0x0073386C slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result StartupImpl(); // 0x00430A38 slot 0x18 | fefates:bytes
     virtual void CleanupImpl(); // 0x00430A34 slot 0x1C
     // the monitoring data of the session begin (empty here; name is ours)

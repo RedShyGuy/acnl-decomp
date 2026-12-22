@@ -107,7 +107,7 @@ ASSERT_SIZE(PlayerActionMenuShowOff, 0x6);
 struct PlayerActionEatItem
 {
     // the way of eating = the index of AcPlayer::s_EatAnims (names are ours, after the animations)
-    enum Kind : u8
+    enum Kind
     {
         KIND_EAT_1 = 0,      // MENU_EAT_1
         KIND_EAT_2 = 1,      // MENU_EAT_2 (GetItemEatKind of the item is 2; with SE_ACT_FEEL_DELICIOUS)

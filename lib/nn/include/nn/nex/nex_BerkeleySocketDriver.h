@@ -5,7 +5,7 @@
 #include "nn/nex/nex_PseudoGlobalVariable.h"
 #include "nn/nex/nex_SocketDriver.h"
 
-#include <cstring>
+#include <string.h>
 
 // The addresses of a SendTo to port 0 (a send to all of them at once). The name is from the
 // RTTI of its PseudoGlobalVariable (outside of the namespaces); the names of the members are ours.

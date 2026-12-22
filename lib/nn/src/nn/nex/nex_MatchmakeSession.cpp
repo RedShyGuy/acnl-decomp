@@ -9,13 +9,6 @@ nn::nex::MatchmakeSession::MatchmakeSession()
     Reset();
 }
 
-// 0x00382704 slot 0x00
-// 0x003826F4 (deleting dtor)
-nn::nex::MatchmakeSession::~MatchmakeSession()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0038254C | fefates:bytes [tier B]
 void nn::nex::MatchmakeSession::Reset()
 {
@@ -23,7 +16,7 @@ void nn::nex::MatchmakeSession::Reset()
     m_GameMode = 0;
     m_MatchmakeSystemType = 0;
     m_Attributes.clear();
-    m_Attributes.ResizeInline(DEFAULT_ATTRIBUTE_COUNT, 0);
+    m_Attributes.resize(DEFAULT_ATTRIBUTE_COUNT, 0);
     m_IsOpenParticipation = true;
     m_ApplicationBuffer.clear();
     m_ParticipationCount = 0;

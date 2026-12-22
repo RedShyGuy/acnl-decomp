@@ -2,20 +2,20 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_SystemError.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_SourceFile.h"
 #include "nn/os/os_Api.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Platform/Core/EventHandler.cpp";
 // the time between two polls of WaitForBoolEvent (1 ms)
 const s64 POLL_INTERVAL_NS = 1000000;
 const u16 NO_EVENT = 0xFFFF;
 } // namespace
 
 // 0x0096CA7C (name is ours)
-u32 EventHandler::s_WaitStartIndex;
+u32 EventHandler::s_WaitStartIndex = 0;
 
 // 0x0013CF0C | fefates:callseq-callee [tier C]
 unsigned short nn::nex::EventHandler::GetEventIndex(nn::nex::Event* pEvent) const
@@ -39,7 +39,7 @@ nn::nex::Event* nn::nex::EventHandler::CreateEventObject(unsigned int unknown0x0
     ScopedCS lock(m_Lock);
     int index;
     for (index = 0; index < m_Size; index++) {
-        if (m_ppEvents[index] == nullptr) {
+        if (m_ppEvents[index] == NULL) {
             break;
         }
     }
@@ -66,7 +66,7 @@ nn::nex::EventHandler::~EventHandler()
 {
     DeleteArray(m_ppEvents);
     DeleteArray(m_pFlags->m_pFlags);
-    MemoryManager::FreeInline(m_pFlags);
+    MemoryManager::Free(m_pFlags);
 }
 
 // 0x0072A390 | mk7dlp:callseq [tier C]
@@ -96,7 +96,7 @@ bool nn::nex::EventHandler::WaitForBoolEvent(unsigned int timeout, nn::nex::Even
             Time now = SystemClock::GetTime();
             if (static_cast<s64>(now.m_Value - start.m_Value) >= static_cast<s64>(timeout)) {
                 if (!isTimeoutExpected) {
-                    SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 311, SystemError::ERROR_TIMEOUT, 0);
+                    SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/EventHandler.cpp")), 311, SystemError::ERROR_TIMEOUT, 0);
                 }
                 return false;
             }

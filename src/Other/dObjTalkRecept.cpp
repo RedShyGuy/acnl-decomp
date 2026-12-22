@@ -67,7 +67,7 @@ s32 ObjTalkRecept::OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node)
 }
 
 // (inline) the message or the flow starts
-DECOMP_ALWAYS_INLINE void ObjTalkRecept_StartTalk(ObjTalkRecept* recept)
+inline void ObjTalkRecept_StartTalk(ObjTalkRecept* recept)
 {
     script::Mgr* mgr = script::Mgr::s_pInstance;
     if (recept->IFlowRecept::m_File.isEmpty()) {
@@ -299,7 +299,7 @@ bool ObjTalkRecept::SetItemWord(const SvFgName* item, u32 index)
 }
 
 // (inline) the name of a villager
-DECOMP_ALWAYS_INLINE bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
+inline bool ObjTalkRecept::SetVillagerIdWordInline(u16 villagerId, u32 index)
 {
     script::TalkPhrase* phrase = GetPhrase();
     if (phrase == NULL) {

@@ -1,4 +1,5 @@
 #include "nn/nex/nex_BerkeleySocketDriver_BerkeleySocket.h"
+#include "byteswap.h"
 #include "nn/socket/detail/detail_Api.h"
 #include "nn/socket/socket_Types.h"
 
@@ -29,12 +30,6 @@ const u16 LAST_PORT = FIRST_PORT + 96;
 
 typedef ::SendMultiParameter::Address SockAddr;
 
-// (inline) the return value of a call, or the error number of the IPC result
-inline s32 ToReturnValue(nn::Result result, s32 value)
-{
-    return result.IsSuccess() ? value : nn::socket::detail::ConvertErrorResult(result);
-}
-
 // (inline) an IPv4 address of the socket service
 inline void MakeSockAddr(SockAddr* pAddress, u32 address, u16 port)
 {
@@ -42,8 +37,8 @@ inline void MakeSockAddr(SockAddr* pAddress, u32 address, u16 port)
     pAddress->m_Family = nn::socket::AF_INET;
     pAddress->m_Address = 0;
     pAddress->m_Length = sizeof(SockAddr);
-    pAddress->m_Address = __builtin_bswap32(address);
-    pAddress->m_Port = __builtin_bswap16(port);
+    pAddress->m_Address = ByteSwap32(address);
+    pAddress->m_Port = ByteSwap16(port);
 }
 
 // (inline) the result of a negative return value (a reset connection closes the socket)
@@ -83,15 +78,15 @@ bool nn::nex::BerkeleySocketDriver::BerkeleySocket::Bind(unsigned short& port)
     SockAddr address;
     MakeSockAddr(&address, 0, port);
     s32 value = 0;
-    if (ToReturnValue(nn::socket::detail::Bind(&value, m_Socket, reinterpret_cast<const u8*>(&address), sizeof(address)), value) != 0) {
+    if (nn::socket::detail::ToReturnValue(nn::socket::detail::Bind(&value, m_Socket, reinterpret_cast<const u8*>(&address), sizeof(address)), value) != 0) {
         return false;
     }
     if (port == 0) {
         value = 0;
-        if (ToReturnValue(nn::socket::detail::GetSockName(&value, m_Socket, reinterpret_cast<u8*>(&address), sizeof(address)), value) < 0) {
+        if (nn::socket::detail::ToReturnValue(nn::socket::detail::GetSockName(&value, m_Socket, reinterpret_cast<u8*>(&address), sizeof(address)), value) < 0) {
             return false;
         }
-        port = __builtin_bswap16(address.m_Port);
+        port = ByteSwap16(address.m_Port);
     }
     return true;
 }
@@ -101,9 +96,9 @@ bool nn::nex::BerkeleySocketDriver::BerkeleySocket::Open(nn::nex::SocketDriver::
 {
     s32 value = 0;
     if (type == TRAFFIC_TYPE_DATAGRAM) {
-        m_Socket = ToReturnValue(nn::socket::detail::Socket(&value, nn::socket::AF_INET, SOCKET_TYPE_DATAGRAM, 0), value);
+        m_Socket = nn::socket::detail::ToReturnValue(nn::socket::detail::Socket(&value, nn::socket::AF_INET, SOCKET_TYPE_DATAGRAM, 0), value);
     } else if (type == TRAFFIC_TYPE_STREAM) {
-        m_Socket = ToReturnValue(nn::socket::detail::Socket(&value, nn::socket::AF_INET, SOCKET_TYPE_STREAM, PROTOCOL_TCP), value);
+        m_Socket = nn::socket::detail::ToReturnValue(nn::socket::detail::Socket(&value, nn::socket::AF_INET, SOCKET_TYPE_STREAM, PROTOCOL_TCP), value);
     }
     if (m_Socket < 0) {
         return false;
@@ -116,13 +111,13 @@ bool nn::nex::BerkeleySocketDriver::BerkeleySocket::Open(nn::nex::SocketDriver::
 nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySocket::Recv(unsigned char* pBuffer, unsigned int size, unsigned int* pReceivedSize)
 {
     s32 value = 0;
-    nn::Result result = size > SMALL_SIZE_MAX ? nn::socket::detail::RecvFrom(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, nullptr, sizeof(SockAddr))
-                                              : nn::socket::detail::RecvFromSmall(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, nullptr, sizeof(SockAddr));
-    s32 received = ToReturnValue(result, value);
+    nn::Result result = size > SMALL_SIZE_MAX ? nn::socket::detail::RecvFrom(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, NULL, sizeof(SockAddr))
+                                              : nn::socket::detail::RecvFromSmall(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, NULL, sizeof(SockAddr));
+    s32 received = nn::socket::detail::ToReturnValue(result, value);
     _SocketResult socketResult = SOCKET_RESULT_SUCCESS;
     if (received < 0) {
         socketResult = ToSocketResult(this, received);
-    } else if (pReceivedSize != nullptr) {
+    } else if (pReceivedSize != NULL) {
         *pReceivedSize = received;
     }
     s_RecvHook(socketResult, pBuffer, size, pReceivedSize);
@@ -133,13 +128,13 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
 nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySocket::Send(unsigned char* pBuffer, unsigned int size, unsigned int* pSentSize)
 {
     s32 value = 0;
-    nn::Result result = size > SMALL_SIZE_MAX ? nn::socket::detail::SendTo(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, nullptr, sizeof(SockAddr))
-                                              : nn::socket::detail::SendToSmall(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, nullptr, sizeof(SockAddr));
-    s32 sent = ToReturnValue(result, value);
+    nn::Result result = size > SMALL_SIZE_MAX ? nn::socket::detail::SendTo(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, NULL, sizeof(SockAddr))
+                                              : nn::socket::detail::SendToSmall(&value, m_Socket, pBuffer, size, FLAG_DONT_WAIT, NULL, sizeof(SockAddr));
+    s32 sent = nn::socket::detail::ToReturnValue(result, value);
     _SocketResult socketResult = SOCKET_RESULT_SUCCESS;
     if (sent < 0) {
         socketResult = ToSocketResult(this, sent);
-    } else if (pSentSize != nullptr) {
+    } else if (pSentSize != NULL) {
         *pSentSize = sent;
     }
     s_SendHook(socketResult, pBuffer, size, pSentSize);
@@ -150,7 +145,7 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
 void nn::nex::BerkeleySocketDriver::BerkeleySocket::Close()
 {
     s32 value = 0;
-    ToReturnValue(nn::socket::detail::Close(&value, m_Socket), value);
+    nn::socket::detail::ToReturnValue(nn::socket::detail::Close(&value, m_Socket), value);
     m_Socket = -1;
 }
 
@@ -184,13 +179,13 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
         result = nn::socket::detail::SendToSmallMulti(&value, m_Socket, pBuffer, size, 0, reinterpret_cast<const u8*>(addresses), sizeof(SockAddr),
                                                       count * sizeof(SockAddr));
     }
-    s32 sent = ToReturnValue(result, value);
+    s32 sent = nn::socket::detail::ToReturnValue(result, value);
     _SocketResult socketResult;
     if (sent < 0) {
         socketResult = ToSocketResult(this, sent);
     } else {
         socketResult = SOCKET_RESULT_SUCCESS;
-        if (pSentSize != nullptr) {
+        if (pSentSize != NULL) {
             *pSentSize = sent;
         }
     }
@@ -203,7 +198,7 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
 {
     s32 option = ttl;
     s32 value = 0;
-    if (ToReturnValue(nn::socket::detail::SetSockOpt(&value, m_Socket, LEVEL_IP, OPTION_TTL, reinterpret_cast<const u8*>(&option), sizeof(option)), value) != 0) {
+    if (nn::socket::detail::ToReturnValue(nn::socket::detail::SetSockOpt(&value, m_Socket, LEVEL_IP, OPTION_TTL, reinterpret_cast<const u8*>(&option), sizeof(option)), value) != 0) {
         return SOCKET_RESULT_ERROR;
     }
     return SOCKET_RESULT_SUCCESS;
@@ -215,7 +210,7 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
     SockAddr sockAddr;
     MakeSockAddr(&sockAddr, address.m_Address, address.m_Port);
     s32 value = 0;
-    s32 error = ToReturnValue(nn::socket::detail::Connect(&value, m_Socket, reinterpret_cast<const u8*>(&sockAddr), sizeof(sockAddr)), value);
+    s32 error = nn::socket::detail::ToReturnValue(nn::socket::detail::Connect(&value, m_Socket, reinterpret_cast<const u8*>(&sockAddr), sizeof(sockAddr)), value);
     if (error >= 0) {
         return SOCKET_RESULT_SUCCESS;
     }
@@ -235,18 +230,18 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
     nn::Result result = size > SMALL_SIZE_MAX
                             ? nn::socket::detail::RecvFrom(&value, m_Socket, pBuffer, size, recvFlags, reinterpret_cast<u8*>(&sockAddr), sizeof(sockAddr))
                             : nn::socket::detail::RecvFromSmall(&value, m_Socket, pBuffer, size, recvFlags, reinterpret_cast<u8*>(&sockAddr), sizeof(sockAddr));
-    s32 received = ToReturnValue(result, value);
+    s32 received = nn::socket::detail::ToReturnValue(result, value);
     _SocketResult socketResult;
     if (received < 0) {
         socketResult = ToSocketResult(this, received);
     } else {
         socketResult = SOCKET_RESULT_SUCCESS;
         s_Counters.m_ReceivedCount++;
-        if (pAddress != nullptr) {
-            pAddress->m_Address = __builtin_bswap32(sockAddr.m_Address);
-            pAddress->m_Port = __builtin_bswap16(sockAddr.m_Port);
+        if (pAddress != NULL) {
+            pAddress->m_Address = ByteSwap32(sockAddr.m_Address);
+            pAddress->m_Port = ByteSwap16(sockAddr.m_Port);
         }
-        if (pReceivedSize != nullptr) {
+        if (pReceivedSize != NULL) {
             *pReceivedSize = received;
         }
     }
@@ -258,10 +253,10 @@ nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySock
 bool nn::nex::BerkeleySocketDriver::BerkeleySocket::SetNonBlocking(bool isNonBlocking)
 {
     s32 value = 0;
-    s32 flags = ToReturnValue(nn::socket::detail::Fcntl(&value, m_Socket, FCNTL_GET_FLAGS, 0), value);
+    s32 flags = nn::socket::detail::ToReturnValue(nn::socket::detail::Fcntl(&value, m_Socket, FCNTL_GET_FLAGS, 0), value);
     value = 0;
     flags = isNonBlocking ? flags | FLAG_NON_BLOCKING : flags & ~FLAG_NON_BLOCKING;
-    if (ToReturnValue(nn::socket::detail::Fcntl(&value, m_Socket, FCNTL_SET_FLAGS, flags), value) < 0) {
+    if (nn::socket::detail::ToReturnValue(nn::socket::detail::Fcntl(&value, m_Socket, FCNTL_SET_FLAGS, flags), value) < 0) {
         return false;
     }
     m_IsNonBlocking = isNonBlocking;
@@ -272,7 +267,7 @@ bool nn::nex::BerkeleySocketDriver::BerkeleySocket::SetNonBlocking(bool isNonBlo
 nn::nex::SocketDriver::_SocketResult nn::nex::BerkeleySocketDriver::BerkeleySocket::Shutdown()
 {
     s32 value = 0;
-    if (ToReturnValue(nn::socket::detail::Shutdown(&value, m_Socket, SHUTDOWN_BOTH), value) < 0) {
+    if (nn::socket::detail::ToReturnValue(nn::socket::detail::Shutdown(&value, m_Socket, SHUTDOWN_BOTH), value) < 0) {
         return SOCKET_RESULT_ERROR;
     }
     return SOCKET_RESULT_SUCCESS;

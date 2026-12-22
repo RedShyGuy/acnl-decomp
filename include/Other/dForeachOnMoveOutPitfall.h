@@ -11,5 +11,5 @@ class ForeachOnMoveOutPitfall : public ::BsNpcMgr::NpcForeachFunction
 public:
     // (inline)
     ForeachOnMoveOutPitfall() {}
-    void Invoke(AcNpc* npc) override; // 0x003353EC slot 0x00
+    void Invoke(AcNpc* npc); // 0x003353EC slot 0x00
 };

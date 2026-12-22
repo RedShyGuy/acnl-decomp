@@ -13,14 +13,14 @@
 
 namespace sead {
 // 0x009762D8
-AudioMgr* AudioMgr::s_pInstance = nullptr;
+AudioMgr* AudioMgr::s_pInstance = NULL;
 // 0x009762DC
-AudioMgr::SingletonDisposer_* AudioMgr::s_pSingletonDisposer = nullptr;
+AudioMgr::SingletonDisposer_* AudioMgr::s_pSingletonDisposer = NULL;
 
 // 0x00125F10 (name is ours)
 sead::AudioMgr* sead::AudioMgr::createInstance(Heap* heap)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         u8* buffer = new (heap, 4) u8[sizeof(AudioMgr)];
         s_pSingletonDisposer = new (buffer + offsetof(AudioMgr, mSingletonDisposerBuffer)) SingletonDisposer_(heap);
         s_pInstance = new (buffer) AudioMgr();
@@ -31,43 +31,43 @@ sead::AudioMgr* sead::AudioMgr::createInstance(Heap* heap)
 // 0x00125FC4 (name is ours)
 void sead::AudioMgr::initialize(AudioSettingParameter* param, Heap* heap)
 {
-    if (heap != nullptr) {
+    if (heap != NULL) {
         mHeap = heap;
     } else {
         mHeap = HeapMgr::s_pInstance->getCurrentHeap();
     }
-    if (param != nullptr) {
+    if (param != NULL) {
         mSystem = param->mSystem;
         mResetter = param->mResetter;
         mPlayer = param->mPlayer;
         mResourceLoader = param->mResourceLoader;
         while (param->mSubsets.mCount != 0) {
             ListNode* node = param->mSubsets.popFront();
-            mSubsets.pushBack(node != nullptr ? param->mSubsets.listNodeToObj(node) : nullptr);
+            mSubsets.pushBack(node != NULL ? param->mSubsets.listNodeToObj(node) : NULL);
         }
     }
-    if (mSystem == nullptr) {
+    if (mSystem == NULL) {
         mSystem = new (heap, 4) AudioSystemCtr();
         mIsSystemOwner = true;
     }
-    if (mPlayer == nullptr) {
+    if (mPlayer == NULL) {
         mPlayer = new (heap, 4) AudioPlayerCtr();
         mIsPlayerOwner = true;
     }
-    if (mResetter == nullptr) {
+    if (mResetter == NULL) {
         mResetter = new (heap, 4) AudioResetterCtr();
         mIsResetterOwner = true;
     }
-    if (mSystem != nullptr) {
+    if (mSystem != NULL) {
         mSystem->initialize();
     }
-    if (mPlayer != nullptr) {
+    if (mPlayer != NULL) {
         mPlayer->initialize();
     }
-    if (mResetter != nullptr) {
+    if (mResetter != NULL) {
         mResetter->initialize(this);
     }
-    if (mResourceLoader != nullptr) {
+    if (mResourceLoader != NULL) {
         mResourceLoader->initialize(this);
     }
     if (mSubsets.mCount != 0) {
@@ -75,7 +75,7 @@ void sead::AudioMgr::initialize(AudioSettingParameter* param, Heap* heap)
             subset->initialize(this, heap);
         }
     }
-    if (mResourceLoader != nullptr) {
+    if (mResourceLoader != NULL) {
         mResourceLoader->setupPlayer();
     }
     mIsInitialized = true;
@@ -85,13 +85,13 @@ void sead::AudioMgr::initialize(AudioSettingParameter* param, Heap* heap)
 void sead::AudioMgr::deleteInstance()
 {
     SingletonDisposer_* disposer = s_pSingletonDisposer;
-    if (disposer == nullptr) {
+    if (disposer == NULL) {
         return;
     }
-    s_pSingletonDisposer = nullptr;
+    s_pSingletonDisposer = NULL;
     disposer->~SingletonDisposer_();
     delete s_pInstance;
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x0013C858 (name is ours)
@@ -100,10 +100,10 @@ void sead::AudioMgr::finalize()
     if (!mIsInitialized) {
         return;
     }
-    if (mPlayer != nullptr) {
+    if (mPlayer != NULL) {
         mPlayer->finalize();
     }
-    if (mResourceLoader != nullptr) {
+    if (mResourceLoader != NULL) {
         mResourceLoader->finalize();
     }
     if (mSubsets.mCount != 0) {
@@ -111,7 +111,7 @@ void sead::AudioMgr::finalize()
             subset->finalize();
         }
     }
-    if (mSystem != nullptr) {
+    if (mSystem != NULL) {
         mSystem->finalize();
     }
     mIsInitialized = false;
@@ -123,10 +123,10 @@ void sead::AudioMgr::calc()
     if (!mIsInitialized) {
         return;
     }
-    if (mPlayer != nullptr) {
+    if (mPlayer != NULL) {
         mPlayer->calc();
     }
-    if (mResetter != nullptr) {
+    if (mResetter != NULL) {
         mResetter->calc();
     }
     if (mSubsets.mCount != 0) {
@@ -141,17 +141,17 @@ void sead::AudioMgr::calc()
 sead::AudioMgr::~AudioMgr()
 {
     finalize();
-    if (mIsSystemOwner && mSystem != nullptr) {
+    if (mIsSystemOwner && mSystem != NULL) {
         delete mSystem;
-        mSystem = nullptr;
+        mSystem = NULL;
     }
-    if (mIsPlayerOwner && mPlayer != nullptr) {
+    if (mIsPlayerOwner && mPlayer != NULL) {
         delete mPlayer;
-        mPlayer = nullptr;
+        mPlayer = NULL;
     }
-    if (mIsResetterOwner && mResetter != nullptr) {
+    if (mIsResetterOwner && mResetter != NULL) {
         delete mResetter;
-        mResetter = nullptr;
+        mResetter = NULL;
     }
 }
 } // namespace sead

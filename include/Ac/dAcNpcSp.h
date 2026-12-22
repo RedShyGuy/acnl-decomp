@@ -51,7 +51,7 @@ public:
     // the shared code)
     struct Counter
     {
-        DECOMP_EMIT_COPY DECOMP_NOINLINE Counter() : value(0) {} // 0x003166AC
+        Counter() : value(0) {} // 0x003166AC
 
         u32 value; // 0x0
     };
@@ -59,7 +59,7 @@ public:
     // an angle that the constructor sets (the same)
     struct Angle
     {
-        DECOMP_EMIT_COPY DECOMP_NOINLINE Angle(s16 angle) : value(angle) {} // 0x00304000
+        Angle(s16 angle) : value(angle) {} // 0x00304000
 
         s16 value; // 0x0
     };
@@ -68,19 +68,19 @@ public:
     AcNpcSp(); // (placeholder for the derived classes that are not decompiled yet)
     virtual ~AcNpcSp(); // 0x00605F00 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00605E38 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-    oml::framework::Result Calc() override; // 0x00605C30 slot 0x24
-    bool StartInitialize() override; // 0x00300751 slot 0x78
-    bool EndInitialize() override; // 0x00303F21 slot 0x80
+    oml::framework::Result Calc(); // 0x00605C30 slot 0x24
+    bool StartInitialize(); // 0x00300751 slot 0x78
+    bool EndInitialize(); // 0x00303F21 slot 0x80
     // m_IsGst
-    u32 vf_0xB4() override; // 0x0075E148 slot 0xB4
-    NpcModelBase* vf_0xF4() override; // 0x00605B30 slot 0xF4
-    void* vf_0xF8() override; // 0x0075E15C slot 0xF8
-    NpcModel* vf_0xFC() override; // 0x006059D4 slot 0xFC
-    void* vf_0x100() override; // 0x0075E154 slot 0x100
+    u32 vf_0xB4(); // 0x0075E148 slot 0xB4
+    NpcModelBase* vf_0xF4(); // 0x00605B30 slot 0xF4
+    void* vf_0xF8(); // 0x0075E15C slot 0xF8
+    NpcModel* vf_0xFC(); // 0x006059D4 slot 0xFC
+    void* vf_0x100(); // 0x0075E154 slot 0x100
     // with a return angle the talk ends when the NPC has turned back to it
-    void vf_0x118() override; // 0x00605E04 slot 0x118
+    void vf_0x118(); // 0x00605E04 slot 0x118
     // the melody of the model
-    void vf_0x150() override; // 0x006053E4 slot 0x150
+    void vf_0x150(); // 0x006053E4 slot 0x150
     // the NPC is put at the position / at the center of the unit (vf_0xB8 with the kind 0 and the angle 0; the modules
     // and AcNpcSpShop::StartInitialize call them)
     void SetPosition(const nn::math::VEC3* position); // 0x0060537C (name is ours)
@@ -105,7 +105,7 @@ public:
     bool SetNpcMgrState(u8 stage, const stage::NpcEntry* entry); // 0x00605BEC
     // the angle the NPC turns back to after a talk (an inline function of the original; its copy lies in the shared
     // code)
-    DECOMP_EMIT_COPY void SetReturnAngle(const Angle* angle) // 0x00304008
+    void SetReturnAngle(const Angle* angle) // 0x00304008
     {
         m_ReturnAngle = *angle;
         m_HasReturnAngle = true;

@@ -17,7 +17,7 @@ public:
         : m_BlockX(blockX), m_BlockZ(blockZ), m_Arg(arg), m_pCallback(callback)
     {
     }
-    bool IsCandidateXZ(s32 x, s32 z) override; // 0x002D6BB8 slot 0x04
+    bool IsCandidateXZ(s32 x, s32 z); // 0x002D6BB8 slot 0x04
 
     s32 m_BlockX;          // 0x3C
     s32 m_BlockZ;          // 0x40

@@ -32,24 +32,24 @@ public:
     static const s32 RADIO_KEY_NUM = 4;
 
     explicit CellPhoneKeySet(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x004FDAE0
-    ~CellPhoneKeySet() override; // 0x004FDCA0 slot 0x00
+    ~CellPhoneKeySet(); // 0x004FDCA0 slot 0x00
     // 0x004FDBCC slot 0x04 (deleting dtor)
-    bool Initialize(s32 label) override; // 0x004FB9A8 slot 0x08
+    bool Initialize(s32 label); // 0x004FB9A8 slot 0x08
     // (the enter key as in GridKeySet::Update; the return key while a multi-tap goes on; the conversion key after the
     // kana before the cursor)
-    void Update() override; // 0x004FD2C8 slot 0x0C
-    void OnEvent(Widget* sender, s32 event) override; // 0x004FD730 slot 0x10
-    void SetVisible(bool visible) override; // 0x004FB8BC slot 0x14
-    bool IsVisible() override; // 0x004FD720 slot 0x18
+    void Update(); // 0x004FD2C8 slot 0x0C
+    void OnEvent(Widget* sender, s32 event); // 0x004FD730 slot 0x10
+    void SetVisible(bool visible); // 0x004FB8BC slot 0x14
+    bool IsVisible(); // 0x004FD720 slot 0x18
     // (the key sets of the other regions become the alphabet or the hiragana; kept in the keyboard setting; the radio key
     // and the caps toggle follow)
-    void SetLabel(s32 label) override; // 0x004FD50C slot 0x1C
-    lyt::ObjectEx* GetLayout() override; // 0x004FD718 slot 0x20
+    void SetLabel(s32 label); // 0x004FD50C slot 0x1C
+    lyt::ObjectEx* GetLayout(); // 0x004FD718 slot 0x20
 
     // the key set without caps
     s32 GetLowerLabel(s32 label); // 0x004FB98C
     // the character of the conversion key for the kana (the next form: dakuten, handakuten, small; 0: none)
-    DECOMP_EMIT_COPY u16 GetConvertChar(u16 c); // 0x0074759C
+    u16 GetConvertChar(u16 c); // 0x0074759C
 
     static const char* s_LayoutName;
     static const char* s_AnimN0S1;

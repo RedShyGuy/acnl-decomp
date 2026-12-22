@@ -61,7 +61,7 @@ bool pead::StringUtil::parseNonDecimal_<u64>(u64* out, Iterator& it, s32 base)
     if (!isParsed) {
         return false;
     }
-    if (out != nullptr) {
+    if (out != NULL) {
         *out = value;
     }
     return true;

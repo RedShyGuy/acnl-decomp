@@ -12,13 +12,17 @@ class DataStoreGetNewArrivedNotificationsParam : public ::nn::nex::_DDL_DataStor
 public:
     // (inline)
     DataStoreGetNewArrivedNotificationsParam() {}
-    virtual ~DataStoreGetNewArrivedNotificationsParam(); // 0x003CD06C slot 0x00
+    // 0x003CD06C slot 0x00
     // 0x003CD068 slot 0x04 (deleting dtor)
+    virtual ~DataStoreGetNewArrivedNotificationsParam()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreGetNewArrivedNotificationsParam, 0x18);
 
 // (out of line)
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreGetNewArrivedNotificationsParam>::Add(Message* pMessage, const nn::nex::DataStoreGetNewArrivedNotificationsParam& value);
+void DDLClassMetaType<DataStoreGetNewArrivedNotificationsParam>::Add(Message* pMessage, const nn::nex::DataStoreGetNewArrivedNotificationsParam& value);
 } // namespace nex
 } // namespace nn

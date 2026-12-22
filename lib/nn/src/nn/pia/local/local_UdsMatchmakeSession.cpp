@@ -1,4 +1,5 @@
 #include "nn/pia/local/local_UdsMatchmakeSession.h"
+#include "nn/nstd/nstd_String.h"
 #include <string.h>
 #include "nn/pia/common/common_CallContext.h"
 #include "nn/pia/common/common_NewArray.h"
@@ -32,7 +33,7 @@ bool nn::pia::local::UdsMatchmakeSession::IsBrowseCompleted()
     nn::Result result = m_pNetwork->GetScanNetworkAsyncResult();
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(ConvertResult(result));
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
 
@@ -58,7 +59,7 @@ bool nn::pia::local::UdsMatchmakeSession::IsBrowseCompleted()
             continue;
         }
         UdsSessionInfo* pInfo = m_pSessionInfoList->Add();
-        if (pInfo == nullptr) {
+        if (pInfo == NULL) {
             break;
         }
         pInfo->SetNetworkDescription(&m_ScanDescriptions[i]);
@@ -68,7 +69,7 @@ bool nn::pia::local::UdsMatchmakeSession::IsBrowseCompleted()
         resultNum++;
     }
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return true;
 }
 
@@ -82,13 +83,13 @@ bool nn::pia::local::UdsMatchmakeSession::IsCreateCompleted(u32* pSessionId)
     nn::Result result = m_pNetwork->GetCreateNetworkAsyncResult();
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(ConvertResult(result));
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return true;
     }
     *pSessionId = m_pNetwork->GetSessionId();
     m_Unknown0x4 = true;
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return true;
 }
 
@@ -120,7 +121,7 @@ nn::Result nn::pia::local::UdsMatchmakeSession::SetJoinSetting(const nn::pia::lo
     if (passphraseSize > LocalConnectNetworkSetting::PASSPHRASE_SIZE_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    memcpy(m_ConnectNetworkSetting.m_Passphrase, pPassphrase, passphraseSize);
+    nnnstdMemCpy(m_ConnectNetworkSetting.m_Passphrase, pPassphrase, passphraseSize);
     m_ConnectNetworkSetting.m_PassphraseSize = passphraseSize;
     m_NetworkDescription = *static_cast<const UdsNetworkDescription*>(pInfo->GetNetworkDescription());
     m_ConnectNetworkSetting.m_pDescription = &m_NetworkDescription;
@@ -139,21 +140,15 @@ nn::pia::local::UdsMatchmakeSession::UdsMatchmakeSession() : m_ConnectNetworkSet
 // 0x0041AC14 (deleting dtor)
 nn::pia::local::UdsMatchmakeSession::~UdsMatchmakeSession()
 {
-    if (m_pCreateNetworkSetting != nullptr) {
+    if (m_pCreateNetworkSetting != NULL) {
         common::DeleteObject(m_pCreateNetworkSetting);
-        m_pCreateNetworkSetting = nullptr;
+        m_pCreateNetworkSetting = NULL;
     }
-    if (m_pConnectNetworkSetting != nullptr) {
+    if (m_pConnectNetworkSetting != NULL) {
         common::DeleteObject(m_pConnectNetworkSetting);
-        m_pConnectNetworkSetting = nullptr;
+        m_pConnectNetworkSetting = NULL;
     }
-    m_pSessionInfoList = nullptr;
-}
-
-// 0x007311D4
-nn::pia::local::LocalConnectNetworkSetting* nn::pia::local::UdsMatchmakeSession::GetConnectNetworkSetting()
-{
-    return &m_ConnectNetworkSetting;
+    m_pSessionInfoList = NULL;
 }
 
 } // namespace local

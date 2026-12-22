@@ -39,7 +39,7 @@ public:
     // the kind of the window (Setup; from the menu): the animations of item_scrn and whether the player figure shows
     // (names are ours, after the menus; 0, 1, 6, 7, 9 show the player figure; the in/out animations: 0..1 item_scrn_in,
     // 2..4 _set, 5..8 _title, 9 _with_ltr)
-    enum Kind : u8
+    enum Kind
     {
         KIND_POCKETS = 0,         // the pockets (BsMenuItem)
         KIND_POCKETS_ISLAND = 1,  // the pockets on the island
@@ -118,7 +118,7 @@ public:
 
     // (inline, copies in the shared areas) the icon of the pocket slot
     // 0x00719858 (copy)
-    DECOMP_EMIT_COPY ItemDragIconNode* GetIconNode(u32 slot) // 0x00270080
+    ItemDragIconNode* GetIconNode(u32 slot) // 0x00270080
     {
         if (m_IsMulti) {
             return &m_MultiIcons[slot];
@@ -127,23 +127,23 @@ public:
     }
     // (inline, copies in the shared area) the item of the pocket slot; whether slot is a pocket slot (the parts of the
     // window have the indices 16..18); whether the window waits; whether it comes in or goes out
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetItem(u32 slot) // 0x007250B8
+    const SvFgName* GetItem(u32 slot) // 0x007250B8
     {
         return SvGetCurrentPlayer()->inventory.GetItem(slot);
     }
     // (a nop at the end falls into SvPlayerInventory::GetAppearance)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvPlayerInventory::ItemAppearance GetAppearance(u32 slot) // 0x00725210
+    SvPlayerInventory::ItemAppearance GetAppearance(u32 slot) // 0x00725210
     {
         return SvGetCurrentPlayer()->inventory.GetAppearance(slot);
     }
     // the first empty pocket slot (-1: none; a nop at the end falls into SvPlayerInventory::FindEmptySlot)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 FindEmptySlot() // 0x00724E50
+    s32 FindEmptySlot() // 0x00724E50
     {
         return SvGetCurrentPlayer()->inventory.FindEmptySlot();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsPocketSlot(u32 slot) const { return slot <= 15; } // 0x0071975C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsWaiting() const { return GetState() == &ItemDragWindow::State_Wait; } // 0x0071976C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsMoving() const // 0x007197BC
+    bool IsPocketSlot(u32 slot) const { return slot <= 15; } // 0x0071975C
+    bool IsWaiting() const { return GetState() == &ItemDragWindow::State_Wait; } // 0x0071976C
+    bool IsMoving() const // 0x007197BC
     {
         return (GetState() == &ItemDragWindow::State_ItemWinOut) | (GetState() == &ItemDragWindow::State_ItemWinIn);
     }
@@ -175,7 +175,7 @@ private:
     void State_IconChange2(); // 0x0026EF24 icon change2
 
     // the parts of the window, the player figure and the wallet are usable (or not, while the letter is shown)
-    DECOMP_ALWAYS_INLINE void SetPartsActive(bool active);
+    inline void SetPartsActive(bool active);
 
     static const Info s_StateInfos[8]; // 0x0087A1EC
 

@@ -54,14 +54,14 @@ class BasicBuilder : public ::FieldBuilder
 public:
     BasicBuilder(Field* field, const FgDataLoader* layout) : FieldBuilder(field), m_pLayout(layout) {}
 
-    void SetupHeights() override;
-    void Setup10() override;
-    void ClearItems() override;
-    void SetupItems() override;
-    void Setup1C() override;
-    void Setup20() override;
-    void Setup24() override;
-    void SetupGrass() override;
+    void SetupHeights();
+    void Setup10();
+    void ClearItems();
+    void SetupItems();
+    void Setup1C();
+    void Setup20();
+    void Setup24();
+    void SetupGrass();
 
     const FgDataLoader* m_pLayout; // 0x8 the items of the grounds (NULL: none)
 };
@@ -71,9 +71,9 @@ class CampNpcBuilder : public BasicBuilder
 {
 public:
     CampNpcBuilder(Field* field, const FgDataLoader* layout) : BasicBuilder(field, layout) {}
-    ~CampNpcBuilder() override;
+    ~CampNpcBuilder();
 
-    void SetupBlocks() override;
+    void SetupBlocks();
 };
 
 // the grounds of the blocks from a stage layout
@@ -84,9 +84,9 @@ public:
         : BasicBuilder(field, layout), m_pFieldLayout(fieldLayout)
     {
     }
-    ~ElmFieldBuilder() override;
+    ~ElmFieldBuilder();
 
-    void SetupBlocks() override;
+    void SetupBlocks();
 
     const stage::FieldLayout* m_pFieldLayout; // 0xC
 };
@@ -96,9 +96,9 @@ class ShopGraceBuilder : public BasicBuilder
 {
 public:
     ShopGraceBuilder(Field* field, const FgDataLoader* layout) : BasicBuilder(field, layout) {}
-    ~ShopGraceBuilder() override;
+    ~ShopGraceBuilder();
 
-    void SetupBlocks() override;
+    void SetupBlocks();
 };
 
 // the Happy Home Showcase: the flowers of the layout in the colors of the section
@@ -109,9 +109,9 @@ public:
         : ElmFieldBuilder(field, layout, fieldLayout)
     {
     }
-    ~ExhibitionBuilder() override;
+    ~ExhibitionBuilder();
 
-    void SetupItems() override;
+    void SetupItems();
 };
 
 // the fossil rooms of the museum: the stands of the fossils that are not donated
@@ -122,9 +122,9 @@ public:
         : ElmFieldBuilder(field, layout, fieldLayout)
     {
     }
-    ~MuseumFossilBuilder() override;
+    ~MuseumFossilBuilder();
 
-    void SetupItems() override;
+    void SetupItems();
 };
 
 // the art rooms of the museum: only the donated sculptures
@@ -135,9 +135,9 @@ public:
         : ElmFieldBuilder(field, layout, fieldLayout)
     {
     }
-    ~MuseumPictureBuilder() override;
+    ~MuseumPictureBuilder();
 
-    void SetupItems() override;
+    void SetupItems();
 };
 
 // a room of a house of the players (the last structure that was entered): its ground and its items
@@ -145,10 +145,10 @@ class ModelHouseFieldBuilder : public BasicBuilder
 {
 public:
     ModelHouseFieldBuilder(Field* field, const FgDataLoader* layout) : BasicBuilder(field, layout) {}
-    ~ModelHouseFieldBuilder() override;
+    ~ModelHouseFieldBuilder();
 
-    void SetupBlocks() override;
-    void SetupItems() override;
+    void SetupBlocks();
+    void SetupItems();
 };
 
 // the town at the start of the game: the grounds, the items and the grass of the town map
@@ -156,11 +156,11 @@ class VillagePrologueBuilder : public BasicBuilder
 {
 public:
     VillagePrologueBuilder(Field* field, const FgDataLoader* layout) : BasicBuilder(field, layout) {}
-    ~VillagePrologueBuilder() override;
+    ~VillagePrologueBuilder();
 
-    void SetupBlocks() override;
-    void SetupItems() override;
-    void SetupGrass() override;
+    void SetupBlocks();
+    void SetupItems();
+    void SetupGrass();
 };
 
 // the items of the layout with the flowers of the section (ExhibitionBuilder)
@@ -667,7 +667,7 @@ Field* FieldFactory::CreateBase(sead::Heap* heap, s32 width, s32 height)
 // 0x002025B0 (name is ours)
 u16 FieldFactory::GetRandomAcre(u8 kind, sead::Random* random)
 {
-    u16 acres[7] = {};
+    u16 acres[7] = {0};
     u32 num = 0;
     for (u32 acre = 0; acre <= ACRE_MAX; acre++) {
         if (kind == Func6060E8(static_cast<u16>(acre)) && num < 7) {

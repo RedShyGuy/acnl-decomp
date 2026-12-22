@@ -72,7 +72,7 @@ void* sead::DefaultGfxMemoryMgrCtr::allocate(u32 area, u32 kind, u32, s32 size)
             mVramACurrent = addr + size;
             return reinterpret_cast<void*>(addr);
         }
-        return nullptr;
+        return NULL;
     }
     if (area == AREA_VRAM_B) {
         s32 addr = roundUp(mVramBCurrent, alignment);
@@ -80,9 +80,9 @@ void* sead::DefaultGfxMemoryMgrCtr::allocate(u32 area, u32 kind, u32, s32 size)
             mVramBCurrent = addr + size;
             return reinterpret_cast<void*>(addr);
         }
-        return nullptr;
+        return NULL;
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0054BAB0 slot 0x0C (name is ours)

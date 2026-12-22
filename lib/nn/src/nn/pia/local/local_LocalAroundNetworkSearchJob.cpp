@@ -68,7 +68,7 @@ void nn::pia::local::LocalAroundNetworkSearchJob::LifeTimeProcess()
     }
     m_LifeTimeTime.SetNow();
     common::CriticalSection& criticalSection = GetManager()->m_CriticalSection;
-    criticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(criticalSection);
     for (u32 i = 0; i < LocalAroundNetworkSearchManager::AROUND_NETWORK_STATUS_NUM; i++) {
         LocalAroundNetworkSearchManager::AroundNetworkStatus* pStatus = GetManager()->GetAroundNetworkStatus(i);
         if (pStatus->m_LifeTime == 0) {
@@ -83,7 +83,6 @@ void nn::pia::local::LocalAroundNetworkSearchJob::LifeTimeProcess()
             pStatus->m_LifeTime -= elapsed;
         }
     }
-    criticalSection.Unlock();
 }
 
 // 0x004215F8 | fefates:bytes [tier B]
@@ -312,16 +311,16 @@ void nn::pia::local::LocalAroundNetworkSearchJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
     LocalAroundNetworkSearchBackgroundJob* pBackgroundJob = GetManager()->m_pBackgroundJob;
-    if (pBackgroundJob != nullptr) {
+    if (pBackgroundJob != NULL) {
         pBackgroundJob->m_IsCancelRequested = true;
         pBackgroundJob->WaitForCompletion(2);
         pBackgroundJob->Cleanup();
     }
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -337,7 +336,7 @@ nn::Result nn::pia::local::LocalAroundNetworkSearchJob::Startup(nn::pia::common:
 
 // 0x00422B58
 nn::pia::local::LocalAroundNetworkSearchJob::LocalAroundNetworkSearchJob()
-    : m_pCallContext(nullptr), m_SendTime(), m_SearchStartTime(), m_LifeTimeTime(), m_SearchIntervalMsec(0)
+    : m_pCallContext(NULL), m_SendTime(), m_SearchStartTime(), m_LifeTimeTime(), m_SearchIntervalMsec(0)
 {
     m_pBackgroundCallContext = common::NewObject<common::CallContext>();
 }
@@ -346,15 +345,9 @@ nn::pia::local::LocalAroundNetworkSearchJob::LocalAroundNetworkSearchJob()
 // 0x00422BC4 (deleting dtor)
 nn::pia::local::LocalAroundNetworkSearchJob::~LocalAroundNetworkSearchJob()
 {
-    if (m_pBackgroundCallContext != nullptr) {
+    if (m_pBackgroundCallContext != NULL) {
         common::DeleteObject(m_pBackgroundCallContext);
     }
-}
-
-// 0x007316C0
-void nn::pia::local::LocalAroundNetworkSearchJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

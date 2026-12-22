@@ -1,7 +1,7 @@
 #include "Sound/dSoundObjRiver.h"
 #include "Sound/dSoundMgr.h"
 #include "Sound/dSoundRiverMgr.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // farther away the object does not count

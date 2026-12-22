@@ -19,7 +19,7 @@ class AcInsectFishPlate : public ::DemoActor, public ::script::ITalkRecept
 {
 public:
     // the steps of the talk (m_Step)
-    enum Step : u8
+    enum Step
     {
         STEP_NONE = 0,
         STEP_OPEN_MENU = 1,    // the explanation plates are opened
@@ -39,12 +39,12 @@ public:
     AcInsectFishPlate() {}
     // 0x002C5034 (deleting dtor)
     virtual ~AcInsectFishPlate(); // 0x002C5050 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002C4C4C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002C4DCC slot 0x18
-    oml::framework::Result Calc() override; // 0x002C4CB8 slot 0x24
-    oml::framework::Result Draw() override; // 0x002C4C44 slot 0x30
-    bool vf_0x48(DemoActor* actor) override; // 0x0071F8F8 slot 0x48
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x002C4DE8 slot 0x50
+    oml::framework::Result Initialize(); // 0x002C4C4C slot 0x0C
+    oml::framework::Result Finalize(); // 0x002C4DCC slot 0x18
+    oml::framework::Result Calc(); // 0x002C4CB8 slot 0x24
+    oml::framework::Result Draw(); // 0x002C4C44 slot 0x30
+    bool vf_0x48(DemoActor* actor); // 0x0071F8F8 slot 0x48
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x002C4DE8 slot 0x50
 
     // the argument of a plate (only called by the museum modules ModuleMusIns / ModuleMusFish)
     static u32 MakeArg(bool isInsect, u32 part, u32 room); // 0x002C4A8C

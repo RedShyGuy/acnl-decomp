@@ -22,7 +22,7 @@ void nn::pia::transport::AnalysisPrinter::Write(const char* format, ...)
     va_start(args, format);
     vsprintf(s_Buffer, format, args);
     va_end(args);
-    if (s_Callback != nullptr) {
+    if (s_Callback != NULL) {
         s_Callback(s_Buffer);
     }
 }

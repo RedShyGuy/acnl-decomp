@@ -18,7 +18,14 @@ class AtomicCounter
 public:
     AtomicCounter() : mValue(0) {}
     // the value before the increment
-    u32 increment() { return __atomic_fetch_add(&mValue, 1, __ATOMIC_RELAXED); }
+    u32 increment()
+    {
+        u32 value;
+        do {
+            value = __ldrex(&mValue);
+        } while (__strex(value + 1, &mValue));
+        return value;
+    }
 
     u32 mValue;
 };
@@ -42,7 +49,7 @@ public:
     };
     typedef IDelegate1<const AllocFailedCallbackArg*> AllocFailedCallback;
 
-    HeapMgr() : mAllocFailedCallback(nullptr) {}
+    HeapMgr() : mAllocFailedCallback(NULL) {}
     virtual ~HeapMgr(); // 0x0055F318 slot 0x04
     // 0x0055F314 slot 0x08 (deleting dtor)
 
@@ -62,7 +69,7 @@ public:
     static void callAllocFailedCallback_(HeapMgr* mgr, Heap* heap, u32 requestSize, s32 requestAlignment, u32 allocSize,
                                          s32 allocAlignment)
     {
-        if (mgr != nullptr && mgr->mAllocFailedCallback != nullptr) {
+        if (mgr != NULL && mgr->mAllocFailedCallback != NULL) {
             AllocFailedCallbackArg arg = {heap, requestSize, requestAlignment, allocSize, allocAlignment};
             mgr->mAllocFailedCallback->invoke(&arg);
         }
@@ -88,7 +95,7 @@ class ScopedCurrentHeapSetter
 public:
     explicit ScopedCurrentHeapSetter(Heap* heap)
     {
-        if (heap != nullptr) {
+        if (heap != NULL) {
             mPrevHeap = HeapMgr::s_pInstance->setCurrentHeap_(heap);
         } else {
             mPrevHeap = reinterpret_cast<Heap*>(1);

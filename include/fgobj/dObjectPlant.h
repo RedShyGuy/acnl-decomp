@@ -18,7 +18,7 @@ public:
 
     virtual ~ObjectPlant(); // 0x00592EB8 slot 0x00
     // 0x00592E88 (deleting dtor)
-    s32 Execute() override; // 0x00592DB8 slot 0x20
+    s32 Execute(); // 0x00592DB8 slot 0x20
 
     u8 m_Frame; // 0x124
 };

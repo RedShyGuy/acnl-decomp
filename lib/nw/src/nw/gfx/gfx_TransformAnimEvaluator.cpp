@@ -66,7 +66,7 @@ u32 nw::gfx::TransformAnimEvaluator::Initialize(const anim::res::ResAnim& animDa
     SetAnimData(animData);
 
     void* pBuffer = GetAllocator()->Alloc(maxMembers * sizeof(int), 4);
-    if (pBuffer == nullptr) {
+    if (pBuffer == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (!(result & RESULT_FAILURE_MASK)) {
@@ -75,7 +75,7 @@ u32 nw::gfx::TransformAnimEvaluator::Initialize(const anim::res::ResAnim& animDa
             m_BindIndices = bindIndices;
         }
         pBuffer = GetAllocator()->Alloc(maxMemberAnims * sizeof(int), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (!(result & RESULT_FAILURE_MASK)) {
@@ -89,7 +89,7 @@ u32 nw::gfx::TransformAnimEvaluator::Initialize(const anim::res::ResAnim& animDa
 
     if (allocateCache) {
         pBuffer = GetAllocator()->Alloc(maxMemberAnims * sizeof(CalculatedTransform), 4);
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             result |= RESULT_FAILURE_MASK;
         }
         if (result & RESULT_FAILURE_MASK) {
@@ -124,7 +124,7 @@ void nw::gfx::TransformAnimEvaluator::UpdateCache()
 // 0x004A1664 slot 0x30 (name is ours)
 void nw::gfx::TransformAnimEvaluator::SetCacheBuffer(void* pBuffer, u32 size)
 {
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         const s32 count = size / sizeof(CalculatedTransform);
         {
             ut::MoveArray<CalculatedTransform> cacheTransforms(pBuffer, count);
@@ -212,7 +212,7 @@ nw::gfx::TransformAnimEvaluator::~TransformAnimEvaluator()
 const anim::AnimResult* nw::gfx::TransformAnimEvaluator::GetResultCommon(void* pTarget, int memberIdx, bool isComplete) const
 {
     if (!HasMemberAnim(memberIdx)) {
-        return nullptr;
+        return NULL;
     }
     CalculatedTransform* pTransform = static_cast<CalculatedTransform*>(pTarget);
     if (!m_CacheTransforms.empty() && !m_IsCacheDirty && m_AnimData.IsValid()) {

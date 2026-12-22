@@ -30,12 +30,6 @@ nn::pia::local::LocalKickoutManageJob::~LocalKickoutManageJob()
     // empty (in the original too)
 }
 
-// 0x007311E4
-void nn::pia::local::LocalKickoutManageJob::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

@@ -17,14 +17,14 @@ public:
     {
     }
     // whether the class is the one of typeInfo or derives from it
-    DECOMP_EMIT_COPY virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0075099C (name is ours)
+    virtual bool isKindOf(const RuntimeTypeInfo::Interface* typeInfo) const // 0x0075099C (name is ours)
     {
         if (typeInfo == getTypeInfoStatic()) {
             return true;
         }
         return TaskParameter::isKindOf(typeInfo);
     }
-    DECOMP_EMIT_COPY virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x00750950 (name is ours)
+    virtual const RuntimeTypeInfo::Interface* getTypeInfo() const // 0x00750950 (name is ours)
     {
         return getTypeInfoStatic();
     }

@@ -14,7 +14,7 @@
 
 namespace {
 // (inline) a file of the save data archive is deleted
-DECOMP_ALWAYS_INLINE void DeleteFile(const char* path)
+inline void DeleteFile(const char* path)
 {
     nn::fs::detail::GetGlobalFileSystemBase()->TryDeleteFile(path);
 }

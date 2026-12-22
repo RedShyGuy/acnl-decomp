@@ -21,8 +21,12 @@ public:
         m_uiParam2 = 0;
         m_uiParam3 = 0;
     }
-    virtual ~NotificationEvent(); // 0x003873E0 slot 0x00
+    // 0x003873E0 slot 0x00
     // 0x003873C0 slot 0x04 (deleting dtor)
+    virtual ~NotificationEvent()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(NotificationEvent, 0x24);
 

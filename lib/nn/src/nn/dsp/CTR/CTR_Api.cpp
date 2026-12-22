@@ -37,10 +37,8 @@ const s64 LOCK_WAIT_MSEC = 1;
 // the priority of the sleep callback among the ones of the applet library
 const s32 SLEEP_ACCEPTED_PRIORITY = 0x8000;
 
-// 0x008B3F3C
-const nn::Handle CURRENT_PROCESS(nn::PSEUDO_HANDLE_CURRENT_PROCESS);
 // 0x008B3F40
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
 
 const char SERVICE_NAME[] = "dsp::DSP";
 
@@ -205,7 +203,7 @@ nn::Result FlushDataCache(unsigned address, unsigned size)
     if (s_pDsp == 0) {
         return RESULT_NOT_INITIALIZED;
     }
-    return s_pDsp->FlushDataCache(CURRENT_PROCESS, address, size);
+    return s_pDsp->FlushDataCache(PSEUDO_HANDLE_CURRENT_PROCESS, address, size);
 }
 
 // 0x00351280 | nintendogs:callgraph [tier A]
@@ -215,11 +213,11 @@ nn::Result Initialize()
         return nn::Result();
     }
     nn::Result result = nn::srv::Initialize();
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     result = nn::srv::GetServiceHandle(&s_Session, SERVICE_NAME, strlen(SERVICE_NAME), 0);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     s_pDsp = &s_Dsp;

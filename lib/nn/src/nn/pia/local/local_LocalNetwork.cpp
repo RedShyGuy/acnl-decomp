@@ -50,9 +50,9 @@ inline void ResetJob(common::Job* pJob)
 template <typename T>
 inline void DeleteJob(T*& pJob)
 {
-    if (pJob != nullptr) {
+    if (pJob != NULL) {
         common::DeleteObject(pJob);
-        pJob = nullptr;
+        pJob = NULL;
     }
 }
 } // namespace
@@ -102,31 +102,31 @@ nn::Result nn::pia::local::LocalNetwork::Initialize(const nn::pia::local::LocalN
 // 0x00414C50 | fefates:bytes-fuzzy [tier B]
 void nn::pia::local::LocalNetwork::CleanupJobs()
 {
-    if (m_pCreateNetworkJob != nullptr) {
+    if (m_pCreateNetworkJob != NULL) {
         m_pCreateNetworkJob->Cleanup();
         m_pCreateNetworkJob->Reset(false);
     }
-    if (m_pDestroyNetworkJob != nullptr) {
+    if (m_pDestroyNetworkJob != NULL) {
         m_pDestroyNetworkJob->Cleanup();
         m_pDestroyNetworkJob->Reset(false);
     }
-    if (m_pScanNetworkJob != nullptr) {
+    if (m_pScanNetworkJob != NULL) {
         m_pScanNetworkJob->Cleanup();
         m_pScanNetworkJob->Reset(false);
     }
-    if (m_pConnectNetworkJob != nullptr) {
+    if (m_pConnectNetworkJob != NULL) {
         m_pConnectNetworkJob->Cleanup();
         m_pConnectNetworkJob->Reset(false);
     }
-    if (m_pDisconnectNetworkJob != nullptr) {
+    if (m_pDisconnectNetworkJob != NULL) {
         m_pDisconnectNetworkJob->Cleanup();
         m_pDisconnectNetworkJob->Reset(false);
     }
-    if (m_pForceDisconnectNetworkJob != nullptr) {
+    if (m_pForceDisconnectNetworkJob != NULL) {
         m_pForceDisconnectNetworkJob->Cleanup();
         m_pForceDisconnectNetworkJob->Reset(false);
     }
-    if (m_pBackgroundProcessJob != nullptr) {
+    if (m_pBackgroundProcessJob != NULL) {
         m_pBackgroundProcessJob->m_IsCancelRequested = true;
         m_pBackgroundProcessJob->WaitForCompletion(2);
         m_pBackgroundProcessJob->Cleanup();
@@ -248,7 +248,7 @@ nn::Result nn::pia::local::LocalNetwork::CreateInstance()
     if (!IsDuringSetup()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new LocalNetwork();
@@ -281,21 +281,21 @@ nn::Result nn::pia::local::LocalNetwork::InitializeCore(const nn::pia::local::Ud
     if (setting.m_ReceiveBufferSize < RECEIVE_BUFFER_SIZE_MIN || (setting.m_ReceiveBufferSize & (RECEIVE_BUFFER_ALIGNMENT - 1)) != 0) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (setting.m_pReceiveBuffer != nullptr && (reinterpret_cast<uptr>(setting.m_pReceiveBuffer) & (RECEIVE_BUFFER_ALIGNMENT - 1)) != 0) {
+    if (setting.m_pReceiveBuffer != NULL && (reinterpret_cast<uptr>(setting.m_pReceiveBuffer) & (RECEIVE_BUFFER_ALIGNMENT - 1)) != 0) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (setting.m_ScanBufferSize < SCAN_BUFFER_SIZE_MIN || (setting.m_ReceiveOption & 1) == 0) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pSetting == nullptr) {
+    if (m_pSetting == NULL) {
         m_pSetting = ::new (pead::AllocMemory(sizeof(UdsNetworkSetting), common::HeapManager::GetHeap())) UdsNetworkSetting(setting);
     }
-    if (m_pDescriptions == nullptr) {
+    if (m_pDescriptions == NULL) {
         m_pDescriptions = common::NewArray<UdsNetworkDescription>(NETWORK_DESCRIPTION_NUM);
     }
     m_ReceiveBufferSize = setting.m_ReceiveBufferSize;
-    if (m_pReceiveBuffer == nullptr) {
-        if (setting.m_pReceiveBuffer != nullptr) {
+    if (m_pReceiveBuffer == NULL) {
+        if (setting.m_pReceiveBuffer != NULL) {
             m_pReceiveBuffer = setting.m_pReceiveBuffer;
             m_IsReceiveBufferExternal = true;
         } else {
@@ -304,10 +304,10 @@ nn::Result nn::pia::local::LocalNetwork::InitializeCore(const nn::pia::local::Ud
         }
     }
     m_ScanBufferSize = setting.m_ScanBufferSize;
-    if (m_pScanBuffer == nullptr) {
+    if (m_pScanBuffer == NULL) {
         m_pScanBuffer = common::NewArray<u8>(m_ScanBufferSize);
     }
-    if (m_pNetworkManager == nullptr) {
+    if (m_pNetworkManager == NULL) {
         m_pNetworkManager = common::NewObject<UdsNetworkManager>();
     }
     nn::Result result = m_pNetworkManager->Initialize(m_pSetting);
@@ -315,7 +315,7 @@ nn::Result nn::pia::local::LocalNetwork::InitializeCore(const nn::pia::local::Ud
         return result;
     }
     if (setting.m_IsHostMigrationEnabled) {
-        if (m_pMigrationManager == nullptr) {
+        if (m_pMigrationManager == NULL) {
             m_pMigrationManager = common::NewObject<UdsMigrationManagerNew>();
         }
         result = m_pMigrationManager->Initialize();
@@ -324,7 +324,7 @@ nn::Result nn::pia::local::LocalNetwork::InitializeCore(const nn::pia::local::Ud
         }
     }
     if (setting.m_IsAroundNetworkSearchEnabled) {
-        if (m_pAroundNetworkSearchManager == nullptr) {
+        if (m_pAroundNetworkSearchManager == NULL) {
             m_pAroundNetworkSearchManager = common::NewObject<UdsAroundNetworkSearchManager>();
         }
         result = m_pAroundNetworkSearchManager->Initialize();
@@ -343,12 +343,12 @@ nn::Result nn::pia::local::LocalNetwork::InitializeCore(const nn::pia::local::Ud
 // 0x004157F8 | fefates:bytes [tier B]
 void nn::pia::local::LocalNetwork::DestroyInstance()
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         return;
     }
     s_pInstance->Finalize();
     delete s_pInstance;
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x00415838 | fefates:bytes [tier B]
@@ -546,10 +546,10 @@ nn::Result nn::pia::local::LocalNetwork::GetScanNetworkAsyncResult() const
 // 0x00415E04
 nn::Result nn::pia::local::LocalNetwork::GetAsyncResult(u8 asyncType) const
 {
-    if (m_AsyncType != asyncType || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == asyncType && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x00415E38 (name is ours)
@@ -575,7 +575,7 @@ nn::Result nn::pia::local::LocalNetwork::GetNetworkDescription(nn::pia::local::L
 nn::pia::local::LocalNetworkDescription* nn::pia::local::LocalNetwork::GetNetworkDescription(u32 index)
 {
     if (!s_IsInitialized || index >= m_DescriptionNum || m_Unknown0x4) {
-        return nullptr;
+        return NULL;
     }
     return &m_pDescriptions[index];
 }
@@ -694,14 +694,14 @@ bool nn::pia::local::LocalNetwork::IsDisconnectNetworkAsyncCompleted() const
 // 0x004161C0 | fefates:bytes [tier B]
 void nn::pia::local::LocalNetwork::UnregisterUpdateEventCallback()
 {
-    m_UpdateEventCallback = nullptr;
-    m_pUpdateEventCallbackArg = nullptr;
+    m_UpdateEventCallback = NULL;
+    m_pUpdateEventCallbackArg = NULL;
 }
 
 // 0x004161D0 | fefates:bytes [tier B]
 void nn::pia::local::LocalNetwork::ProcessUpdateEventDisconnected(u8 transportId)
 {
-    if (m_UpdateEventCallback == nullptr) {
+    if (m_UpdateEventCallback == NULL) {
         return;
     }
     m_UpdateEventCallback(LOCAL_UPDATE_EVENT_DISCONNECTED, transportId, m_pUpdateEventCallbackArg);
@@ -710,7 +710,7 @@ void nn::pia::local::LocalNetwork::ProcessUpdateEventDisconnected(u8 transportId
 // 0x004161EC | fefates:bytes [tier B]
 void nn::pia::local::LocalNetwork::ProcessUpdateEventMigrationStarted()
 {
-    if (m_UpdateEventCallback == nullptr) {
+    if (m_UpdateEventCallback == NULL) {
         return;
     }
     m_UpdateEventCallback(LOCAL_UPDATE_EVENT_MIGRATION_STARTED, m_pNetworkManager->m_LocalTransportId, m_pUpdateEventCallbackArg);
@@ -769,47 +769,47 @@ void nn::pia::local::LocalNetwork::Finalize()
 {
     Cleanup();
     DestroyJobs();
-    if (m_pNetworkManager != nullptr) {
+    if (m_pNetworkManager != NULL) {
         m_pNetworkManager->Finalize();
         DeleteJob(m_pNetworkManager);
     }
-    if (m_pMigrationManager != nullptr) {
+    if (m_pMigrationManager != NULL) {
         m_pMigrationManager->Finalize();
         DeleteJob(m_pMigrationManager);
     }
-    if (m_pAroundNetworkSearchManager != nullptr) {
+    if (m_pAroundNetworkSearchManager != NULL) {
         m_pAroundNetworkSearchManager->Finalize();
         DeleteJob(m_pAroundNetworkSearchManager);
     }
-    if (m_pDescriptions != nullptr) {
+    if (m_pDescriptions != NULL) {
         common::DeleteArray(m_pDescriptions);
-        m_pDescriptions = nullptr;
+        m_pDescriptions = NULL;
     }
-    if (m_pSetting != nullptr) {
+    if (m_pSetting != NULL) {
         pead::FreeMemory(m_pSetting);
-        m_pSetting = nullptr;
+        m_pSetting = NULL;
     }
-    if (m_pScanBuffer != nullptr) {
+    if (m_pScanBuffer != NULL) {
         pead::FreeMemory(m_pScanBuffer);
-        m_pScanBuffer = nullptr;
+        m_pScanBuffer = NULL;
     }
-    if (m_pReceiveBuffer != nullptr) {
+    if (m_pReceiveBuffer != NULL) {
         if (!m_IsReceiveBufferExternal) {
             pead::FreeMemory(m_pReceiveBuffer);
         }
-        m_pReceiveBuffer = nullptr;
+        m_pReceiveBuffer = NULL;
     }
     s_IsInitialized = false;
 }
 
 // 0x004164D0 | fefates:bytes [tier B]
 nn::pia::local::LocalNetwork::LocalNetwork()
-    : m_Unknown0x4(false), m_pSetting(nullptr), m_pDescriptions(nullptr), m_DescriptionNum(0), m_pNetworkManager(nullptr), m_pMigrationManager(nullptr),
-      m_pAroundNetworkSearchManager(nullptr), m_pCreateNetworkJob(nullptr), m_pDestroyNetworkJob(nullptr), m_pScanNetworkJob(nullptr),
-      m_pConnectNetworkJob(nullptr), m_pDisconnectNetworkJob(nullptr), m_pForceDisconnectNetworkJob(nullptr), m_pBackgroundProcessJob(nullptr),
-      m_pReceiveBuffer(nullptr), m_ReceiveBufferSize(0), m_IsReceiveBufferExternal(false), m_pScanBuffer(nullptr), m_ScanBufferSize(0),
-      m_CriticalSection(-1), m_DisconnectReason(0), m_CallContext(), m_AsyncType(ASYNC_TYPE_NONE), m_UpdateEventCallback(nullptr),
-      m_pUpdateEventCallbackArg(nullptr), m_ParticipationState(PARTICIPATION_STATE_NONE), m_IsScanned(false)
+    : m_Unknown0x4(false), m_pSetting(NULL), m_pDescriptions(NULL), m_DescriptionNum(0), m_pNetworkManager(NULL), m_pMigrationManager(NULL),
+      m_pAroundNetworkSearchManager(NULL), m_pCreateNetworkJob(NULL), m_pDestroyNetworkJob(NULL), m_pScanNetworkJob(NULL),
+      m_pConnectNetworkJob(NULL), m_pDisconnectNetworkJob(NULL), m_pForceDisconnectNetworkJob(NULL), m_pBackgroundProcessJob(NULL),
+      m_pReceiveBuffer(NULL), m_ReceiveBufferSize(0), m_IsReceiveBufferExternal(false), m_pScanBuffer(NULL), m_ScanBufferSize(0),
+      m_CriticalSection(-1), m_DisconnectReason(0), m_CallContext(), m_AsyncType(ASYNC_TYPE_NONE), m_UpdateEventCallback(NULL),
+      m_pUpdateEventCallbackArg(NULL), m_ParticipationState(PARTICIPATION_STATE_NONE), m_IsScanned(false)
 {
     m_IsExtApplication = nn::os::CTR::IsRunningAsExtApplication();
     m_LastSendTick = nn::svc::GetSystemTick();
@@ -831,15 +831,6 @@ u32 nn::pia::local::LocalNetwork::GetSessionId() const
     return m_pNetworkManager->m_SessionId;
 }
 
-// 0x0072FBEC
-nn::Result nn::pia::local::LocalNetwork::GetStationInfo(nn::pia::local::LocalStationInfo* pInfo, const nn::pia::common::StationAddress& address) const
-{
-    if (!common::IsValidPointer(pInfo)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    return m_pNetworkManager->GetStationInfo(pInfo, address);
-}
-
 // 0x0072FC1C (name is ours)
 nn::Result nn::pia::local::LocalNetwork::GetLinkLevel(u8* pLevel, u32 index)
 {
@@ -854,12 +845,6 @@ nn::Result nn::pia::local::LocalNetwork::GetLinkLevel(u8* pLevel, u32 index)
     nn::Result result = m_pNetworkManager->GetLinkLevel(pLevel, index, m_pScanBuffer);
     criticalSection.Unlock();
     return result;
-}
-
-// 0x0072FCF0 (name is ours)
-u8 nn::pia::local::LocalNetwork::GetChannel() const
-{
-    return m_pNetworkManager->GetChannel();
 }
 
 // 0x0072FD00 | fefates:bytes-fuzzy [tier B]
@@ -926,12 +911,6 @@ bool nn::pia::local::LocalNetwork::IsAsyncRunning() const
     return m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS;
 }
 
-// 0x0072FF24 (name is ours)
-u32 nn::pia::local::LocalNetwork::CreateLocalCommunicationId(u32 uniqueId, bool isDemo) const
-{
-    return m_pNetworkManager->CreateLocalCommunicationId(uniqueId, isDemo);
-}
-
 // 0x0072FF34 (name is ours)
 u8 nn::pia::local::LocalNetwork::GetParticipationState() const
 {
@@ -962,19 +941,13 @@ u32 nn::pia::local::LocalNetwork::GetSessionId(const nn::pia::local::LocalNetwor
     common::CriticalSection& criticalSection = s_pInstance->m_pNetworkManager->m_SystemDataCriticalSection;
     criticalSection.Lock();
     const LocalBeaconSystemData* pSystemData = s_pInstance->m_pNetworkManager->GetSystemData(pDescription);
-    if (pSystemData == nullptr) {
+    if (pSystemData == NULL) {
         criticalSection.Unlock();
         return 0;
     }
     u32 sessionId = pSystemData->m_SessionId;
     criticalSection.Unlock();
     return sessionId;
-}
-
-// 0x00730034
-void nn::pia::local::LocalNetwork::vf_0x08()
-{
-    // empty (in the original too)
 }
 
 // 0x00730038 | fefates:bytes [tier B]

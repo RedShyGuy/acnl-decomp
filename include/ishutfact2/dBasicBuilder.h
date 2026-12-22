@@ -24,17 +24,17 @@ public:
         : FieldBuilder(field), m_pRandom(random), m_pTourData(tourData)
     {
     }
-    ~BasicBuilder() override;
+    ~BasicBuilder();
 
-    void SetupBlocks() override;
-    void SetupHeights() override;
-    void Setup10() override;
-    void ClearItems() override;
-    void SetupItems() override;
-    void Setup1C() override;
-    void Setup20() override;
-    void Setup24() override;
-    void SetupGrass() override;
+    void SetupBlocks();
+    void SetupHeights();
+    void Setup10();
+    void ClearItems();
+    void SetupItems();
+    void Setup1C();
+    void Setup20();
+    void Setup24();
+    void SetupGrass();
 
     sead::Random* m_pRandom; // 0x08 the random numbers of the tour (from TourData::m_Seed)
     TourData* m_pTourData;   // 0x0C

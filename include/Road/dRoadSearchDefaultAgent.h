@@ -10,7 +10,7 @@
 class RoadSearchDefaultAgent : public ::RoadSearchAgent
 {
 public:
-    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to) override; // 0x007262C8 slot 0x00
+    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to); // 0x007262C8 slot 0x00
     // the distance from node to goal
-    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal) override; // 0x0072628C slot 0x04
+    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal); // 0x0072628C slot 0x04
 };

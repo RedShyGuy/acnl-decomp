@@ -23,7 +23,7 @@ public:
     static const u16 BRANCH_NO_FREE_SLOT = 56;     // 1: no slot of the pockets is left (CountFreeSlotsAfterPaying)
 
     // the parameter of EVENT_CAMERA
-    enum CameraEvent : u8 {
+    enum CameraEvent {
         CAMERA_EVENT_FOCUS_ITEM = 0,               // FocusOnItem
         CAMERA_EVENT_START = 1,                    // NpcTalkRecept::StartCamera(true)
         CAMERA_EVENT_LOOK_AT_ITEM = 2,             // m_IsLookAtItem set, FocusOnItem
@@ -35,26 +35,26 @@ public:
     // 0x001C0770 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x001C06C0 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual ~ShopNpcTalkRecept();
-    void OnMessageStart(script::TalkLabel* message) override; // 0x001BFC70 slot 0x9C
-    void vf_0x100() override; // 0x001BFC04 slot 0x100
-    void vf_0x110() override; // 0x001BFA94 slot 0x110
+    void OnMessageStart(script::TalkLabel* message); // 0x001BFC70 slot 0x9C
+    void vf_0x100(); // 0x001BFC04 slot 0x100
+    void vf_0x110(); // 0x001BFA94 slot 0x110
     // 0x001BF850 slot 0x11C
     // 0x001BF848 (thunk)
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override;
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x001BFA00 slot 0x120
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node);
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x001BFA00 slot 0x120
     // the slots of m_State: the event 7 goes to 0x170 + 4 * state, the branches 96..105 to 0x188 + 40 * state (only
     // 96 and 97 for the states 3 and 5, none for 4)
-    s32 vf_0x140(u16 param0, u16 param1) override; // 0x001BFB8C slot 0x140
-    s32 vf_0x144(u32* index, u32 param) override; // 0x001C0094 slot 0x144
-    s32 vf_0x148(u32* index, u32 param) override; // 0x001C0100 slot 0x148
-    s32 vf_0x14C(u32* index, u32 param) override; // 0x001C016C slot 0x14C
-    s32 vf_0x150(u32* index, u32 param) override; // 0x001C01B4 slot 0x150
-    s32 vf_0x154(u32* index, u32 param) override; // 0x001C01FC slot 0x154
-    s32 vf_0x158(u32* index, u32 param) override; // 0x001C0244 slot 0x158
-    s32 vf_0x15C(u32* index, u32 param) override; // 0x001C028C slot 0x15C
-    s32 vf_0x160(u32* index, u32 param) override; // 0x001C02D4 slot 0x160
-    s32 vf_0x164(u32* index, u32 param) override; // 0x001C031C slot 0x164
-    s32 vf_0x168(u32* index, u32 param) override; // 0x001C0364 slot 0x168
+    s32 vf_0x140(u16 param0, u16 param1); // 0x001BFB8C slot 0x140
+    s32 vf_0x144(u32* index, u32 param); // 0x001C0094 slot 0x144
+    s32 vf_0x148(u32* index, u32 param); // 0x001C0100 slot 0x148
+    s32 vf_0x14C(u32* index, u32 param); // 0x001C016C slot 0x14C
+    s32 vf_0x150(u32* index, u32 param); // 0x001C01B4 slot 0x150
+    s32 vf_0x154(u32* index, u32 param); // 0x001C01FC slot 0x154
+    s32 vf_0x158(u32* index, u32 param); // 0x001C0244 slot 0x158
+    s32 vf_0x15C(u32* index, u32 param); // 0x001C028C slot 0x15C
+    s32 vf_0x160(u32* index, u32 param); // 0x001C02D4 slot 0x160
+    s32 vf_0x164(u32* index, u32 param); // 0x001C031C slot 0x164
+    s32 vf_0x168(u32* index, u32 param); // 0x001C0364 slot 0x168
     // the item that the player looks at, its unit and its price (AcNpcSpShop::vf_0x178)
     virtual void SetItem(const SvFgName* item, s32 x, s32 z, u32 price); // 0x001C05F4 slot 0x16C
     // the event 7 of the states 0..5

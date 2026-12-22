@@ -51,7 +51,7 @@ public:
     // 0x00775EA4 (thunk)
     // 0x00775E40 (deleting thunk)
     // 0x0027C6FC (deleting dtor)
-    ~ToolButtonNode() override; // 0x0027C760 slot 0x00
+    ~ToolButtonNode(); // 0x0027C760 slot 0x00
 
     // the layout, the animations, the tool buttons; the machine starts idle
     void Setup(const SetupArg& arg); // 0x0027BC00

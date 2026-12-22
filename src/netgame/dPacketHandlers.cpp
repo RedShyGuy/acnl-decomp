@@ -2,7 +2,7 @@
 // after the packet ids of netgame/dPacketId.h).
 #include "netgame/dPacketHandlers.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcFtrExtern.h"
 #include "time/time_Extern.h"
@@ -775,7 +775,7 @@ void EntryLoadUnknownA83000(u32, void* data, u32 size)
 
 // the system packets of the network game itself
 // the stage entries of the other players (JoinMgr::MakeStageEntry); the own player keeps its current stage
-DECOMP_ALWAYS_INLINE void ApplyStageEntries(NetGameMgr* mgr, PlayerNo myNo, const u8*& p, u32& rest)
+inline void ApplyStageEntries(NetGameMgr* mgr, PlayerNo myNo, const u8*& p, u32& rest)
 {
     StageMgr& stages = mgr->m_StageMgr;
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
@@ -1188,7 +1188,7 @@ namespace packet {
 namespace {
 // (inline) the players of a stage show what they have caught there (BsShowMgr) and share the fish of BsFishFieldMgr: the
 // town, the island and a tour that is not at its result
-DECOMP_ALWAYS_INLINE bool IsCatchStage()
+inline bool IsCatchStage()
 {
     if (stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent())) {
         return true;
@@ -1200,7 +1200,7 @@ DECOMP_ALWAYS_INLINE bool IsCatchStage()
 }
 
 // (inline) the host sends a received packet on to the other players (not to itself and the sender)
-DECOMP_ALWAYS_INLINE void ForwardToGuests(PacketId id, u32 sender, const void* data, u32 size)
+inline void ForwardToGuests(PacketId id, u32 sender, const void* data, u32 size)
 {
     if (NetGameMgr::s_pInstance->GetMyPlayerNo() != PLAYER_NO_HOST) {
         return;
@@ -1866,12 +1866,12 @@ struct ConventionPacket
 ASSERT_SIZE(ConventionPacket, 8);
 
 // (inline) two towns / villager references are the same
-DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 
-DECOMP_ALWAYS_INLINE bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
+inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
 {
     return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
 }
@@ -1985,7 +1985,7 @@ ASSERT_SIZE(OccupancyPacket, 2);
 
 // (inline) the index of a building in g_Unknown998C70: the tour huts 0..9, the player houses 10..13, the museum 14,
 // Shampoodle 15, Redd's tent 16, Katrina 17 (her tent and the Fortune Shop), else 18 (none)
-DECOMP_ALWAYS_INLINE u32 GetOccupancyIndex(u8 structure)
+inline u32 GetOccupancyIndex(u8 structure)
 {
     switch (structure) {
     case STRUCTURE_PLAYER_1_HOUSE:

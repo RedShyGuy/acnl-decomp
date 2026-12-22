@@ -15,7 +15,7 @@ class PacketDispatchQueue : public ::nn::nex::RootObject
 {
 public:
     typedef LogicalClockTmpl<u16, s16> SequenceId;
-    typedef std::map<SequenceId, PacketIn*> PacketMap;
+    typedef qMap<SequenceId, PacketIn*> PacketMap;
 
     PacketDispatchQueue(); // 0x00394534 | mk7dlp:bytes [tier A]
     // (inline)

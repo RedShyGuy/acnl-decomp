@@ -30,12 +30,12 @@ public:
         Recept() {}
         virtual ~Recept(); // 0x00117594 slot 0x00
         // 0x00117588 slot 0x04 (deleting dtor)
-        void OnMessage(script::TalkLabel* message) override; // 0x0011753C slot 0x98
-        void GetVoices(sead::CheckedArray<u8, 4>* voices) override; // 0x0011B526 slot 0xF8
+        void OnMessage(script::TalkLabel* message); // 0x0011753C slot 0x98
+        void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x0011B526 slot 0xF8
     };
 
     // the states (m_State; the functions of s_UpdateFuncs / s_EnterFuncs)
-    enum State : u8
+    enum State
     {
         STATE_WAIT = 0,   // waits for the next day
         STATE_DEMO = 1,   // waits until the demo is over (Func566B88 / Func566BC0)
@@ -48,13 +48,13 @@ public:
 
     BsGrowUp(); // 0x001177B8
     virtual ~BsGrowUp(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x0011759C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00117674 slot 0x18
-    oml::framework::Result Calc() override; // 0x001175D4 slot 0x24
-    oml::framework::Result Draw() override; // 0x00117538 slot 0x30
+    oml::framework::Result Initialize(); // 0x0011759C slot 0x0C
+    oml::framework::Result Finalize(); // 0x00117674 slot 0x18
+    oml::framework::Result Calc(); // 0x001175D4 slot 0x24
+    oml::framework::Result Draw(); // 0x00117538 slot 0x30
 
     // the state machine (the enter function of the state, then the state)
-    DECOMP_NOINLINE void SetState(u8 state); // 0x00316BF0
+    void SetState(u8 state); // 0x00316BF0
     void UpdateTalk(); // 0x00117344
     void EnterSave(); // 0x00117370
     void UpdateDemo(); // 0x00117388

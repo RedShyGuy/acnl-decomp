@@ -34,22 +34,22 @@ public:
 
     DragIconControl(); // 0x0029BD7C
     // 0x0029BDD0 (deleting dtor)
-    ~DragIconControl() override; // 0x0029BDEC slot 0x00
+    ~DragIconControl(); // 0x0029BDEC slot 0x00
 
     // the buttons and the marker animations of the groups
-    void Update() override; // 0x0029BCB4 slot 0x08
-    void Reset() override; // 0x0029BBB8 slot 0x0C
+    void Update(); // 0x0029BCB4 slot 0x08
+    void Reset(); // 0x0029BBB8 slot 0x0C
     // the touch: choose, pick up, drag and drop the icons
-    void Process() override; // 0x0029A330 slot 0x10
-    bool CheckInputForNode() override; // 0x0029B5EC slot 0x18
+    void Process(); // 0x0029A330 slot 0x10
+    bool CheckInputForNode(); // 0x0029B5EC slot 0x18
     // the hand cursor: the same with A
-    void CheckInputForNodeTouch() override; // 0x0029AC30 slot 0x20
-    void CheckRelease() override; // 0x0029AC1C slot 0x24
+    void CheckInputForNodeTouch(); // 0x0029AC30 slot 0x20
+    void CheckRelease(); // 0x0029AC1C slot 0x24
     // the dropped pair is chosen (when the callback allows it; else the icon flies back)
-    void SelectCurrent() override; // 0x0029B6E8 slot 0x2C
-    void OnBegin() override; // 0x0029B5C0 slot 0x34
+    void SelectCurrent(); // 0x0029B6E8 slot 0x2C
+    void OnBegin(); // 0x0029B5C0 slot 0x34
     // the dragged icon flies back to its place
-    void FUN_002f7300() override; // 0x0029B760 slot 0x38
+    void FUN_002f7300(); // 0x0029B760 slot 0x38
 
     // the control is set up for dragging with the hand cursor
     void InitializeDrag(); // 0x0029ABB4
@@ -74,16 +74,16 @@ public:
     DragIconNode* GetCurrentIcon() { return reinterpret_cast<DragIconNode*>(m_pCurrent); }
     // (inline, copies for the menus) the indices of the drop target and the current icon (-1: none), the global position
     // of the current icon, the drop target while nothing is chosen
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDropTargetIndex() const; // 0x0071BA88
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetCurrentIndex() const { return m_pCurrent != NULL ? m_pCurrent->m_Index : -1; } // 0x0071BAD4
-    DECOMP_EMIT_COPY s32 GetHoverIndex() const; // 0x0071BDF8
+    s32 GetDropTargetIndex() const; // 0x0071BA88
+    void GetCurrentPosition(nn::math::VEC3* pos); // 0x0071BA9C
+    s32 GetCurrentIndex() const { return m_pCurrent != NULL ? m_pCurrent->m_Index : -1; } // 0x0071BAD4
+    s32 GetHoverIndex() const; // 0x0071BDF8
     // (names are ours) the index whose name the name window shows (-1: none; current: shown now, pending: the one that
     // waits for the window); the name window follows func (true: the name of *current is to be opened)
     typedef s32 (DragIconControl::*NameIndexFunc)(s32 current, s32 pending);
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndex(s32 current, s32 pending); // 0x0071BC40
+    s32 GetNameIndex(s32 current, s32 pending); // 0x0071BC40
     // (the same without the touched icon and the selection: the letter stock)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNameIndexSimple(s32 current, s32 pending); // 0x0071BAE8 (name is ours)
+    s32 GetNameIndexSimple(s32 current, s32 pending); // 0x0071BAE8 (name is ours)
     bool UpdateNameWindow(ItemSelectNameWindow* window, s32* current, s32* pending, NameIndexFunc func); // 0x0029B8B8
     // the item window of the choice shows at the current icon (game code calls it; names are ours)
     void UpdateItemWindow(script::ChoiceStandardItem* choice); // 0x0029B604

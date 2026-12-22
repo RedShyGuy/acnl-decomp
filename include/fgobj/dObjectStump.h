@@ -21,10 +21,10 @@ public:
 
     virtual ~ObjectStump(); // 0x0059347C slot 0x00
     // 0x0059344C (deleting dtor)
-    s32 Execute() override; // 0x00593438 slot 0x20
+    s32 Execute(); // 0x00593438 slot 0x20
 
     // the delay with the hole, then the flight; true at the end
-    DECOMP_NOINLINE bool Update(); // 0x00593178
+    bool Update(); // 0x00593178
 
     u8 m_Delay;     // 0x140 the frames until the hole appears
     u8 m_FlightFrame; // 0x141 the frames of the flight that are left (the last ones fade out)

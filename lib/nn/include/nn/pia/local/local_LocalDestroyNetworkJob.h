@@ -25,7 +25,11 @@ public:
     LocalDestroyNetworkJob(); // 0x0041E408
     virtual ~LocalDestroyNetworkJob(); // 0x0041E4B8 slot 0x00
     // 0x0041E474 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007315C4 slot 0x14
+    // 0x007315C4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult WaitForCancel(); // 0x0041DA0C
     common::ExecuteResult WaitDestroyNetwork(); // 0x0041DA54

@@ -1,8 +1,4 @@
 #include "decomp.h"
-// (this file has the ARM copies of the inline SvDate() 0x003020B8/0x00300734, SvTime::operator= 0x00307F1C and
-// UnknownA84AEC::GetEntry 0x00302094)
-#define SV_COMMON_EMIT_COPY DECOMP_EMIT_COPY
-#define EVENT_EXTERN_EMIT_COPY DECOMP_EMIT_COPY
 #include "Other/dHelpers30.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Other/dRegion.h"

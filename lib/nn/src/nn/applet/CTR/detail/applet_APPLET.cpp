@@ -1,7 +1,7 @@
 // The APT commands (the original file is unknown; its static initializer at 0x007887B8 clears
 // s_Session)
 #include "nn/applet/CTR/detail/applet_APPLET.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -48,29 +48,6 @@ const bit32 COMMAND_GET_TARGET_PLATFORM = 0x01010000;
 const bit32 COMMAND_GET_APPLICATION_RUNNING_MODE = 0x01030000;
 const bit32 COMMAND_IS_STANDARD_MEMORY_LAYOUT = 0x01040000;
 
-// the translation descriptors (3dbrew "IPC")
-const bit32 DESCRIPTOR_COPY_HANDLE = 0;
-
-inline bit32 StaticBufferDescriptor(size_t size, s32 index)
-{
-    return (size << 14) | (index << 10) | 2;
-}
-
-inline bit32 ReadBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xA;
-}
-
-inline bit32 WriteBufferDescriptor(size_t size)
-{
-    return (size << 4) | 0xC;
-}
-
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
-
 inline nn::Result Send(bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
@@ -80,34 +57,6 @@ inline nn::Result Send(bit32* command)
     return nn::Result(command[1]);
 }
 
-// sends a request whose reply goes into a buffer of the caller (the result of the system call)
-inline nn::Result SendWithReceiveBuffer(void* buffer, size_t size, bit32* staticBuffers)
-{
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(size, 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(buffer);
-    nn::Result result = nn::svc::SendSyncRequest(s_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
-    return result;
-}
-
-// Wrap, Unwrap, Wrap1 and Unwrap1 only differ in the command
-inline nn::Result SendWrap(bit32 header, void* pOutput, const void* pInput, u32 outputSize, u32 inputSize, u32 nonceOffset, u32 nonceSize)
-{
-    bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = header;
-    command[1] = outputSize;
-    command[2] = inputSize;
-    command[3] = nonceOffset;
-    command[4] = nonceSize;
-    command[6] = reinterpret_cast<uptr>(pInput);
-    command[8] = reinterpret_cast<uptr>(pOutput);
-    command[7] = WriteBufferDescriptor(outputSize);
-    command[5] = ReadBufferDescriptor(inputSize);
-    return Send(command);
-}
 } // namespace
 
 // 0x0097E818
@@ -159,7 +108,7 @@ nn::Result nn::applet::CTR::detail::APPLET::GetAppletManInfo(nn::applet::CTR::Ap
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_APPLET_MAN_INFO;
-    SetByte(&command[1], pos);
+    nn::os::detail::SetIpcParameter(&command[1], pos);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -203,15 +152,14 @@ nn::Result nn::applet::CTR::detail::APPLET::InquireNotification(u32 appId, u8* p
 nn::Result nn::applet::CTR::detail::APPLET::SendParameter(u32 sourceAppId, u32 destinationAppId, u32 commandId, const u8* pParameter, u32 size, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_SEND_PARAMETER;
     command[1] = sourceAppId;
     command[2] = destinationAppId;
     command[3] = commandId;
     command[4] = size;
-    command[5] = DESCRIPTOR_COPY_HANDLE;
-    command[6] = handle.GetPrintableBits();
-    command[7] = StaticBufferDescriptor(size, 0);
-    command[8] = reinterpret_cast<uptr>(pParameter);
+    nn::os::detail::SetIpcCopyHandle(&command[5], handle, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[7], pParameter, size, index.value);
     return Send(command);
 }
 
@@ -219,10 +167,16 @@ nn::Result nn::applet::CTR::detail::APPLET::SendParameter(u32 sourceAppId, u32 d
 nn::Result nn::applet::CTR::detail::APPLET::ReceiveParameter(u32* pSenderAppId, u32 appId, u32* pCommand, u8* pBuffer, u32 bufferSize, s32* pSize, nn::Handle* pHandle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_RECEIVE_PARAMETER;
     command[1] = appId;
     command[2] = bufferSize;
-    nn::Result result = SendWithReceiveBuffer(pBuffer, bufferSize, nn::os::detail::GetIpcStaticBuffers());
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pBuffer, bufferSize, index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -237,10 +191,16 @@ nn::Result nn::applet::CTR::detail::APPLET::ReceiveParameter(u32* pSenderAppId, 
 nn::Result nn::applet::CTR::detail::APPLET::GlanceParameter(u32* pSenderAppId, u32 appId, u32* pCommand, u8* pBuffer, u32 bufferSize, s32* pSize, nn::Handle* pHandle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_GLANCE_PARAMETER;
     command[1] = appId;
     command[2] = bufferSize;
-    nn::Result result = SendWithReceiveBuffer(pBuffer, bufferSize, nn::os::detail::GetIpcStaticBuffers());
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pBuffer, bufferSize, index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -256,9 +216,9 @@ nn::Result nn::applet::CTR::detail::APPLET::CancelParameter(bool checkSender, u3
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_CANCEL_PARAMETER;
-    SetByte(&command[1], checkSender);
+    nn::os::detail::SetIpcParameter(&command[1], checkSender);
     command[2] = senderAppId;
-    SetByte(&command[3], checkReceiver);
+    nn::os::detail::SetIpcParameter(&command[3], checkReceiver);
     command[4] = receiverAppId;
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
@@ -290,13 +250,12 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToStartSystemApplet(u32 appId
 nn::Result nn::applet::CTR::detail::APPLET::StartLibraryApplet(u32 appId, const u8* pParameter, u32 size, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_START_LIBRARY_APPLET;
-    command[4] = handle.GetPrintableBits();
     command[1] = appId;
     command[2] = size;
-    command[3] = DESCRIPTOR_COPY_HANDLE;
-    command[5] = StaticBufferDescriptor(size, 0);
-    command[6] = reinterpret_cast<uptr>(pParameter);
+    nn::os::detail::SetIpcCopyHandle(&command[3], handle, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], pParameter, size, index.value);
     return Send(command);
 }
 
@@ -304,13 +263,12 @@ nn::Result nn::applet::CTR::detail::APPLET::StartLibraryApplet(u32 appId, const 
 nn::Result nn::applet::CTR::detail::APPLET::StartSystemApplet(u32 appId, const u8* pParameter, u32 size, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_START_SYSTEM_APPLET;
-    command[4] = handle.GetPrintableBits();
     command[1] = appId;
     command[2] = size;
-    command[3] = DESCRIPTOR_COPY_HANDLE;
-    command[5] = StaticBufferDescriptor(size, 0);
-    command[6] = reinterpret_cast<uptr>(pParameter);
+    nn::os::detail::SetIpcCopyHandle(&command[3], handle, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], pParameter, size, index.value);
     return Send(command);
 }
 
@@ -319,7 +277,7 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToCloseApplication(bool cance
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_PREPARE_TO_CLOSE_APPLICATION;
-    SetByte(&command[1], cancelPreload);
+    nn::os::detail::SetIpcParameter(&command[1], cancelPreload);
     return Send(command);
 }
 
@@ -327,12 +285,11 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToCloseApplication(bool cance
 nn::Result nn::applet::CTR::detail::APPLET::CloseApplication(const u8* pParameter, u32 size, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_CLOSE_APPLICATION;
-    command[3] = handle.GetPrintableBits();
     command[1] = size;
-    command[2] = DESCRIPTOR_COPY_HANDLE;
-    command[5] = reinterpret_cast<uptr>(pParameter);
-    command[4] = StaticBufferDescriptor(size, 0);
+    nn::os::detail::SetIpcCopyHandle(&command[2], handle, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], pParameter, size, index.value);
     return Send(command);
 }
 
@@ -348,12 +305,11 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToJumpToHomeMenu()
 nn::Result nn::applet::CTR::detail::APPLET::JumpToHomeMenu(const u8* pParameter, u32 size, nn::Handle handle)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_JUMP_TO_HOME_MENU;
-    command[3] = handle.GetPrintableBits();
     command[1] = size;
-    command[2] = DESCRIPTOR_COPY_HANDLE;
-    command[5] = reinterpret_cast<uptr>(pParameter);
-    command[4] = StaticBufferDescriptor(size, 0);
+    nn::os::detail::SetIpcCopyHandle(&command[2], handle, index);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], pParameter, size, index.value);
     return Send(command);
 }
 
@@ -362,9 +318,9 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToDoApplicationJump(u8 flags,
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_PREPARE_TO_DO_APPLICATION_JUMP;
-    SetByte(&command[1], flags);
-    *reinterpret_cast<u64*>(&command[2]) = titleId;
-    SetByte(&command[4], mediaType);
+    nn::os::detail::SetIpcParameter(&command[1], flags);
+    nn::os::detail::SetIpcParameter(&command[2], titleId);
+    nn::os::detail::SetIpcParameter(&command[4], mediaType);
     return Send(command);
 }
 
@@ -372,13 +328,12 @@ nn::Result nn::applet::CTR::detail::APPLET::PrepareToDoApplicationJump(u8 flags,
 nn::Result nn::applet::CTR::detail::APPLET::DoApplicationJump(const u8* pParameter, u32 size, const u8* pHmac, u32 hmacSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_DO_APPLICATION_JUMP;
     command[1] = size;
     command[2] = hmacSize;
-    command[4] = reinterpret_cast<uptr>(pParameter);
-    command[3] = StaticBufferDescriptor(size, 0);
-    command[5] = StaticBufferDescriptor(hmacSize, 2);
-    command[6] = reinterpret_cast<uptr>(pHmac);
+    nn::os::detail::SetIpcStaticBuffer(&command[3], pParameter, size, index.value);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], pHmac, hmacSize, 2);
     return Send(command);
 }
 
@@ -387,7 +342,7 @@ nn::Result nn::applet::CTR::detail::APPLET::CancelLibraryApplet(bool isExiting)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_CANCEL_LIBRARY_APPLET;
-    SetByte(&command[1], isExiting);
+    nn::os::detail::SetIpcParameter(&command[1], isExiting);
     return Send(command);
 }
 
@@ -397,7 +352,7 @@ nn::Result nn::applet::CTR::detail::APPLET::ReplySleepQuery(u32 appId, nn::apple
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_REPLY_SLEEP_QUERY;
     command[1] = appId;
-    SetByte(&command[2], reply);
+    nn::os::detail::SetIpcParameter(&command[2], reply);
     return Send(command);
 }
 
@@ -414,10 +369,10 @@ nn::Result nn::applet::CTR::detail::APPLET::ReplySleepNotificationComplete(u32 a
 nn::Result nn::applet::CTR::detail::APPLET::SendCaptureBufferInfo(const u8* pInfo, u32 size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_SEND_CAPTURE_BUFFER_INFO;
     command[1] = size;
-    command[3] = reinterpret_cast<uptr>(pInfo);
-    command[2] = StaticBufferDescriptor(size, 0);
+    nn::os::detail::SetIpcStaticBuffer(&command[2], pInfo, size, index.value);
     return Send(command);
 }
 
@@ -426,7 +381,7 @@ nn::Result nn::applet::CTR::detail::APPLET::SleepSystem(u64 time)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SLEEP_SYSTEM;
-    *reinterpret_cast<u64*>(&command[1]) = time;
+    nn::os::detail::SetIpcParameter(&command[1], time);
     return Send(command);
 }
 
@@ -442,38 +397,75 @@ nn::Result nn::applet::CTR::detail::APPLET::NotifyToWait(u32 appId)
 // 0x00481484 | tier B
 nn::Result nn::applet::CTR::detail::APPLET::Wrap(void* pOutput, const void* pInput, u32 outputSize, u32 inputSize, u32 nonceOffset, u32 nonceSize)
 {
-    return SendWrap(COMMAND_WRAP, pOutput, pInput, outputSize, inputSize, nonceOffset, nonceSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_WRAP;
+    command[1] = outputSize;
+    command[2] = inputSize;
+    command[3] = nonceOffset;
+    command[4] = nonceSize;
+    nn::os::detail::SetIpcReadBuffer(&command[5], pInput, inputSize);
+    nn::os::detail::SetIpcWriteBuffer(&command[7], pOutput, outputSize);
+    return Send(command);
 }
 
 // 0x0048154C | tier B
 nn::Result nn::applet::CTR::detail::APPLET::Unwrap(void* pOutput, const void* pInput, u32 outputSize, u32 inputSize, u32 nonceOffset, u32 nonceSize)
 {
-    return SendWrap(COMMAND_UNWRAP, pOutput, pInput, outputSize, inputSize, nonceOffset, nonceSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_UNWRAP;
+    command[1] = outputSize;
+    command[2] = inputSize;
+    command[3] = nonceOffset;
+    command[4] = nonceSize;
+    nn::os::detail::SetIpcReadBuffer(&command[5], pInput, inputSize);
+    nn::os::detail::SetIpcWriteBuffer(&command[7], pOutput, outputSize);
+    return Send(command);
 }
 
 // 0x004814E8 | tier B
 nn::Result nn::applet::CTR::detail::APPLET::Wrap1(void* pOutput, const void* pInput, u32 outputSize, u32 inputSize, u32 nonceOffset, u32 nonceSize)
 {
-    return SendWrap(COMMAND_WRAP1, pOutput, pInput, outputSize, inputSize, nonceOffset, nonceSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_WRAP1;
+    command[1] = outputSize;
+    command[2] = inputSize;
+    command[3] = nonceOffset;
+    command[4] = nonceSize;
+    nn::os::detail::SetIpcReadBuffer(&command[5], pInput, inputSize);
+    nn::os::detail::SetIpcWriteBuffer(&command[7], pOutput, outputSize);
+    return Send(command);
 }
 
 // 0x004815B0 | tier B
 nn::Result nn::applet::CTR::detail::APPLET::Unwrap1(void* pOutput, const void* pInput, u32 outputSize, u32 inputSize, u32 nonceOffset, u32 nonceSize)
 {
-    return SendWrap(COMMAND_UNWRAP1, pOutput, pInput, outputSize, inputSize, nonceOffset, nonceSize);
+    bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    command[0] = COMMAND_UNWRAP1;
+    command[1] = outputSize;
+    command[2] = inputSize;
+    command[3] = nonceOffset;
+    command[4] = nonceSize;
+    nn::os::detail::SetIpcReadBuffer(&command[5], pInput, inputSize);
+    nn::os::detail::SetIpcWriteBuffer(&command[7], pOutput, outputSize);
+    return Send(command);
 }
 
 // 0x001318E4 | tier B
 nn::Result nn::applet::CTR::detail::APPLET::AppletUtility(u32 utilityId, const u8* pInput, u32 inputSize, u8* pOutput, u32 outputSize, s32* pResult)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_APPLET_UTILITY;
     command[1] = utilityId;
     command[2] = inputSize;
     command[3] = outputSize;
-    command[4] = StaticBufferDescriptor(inputSize, 1);
-    command[5] = reinterpret_cast<uptr>(pInput);
-    nn::Result result = SendWithReceiveBuffer(pOutput, outputSize, nn::os::detail::GetIpcStaticBuffers());
+    nn::os::detail::SetIpcStaticBuffer(&command[4], pInput, inputSize, 1);
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, pOutput, outputSize, index);
+        result = nn::svc::SendSyncRequest(s_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -511,7 +503,7 @@ nn::Result nn::applet::CTR::detail::APPLET::SetScreenCapturePostPermission(u8 pe
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_SCREEN_CAPTURE_POST_PERMISSION;
-    SetByte(&command[1], permission);
+    nn::os::detail::SetIpcParameter(&command[1], permission);
     return Send(command);
 }
 

@@ -26,7 +26,7 @@ public:
 
     // (inline)
     Light(os::IAllocator* pAllocator, res::ResTransformNode resNode, const Description& description)
-        : TransformNode(pAllocator, resNode, description), m_pOriginalValue(nullptr), m_pAnimGroup(nullptr)
+        : TransformNode(pAllocator, resNode, description), m_pOriginalValue(NULL), m_pAnimGroup(NULL)
     {
     }
     virtual ~Light();

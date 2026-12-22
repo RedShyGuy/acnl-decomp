@@ -134,7 +134,7 @@ void sead::DebugMenuSkinDefault::drawText(const Vector2<f32>& pos, const SafeStr
     mTextWriter.mCursor.x = pos.x;
     mTextWriter.mCursor.y = pos.y;
     mTextWriter.mColor = color;
-    mTextWriter.printImpl_(text.getCString(), -1, true, nullptr);
+    mTextWriter.printImpl_(text.getCString(), -1, true, NULL);
 }
 
 // 0x0054A824 slot 0x48 (name is ours)

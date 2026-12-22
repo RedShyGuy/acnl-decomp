@@ -13,9 +13,9 @@ class IDelegate
 {
 public:
     virtual void invoke() = 0;
-    DECOMP_EMIT_COPY virtual IDelegate* clone(Heap*) const // 0x00750A50
+    virtual IDelegate* clone(Heap*) const // 0x00750A50
     {
-        return nullptr;
+        return NULL;
     }
 };
 } // namespace sead

@@ -15,7 +15,7 @@ public:
     virtual ~SpotFragmentLight(); // 0x004F0174 slot 0x00
     // 0x004F0150 (deleting dtor)
     // a spot light pointing down and to the side, at the origin, attenuated from 0 to 1000; always true
-    bool Initialize(nw::os::IAllocator* allocator) override; // 0x004F00B0 slot 0x14
+    bool Initialize(nw::os::IAllocator* allocator); // 0x004F00B0 slot 0x14
 };
 ASSERT_SIZE(SpotFragmentLight, 0x11C);
 } // namespace g3d

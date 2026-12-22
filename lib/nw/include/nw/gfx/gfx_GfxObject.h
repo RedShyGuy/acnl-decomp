@@ -41,10 +41,10 @@ ASSERT_SIZE(GfxObject, 0x8);
 template <typename T>
 inline void SafeDestroy(T*& pObject)
 {
-    if (pObject != nullptr) {
+    if (pObject != NULL) {
         pObject->~T();
         pObject->GetAllocator()->Free(pObject);
-        pObject = nullptr;
+        pObject = NULL;
     }
 }
 
@@ -55,12 +55,12 @@ class GfxPtr
 {
 public:
     // (inline)
-    GfxPtr() : m_pObject(nullptr), m_IsOwner(true) {}
+    GfxPtr() : m_pObject(NULL), m_IsOwner(true) {}
     explicit GfxPtr(T* pObject, bool isOwner = true) : m_pObject(pObject), m_IsOwner(isOwner) {}
-    GfxPtr(GfxPtr& other) : m_pObject(other.m_pObject), m_IsOwner(other.m_IsOwner) { other.m_pObject = nullptr; }
+    GfxPtr(GfxPtr& other) : m_pObject(other.m_pObject), m_IsOwner(other.m_IsOwner) { other.m_pObject = NULL; }
     ~GfxPtr()
     {
-        if (m_pObject != nullptr && m_IsOwner) {
+        if (m_pObject != NULL && m_IsOwner) {
             m_pObject->~T();
             m_pObject->GetAllocator()->Free(m_pObject);
         }

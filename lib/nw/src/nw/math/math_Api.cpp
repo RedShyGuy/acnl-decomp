@@ -1,4 +1,4 @@
-#include <cmath>
+#include <math.h>
 
 #include "nn/math/math_Api.h"
 #include "nw/math/math_Api.h"

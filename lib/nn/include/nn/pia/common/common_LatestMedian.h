@@ -57,7 +57,6 @@ T LatestMedian<T, N>::GetMedian(unsigned int num) const
     return (values[count / 2] + values[count / 2 - 1]) / 2;
 }
 
-extern template int LatestMedian<int, 16>::GetMedian(unsigned int num) const;
 } // namespace common
 } // namespace pia
 } // namespace nn

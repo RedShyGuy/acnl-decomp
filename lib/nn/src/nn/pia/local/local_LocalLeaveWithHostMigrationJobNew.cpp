@@ -16,7 +16,7 @@ nn::pia::StationIndex nn::pia::local::LocalLeaveWithHostMigrationJobNew::DecideN
     u8 next = LocalNetwork::s_pInstance->m_pMigrationManager->GetNextHostCandidateTransportId();
     LocalNetworkManager* pManager = LocalNetwork::s_pInstance->m_pNetworkManager;
     u8 localTransportId = pManager->m_LocalTransportId;
-    if (pLocalStation == nullptr || pManager->m_InvalidNodeId == localTransportId ||
+    if (pLocalStation == NULL || pManager->m_InvalidNodeId == localTransportId ||
         pLocalStation->m_StationAddress.GetExtensionId() == pManager->m_InvalidNodeId ||
         pLocalStation->m_StationAddress.GetExtensionId() != localTransportId || pManager->m_InvalidNodeId == next ||
         next == localTransportId) {
@@ -26,7 +26,7 @@ nn::pia::StationIndex nn::pia::local::LocalLeaveWithHostMigrationJobNew::DecideN
     common::StationAddress address;
     address.SetExtensionId(next);
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return STATION_INDEX_UNIDENTIFIED;
     }
     return pStation->m_StationIndex;
@@ -41,12 +41,6 @@ nn::pia::local::LocalLeaveWithHostMigrationJobNew::LocalLeaveWithHostMigrationJo
 // 0x00425650
 // 0x00425640 (deleting dtor)
 nn::pia::local::LocalLeaveWithHostMigrationJobNew::~LocalLeaveWithHostMigrationJobNew()
-{
-    // empty (in the original too)
-}
-
-// 0x007317F8
-void nn::pia::local::LocalLeaveWithHostMigrationJobNew::Trace(u64) const
 {
     // empty (in the original too)
 }

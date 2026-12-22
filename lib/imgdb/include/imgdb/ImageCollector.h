@@ -12,7 +12,7 @@ class ImageSearcher;
 class ImageCollector
 {
 public:
-    enum ProcessType : u8
+    enum ProcessType
     {
         PROCESS_TYPE_IDLE,
         PROCESS_TYPE_CLEANUP,

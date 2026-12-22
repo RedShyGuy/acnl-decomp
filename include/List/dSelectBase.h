@@ -36,22 +36,22 @@ public:
     SelectBase(); // 0x001B087C
     virtual ~SelectBase(); // 0x001B099C slot 0x00
     // 0x001B08E0 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x001B032C slot 0x0C
-    void Update() override; // 0x001B03B8 slot 0x10
-    bool IsDecided() const override { return m_Control.m_pCurrent != NULL; } // 0x0070BDA0 slot 0x18
-    bool IsDeciding() override { return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing(); } // 0x0070BDB0 slot 0x1C
-    script::IWord* GetSelectedWord() override // 0x005EAFF0 slot 0x24 (falls into script::GetEmptyWord)
+    void Finalize(); // 0x001B032C slot 0x0C
+    void Update(); // 0x001B03B8 slot 0x10
+    bool IsDecided() const { return m_Control.m_pCurrent != NULL; } // 0x0070BDA0 slot 0x18
+    bool IsDeciding() { return m_Control.IsSelectOkDone() || m_Control.IsSelectOkOngoing(); } // 0x0070BDB0 slot 0x1C
+    script::IWord* GetSelectedWord() // 0x005EAFF0 slot 0x24 (falls into script::GetEmptyWord)
     {
         if (m_Selected != -1) {
             return GetItemWord(m_Selected);
         }
         return script::GetEmptyWord();
     }
-    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader) override; // 0x001AFA44 slot 0x30
-    void OnScroll() override; // 0x001AFF6C slot 0x3C
-    void OnSelect(s32 selected, s32 prev) override; // 0x001AF8FC slot 0x40
-    void ApplyScroll() override; // 0x001B01E8 slot 0x48
-    void UpdateWait() override; // 0x001B073C slot 0x60
+    void InitializeContents(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x001AFA44 slot 0x30
+    void OnScroll(); // 0x001AFF6C slot 0x3C
+    void OnSelect(s32 selected, s32 prev); // 0x001AF8FC slot 0x40
+    void ApplyScroll(); // 0x001B01E8 slot 0x48
+    void UpdateWait(); // 0x001B073C slot 0x60
     // the name of an item
     virtual script::IWord* GetItemWord(s32 index) = 0; // slot 0x64
 

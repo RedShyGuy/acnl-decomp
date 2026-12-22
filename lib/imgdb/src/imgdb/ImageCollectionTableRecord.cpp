@@ -1,4 +1,4 @@
-#include <cwchar>
+#include <wchar.h>
 
 #include "imgdb/ImageCollectionTableRecord.h"
 #include "imgdb/imgdb_Constants.h"

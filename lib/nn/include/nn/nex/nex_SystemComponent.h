@@ -18,7 +18,7 @@ class SystemComponent : public ::nn::nex::RefCountedObject
 public:
     class Use;
 
-    enum _State : u16
+    enum _State
     {
         STATE_CREATED = 1 << 0,
         STATE_INITIALIZING = 1 << 1,
@@ -35,9 +35,9 @@ public:
     virtual ~SystemComponent(); // 0x0037E47C slot 0x00 | fefates:callgraph
     // 0x0037E420 slot 0x04 (deleting dtor)
     // the name of the class (inline in the original, with a copy out of line)
-    virtual const wchar_t* GetType() const; // 0x0072B6EC slot 0x08
+    virtual const wchar_t* GetType() const { return L"SystemComponent"; } // 0x0072B6EC slot 0x08
     // whether the class is (derived from) the named one (inline, with a copy out of line)
-    virtual bool IsAKindOf(const wchar_t* pType) const; // 0x0072B714 slot 0x0C
+    virtual bool IsAKindOf(const wchar_t* pType) const { return wcscmp(L"SystemComponent", pType) == 0; } // 0x0072B714 slot 0x0C
     virtual void vf_0x10() = 0; // slot 0x10
     virtual void StateTransition(_State state); // 0x0037DF18 slot 0x14 (slot name from the reference symbols)
     virtual void OnInitialize(); // 0x0037DEEC slot 0x18 (slot name from the reference symbols)

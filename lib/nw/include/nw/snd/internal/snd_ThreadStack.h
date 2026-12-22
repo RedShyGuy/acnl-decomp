@@ -11,7 +11,7 @@ class ThreadStack
 {
 public:
     // (inline)
-    ThreadStack() : m_pBuffer(nullptr), m_Size(0) {}
+    ThreadStack() : m_pBuffer(NULL), m_Size(0) {}
     ~ThreadStack(); // 0x004C6BE0 (name is ours)
 
     void Finalize(); // 0x004C6BD0 | mk7dlp:callseq-callee [tier A]

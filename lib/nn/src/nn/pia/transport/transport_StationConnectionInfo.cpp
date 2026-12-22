@@ -126,65 +126,6 @@ u32 nn::pia::transport::StationConnectionInfo::GetSerializedSize() const
     return m_PublicLocation.GetSerializedSize() + m_PrivateLocation.GetSerializedSize();
 }
 
-// 0x0073624C (name is ours)
-nn::Result nn::pia::transport::StationConnectionInfo::SerializeLegacy(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
-{
-    if (!common::IsValidPointer(pBuffer) || !common::IsValidPointer(pSize)) {
-        return common::RESULT_INVALID_ARGUMENT;
-    }
-    if (bufferSize < GetLegacySerializedSize()) {
-        return common::RESULT_BUFFER_IS_FULL;
-    }
-    u8* p = pBuffer;
-    u32 size;
-    nn::Result result = m_PublicLocation.m_StationAddress.m_InetAddress.Serialize(p, &size, common::InetAddress::SERIALIZED_SIZE);
-    p += common::InetAddress::SERIALIZED_SIZE;
-    if (result.IsFailure()) {
-        return result;
-    }
-    result = m_PrivateLocation.m_StationAddress.m_InetAddress.Serialize(p, &size, common::InetAddress::SERIALIZED_SIZE);
-    p += common::InetAddress::SERIALIZED_SIZE;
-    if (result.IsFailure()) {
-        return result;
-    }
-    common::serializeU16(p, m_PublicLocation.m_StationAddress.m_ExtensionId);
-    p += sizeof(u16);
-    common::serializeU16(p, m_PrivateLocation.m_StationAddress.m_ExtensionId);
-    p += sizeof(u16);
-    // the locations, packed (see StationLocation)
-    common::serializeU32(p, m_PublicLocation.m_PrincipalId);
-    p += sizeof(u32);
-    common::serializeU32(p, m_PublicLocation.m_Type);
-    p += sizeof(u32);
-    common::serializeU32(p, (m_PublicLocation.m_ConnectionId & 0x3FFFFF) | ((m_PublicLocation.m_UrlType & 3) << 22) |
-                                (m_PublicLocation.m_StreamId << 24));
-    common::serializeU32(p + sizeof(u32), (m_PublicLocation.m_StationKey & 0x3FFFFF) | ((m_PublicLocation.m_NatMapping & 3) << 24) |
-                                              ((m_PublicLocation.m_NatFiltering & 3) << 26) | (m_PublicLocation.m_StreamType << 28));
-    p += 2 * sizeof(u32);
-    common::serializeU32(p, m_PrivateLocation.m_PrincipalId);
-    p += sizeof(u32);
-    common::serializeU32(p, m_PrivateLocation.m_Type);
-    p += sizeof(u32);
-    common::serializeU32(p, (m_PrivateLocation.m_ConnectionId & 0x3FFFFF) | ((m_PrivateLocation.m_UrlType & 3) << 22) |
-                                (m_PrivateLocation.m_StreamId << 24));
-    common::serializeU32(p + sizeof(u32), (m_PrivateLocation.m_StationKey & 0x3FFFFF) | ((m_PrivateLocation.m_NatMapping & 3) << 24) |
-                                              ((m_PrivateLocation.m_NatFiltering & 3) << 26) | (m_PrivateLocation.m_StreamType << 28));
-    *pSize = LEGACY_SERIALIZED_SIZE;
-    return nn::Result();
-}
-
-// 0x0073641C (name is ours)
-u32 nn::pia::transport::StationConnectionInfo::GetLegacySerializedSize() const
-{
-    return 100;
-}
-
-// 0x00736424
-void nn::pia::transport::StationConnectionInfo::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 // 0x00736428 | fefates:bytes
 nn::Result nn::pia::transport::StationConnectionInfo::Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
 {

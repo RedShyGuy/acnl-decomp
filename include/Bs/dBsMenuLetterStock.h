@@ -27,10 +27,10 @@ public:
     BsMenuLetterStock(); // 0x002C89F4 (name after the RTTI)
     // 0x002C8B78 (deleting dtor)
     virtual ~BsMenuLetterStock(); // 0x002C8B88 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002C8338 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002C8904 slot 0x18
-    oml::framework::Result Calc() override; // 0x002C8680 slot 0x24
-    oml::framework::Result Draw() override; // 0x002C82DC slot 0x30
+    oml::framework::Result Initialize(); // 0x002C8338 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002C8904 slot 0x18
+    oml::framework::Result Calc(); // 0x002C8680 slot 0x24
+    oml::framework::Result Draw(); // 0x002C82DC slot 0x30
 
 private:
     // the letter of a node index (stored or of the player; NULL: none)

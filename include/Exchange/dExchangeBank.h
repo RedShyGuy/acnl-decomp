@@ -32,10 +32,10 @@ public:
         m_LoadedBits[0] = 0;
         Reset();
     }
-    DECOMP_NOINLINE inline virtual ~ExchangeBank();
+    inline virtual ~ExchangeBank();
 
     // the resources of the slot are unloaded (Finalize) if it holds some, the keyword of the slot is cleared
-    virtual bool Release(u32 slot) override; // slot 0x08
+    virtual bool Release(u32 slot); // slot 0x08
     // a request for keyword into the slot starts (empty in all banks)
     virtual void OnRequest(const TKeyword& keyword, u32 slot); // slot 0x0C
     // the loading of the resources of keyword into the slot starts (false: not possible)
@@ -70,7 +70,7 @@ public:
         return isReleased;
     }
     // (inline) the slots are released, then the heaps destroyed
-    DECOMP_ALWAYS_INLINE void FinalizeBank()
+    inline void FinalizeBank()
     {
         for (u32 i = 0; i < 2; i++) {
             ReleaseSlot(i);
@@ -89,11 +89,11 @@ public:
 
     // (inline) keyword is shown (into the slot that is not shown, then the slots change): ExchangeResult; without isApply
     // a loaded keyword is not set up yet (m_IsSetupPending), so that several banks can change in the same frame
-    DECOMP_ALWAYS_INLINE s32 Exchange(const TKeyword& keyword, bool isApply = true)
+    inline s32 Exchange(const TKeyword& keyword, bool isApply = true)
     {
         return ExchangeImpl(keyword, isApply);
     }
-    DECOMP_ALWAYS_INLINE s32 ExchangeImpl(const TKeyword& keyword, bool isApply)
+    inline s32 ExchangeImpl(const TKeyword& keyword, bool isApply)
     {
         const u32 next = ~this->m_ExchangeBit & 1;
         if (!m_IsLoading && m_Keywords[this->GetCurrentSlot()].IsSame(keyword)) {

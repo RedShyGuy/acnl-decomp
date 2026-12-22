@@ -12,5 +12,5 @@ public:
     // 0x0020B610
     // 0x0020B5BC (deleting dtor)
     virtual ~SoundObjFall();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x0020B574 slot 0x08
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0020B574 slot 0x08
 };

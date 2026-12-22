@@ -131,10 +131,9 @@ Voice* nn::snd::CTR::VoiceManager::AllocVoice(int priority, VoiceDropCallback ca
 // 0x00461690 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::VoiceManager::SetPriority(Voice* voice, int priority)
 {
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     Remove(voice);
     Insert(voice, priority);
-    m_Lock.Exit();
 }
 
 // 0x0046176C (name is ours)
@@ -162,7 +161,7 @@ void nn::snd::CTR::VoiceManager::AdjustVoicePlayState(int cycles, int usedCycles
             cycles -= over;
         }
     }
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     // the voices of the higher priority play, the others are dropped when the cycles run out
     for (Voice* voice = m_Head; voice != NULL; voice = voice->m_Next) {
         VoiceImpl* impl = voice->m_Impl;
@@ -183,7 +182,6 @@ void nn::snd::CTR::VoiceManager::AdjustVoicePlayState(int cycles, int usedCycles
             }
         }
     }
-    m_Lock.Exit();
 }
 
 // 0x0046194C (name is ours)
@@ -209,11 +207,10 @@ void nn::snd::CTR::VoiceManager::FreeVoice(Voice* voice)
     if (voice->m_State != Voice::STATE_STOP) {
         voice->SetState(Voice::STATE_STOP);
     }
-    m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(m_Lock);
     Remove(voice);
     m_UsedMask &= ~(1 << voice->m_Id);
     m_UsedCount--;
-    m_Lock.Exit();
 }
 
 // 0x00461A44 (name is ours)

@@ -16,5 +16,5 @@ public:
     }
     virtual ~Thread();
     // loads the requests of the list until it is empty
-    virtual void calc_(sead::MessageQueue::Element message) override; // 0x002FEE84 slot 0x40
+    virtual void calc_(sead::MessageQueue::Element message); // 0x002FEE84 slot 0x40
 };

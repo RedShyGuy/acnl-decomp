@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_FsSoundArchiveBase.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/snd/internal/snd_CachedFileStream.h"
@@ -14,12 +14,12 @@ namespace internal {
 nw::io::FileStream* nw::snd::internal::FsSoundArchiveBase::OpenStream(void* pBuffer, int bufferSize, u32 begin, u32 length)
 {
     if (!m_IsOpened || bufferSize < static_cast<int>(sizeof(FsFileStream))) {
-        return nullptr;
+        return NULL;
     }
     FsFileStream* pStream =
-        pBuffer != nullptr ? new (pBuffer) FsFileStream(&m_FileReader, begin, length, FsErrorCallbackHandler, this) : nullptr;
+        pBuffer != NULL ? new (pBuffer) FsFileStream(&m_FileReader, begin, length, FsErrorCallbackHandler, this) : NULL;
     if (!pStream->m_IsOpened) {
-        return nullptr;
+        return NULL;
     }
     return pStream;
 }
@@ -27,7 +27,7 @@ nw::io::FileStream* nw::snd::internal::FsSoundArchiveBase::OpenStream(void* pBuf
 // 0x004C8794 | fefates:bytes [tier B]
 void nw::snd::internal::FsSoundArchiveBase::FsErrorCallbackHandler(nn::Result result, void* pArg)
 {
-    if (pArg == nullptr) {
+    if (pArg == NULL) {
         return;
     }
     FsSoundArchiveBase* pArchive = static_cast<FsSoundArchiveBase*>(pArg);
@@ -119,14 +119,14 @@ nw::io::FileStream* nw::snd::internal::FsSoundArchiveBase::OpenExtStream(void* p
                                                                        FileStreamPriority priority) const
 {
     if (!m_IsOpened || bufferSize < static_cast<int>(sizeof(FsFileStream) + sizeof(CachedFileStream))) {
-        return nullptr;
+        return NULL;
     }
     FsFileStream* pFsStream =
-        pBuffer != nullptr ? new (pBuffer) FsFileStream(pExtFilePath, 0, 0, m_IsTry, FsErrorCallbackHandler,
+        pBuffer != NULL ? new (pBuffer) FsFileStream(pExtFilePath, 0, 0, m_IsTry, FsErrorCallbackHandler,
                                                         const_cast<FsSoundArchiveBase*>(this))
-                           : nullptr;
+                           : NULL;
     if (!pFsStream->m_IsOpened) {
-        return nullptr;
+        return NULL;
     }
     bool result;
     switch (priority) {
@@ -140,14 +140,14 @@ nw::io::FileStream* nw::snd::internal::FsSoundArchiveBase::OpenExtStream(void* p
         result = pFsStream->SetPriority(FileReader::PRIORITY_LOW);
         break;
     default:
-        return nullptr;
+        return NULL;
     }
     if (!result) {
-        return nullptr;
+        return NULL;
     }
     void* pCachedStreamBuffer = static_cast<u8*>(pBuffer) + sizeof(FsFileStream);
-    CachedFileStream* pStream = pCachedStreamBuffer != nullptr ? new (pCachedStreamBuffer) CachedFileStream(*pFsStream) : nullptr;
-    if (pStream != nullptr && pCacheBuffer != nullptr && cacheSize != 0) {
+    CachedFileStream* pStream = pCachedStreamBuffer != NULL ? new (pCachedStreamBuffer) CachedFileStream(*pFsStream) : NULL;
+    if (pStream != NULL && pCacheBuffer != NULL && cacheSize != 0) {
         pStream->SetCacheBuffer(pCacheBuffer, cacheSize);
     }
     return pStream;
@@ -156,7 +156,7 @@ nw::io::FileStream* nw::snd::internal::FsSoundArchiveBase::OpenExtStream(void* p
 // 0x007406E8 slot 0x08
 const void* nw::snd::internal::FsSoundArchiveBase::detail_GetFileAddress(u32 /*fileId*/) const
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x007406F0 slot 0x0C

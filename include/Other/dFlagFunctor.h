@@ -41,7 +41,7 @@ public:
     static const s32 BUFFER_NUM = 2;
 
     // the bits of m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_ENABLED = 1 << 0, // AddToScene may add the cloth
         FLAG_VISIBLE = 1 << 1, // AddToScene added it: the points move

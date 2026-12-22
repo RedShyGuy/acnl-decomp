@@ -20,19 +20,19 @@ nn::Result nn::pia::transport::PacketStream::Initialize(unsigned int packetNum, 
     if (packetNum < 2) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_pPackets != nullptr) {
+    if (m_pPackets != NULL) {
         return common::RESULT_ALREADY_INITIALIZED;
     }
     pead::Heap* pHeap = common::HeapManager::GetHeap();
     if (static_cast<int>(packetNum) > 0) {
         common::Packet* pPackets = static_cast<common::Packet*>(
             operator new(packetNum * sizeof(common::Packet), pHeap, PACKET_ALIGNMENT));
-        if (pPackets != nullptr) {
+        if (pPackets != NULL) {
             for (u32 i = 0; i < packetNum; i++) {
                 new (&pPackets[i]) common::Packet();
             }
         }
-        if (static_cast<int>(packetNum) > 0 && pPackets != nullptr) {
+        if (static_cast<int>(packetNum) > 0 && pPackets != NULL) {
             m_pPackets = pPackets;
             m_PacketNum = packetNum;
         }
@@ -62,7 +62,7 @@ common::Packet* nn::pia::transport::PacketStream::Reader::PullOne()
 {
     PacketStream* pStream = m_pStream;
     if (m_Position == pStream->m_Writer.m_Head) {
-        return nullptr;
+        return NULL;
     }
     s32 index = m_Position;
     m_Position++;
@@ -96,7 +96,7 @@ common::Packet* nn::pia::transport::PacketStream::Writer::Assign()
         free += pStream->m_PacketNum;
     }
     if (free - 1 <= 0) {
-        return nullptr;
+        return NULL;
     }
     s32 index = m_Position;
     m_Position = static_cast<s32>(pStream->m_PacketNum) <= m_Position + 1 ? 0 : m_Position + 1;
@@ -106,7 +106,7 @@ common::Packet* nn::pia::transport::PacketStream::Writer::Assign()
         free += pStream->m_PacketNum;
     }
     s32 used = pStream->m_PacketNum - (free - 1);
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(pStream->m_WatermarkIndex)->Update(used);
     }
     return pStream->GetPacket(index);
@@ -126,7 +126,7 @@ void nn::pia::transport::PacketStream::Cleanup()
 // 0x0044DD38 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::PacketStream::Startup()
 {
-    if (m_pPackets == nullptr) {
+    if (m_pPackets == NULL) {
         return common::RESULT_NOT_INITIALIZED;
     }
     m_Writer.m_Head = 0;
@@ -153,14 +153,14 @@ common::Packet* nn::pia::transport::PacketStream::Accessor::Get(int index)
 void nn::pia::transport::PacketStream::Finalize()
 {
     common::Packet* pPackets = m_pPackets;
-    if (pPackets != nullptr) {
+    if (pPackets != NULL) {
         // the number of packets from the size of the memory block
         u32 packetNum = pead::GetMemoryBlockInfo(pPackets) / sizeof(common::Packet);
         for (u32 i = 0; i < packetNum; i++) {
             pPackets[i].~Packet();
         }
         pead::FreeMemory(pPackets);
-        m_pPackets = nullptr;
+        m_pPackets = NULL;
         m_PacketNum = 0;
     }
     m_Writer.m_Head = -1;
@@ -173,7 +173,7 @@ void nn::pia::transport::PacketStream::Finalize()
 
 // 0x0044DE40 | fefates:bytes [tier B]
 nn::pia::transport::PacketStream::PacketStream()
-    : m_PacketNum(0), m_pPackets(nullptr), m_Writer(this), m_Reader(this)
+    : m_PacketNum(0), m_pPackets(NULL), m_Writer(this), m_Reader(this)
 {
 }
 

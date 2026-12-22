@@ -30,7 +30,7 @@ public:
     ASSERT_SIZE(Description, 0x2C);
 
     ButtonActionControlTouchOkAnmSwitch(); // 0x004DC1D8 (name after the RTTI)
-    ~ButtonActionControlTouchOkAnmSwitch() override; // 0x004DC22C slot 0x00
+    ~ButtonActionControlTouchOkAnmSwitch(); // 0x004DC22C slot 0x00
     // 0x004DC200 slot 0x04 (deleting dtor)
 
     void Initialize(const Description& desc); // 0x004DC044

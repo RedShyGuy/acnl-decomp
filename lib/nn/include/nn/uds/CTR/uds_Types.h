@@ -12,7 +12,7 @@ namespace nn {
 namespace uds {
 namespace CTR {
 
-enum ConnectType : u8 {
+enum ConnectType {
     CONNECT_TYPE_CLIENT = 1,
     CONNECT_TYPE_SPECTATOR = 2
 };

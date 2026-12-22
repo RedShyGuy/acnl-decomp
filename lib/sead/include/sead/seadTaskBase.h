@@ -26,7 +26,7 @@ class TaskBase : public ::sead::TTreeNode<sead::TaskBase*>, public ::sead::IDisp
 public:
     class CreateArg;
     // the states of a task (changed by TaskMgr::changeTaskState_; names are ours)
-    enum State : u8
+    enum State
     {
         STATE_CREATED = 0,
         STATE_PREPARE = 1,      // in the list of the prepare thread
@@ -38,7 +38,7 @@ public:
         STATE_DEAD = 7,
     };
     // 0: a task of the system, 1: of the application (it chooses the method trees; names are ours)
-    enum Tag : u8
+    enum Tag
     {
         TAG_SYSTEM = 0,
         TAG_APP = 1,

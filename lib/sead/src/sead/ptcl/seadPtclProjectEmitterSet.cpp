@@ -9,7 +9,7 @@ void sead::ptcl::PtclProjectEmitterSet::bindTarget(s32 index, PtclResource* reso
 {
     s32 numEmitter = 0;
     for (s32 i = 0; i < NUM_EMITTER_MAX; i++) {
-        if (mEmitters[i] != nullptr) {
+        if (mEmitters[i] != NULL) {
             numEmitter++;
         }
     }
@@ -21,7 +21,7 @@ void sead::ptcl::PtclProjectEmitterSet::unbindResource(PtclResource* resource)
 {
     for (u32 i = 0; i < 2; i++) {
         ResourceBind& bind = mBind[i];
-        if (bind.setData != nullptr && mSystem != nullptr && mSystem->mResources[bind.resourceId] == resource) {
+        if (bind.setData != NULL && mSystem != NULL && mSystem->mResources[bind.resourceId] == resource) {
             resource->unbind(&bind, false, false);
             updateMetaName_();
         }

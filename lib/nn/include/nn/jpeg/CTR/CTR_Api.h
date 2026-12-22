@@ -3,43 +3,41 @@
 #include "decomp.h"
 #include "nn/jpeg/CTR/jpeg_Types.h"
 
-// hand-written assembly in the original (copied in jpeg_Asm.cpp)
-#define JPEG_ASM __attribute__((naked))
 
 namespace nn {
 namespace jpeg {
 namespace CTR {
-void JpegMpEncoderAsm_ConvertWorkToAsm(nn::jpeg::CTR::JpegMpEncoderContext*) JPEG_ASM; // 0x0014B9F4 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_ConvertWorkToC(nn::jpeg::CTR::JpegMpEncoderContext*) JPEG_ASM; // 0x0014BA30 | nintendogs:bytes [tier B]
-bool JpegMpEncoderAsm_ComponentSequential(nn::jpeg::CTR::JpegMpEncoderContext*, nn::jpeg::CTR::JpegMpEncoderComponentStructure*) JPEG_ASM; // 0x0014BA5C | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Yuyv8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014BC6C | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Yuyv8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014BD58 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Yuyv8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014BF38 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C00C | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C120 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C3B0 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C4E0 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C6C8 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Rgb8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C800 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Rgb8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C920 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014CBCC | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014CD00 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014CEF8 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Rgba8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D03C | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Rgba8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D150 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgba8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D3E4 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgba8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D510 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgba8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D6FC | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Bgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D834 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Bgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D954 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Abgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014DC00 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_Abgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014DD14 | nintendogs:bytes [tier B]
-void JpegMpEncoderAsm_CtrRgb565ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014C2AC (name is ours, after the converter table)
-void JpegMpEncoderAsm_Rgb8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014CABC (name is ours, after the converter table)
-void JpegMpEncoderAsm_Rgba8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014D2E0 (name is ours, after the converter table)
-void JpegMpEncoderAsm_Bgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014DAF0 (name is ours, after the converter table)
-void JpegMpEncoderAsm_Abgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned) JPEG_ASM; // 0x0014DEA4 (name is ours, after the converter table)
-void JpegMpEncoderAsm_ForwardDct(short*, const short*, short*) JPEG_ASM; // 0x0014DFA8 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_ConvertWorkToAsm(nn::jpeg::CTR::JpegMpEncoderContext*); // 0x0014B9F4 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_ConvertWorkToC(nn::jpeg::CTR::JpegMpEncoderContext*); // 0x0014BA30 | nintendogs:bytes [tier B]
+bool JpegMpEncoderAsm_ComponentSequential(nn::jpeg::CTR::JpegMpEncoderContext*, nn::jpeg::CTR::JpegMpEncoderComponentStructure*); // 0x0014BA5C | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Yuyv8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014BC6C | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Yuyv8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014BD58 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Yuyv8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014BF38 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C00C | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C120 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C3B0 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C4E0 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C6C8 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Rgb8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C800 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Rgb8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C920 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014CBCC | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014CD00 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014CEF8 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Rgba8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D03C | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Rgba8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D150 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgba8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D3E4 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgba8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D510 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgba8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D6FC | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Bgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D834 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Bgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D954 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Abgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014DC00 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_Abgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014DD14 | nintendogs:bytes [tier B]
+void JpegMpEncoderAsm_CtrRgb565ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014C2AC (name is ours, after the converter table)
+void JpegMpEncoderAsm_Rgb8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014CABC (name is ours, after the converter table)
+void JpegMpEncoderAsm_Rgba8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014D2E0 (name is ours, after the converter table)
+void JpegMpEncoderAsm_Bgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014DAF0 (name is ours, after the converter table)
+void JpegMpEncoderAsm_Abgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned); // 0x0014DEA4 (name is ours, after the converter table)
+void JpegMpEncoderAsm_ForwardDct(short*, const short*, short*); // 0x0014DFA8 | nintendogs:bytes [tier B]
 
 namespace detail {
 struct JpegMpEncoderWorkObj;

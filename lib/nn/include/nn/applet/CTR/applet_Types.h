@@ -12,18 +12,18 @@ namespace CTR {
 
 // how the application runs (APT command 0x0103); nn::os::CTR::IsRunningAsExtApplication checks
 // for 2 and 4
-enum ApplicationRunningMode : u8 {
+enum ApplicationRunningMode {
 };
 
 // the answer to a sleep query (3dbrew "QueryReply")
-enum QueryReply : u8 {
+enum QueryReply {
     REPLY_REJECT = 0,
     REPLY_ACCEPT = 1,
     REPLY_LATER = 2,
 };
 
 // the slots of the applet manager (3dbrew "AppletPos")
-enum AppletPos : u8 {
+enum AppletPos {
     POS_APP = 0,
     POS_APPLIB = 1,
     POS_SYS = 2,
@@ -34,12 +34,12 @@ enum AppletPos : u8 {
 
 // the kind of program jumped to by PrepareToJumpApplication (values from RestartApplication;
 // names are ours)
-enum AppJumpType : u8 {
+enum AppJumpType {
     APP_JUMP_TYPE_RESTART = 2,
 };
 
 // what the program is doing when it waits for its wakeup (names are ours)
-enum TransitionType : u8 {
+enum TransitionType {
     TRANSITION_NONE = 0,
     TRANSITION_CANCEL_LIBRARY_APPLET = 3,
     TRANSITION_START_LIBRARY_APPLET = 4,
@@ -53,7 +53,7 @@ enum TransitionType : u8 {
 
 // why the program was woken up (from WaitForStarting: the wakeup commands of 3dbrew "Command"
 // mapped to these values; names are ours)
-enum WakeupState : u8 {
+enum WakeupState {
     WAKEUP_STATE_NONE = 0,
     WAKEUP_STATE_WAKEUP = 1,                   // COMMAND_WAKEUP and unknown commands
     WAKEUP_STATE_BY_EXIT = 2,                  // COMMAND_WAKEUP_BY_EXIT
@@ -69,14 +69,14 @@ enum WakeupState : u8 {
 };
 
 // the HOME button presses that are not handled yet (names are ours)
-enum HomeButtonState : u8 {
+enum HomeButtonState {
     HOME_BUTTON_NONE = 0,
     HOME_BUTTON_SINGLE = 1, // NOTIFICATION_HOME_BUTTON_1
     HOME_BUTTON_DOUBLE = 2, // NOTIFICATION_HOME_BUTTON_2
 };
 
 // how far a sleep query has been answered (names are ours)
-enum SleepNotificationState : u8 {
+enum SleepNotificationState {
     SLEEP_NOTIFICATION_NONE = 0,
     SLEEP_NOTIFICATION_LATER = 1,    // answered REPLY_LATER, ReplySleepQuery has to follow
     SLEEP_NOTIFICATION_ACCEPTED = 2,
@@ -86,13 +86,13 @@ enum SleepNotificationState : u8 {
 };
 
 // set by NOTIFICATION_POWER_BUTTON_CLICK, cleared by NOTIFICATION_POWER_BUTTON_CLEAR (names are ours)
-enum PowerButtonState : u8 {
+enum PowerButtonState {
     POWER_BUTTON_NONE = 0,
     POWER_BUTTON_CLICKED = 1,
 };
 
 // set by NOTIFICATION_SHUTDOWN / NOTIFICATION_ORDER_TO_CLOSE (names are ours)
-enum OrderToCloseState : u8 {
+enum OrderToCloseState {
     ORDER_TO_CLOSE_NONE = 0,
     ORDER_TO_CLOSE_ORDERED = 1,
 };

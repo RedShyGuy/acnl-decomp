@@ -7,33 +7,15 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-// the timeout without a minimum speed
-const u32 NO_TIMEOUT = 0x7FFFFFFF;
 // the flag of the parameters: no CompletePostObject (the name is ours)
 const u32 FLAG_NO_COMPLETE_POST = 0x40;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the call context of the caller
-inline CallContext* GetCallerContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 
 // (inline) PreparePostObject of the version of the parameters
 inline bool PreparePostObject(DataStoreLogicServerClientInterface* pClient, ProtocolCallContext* pContext, const DataStorePreparePostParamV1& param,
@@ -65,7 +47,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
                                                                     nn::nex::DataStorePostObjectEventListener* pListener, unsigned int chunkSize,
                                                                     const unsigned char* pData, bool copiesData)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();
@@ -78,7 +60,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
     m_pDataId = pDataId;
     m_MinBytesPerSecond = minBytesPerSecond;
     m_MinTimeout = minTimeout;
-    if (pData != nullptr) {
+    if (pData != NULL) {
         if (copiesData) {
             m_pDataCopy = static_cast<u8*>(MemoryManager::Allocate(param.m_Size));
             memcpy(m_pDataCopy, pData, param.m_Size);
@@ -86,7 +68,7 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
             m_pData = pData;
         }
     }
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(GetCallerContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStorePostObject::StepLogicServerPreparePostObject, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -95,8 +77,8 @@ nn::nex::qResult nn::nex::JobDataStorePostObject<Traits>::Initialize(unsigned in
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallerContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         if (result) {
             *m_pDataId = m_ReqPostInfo.m_DataId;
             pContext->SignalSuccess(result);
@@ -112,7 +94,7 @@ void nn::nex::JobDataStorePostObject<Traits>::CompleteJob(const nn::nex::qResult
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerPreparePostObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -129,7 +111,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerPreparePostObject()
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -140,10 +122,10 @@ void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
     }
     m_ProtocolCallContext.Reset();
     m_pHttpListener = new DataStorePostHttpEventListener(m_CallContextId, m_ReqPostInfo.m_RequestHeaders, m_ReqPostInfo.m_FormFields, m_ReqPostInfo.m_RootCaCert,
-                                                         m_ThreadPriority, m_BufferSize, m_pDataCopy != nullptr ? m_pDataCopy : m_pData, m_Param.m_Size, m_pListener);
+                                                         m_ThreadPriority, m_BufferSize, m_pDataCopy != NULL ? m_pDataCopy : m_pData, m_Param.m_Size, m_pListener);
     bool hasScheme = m_ReqPostInfo.m_Url.FindSubstringNoCase(L"http://") == 0 || m_ReqPostInfo.m_Url.FindSubstringNoCase(L"https://") == 0;
     String url = hasScheme ? String(m_ReqPostInfo.m_Url) : (m_UsesHttps ? L"https://" : L"http://") + m_ReqPostInfo.m_Url;
-    u32 timeout = NO_TIMEOUT;
+    u32 timeout = DataStoreFileServerClient::NO_TIMEOUT;
     if (m_MinBytesPerSecond != 0) {
         u32 postTime = m_Param.m_Size / m_MinBytesPerSecond * 1000;
         timeout = static_cast<s32>(postTime) < static_cast<s32>(m_MinTimeout) ? m_MinTimeout : postTime;
@@ -162,7 +144,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepFileServerPostObject()
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerCompletePostObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -190,7 +172,7 @@ void nn::nex::JobDataStorePostObject<Traits>::StepLogicServerCompletePostObject(
 template <typename Traits>
 void nn::nex::JobDataStorePostObject<Traits>::StepWaitingLogicServerCompletePostObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -207,9 +189,9 @@ void nn::nex::JobDataStorePostObject<Traits>::StepWaitingLogicServerCompletePost
 
 template <typename Traits>
 nn::nex::JobDataStorePostObject<Traits>::JobDataStorePostObject()
-    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(nullptr), m_pFileServerClient(nullptr), m_UsesHttps(true), m_BufferSize(0),
-      m_ThreadPriority(0), m_MinBytesPerSecond(0), m_MinTimeout(0), m_pListener(nullptr), m_ChunkSize(0), m_pDataId(nullptr), m_pDataCopy(nullptr), m_pData(nullptr),
-      m_PostResult(true), m_pHttpListener(nullptr)
+    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(NULL), m_pFileServerClient(NULL), m_UsesHttps(true), m_BufferSize(0),
+      m_ThreadPriority(0), m_MinBytesPerSecond(0), m_MinTimeout(0), m_pListener(NULL), m_ChunkSize(0), m_pDataId(NULL), m_pDataCopy(NULL), m_pData(NULL),
+      m_PostResult(true), m_pHttpListener(NULL)
 {
     // nothing to do
 }
@@ -217,13 +199,13 @@ nn::nex::JobDataStorePostObject<Traits>::JobDataStorePostObject()
 template <typename Traits>
 nn::nex::JobDataStorePostObject<Traits>::~JobDataStorePostObject()
 {
-    if (m_pHttpListener != nullptr) {
+    if (m_pHttpListener != NULL) {
         delete m_pHttpListener;
     }
-    if (m_pFileServerClient != nullptr) {
+    if (m_pFileServerClient != NULL) {
         delete m_pFileServerClient;
     }
-    if (m_pDataCopy != nullptr) {
+    if (m_pDataCopy != NULL) {
         MemoryManager::Free(m_pDataCopy);
     }
 }

@@ -32,7 +32,7 @@ void SpoilTownTurnip(SvFgName* item, void* arg, SvFgBlock* block, s32 x, s32 z, 
 
 // the evaluation of the town (Func2FAF88; all names are ours): the ranks are 0 (best) .. 3; the overall rank 0..4
 struct TownEvaluation {
-    enum TreeState : u8 {
+    enum TreeState {
         TREE_STATE_OK = 0,
         TREE_STATE_TOO_FEW = 1,  // fewer than 110 grown trees
         TREE_STATE_TOO_MANY = 2, // more than 200 grown trees

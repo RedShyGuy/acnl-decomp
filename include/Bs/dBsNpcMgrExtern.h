@@ -228,7 +228,7 @@ struct UnknownA8513C
     static const u32 ENTRY_NUM = 72;
 
     // the entry of the model (NULL: none; an inline function of the original, its copy lies in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Entry* Find(const char* model); // 0x00316674
+    Entry* Find(const char* model); // 0x00316674
 
     u32 _0;
     Entry* entries; // 0x4 (ENTRY_NUM)

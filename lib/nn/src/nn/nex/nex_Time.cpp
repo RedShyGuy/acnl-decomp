@@ -5,13 +5,13 @@
 namespace nn {
 namespace nex {
 // 0x0096C919 (name is ours)
-bool SystemClock::s_IsInitialized;
+bool SystemClock::s_IsInitialized = false;
 // 0x0096C91A (name is ours)
-bool SystemClock::s_IsMonotonic;
+bool SystemClock::s_IsMonotonic = false;
 // 0x0096C939 (name is ours)
 bool SystemClock::s_IsTickClock = true;
 // 0x0096C978 (name is ours)
-TimeSource* SystemClock::s_pTimeSource;
+TimeSource* SystemClock::s_pTimeSource = NULL;
 // 0x0096CAA8 (name is ours)
 Time SystemClock::s_LastTime;
 // 0x0096CAB0 (name is ours)
@@ -71,29 +71,12 @@ Time nn::nex::SystemClock::GetTimeLocked()
 // 0x0035BEE4 | fefates:callseq [tier B]
 Time nn::nex::SystemClock::GetUncorrectedTime()
 {
-    if (s_pTimeSource != nullptr) {
+    if (s_pTimeSource != NULL) {
         return s_pTimeSource->GetTime();
     }
     // (both settings read the tick; the other one calls a function first that does nothing in
     // this build)
     return Time(static_cast<u64>(nnosTickGetSystemCurrent()) * 1000 / nn::os::Tick::TICKS_PER_SECOND);
-}
-
-// 0x0035BF84 | fefates:bytes-fuzzy [tier B]
-Time nn::nex::SystemClock::GetTime()
-{
-    Time time;
-    if (s_IsMonotonic) {
-        time = GetMonotonicTime(false);
-    } else if (s_IsInitialized) {
-        time = GetUncorrectedTime().m_Value + s_Offset;
-    } else {
-        s_IsInitialized = true;
-        s_Offset = 1 - GetUncorrectedTime().m_Value;
-        time = 1;
-    }
-    s_LastTime = time;
-    return time;
 }
 
 // 0x003CE074 | fefates:callgraph [tier C]

@@ -114,7 +114,7 @@ public:
 
     // (inline, copies out of line for the game; names are ours)
     void PrependChild(Pane* pChild); // 0x004B7828 (name is ours)
-    DECOMP_EMIT_COPY void SetTranslate(const nn::math::VEC3& value) // 0x004B7850 (name is ours)
+    void SetTranslate(const nn::math::VEC3& value) // 0x004B7850 (name is ours)
     {
         m_Translate = value;
         m_Flag &= ~FLAG_MTX_CONDITION_MASK;
@@ -193,14 +193,14 @@ ASSERT_SIZE(Pane, 0xD4);
 template <typename T>
 inline T* DynamicCast(Pane* pPane)
 {
-    if (pPane != nullptr) {
-        for (const PaneTypeInfo* pTypeInfo = pPane->GetRuntimeTypeInfo(); pTypeInfo != nullptr; pTypeInfo = pTypeInfo->pParent) {
+    if (pPane != NULL) {
+        for (const PaneTypeInfo* pTypeInfo = pPane->GetRuntimeTypeInfo(); pTypeInfo != NULL; pTypeInfo = pTypeInfo->pParent) {
             if (pTypeInfo == &T::s_TypeInfo) {
                 return static_cast<T*>(pPane);
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 namespace internal {

@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "imgdb/Crc16.h"
 #include "imgdb/LegacyTable.h"

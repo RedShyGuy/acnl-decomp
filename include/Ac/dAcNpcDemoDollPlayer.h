@@ -15,9 +15,9 @@ public:
     AcNpcDemoDollPlayer() : AcNpcDemoDollBase(&m_Model, &m_Recept), m_Recept(this) {}
     virtual ~AcNpcDemoDollPlayer(); // 0x002ECDD8 slot 0x00
     // 0x002ECD80 slot 0x04 (deleting dtor)
-    bool EndInitialize() override; // 0x002ECC48 slot 0x80
-    bool LoadModel() override; // 0x002ECD10 slot 0x164
-    bool UnloadModel() override; // 0x001D3168 slot 0x168
+    bool EndInitialize(); // 0x002ECC48 slot 0x80
+    bool LoadModel(); // 0x002ECD10 slot 0x164
+    bool UnloadModel(); // 0x001D3168 slot 0x168
 
     PlayerModel m_Model;            // 0xB24
     NpcDemoDollTalkRecept m_Recept; // 0xD94

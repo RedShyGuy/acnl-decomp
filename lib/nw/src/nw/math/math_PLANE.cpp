@@ -1,4 +1,4 @@
-#include <cmath>
+#include <math.h>
 
 #include "nw/math/math_PLANE.h"
 

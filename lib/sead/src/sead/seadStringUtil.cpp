@@ -1,6 +1,6 @@
 #include "sead/seadStringUtil.h"
 
-#include <climits>
+#include <limits.h>
 
 namespace {
 // a pair of the case tables (names are ours)
@@ -47,7 +47,7 @@ const CaseEntry s_CaseEntries[172] = {
 
 // (called through a pointer by the binary search)
 // 0x0053F3AC (name is ours)
-DECOMP_NOINLINE s32 compareCaseEntry(const CaseEntry* a, const CaseEntry* b)
+s32 compareCaseEntry(const CaseEntry* a, const CaseEntry* b)
 {
     return a->from - b->from;
 }

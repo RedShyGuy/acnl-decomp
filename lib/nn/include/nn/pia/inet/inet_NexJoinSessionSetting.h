@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/pia/inet/inet_NexSessionInfo.h"
 #include "nn/pia/session/session_JoinSessionSetting.h"
 
 namespace nn {
@@ -17,13 +18,34 @@ public:
     NexJoinSessionSetting(); // 0x004015C8
     virtual ~NexJoinSessionSetting(); // 0x00439AA8 slot 0x00
     // 0x0040160C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F1D0 slot 0x10
+    // 0x0072F1D0 slot 0x10
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void SetSessionId(u32 sessionId); // 0x004015B8 slot 0x14
     // the set id, else the one of the session info
-    virtual u32 GetSessionId() const; // 0x0072F178 slot 0x18
+    // 0x0072F178 slot 0x18
+    virtual u32 GetSessionId() const
+    {
+        if (m_SessionId != 0) {
+            return m_SessionId;
+        }
+        if (m_pSessionInfo != NULL) {
+            return static_cast<const NexSessionInfo*>(m_pSessionInfo)->vf_0x0C();
+        }
+        return 0;
+    }
     virtual void vf_0x1C(u16 value); // 0x004015C0 slot 0x1C
     // the set value without a session info, else the one of the session info
-    virtual u16 vf_0x20() const; // 0x0072F1A4 slot 0x20
+    // 0x0072F1A4 slot 0x20
+    virtual u16 vf_0x20() const
+    {
+        if (m_pSessionInfo == NULL) {
+            return m_Unknown0x70;
+        }
+        return static_cast<const NexSessionInfo*>(m_pSessionInfo)->vf_0x18();
+    }
 
     wchar_t m_Unknown0x8[33];  // 0x08
     wchar_t m_Unknown0x4A[17]; // 0x4A

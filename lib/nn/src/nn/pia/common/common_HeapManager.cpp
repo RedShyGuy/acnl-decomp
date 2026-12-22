@@ -60,7 +60,7 @@ void nn::pia::common::HeapManager::Cleanup(nn::pia::ModuleType module)
         s_pHeaps[index]->dump();
     }
     s_pHeaps[index]->destroy();
-    s_pHeaps[index] = nullptr;
+    s_pHeaps[index] = NULL;
 }
 
 // 0x00426AB0 | fefates:callgraph [tier C]

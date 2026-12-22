@@ -2,7 +2,6 @@
 #include "nn/os/os_WaitObject.h"
 #include "nn/svc/svc_Api.h"
 
-#define ASM_FUNCTION __attribute__((naked))
 
 namespace nn {
 namespace os {
@@ -44,22 +43,20 @@ nn::Result WaitMultipleImpl(WaitMultipleObjectsArgs* args, nn::Handle* handles)
 
 // 0x0014E1C0 | copied from the binary
 // calls f(args, buffer) with a buffer for count handles on the stack (alloca by hand)
-ASM_FUNCTION nn::Result WaitMultipleImplWithAlloca(WaitMultipleObjectsArgs* args, s32 count,
+__asm nn::Result WaitMultipleImplWithAlloca(WaitMultipleObjectsArgs* args, s32 count,
                                                    nn::Result (*f)(WaitMultipleObjectsArgs*, nn::Handle*))
 {
-    asm volatile(
-        "push {lr}\n"
-        "bics r3, r1, #1\n"
-        "addne r1, r1, #1\n"
-        "lsl r3, r1, #2\n"
-        "sub sp, sp, r3\n"
-        "mov r1, sp\n"
-        "push {r3}\n"
-        "blx r2\n"
-        "pop {r3}\n"
-        "add sp, sp, r3\n"
-        "pop {pc}\n"
-    );
+    push {lr}
+    bics r3, r1, #1
+    addne r1, r1, #1
+    lsl r3, r1, #2
+    sub sp, sp, r3
+    mov r1, sp
+    push {r3}
+    blx r2
+    pop {r3}
+    add sp, sp, r3
+    pop {pc}
 }
 
 } // namespace

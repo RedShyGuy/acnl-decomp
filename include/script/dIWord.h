@@ -30,7 +30,7 @@ public:
     virtual bool IsSv() const; // 0x0075C8C4 slot 0x2C
 
     // the number of characters before the end of the text (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetLength() const // 0x0075C7B4
+    u32 GetLength() const // 0x0075C7B4
     {
         u32 size = GetSize();
         const char16* text = GetWord();
@@ -42,7 +42,7 @@ public:
         return length;
     }
     // whether the text is empty (no text, no size or the end at the start; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsEmpty() const // 0x0075C908
+    bool IsEmpty() const // 0x0075C908
     {
         const char16* text = GetWord();
         u32 size = GetSize();
@@ -53,7 +53,7 @@ public:
         return isEmpty;
     }
     // whether the text has tags (name is ours)
-    DECOMP_EMIT_COPY bool HasTag() const; // 0x0075C82C
+    bool HasTag() const; // 0x0075C82C
     // the text is cleared through the slot Clear (name is ours; called by ClearNpcHomeHistory 0x308394)
     void ClearText(); // 0x005EB110
 };

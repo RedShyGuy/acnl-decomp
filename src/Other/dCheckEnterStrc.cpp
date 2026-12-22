@@ -2,7 +2,7 @@
 #include "Ac/dAcNpc.h"
 #include "field/dFdInfo.h"
 #include "sead/seadMathCalcCommon.h"
-#include <cmath>
+#include <math.h>
 
 // 0x00268C20 slot 0x00
 void CheckEnterStrc::Invoke(AcNpc* npc)

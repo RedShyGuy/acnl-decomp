@@ -17,7 +17,7 @@
 namespace {
 // (inline) the first unit of the rectangle that test accepts and the structure covers
 template <typename T>
-DECOMP_ALWAYS_INLINE bool FindCoveredUnit(const StrcPlaceCheck* check, const T& test)
+inline bool FindCoveredUnit(const StrcPlaceCheck* check, const T& test)
 {
     for (FieldRect::iterator it = check->m_Rect.begin(); it != check->m_Rect.end(); ++it) {
         if (test(*it) && check->CoversUnit(*it)) {
@@ -42,7 +42,7 @@ struct UnitSides {
 };
 
 // (inline) the attribute of a unit of field from its jump block; false without a field or block
-DECOMP_ALWAYS_INLINE bool GetUnitAttribute(FieldAttribute* out, Field* field, const Vector2i& unit)
+inline bool GetUnitAttribute(FieldAttribute* out, Field* field, const Vector2i& unit)
 {
     if (field == NULL) {
         return false;

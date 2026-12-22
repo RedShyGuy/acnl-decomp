@@ -12,7 +12,7 @@ namespace internal {
 // 0x004C7300 | nintendogs:callgraph [tier A]
 void nw::snd::internal::DriverCommand::ProcessCommandList(DriverCommand* pList)
 {
-    for (DriverCommand* pCommand = pList; pCommand != nullptr; pCommand = pCommand->next) {
+    for (DriverCommand* pCommand = pList; pCommand != NULL; pCommand = pCommand->next) {
         switch (pCommand->id) {
         case ID_DUMMY:
         case 1:
@@ -129,7 +129,7 @@ void nw::snd::internal::DriverCommand::ProcessCommandList(DriverCommand* pList)
         case ID_SEQSOUND_SETTVAR: {
             DriverCommandSequenceSoundSetVar* pVar = static_cast<DriverCommandSequenceSoundSetVar*>(pCommand);
             driver::SequenceTrack* pTrack = pVar->player->GetPlayerTrack(pVar->trackNo);
-            if (pTrack != nullptr) {
+            if (pTrack != NULL) {
                 pTrack->SetTrackVariable(pVar->varNo, static_cast<s16>(pVar->value));
             }
             break;

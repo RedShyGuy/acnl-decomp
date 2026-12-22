@@ -17,7 +17,7 @@ public:
     class Builder;
 
     // (inline)
-    explicit SceneTraverser(os::IAllocator* pAllocator) : ISceneVisitor(pAllocator), m_pSceneContext(nullptr) {}
+    explicit SceneTraverser(os::IAllocator* pAllocator) : ISceneVisitor(pAllocator), m_pSceneContext(NULL) {}
     virtual ~SceneTraverser();
 
     virtual const TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00738BA4 slot 0x08

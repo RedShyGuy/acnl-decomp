@@ -55,19 +55,19 @@ const s32 NAME_WORD_KIND = 4;
 const u8 ERROR_LEVEL_LOST = 2;
 
 // (inline) the control decides a button or plays its ok animations
-DECOMP_ALWAYS_INLINE bool IsControlBusy(const ButtonActionControl& control)
+inline bool IsControlBusy(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) the control of the tab bar of the menu
-DECOMP_ALWAYS_INLINE const ButtonActionControl& GetTabControl()
+inline const ButtonActionControl& GetTabControl()
 {
     return BsMenuMgr::s_pInstance->m_pBsMenuTab->m_ButtonControl1;
 }
 
 // (inline) a busy control finishes its ok animations and is reset
-DECOMP_ALWAYS_INLINE void FinishControl(ButtonActionControl& control)
+inline void FinishControl(ButtonActionControl& control)
 {
     if (IsControlBusy(control)) {
         do {
@@ -79,7 +79,7 @@ DECOMP_ALWAYS_INLINE void FinishControl(ButtonActionControl& control)
 }
 
 // (inline) a common dialog of SYS_2D_UI with one button
-DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
+inline void SetUiDialog(s32 label, s32 button)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
     g_CommonDialogArg.labels[3] = button;
@@ -90,7 +90,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
 }
 
 // (inline) a common dialog of SYS_2D_UI with two buttons
-DECOMP_ALWAYS_INLINE void SetUiDialog2(s32 label, s32 left, s32 right)
+inline void SetUiDialog2(s32 label, s32 left, s32 right)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_TWO_BUTTONS;
     g_CommonDialogArg.labels[3] = right;
@@ -103,7 +103,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialog2(s32 label, s32 left, s32 right)
 
 // (inline) a word of SYS_2D_UI
 template <u32 N>
-DECOMP_ALWAYS_INLINE void ReadUiWord(script::WordFix<N>* word, s32 label)
+inline void ReadUiWord(script::WordFix<N>* word, s32 label)
 {
     script::UiMgr::s_pInstance->Begin(NULL);
     script::UiMgr::s_pInstance->ReadWord(word, "SYS_2D_UI", label, 0);
@@ -111,7 +111,7 @@ DECOMP_ALWAYS_INLINE void ReadUiWord(script::WordFix<N>* word, s32 label)
 }
 
 // (inline) the font of the text box is narrowed until the word fits
-DECOMP_ALWAYS_INLINE void FitText(script::RenderGarden* render, const script::IWord* word)
+inline void FitText(script::RenderGarden* render, const script::IWord* word)
 {
     nw::lyt::TextBox* textBox = render->m_pTextBox;
     if (textBox != NULL) {
@@ -123,13 +123,13 @@ DECOMP_ALWAYS_INLINE void FitText(script::RenderGarden* render, const script::IW
 }
 
 // (inline) the connection of the best friends
-DECOMP_ALWAYS_INLINE netgame::ConnectMgr* GetConnectMgr()
+inline netgame::ConnectMgr* GetConnectMgr()
 {
     return &netgame::NetGameMgr::s_pInstance->m_ConnectMgr;
 }
 
 // (inline) the network has an error that ends the connection
-DECOMP_ALWAYS_INLINE bool IsConnectionLost()
+inline bool IsConnectionLost()
 {
     return net::Net::Get()->IsError() && net::Net::Get()->GetErrorLevel() >= ERROR_LEVEL_LOST;
 }
@@ -1518,7 +1518,7 @@ void BsMenuBestFriendList::Trans_Unregistration()
 }
 
 // (inline) the control of the buttons of the rows (the groups found before, or by name)
-DECOMP_ALWAYS_INLINE static void SetupRowControl(ButtonActionControl* control, ButtonActionNode* nodes, ::Layout* layout,
+inline static void SetupRowControl(ButtonActionControl* control, ButtonActionNode* nodes, ::Layout* layout,
                                                  ssys::ma::lyt::ArcResAccReader* reader, const char* pane,
                                                  nw::lyt::Group* const* groups, const char* group, SeID seOk)
 {

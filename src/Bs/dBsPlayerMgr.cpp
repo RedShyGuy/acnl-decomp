@@ -1,6 +1,6 @@
 #include "Bs/dBsPlayerMgr.h"
 
-#include <cstring>
+#include <string.h>
 #include "Player/dBoatSeats.h"
 #include "Bs/dBsPlayerMgrExtern.h"
 #include "Bs/dBsSvMgr.h"

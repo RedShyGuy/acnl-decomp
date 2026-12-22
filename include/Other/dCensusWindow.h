@@ -18,19 +18,19 @@ class CensusWindow : public ::state::Mode<CensusWindow>, public ::SoPaCaWindowBa
 public:
     CensusWindow(); // 0x001FF560 (name after the RTTI)
     // 0x001FF68C (deleting dtor)
-    ~CensusWindow() override; // 0x001FF6E0 slot 0x00
+    ~CensusWindow(); // 0x001FF6E0 slot 0x00
 
-    void StartIn() override; // 0x001FF218 slot 0x0C
+    void StartIn(); // 0x001FF218 slot 0x0C
     // 0x00776B10 (thunk)
-    bool IsInDone() const override; // 0x00712E74 slot 0x10
-    void StartOut() override; // 0x001FF230 slot 0x14
+    bool IsInDone() const; // 0x00712E74 slot 0x10
+    void StartOut(); // 0x001FF230 slot 0x14
     // 0x00776B68 (thunk)
-    bool IsOutDone() const override; // 0x00712EC8 slot 0x18
+    bool IsOutDone() const; // 0x00712EC8 slot 0x18
     // 0x001FF248 (thunk)
-    bool Setup() override; // 0x001FF250 slot 0x1C
-    void Update() override; // 0x001FF430 slot 0x20
-    void Draw() override; // 0x001CBC30 slot 0x24
-    bool Finalize() override; // 0x001FF4B8 slot 0x28
+    bool Setup(); // 0x001FF250 slot 0x1C
+    void Update(); // 0x001FF430 slot 0x20
+    void Draw(); // 0x001CBC30 slot 0x24
+    bool Finalize(); // 0x001FF4B8 slot 0x28
 
     // the states (names from the table)
     void State_Idle(); // 0x001FEFBC Idle

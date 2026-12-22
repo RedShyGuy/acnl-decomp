@@ -37,11 +37,11 @@ public:
     class RingBuffer
     {
     public:
-        RingBuffer() : m_pBuffer(nullptr), m_Size(0), m_Head(0), m_Num(0) {}
+        RingBuffer() : m_pBuffer(NULL), m_Size(0), m_Head(0), m_Num(0) {}
 
         void SetBuffer(s32 size, T* pBuffer)
         {
-            if (size > 0 && pBuffer != nullptr) {
+            if (size > 0 && pBuffer != NULL) {
                 m_pBuffer = pBuffer;
                 m_Num = 0;
                 m_Size = size;

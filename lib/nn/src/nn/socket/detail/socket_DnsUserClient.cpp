@@ -1,18 +1,20 @@
 #include "nn/socket/detail/socket_DnsUserClient.h"
 #include "nn/socket/detail/detail_Api.h"
-
 #include <algorithm>
-#include <string.h>
+#include "nn/socket/detail/socket_SessionPoolAuto.h"
 
 namespace nn {
 namespace socket {
 namespace detail {
-
 namespace {
 // the library's error numbers (values from the binary; names are ours)
 const s32 ERROR_NO_MEMORY = -304;
 const s32 ERROR_NO_ADDRESS = -305;
 } // namespace
+
+// the globals of socket_IpcWrapper.cpp (names are ours)
+// 0x0097F070
+DnsUserClient* s_pDnsClient;
 
 // 0x00485AA4 | fefates:bytes [tier B]
 s32 nn::socket::detail::DnsUserClient::GetAddrInfo(const char* node, const char* service, const nn::socket::AddrInfo* hints, nn::socket::AddrInfo** result)
@@ -185,6 +187,17 @@ nn::socket::detail::DnsUserClient::~DnsUserClient()
     // nothing to do
 }
 
+// 0x0048746C | fefates:bytes [tier B]
+nn::Result InitializeDnsClient()
+{
+    void* buffer = s_Heap.Allocate(sizeof(DnsUserClient), 4);
+    nn::Result result = (buffer == 0) ? nn::Result(SessionPoolAuto::RESULT_OUT_OF_MEMORY) : nn::Result();
+    if (IsFailure(result)) {
+        return result;
+    }
+    s_pDnsClient = new (buffer) DnsUserClient;
+    return nn::Result();
+}
 } // namespace detail
 } // namespace socket
 } // namespace nn

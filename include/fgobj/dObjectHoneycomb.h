@@ -19,7 +19,7 @@ public:
 
     virtual ~ObjectHoneycomb(); // 0x00595FE4 slot 0x00
     // 0x00595FB4 (deleting dtor)
-    s32 Execute() override; // 0x00595DDC slot 0x20
+    s32 Execute(); // 0x00595DDC slot 0x20
 
     u8 m_FadeFrame; // 0x143 the frames of the fade on the neighbour unit (alpha 4 per frame)
 };

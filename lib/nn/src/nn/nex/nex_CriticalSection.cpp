@@ -3,7 +3,7 @@
 namespace nn {
 namespace nex {
 // 0x0096C914 (name is ours)
-bool CriticalSection::s_IsLockDisabled;
+bool CriticalSection::s_IsLockDisabled = false;
 
 // 0x00377540 (name is ours)
 void nn::nex::CriticalSection::Enter()
@@ -32,12 +32,6 @@ nn::nex::CriticalSection::CriticalSection(unsigned int level) : m_LockChecker(le
 nn::nex::CriticalSection::~CriticalSection()
 {
     // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
-// 0x0072B6C8 (name is ours)
-bool nn::nex::CriticalSection::IsForced()
-{
-    return false;
 }
 
 } // namespace nex

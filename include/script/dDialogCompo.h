@@ -58,23 +58,23 @@ public:
     ~DialogCompo(); // 0x005D5EE4
 
     // (copies for the game, names are ours) the current page is the last / the first one
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsLastPage() const { return m_Page >= m_PageNum - 1; } // 0x0075ABC4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFirstPage() const { return m_Page <= 0; } // 0x0075ABE0
+    bool IsLastPage() const { return m_Page >= m_PageNum - 1; } // 0x0075ABC4
+    bool IsFirstPage() const { return m_Page <= 0; } // 0x0075ABE0
     // the label of the button of a page that is not the last / of the last page without own labels
-    DECOMP_EMIT_COPY static s32 GetNextLabel() // 0x0075ABF4
+    static s32 GetNextLabel() // 0x0075ABF4
     {
         s32 index = -1;
         StrMgr::s_pInstance->FindNumberedIndex(&index, "SYS_2D_Dialog_Button", 2);
         return index;
     }
-    DECOMP_EMIT_COPY static s32 GetCloseLabel() // 0x0075AC28
+    static s32 GetCloseLabel() // 0x0075AC28
     {
         s32 index = -1;
         StrMgr::s_pInstance->FindNumberedIndex(&index, "SYS_2D_Dialog_Button", 1);
         return index;
     }
     // the label of button i of the info (-1: none)
-    DECOMP_EMIT_COPY s32 GetButtonLabel(u32 i) const // 0x0075AC5C
+    s32 GetButtonLabel(u32 i) const // 0x0075AC5C
     {
         if (i >= 3) {
             return -1;
@@ -84,7 +84,7 @@ public:
         return index;
     }
     // the ok sound of button i (0: none)
-    DECOMP_EMIT_COPY SeID GetButtonSe(u32 i) const // 0x0075ACA4
+    SeID GetButtonSe(u32 i) const // 0x0075ACA4
     {
         if (m_Info.value >= 5 || i >= 2) {
             return static_cast<SeID>(0);

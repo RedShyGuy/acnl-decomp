@@ -23,7 +23,11 @@ public:
     LeaveWithHostMigrationJob(); // 0x00443570 | fefates:bytes [tier B]
     virtual ~LeaveWithHostMigrationJob(); // 0x004435DC slot 0x00
     // 0x004435C8 slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00734174 slot 0x14
+    // 0x00734174 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     // the next host (name is ours)
     virtual nn::pia::StationIndex DecideNextHost() = 0; // slot 0x18
     virtual void CleanupStatus(); // 0x00442DF4 slot 0x1C | fefates:bytes

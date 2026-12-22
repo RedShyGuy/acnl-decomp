@@ -21,7 +21,7 @@ void nn::nex::PersistentGathering::Reset()
     m_Unknown0x34 = 0;
     m_Unknown0x38 = L"";
     m_Unknown0x40.clear();
-    m_Unknown0x40.ResizeInline(RESET_UNKNOWN0X40_SIZE, 0);
+    m_Unknown0x40.resize(RESET_UNKNOWN0X40_SIZE, 0);
     m_Unknown0x4C.clear();
     m_Unknown0x68 = 0;
     m_Unknown0x6C = 0;

@@ -33,7 +33,7 @@ public:
     class FontData
     {
     public:
-        enum State : u8
+        enum State
         {
             STATE_NONE = 0,
             STATE_REQUESTED = 1,  // Load starts reading the file
@@ -42,14 +42,14 @@ public:
         };
 
         // useLoadSplit: the file is read in pieces (async) instead of at once
-        DECOMP_NOINLINE explicit FontData(bool useLoadSplit); // 0x0052EFB8
+        explicit FontData(bool useLoadSplit); // 0x0052EFB8
 
         // the name without extension; heap NULL: the font heap
         void Setup(const char* name, bool flag, sead::Heap* heap); // 0x0052EF04
         // goes on loading; true when the font is ready
         bool Load(); // 0x0052EE18
         // frees the font and the file and forgets the name
-        DECOMP_EMIT_COPY DECOMP_NOINLINE void Unload() // 0x00132C60
+        void Unload() // 0x00132C60
         {
             m_Font.ReleaseResource();
             if (m_Font.m_pTextureObjects != NULL) {
@@ -86,7 +86,7 @@ public:
     class ReloadableFontData : public FontData
     {
     public:
-        enum LoadState : u8
+        enum LoadState
         {
             LOAD_STATE_NONE = 0,
             LOAD_STATE_FREE_PHOTO = 1,     // the photos free their buffers
@@ -130,17 +130,17 @@ public:
 
     void Calc(); // 0x0052EC58
     // (the original calls of these three are replaced by their only instruction, so their copies are unknown)
-    DECOMP_NOIPA bool IsReady() const;
-    DECOMP_NOIPA void Draw();
-    DECOMP_NOIPA void Finalize();
+    bool IsReady() const;
+    void Draw();
+    void Finalize();
 
     void RequestLoadJisLevel1Font(); // 0x0052ED44
     void RequestUnloadJisLevel1Font(); // 0x0052ED5C
-    DECOMP_EMIT_COPY bool IsJisLevel1FontLoaded() const // 0x00748DC8
+    bool IsJisLevel1FontLoaded() const // 0x00748DC8
     {
         return m_JisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_LOADED;
     }
-    DECOMP_EMIT_COPY bool IsJisLevel1FontUnloaded() const // 0x00748DDC
+    bool IsJisLevel1FontUnloaded() const // 0x00748DDC
     {
         return m_JisLevel1Font.m_LoadState == ReloadableFontData::LOAD_STATE_NONE;
     }

@@ -17,7 +17,11 @@ public:
     LocalMatchDestroySessionJob(); // 0x00422E6C
     virtual ~LocalMatchDestroySessionJob(); // 0x00422E94 slot 0x00
     // 0x00422E84 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316C4 slot 0x14
+    // 0x007316C4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x00422E68 slot 0x18
     virtual nn::Result vf_0x1C(); // 0x00422C44 slot 0x1C
     virtual void vf_0x20(); // 0x00422E20 slot 0x20

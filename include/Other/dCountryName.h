@@ -10,7 +10,7 @@ class IWord;
 // SvPersonalId has them; game code 0x001B9E9C..0x001BA034 and the data 0x00858DAC..0x0085F1D8; all names are ours).
 
 // the lists of names (indices into s_RegionListNames)
-enum RegionList : u8
+enum RegionList
 {
     REGION_LIST_JPN = 0, // STR_RegionJPN
     REGION_LIST_USA = 1, // STR_RegionUSA

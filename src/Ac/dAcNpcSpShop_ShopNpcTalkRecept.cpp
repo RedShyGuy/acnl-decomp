@@ -29,7 +29,7 @@ const u8 s_CarpetCameraSettings[] = {34, 36, 38, 40, 42, 47};
 
 // the shop of the current stage for the camera tables: 0 T&T Mart (and the rest), 1 Super T&T, 2 TIY, 3 T&T Emporium
 // (floor 1, and GracieGrace in one state of Func302940), 4 GracieGrace, 5 Retail
-DECOMP_ALWAYS_INLINE u32 GetShopIndex()
+inline u32 GetShopIndex()
 {
     switch (stage::GetCurrent()) {
     case stage::NAME_HOME_CENTER:
@@ -712,7 +712,7 @@ s32 AcNpcSpShop::ShopNpcTalkRecept::vf_0x20C(u32*, u32)
 }
 
 // 0x0071C7EC (name is ours)
-DECOMP_NOINLINE s32 AcNpcSpShop::ShopNpcTalkRecept::CountFreeSlotsAfterPaying(u32 price) const
+s32 AcNpcSpShop::ShopNpcTalkRecept::CountFreeSlotsAfterPaying(u32 price) const
 {
     const SvPlayerInventory* inventory = &SvGetCurrentPlayer()->inventory;
     s32 count = 0;

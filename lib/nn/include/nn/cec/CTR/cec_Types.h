@@ -12,13 +12,13 @@ namespace cec {
 namespace CTR {
 
 // the two boxes of a message box
-enum CecBoxType : u8 {
+enum CecBoxType {
     CEC_BOXTYPE_INBOX = 0,
     CEC_BOXTYPE_OUTBOX = 1,
 };
 
 // the paths (file kinds) of cecd (3dbrew "CECD:Open", CecDataPathType; names are ours)
-enum CecPath : u8 {
+enum CecPath {
     CEC_PATH_MBOX_LIST = 1,
     CEC_PATH_MBOX_INFO = 2,
     CEC_PATH_INBOX_INFO = 3,

@@ -24,7 +24,7 @@ public:
     // (inline) the heapSize of Create for a heap of blockNum blocks (the users pass it as a constant; name is ours)
     static u32 GetHeapSize(u32 blockNum) { return 0x280 + blockNum * 0x18; }
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE VramExpHeap(const sead::SafeStringBase<char>& name, sead::ExpHeap* heap, VramHeap* parent,
+    VramExpHeap(const sead::SafeStringBase<char>& name, sead::ExpHeap* heap, VramHeap* parent,
                                  uptr address, u32 size) // 0x00120C6C
         : VramHeap(name), m_pParent(parent), m_Size(size), m_Address(address), m_pHeap(heap), m_IsBestFit(true)
     {
@@ -35,19 +35,19 @@ public:
         m_FreeList.Clear();
     }
 
-    void Destroy() override;                                        // 0x00567928 slot 0x00
-    u32 Adjust() override;                                          // 0x00567768 slot 0x04
-    uptr Alloc(u32 size, s32 alignment) override;                   // 0x00567474 slot 0x08
-    void Free(uptr address) override;                               // 0x005673E8 slot 0x0C
-    void FreeAll() override;                                        // 0x00567960 slot 0x10
-    u32 GetFreeSize() override;                                     // 0x00750B08 slot 0x14
-    u32 GetMaxAllocatableSize(s32 alignment) override;              // 0x00750B4C slot 0x18
-    bool Resize(uptr address, u32 oldSize, u32 newSize) override;  // 0x00567830 slot 0x1C
-    void Dump() override;                                           // 0x0056782C slot 0x20
+    void Destroy();                                        // 0x00567928 slot 0x00
+    u32 Adjust();                                          // 0x00567768 slot 0x04
+    uptr Alloc(u32 size, s32 alignment);                   // 0x00567474 slot 0x08
+    void Free(uptr address);                               // 0x005673E8 slot 0x0C
+    void FreeAll();                                        // 0x00567960 slot 0x10
+    u32 GetFreeSize();                                     // 0x00750B08 slot 0x14
+    u32 GetMaxAllocatableSize(s32 alignment);              // 0x00750B4C slot 0x18
+    bool Resize(uptr address, u32 oldSize, u32 newSize);  // 0x00567830 slot 0x1C
+    void Dump();                                           // 0x0056782C slot 0x20
     virtual ~VramExpHeap();                                         // 0x00567A24 slot 0x24
 
     // one free block over all of the heap
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void ResetFreeList() // 0x00120BF4
+    void ResetFreeList() // 0x00120BF4
     {
         void* memory = m_pBlockHeap->tryAlloc(sizeof(VramMemBlock), 4);
         if (memory == NULL) {

@@ -3,32 +3,63 @@
 #include "nn/os/CTR/detail/detail_Api.h"
 #include "nn/os/detail/detail_Api.h"
 #include "nn/svc/svc_Api.h"
+#include "nn/os/CTR/CTR_Api.h"
+#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_ThreadLocalStorage.h"
+#include "nn/os/os_StackMemoryBlock.h"
 
 namespace nn {
 namespace os {
-
-namespace {
-// 0x008A356C (name is ours)
-const nn::Handle CURRENT_THREAD(nn::PSEUDO_HANDLE_CURRENT_THREAD);
-} // namespace
-
 // (inline in the static initializer)
 inline nn::os::Thread::Thread(CurrentThreadTag)
 {
     nn::Handle handle;
-    nn::Result result = nn::svc::DuplicateHandle(&handle, CURRENT_THREAD);
-    if (result.IsFailure()) {
+    nn::Result result = nn::svc::DuplicateHandle(&handle, PSEUDO_HANDLE_CURRENT_THREAD);
+    if (IsFailure(result)) {
         CTR::detail::HandleInternalError(result);
     }
     mHandle = handle;
     mIsJoined = false;
     mUsingAutoStack = false;
 }
+} // namespace os
 
+// the TypeInfo functions of the threads with a uptr parameter (gxlow, nex, nw, sead) and the copy of
+// the 0 that snd passes to its uptr
+// 0x0013A314 (name is ours)
+template void nn::os::Thread::TypeInfoOf<unsigned int>::Copy<unsigned int>(const void* src, void* dst);
+// 0x0013A324 (name is ours)
+template void nn::os::Thread::TypeInfoOf<unsigned int>::Invoke(void (*f)(uptr), const void* param);
+// 0x0013A330 (name is ours)
+template void nn::os::Thread::TypeInfoOf<unsigned int>::Destroy(void* param);
+} // namespace nn
+
+// ARMCC's static initializer of the file: the constructor of the main thread above
+// 0x0078859C (static initializer)
+
+namespace nn {
+// 0x007D3698 (name is ours)
+template void nn::os::Thread::TypeInfoOf<unsigned int>::Copy<int>(const void* src, void* dst);
+
+namespace os {
 // 0x00975F84
 AutoStackManager* Thread::s_pAutoStackManager;
+
+namespace detail {
+// 0x00975F88
+uptr s_MainThreadLocalRegion;
+} // namespace detail
+
 // 0x00975F8C
 Thread Thread::s_MainThread((Thread::CurrentThreadTag()));
+
+namespace detail {
+// 0x0011DFA4 | tier C
+void SaveThreadLocalRegionAddress()
+{
+    s_MainThreadLocalRegion = reinterpret_cast<uptr>(GetThreadLocalRegion());
+}
+} // namespace detail
 
 // 0x00128390 | nintendogs:bytes [tier B]
 // last act of a thread with an automatic stack: the thread frees its own stack
@@ -57,7 +88,7 @@ nn::Result nn::os::Thread::TryInitializeAndStartImpl(const nn::os::Thread::TypeI
     nn::Result result = nn::svc::CreateThread(&handle, ThreadStart, reinterpret_cast<uptr>(start),
                                               reinterpret_cast<uptr>(start),
                                               detail::ConvertLibraryToSvcPriority(priority), coreNo);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     mHandle = handle;
@@ -93,7 +124,7 @@ void nn::os::Thread::FinalizeImpl()
 {
     if (!mIsJoined) {
         nn::Result result = nn::svc::WaitSynchronization1(mHandle, -1);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             CTR::detail::HandleInternalError(result);
         }
         mIsJoined = true;
@@ -112,27 +143,5 @@ nn::Result nn::os::Thread::TryInitializeAndStartImplUsingAutoStack(const nn::os:
     s_pAutoStackManager->Destruct(stack, true);
     return result;
 }
-
-// 0x0034C8C8 | nintendogs:bytes [tier A]
-nn::os::Thread::~Thread()
-{
-    FinalizeImpl();
-    // ~HandleObject closes the handle
-}
-
 } // namespace os
-// the TypeInfo functions of the threads with a uptr parameter (gxlow, nex, nw, sead) and the copy of
-// the 0 that snd passes to its uptr
-// 0x0013A314 (name is ours)
-template void nn::os::Thread::TypeInfoOf<unsigned int>::Copy<unsigned int>(const void* src, void* dst);
-// 0x0013A330 (name is ours)
-template void nn::os::Thread::TypeInfoOf<unsigned int>::Destroy(void* param);
-// 0x0013A324 (name is ours)
-template void nn::os::Thread::TypeInfoOf<unsigned int>::Invoke(void (*f)(uptr), const void* param);
-// 0x007D3698 (name is ours)
-template void nn::os::Thread::TypeInfoOf<unsigned int>::Copy<int>(const void* src, void* dst);
-
 } // namespace nn
-
-// ARMCC's static initializer of the file: the constructor of the main thread above
-// 0x0078859C (static initializer)

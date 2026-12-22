@@ -22,7 +22,7 @@ public:
     struct Step
     {
         // hookType
-        enum HookType : u8
+        enum HookType
         {
             HOOK_NONE = 0,
             HOOK_START = 1,  // vf_0x00(arg) when the step starts (or its effect starts on a loop)

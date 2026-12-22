@@ -60,13 +60,13 @@ const f32 CURSOR_OFFSET_Y = -60.0f;
 const s32 CONTROL_CURSOR_TIMER = 9;
 
 // (inline) the control decides a button or plays its ok animations
-DECOMP_ALWAYS_INLINE bool IsControlBusy(const ButtonActionControl& control)
+inline bool IsControlBusy(const ButtonActionControl& control)
 {
     return control.IsSelectOkDone() || control.IsSelectOkOngoing();
 }
 
 // (inline) a common dialog of SYS_2D_UI with one button
-DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
+inline void SetUiDialog(s32 label, s32 button)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_ONE_BUTTON;
     g_CommonDialogArg.labels[0] = label;
@@ -78,7 +78,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialog(s32 label, s32 button)
 }
 
 // (inline) the same with the selected player as the word
-DECOMP_ALWAYS_INLINE void SetUiDialogPerson(s32 label, s32 button, const SvPlayer* player)
+inline void SetUiDialogPerson(s32 label, s32 button, const SvPlayer* player)
 {
     SetUiDialog(label, button);
     g_CommonDialogArg.wordKind = CommonDialogArg::WORD_KIND_PERSON;
@@ -86,7 +86,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialogPerson(s32 label, s32 button, const SvPlaye
 }
 
 // (inline) a common dialog of SYS_2D_UI with two buttons
-DECOMP_ALWAYS_INLINE void SetUiDialog2(s32 label, s32 left, s32 right)
+inline void SetUiDialog2(s32 label, s32 left, s32 right)
 {
     g_CommonDialogArg.kind = ComDialogA::KIND_TWO_BUTTONS;
     g_CommonDialogArg.pFile = "SYS_2D_UI";
@@ -99,7 +99,7 @@ DECOMP_ALWAYS_INLINE void SetUiDialog2(s32 label, s32 left, s32 right)
 }
 
 // (inline) a dialog text
-DECOMP_ALWAYS_INLINE void SetDialogText(s32 index)
+inline void SetDialogText(s32 index)
 {
     BsMenuMgr::Func6D32D0();
     DialogTextRequest request;
@@ -109,13 +109,13 @@ DECOMP_ALWAYS_INLINE void SetDialogText(s32 index)
 }
 
 // (inline) the flags of the profile of a player
-DECOMP_ALWAYS_INLINE u8 GetPlayerFlags(s32 playerNo)
+inline u8 GetPlayerFlags(s32 playerNo)
 {
     return netgame::NetGameMgr::s_pInstance->m_Mgr8B8.m_Players[static_cast<u8>(playerNo)].flags;
 }
 
 // (inline) the principal id of the avatar of a player (0: none)
-DECOMP_ALWAYS_INLINE u32 GetPrincipalId(s32 playerNo)
+inline u32 GetPrincipalId(s32 playerNo)
 {
     const netgame::AvatarMgr::AvatarInfo* avatar = netgame::GetAvatar(static_cast<netgame::PlayerNo>(playerNo));
     if (avatar == NULL || avatar->principalId == 0) {
@@ -782,7 +782,7 @@ void BsMenuBestFriendRegister::Trans_In()
 }
 
 // (inline) the marks of a row
-DECOMP_ALWAYS_INLINE static void UpdateMarks(netgame::NetGameMgr* mgr, nw::lyt::Pane* heart, nw::lyt::Pane* frame,
+inline static void UpdateMarks(netgame::NetGameMgr* mgr, nw::lyt::Pane* heart, nw::lyt::Pane* frame,
                                              nw::lyt::Pane* ng, s32 playerNo)
 {
     if (GetPlayerFlags(playerNo) & PLAYER_FLAG_FRIEND) {
@@ -960,7 +960,7 @@ void BsMenuBestFriendRegister::Trans_PassportOut()
 }
 
 // (inline) the control of a button per row (the descriptions are local arrays of the setup functions)
-DECOMP_ALWAYS_INLINE static void SetupRowControl(ButtonActionControl* control, ButtonActionNode* nodes,
+inline static void SetupRowControl(ButtonActionControl* control, ButtonActionNode* nodes,
                                                  ::Layout* layout, ssys::ma::lyt::ArcResAccReader* reader,
                                                  const char* pane, const char* group, SeID seOk, bool soundMode)
 {

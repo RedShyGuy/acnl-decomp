@@ -19,7 +19,7 @@ public:
 
     // (inline in the owner)
     PhotoBoxFrame() : m_Count(0) {}
-    ~PhotoBoxFrame() override; // 0x0023D088 slot 0x00
+    ~PhotoBoxFrame(); // 0x0023D088 slot 0x00
     // 0x0023D058 (deleting dtor)
 
     // the next number: the group of m_Count - 1 is set to frame 1 (nothing when the count is not 1..3)

@@ -45,13 +45,13 @@ nw::gfx::StandardSkeleton* nw::gfx::StandardSkeleton::Create(res::ResSkeleton re
     void* pMemory = pAllocator->Alloc(sizeof(StandardSkeleton), 4);
 
     s32 boneCount = resSkeleton.GetBoneCount();
-    void* pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(CalculatedTransform), 32) : nullptr;
+    void* pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(CalculatedTransform), 32) : NULL;
     TransformArray worldTransforms(pBuffer, boneCount, pAllocator);
     boneCount = resSkeleton.GetBoneCount();
-    pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(nn::math::MTX34), 32) : nullptr;
+    pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(nn::math::MTX34), 32) : NULL;
     MatrixArray worldMatrices(pBuffer, boneCount, pAllocator);
     boneCount = resSkeleton.GetBoneCount();
-    pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(nn::math::MTX34), 32) : nullptr;
+    pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(nn::math::MTX34), 32) : NULL;
     MatrixArray skinningMatrices(pBuffer, boneCount, pAllocator);
 
     for (int i = 0; i < resSkeleton.GetBoneCount(); ++i) {
@@ -60,8 +60,8 @@ nw::gfx::StandardSkeleton* nw::gfx::StandardSkeleton::Create(res::ResSkeleton re
         skinningMatrices.PushBackFast(nn::math::MTX34::Identity());
     }
 
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) StandardSkeleton(pAllocator, resSkeleton, maxCallbacks, isFixedSizeMemory, localTransforms, worldTransforms,
                                           worldMatrices, skinningMatrices);

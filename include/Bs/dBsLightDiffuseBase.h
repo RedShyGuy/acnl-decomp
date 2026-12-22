@@ -25,15 +25,15 @@ public:
     };
 
     // (called by the factories of the module classes, which clear the object first)
-    DECOMP_NOINLINE BsLightDiffuseBase(); // 0x002D7684
+    BsLightDiffuseBase(); // 0x002D7684
     virtual ~BsLightDiffuseBase(); // 0x002D7744 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002D7720 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x002D7460 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x002D758C slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x002D750C slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x002D7414 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x007210F4 slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x002D7678 slot 0x44
+    bool IsEnabled(); // 0x007210F4 slot 0x40
+    void SetEnabled(bool isEnabled); // 0x002D7678 slot 0x44
     // (GetName: the one of BsLightBase)
     virtual bool IsLightEnabled(); // 0x007210D4 slot 0x4C
     virtual void SetLightEnabled(bool isEnabled); // 0x002D73F8 slot 0x50

@@ -39,10 +39,10 @@ public:
     BsMenuBook(); // 0x0019344C (name after the RTTI)
     // 0x00193634 (deleting dtor)
     virtual ~BsMenuBook(); // 0x00193644 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00192B48 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001932B8 slot 0x18
-    oml::framework::Result Calc() override; // 0x00193164 slot 0x24
-    oml::framework::Result Draw() override; // 0x00192AB4 slot 0x30
+    oml::framework::Result Initialize(); // 0x00192B48 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001932B8 slot 0x18
+    oml::framework::Result Calc(); // 0x00193164 slot 0x24
+    oml::framework::Result Draw(); // 0x00192AB4 slot 0x30
 
 private:
     // a chosen icon becomes the selected one (and the explanation comes)

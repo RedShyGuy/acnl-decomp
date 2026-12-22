@@ -6,7 +6,7 @@ namespace item {
 
 // The insects as an index (enum name after libgarden): the item minus SvFgName::NAME_COMMON_BUTTERFLY (0..71 the
 // insects, 72 the Snowflake, 73..80 the feathers, 81 the Good Luck Charm; names after the items).
-enum InsectID : u8
+enum InsectID
 {
     INSECT_ID_COMMON_BUTTERFLY = 0,
     INSECT_ID_YELLOW_BUTTERFLY = 1,

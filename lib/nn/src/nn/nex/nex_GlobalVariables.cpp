@@ -4,7 +4,7 @@
 namespace nn {
 namespace nex {
 // 0x0096C974 (name is ours)
-GlobalVariables* GlobalVariables::s_pInstance;
+GlobalVariables* GlobalVariables::s_pInstance = NULL;
 // 0x00AE04EC (name is ours)
 ForcedCriticalSection GlobalVariables::s_Lock(1);
 
@@ -12,12 +12,12 @@ ForcedCriticalSection GlobalVariables::s_Lock(1);
 void nn::nex::GlobalVariables::AcquireInstance()
 {
     ScopedCS lock(s_Lock);
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         s_pInstance->AcquireRef();
         return;
     }
     ThreadVariableList* pList = new ThreadVariableList();
-    if (pList != nullptr) {
+    if (pList != NULL) {
         ThreadVariableList::s_IsCreated = true;
     }
     ThreadVariableList::s_pInstance = pList;
@@ -28,21 +28,21 @@ void nn::nex::GlobalVariables::AcquireInstance()
 void nn::nex::GlobalVariables::ReleaseInstance()
 {
     ScopedCS lock(s_Lock);
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         return;
     }
     bool isLast = s_pInstance->m_RefCount == 1;
     s_pInstance->ReleaseRef();
     if (isLast) {
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
         delete ThreadVariableList::s_pInstance;
-        ThreadVariableList::s_pInstance = nullptr;
+        ThreadVariableList::s_pInstance = NULL;
     }
 }
 
 // 0x00377810 | fefates:callseq [tier B]
 nn::nex::GlobalVariables::GlobalVariables()
-    : m_LastError(0), m_LastErrorDetail(0), m_CurrentThread(nullptr), m_Unknown0x18C(true)
+    : m_LastError(0), m_LastErrorDetail(0), m_CurrentThread(NULL), m_Unknown0x18C(true)
 {
     CriticalSection::s_IsLockDisabled = false;
     m_BroadcastAddress = L"255.255.255.255";
@@ -53,22 +53,9 @@ nn::nex::GlobalVariables::GlobalVariables()
 nn::nex::GlobalVariables::~GlobalVariables()
 {
     ScopedCS lock(s_Lock);
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x007FD6A4 (name is ours)
-template __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::qVector<u8> >, __select1st<std::pair<const nn::nex::String, nn::nex::qVector<u8> >, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::qVector<u8> >> >::iterator __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::qVector<u8> >, __select1st<std::pair<const nn::nex::String, nn::nex::qVector<u8> >, nn::nex::String>, std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::qVector<u8> >> >::erase(iterator it);
-} // namespace __rw
-
-namespace std {
-// 0x0082E360 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE pair<map<nn::nex::String, nn::nex::qVector<u8> >::iterator, bool> map<nn::nex::String, nn::nex::qVector<u8> >::insert(const value_type& value)
-{
-    return m_Tree.InsertInline(value);
-}
-} // namespace std

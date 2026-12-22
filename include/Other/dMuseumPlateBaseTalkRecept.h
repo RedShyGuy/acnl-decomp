@@ -18,8 +18,8 @@ public:
     explicit MuseumPlateBaseTalkRecept(DemoActor* actor); // ModuleMuseum.cro +0x00266C
     virtual ~MuseumPlateBaseTalkRecept(); // ModuleMuseum.cro +0x001D3C (import thunk 0x0014FE38)
 
-    void SetupTalk() override; // ModuleMuseum.cro +0x002608 slot 0x104
-    void OnStartTalk() override; // ModuleMuseum.cro +0x002564 slot 0x11C
+    void SetupTalk(); // ModuleMuseum.cro +0x002608 slot 0x104
+    void OnStartTalk(); // ModuleMuseum.cro +0x002564 slot 0x11C
 
     SvFgName m_Item;       // 0x102
     SvDate m_DonationDate; // 0x106

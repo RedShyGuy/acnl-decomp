@@ -10,14 +10,14 @@ namespace netgame {
 class LockMgr
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_UNLOCKED,
         STATE_LOCKED,
         STATE_LOCK_REQUESTED,
         STATE_LOCK_PENDING,
     };
-    enum Cmd : u8
+    enum Cmd
     {
         CMD_FRIEND_MATCH_ENTRY,
         CMD_FRIEND_MATCH_LEAVE,
@@ -33,14 +33,14 @@ public:
 
     // the bits of the result of a request of a station that is not admitted yet
     // (SYSTEM_PACKET_LOCK_RESULT_RANDOM_MATCH)
-    enum RandomMatchResult : u16
+    enum RandomMatchResult
     {
         RESULT_PLAYERS_MASK = 0x00FF, // (success) a bit for each player that takes part
         RESULT_NOT_BEST_FRIENDS = 0x2000,
         RESULT_GATE_CLOSED = 0x4000,
         RESULT_SUCCESS = 0x8000,
     };
-    enum Action : u8
+    enum Action
     {
         ACTION_NONE,
         ACTION_BEGIN,
@@ -51,7 +51,7 @@ public:
         ACTION_WAIT_DELAY,
         ACTION_EXEC_CMD,
     };
-    enum RequestIssueState : u8
+    enum RequestIssueState
     {
         REQUEST_ISSUE_STATE_NONE,
         REQUEST_ISSUE_STATE_BEGIN,
@@ -59,7 +59,7 @@ public:
         REQUEST_ISSUE_STATE_FAIL,
         REQUEST_ISSUE_STATE_SUCCESS,
     };
-    enum RequestHandleState : u8
+    enum RequestHandleState
     {
         REQUEST_HANDLE_STATE_NONE,
         REQUEST_HANDLE_STATE_BEGIN,

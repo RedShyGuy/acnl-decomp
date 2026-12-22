@@ -18,7 +18,11 @@ public:
     LocalMatchLeaveSessionJob(); // 0x00420A24
     virtual ~LocalMatchLeaveSessionJob(); // 0x00420A4C slot 0x00
     // 0x00420A3C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316A8 slot 0x14
+    // 0x007316A8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void vf_0x1C(); // 0x00420820 slot 0x1C
     virtual void vf_0x20(); // 0x00420968 slot 0x20
     virtual void vf_0x24(); // 0x004207C8 slot 0x24

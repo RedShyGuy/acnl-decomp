@@ -39,8 +39,8 @@
 #include "time/time_Api.h"
 #include "weather/weather_MinuteSeed.h"
 #include "Other/dHelpers30.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
 namespace bsfireworkmgr {
 extern const u8 s_ShowShots[4];

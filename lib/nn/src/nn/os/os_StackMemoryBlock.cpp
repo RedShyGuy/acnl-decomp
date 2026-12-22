@@ -16,15 +16,13 @@ void FreeStackMemoryBlock(StackMemoryBlock* block)
 }
 
 // 0x00151A24 | copied from the binary
-__attribute__((naked)) void CallOnStack(uptr stackTop, void (*f)(StackMemoryBlock*), StackMemoryBlock* arg,
+__asm void CallOnStack(uptr stackTop, void (*f)(StackMemoryBlock*), StackMemoryBlock* arg,
                                         uptr returnAddress)
 {
-    asm volatile(
-        "mov sp, r0\n"
-        "mov r0, r2\n"
-        "mov lr, r3\n"
-        "bx r1\n"
-    );
+    mov sp, r0
+    mov r0, r2
+    mov lr, r3
+    bx r1
 }
 
 } // namespace detail

@@ -29,7 +29,11 @@ public:
     JointSessionJob(); // 0x00433094
     virtual ~JointSessionJob(); // 0x004332C0 slot 0x00
     // 0x00433214 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338CC slot 0x14
+    // 0x007338CC slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual u8 GetPhase() const = 0; // slot 0x18
     // the buffer of m_StationIdList (a node per station of the transport)
     virtual void AllocateStationIdList(); // 0x00432178 slot 0x1C

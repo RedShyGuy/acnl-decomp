@@ -49,7 +49,7 @@ public:
 
     DragIconGroup(); // 0x0022CAF8
     // 0x0022CB84 (deleting dtor)
-    ~DragIconGroup() override; // 0x0022CB94 slot 0x00
+    ~DragIconGroup(); // 0x0022CB94 slot 0x00
 
     void Setup(const SetupArg& arg); // 0x0022C94C
     // the icon gets the animations of the group and rests on pane

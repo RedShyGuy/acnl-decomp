@@ -1,5 +1,6 @@
 #include "nn/nex/nex_Scheduler_SchedulerWorkerThread.h"
 #include "nn/nex/nex_PseudoSingleton.h"
+#include "nn/nex/nex_Sleep.h"
 #include "nn/os/os_Api.h"
 
 namespace nn {
@@ -7,7 +8,6 @@ namespace nex {
 namespace {
 // the time between two dispatches of the worker thread (ms)
 const u32 DISPATCH_TIMEOUT = 100;
-const s64 NS_PER_MS = 1000000;
 } // namespace
 
 // 0x0096C98C (name is ours)
@@ -33,11 +33,7 @@ void nn::nex::Scheduler::SchedulerWorkerThread::OnThreadStart()
 void nn::nex::Scheduler::SchedulerWorkerThread::DoWork()
 {
     m_pScheduler->Dispatch(DISPATCH_TIMEOUT, 0);
-    if (s_SleepTime != 0) {
-        OsSleepThread(static_cast<u64>(s_SleepTime) * NS_PER_MS);
-    } else {
-        OsYieldThread();
-    }
+    Sleep(s_SleepTime);
 }
 
 } // namespace nex

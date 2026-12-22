@@ -10,7 +10,7 @@ namespace {
 const u32 MENU_KEYS = BsMenuMgr::INPUT_A | BsMenuMgr::INPUT_B | BsMenuMgr::INPUT_X | BsMenuMgr::INPUT_Y | BsMenuMgr::INPUT_START |
                       BsMenuMgr::INPUT_DPAD_UP | BsMenuMgr::INPUT_DPAD_DOWN | BsMenuMgr::INPUT_DPAD_LEFT | BsMenuMgr::INPUT_DPAD_RIGHT |
                       BsMenuMgr::INPUT_CPAD_UP | BsMenuMgr::INPUT_CPAD_DOWN | BsMenuMgr::INPUT_CPAD_LEFT | BsMenuMgr::INPUT_CPAD_RIGHT;
-static_assert(MENU_KEYS == 0x77C7C, "MENU_KEYS");
+DECOMP_STATIC_ASSERT(MENU_KEYS == 0x77C7C);
 // the flags of Update that stop the input
 const u32 UPDATE_STOP_FLAGS = 0x107;
 // the frames before a held key repeats, then every REPEAT_INTERVAL frames

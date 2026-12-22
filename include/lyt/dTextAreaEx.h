@@ -15,11 +15,11 @@ public:
     TextAreaEx(u32 unknown, s32 priority, sead::Heap* heap); // 0x00501968
     virtual ~TextAreaEx(); // 0x0050C44C slot 0x00 (falls into ~TextArea)
     // 0x005019EC slot 0x04 (deleting dtor)
-    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos) override; // 0x0050160C slot 0x14
-    s32 GetDecorNum() override { return 3; } // 0x0074789C slot 0x20
-    s32 GetLineNum() override { return 3; } // 0x00747884 slot 0x24
-    s32 GetScrollLineNum() override { return 2; } // 0x0074788C slot 0x28
-    s32 GetLineOffset() override { return 1; } // 0x00747894 slot 0x2C
+    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos); // 0x0050160C slot 0x14
+    s32 GetDecorNum() { return 3; } // 0x0074789C slot 0x20
+    s32 GetLineNum() { return 3; } // 0x00747884 slot 0x24
+    s32 GetScrollLineNum() { return 2; } // 0x0074788C slot 0x28
+    s32 GetLineOffset() { return 1; } // 0x00747894 slot 0x2C
     // the position for the cursor is corrected (the letter keeps it off the name in the header)
     virtual void ClampCursor(s32* index); // 0x00501608 slot 0x38
     // the page pane moves to the page

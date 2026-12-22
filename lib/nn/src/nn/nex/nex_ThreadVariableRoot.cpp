@@ -17,6 +17,17 @@ void nn::nex::ThreadVariableRoot::ClearCurrentThread()
     // nothing to do in this build
 }
 
+// 0x0039069C
+u32 nn::nex::ThreadVariableRoot::GetCurrentThreadId()
+{
+    u32 threadId;
+    nn::Result result = nn::svc::GetThreadId(&threadId, PSEUDO_HANDLE_CURRENT_THREAD);
+    if (IsFailure(result)) {
+        nn::os::CTR::detail::HandleInternalError(result);
+    }
+    return threadId;
+}
+
 // 0x003906C4 (name is ours)
 void nn::nex::ThreadVariableRoot::ClearAll()
 {
@@ -24,7 +35,7 @@ void nn::nex::ThreadVariableRoot::ClearAll()
 }
 
 // 0x003906C8 | fefates:callgraph [tier C]
-nn::nex::ThreadVariableRoot::ThreadVariableRoot() : m_pChainNext(nullptr), m_pChainPrev(nullptr)
+nn::nex::ThreadVariableRoot::ThreadVariableRoot() : m_pChainNext(NULL), m_pChainPrev(NULL)
 {
     ThreadVariableList* pList = ThreadVariableList::s_pInstance;
     if (ThreadVariableList::s_IsCreated) {

@@ -45,10 +45,10 @@ public:
     };
 
     // (inline)
-    explicit ResTextureSampler(const void* pData = nullptr) : m_pData(static_cast<const ResTextureSamplerData*>(pData)) {}
+    explicit ResTextureSampler(const void* pData = NULL) : m_pData(static_cast<const ResTextureSamplerData*>(pData)) {}
     const ResTextureSamplerData* ptr() const { return m_pData; }
     ResTextureSamplerData* ptr() { return const_cast<ResTextureSamplerData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
 
     // the highest mipmap level in the LOD command of the owner (0 without a mipmap filter)
     void SetTextureMipmapCommand(); // 0x004A7D08 | nintendogs:bytes [tier B]

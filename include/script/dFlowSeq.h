@@ -24,7 +24,7 @@ class TalkSystem;
 // machine (PMF table 0x008920A8).
 struct FlowMessage
 {
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_START = 1,   // the message is given to the talk
@@ -116,7 +116,7 @@ ASSERT_SIZE(FlowFile, 0x154);
 class FlowSeq : public ::script::FlowEngine
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,
         STATE_LOAD = 1,  // the file is loaded
@@ -154,7 +154,7 @@ public:
     // the flow of the file starts at the entry label (NULL: the file name)
     void Start(const char* file, const char* label); // 0x005F5330
     // the name of the flow file (name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const sead::FixedSafeString<32>* GetName() const // 0x0075D650
+    const sead::FixedSafeString<32>* GetName() const // 0x0075D650
     {
         return &m_Name;
     }

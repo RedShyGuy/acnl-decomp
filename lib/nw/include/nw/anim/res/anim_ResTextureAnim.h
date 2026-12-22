@@ -14,7 +14,7 @@ class ResTextureAnim
 {
 public:
     // (inline)
-    explicit ResTextureAnim(const void* pData = nullptr) : m_pData(static_cast<const ResTextureAnimData*>(pData)) {}
+    explicit ResTextureAnim(const void* pData = NULL) : m_pData(static_cast<const ResTextureAnimData*>(pData)) {}
     const ResTextureAnimData* ptr() const { return m_pData; }
     s32 GetTextureCount() const { return m_pData->textureCount; }
     // (inline) the referenced texture at index

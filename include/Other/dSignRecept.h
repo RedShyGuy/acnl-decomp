@@ -13,10 +13,10 @@ class SignRecept : public ::ObjTalkRecept
 public:
     explicit SignRecept(DemoActor* actor) : ObjTalkRecept(actor), m_Unknown102(0) {}
 
-    void GetTag17_5(script::IWord* word) override; // ModuleOutdoor.cro +0x00A0C0 slot 0x64
-    void SetupTalk() override; // ModuleOutdoor.cro +0x00A09C slot 0x104
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // ModuleOutdoor.cro +0x009F4C slot 0x10C
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // ModuleOutdoor.cro +0x00A028 slot 0x110
+    void GetTag17_5(script::IWord* word); // ModuleOutdoor.cro +0x00A0C0 slot 0x64
+    void SetupTalk(); // ModuleOutdoor.cro +0x00A09C slot 0x104
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // ModuleOutdoor.cro +0x009F4C slot 0x10C
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // ModuleOutdoor.cro +0x00A028 slot 0x110
 
     u8 m_Unused101; // 0x101 (no code reads or writes it; ARMCC has m_Unknown102 behind it)
     u8 m_Unknown102; // 0x102 a flag the flow reads with the branch 96

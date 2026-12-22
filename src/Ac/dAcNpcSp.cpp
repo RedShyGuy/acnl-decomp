@@ -18,7 +18,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvPlayer.h"
 #include "script/dScriptExtern.h"
-#include <cstring>
+#include <string.h>
 
 // (the static initializer 0x00785A2C of several files sets the floats of s_Params, s_GstInfo and the melody tables;
 // not annotated)

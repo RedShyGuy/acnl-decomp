@@ -44,7 +44,7 @@ class ComDialogA : public ::state::Mode<ComDialogA>
 {
 public:
     // the buttons of the window (g_CommonDialogArg kind; m_Kind)
-    enum Kind : u8
+    enum Kind
     {
         KIND_ONE_BUTTON = 0,
         KIND_TWO_BUTTONS = 1,
@@ -71,7 +71,7 @@ public:
     void Close(); // 0x001A9394
 
     // (copies for the game) the window is busy (not idle and not waiting) / the button decided / the decision is done
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0070B550
+    bool IsBusy() const // 0x0070B550
     {
         return GetState() != &ComDialogA::State_Idle && GetState() != &ComDialogA::State_Wait;
     }

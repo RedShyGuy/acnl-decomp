@@ -11,7 +11,7 @@ void sead::AudioSettingParameter::appendSubset(AudioSubsetBase* subset)
 
 // 0x0012CBD0
 sead::AudioSettingParameter::AudioSettingParameter()
-    : TaskParameter(), mSystem(nullptr), mResetter(nullptr), mPlayer(nullptr), mResourceLoader(nullptr), mSubsets()
+    : TaskParameter(), mSystem(NULL), mResetter(NULL), mPlayer(NULL), mResourceLoader(NULL), mSubsets()
 {
     mSubsets.initOffset(offsetof(AudioSubsetBase, mNode));
 }

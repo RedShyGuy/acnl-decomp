@@ -12,7 +12,7 @@ const u8 CMD_FLAG_MASK = 0x1F;
 const u8 CMD_OPEN = 0x80;
 } // namespace
 
-DECOMP_ALWAYS_INLINE void netgame::GateMgr::EraseCmd(s32 index)
+inline void netgame::GateMgr::EraseCmd(s32 index)
 {
     if (index < CMD_QUEUE_SIZE) {
         for (s32 i = index; i < CMD_QUEUE_SIZE - 1; i++) {

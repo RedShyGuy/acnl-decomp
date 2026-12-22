@@ -14,9 +14,9 @@ public:
     // 0x002A5CD8
     // 0x002A5CC8 (deleting dtor)
     virtual ~SoundTv06Travel();
-    virtual void Start() override; // 0x002A56D0 slot 0x08
-    virtual void OnLoaded() override; // 0x002A5C98 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x002A5740 slot 0x10
+    virtual void Start(); // 0x002A56D0 slot 0x08
+    virtual void OnLoaded(); // 0x002A5C98 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x002A5740 slot 0x10
 
     u8 m_HasVoice; // 0xE1 the narration plays (every second program)
 };

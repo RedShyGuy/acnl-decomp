@@ -18,7 +18,7 @@
 #include "Sv/dSvMail.h"
 #include "Sv/dSvPlayer.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the jump mode of the talk for the next number

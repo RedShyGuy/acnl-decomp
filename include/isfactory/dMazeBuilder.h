@@ -13,11 +13,11 @@ public:
     MazeBuilder(Field* field, sead::Random* random, TourData* tourData) : BasicBuilder(field, random, tourData), m_pData(NULL)
     {
     }
-    ~MazeBuilder() override;
-    void SetupBlocks() override;
-    void Setup10() override;
-    void SetupItems() override;
-    void Setup1C() override;
+    ~MazeBuilder();
+    void SetupBlocks();
+    void Setup10();
+    void SetupItems();
+    void Setup1C();
 
     FgDataLoader* m_pData; // 0x10 the item layout of the maze (SetupItems)
 };

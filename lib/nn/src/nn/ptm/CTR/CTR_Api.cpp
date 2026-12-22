@@ -17,7 +17,7 @@ nn::Handle s_Session;
 namespace {
 // constants of this file (names are ours)
 // 0x008A3758
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
 // the PTM services (3dbrew "PTM Services"); this library connects to the first
 // 0x008A375C
 const char* const SERVICE_NAMES[] = {"ptm:u", "ptm:s", "ptm:sysm", "ptm:play", "ptm:gets"};
@@ -31,7 +31,7 @@ nn::Result Initialize()
         return nn::Result();
     }
     nn::Result result = nn::srv::GetServiceHandle(&detail::s_Session, name, strlen(name), 0);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return nn::Result();
@@ -42,7 +42,7 @@ nn::Result Finalize()
 {
     if (detail::s_Session.IsValid()) {
         nn::Result result = nn::svc::CloseHandle(detail::s_Session);
-        if (result.IsFailure()) {
+        if (IsFailure(result)) {
             return result;
         }
         detail::s_Session = INVALID_HANDLE;

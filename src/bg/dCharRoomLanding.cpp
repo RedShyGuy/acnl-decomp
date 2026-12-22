@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "bg/dCharRoom.h"
 #include "Bs/dBsCamera.h"

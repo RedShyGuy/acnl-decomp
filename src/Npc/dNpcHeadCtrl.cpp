@@ -8,8 +8,8 @@
 #include "Player/dPlayerApi.h"
 #include "Sound/sound_Extern.h"
 #include "stage/stage_Extern.h"
-#include <cfloat>
-#include <cmath>
+#include <float.h>
+#include <math.h>
 #include <new>
 
 namespace {

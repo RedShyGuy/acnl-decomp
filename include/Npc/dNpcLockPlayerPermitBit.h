@@ -16,7 +16,7 @@ public:
     class SingletonDisposer_;
 
     // m_State
-    enum State : s32
+    enum State
     {
         STATE_NONE = 0,
         STATE_ASKING = 1,   // the own player asks the others
@@ -25,7 +25,7 @@ public:
     };
 
     // the kinds of the lock packets
-    enum Kind : u8
+    enum Kind
     {
         KIND_ASK = 0,
         KIND_ACCEPT = 1,
@@ -35,7 +35,7 @@ public:
     };
 
     // the test of the players before an answer (LockPacket::check; the classes derived from TryLockPlayerBase)
-    enum Check : u8
+    enum Check
     {
         CHECK_NONE = 0,
         CHECK_SYNC_SPEAK = 1,         // TryLockPlayerSyncSpeak
@@ -66,7 +66,7 @@ public:
 
     static NpcLockPlayerPermitBit* createInstance(sead::Heap* heap); // 0x00331DA0
     // no lock (an inline function; its copy lies behind the disposer)
-    DECOMP_EMIT_COPY void Reset() // 0x00331FD4
+    void Reset() // 0x00331FD4
     {
         m_Answered.bits = 0;
         m_Accepted.bits = 0;

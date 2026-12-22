@@ -62,7 +62,7 @@ bool pead::Base64::decode(void* dst, s32 dstSize, const char* src, s32 srcSize, 
         }
         i += 4;
     }
-    if (decodedSize != nullptr) {
+    if (decodedSize != NULL) {
         *decodedSize = outSize;
     }
     return true;

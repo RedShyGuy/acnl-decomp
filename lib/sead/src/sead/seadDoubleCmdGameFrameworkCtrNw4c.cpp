@@ -9,7 +9,7 @@
 
 namespace sead {
 // 0x00976308
-DoubleCmdGameFrameworkCtrNw4c* DoubleCmdGameFrameworkCtrNw4c::s_pInstance = nullptr;
+DoubleCmdGameFrameworkCtrNw4c* DoubleCmdGameFrameworkCtrNw4c::s_pInstance = NULL;
 
 // 0x0011EC1C (name is ours)
 void sead::DoubleCmdGameFrameworkCtrNw4c::cmdListCallback_(s32 id)
@@ -19,7 +19,7 @@ void sead::DoubleCmdGameFrameworkCtrNw4c::cmdListCallback_(s32 id)
 
 // (out of line: the derived constructors call it)
 // 0x00120A64 (name is ours)
-DECOMP_NOINLINE sead::DoubleCmdGameFrameworkCtrNw4c::DoubleCmdGameFrameworkCtrNw4c(const CreateArg& arg)
+sead::DoubleCmdGameFrameworkCtrNw4c::DoubleCmdGameFrameworkCtrNw4c(const CreateArg& arg)
     : GameFrameworkCtrNw4c(arg), mCmdListIndex(0), mFrameCount(0), mCmdListDoneTick(nn::svc::GetSystemTick()),
       mVBlankDone(false)
 {
@@ -169,8 +169,8 @@ void sead::DoubleCmdGameFrameworkCtrNw4c::mainLoop_()
 // 0x0054DF1C (deleting dtor)
 sead::DoubleCmdGameFrameworkCtrNw4c::~DoubleCmdGameFrameworkCtrNw4c()
 {
-    if (s_pInstance != nullptr) {
-        s_pInstance = nullptr;
+    if (s_pInstance != NULL) {
+        s_pInstance = NULL;
     }
 }
 } // namespace sead

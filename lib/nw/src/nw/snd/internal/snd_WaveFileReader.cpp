@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_WaveFileReader.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/snd_WaveFile_ChannelInfo.h"
 #include "nw/snd/internal/snd_WaveFile_InfoBlockBody.h"
@@ -31,7 +31,7 @@ nw::snd::SampleFormat nw::snd::internal::WaveFileReader::GetSampleFormat(u8 enco
 
 // 0x004C8200 | fefates:bytes [tier B]
 nw::snd::internal::WaveFileReader::WaveFileReader(const void* pWaveFile, s8 waveType)
-    : m_pHeader(nullptr), m_pInfoBlockBody(nullptr), m_WaveType(waveType)
+    : m_pHeader(NULL), m_pInfoBlockBody(NULL), m_WaveType(waveType)
 {
     if (waveType != 0) {
         return;
@@ -43,7 +43,7 @@ nw::snd::internal::WaveFileReader::WaveFileReader(const void* pWaveFile, s8 wave
     m_pHeader = pHeader;
     const ut::BinaryBlockHeader* pInfoBlock = static_cast<const ut::BinaryBlockHeader*>(m_pHeader->GetInfoBlock());
     const ut::BinaryBlockHeader* pDataBlock = static_cast<const ut::BinaryBlockHeader*>(m_pHeader->GetDataBlock());
-    if (pInfoBlock == nullptr || pDataBlock == nullptr) {
+    if (pInfoBlock == NULL || pDataBlock == NULL) {
         return;
     }
     if (pInfoBlock->kind != WaveFile::SIGNATURE_INFO_BLOCK || pDataBlock->kind != WaveFile::SIGNATURE_DATA_BLOCK) {

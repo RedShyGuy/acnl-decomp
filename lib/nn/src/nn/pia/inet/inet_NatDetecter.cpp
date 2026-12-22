@@ -118,7 +118,7 @@ void nn::pia::inet::NatDetecter::AddSendMessage(const nn::pia::inet::NatDetecter
 {
     for (u32 i = 0; i < num; i++) {
         SendNatCheckMessage* pMessage = m_SendList.PushBackNew();
-        if (pMessage != nullptr) {
+        if (pMessage != NULL) {
             *pMessage = message;
         }
     }
@@ -224,7 +224,7 @@ const nn::pia::common::InetAddress* nn::pia::inet::NatDetecter::GetPrimaryServer
 {
     common::SimpleContainer<common::InetAddress, 4>& servers = GetServerAddresses();
     if (servers.Begin() == servers.End()) {
-        return nullptr;
+        return NULL;
     }
     return servers.Begin();
 }
@@ -240,7 +240,7 @@ const nn::pia::common::InetAddress* nn::pia::inet::NatDetecter::GetPrimaryServer
             return it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003E3698 slot 0x0C | fefates:bytes

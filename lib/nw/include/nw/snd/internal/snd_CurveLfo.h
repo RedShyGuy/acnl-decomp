@@ -12,7 +12,7 @@ class CurveLfo
 {
 public:
     // the curves of a cycle (by index in the table; the others are free for the game)
-    enum CurveType : u8
+    enum CurveType
     {
         CURVE_SINE = 0,
         CURVE_TRIANGLE = 1,

@@ -464,7 +464,7 @@ nn::Result nn::cec::CTR::MessageBox::WriteMessage(const Message& message, CecBox
     }
     message.MakeMessageBinary(binary);
     memcpy(binary, &header, sizeof(CecMessageHeader));
-    u8 idBuffer[MessageId::SIZE] = {};
+    u8 idBuffer[MessageId::SIZE] = {0};
     if (!id.IsEmpty()) {
         id.GetBinary(idBuffer);
     }
@@ -912,7 +912,7 @@ nn::Result nn::cec::CTR::MessageBox::WriteMessageBoxList()
     u32 size;
     OpenFile(m_ProgramId, CEC_PATH_ROOT_DIR, OPEN_CREATE, &size);
     nn::Result result = OpenAndWriteFile(reinterpret_cast<const u8*>(&m_List), sizeof(MessageBoxList), m_ProgramId, CEC_PATH_MBOX_LIST, OPEN_WRITE | OPEN_CHECK);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     return OpenAndReadFile(reinterpret_cast<u8*>(&m_List), sizeof(MessageBoxList), &size, m_ProgramId, CEC_PATH_MBOX_LIST, OPEN_READ | OPEN_CHECK);
@@ -923,14 +923,14 @@ nn::Result nn::cec::CTR::MessageBox::CheckEulaParentalControl()
 {
     u8 value[8];
     nn::Result result = ReadData(value, 1, READ_DATA_EULA_AGREED, NULL, 0);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     if (value[0] == 0) {
         return nn::Result(RESULT_EULA_NOT_AGREED);
     }
     result = ReadData(value, 1, READ_DATA_PARENTAL_CONTROL, NULL, 0);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     if (value[0] != 0) {
@@ -938,7 +938,7 @@ nn::Result nn::cec::CTR::MessageBox::CheckEulaParentalControl()
     }
     if (!s_IsEulaAgreed) {
         result = IsAgreeEulaAppRequired();
-        s_IsEulaAgreed = result.IsSuccess();
+        s_IsEulaAgreed = IsSuccess(result);
         if (!s_IsEulaAgreed) {
             if (result == nn::Result(RESULT_OUT_OF_MEMORY)) {
                 return result;
@@ -1033,19 +1033,6 @@ nn::cec::CTR::MessageBox::MessageBox()
     m_IsValid = true;
 }
 
-// 0x00728CCC | nintendogs:bytes [tier A]
-nn::Result nn::cec::CTR::MessageBox::GetMessageId(MessageId* pMessageId, CecBoxType type, u32 index) const
-{
-    CecMessageHeader* header = GetMessHeader(type, index);
-    if (header == NULL || header->messageId == NULL) {
-        return nn::Result(RESULT_NO_DATA);
-    }
-    if (pMessageId != NULL) {
-        *pMessageId = MessageId(header->messageId);
-    }
-    return nn::Result();
-}
-
 // 0x00728D24 | nintendogs:bytes [tier A]
 nn::cec::CTR::CecMessageHeader* nn::cec::CTR::MessageBox::GetMessHeader(CecBoxType type, u32 index) const
 {
@@ -1069,26 +1056,6 @@ nn::cec::CTR::CecMessageHeader* nn::cec::CTR::MessageBox::GetMessHeader(CecBoxTy
         }
     }
     return NULL;
-}
-
-// 0x00728DE0 | fefates:bytes [tier B]
-u16 nn::cec::CTR::MessageBox::GetMessageTag(CecBoxType type, u32 index) const
-{
-    CecMessageHeader* header = GetMessHeader(type, index);
-    if (header == NULL) {
-        return 0;
-    }
-    return header->userData;
-}
-
-// 0x00728DF4 | nintendogs:bytes [tier A]
-u32 nn::cec::CTR::MessageBox::GetMessageSize(CecBoxType type, u32 index) const
-{
-    CecMessageHeader* header = GetMessHeader(type, index);
-    if (header == NULL) {
-        return 0;
-    }
-    return header->messageSize;
 }
 
 // 0x00728E08 | nintendogs:bytes-fuzzy [tier A]
@@ -1133,17 +1100,6 @@ nn::Result nn::cec::CTR::MessageBox::OpenAndWriteFile(const u8* buffer, u32 size
     return result;
 }
 
-// 0x00728FB8 | nintendogs:bytes [tier B]
-nn::fnd::DateTimeParameters nn::cec::CTR::MessageBox::GetMessageRecvDate(CecBoxType type, u32 index) const
-{
-    CecMessageHeader* header = GetMessHeader(type, index);
-    if (header == NULL) {
-        nn::fnd::DateTime minimum = nn::fnd::DateTime::MIN_DATETIME;
-        return minimum.GetParameters();
-    }
-    return header->received;
-}
-
 // 0x0072901C | nintendogs:callgraph [tier A]
 nn::Result nn::cec::CTR::MessageBox::ReadMessageBoxInfo(MessageBoxInfo* info, u32 programId) const
 {
@@ -1162,20 +1118,10 @@ nn::Result nn::cec::CTR::MessageBox::ReadMessageBoxInfo(MessageBoxInfo* info, u3
     return result;
 }
 
-// 0x007290AC | nintendogs:bytes [tier B]
-u8 nn::cec::CTR::MessageBox::GetMessageSendCount(CecBoxType type, u32 index) const
-{
-    CecMessageHeader* header = GetMessHeader(type, index);
-    if (header == NULL) {
-        return 0;
-    }
-    return header->sendCount;
-}
-
 // 0x007290C0 | fefates:bytes [tier B]
 nn::Result nn::cec::CTR::MessageBox::IsAgreeEulaAppRequired() const
 {
-    u16 agreedVersion[4] = {};
+    u16 agreedVersion[4] = {0};
     nn::Result result = ReadData(reinterpret_cast<u8*>(agreedVersion), sizeof(u16), READ_DATA_EULA_VERSION, NULL, 0);
     if (result.IsFailure()) {
         return result;
@@ -1198,12 +1144,6 @@ nn::Result nn::cec::CTR::MessageBox::IsAgreeEulaAppRequired() const
         return nn::Result();
     }
     return nn::Result(RESULT_EULA_NOT_AGREED);
-}
-
-// 0x00729190 (name is ours)
-bool nn::cec::CTR::MessageBox::IsOpened() const
-{
-    return m_ProgramId != 0;
 }
 
 // 0x007291A0 slot 0x08 | nintendogs:bytes

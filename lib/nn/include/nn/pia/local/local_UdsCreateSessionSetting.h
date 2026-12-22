@@ -19,9 +19,13 @@ public:
     // (a nop that falls into the destructor of LocalCreateSessionSetting)
     virtual ~UdsCreateSessionSetting(); // 0x004202FC slot 0x00
     // 0x0041F7D0 slot 0x04 (deleting dtor)
-    virtual nn::pia::local::LocalCreateNetworkSetting* GetCreateNetworkSetting(); // 0x0073168C slot 0x08
+    virtual nn::pia::local::LocalCreateNetworkSetting* GetCreateNetworkSetting() { return &m_CreateNetworkSetting; } // 0x0073168C slot 0x08
     virtual void SetCreateNetworkSetting(const nn::pia::local::LocalCreateNetworkSetting& setting); // 0x0041F70C slot 0x0C
-    virtual void Trace(u64 flag) const; // 0x00731694 slot 0x10
+    // 0x00731694 slot 0x10
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::pia::local::LocalCreateNetworkSetting m_CreateNetworkSetting; // 0x2C
 };

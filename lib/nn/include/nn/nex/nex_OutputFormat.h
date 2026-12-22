@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_Time.h"
-#include <cstdarg>
+#include <stdarg.h>
 
 namespace nn {
 namespace nex {

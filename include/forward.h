@@ -1128,29 +1128,29 @@ class WanderSearchMaxMinCandCB;
 class WaterCurtain;
 class Wipe;
 class dLoadSplit;
-enum FieldName : u8; // field/dFieldTypes.h
-enum PicaDataColor : u8; // nn/gr/CTR/gr_Types.h
-enum PicaDataDepth : u8; // nn/gr/CTR/gr_Types.h
-enum PicaDataDrawMode : u8; // nn/gr/CTR/gr_Types.h
+enum FieldName; // field/dFieldTypes.h
+enum PicaDataColor; // nn/gr/CTR/gr_Types.h
+enum PicaDataDepth; // nn/gr/CTR/gr_Types.h
+enum PicaDataDrawMode; // nn/gr/CTR/gr_Types.h
 struct PlayerCapBankKeyword; // Exchange/dExchangeBankKeyword.h
 struct PlayerHeadBankKeyword; // Exchange/dExchangeBankKeyword.h
-enum PlayerSaveNumber : u8; // Player/dPlayerApi.h
+enum PlayerSaveNumber; // Player/dPlayerApi.h
 struct PlayerState; // Player/dPlayerState.h
-enum ProcName : u16; // Other/dProcMgr.h
-enum ProcType : u8; // Other/dProcMgr.h
+enum ProcName; // Other/dProcMgr.h
+enum ProcType; // Other/dProcMgr.h
 struct RandomPlacerUsual; // Other/dRandomPlacer.h
 struct ScrollBarDescription; // include/Other/dCommonScrollBar.h
-enum SeID : u32; // Sound/dSoundLabel.h
-enum TourName : s32
+enum SeID; // Sound/dSoundLabel.h
+enum TourName
 {
 };
 struct nnacConfig; // nn/ac/CTR/CTR_Api.h
-enum nnerrFatalErrType : s32; // nn/err/CTR/CTR_Api.h
+enum nnerrFatalErrType; // nn/err/CTR/CTR_Api.h
 struct nnfriendsFriendKey; // nn/friends/CTR/friends_Types.h
 struct nnfriendsMyPresence; // nn/friends/CTR/friends_Types.h
 struct nnfriesndsGameAuthenticationData; // nn/friends/CTR/friends_Types.h
 struct nnfriesndsServiceLocatorData; // nn/friends/CTR/friends_Types.h
-enum nngxlowInterrupt : u8; // nn/gxlow/CTR/CTR_Api.h
+enum nngxlowInterrupt; // nn/gxlow/CTR/CTR_Api.h
 struct u { u32 _unknown; }; // placeholder, real type unknown
 template <u32 VRAM0_SIZE, u32 VRAM0_PARAM, u32 VRAM1_SIZE, u32 VRAM1_PARAM, bool FLAG> struct BankVramConfig; // Bank/dBankVramConfig.h
 template <u32 HEAP_SIZE, u32 NUM, bool FLAG, typename TVramConfig> class Bank; // Bank/dBank.h
@@ -1164,7 +1164,7 @@ template <u32 N> class InOutWindowInButton; // Other/dInOutWindowInButton.h
 template <int N> class InstCatalog; // Other/dInstCatalog.h
 template <int N> class InstSelect; // Other/dInstSelect.h
 template <int N> class SearchCand;
-template <auto T0> class SoundObj;
+template <int N> class SoundObj;
 template <int N> class Tab;
 template <int N> class mySearchCand;
 // ExchangeBankKeywordFgNameEx<SvFgName::Name>: Exchange/dExchangeBankKeyword.h
@@ -1179,7 +1179,7 @@ template <typename T0> class ObjectState;
 template <typename T0> class UtlBase;
 
 namespace PlayerAction { 
-    enum Name : u8; // Player/dPlayerAction.h
+    enum Name; // Player/dPlayerAction.h
 }
 
 namespace ambcam { 
@@ -1337,7 +1337,7 @@ namespace demo {
     class Order;
     class OrderList;
     class Proc;
-    enum OrderID : u8; // demo/demo_Api.h
+    enum OrderID; // demo/demo_Api.h
 }
 
 namespace djkk { 
@@ -1622,8 +1622,8 @@ namespace fgobj {
     class ObjectTimer;
     struct Packet;
     class Proc;
-    enum FindUnitForPlayerCheck : u8; // fgobj/fgobj_Api.h
-    enum PlaceType : u8;              // fgobj/fgobj_Api.h
+    enum FindUnitForPlayerCheck; // fgobj/fgobj_Api.h
+    enum PlaceType;              // fgobj/fgobj_Api.h
 }
 
 namespace font { 
@@ -1794,15 +1794,15 @@ namespace imgdb {
     class TwlNandArchiveMounter;
     class ValidityStateTable;
     class Allocator; // imgdb/imgdb_Types.h
-    enum BodyIdType : u8; // imgdb/imgdb_Types.h
-    enum DistinctionTypeBit : u8; // imgdb/imgdb_Types.h
-    enum HandleTypeBit : u8; // imgdb/imgdb_Types.h
-    enum ImageKind : u8; // imgdb/imgdb_Types.h
-    enum ImageKindBit : u8; // imgdb/imgdb_Types.h
-    enum Result : s8; // imgdb/imgdb_Types.h
-    enum SaveProcessType : u8; // imgdb/imgdb_Types.h
-    enum ShootingType : u8; // imgdb/imgdb_Types.h
-    enum StorageType : u8; // imgdb/imgdb_Types.h
+    enum BodyIdType; // imgdb/imgdb_Types.h
+    enum DistinctionTypeBit; // imgdb/imgdb_Types.h
+    enum HandleTypeBit; // imgdb/imgdb_Types.h
+    enum ImageKind; // imgdb/imgdb_Types.h
+    enum ImageKindBit; // imgdb/imgdb_Types.h
+    enum Result; // imgdb/imgdb_Types.h
+    enum SaveProcessType; // imgdb/imgdb_Types.h
+    enum ShootingType; // imgdb/imgdb_Types.h
+    enum StorageType; // imgdb/imgdb_Types.h
     template <typename T0, typename T1> class DynamicArray; // imgdb/imgdb_Types.h
     template <typename T0> class Singleton;
     template <typename T0> class XAllocator; // imgdb/imgdb_Types.h
@@ -1813,7 +1813,7 @@ namespace imgdb { namespace util {
 }}
 
 namespace indoor { 
-    template <typename T0, auto T1> class ExchangeBank;
+    template <typename T0, u32 T1> class ExchangeBank;
 }
 
 namespace isfactory { 
@@ -1848,8 +1848,8 @@ namespace ishutfact2 {
 
 namespace item { 
     class ResLoader;
-    enum FishID : u8; // Item/item_FishId.h
-    enum InsectID : u8; // Item/item_InsectId.h
+    enum FishID; // Item/item_FishId.h
+    enum InsectID; // Item/item_InsectId.h
 }
 
 namespace jonny { 
@@ -1955,7 +1955,7 @@ namespace maiko {
 
 namespace math { 
     class Angle16;
-    template <typename T0, auto T1> struct Vector { u32 _unknown; }; // placeholder
+    template <typename T0, int T1> struct Vector { u32 _unknown; }; // placeholder
 }
 
 namespace menubg { 
@@ -2048,8 +2048,8 @@ namespace netgame {
     class PacketQueue;
     class StageMgr;
     struct AvatarId; // netgame/dAvatarId.h
-    enum PlayerNo : u8; // netgame/netgame_Api.h
-    enum Type : u8; // netgame/netgame_Api.h
+    enum PlayerNo; // netgame/netgame_Api.h
+    enum Type; // netgame/netgame_Api.h
 }
 
 namespace nfp { 
@@ -2066,8 +2066,8 @@ namespace nn { namespace CTR {
 }}
 
 namespace nn { namespace ac { namespace CTR { 
-    enum ApType : u32; // nn/ac/CTR/CTR_Api.h
-    enum InfraPriority : u8; // nn/ac/CTR/CTR_Api.h
+    enum ApType; // nn/ac/CTR/CTR_Api.h
+    enum InfraPriority; // nn/ac/CTR/CTR_Api.h
 }}}
 
 namespace nn { namespace ac { namespace CTR { namespace detail { 
@@ -2076,18 +2076,18 @@ namespace nn { namespace ac { namespace CTR { namespace detail {
 
 namespace nn { namespace applet { namespace CTR { 
     class SysSleepAcceptedCallbackInfo;
-    enum AppJumpType : u8; // nn/applet/CTR/applet_Types.h
+    enum AppJumpType; // nn/applet/CTR/applet_Types.h
     struct AppletDisplayInfo; // nn/applet/CTR/applet_Types.h
-    enum AppletPos : u8; // nn/applet/CTR/applet_Types.h
-    enum ApplicationRunningMode : u8; // nn/applet/CTR/applet_Types.h
+    enum AppletPos; // nn/applet/CTR/applet_Types.h
+    enum ApplicationRunningMode; // nn/applet/CTR/applet_Types.h
     struct CaptureBufferInfo; // nn/applet/CTR/applet_Types.h
-    enum HomeButtonState : u8; // nn/applet/CTR/applet_Types.h
-    enum QueryReply : u8; // nn/applet/CTR/applet_Types.h
-    enum SleepNotificationState : u8; // nn/applet/CTR/applet_Types.h
-    enum TransitionType : u8; // nn/applet/CTR/applet_Types.h
-    enum WakeupState : u8; // nn/applet/CTR/applet_Types.h
-    enum PowerButtonState : u8; // nn/applet/CTR/applet_Types.h
-    enum OrderToCloseState : u8; // nn/applet/CTR/applet_Types.h
+    enum HomeButtonState; // nn/applet/CTR/applet_Types.h
+    enum QueryReply; // nn/applet/CTR/applet_Types.h
+    enum SleepNotificationState; // nn/applet/CTR/applet_Types.h
+    enum TransitionType; // nn/applet/CTR/applet_Types.h
+    enum WakeupState; // nn/applet/CTR/applet_Types.h
+    enum PowerButtonState; // nn/applet/CTR/applet_Types.h
+    enum OrderToCloseState; // nn/applet/CTR/applet_Types.h
 }}}
 
 namespace nn { namespace applet { namespace CTR { namespace detail { 
@@ -2106,16 +2106,16 @@ namespace nn { namespace boss {
     class TaskActionBase;
     class TaskPolicy;
     class TaskStatus;
-    enum HeaderInfoType : u8; // nn/boss/boss_Types.h
-    enum PropertyType : u16; // nn/boss/boss_Types.h
-    enum ResultCode : u16; // nn/boss/boss_Types.h
-    enum StorageType : u8; // nn/boss/boss_Types.h
+    enum HeaderInfoType; // nn/boss/boss_Types.h
+    enum PropertyType; // nn/boss/boss_Types.h
+    enum ResultCode; // nn/boss/boss_Types.h
+    enum StorageType; // nn/boss/boss_Types.h
     struct TaskActionConfig; // nn/boss/boss_Types.h
     class TaskOption; // nn/boss/boss_TaskPolicy.h
     struct TaskOptionConfig; // nn/boss/boss_Types.h
     struct TaskPolicyConfig; // nn/boss/boss_Types.h
-    enum TaskResultCode : u8; // nn/boss/boss_Types.h
-    enum TaskServiceStatus : u8; // nn/boss/boss_Types.h
+    enum TaskResultCode; // nn/boss/boss_Types.h
+    enum TaskServiceStatus; // nn/boss/boss_Types.h
     struct TaskStatusInfo; // nn/boss/boss_Types.h
 }}
 
@@ -2126,11 +2126,11 @@ namespace nn { namespace boss { namespace detail {
 }}}
 
 namespace nn { namespace camera { namespace CTR { 
-    enum CameraSelect : u8; // nn/camera/CTR/camera_Types.h
-    enum Context : u8; // nn/camera/CTR/camera_Types.h
-    enum Flip : u8; // nn/camera/CTR/camera_Types.h
-    enum Port : u8; // nn/camera/CTR/camera_Types.h
-    enum ShutterSoundType : u8; // nn/camera/CTR/camera_Types.h
+    enum CameraSelect; // nn/camera/CTR/camera_Types.h
+    enum Context; // nn/camera/CTR/camera_Types.h
+    enum Flip; // nn/camera/CTR/camera_Types.h
+    enum Port; // nn/camera/CTR/camera_Types.h
+    enum ShutterSoundType; // nn/camera/CTR/camera_Types.h
     struct StereoCameraCalibrationData; // nn/camera/CTR/camera_Types.h
 }}}
 
@@ -2145,22 +2145,22 @@ namespace nn { namespace cec { namespace CTR {
     class MessageBox;
     class MessageId;
     struct CecBoxInfoHeader; // nn/cec/CTR/cec_Types.h
-    enum CecBoxType : u8; // nn/cec/CTR/cec_Types.h
+    enum CecBoxType; // nn/cec/CTR/cec_Types.h
     struct CecMessageHeader; // nn/cec/CTR/cec_Types.h
     struct MessageBoxInfo; // nn/cec/CTR/cec_Types.h
 }}}
 
 namespace nn { namespace cfg { namespace CTR { 
-    enum CfgCountryCode : u8; // nn/cfg/CTR/cfg_Types.h
-    enum CfgLanguageCode : u8; // nn/cfg/CTR/cfg_Types.h
-    enum CfgRegionCode : u8; // nn/cfg/CTR/cfg_Types.h
+    enum CfgCountryCode; // nn/cfg/CTR/cfg_Types.h
+    enum CfgLanguageCode; // nn/cfg/CTR/cfg_Types.h
+    enum CfgRegionCode; // nn/cfg/CTR/cfg_Types.h
     struct SimpleAddressId; // nn/cfg/CTR/cfg_Types.h
     struct UserName; // nn/cfg/CTR/cfg_Types.h
 }}}
 
 namespace nn { namespace cfg { namespace CTR { namespace detail { 
     class IpcUser;
-    enum _IPCPortType : u8; // nn/cfg/CTR/detail/detail_Api.h
+    enum _IPCPortType; // nn/cfg/CTR/detail/detail_Api.h
 }}}}
 
 namespace nn { namespace crypto { 
@@ -2191,7 +2191,7 @@ namespace nn { namespace dsp { namespace CTR {
 }}}
 
 namespace nn { namespace enc { 
-    enum BreakType : u8; // nn/enc/detail/detail_Api.h
+    enum BreakType; // nn/enc/detail/detail_Api.h
 }}
 
 namespace nn { namespace err { namespace CTR { 
@@ -2241,10 +2241,10 @@ namespace nn { namespace fs {
     struct ArchiveResource;
     struct Attributes;
     struct DirectoryEntry;
-    enum MediaType : u8;
-    enum PositionBase : u8;
-    enum SystemMediaType : u8;
-    enum Transaction : u8;
+    enum MediaType;
+    enum PositionBase;
+    enum SystemMediaType;
+    enum Transaction;
     struct WriteOption;
 }}
 
@@ -2297,7 +2297,7 @@ namespace nn { namespace gr { namespace CTR {
     class Viewport;
     class BindSymbol; // nn/gr/CTR/gr_BindSymbol.h
     class BindSymbolVSInput; // nn/gr/CTR/gr_BindSymbol.h
-    enum CommandBufferChannel : u8; // nn/gr/CTR/gr_Types.h
+    enum CommandBufferChannel; // nn/gr/CTR/gr_Types.h
 }}}
 
 namespace nn { namespace gxlow { namespace CTR { 
@@ -2346,8 +2346,8 @@ namespace nn { namespace hidlow { namespace CTR {
 namespace nn { namespace http { 
     class Connection;
     class ConnectionIpc;
-    enum PostDataType : u8; // nn/http/http_Types.h
-    enum RequestMethod : u8; // nn/http/http_Types.h
+    enum PostDataType; // nn/http/http_Types.h
+    enum RequestMethod; // nn/http/http_Types.h
 }}
 
 namespace nn { namespace http { namespace detail { 
@@ -2357,9 +2357,9 @@ namespace nn { namespace http { namespace detail {
 namespace nn { namespace jpeg { namespace CTR { 
     class JpegMpDecoder;
     class JpegMpEncoder;
-    enum PixelFormat : u8; // nn/jpeg/CTR/jpeg_Types.h
-    enum PixelSampling : u8; // nn/jpeg/CTR/jpeg_Types.h
-    enum MpTypeCode : u32; // nn/jpeg/CTR/jpeg_Types.h
+    enum PixelFormat; // nn/jpeg/CTR/jpeg_Types.h
+    enum PixelSampling; // nn/jpeg/CTR/jpeg_Types.h
+    enum MpTypeCode; // nn/jpeg/CTR/jpeg_Types.h
     struct GpsData; // nn/jpeg/CTR/jpeg_Types.h
     struct JpegMpDecoderContext; // nn/jpeg/CTR/jpeg_Types.h
     struct JpegMpDecoderExifTagITN; // nn/jpeg/CTR/jpeg_Types.h
@@ -2383,19 +2383,19 @@ namespace nn { namespace math {
     class MTX34;
     class MTX44;
     struct MTX33; // nn/math/math_MTX33.h
-    enum PivotDirection : u8; // nn/math/math_MTX44.h
+    enum PivotDirection; // nn/math/math_MTX44.h
     struct QUAT; // nn/math/math_Quaternion.h
     struct Transform3; // nn/math/math_Transform.h
     struct VEC2; // nn/math/math_Vector2.h
     struct VEC3; // nn/math/math_Vector3.h
     struct VEC3_; // nn/math/math_Vector3.h
     struct VEC4; // nn/math/math_Vector4.h
-    template <typename T0, auto T1> struct Vector { u32 _unknown; }; // placeholder
+    template <typename T0, int T1> struct Vector { u32 _unknown; }; // placeholder
 }}
 
 namespace nn { namespace mic { namespace CTR { 
-    enum SamplingRate : u8; // nn/mic/CTR/mic_Types.h
-    enum SamplingType : u8; // nn/mic/CTR/mic_Types.h
+    enum SamplingRate; // nn/mic/CTR/mic_Types.h
+    enum SamplingType; // nn/mic/CTR/mic_Types.h
 }}}
 
 namespace nn { namespace mic { namespace CTR { namespace detail { 
@@ -2403,8 +2403,8 @@ namespace nn { namespace mic { namespace CTR { namespace detail {
 }}}}
 
 namespace nn { namespace ndm { namespace CTR { 
-    enum DaemonName : u8; // nn/ndm/CTR/ndm_Types.h
-    enum ExclusiveMode : u8; // nn/ndm/CTR/ndm_Types.h
+    enum DaemonName; // nn/ndm/CTR/ndm_Types.h
+    enum ExclusiveMode; // nn/ndm/CTR/ndm_Types.h
 }}}
 
 namespace nn { namespace ndm { namespace CTR { namespace detail { 
@@ -2837,10 +2837,10 @@ namespace nn { namespace nex {
     class DataStorePostObjectEventListener; // nn/nex/nex_DataStorePostObjectEventListener.h
     class DebugString; // nn/nex/nex_Job.h
     class MD5; // nn/nex/nex_MD5.h
-    enum MatchmakeSystemType : u32 {}; // (the values are not known; nex::MatchmakeSession stores it as u32)
-    enum NATTraversalResult : u16 {}; // (the detail of a NAT traversal result, NATTraversalEngine::GetNATTraversalResult: 100/110 direct/relay, 200 no probe, 201/210 no reply direct/relay, 999 unknown; ARMCC made it 2 bytes, the protocol sends 4)
-    enum PacketType : u32 {}; // (the low 4 bits of the type/flags word of a PRUDP packet; the values are not named yet)
-    enum RelayType : u32 {}; // (the low 4 bits of the type word of a relay message; 1 = ping)
+    enum MatchmakeSystemType {}; // (the values are not known; nex::MatchmakeSession stores it as u32)
+    enum NATTraversalResult {}; // (the detail of a NAT traversal result, NATTraversalEngine::GetNATTraversalResult: 100/110 direct/relay, 200 no probe, 201/210 no reply direct/relay, 999 unknown; ARMCC made it 2 bytes, the protocol sends 4)
+    enum PacketType {}; // (the low 4 bits of the type/flags word of a PRUDP packet; the values are not named yet)
+    enum RelayType {}; // (the low 4 bits of the type word of a relay message; 1 = ping)
     struct SignatureBytes; // nn/nex/nex_SignatureBytes.h
     class UserContext; // nn/nex/nex_UserContext.h
     struct VirtualPort; // nex_PRUDPEndPointMap.h
@@ -2875,21 +2875,21 @@ namespace nn { namespace nex {
 }}
 
 namespace nn { namespace nex { namespace DataStoreConstants { 
-    enum Permission : u8; // nn/nex/nex_DataStoreConstants.h
+    enum Permission; // nn/nex/nex_DataStoreConstants.h
 }}}
 
 namespace nn { namespace nfc { namespace CTR { 
     class NfcIpc;
     class NfcIpcMaster;
     // defined in nn/nfc/CTR/nfc_Types.h
-    enum Mode : u8;
-    enum NfcState : u8;
+    enum Mode;
+    enum NfcState;
 }}}
 
 namespace nn { namespace nfp { 
     // defined in nn/nfp/nfp_Types.h
     struct RomInfo;
-    enum TargetConnectionStatus : u8;
+    enum TargetConnectionStatus;
 }}
 
 namespace nn { namespace nfp { namespace CTR { 
@@ -2908,7 +2908,7 @@ namespace nn { namespace ngc {
     class RegexNfaStateCopier;
     class RegexScanner;
     // defined in nn/ngc/ngc_Api.h
-    enum BuiltInCharClassType : u8;
+    enum BuiltInCharClassType;
     // nn/ngc/ngc_RegexNfaState.h, ngc_RegexToken.h, ngc_UnitList.h
     class RegexNfaState;
     struct RegexToken;
@@ -2919,7 +2919,7 @@ namespace nn { namespace ngc { namespace CTR {
     class ProfanityFilter;
     class ProfanityFilterBase;
     // defined in nn/ngc/CTR/ngc_ProfanityFilterBase.h
-    enum ProfanityFilterPatternList : u8;
+    enum ProfanityFilterPatternList;
 }}}
 
 namespace nn { namespace nwm { 
@@ -2968,9 +2968,9 @@ namespace nn { namespace os { namespace ipc {
 }}}
 
 namespace nn { namespace pia { 
-    enum ModuleType : u8; // nn/pia/pia_Types.h
+    enum ModuleType; // nn/pia/pia_Types.h
     struct StationId; // nn/pia/pia_Types.h
-    enum StationIndex : u8; // nn/pia/pia_Types.h
+    enum StationIndex; // nn/pia/pia_Types.h
 }}
 
 namespace nn { namespace pia { namespace common { 
@@ -3018,7 +3018,7 @@ namespace nn { namespace pia { namespace common {
 }}}
 
 namespace nn { namespace pia { namespace common { namespace Crypto { 
-    enum Mode : u8; // nn/pia/common/common_Crypto.h
+    enum Mode; // nn/pia/common/common_Crypto.h
     struct Setting; // nn/pia/common/common_Crypto.h
 }}}}
 
@@ -3258,7 +3258,7 @@ namespace nn { namespace pia { namespace transport {
 }}}
 
 namespace nn { namespace ptm { namespace CTR { 
-    enum TargetPlatform : u8; // nn/ptm/CTR/ptm_Types.h
+    enum TargetPlatform; // nn/ptm/CTR/ptm_Types.h
 }}}
 
 namespace nn { namespace ptm { namespace CTR { namespace detail { 
@@ -3287,20 +3287,20 @@ namespace nn { namespace snd { namespace CTR {
     struct AdpcmContext; // nn/snd/CTR/snd_Types.h
     struct AdpcmParam; // nn/snd/CTR/snd_Types.h
     struct AuxBusData; // nn/snd/CTR/snd_Types.h
-    enum AuxBusId : s8; // nn/snd/CTR/snd_Types.h
+    enum AuxBusId; // nn/snd/CTR/snd_Types.h
     struct BiquadFilterCoefficients; // nn/snd/CTR/snd_Types.h
-    enum ClippingMode : u8; // nn/snd/CTR/snd_Types.h
+    enum ClippingMode; // nn/snd/CTR/snd_Types.h
     struct DspFxDelayParams; // nn/snd/CTR/snd_Types.h
     struct DspFxReverbParams; // nn/snd/CTR/snd_Types.h
     struct DspsndAudioInfo; // nn/snd/CTR/snd_Types.h
-    enum FilterType : u8; // nn/snd/CTR/snd_Types.h
-    enum InterpolationType : u8; // nn/snd/CTR/snd_Types.h
+    enum FilterType; // nn/snd/CTR/snd_Types.h
+    enum InterpolationType; // nn/snd/CTR/snd_Types.h
     struct MixParam; // nn/snd/CTR/snd_Types.h
     struct MonoFilterCoefficients; // nn/snd/CTR/snd_Types.h
-    enum OutputMode : u8; // nn/snd/CTR/snd_Types.h
-    enum SampleFormat : u8; // nn/snd/CTR/snd_Types.h
-    enum SurroundSpeakerPosition : u8; // nn/snd/CTR/snd_Types.h
-    enum SyncMode : u8; // nn/snd/CTR/snd_Types.h
+    enum OutputMode; // nn/snd/CTR/snd_Types.h
+    enum SampleFormat; // nn/snd/CTR/snd_Types.h
+    enum SurroundSpeakerPosition; // nn/snd/CTR/snd_Types.h
+    enum SyncMode; // nn/snd/CTR/snd_Types.h
     struct ThreadParameter; // nn/snd/CTR/snd_Types.h
     struct WaveBuffer; // nn/snd/CTR/snd_Types.h
 }}}
@@ -3343,7 +3343,7 @@ namespace nn { namespace uds { namespace CTR {
     class NetworkDescriptionReaderInternal;
     class ScanResultReader;
     class ScanResultReaderInternal;
-    enum ConnectType : u8; // nn/uds/CTR/uds_Types.h
+    enum ConnectType; // nn/uds/CTR/uds_Types.h
     struct ConnectionStatus; // nn/uds/CTR/uds_Types.h
     struct EndpointDescriptor;
     struct NodeInformation;
@@ -3372,9 +3372,9 @@ namespace nn { namespace util { namespace ADLFireWall {
 }}}
 
 namespace nn { namespace y2r { namespace CTR { 
-    enum OutputFormat : u8; // nn/y2r/CTR/y2r_Types.h
-    enum Rotation : u8;
-    enum StandardCoefficient : u8;
+    enum OutputFormat; // nn/y2r/CTR/y2r_Types.h
+    enum Rotation;
+    enum StandardCoefficient;
 }}}
 
 namespace nn { namespace y2r { namespace CTR { namespace detail { 
@@ -3687,12 +3687,12 @@ namespace nw { namespace snd {
     class SoundSystem;
     class StreamSoundHandle;
     class WaveSoundHandle;
-    enum AuxBus : u8; // nw/snd/snd_Global.h
-    enum OutputMode : u8; // nw/snd/snd_Global.h
-    enum PanCurve : u8; // nw/snd/snd_Global.h
-    enum PanMode : u8; // nw/snd/snd_Global.h
-    enum SampleFormat : u8; // nw/snd/snd_Global.h
-    enum SeqMute : u8; // nw/snd/snd_Global.h
+    enum AuxBus; // nw/snd/snd_Global.h
+    enum OutputMode; // nw/snd/snd_Global.h
+    enum PanCurve; // nw/snd/snd_Global.h
+    enum PanMode; // nw/snd/snd_Global.h
+    enum SampleFormat; // nw/snd/snd_Global.h
+    enum SeqMute; // nw/snd/snd_Global.h
     struct SequenceUserprocCallbackParam; // nw/snd/internal/driver/snd_SequenceSoundPlayer.h
     class SoundActor; // nw/snd/snd_SoundActor.h
     struct SoundThreadProfile; // nw/snd/internal/driver/snd_SoundThread.h
@@ -3828,7 +3828,7 @@ namespace objctrl {
 namespace oml { namespace framework { 
     class Process;
     class ProcessManager;
-    enum Result : u8; // oml/framework/dProcess.h
+    enum Result; // oml/framework/dProcess.h
 }}
 
 namespace palloncino { 
@@ -4227,11 +4227,11 @@ namespace sead {
 }
 
 namespace sead { namespace AudioGlobal { 
-    enum AuxBus : s8; // sead/seadAudioGlobal.h
+    enum AuxBus; // sead/seadAudioGlobal.h
 }}
 
 namespace sead { namespace ControllerDefine { 
-    enum DeviceId : u8; // sead/seadControllerDefine.h
+    enum DeviceId; // sead/seadControllerDefine.h
 }}
 
 namespace sead { namespace RuntimeTypeInfo { 
@@ -4431,8 +4431,8 @@ namespace ssys { namespace st {
 
 namespace stage { 
     class TransitionMgr;
-    enum Kind : u32; // stage/stage_Api.h
-    enum Name : u8; // stage/stage_Api.h
+    enum Kind; // stage/stage_Api.h
+    enum Name; // stage/stage_Api.h
     struct Command; // stage/stage_Api.h
 }
 

@@ -3,8 +3,9 @@
 #include "nn/nex/nex_Packet.h"
 #include "nn/nex/nex_RC4Encryption.h"
 #include "nn/nex/nex_StreamSettings.h"
+#include "nn/nex/nex_PRUDPEndPoint.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -25,8 +26,6 @@ extern const u8 s_UnreliableKeySalts[] = {
 namespace {
 // the flags of the packets with the second unreliable key (the names are ours)
 const u16 FLAG_UNRELIABLE_HIGH = 0x600;
-// the flag of a reliable packet
-const u16 FLAG_RELIABLE = 0x20;
 // the types whose payload is encrypted
 const u32 TYPE_DATA = 2;
 const u32 TYPE_UNKNOWN_5 = 5;
@@ -44,7 +43,7 @@ inline EncryptionAlgorithm* CreateStreamEncryption()
 // the payload of the packet is encrypted
 inline bool IsEncrypted(const Packet* pPacket, Stream::Type type)
 {
-    if (Stream::GetSettings(type)->m_Unknown0xA0 == 0 || pPacket->m_Unknown0x88 != 0 || pPacket->m_pPayload == nullptr) {
+    if (Stream::GetSettings(type)->m_Unknown0xA0 == 0 || pPacket->m_Unknown0x88 != 0 || pPacket->m_pPayload == NULL) {
         return false;
     }
     u32 packetType = pPacket->GetType();
@@ -80,14 +79,14 @@ nn::nex::PacketEncDec::PacketEncDec()
 nn::nex::PacketEncDec::~PacketEncDec()
 {
     for (u32 i = 0; i < m_Encryptions.size(); i++) {
-        if (m_Encryptions[i] != nullptr) {
+        if (m_Encryptions[i] != NULL) {
             delete m_Encryptions[i];
         }
-        if (m_Decryptions[i] != nullptr) {
+        if (m_Decryptions[i] != NULL) {
             delete m_Decryptions[i];
         }
     }
-    if (m_pUnreliableEncryption != nullptr) {
+    if (m_pUnreliableEncryption != NULL) {
         delete m_pUnreliableEncryption;
     }
 }
@@ -115,8 +114,8 @@ void nn::nex::PacketEncDec::SetReliableEncryptionKey(const nn::nex::Key& key, un
     const_cast<u8*>(encryptionKey.GetContentPtr())[key.GetLength() / 2] += a;
     Key decryptionKey(key);
     const_cast<u8*>(decryptionKey.GetContentPtr())[key.GetLength() / 2] += b;
-    m_Encryptions[0]->SetKeyInline(encryptionKey);
-    m_Decryptions[0]->SetKeyInline(decryptionKey);
+    m_Encryptions[0]->SetKey(encryptionKey);
+    m_Decryptions[0]->SetKey(decryptionKey);
     m_IsKeySet = true;
     if (m_MaxSubstreamId > 1) {
         DecideMaxUserReliableSubStreams(m_MaxSubstreamId);
@@ -136,8 +135,8 @@ void nn::nex::PacketEncDec::ReinitUserReliableSubStreams()
             const_cast<u8*>(encryptionKey.GetContentPtr())[j] += encryptionKey.GetLength() / 2 - j + 1;
             const_cast<u8*>(decryptionKey.GetContentPtr())[j] += encryptionKey.GetLength() / 2 - j + 1;
         }
-        m_Encryptions[i]->SetKeyInline(encryptionKey);
-        m_Decryptions[i]->SetKeyInline(decryptionKey);
+        m_Encryptions[i]->SetKey(encryptionKey);
+        m_Decryptions[i]->SetKey(decryptionKey);
     }
 }
 
@@ -150,8 +149,8 @@ void nn::nex::PacketEncDec::DecideMaxUserReliableSubStreams(unsigned short maxSu
     }
     u32 count = maxSubstreamId + 1;
     while (count < m_Encryptions.size()) {
-        m_Encryptions.m_pEnd--;
-        m_Decryptions.m_pEnd--;
+        m_Encryptions.pop_back();
+        m_Decryptions.pop_back();
     }
     m_Encryptions.reserve(maxSubstreamId + 1);
     m_Decryptions.reserve(maxSubstreamId + 1);
@@ -168,13 +167,13 @@ void nn::nex::PacketEncDec::Decode(nn::nex::Packet* pPacket)
     if (!IsEncrypted(pPacket, static_cast<Stream::Type>(pPacket->m_DestinationPort >> 4))) {
         return;
     }
-    if (pPacket->m_TypeFlags & FLAG_RELIABLE) {
+    if (pPacket->m_TypeFlags & PRUDPEndPoint::FLAG_RELIABLE) {
         m_Decryptions[pPacket->m_SubstreamId]->Decrypt(pPacket->m_pPayload);
         return;
     }
     Key key(UNRELIABLE_KEY_SIZE);
     GetUnreliableKey(pPacket, &key);
-    m_pUnreliableEncryption->SetKeyInline(key);
+    m_pUnreliableEncryption->SetKey(key);
     m_pUnreliableEncryption->Decrypt(pPacket->m_pPayload);
 }
 
@@ -196,16 +195,16 @@ void nn::nex::PacketEncDec::Encode(nn::nex::Packet* pPacket, nn::nex::Stream::Ty
         pPayload->m_pData = pOriginal->m_pData;
         pOriginal->m_pData = pData;
     }
-    if (pPacket->m_TypeFlags & FLAG_RELIABLE) {
+    if (pPacket->m_TypeFlags & PRUDPEndPoint::FLAG_RELIABLE) {
         m_Encryptions[pPacket->m_SubstreamId]->Encrypt(pPayload);
     } else {
         Key key(UNRELIABLE_KEY_SIZE);
         GetUnreliableKey(pPacket, &key);
-        m_pUnreliableEncryption->SetKeyInline(key);
+        m_pUnreliableEncryption->SetKey(key);
         m_pUnreliableEncryption->Encrypt(pPayload);
     }
     if (copy) {
-        if (pPacket->m_pPayload != nullptr) {
+        if (pPacket->m_pPayload != NULL) {
             pPacket->m_pPayload->ReleaseRef();
         }
         pPacket->m_pPayload = pPayload;

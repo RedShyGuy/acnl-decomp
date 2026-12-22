@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "mw/qre/qre_Internal.h"
 

@@ -14,7 +14,7 @@ public:
     virtual ~AcVersatilePlate(); // 0x002AA304 slot 0x00
     // 0x002AA2CC slot 0x04 (deleting dtor)
     // the unit of the position (x in the high byte, z in the low byte)
-    u16 GetActorIndex() override; // 0x0071D820 slot 0x90
+    u16 GetActorIndex(); // 0x0071D820 slot 0x90
 
     // the text of the sign: the message number of the talk file
     void SetMessage(const char* file, s32 number); // 0x002AA2A4

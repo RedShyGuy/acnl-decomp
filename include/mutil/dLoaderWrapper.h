@@ -22,7 +22,7 @@ public:
 
 // a file of a BaseResourceMgr starts / goes on loading (true: it is loaded); the files are read without alignment
 // (overload of StartResourceLoad in dBaseResourceMgr.h)
-DECOMP_ALWAYS_INLINE bool StartResourceLoad(LoaderWrapper& resource, const char* name, sead::Heap* heap, u32)
+inline bool StartResourceLoad(LoaderWrapper& resource, const char* name, sead::Heap* heap, u32)
 {
     return resource.Read(sead::SafeStringBase<char>(name), heap, 0);
 }

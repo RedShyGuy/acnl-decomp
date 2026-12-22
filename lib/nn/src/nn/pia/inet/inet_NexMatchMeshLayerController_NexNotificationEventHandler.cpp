@@ -13,7 +13,7 @@ namespace {
 inline bool IsSessionOfSession(session::Session* pSession, session::CommonMatchmakeSession* pOther, u32 sessionId)
 {
     return pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId ||
-           (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == sessionId && pOther != nullptr);
+           (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == sessionId && pOther != NULL);
 }
 } // namespace
 
@@ -91,18 +91,18 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
             u32 sessionId = event.m_uiParam1;
             u32 principalId = event.m_uiParam2;
             SessionEntry* pEntry = FindEntry(sessionId);
-            if (pEntry == nullptr) {
+            if (pEntry == NULL) {
                 if (AddSession(sessionId).IsFailure()) {
                     return;
                 }
                 pEntry = FindEntry(sessionId);
-                if (pEntry == nullptr) {
+                if (pEntry == NULL) {
                     return;
                 }
             }
             pEntry->DropOldEvents();
-            for (SessionEntry::List::Node* node = pEntry->m_List.Begin(); node != pEntry->m_List.End(); node = SessionEntry::List::Advance(node)) {
-                Participant& participant = node->m_Value;
+            for (SessionEntry::List::Iterator it = pEntry->m_List.Begin(); it != pEntry->m_List.End(); ++it) {
+                Participant& participant = *it;
                 if (participant.m_PrincipalId == principalId) {
                     if (participant.m_Type == PARTICIPATION_7) {
                         participant.m_Count = 1;
@@ -118,7 +118,7 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
                 }
             }
             Participant* pParticipant = pEntry->m_List.PushBackNew();
-            if (pParticipant != nullptr) {
+            if (pParticipant != NULL) {
                 pParticipant->m_PrincipalId = principalId;
                 pParticipant->m_Count = 1;
                 pParticipant->m_Type = PARTICIPATION_JOINED;
@@ -131,19 +131,19 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
         u32 principalId = event.m_uiParam2;
         u16 leaveType = static_cast<s16>(subtype);
         SessionEntry* pEntry = FindEntry(sessionId);
-        if (pEntry == nullptr && !IsLeftSession(sessionId) && AddSession(sessionId).IsSuccess()) {
+        if (pEntry == NULL && !IsLeftSession(sessionId) && AddSession(sessionId).IsSuccess()) {
             pEntry = FindEntry(sessionId);
         }
-        if (pEntry != nullptr) {
+        if (pEntry != NULL) {
             pEntry->DropOldEvents();
-            SessionEntry::List::Node* node = pEntry->m_List.Begin();
-            for (; node != pEntry->m_List.End(); node = SessionEntry::List::Advance(node)) {
-                if (node->m_Value.m_PrincipalId == principalId) {
+            SessionEntry::List::Iterator it = pEntry->m_List.Begin();
+            for (; it != pEntry->m_List.End(); ++it) {
+                if (it->m_PrincipalId == principalId) {
                     break;
                 }
             }
-            if (node != pEntry->m_List.End()) {
-                Participant& participant = node->m_Value;
+            if (it != pEntry->m_List.End()) {
+                Participant& participant = *it;
                 if (participant.m_Type == PARTICIPATION_7 && leaveType != PARTICIPATION_7) {
                     participant.m_Type = leaveType;
                 } else {
@@ -155,7 +155,7 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
                 }
             } else {
                 Participant* pParticipant = pEntry->m_List.PushBackNew();
-                if (pParticipant != nullptr) {
+                if (pParticipant != NULL) {
                     pParticipant->m_PrincipalId = principalId;
                     pParticipant->m_Count = -1;
                     pParticipant->m_Type = leaveType;
@@ -174,7 +174,7 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
         if (pSession->m_SessionIds[pSession->m_CurrentIndex] == event.m_uiParam1) {
             pCurrent->vf_0x8C(event.m_uiParam2 == pSession->m_Unknown0x8C);
             pCurrent->vf_0x94(event.m_uiParam2);
-        } else if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == event.m_uiParam1 && pOther != nullptr) {
+        } else if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == event.m_uiParam1 && pOther != NULL) {
             pOther->vf_0x8C(event.m_uiParam2 == pSession->m_Unknown0x8C);
             pOther->vf_0x94(event.m_uiParam2);
         }
@@ -184,7 +184,7 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
         if (pSession->m_SessionIds[pSession->m_CurrentIndex] == event.m_uiParam1) {
             m_IsSessionDeleted = true;
         }
-        if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == event.m_uiParam1 && pOther != nullptr) {
+        if (pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0] == event.m_uiParam1 && pOther != NULL) {
             m_IsSessionDeleted = true;
         }
         RemoveSession(event.m_uiParam1);
@@ -214,11 +214,11 @@ void nn::pia::inet::NexMatchMeshLayerController::NexNotificationEventHandler::Pr
             ClearLeftSessions();
             AddSession(event.m_uiParam1);
             if (event.m_uiParam2 == pSession->m_Unknown0x8C && pSession->m_SessionIds[pSession->m_CurrentIndex] != event.m_uiParam1 &&
-                pOther != nullptr && pSession->m_State == 3) {
+                pOther != NULL && pSession->m_State == 3) {
                 u32 otherSessionId = pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0];
                 if (otherSessionId == 0 || otherSessionId == event.m_uiParam1) {
                     pSession->m_pMeshLayerController->SetOtherSessionId(event.m_uiParam1);
-                } else if (pSession->m_pMeshLayerController->GetJointSessionJob() != nullptr &&
+                } else if (pSession->m_pMeshLayerController->GetJointSessionJob() != NULL &&
                            pSession->m_pMeshLayerController->GetJointSessionJob()->IsRunning()) {
                     // the joint session fails
                     session::JointSessionJob* pJob = pSession->m_pMeshLayerController->GetJointSessionJob();

@@ -5,8 +5,9 @@
 #include "nn/nex/nex_DataStoreLogicServerClientInterface.h"
 #include "nn/nex/nex_MD5Checksum.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -20,31 +21,12 @@ JobDataStoreReceiveNewArrivedObjects<DataStoreApiVersionTraitsV1>::GetObjectMeth
     &DataStoreClientInterface::GetObject;
 
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_INVALID_SIZE = static_cast<int>(0x80690001);
-const int RESULT_INVALID_STATE = static_cast<int>(0x80690008);
 // the module of the results of DataStore
 const u32 MODULE_DATASTORE = 105;
 // the failed checks after which the logic server gives a new URL
 const u32 MAX_ERROR_COUNT = 10;
 // the bytes of the state in its checksum
 const u32 STATE_CHECKSUM_SIZE = 344;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the call context of the caller
-inline CallContext* GetCallerContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 
 // (inline) the MD5 checksum of the state
 inline u32 ComputeChecksum(const DataStoreNewArrivedObjectsState* pState)
@@ -64,14 +46,14 @@ inline void UpdateChecksum(DataStoreNewArrivedObjectsState* pState)
 // (inline) the state of the caller is unchanged and has a URL
 inline bool IsValid(const DataStoreNewArrivedObjectsState* pState)
 {
-    return ComputeChecksum(pState) == pState->m_Checksum && memchr(pState->m_Url, 0, sizeof(pState->m_Url)) != nullptr && strlen(pState->m_Url) != 0;
+    return ComputeChecksum(pState) == pState->m_Checksum && memchr(pState->m_Url, 0, sizeof(pState->m_Url)) != NULL && strlen(pState->m_Url) != 0;
 }
 
 // (inline) the URL of the notification file in the state
 inline void SetUrl(DataStoreNewArrivedObjectsState* pState, const String& url)
 {
     memset(pState->m_Url, 0, sizeof(pState->m_Url));
-    char* pUrl = nullptr;
+    char* pUrl = NULL;
     url.CreateCopy(&pUrl);
     strcpy(pState->m_Url, pUrl);
     String::ReleaseCopy(pUrl);
@@ -123,7 +105,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
                                                                                   const nn::nex::DataStoreNewArrivedObjectsState* pState, nn::nex::qVector<Listener*> listeners,
                                                                                   EventListener* pEventListener, bool* pHasNext)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pLogicClient = pLogicClient;
@@ -135,7 +117,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
     *pHasNext = false;
     m_pHasNext = pHasNext;
     m_ChecksOnly = false;
-    if (pState != nullptr) {
+    if (pState != NULL) {
         if (!IsValid(pState)) {
             return qResult(RESULT_INVALID_STATE);
         }
@@ -144,7 +126,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
         InitializeState(&m_State);
     }
     m_NewState = m_State;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(GetCallerContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepCheckNotification, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -156,19 +138,19 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
                                                                                   const nn::nex::DataStoreNewArrivedObjectsState* pState, EventListener* pEventListener,
                                                                                   bool* pHasNewObjects)
 {
-    ScopedCS lock(GetSchedulerLock());
-    m_pLogicClient = nullptr;
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    m_pLogicClient = NULL;
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_ThreadPriority = threadPriority;
     m_UsesHttps = true;
     m_PrincipalId = principalId;
     m_pEventListener = pEventListener;
-    m_pHasNext = nullptr;
+    m_pHasNext = NULL;
     m_ChecksOnly = true;
     m_pHasNewObjects = pHasNewObjects;
     *pHasNewObjects = false;
-    m_IsNewState = pState == nullptr;
+    m_IsNewState = pState == NULL;
     if (m_IsNewState) {
         InitializeState(&m_State);
     } else {
@@ -178,7 +160,7 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
         m_State = *pState;
     }
     m_NewState = m_State;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(GetCallerContext(m_CallContextId))->m_pCredentials);
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepCheckNotification, ""));
     bool isSuccess = true;
     return qResult(isSuccess);
@@ -187,8 +169,8 @@ nn::nex::qResult nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::Initiali
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallerContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         if (result) {
             pContext->SignalSuccess(result);
         } else {
@@ -203,7 +185,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::CompleteJob(const nn
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepCheckNotification()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -227,7 +209,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepCheckNotificatio
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNotification()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -250,7 +232,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNoti
         SetUrl(&m_NewState, m_Url);
         m_NewState.m_Interval = m_Interval;
         UpdateChecksum(&m_NewState);
-        m_pEventListener->UpdateState(&m_NewState, nullptr, m_NewState.m_LastNotificationId);
+        m_pEventListener->UpdateState(&m_NewState, NULL, m_NewState.m_LastNotificationId);
         CompleteJob(qResult(RESULT_SUCCESS));
         return;
     } else {
@@ -276,7 +258,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNoti
         *m_pHasNewObjects = true;
     }
     if (isChanged) {
-        m_pEventListener->UpdateState(&m_NewState, nullptr, m_NewState.m_LastNotificationId);
+        m_pEventListener->UpdateState(&m_NewState, NULL, m_NewState.m_LastNotificationId);
     }
     if (isUpToDate || m_ChecksOnly) {
         CompleteJob(qResult(RESULT_SUCCESS));
@@ -288,7 +270,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingCheckNoti
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetNewArrivedNotifications()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -308,7 +290,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetNewArrivedNot
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetNewArrivedNotifications()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -322,7 +304,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetNewArr
     if (m_Notifications.begin() == m_Notifications.end()) {
         m_NewState.m_LastNotificationId = m_LastDataId;
         UpdateChecksum(&m_NewState);
-        m_pEventListener->UpdateState(&m_NewState, nullptr, m_NewState.m_LastNotificationId);
+        m_pEventListener->UpdateState(&m_NewState, NULL, m_NewState.m_LastNotificationId);
         CompleteJob(qResult(RESULT_SUCCESS));
     }
     StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreReceiveNewArrivedObjects::StepGetSpecificMeta, ""));
@@ -331,7 +313,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetNewArr
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetSpecificMeta()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -358,7 +340,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetSpecificMeta(
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetSpecificMeta()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -372,7 +354,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetSpecif
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -392,8 +374,8 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
         // no object (it was deleted): only the state
         m_NewState.m_LastNotificationId = m_Notifications.at(m_NotificationIndex).m_NotificationId;
         UpdateChecksum(&m_NewState);
-        m_pEventListener->UpdateState(&m_NewState, nullptr, m_NewState.m_LastNotificationId);
-        if (GetCallerContext(m_CallContextId) == nullptr) {
+        m_pEventListener->UpdateState(&m_NewState, NULL, m_NewState.m_LastNotificationId);
+        if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
             CompleteJob(qResult(RESULT_CANCELLED));
             return;
         }
@@ -402,11 +384,11 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
     }
     m_pEventListener->BeginObject(metaInfo.m_DataId, metaInfo.m_Size, metaInfo.m_OwnerId, metaInfo.m_DataType, metaInfo.m_Version,
                                   m_Notifications.at(m_NotificationIndex).m_NotificationId);
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
-    if (m_pAdaptor != nullptr) {
+    if (m_pAdaptor != NULL) {
         delete m_pAdaptor;
     }
     m_pAdaptor = new Adaptor(m_Listeners.at(m_ListenerIndex), &m_ProtocolCallContext, metaInfo);
@@ -424,7 +406,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr || m_ProtocolCallContext.m_State == CallContext::STATE_CANCELLED) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL || m_ProtocolCallContext.m_State == CallContext::STATE_CANCELLED) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -440,7 +422,7 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetObject
     }
     m_NewState.m_LastNotificationId = m_Notifications.at(m_NotificationIndex).m_NotificationId;
     UpdateChecksum(&m_NewState);
-    m_pEventListener->UpdateState(&m_NewState, isSkipped ? nullptr : m_Listeners.at(m_ListenerIndex), m_NewState.m_LastNotificationId);
+    m_pEventListener->UpdateState(&m_NewState, isSkipped ? NULL : m_Listeners.at(m_ListenerIndex), m_NewState.m_LastNotificationId);
     if (!isSkipped) {
         m_ListenerIndex++;
     }
@@ -450,9 +432,9 @@ void nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::StepWaitingGetObject
 
 template <typename Traits>
 nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::JobDataStoreReceiveNewArrivedObjects()
-    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(nullptr), m_pLogicClient(nullptr), m_UsesHttps(true), m_ThreadPriority(0),
-      m_LastDataId(0), m_Url(L""), m_Interval(0), m_PrincipalId(0), m_pEventListener(nullptr), m_ListenerIndex(0), m_NotificationIndex(0), m_pHasNext(nullptr),
-      m_IsLogicServerError(false), m_pAdaptor(nullptr), m_ChecksOnly(false), m_pHasNewObjects(nullptr), m_IsNewState(false)
+    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(NULL), m_pLogicClient(NULL), m_UsesHttps(true), m_ThreadPriority(0),
+      m_LastDataId(0), m_Url(L""), m_Interval(0), m_PrincipalId(0), m_pEventListener(NULL), m_ListenerIndex(0), m_NotificationIndex(0), m_pHasNext(NULL),
+      m_IsLogicServerError(false), m_pAdaptor(NULL), m_ChecksOnly(false), m_pHasNewObjects(NULL), m_IsNewState(false)
 {
     memset(&m_State, 0, sizeof(m_State));
     memset(&m_NewState, 0, sizeof(m_NewState));
@@ -461,7 +443,7 @@ nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::JobDataStoreReceiveNewArr
 template <typename Traits>
 nn::nex::JobDataStoreReceiveNewArrivedObjects<Traits>::~JobDataStoreReceiveNewArrivedObjects()
 {
-    if (m_pAdaptor != nullptr) {
+    if (m_pAdaptor != NULL) {
         delete m_pAdaptor;
     }
 }
@@ -541,35 +523,6 @@ template void nn::nex::JobDataStoreReceiveNewArrivedObjects<nn::nex::DataStoreAp
 template void nn::nex::JobDataStoreReceiveNewArrivedObjects<nn::nex::DataStoreApiVersionTraits<(nn::nex::DATASTORE_API_VERSION)1> >::StepGetObject();
 // 0x007E3174 (name is ours)
 template void nn::nex::JobDataStoreReceiveNewArrivedObjects<nn::nex::DataStoreApiVersionTraits<(nn::nex::DATASTORE_API_VERSION)1> >::StepWaitingGetObject();
-
-// 0x003D4528 (name is ours)
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>::qVector(const qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>& other)
-{
-    InitializeCopyInline(other);
-}
-
-// 0x003D45C0 (name is ours)
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned int>*>::~qVector()
-{
-    // nothing to do: the members and bases are destroyed by the compiler
-}
-
-// 0x003D4618 (name is ours)
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>::qVector(
-    const qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>& other)
-{
-    InitializeCopyInline(other);
-}
-
-// 0x003D46B0 (name is ours)
-template <>
-DECOMP_NOINLINE qVector<DataStoreGetObjectEventListenerTemplate<unsigned long long>*>::~qVector()
-{
-    // nothing to do: the members and bases are destroyed by the compiler
-}
 
 } // namespace nex
 } // namespace nn

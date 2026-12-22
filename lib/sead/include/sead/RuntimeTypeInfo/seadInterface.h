@@ -26,9 +26,9 @@ template <typename T, typename U>
 inline T* DynamicCast(U* obj)
 {
     const RuntimeTypeInfo::Interface* typeInfo = T::getTypeInfoStatic();
-    if (obj != nullptr && obj->isKindOf(typeInfo)) {
+    if (obj != NULL && obj->isKindOf(typeInfo)) {
         return static_cast<T*>(obj);
     }
-    return nullptr;
+    return NULL;
 }
 } // namespace sead

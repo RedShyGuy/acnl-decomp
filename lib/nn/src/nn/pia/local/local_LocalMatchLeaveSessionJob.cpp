@@ -15,7 +15,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchLeaveSessionJob::Comple
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -76,12 +76,6 @@ nn::pia::local::LocalMatchLeaveSessionJob::LocalMatchLeaveSessionJob()
 // 0x00420A4C
 // 0x00420A3C (deleting dtor)
 nn::pia::local::LocalMatchLeaveSessionJob::~LocalMatchLeaveSessionJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007316A8
-void nn::pia::local::LocalMatchLeaveSessionJob::Trace(u64) const
 {
     // empty (in the original too)
 }

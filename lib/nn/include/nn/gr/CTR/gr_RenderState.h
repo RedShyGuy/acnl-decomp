@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 
 namespace nn {
 namespace gr {
@@ -75,7 +76,16 @@ public:
     public:
         explicit AlphaTest(RenderState* renderState) : m_IsEnable(false), m_RefValue(0), m_Func(0), m_RenderState(renderState) {}
 
-        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const; // 0x007270F0 | fefates:bytes [tier B]
+        // 0x007270F0 | fefates:bytes [tier B]
+        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const
+        {
+            *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | (m_RefValue << 8);
+            *command++ = PICA_COMMAND_HEADER_MASK(0x104, 0x3);
+            if (isUpdateFBAccess) {
+                return m_RenderState->m_FBAccess.MakeCommand(command, true);
+            }
+            return command;
+        }
 
         bool m_IsEnable;            // 0x00
         u8 m_RefValue;              // 0x01
@@ -92,7 +102,18 @@ public:
         {
         }
 
-        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const; // 0x00726FE8 | fefates:bytes [tier B]
+        // 0x00726FE8 | fefates:bytes [tier B]
+        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const
+        {
+            *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | (m_WriteMask << 8) | (m_RefValue << 16) | (m_Mask << 24);
+            *command++ = PICA_COMMAND_HEADER(0x105);
+            *command++ = m_OpFail | (m_OpZFail << 4) | (m_OpZPass << 8);
+            *command++ = PICA_COMMAND_HEADER(0x106);
+            if (isUpdateFBAccess) {
+                return m_RenderState->m_FBAccess.MakeCommand(command, true);
+            }
+            return command;
+        }
 
         bool m_IsEnable;            // 0x00
         u8 m_WriteMask;             // 0x01
@@ -111,7 +132,18 @@ public:
     public:
         explicit DepthTest(RenderState* renderState) : m_IsEnable(true), m_IsEnableWrite(true), m_Func(4), m_RenderState(renderState) {}
 
-        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const; // 0x00727148 | fefates:bytes [tier B]
+        // 0x00727148 | fefates:bytes [tier B]
+        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const
+        {
+            const u8 colorMask = m_RenderState->m_ColorMask;
+            *command++ = (m_IsEnable ? 1 : 0) | (m_Func << 4) | ((colorMask & 1) ? 0x100 : 0) | ((colorMask & 2) ? 0x200 : 0)
+                | ((colorMask & 4) ? 0x400 : 0) | ((colorMask & 8) ? 0x800 : 0) | (m_IsEnableWrite ? 0x1000 : 0);
+            *command++ = PICA_COMMAND_HEADER(0x107);
+            if (isUpdateFBAccess) {
+                return m_RenderState->m_FBAccess.MakeCommand(command, true);
+            }
+            return command;
+        }
 
         bool m_IsEnable;            // 0x00
         bool m_IsEnableWrite;       // 0x01
@@ -124,7 +156,25 @@ public:
     public:
         explicit Culling(RenderState* renderState) : m_IsEnable(true), m_FrontFace(1), m_CullFace(1), m_RenderState(renderState) {}
 
-        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const; // 0x00727074 | fefates:bytes [tier B]
+        // 0x00727074 | fefates:bytes [tier B]
+        u32* MakeCommand(u32* command, bool isUpdateFBAccess) const
+        {
+            // 0 none, 1 and 2 cull one or the other winding
+            u32 mode = 0;
+            if (m_IsEnable) {
+                if ((m_FrontFace == 0 && m_CullFace == 0) || (m_FrontFace == 1 && m_CullFace == 1)) {
+                    mode = 2;
+                } else {
+                    mode = 1;
+                }
+            }
+            *command++ = mode;
+            *command++ = PICA_COMMAND_HEADER(0x40);
+            if (isUpdateFBAccess) {
+                return m_RenderState->m_FBAccess.MakeCommand(command, true);
+            }
+            return command;
+        }
 
         bool m_IsEnable;            // 0x00
         u8 m_FrontFace;             // 0x01
@@ -142,7 +192,7 @@ public:
         {
         }
 
-        DECOMP_NOINLINE u32* MakeCommand(u32* command) const; // 0x0012DFC8 (name is ours)
+        u32* MakeCommand(u32* command) const; // 0x0012DFC8 (name is ours)
 
         f32 m_WScale;                   // 0x00, 0 = no w buffer
         bool m_IsEnablePolygonOffset;   // 0x04

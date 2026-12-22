@@ -41,6 +41,7 @@
 #include "nn/nex/nex_DataStoreSpecificMetaInfo.h"
 #include "nn/nex/nex_DataStoreSpecificMetaInfoV1.h"
 #include "nn/nex/nex_DataStoreTouchObjectParam.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -48,8 +49,6 @@ namespace nex {
 DataStoreProtocolClient::ProtoReturnFunction DataStoreProtocolClient::s_ProtoReturnFunctions[METHOD_COUNT];
 
 namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
 
 // a bool result (the name is ours)
 struct BoolType
@@ -63,7 +62,7 @@ template <typename E>
 inline void ExtractReturn(Message* pMessage, ProtocolCallContext* pContext, u32 index)
 {
     typename E::Type* pValue = static_cast<typename E::Type*>(pContext->GetReturnValuePtr(index));
-    if (pValue != nullptr) {
+    if (pValue != NULL) {
         E::Extract(pMessage, pValue);
     } else {
         typename E::Type temporary[1];
@@ -83,7 +82,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetMeta(nn::nex::ProtocolCallContext*
         return false;
     }
     DDLClassMetaType<DataStoreGetMetaParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pMetaInfo);
     }
     s_ProtoReturnFunctions[METHOD_GET_META - 1] = ProtoReturn_GetMeta;
@@ -100,7 +99,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetMetas(nn::nex::ProtocolCallContext
     }
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     DDLClassMetaType<DataStoreGetMetaParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pMetaInfo);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -118,7 +117,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetRating(nn::nex::ProtocolCallContex
     }
     DDLClassMetaType<DataStoreRatingTarget>::Add(&message, target);
     message.AppendRaw(reinterpret_cast<const u8*>(&accessPassword), sizeof(accessPassword));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRating);
     }
     s_ProtoReturnFunctions[METHOD_GET_RATING - 1] = ProtoReturn_GetRating;
@@ -148,7 +147,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetRatings(nn::nex::ProtocolCallConte
     }
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     message.AppendRaw(reinterpret_cast<const u8*>(&accessPassword), sizeof(accessPassword));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRatings);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -167,7 +166,7 @@ bool nn::nex::DataStoreProtocolClient::CallRateObject(nn::nex::ProtocolCallConte
     DDLClassMetaType<DataStoreRatingTarget>::Add(&message, target);
     DDLClassMetaType<DataStoreRateObjectParam>::Add(&message, param);
     message << fetchRatings;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRating);
     }
     s_ProtoReturnFunctions[METHOD_RATE_OBJECT - 1] = ProtoReturn_RateObject;
@@ -185,7 +184,7 @@ bool nn::nex::DataStoreProtocolClient::CallChangeMetas(nn::nex::ProtocolCallCont
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParam> >::Add(&message, params);
     message << transactional;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResults);
     }
     s_ProtoReturnFunctions[METHOD_CHANGE_METAS - 1] = ProtoReturn_ChangeMetas;
@@ -204,7 +203,7 @@ bool nn::nex::DataStoreProtocolClient::CallRateObjects(nn::nex::ProtocolCallCont
     _Type_qvector<DDLClassMetaType<DataStoreRateObjectParam> >::Add(&message, params);
     message << transactional;
     message << fetchRatings;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRatings);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -275,7 +274,7 @@ bool nn::nex::DataStoreProtocolClient::CallResetRatings(nn::nex::ProtocolCallCon
     }
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     message << transactional;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResults);
     }
     s_ProtoReturnFunctions[METHOD_RESET_RATINGS - 1] = ProtoReturn_ResetRatings;
@@ -291,7 +290,7 @@ bool nn::nex::DataStoreProtocolClient::CallSearchObject(nn::nex::ProtocolCallCon
         return false;
     }
     DDLClassMetaType<DataStoreSearchParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSearchResult);
     }
     s_ProtoReturnFunctions[METHOD_SEARCH_OBJECT - 1] = ProtoReturn_SearchObject;
@@ -309,7 +308,7 @@ bool nn::nex::DataStoreProtocolClient::CallChangeMetasV1(nn::nex::ProtocolCallCo
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     _Type_qvector<DDLClassMetaType<DataStoreChangeMetaParamV1> >::Add(&message, params);
     message << transactional;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResults);
     }
     s_ProtoReturnFunctions[METHOD_CHANGE_METAS_V1 - 1] = ProtoReturn_ChangeMetasV1;
@@ -326,7 +325,7 @@ bool nn::nex::DataStoreProtocolClient::CallDeleteObjects(nn::nex::ProtocolCallCo
     }
     _Type_qvector<DDLClassMetaType<DataStoreDeleteParam> >::Add(&message, params);
     message << transactional;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResults);
     }
     s_ProtoReturnFunctions[METHOD_DELETE_OBJECTS - 1] = ProtoReturn_DeleteObjects;
@@ -342,7 +341,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetObjectInfos(nn::nex::ProtocolCallC
         return false;
     }
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pInfos);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -359,7 +358,7 @@ bool nn::nex::DataStoreProtocolClient::CallPostMetaBinary(nn::nex::ProtocolCallC
         return false;
     }
     DDLClassMetaType<DataStorePreparePostParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pDataId);
     }
     s_ProtoReturnFunctions[METHOD_POST_META_BINARY - 1] = ProtoReturn_PostMetaBinary;
@@ -375,7 +374,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetPasswordInfo(nn::nex::ProtocolCall
         return false;
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&dataId), sizeof(dataId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPasswordInfo);
     }
     s_ProtoReturnFunctions[METHOD_GET_PASSWORD_INFO - 1] = ProtoReturn_GetPasswordInfo;
@@ -391,7 +390,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetSpecificMeta(nn::nex::ProtocolCall
         return false;
     }
     DDLClassMetaType<DataStoreGetSpecificMetaParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pMetaInfos);
     }
     s_ProtoReturnFunctions[METHOD_GET_SPECIFIC_META - 1] = ProtoReturn_GetSpecificMeta;
@@ -401,7 +400,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetSpecificMeta(nn::nex::ProtocolCall
 // 0x003A1594
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetMeta(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreMetaInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreMetaInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003A1610
@@ -413,7 +412,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetPasswordInfos(nn::nex::ProtocolCal
         return false;
     }
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPasswordInfos);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -431,7 +430,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetRatingWithLog(nn::nex::ProtocolCal
     }
     DDLClassMetaType<DataStoreRatingTarget>::Add(&message, target);
     message.AppendRaw(reinterpret_cast<const u8*>(&accessPassword), sizeof(accessPassword));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRating);
         pContext->AddReturnValuePtr(pRatingLog);
     }
@@ -463,7 +462,7 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareGetObject(nn::nex::ProtocolCal
         return false;
     }
     DDLClassMetaType<DataStorePrepareGetParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqGetInfo);
     }
     s_ProtoReturnFunctions[METHOD_PREPARE_GET_OBJECT - 1] = ProtoReturn_PrepareGetObject;
@@ -473,11 +472,11 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareGetObject(nn::nex::ProtocolCal
 // 0x003A1C48
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetMetas(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreMetaInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreMetaInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003A2880
@@ -489,7 +488,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetSpecificMetaV1(nn::nex::ProtocolCa
         return false;
     }
     DDLClassMetaType<DataStoreGetSpecificMetaParamV1>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pMetaInfos);
     }
     s_ProtoReturnFunctions[METHOD_GET_SPECIFIC_META_V1 - 1] = ProtoReturn_GetSpecificMetaV1;
@@ -505,7 +504,7 @@ bool nn::nex::DataStoreProtocolClient::CallPreparePostObject(nn::nex::ProtocolCa
         return false;
     }
     DDLClassMetaType<DataStorePreparePostParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqPostInfo);
     }
     s_ProtoReturnFunctions[METHOD_PREPARE_POST_OBJECT - 1] = ProtoReturn_PreparePostObject;
@@ -521,7 +520,7 @@ bool nn::nex::DataStoreProtocolClient::CallSearchObjectLight(nn::nex::ProtocolCa
         return false;
     }
     DDLClassMetaType<DataStoreSearchParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSearchResult);
     }
     s_ProtoReturnFunctions[METHOD_SEARCH_OBJECT_LIGHT - 1] = ProtoReturn_SearchObjectLight;
@@ -531,7 +530,7 @@ bool nn::nex::DataStoreProtocolClient::CallSearchObjectLight(nn::nex::ProtocolCa
 // 0x003A2DBC
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetRating(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003A2E40
@@ -556,7 +555,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetNotificationUrl(nn::nex::ProtocolC
         return false;
     }
     DDLClassMetaType<DataStoreGetNotificationUrlParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pInfo);
     }
     s_ProtoReturnFunctions[METHOD_GET_NOTIFICATION_URL - 1] = ProtoReturn_GetNotificationUrl;
@@ -573,7 +572,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetPersistenceInfo(nn::nex::ProtocolC
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&ownerId), sizeof(ownerId));
     message.AppendRaw(reinterpret_cast<const u8*>(&persistenceSlotId), sizeof(persistenceSlotId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPersistenceInfo);
     }
     s_ProtoReturnFunctions[METHOD_GET_PERSISTENCE_INFO - 1] = ProtoReturn_GetPersistenceInfo;
@@ -589,7 +588,7 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareGetObjectV1(nn::nex::ProtocolC
         return false;
     }
     DDLClassMetaType<DataStorePrepareGetParamV1>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqGetInfo);
     }
     s_ProtoReturnFunctions[METHOD_PREPARE_GET_OBJECT_V1 - 1] = ProtoReturn_PrepareGetObjectV1;
@@ -619,17 +618,17 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_ChangeMeta(nn::nex::Message* 
 // 0x003A374C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetRatings(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> > >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> > > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003A4668
 void nn::nex::DataStoreProtocolClient::ProtoReturn_RateObject(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003A46EC
@@ -655,7 +654,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetPersistenceInfos(nn::nex::Protocol
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&ownerId), sizeof(ownerId));
     _Type_qvector<_Type_uint16>::Add(&message, persistenceSlotIds);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPersistenceInfo);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -672,7 +671,7 @@ bool nn::nex::DataStoreProtocolClient::CallPreparePostObjectV1(nn::nex::Protocol
         return false;
     }
     DDLClassMetaType<DataStorePreparePostParamV1>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqPostInfo);
     }
     s_ProtoReturnFunctions[METHOD_PREPARE_POST_OBJECT_V1 - 1] = ProtoReturn_PreparePostObjectV1;
@@ -688,7 +687,7 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareUpdateObject(nn::nex::Protocol
         return false;
     }
     DDLClassMetaType<DataStorePrepareUpdateParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqUpdateInfo);
     }
     s_ProtoReturnFunctions[METHOD_PREPARE_UPDATE_OBJECT - 1] = ProtoReturn_PrepareUpdateObject;
@@ -698,17 +697,17 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareUpdateObject(nn::nex::Protocol
 // 0x003A4D38
 void nn::nex::DataStoreProtocolClient::ProtoReturn_ChangeMetas(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 0);
 }
 
 // 0x003A530C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_RateObjects(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreRatingInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreRatingInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003A5E88
@@ -764,13 +763,13 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_DeleteObject(nn::nex::Message
 // 0x003A62C0
 void nn::nex::DataStoreProtocolClient::ProtoReturn_ResetRatings(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 0);
 }
 
 // 0x003A6894
 void nn::nex::DataStoreProtocolClient::ProtoReturn_SearchObject(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreSearchResult>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreSearchResult> >(pMessage, pContext, 0);
 }
 
 // 0x003A6910
@@ -782,7 +781,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetMetasMultipleParam(nn::nex::Protoc
         return false;
     }
     _Type_qvector<DDLClassMetaType<DataStoreGetMetaParam> >::Add(&message, params);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pMetaInfo);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -802,7 +801,7 @@ bool nn::nex::DataStoreProtocolClient::CallRateObjectWithPosting(nn::nex::Protoc
     DDLClassMetaType<DataStoreRateObjectParam>::Add(&message, rateParam);
     DDLClassMetaType<DataStorePreparePostParam>::Add(&message, postParam);
     message << fetchRatings;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRating);
     }
     s_ProtoReturnFunctions[METHOD_RATE_OBJECT_WITH_POSTING - 1] = ProtoReturn_RateObjectWithPosting;
@@ -812,13 +811,13 @@ bool nn::nex::DataStoreProtocolClient::CallRateObjectWithPosting(nn::nex::Protoc
 // 0x003A6C5C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_ChangeMetasV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 0);
 }
 
 // 0x003A7230
 void nn::nex::DataStoreProtocolClient::ProtoReturn_DeleteObjects(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 0);
 }
 
 // 0x003A7804
@@ -834,7 +833,7 @@ bool nn::nex::DataStoreProtocolClient::CallRateObjectsWithPosting(nn::nex::Proto
     _Type_qvector<DDLClassMetaType<DataStorePreparePostParam> >::Add(&message, postParams);
     message << transactional;
     message << fetchRatings;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pRatings);
         pContext->AddReturnValuePtr(pResults);
     }
@@ -845,11 +844,11 @@ bool nn::nex::DataStoreProtocolClient::CallRateObjectsWithPosting(nn::nex::Proto
 // 0x003A7A7C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetObjectInfos(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreReqGetInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreReqGetInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003A8754
@@ -861,13 +860,13 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_PostMetaBinary(nn::nex::Messa
 // 0x003A8858
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetPasswordInfo(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStorePasswordInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStorePasswordInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003A88D4
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetSpecificMeta(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreSpecificMetaInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreSpecificMetaInfo> > >(pMessage, pContext, 0);
 }
 
 // 0x003A90F0
@@ -887,21 +886,21 @@ bool nn::nex::DataStoreProtocolClient::CallPostMetaBinaryWithDataId(nn::nex::Pro
 // 0x003A9248
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetPasswordInfos(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStorePasswordInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStorePasswordInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003A9DFC
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetRatingWithLog(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo> >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<DDLClassMetaType<DataStoreRatingLog>>(pMessage, pContext, 1);
+    ExtractReturn<DDLClassMetaType<DataStoreRatingLog> >(pMessage, pContext, 1);
 }
 
 // 0x003A9F0C
@@ -913,25 +912,25 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_PerpetuateObject(nn::nex::Mes
 // 0x003A9F10
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PrepareGetObject(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003A9F8C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetSpecificMetaV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreSpecificMetaInfoV1> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreSpecificMetaInfoV1> > >(pMessage, pContext, 0);
 }
 
 // 0x003AA830
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PreparePostObject(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqPostInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqPostInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003AAA98
 void nn::nex::DataStoreProtocolClient::ProtoReturn_SearchObjectLight(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreSearchResult>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreSearchResult> >(pMessage, pContext, 0);
 }
 
 // 0x003AAB14
@@ -943,7 +942,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetNewArrivedNotifications(nn::nex::P
         return false;
     }
     DDLClassMetaType<DataStoreGetNewArrivedNotificationsParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pHasNext);
     }
@@ -962,7 +961,7 @@ bool nn::nex::DataStoreProtocolClient::CallPostMetaBinariesWithDataId(nn::nex::P
     _Type_qvector<_Type_uint64>::Add(&message, dataIds);
     _Type_qvector<DDLClassMetaType<DataStorePreparePostParam> >::Add(&message, params);
     message << transactional;
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResults);
     }
     s_ProtoReturnFunctions[METHOD_POST_META_BINARIES_WITH_DATA_ID - 1] = ProtoReturn_PostMetaBinariesWithDataId;
@@ -978,19 +977,19 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_CompletePostObject(nn::nex::M
 // 0x003AAE98
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetNotificationUrl(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqGetNotificationUrlInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqGetNotificationUrlInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003AB0D0
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetPersistenceInfo(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStorePersistenceInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStorePersistenceInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003AB14C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PrepareGetObjectV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfoV1>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfoV1> >(pMessage, pContext, 0);
 }
 
 // 0x003AB384
@@ -1008,23 +1007,23 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_CompletePostObjects(nn::nex::
 // 0x003AB38C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetPersistenceInfos(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStorePersistenceInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStorePersistenceInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003ABFA8
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PreparePostObjectV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqPostInfoV1>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqPostInfoV1> >(pMessage, pContext, 0);
 }
 
 // 0x003AC210
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PrepareUpdateObject(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqUpdateInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqUpdateInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003AC478
@@ -1036,7 +1035,7 @@ bool nn::nex::DataStoreProtocolClient::CallGetNewArrivedNotificationsV1(nn::nex:
         return false;
     }
     DDLClassMetaType<DataStoreGetNewArrivedNotificationsParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pHasNext);
     }
@@ -1053,7 +1052,7 @@ bool nn::nex::DataStoreProtocolClient::CallPrepareGetObjectOrMetaBinary(nn::nex:
         return false;
     }
     DDLClassMetaType<DataStorePrepareGetParam>::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pReqGetInfo);
         pContext->AddReturnValuePtr(pReqGetAdditionalMeta);
     }
@@ -1076,27 +1075,27 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_CompleteUpdateObject(nn::nex:
 // 0x003AC760
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetMetasMultipleParam(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreMetaInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreMetaInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003AD390
 void nn::nex::DataStoreProtocolClient::ProtoReturn_RateObjectWithPosting(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreRatingInfo> >(pMessage, pContext, 0);
 }
 
 // 0x003AD40C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_RateObjectsWithPosting(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreRatingInfo> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreRatingInfo> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 1);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 1);
 }
 
 // 0x003ADF88
@@ -1108,7 +1107,7 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_PostMetaBinaryWithDataId(nn::
 // 0x003ADF8C
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetNewArrivedNotifications(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreNotification> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreNotification> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
@@ -1118,13 +1117,13 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_GetNewArrivedNotifications(nn
 // 0x003AE7C4
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PostMetaBinariesWithDataId(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<_Type_qresult>>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<_Type_qresult> >(pMessage, pContext, 0);
 }
 
 // 0x003AED98
 void nn::nex::DataStoreProtocolClient::ProtoReturn_GetNewArrivedNotificationsV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreNotificationV1> >>(pMessage, pContext, 0);
+    ExtractReturn<_Type_qvector<DDLClassMetaType<DataStoreNotificationV1> > >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
@@ -1134,11 +1133,11 @@ void nn::nex::DataStoreProtocolClient::ProtoReturn_GetNewArrivedNotificationsV1(
 // 0x003AF5B8
 void nn::nex::DataStoreProtocolClient::ProtoReturn_PrepareGetObjectOrMetaBinary(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
-    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfo>>(pMessage, pContext, 0);
+    ExtractReturn<DDLClassMetaType<DataStoreReqGetInfo> >(pMessage, pContext, 0);
     if (pMessage->m_IsError) {
         return;
     }
-    ExtractReturn<DDLClassMetaType<DataStoreReqGetAdditionalMeta>>(pMessage, pContext, 1);
+    ExtractReturn<DDLClassMetaType<DataStoreReqGetAdditionalMeta> >(pMessage, pContext, 1);
 }
 
 // 0x003A79F8 slot 0x50
@@ -1146,11 +1145,11 @@ void nn::nex::DataStoreProtocolClient::ExtractCallSpecificResults(nn::nex::Messa
 {
     u32 methodId = Protocol::ExtractMethodID(pMessage) & 0x7FFF;
     if (methodId == 0 || methodId > METHOD_COUNT) {
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     ProtoReturnFunction pFunction = s_ProtoReturnFunctions[methodId - 1];
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         pFunction(pMessage, pContext);
     }
 }
@@ -1163,19 +1162,6 @@ nn::nex::DataStoreProtocolClient::DataStoreProtocolClient(unsigned short id) : C
         DataStoreProtocolClient* pResponder = new DataStoreProtocolClient(0);
         RVClientCore::GetInstance()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
     }
-}
-
-// 0x003AF978 slot 0x00
-// 0x003AF968 (deleting dtor)
-nn::nex::DataStoreProtocolClient::~DataStoreProtocolClient()
-{
-    // nothing to do
-}
-
-// 0x0072D0E4 slot 0x54 | fefates:callseq
-nn::nex::ClientProtocol* nn::nex::DataStoreProtocolClient::CreateResponder() const
-{
-    return new DataStoreProtocolClient(0);
 }
 
 } // namespace nex

@@ -21,13 +21,13 @@
 
 namespace {
 // (inline) the player of a town slot of the town
-DECOMP_ALWAYS_INLINE SvPlayer* GetTownPlayer(u8 townSlot)
+inline SvPlayer* GetTownPlayer(u8 townSlot)
 {
     return Func302030(&GetGardenPlus()->data.players, townSlot);
 }
 
 // (inline) the player of the town slot has met Kapp'n (unlockedKappn)
-DECOMP_ALWAYS_INLINE bool HasUnlockedKappn(u8 townSlot)
+inline bool HasUnlockedKappn(u8 townSlot)
 {
     SvPlayer* player = GetTownPlayer(townSlot);
     if (player == NULL) {
@@ -37,13 +37,13 @@ DECOMP_ALWAYS_INLINE bool HasUnlockedKappn(u8 townSlot)
 }
 
 // (inline) the house of the player of the town slot has reached the level 2 (SvPlayerHouse::GetLevel)
-DECOMP_ALWAYS_INLINE bool HasBiggerHouse(u8 townSlot)
+inline bool HasBiggerHouse(u8 townSlot)
 {
     return GetGardenPlus()->data.townData.playerHouses.Get(townSlot)->GetLevel() >= 2;
 }
 
 // (inline) not Weeding Day and Leif's shop is open (SvLeifShop::unlockStatus >= 2)
-DECOMP_ALWAYS_INLINE bool IsLeifShopTest(const nn::fnd::DateTimeParameters* date)
+inline bool IsLeifShopTest(const nn::fnd::DateTimeParameters* date)
 {
     return !IsEventOnDate(event::EVENT_ID_WEEDING_DAY, *date, true) &&
            GetGardenPlus()->data.townData.shops.leif.unlockStatus >= 2;

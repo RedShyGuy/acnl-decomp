@@ -10,12 +10,11 @@ void nn::os::LightEvent::Signal()
 {
     if (mCounter == AUTO_NOT_SIGNALED) {
         detail::AtomicStore(&mCounter, AUTO_SIGNALED);
-        detail::ArbitrateSignal(&mCounter, 1);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, 1);
     } else if (mCounter == MANUAL_NOT_SIGNALED) {
-        mLock.Lock();
+        SimpleLock::ScopedLock lock(mLock);
         detail::AtomicStore(&mCounter, MANUAL_SIGNALED);
-        detail::ArbitrateSignal(&mCounter, -1);
-        mLock.Unlock();
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, -1);
     }
 }
 
@@ -23,9 +22,8 @@ void nn::os::LightEvent::Signal()
 void nn::os::LightEvent::ClearSignal()
 {
     if (mCounter == MANUAL_SIGNALED) {
-        mLock.Lock();
+        SimpleLock::ScopedLock lock(mLock);
         detail::AtomicStore(&mCounter, MANUAL_NOT_SIGNALED);
-        mLock.Unlock();
     } else if (mCounter == AUTO_SIGNALED) {
         detail::AtomicStore(&mCounter, AUTO_NOT_SIGNALED);
     }
@@ -43,21 +41,22 @@ void nn::os::LightEvent::Wait()
 {
     for (;;) {
         s32 counter = mCounter;
-        if (counter == MANUAL_NOT_SIGNALED) {
-            detail::ArbitrateWaitIfLessThan(&mCounter, 0);
+        switch (counter) {
+        case MANUAL_SIGNALED:
             return;
-        }
-        if (counter == AUTO_NOT_SIGNALED) {
-            // wait below
-        } else if (counter == AUTO_SIGNALED) {
+        case MANUAL_NOT_SIGNALED:
+            detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0);
+            return;
+        case AUTO_SIGNALED:
             // take the signal, unless another waiter was faster
             if (detail::AtomicCompareAndSwap(&mCounter, AUTO_SIGNALED, AUTO_NOT_SIGNALED) == AUTO_SIGNALED) {
                 return;
             }
-        } else if (counter == MANUAL_SIGNALED) {
-            return;
+            break;
+        case AUTO_NOT_SIGNALED:
+            break;
         }
-        detail::ArbitrateWaitIfLessThan(&mCounter, 0);
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_WAIT_IF_LESS_THAN, 0);
     }
 }
 
@@ -73,18 +72,22 @@ bool nn::os::LightEvent::TryWait()
 // 0x0034B720 | fefates:bytes [tier B]
 void nn::os::LightEvent::Pulse()
 {
-    s32 counter = mCounter;
-    if (counter == MANUAL_NOT_SIGNALED) {
-        detail::ArbitrateSignal(&mCounter, -1);
-    } else if (counter == AUTO_NOT_SIGNALED) {
-        detail::ArbitrateSignal(&mCounter, 1);
-    } else if (counter == AUTO_SIGNALED) {
+    switch (mCounter) {
+    case MANUAL_NOT_SIGNALED:
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, -1);
+        break;
+    case AUTO_NOT_SIGNALED:
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, 1);
+        break;
+    case AUTO_SIGNALED:
         detail::AtomicStore(&mCounter, AUTO_NOT_SIGNALED);
-    } else if (counter == MANUAL_SIGNALED) {
-        mLock.Lock();
+        break;
+    case MANUAL_SIGNALED: {
+        SimpleLock::ScopedLock lock(mLock);
         detail::AtomicStore(&mCounter, MANUAL_NOT_SIGNALED);
-        detail::ArbitrateSignal(&mCounter, -1);
-        mLock.Unlock();
+        detail::Arbitrate(&mCounter, ARBITRATION_TYPE_SIGNAL, -1);
+        break;
+    }
     }
 }
 

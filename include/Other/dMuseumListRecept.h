@@ -13,8 +13,8 @@ class MuseumListRecept : public ::ObjTalkRecept
 public:
     explicit MuseumListRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void GetWord2AC(script::IWord* word, u32 index, u32 subIndex) override; // ModuleDowntown.cro +0x002574 slot 0x4C
-    void SetupTalk() override; // ModuleDowntown.cro +0x00262C slot 0x104
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // ModuleDowntown.cro +0x002468 slot 0x110
+    void GetWord2AC(script::IWord* word, u32 index, u32 subIndex); // ModuleDowntown.cro +0x002574 slot 0x4C
+    void SetupTalk(); // ModuleDowntown.cro +0x00262C slot 0x104
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // ModuleDowntown.cro +0x002468 slot 0x110
 };
 ASSERT_SIZE(MuseumListRecept, 0x104);

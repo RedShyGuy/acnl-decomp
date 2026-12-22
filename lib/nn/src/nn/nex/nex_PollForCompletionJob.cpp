@@ -2,12 +2,11 @@
 #include "nn/nex/nex_CallContext.h"
 #include "nn/nex/nex_CallContextRegister.h"
 #include "nn/nex/nex_Core.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the deadline passed
-const int RESULT_TIMEOUT = static_cast<int>(0x8001000B);
 // the time between the polls (ms)
 const int POLL_TIME = 100;
 } // namespace
@@ -16,7 +15,7 @@ const int POLL_TIME = 100;
 void nn::nex::PollForCompletionJob::CompleteJob(nn::nex::qResult result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
     SetState(STATE_COMPLETED);

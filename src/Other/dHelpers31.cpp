@@ -36,7 +36,7 @@
 #include "Other/dAddressBook.h"
 #include "Sv/dSvTown.h"
 #include "field/dFieldGrowth.h"
-#include <cstring>
+#include <string.h>
 #include "Sv/dSvInsectConventionExtern.h"
 #include "Bs/dBsGrowUpExtern.h"
 #include "script/dScriptExtern.h"

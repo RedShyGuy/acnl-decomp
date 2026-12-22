@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "mw/qrd/qrd_Internal.h"
 
@@ -374,10 +374,10 @@ Polynomial* RunEuclideanAlgorithm(Polynomial* a, Polynomial* b, s32 r)
     Yield();
     s_SigmaOmega[1].coefficients = NULL;
     s_SigmaOmega[0].coefficients = NULL;
-    Polynomial s = {};
-    Polynomial sLast = {};
-    Polynomial tLast = {};
-    Polynomial t = {};
+    Polynomial s = {0};
+    Polynomial sLast = {0};
+    Polynomial tLast = {0};
+    Polynomial t = {0};
 
     // a has to have the higher degree
     if (a->length - 1 < b->length - 1)
@@ -435,7 +435,7 @@ cleanup:
 }
 
 // 0x0017A030
-DECOMP_NOINLINE bool InitializePolynomial(Polynomial* polynomial, s32 value)
+bool InitializePolynomial(Polynomial* polynomial, s32 value)
 {
     if (polynomial == NULL)
     {
@@ -511,11 +511,11 @@ bool AddPolynomials(Polynomial* dst, const Polynomial* a, const Polynomial* b)
 bool EuclideanStep(Polynomial* r, Polynomial* rLast, Polynomial* s, Polynomial* sLast, Polynomial* t,
                    Polynomial* tLast)
 {
-    Polynomial product = {};
-    Polynomial tLastLast = {};
-    Polynomial sLastLast = {};
-    Polynomial rLastLast = {};
-    Polynomial q = {};
+    Polynomial product = {0};
+    Polynomial tLastLast = {0};
+    Polynomial sLastLast = {0};
+    Polynomial rLastLast = {0};
+    Polynomial q = {0};
     bool result = false;
 
     if (!CopyPolynomial(&rLastLast, rLast) || !CopyPolynomial(&sLastLast, sLast) ||
@@ -544,8 +544,8 @@ bool EuclideanStep(Polynomial* r, Polynomial* rLast, Polynomial* s, Polynomial* 
         {
             s32 degreeDifference = (r->length - 1) - (rLast->length - 1);
             s32 scale = GfMultiply(r->coefficients[0], inverse);
-            Polynomial monomial = {};
-            Polynomial sum = {};
+            Polynomial monomial = {0};
+            Polynomial sum = {0};
 
             // q += scale * x^degreeDifference
             if (!BuildMonomial(&monomial, degreeDifference, scale) || !AddPolynomials(&sum, &q, &monomial) ||

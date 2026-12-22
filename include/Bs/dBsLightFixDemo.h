@@ -17,7 +17,7 @@ public:
     virtual oml::framework::Result Initialize(); // 0x00256D10 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x00257214 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00257080 slot 0x24 | slot vf_0x24 of oml::framework::Process
-    const char* GetName() override; // 0x00257204 slot 0x48
+    const char* GetName(); // 0x00257204 slot 0x48
 
     // the instance (NULL: none)
     static BsLightFixDemo* GetInstance(); // 0x00256C10

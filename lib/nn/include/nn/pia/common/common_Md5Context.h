@@ -21,8 +21,8 @@ public:
 
     virtual void Initialize(); // 0x004261BC slot 0x00 | fefates:callgraph
     virtual void Update(const void* pData, unsigned int size); // 0x00426504 slot 0x04 | fefates:bytes
-    virtual unsigned int GetHashSize() const; // 0x0073180C slot 0x08
-    virtual unsigned int GetBlockSize() const; // 0x00731814 slot 0x0C (name is ours)
+    virtual unsigned int GetHashSize() const { return HASH_SIZE; } // 0x0073180C slot 0x08
+    virtual unsigned int GetBlockSize() const { return BLOCK_SIZE; } // 0x00731814 slot 0x0C (name is ours)
     virtual void GetHash(void* pOutput); // 0x004265D0 slot 0x10 | fefates:bytes
     // hashes m_Block into m_State
     virtual void ProcessBlock(); // 0x004261EC slot 0x14 | fefates:bytes

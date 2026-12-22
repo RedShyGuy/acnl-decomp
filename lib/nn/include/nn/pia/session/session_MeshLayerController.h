@@ -45,7 +45,7 @@ public:
     virtual nn::pia::session::JointSessionJob* GetJointSessionJob(); // 0x00439F7C slot 0x2C
     // whether the network has a session other than the two (name is ours)
     virtual bool HasOtherSession(u32 sessionId, u32 otherSessionId); // 0x00439F94 slot 0x30
-    virtual bool vf_0x34() const; // 0x00733920 slot 0x34
+    virtual bool vf_0x34() const { return m_Unknown0x69; } // 0x00733920 slot 0x34
     virtual void vf_0x38(); // 0x00439F24 slot 0x38
 
     // the work of StartupMesh; isBandwidthCheckOneWay overrides the setting if true

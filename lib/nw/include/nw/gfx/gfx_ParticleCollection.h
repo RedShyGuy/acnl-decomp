@@ -40,16 +40,16 @@ public:
     // (inline)
     ParticleCollection(os::IAllocator* pAllocator, res::ResParticleCollection resource, os::IAllocator* pDeviceAllocator, void* pDeviceMemory)
         : GfxObject(pAllocator), m_Capacity(0), m_Count(0), m_IsBufferSwapped(false), m_Unknown0x1A4(0), m_Unknown0x1A6(0),
-          m_Resource(resource), m_pShape(nullptr), m_pParticleSet(nullptr), m_pDeviceAllocator(pDeviceAllocator),
+          m_Resource(resource), m_pShape(NULL), m_pParticleSet(NULL), m_pDeviceAllocator(pDeviceAllocator),
           m_pDeviceMemory(pDeviceMemory), m_Unknown0x1BC(0)
     {
         for (int i = 0; i < MAX_ATTRIBUTES; ++i) {
             m_Attributes[i].usage = -1;
-            m_Attributes[i].pBuffer = nullptr;
+            m_Attributes[i].pBuffer = NULL;
             m_Strides[i] = 0;
             m_IsStream[i] = false;
-            m_pBuffers[i][0] = nullptr;
-            m_pBuffers[i][1] = nullptr;
+            m_pBuffers[i][0] = NULL;
+            m_pBuffers[i][1] = NULL;
         }
     }
     virtual ~ParticleCollection(); // 0x0049FA00 slot 0x00 | nintendogs:bytes
@@ -69,7 +69,7 @@ public:
     void* GetStreamBuffer(int usage, u8 side) const
     {
         if (!m_IsStream[usage]) {
-            return nullptr;
+            return NULL;
         }
         return m_pBuffers[usage][m_IsBufferSwapped ? static_cast<u8>(1 - side) : side];
     }

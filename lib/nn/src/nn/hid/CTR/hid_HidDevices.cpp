@@ -42,7 +42,7 @@ nn::Result nn::hid::CTR::HidDevices::Initialize(const char* serviceName)
         return nn::Result(RESULT_ALREADY_INITIALIZED);
     }
     nn::Result result = nn::srv::Initialize();
-    if (result.GetDescription() != DESCRIPTION_ALREADY_INITIALIZED && result.IsFailure()) {
+    if (result.GetDescription() != DESCRIPTION_ALREADY_INITIALIZED && IsFailure(result)) {
         nndbgPanic();
     }
     if (nn::srv::GetServiceHandle(&detail::s_Session, serviceName, strlen(serviceName), 0).IsFailure()) {

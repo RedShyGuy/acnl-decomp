@@ -5,16 +5,11 @@
 #include "nn/nex/nex_SpinTest.h"
 #include "nn/nex/nex_SystemError.h"
 #include "nn/nex/nex_ThreadVariableRoot.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_SourceFile.h"
 
 namespace nn {
 namespace nex {
-namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/Scheduler.cpp";
-// the result of PreventRegularBlockCall on the scheduler thread or after the timeout
-const int RESULT_TIMEOUT = static_cast<int>(0x8001000B);
-// the time between two tests of the blocking calls (ms)
-const u32 SPIN_SLEEP_TIME = 10;
-} // namespace
 
 // 0x0096C923 (name is ours)
 bool Scheduler::s_DispatchesAllContexts = true;
@@ -25,7 +20,7 @@ void nn::nex::Scheduler::ExecuteJob(nn::nex::Job* pJob, const nn::nex::Time& dea
     if (pJob->m_State == Job::STATE_READY) {
         pJob->SetState(Job::STATE_RUNNING);
         if (m_IsTracing) {
-            pJob->AddActivity(nullptr);
+            pJob->AddActivity(NULL);
         }
         pJob->m_DispatchDeadline = deadline;
         pJob->DecoratedExecute();
@@ -39,12 +34,6 @@ void nn::nex::Scheduler::ExecuteJob(nn::nex::Job* pJob, const nn::nex::Time& dea
         return;
     }
     pJob->ReleaseRef();
-}
-
-// 0x003D7A2C | fefates:callseq [tier C]
-nn::nex::Scheduler* nn::nex::Scheduler::GetInstance()
-{
-    return GetInstanceInline();
 }
 
 // 0x003D7AC4
@@ -61,11 +50,11 @@ void nn::nex::Scheduler::ExecuteReadyJobs(const nn::nex::Time& deadline)
                 m_pCurrentJob->AcquireRef();
                 m_ReadyJobs.erase(m_ReadyJobs.begin());
             } else {
-                m_pCurrentJob = nullptr;
+                m_pCurrentJob = NULL;
                 m_IsJobRunning = false;
             }
         }
-        if (m_pCurrentJob != nullptr) {
+        if (m_pCurrentJob != NULL) {
             if (m_pCurrentJob->m_UsesGlobalLock) {
                 ScopedCS globalLock(InstanceTable::s_Lock);
                 ScopedCS lock(m_Lock);
@@ -74,7 +63,7 @@ void nn::nex::Scheduler::ExecuteReadyJobs(const nn::nex::Time& deadline)
                     ExecuteJob(pJob, deadline);
                 }
                 pJob->ReleaseRef();
-                m_pCurrentJob = nullptr;
+                m_pCurrentJob = NULL;
                 m_IsJobRunning = false;
             } else {
                 ScopedCS lock(m_Lock);
@@ -83,7 +72,7 @@ void nn::nex::Scheduler::ExecuteReadyJobs(const nn::nex::Time& deadline)
                     ExecuteJob(pJob, deadline);
                 }
                 pJob->ReleaseRef();
-                m_pCurrentJob = nullptr;
+                m_pCurrentJob = NULL;
                 m_IsJobRunning = false;
             }
         } else if (!QueueNewlyReadyJobs()) {
@@ -167,12 +156,12 @@ bool nn::nex::Scheduler::PreventBlockCall(bool isBlocking, unsigned int timeout,
     if (!isBlocking) {
         return false;
     }
-    if (GetInstanceInline()->m_pWorkerThread->m_Threads.size() != 0
-        && ThreadVariableRoot::GetCurrentThreadId() != GetInstanceInline()->m_CallPolicy.m_ThreadId) {
+    if (GetInstance()->m_pWorkerThread->m_Threads.size() != 0
+        && ThreadVariableRoot::GetCurrentThreadId() != GetInstance()->m_CallPolicy.m_ThreadId) {
         return false;
     }
-    if (ThreadVariableRoot::GetCurrentThreadId() == GetInstanceInline()->m_CallPolicy.m_ThreadId) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 105, SystemError::ERROR_BLOCKING_CALL, 0);
+    if (ThreadVariableRoot::GetCurrentThreadId() == GetInstance()->m_CallPolicy.m_ThreadId) {
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 105, SystemError::ERROR_BLOCKING_CALL, 0);
         *pResult = errorValue;
         return true;
     }
@@ -181,12 +170,12 @@ bool nn::nex::Scheduler::PreventBlockCall(bool isBlocking, unsigned int timeout,
     bool vResult;
     while ((vResult = pCallback(pObject, 0)) == errorValue) {
         GlobalSingleThreadDispatch(spinTest.GetRemainingTime());
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 114, const_cast<wchar_t*>(L"(vResult = cbCallback(object, 0)) == bErrorValue"))) {
+        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 114, const_cast<wchar_t*>(L"(vResult = cbCallback(object, 0)) == bErrorValue"))) {
             break;
         }
     }
     if (vResult == errorValue) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 121, SystemError::ERROR_TIMEOUT, 0);
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 121, SystemError::ERROR_TIMEOUT, 0);
     }
     *pResult = vResult;
     return true;
@@ -199,14 +188,14 @@ bool nn::nex::Scheduler::QueueNewlyReadyJobs()
     Time now = SystemClock::GetTime();
     ScopedCS lock(m_Lock);
     ScopedCS queueLock(m_QueueLock);
-    std::multimap<Time, Job*>::iterator it = m_WaitingJobs.begin();
+    qMultiMap<Time, Job*>::iterator it = m_WaitingJobs.begin();
     while (it != m_WaitingJobs.end()) {
         Job* pJob = it->second;
         if (!(m_IsTerminating && pJob->SkipWaitDelayAtTermination()) && pJob->m_State != Job::STATE_COMPLETED
             && now.m_Value < it->first.m_Value) {
             break;
         }
-        std::multimap<Time, Job*>::iterator next = it;
+        qMultiMap<Time, Job*>::iterator next = it;
         ++next;
         m_WaitingJobs.erase(it);
         if (pJob->m_State == Job::STATE_WAITING) {
@@ -247,8 +236,8 @@ void nn::nex::Scheduler::DispatchCurrentContext(unsigned int timeout)
         if (!InstanceTable::IsValidContext(PseudoSingleton::GetCurrentContext())) {
             return;
         }
-        pScheduler = GetInstanceInline();
-        if (pScheduler == nullptr || pScheduler->m_pWorkerThread->m_Threads.size() != 0) {
+        pScheduler = GetInstance();
+        if (pScheduler == NULL || pScheduler->m_pWorkerThread->m_Threads.size() != 0) {
             return;
         }
         Core::AcquireInstance();
@@ -263,12 +252,12 @@ bool nn::nex::Scheduler::PreventRegularBlockCall(bool isBlocking, unsigned int t
     if (!isBlocking) {
         return false;
     }
-    if (GetInstanceInline()->m_pWorkerThread->m_Threads.size() != 0
-        && ThreadVariableRoot::GetCurrentThreadId() != GetInstanceInline()->m_CallPolicy.m_ThreadId) {
+    if (GetInstance()->m_pWorkerThread->m_Threads.size() != 0
+        && ThreadVariableRoot::GetCurrentThreadId() != GetInstance()->m_CallPolicy.m_ThreadId) {
         return false;
     }
-    if (ThreadVariableRoot::GetCurrentThreadId() == GetInstanceInline()->m_CallPolicy.m_ThreadId) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 147, SystemError::ERROR_BLOCKING_CALL, 0);
+    if (ThreadVariableRoot::GetCurrentThreadId() == GetInstance()->m_CallPolicy.m_ThreadId) {
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 147, SystemError::ERROR_BLOCKING_CALL, 0);
         *pResult = qResult(RESULT_TIMEOUT);
         return true;
     }
@@ -277,13 +266,13 @@ bool nn::nex::Scheduler::PreventRegularBlockCall(bool isBlocking, unsigned int t
     qResult vResult(RESULT_TIMEOUT);
     while (vResult.m_Code < 0) {
         vResult = pCallback(pObject, 0);
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 160, const_cast<wchar_t*>(L"PreventRegularBlockCall"))) {
+        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 160, const_cast<wchar_t*>(L"PreventRegularBlockCall"))) {
             break;
         }
         GlobalSingleThreadDispatch(spinTest.GetRemainingTime());
     }
     if (vResult.m_Code < 0) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 169, SystemError::ERROR_TIMEOUT, 0);
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 169, SystemError::ERROR_TIMEOUT, 0);
         *pResult = qResult(RESULT_TIMEOUT);
     } else {
         *pResult = vResult;
@@ -296,7 +285,7 @@ void nn::nex::Scheduler::WaitForAllJobsToComplete(unsigned int timeout, bool isC
 {
     if (isCancelling) {
         ScopedCS lock(m_QueueLock);
-        for (std::multimap<Time, Job*>::iterator it = m_WaitingJobs.begin(); it != m_WaitingJobs.end(); ++it) {
+        for (qMultiMap<Time, Job*>::iterator it = m_WaitingJobs.begin(); it != m_WaitingJobs.end(); ++it) {
             it->second->SetState(Job::STATE_READY);
             Queue(it->second, false);
         }
@@ -306,7 +295,7 @@ void nn::nex::Scheduler::WaitForAllJobsToComplete(unsigned int timeout, bool isC
     spinTest.m_Mode = SpinTest::MODE_STOP;
     while (GetTotalNumberOfJobs() != 0) {
         GlobalSingleThreadDispatch(spinTest.GetRemainingTime());
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 632, const_cast<wchar_t*>(L"GetTotalNumberOfJobs() != 0"))) {
+        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Scheduler.cpp")), 632, const_cast<wchar_t*>(L"GetTotalNumberOfJobs() != 0"))) {
             break;
         }
     }
@@ -362,8 +351,8 @@ void nn::nex::Scheduler::UnregisterRegularJob(nn::nex::Job* pJob)
 void nn::nex::Scheduler::GlobalSingleThreadSpecialDispatch()
 {
     if (!s_DispatchesAllContexts) {
-        Scheduler* pScheduler = GetInstanceInline();
-        if (pScheduler != nullptr && pScheduler->m_pWorkerThread->m_Threads.size() == 0) {
+        Scheduler* pScheduler = GetInstance();
+        if (pScheduler != NULL && pScheduler->m_pWorkerThread->m_Threads.size() == 0) {
             pScheduler->ExecuteRegularJobs(Time(0));
         }
         return;
@@ -373,8 +362,8 @@ void nn::nex::Scheduler::GlobalSingleThreadSpecialDispatch()
     for (u32 context = 0; context <= lastContext; context++) {
         if (InstanceTable::IsValidContext(context)) {
             PseudoSingleton::SetContext(context);
-            Scheduler* pScheduler = GetInstanceInline();
-            if (pScheduler != nullptr && pScheduler->m_pWorkerThread->m_Threads.size() == 0) {
+            Scheduler* pScheduler = GetInstance();
+            if (pScheduler != NULL && pScheduler->m_pWorkerThread->m_Threads.size() == 0) {
                 pScheduler->ExecuteRegularJobs(Time(0));
             }
         }
@@ -399,7 +388,7 @@ bool nn::nex::Scheduler::Cancel(nn::nex::Job* pJob)
     bool isFound = false;
     ScopedCS lock(m_Lock);
     ScopedCS queueLock(m_QueueLock);
-    std::multimap<Time, Job*>::iterator it = m_WaitingJobs.begin();
+    qMultiMap<Time, Job*>::iterator it = m_WaitingJobs.begin();
     while (it != m_WaitingJobs.end() && it->second != pJob) {
         ++it;
     }
@@ -476,12 +465,12 @@ void nn::nex::Scheduler::QueueImpl(nn::nex::Job* pJob, bool isFirst)
 
 // 0x003D95FC | fefates:callseq [tier C]
 nn::nex::Scheduler::Scheduler(unsigned int lockLevel, nn::nex::Scheduler::SchedulerWorkerThread* pWorkerThread)
-    : m_pCurrentJob(nullptr), m_IsJobRunning(false), m_EventHandler(1), m_Lock(lockLevel), m_QueueLock(1024), m_RegularLock(1024),
+    : m_pCurrentJob(NULL), m_IsJobRunning(false), m_EventHandler(1), m_Lock(lockLevel), m_QueueLock(1024), m_RegularLock(1024),
       m_ProfilingUnit(L"JobProcessing", 0), m_Unknown0x198(0), m_Unknown0x1A0(0), m_LastDispatchTime(0), m_IsTracing(false)
 {
     m_IsTerminating = false;
     m_pWakeupEvent = m_EventHandler.CreateEventObject(0, 0);
-    if (pWorkerThread != nullptr) {
+    if (pWorkerThread != NULL) {
         m_pWorkerThread = pWorkerThread;
     } else {
         m_pWorkerThread = new SchedulerWorkerThread();
@@ -524,7 +513,7 @@ bool nn::nex::Scheduler::GetTotalNumberOfJobs()
 
 // 0x007E44E8 | fefates:bytes [tier B]
 template <>
-DECOMP_NOINLINE qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it)
+qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it)
 {
     return EraseInline(it);
 }
@@ -536,23 +525,3 @@ template qChain<Job*, DefaultChainPolicy<Job*> >::~qChain();
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x007FBA94 (name is ours)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::Time, std::pair<const nn::nex::Time, nn::nex::Job*>, __select1st<std::pair<const nn::nex::Time, nn::nex::Job*>, nn::nex::Time>,
-          std::less<nn::nex::Time>, nn::nex::MemAllocator<std::pair<const nn::nex::Time, nn::nex::Job*> > >::iterator
-__rb_tree<nn::nex::Time, std::pair<const nn::nex::Time, nn::nex::Job*>, __select1st<std::pair<const nn::nex::Time, nn::nex::Job*>, nn::nex::Time>,
-          std::less<nn::nex::Time>, nn::nex::MemAllocator<std::pair<const nn::nex::Time, nn::nex::Job*> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-} // namespace __rw
-
-namespace std {
-// 0x00837524 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE multimap<nn::nex::Time, nn::nex::Job*>::iterator multimap<nn::nex::Time, nn::nex::Job*>::insert(const value_type& value)
-{
-    return m_Tree.InsertInline(value).first;
-}
-} // namespace std

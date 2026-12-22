@@ -39,7 +39,7 @@ sead::MethodTreeNode* sead::CalculateTask::getMethodTreeNode(s32 methodType)
     if (methodType == 0 || methodType == 1) {
         return &mCalcNode;
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x00541948 slot 0x58 (name is ours)
@@ -62,12 +62,12 @@ void sead::CalculateTask::pauseDraw(bool)
 
 // (out of line: the derived constructors call it)
 // 0x005419B8 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE sead::CalculateTask::CalculateTask(const TaskConstructArg& arg, const char* name)
-    : TaskBase(arg, name), mCalcNode(nullptr)
+sead::CalculateTask::CalculateTask(const TaskConstructArg& arg, const char* name)
+    : TaskBase(arg, name), mCalcNode(NULL)
 {
     mCalcNode.pause(true);
     mCalcNode.bind(this, &CalculateTask::calc);
-    if (name != nullptr) {
+    if (name != NULL) {
         mCalcNode.mINamableName = name;
     }
 }
@@ -90,9 +90,9 @@ void sead::CalculateTask::attachCalcImpl()
 {
     CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
     criticalSection->lock();
-    TaskBase* parentTask = parent() != nullptr ? parent()->val() : nullptr;
+    TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
-        if (parentTask != nullptr) {
+        if (parentTask != NULL) {
             parentTask->getMethodTreeNode(1)->pushBackChild(&mCalcNode);
         } else {
             attachMethodWithCheck(1, &mCalcNode);

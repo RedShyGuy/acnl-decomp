@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x0039F438 slot 0x00
-// 0x0039F418 (deleting dtor)
-nn::nex::_DDL_NotificationEvent::~_DDL_NotificationEvent()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0039F454 (name is ours)
 nn::nex::_DDL_NotificationEvent& nn::nex::_DDL_NotificationEvent::operator=(const nn::nex::_DDL_NotificationEvent& other)
 {

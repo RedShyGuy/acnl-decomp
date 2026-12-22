@@ -18,11 +18,15 @@ public:
     virtual ~MonitoringDataSender(); // 0x004283D8 slot 0x00
     // 0x004283D4 slot 0x04 (deleting dtor)
     virtual void vf_0x08(); // 0x004283B0 slot 0x08, clears the flag
-    virtual bool vf_0x0C() const; // 0x00731BC4 slot 0x0C, the flag
+    virtual bool vf_0x0C() const { return m_Flag; } // 0x00731BC4 slot 0x0C, the flag
     // sends the data (phase as in session::Mesh::MonitoringProcess: 0 begin, 1 end, 2 update;
     // name is ours)
     virtual void Send(u8 phase) = 0; // slot 0x10
-    virtual void Trace(u64 flag) const; // 0x00731BCC slot 0x14 (name after StepSequenceJob::Trace)
+    // 0x00731BCC slot 0x14 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     bool m_Flag; // 0x04
 };

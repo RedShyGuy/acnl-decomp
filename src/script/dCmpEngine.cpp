@@ -1,5 +1,5 @@
 #include "script/dCmpEngine.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x006006E4 (name is ours)

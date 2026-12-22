@@ -3,7 +3,7 @@
 namespace nw {
 namespace gfx {
 // 0x0097F460
-const TypeInfo nw::gfx::CameraViewUpdater::s_TypeInfo(nullptr);
+const TypeInfo nw::gfx::CameraViewUpdater::s_TypeInfo(NULL);
 // 0x00AEFF24
 const nn::math::VEC3 nw::gfx::CameraViewUpdater::s_DefaultTargetPosition(0.0f, 0.0f, -1.0f);
 // 0x00AEFF30

@@ -41,7 +41,7 @@ public:
     struct Item
     {
         // the states (s_StateFuncs; "NPC" is m_Npc, "NPC2" the second one of StartNpcToNpc)
-        enum State : u8
+        enum State
         {
             STATE_PLAYER_APPEAR = 0,    // grows in the hand of the player, then PLAYER_HOLD
             STATE_PLAYER_HOLD = 1,
@@ -66,7 +66,7 @@ public:
             STATE_NONE = 19,
         };
         // how the item is held
-        enum HoldKind : u8
+        enum HoldKind
         {
             HOLD_KIND_FRONT = 0,  // in front of the owner, at the height of the hand
             HOLD_KIND_FISH = 1,   // by the size of the fish or sea creature
@@ -75,14 +75,14 @@ public:
             HOLD_KIND_BODY = 4,   // in front of the bone "base" (only players)
         };
         // m_Wrap
-        enum Wrap : u8
+        enum Wrap
         {
             WRAP_NONE = 0,
             WRAP_PRESENT = 1,         // drawn as SvFgName::NAME_PRESENT
             WRAP_PRESENT_FOR_OTHER = 2, // drawn as SvFgName::NAME_PRESENT_FOR_ANOTHER_VILLAGER_SPRITE
         };
         // m_Side: the side of the player on which a fish is held
-        enum Side : u8
+        enum Side
         {
             SIDE_NONE = 0,
             SIDE_LEFT = 1,
@@ -201,10 +201,10 @@ public:
     BsHandItem(); // 0x00190198
     virtual ~BsHandItem(); // 0x00190204 slot 0x00
     // 0x001901C8 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x001900C4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00190138 slot 0x18
-    oml::framework::Result Calc() override; // 0x001900D8 slot 0x24
-    oml::framework::Result Draw() override; // 0x001900BC slot 0x30
+    oml::framework::Result Initialize(); // 0x001900C4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00190138 slot 0x18
+    oml::framework::Result Calc(); // 0x001900D8 slot 0x24
+    oml::framework::Result Draw(); // 0x001900BC slot 0x30
 
     // (index: the item; the functions give false for another index or if npc is not the NPC of the item)
     bool End(u32 index, AcNpc* npc); // 0x0018FC04

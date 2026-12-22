@@ -63,7 +63,7 @@ inline nn::Result GetDecodeError(u32 size, u32 dstSize)
 // 0x0047F288 (name is ours)
 nn::Result EncodeBase64(const u8* pSrc, u32 srcSize, char* pDst, u32 dstSize)
 {
-    if (pSrc == nullptr || pDst == nullptr) {
+    if (pSrc == NULL || pDst == NULL) {
         return nn::Result(RESULT_INVALID_POINTER);
     }
     u32 lineLength = 0;
@@ -107,10 +107,10 @@ nn::Result EncodeBase64(const u8* pSrc, u32 srcSize, char* pDst, u32 dstSize)
 // 0x0047F440 (name is ours)
 nn::Result DecodeBase64(const char* pSrc, u8* pDst, u32 dstSize, u32* pSize)
 {
-    if (pSize == nullptr) {
+    if (pSize == NULL) {
         return nn::Result(RESULT_INVALID_POINTER);
     }
-    if (pSrc == nullptr || pDst == nullptr) {
+    if (pSrc == NULL || pDst == NULL) {
         *pSize = 0;
         return nn::Result(RESULT_INVALID_POINTER);
     }

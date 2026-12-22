@@ -27,7 +27,7 @@ nn::os::CriticalSection s_Lock((nn::os::CriticalSection::InitializeTag()));
 
 inline void PanicIfFailed(nn::Result result)
 {
-    if (result.IsFailure()) {
+    if (nn::IsFailure(result)) {
         nndbgPanic();
     }
 }
@@ -46,17 +46,15 @@ void SetupDaemonsDefault()
 // 0x0011FF34 | nintendogs:bytes [tier A]
 nn::Result Initialize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     if (s_InitializeCount == 0) {
         nn::srv::Initialize();
         nn::Result result = nn::srv::GetServiceHandle(&nn::ndm::CTR::detail::s_Session, SERVICE_NAME, strlen(SERVICE_NAME), 0);
-        if (result.IsFailure()) {
-            s_Lock.Exit();
+        if (IsFailure(result)) {
             return result;
         }
     }
     s_InitializeCount++;
-    s_Lock.Exit();
     return nn::Result();
 }
 
@@ -80,7 +78,7 @@ nn::Result QueryExclusiveMode(nn::ndm::CTR::ExclusiveMode& mode)
 {
     int value;
     nn::Result result = nn::ndm::CTR::detail::Interface::QueryExclusiveMode(&value);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     mode = static_cast<nn::ndm::CTR::ExclusiveMode>(value);
@@ -99,21 +97,18 @@ nn::Result Suspend(nn::ndm::CTR::DaemonName name)
 // 0x00354BD4 | nintendogs:bytes [tier A]
 nn::Result Finalize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     if (s_InitializeCount == 0) {
-        s_Lock.Exit();
         return RESULT_NOT_INITIALIZED;
     }
     if (s_InitializeCount == 1) {
         nn::Result result = nn::svc::CloseHandle(nn::ndm::CTR::detail::s_Session);
-        if (result.IsFailure()) {
-            s_Lock.Exit();
+        if (IsFailure(result)) {
             return result;
         }
         nn::ndm::CTR::detail::s_Session = nn::Handle();
     }
     s_InitializeCount--;
-    s_Lock.Exit();
     return nn::Result();
 }
 

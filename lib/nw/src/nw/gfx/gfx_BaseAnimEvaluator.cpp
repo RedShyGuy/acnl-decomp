@@ -41,7 +41,7 @@ void nw::gfx::BaseAnimEvaluator::SetCacheBuffer(void* /*pBuffer*/, u32 /*size*/)
 // 0x0049CE84 slot 0x10 | slot vf_0x10 of nw::gfx::BaseAnimEvaluator
 void nw::gfx::BaseAnimEvaluator::Release()
 {
-    m_pAnimGroup = nullptr;
+    m_pAnimGroup = NULL;
 }
 
 // 0x0049CE90 slot 0x0C | nintendogs:callgraph

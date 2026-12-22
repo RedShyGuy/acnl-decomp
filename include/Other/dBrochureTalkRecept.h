@@ -14,6 +14,6 @@ public:
     explicit BrochureTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
     virtual ~BrochureTalkRecept(); // 0x002D6C1C slot 0x00
     // 0x002D6C0C slot 0x04 (deleting dtor)
-    void SetupTalk() override; // 0x002D6BEC slot 0x104
+    void SetupTalk(); // 0x002D6BEC slot 0x104
 };
 ASSERT_SIZE(BrochureTalkRecept, 0x104);

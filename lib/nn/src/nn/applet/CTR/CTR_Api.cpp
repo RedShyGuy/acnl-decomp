@@ -16,6 +16,11 @@
 #include "nn/srv/srv_Api.h"
 #include "nn/srv/srv_NotificationHandler.h"
 #include "nn/svc/svc_Api.h"
+#include "nn/applet/CTR/detail/applet_Timeout.h"
+#include "nn/camera/CTR/detail/detail_Api.h"
+#include "nn/gxlow/CTR/CTR_Api.h"
+#include "nn/nfp/CTR/CTR_Api.h"
+#include "nn/os/os_Thread.h"
 
 namespace nn {
 namespace applet {
@@ -37,11 +42,6 @@ const u32 TRANSITION_HOME_MENU = 1;
 const u32 ATTRIBUTE_RESIDENT = 0x20000000;
 const u32 ATTRIBUTE_HOME_MENU = 0x10000000;
 const u32 ATTRIBUTE_TYPE_MASK = 7;
-const u32 APPLET_TYPE_SYSTEM = 2;
-const u32 APPLET_TYPE_INFO_ACCESS = 6;
-
-// the parameter of the jump to the manual: "ASHP" and a flag (meaning unknown)
-const size_t MANUAL_PARAMETER_SIZE = 5;
 
 // a handler for the exit notification of srv: (it does nothing; the class name is from the RTTI)
 class ExitHandler : public nn::srv::NotificationHandler
@@ -58,10 +58,106 @@ void ExitHandler::HandleNotification()
 {
     // nothing to do: empty in the original
 }
+
+// the internet browser (the names are ours)
+const u32 APP_ID_INTERNET_BROWSER = 0x114;
+// the URL is the parameter of the applet
+const u32 BROWSER_PARAMETER_SIZE = 0x400;
+// StartInternetBrowser (module applet)
+const bit32 RESULT_INVALID_URL = 0xE0A13C01;           // usage, 1
+const bit32 RESULT_BROWSER_NOT_AVAILABLE = 0xE0A13C02; // usage, 2
+const bit32 RESULT_BROWSER_NOT_NOW = 0xC8A13C03;       // status, 3
+// wifi states (nwm::CTR::GetWifiState) in which the browser does not start (meaning not known)
+const u8 WIFI_STATE_3 = 3;
+const u8 WIFI_STATE_4 = 4;
+const u8 WIFI_STATE_6 = 6;
 } // namespace
 
+namespace detail {
+namespace {
+// results (module 51 applet; the names are ours)
+const bit32 RESULT_NOT_ALLOWED = 0xC8A0CC04;     // status, invalid state, 4: not an application / system applet
+const bit32 RESULT_BUSY_1 = 0xC8A0CFF0;
+const bit32 RESULT_BUSY_2 = 0xE0A0CC08;
+const bit32 RESULT_BUSY_3 = 0xC8A0CC02;
+const s64 RETRY_WAIT_MSEC = 10;
+
+inline bool IsBusy(nn::Result result)
+{
+    return result == RESULT_BUSY_1 || result == RESULT_BUSY_2 || result == RESULT_BUSY_3;
+}
+
+inline void WaitToRetry()
+{
+    nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromMilliSeconds(RETRY_WAIT_MSEC));
+}
+
+// no sleep while another applet starts; afterwards as before
+inline bool DisableSleepForTransition()
+{
+    bool isSleepEnabled = IsEnableSleep();
+    if (isSleepEnabled) {
+        DisableSleep(true);
+    }
+    return isSleepEnabled;
+}
+
+inline void RestoreSleep(bool isSleepEnabled)
+{
+    if (isSleepEnabled) {
+        if (!IsEnableSleep()) {
+            EnableSleep(true);
+        }
+    } else if (IsEnableSleep()) {
+        DisableSleep(true);
+    }
+}
+
+// results (module 51 applet; the names are ours)
+const bit32 RESULT_NO_PARAMETER = 0xC8A0CFEF;       // status, invalid state, 1007
+const bit32 RESULT_ALREADY_INITIALIZED = 0xE0A0CFF9; // permanent, invalid state, 1017
+// what ReleaseGpuRight returns when the right is not held (gsp results, ignored)
+const bit32 RESULT_GPU_RIGHT_NOT_HELD_1 = 0xD8A02A05;
+const bit32 RESULT_GPU_RIGHT_NOT_HELD_2 = 0xD9001BF7;
+const size_t JUMP_PARAMETER_SIZE_MAX = 0x300;
+const size_t JUMP_HMAC_SIZE_MAX = 0x20;
+} // namespace
+} // namespace detail
+} // namespace CTR
+} // namespace applet
+} // namespace nn
+
+// ARMCC's static initializer of the file (applet_API.cpp): the constructors of the globals above
+// 0x00788744 (static initializer)
+
+namespace nn {
+namespace applet {
+namespace CTR {
+namespace detail {
+// (never used)
+// 0x00975AD0
+bool s_Unknown975AD0;
+// 0x00975AD1
+bool s_IsVramSaved;
+// 0x00975AD2
+bool s_IsInitialized;
+// 0x00975AD3
+bool s_HasGpuRight;
+// 0x00975AD4
+bool s_IsDspSleptByApplet;
+// taken for writing by PrepareToExit (made on the first InitializeConnect)
+// 0x00975AD8
+nn::os::ReaderWriterLock* s_pExitLock;
+} // namespace detail
+
 // 0x00975ADC (name is ours)
-const nn::Handle INVALID_HANDLE;
+const nn::HandleValue INVALID_HANDLE = {0};
+
+namespace detail {
+// 0x00975AE0
+u64 s_ExitLockStorage[1];
+} // namespace detail
+
 // 0x00975AE8 (name is ours)
 const nn::fnd::TimeSpan WAIT_INFINITE = nn::fnd::TimeSpan::FromNanoSeconds(-1);
 // 0x00975AF0 (name is ours)
@@ -86,43 +182,57 @@ nn::Result Initialize(u32 attribute)
     return nn::Result();
 }
 
-// 0x0011E58C (name is ours)
-bool IsInitializedByLauncher()
+namespace detail {
+// 0x0011E5C0 | fefates:bytes [tier B]
+nn::Result InitializeConnect(unsigned int appId, unsigned int attribute, int priority)
 {
-    return detail::s_IsInitializedByLauncher;
+    if (s_IsInitialized) {
+        return nn::Result(RESULT_ALREADY_INITIALIZED);
+    }
+    s_IsInitialized = true;
+    if (s_pExitLock == 0) {
+        s_pExitLock = new (s_ExitLockStorage) nn::os::ReaderWriterLock();
+        s_pExitLock->Initialize();
+    }
+    Connect();
+
+    nn::Handle mutex;
+    unsigned state;
+    unsigned newAttribute;
+    nn::Result result = APPLET::GetLockHandle(&mutex, attribute, &newAttribute, &state);
+    if (result.IsFailure()) {
+        Disconnect();
+        return result;
+    }
+    InitializeMutex(mutex);
+    SetPowerButtonState(static_cast<PowerButtonState>(state & 1));
+    SetOrderToCloseState(static_cast<OrderToCloseState>((state & 2) >> 1));
+    Disconnect();
+    SetId(appId);
+    SetAttribute(newAttribute);
+    if (IsInfoAccess()) {
+        return nn::Result();
+    }
+
+    LockAndConnect();
+    SetActive();
+    nn::Handle parameterEvent;
+    nn::Handle notificationEvent;
+    nn::err::CTR::ThrowFatalErrIfFailure(APPLET::Initialize(GetId(), GetAttribute(), &notificationEvent, &parameterEvent));
+    InitializeWrapper();
+    InitializeClientThread(priority, parameterEvent, notificationEvent);
+    DisconnectAndUnlock();
+    if (!IsApplication()) {
+        nn::gxlow::CTR::SetAppletMode();
+    }
+    return nn::Result();
 }
+} // namespace detail
 
 // 0x0011E75C (name after the command)
 nn::Result SetApplicationCpuTimeLimit(u32 percent)
 {
     return detail::SetApplicationCpuTimeLimit(1, percent);
-}
-
-// 0x0012010C | nintendogs:bytes [tier A]
-void EnableSleep(bool sleepIfShellClosed)
-{
-    detail::s_IsSleepEnabled = true;
-    if (sleepIfShellClosed) {
-        detail::SleepIfShellClosed();
-    }
-}
-
-// 0x0012012C | nintendogs:callgraph [tier A]
-u32 GetAttribute()
-{
-    return detail::s_Attribute;
-}
-
-// 0x0012013C | nintendogs:bytes [tier A]
-bool IsInfoAccess()
-{
-    return (detail::s_Attribute & ATTRIBUTE_TYPE_MASK) == APPLET_TYPE_INFO_ACCESS;
-}
-
-// 0x0012015C | tier C
-void SetAttribute(unsigned int attribute)
-{
-    detail::s_Attribute = attribute;
 }
 
 // 0x0012016C | nintendogs:callgraph [tier A]
@@ -149,78 +259,6 @@ void ReplySleepQuery(nn::applet::CTR::QueryReply reply)
     }
 }
 
-// 0x001201C0 | nintendogs:bytes [tier A]
-void InitializeWrapper()
-{
-    detail::SetReceiveCallback(ReceiveCallbackForCommands, 0);
-    detail::s_Callbacks.homeButton = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_HOME_BUTTON] = 0;
-    detail::s_Callbacks.request = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_REQUEST] = 0;
-    detail::s_Callbacks.message = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_MESSAGE] = 0;
-    detail::s_Callbacks.dspSleep = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_DSP_SLEEP] = 0;
-    detail::s_Callbacks.dspWakeup = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_DSP_WAKEUP] = 0;
-    detail::s_Callbacks.sleepQuery = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_SLEEP_QUERY] = 0;
-    detail::s_Callbacks.sleepCanceled = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_SLEEP_CANCELED] = 0;
-    detail::s_Callbacks.sleepAccepted = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_SLEEP_ACCEPTED] = 0;
-    detail::s_Callbacks.awake = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_AWAKE] = 0;
-    detail::s_Callbacks.shutdown = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_SHUTDOWN] = 0;
-    detail::s_Callbacks.powerButton = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_POWER_BUTTON] = 0;
-    detail::s_Callbacks.leaveApplet = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_LEAVE_APPLET] = 0;
-    detail::s_Callbacks.orderToClose = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_ORDER_TO_CLOSE] = 0;
-    detail::s_Callbacks.parameter = 0;
-    detail::s_CallbackArguments[detail::CALLBACK_PARAMETER] = 0;
-}
-
-// 0x00120254 | tier C
-void SetId(unsigned int id)
-{
-    detail::s_Id = id;
-}
-
-// 0x00124800 | nintendogs:callgraph [tier A]
-u32 GetAppletType()
-{
-    return detail::s_Attribute & ATTRIBUTE_TYPE_MASK;
-}
-
-// 0x00124814 | nintendogs:bytes [tier A]
-bool IsApplication()
-{
-    return (detail::s_Attribute & ATTRIBUTE_TYPE_MASK) == 0;
-}
-
-// 0x00124830 (name is ours)
-void SetAwakeCallback(nn::applet::CTR::NotificationCallback callback, uptr argument)
-{
-    detail::s_Callbacks.awake = callback;
-    detail::s_CallbackArguments[detail::CALLBACK_AWAKE] = argument;
-}
-
-// 0x00124844 (name is ours)
-void SetSleepQueryCallback(nn::applet::CTR::SleepQueryCallback callback, uptr argument)
-{
-    detail::s_Callbacks.sleepQuery = callback;
-    detail::s_CallbackArguments[detail::CALLBACK_SLEEP_QUERY] = argument;
-}
-
-// 0x00124858 | tier C
-bool IsReceivedWakeupByCancel()
-{
-    return detail::s_IsReceivedWakeupByCancel;
-}
-
 // 0x00124868 (name is ours)
 void ClearSleepCallbacks()
 {
@@ -229,169 +267,17 @@ void ClearSleepCallbacks()
     SetSleepCanceledCallback(0, 0);
 }
 
-// 0x00124894 (name is ours)
-void SetSleepCanceledCallback(nn::applet::CTR::NotificationCallback callback, uptr argument)
+namespace detail {
+// 0x00125188 | nintendogs:bytes [tier A]
+nn::Result RestoreVramSysArea()
 {
-    detail::s_Callbacks.sleepCanceled = callback;
-    detail::s_CallbackArguments[detail::CALLBACK_SLEEP_CANCELED] = argument;
+    if (!s_IsVramSaved) {
+        return nn::Result();
+    }
+    s_IsVramSaved = false;
+    return nn::gxlow::CTR::RestoreVramSysArea();
 }
-
-// the callback of the client thread: handles the notifications and parameters the program has not
-// taken itself; true when the program should see the event too
-// 0x001248A8 | fefates:bytes [tier B]
-bool ReceiveCallbackForCommands(unsigned int)
-{
-    bool result = true;
-    HomeButtonState absoluteState = detail::GetAbsoluteHomeButtonState();
-
-    if (IsToCallShutdownCallback()) {
-        if (detail::s_Callbacks.shutdown) {
-            detail::s_Callbacks.shutdown(detail::s_CallbackArguments[detail::CALLBACK_SHUTDOWN]);
-        }
-        ClearShutdownCallbackFlag();
-    }
-
-    if (detail::GetOrderToCloseState() != ORDER_TO_CLOSE_NONE) {
-        if (detail::s_Callbacks.orderToClose) {
-            detail::s_Callbacks.orderToClose(detail::s_CallbackArguments[detail::CALLBACK_ORDER_TO_CLOSE]);
-        }
-        return result;
-    }
-
-    if (absoluteState == HOME_BUTTON_SINGLE || absoluteState == HOME_BUTTON_DOUBLE) {
-        bool isActive = detail::IsActive();
-        HomeButtonState state = detail::GetAbsoluteHomeButtonState();
-        detail::ClearAbsoluteHomeButtonState();
-        if (detail::s_Callbacks.homeButton == 0 ||
-            detail::s_Callbacks.homeButton(detail::s_CallbackArguments[detail::CALLBACK_HOME_BUTTON], isActive, state)) {
-            if (isActive && GetHomeButtonState() == HOME_BUTTON_NONE) {
-                SetHomeButtonState(state);
-            }
-        }
-        return false;
-    }
-
-    if (detail::GetSleepSysState() != 0) {
-        switch (detail::GetSleepSysState()) {
-        case 1: {
-            // NOTIFICATION_SLEEP_QUERY
-            QueryReply reply = REPLY_REJECT;
-            if (detail::GetOrderToCloseState() == ORDER_TO_CLOSE_NONE && !IsReceivedWakeupByCancel()) {
-                if (detail::s_Callbacks.sleepQuery) {
-                    reply = detail::s_Callbacks.sleepQuery(detail::s_CallbackArguments[detail::CALLBACK_SLEEP_QUERY]);
-                }
-                if (!detail::s_IsSleepEnabled && detail::IsActive()) {
-                    reply = REPLY_REJECT;
-                }
-            }
-            ReplySleepQuery(reply);
-            break;
-        }
-        case 2: {
-            // NOTIFICATION_SLEEP_ACCEPTED
-            SetSleepNotificationState(SLEEP_NOTIFICATION_SLEEPING);
-            if (detail::s_Callbacks.sleepAccepted && detail::GetOrderToCloseState() == ORDER_TO_CLOSE_NONE &&
-                !IsReceivedWakeupByCancel()) {
-                detail::s_Callbacks.sleepAccepted(detail::s_CallbackArguments[detail::CALLBACK_SLEEP_ACCEPTED]);
-            }
-            {
-                nn::os::CriticalSection::ScopedLock lock(detail::s_SleepAcceptedCallbackLock);
-                for (SysSleepAcceptedCallbackInfo* pInfo = detail::s_pSleepAcceptedCallbackHead; pInfo != 0;
-                     pInfo = pInfo->m_pNext) {
-                    if (pInfo->m_Callback) {
-                        pInfo->m_Callback(pInfo->m_Argument);
-                    }
-                }
-            }
-            detail::ReplySleepNotificationCompleteToManager();
-            break;
-        }
-        case 3:
-            // NOTIFICATION_SLEEP_AWAKE
-            nn::dsp::CTR::Awake();
-            if (detail::s_Callbacks.awake && detail::GetOrderToCloseState() == ORDER_TO_CLOSE_NONE &&
-                !IsReceivedWakeupByCancel()) {
-                detail::s_Callbacks.awake(detail::s_CallbackArguments[detail::CALLBACK_AWAKE]);
-            }
-            SetSleepNotificationState(SLEEP_NOTIFICATION_AWAKE);
-            break;
-        case 4:
-            // NOTIFICATION_SLEEP_CANCELED_BY_OPEN
-            if (detail::s_Callbacks.sleepCanceled && detail::GetOrderToCloseState() == ORDER_TO_CLOSE_NONE &&
-                !IsReceivedWakeupByCancel()) {
-                detail::s_Callbacks.sleepCanceled(detail::s_CallbackArguments[detail::CALLBACK_SLEEP_CANCELED]);
-            }
-            break;
-        }
-        detail::ClearSleepSysState();
-        return false;
-    }
-
-    if (IsToCallPowerButtonCallback()) {
-        if (detail::s_Callbacks.powerButton) {
-            detail::s_Callbacks.powerButton(detail::s_CallbackArguments[detail::CALLBACK_POWER_BUTTON]);
-        }
-        ClearPowerButtonCallbackFlag();
-        return result;
-    }
-
-    // a parameter
-    nn::Handle handle;
-    u32 senderAppId;
-    u32 command;
-    s32 size;
-    nn::err::CTR::ThrowFatalErrIfFailure(
-        detail::Glance(&senderAppId, &command, detail::s_ParameterBuffer, sizeof(detail::s_ParameterBuffer), &size, &handle));
-    switch (command) {
-    case 2: {
-        // COMMAND_REQUEST: answered with COMMAND_RESPONSE
-        nn::Handle replyHandle;
-        u32 request = size >= 32 ? *reinterpret_cast<u32*>(detail::s_ParameterBuffer) : 0;
-        if (detail::s_Callbacks.request) {
-            detail::s_Callbacks.request(detail::s_CallbackArguments[detail::CALLBACK_REQUEST], request, &replyHandle);
-        }
-        detail::CancelParameter(true, senderAppId, false, 0);
-        detail::Send(senderAppId, 3, 0, 0, replyHandle, WAIT_INFINITE);
-        result = false;
-        break;
-    }
-    case 5:
-        // COMMAND_MESSAGE
-        detail::CancelParameter(true, senderAppId, false, 0);
-        if (detail::s_Callbacks.message) {
-            detail::s_Callbacks.message(detail::s_CallbackArguments[detail::CALLBACK_MESSAGE], senderAppId,
-                                        detail::s_ParameterBuffer, size, handle);
-        }
-        result = false;
-        break;
-    case 8:
-        // COMMAND_DSP_SLEEP
-        if (detail::s_Callbacks.dspSleep) {
-            detail::s_Callbacks.dspSleep(detail::s_CallbackArguments[detail::CALLBACK_DSP_SLEEP]);
-        }
-        detail::AssignDspRight(false);
-        result = false;
-        break;
-    case 9:
-        // COMMAND_DSP_WAKEUP
-        detail::AssignDspRight(true);
-        if (detail::s_Callbacks.dspWakeup) {
-            detail::s_Callbacks.dspWakeup(detail::s_CallbackArguments[detail::CALLBACK_DSP_WAKEUP]);
-        }
-        result = false;
-        break;
-    }
-    if (handle.IsValid()) {
-        nn::svc::CloseHandle(handle);
-    }
-    return result;
-}
-
-// 0x00124D60 | tier C
-void SetExpectationToJumpToHome(bool isExpected)
-{
-    detail::s_IsExpectedToJumpToHome = isExpected;
-}
+} // namespace detail
 
 // 0x001251C0 | nintendogs:bytes [tier A]
 void ClearHomeButtonState()
@@ -407,158 +293,158 @@ nn::Result CloseApplication(const u8* pParameter, u32 size, nn::Handle handle)
     return detail::CloseApplicationCore(pParameter, size, handle);
 }
 
-// 0x0012ACD0 | tier C
-void SetUserPortName()
+namespace detail {
+// waits for a parameter (or a command of the client thread) up to the timeout
+// 0x0012523C | fefates:bytes [tier B]
+nn::Result Receive(unsigned int* pSenderAppId, unsigned int* pCommand, unsigned char* pBuffer, unsigned int bufferSize, int* pSize, nn::Handle* pHandle, nn::fnd::TimeSpan timeout)
 {
-    detail::SetPortName(detail::s_PortNames[1]);
-}
-
-// 0x0012ACE0 | tier C
-nn::applet::CTR::TransitionType GetTransitionType()
-{
-    return detail::s_TransitionType;
-}
-
-// 0x0012ACF0 | tier C
-void SetMessageCommand(unsigned int command)
-{
-    detail::s_MessageCommand = command;
-}
-
-// 0x0012AD00 | nintendogs:callgraph [tier A]
-void SetTransitionType(nn::applet::CTR::TransitionType type)
-{
-    detail::s_TransitionType = type;
-}
-
-// 0x0012AD10 | nintendogs:callgraph [tier A]
-nn::applet::CTR::HomeButtonState GetHomeButtonState()
-{
-    return detail::s_HomeButtonState;
-}
-
-// 0x0012AD20 | nintendogs:callgraph [tier A]
-void SetHomeButtonState(nn::applet::CTR::HomeButtonState state)
-{
-    detail::s_HomeButtonState = state;
-}
-
-// 0x0012AD30 (name is ours)
-void SetShutdownCallbackFlag()
-{
-    detail::s_IsToCallShutdownCallback = true;
-}
-
-// 0x0012AD44 | tier C
-bool IsToCallShutdownCallback()
-{
-    return detail::s_IsToCallShutdownCallback;
-}
-
-// 0x0012AD54 | tier C
-void ClearShutdownCallbackFlag()
-{
-    detail::s_IsToCallShutdownCallback = false;
-}
-
-// 0x0012AD68 | nintendogs:callgraph [tier A]
-void SetSleepNotificationState(nn::applet::CTR::SleepNotificationState state)
-{
-    detail::s_SleepNotificationState = state;
-}
-
-// 0x0012AD78 (name is ours)
-void SetPowerButtonCallbackFlag()
-{
-    detail::s_IsToCallPowerButtonCallback = true;
-}
-
-// 0x0012AD8C | tier C
-bool IsToCallPowerButtonCallback()
-{
-    return detail::s_IsToCallPowerButtonCallback;
-}
-
-// 0x0012AD9C | tier C
-void ClearPowerButtonCallbackFlag()
-{
-    detail::s_IsToCallPowerButtonCallback = false;
-}
-
-// 0x0012ADB0 | nintendogs:callgraph [tier A]
-u32 GetId()
-{
-    return detail::s_Id;
-}
-
-// 0x00131644 | fefates:bytes [tier B]
-void CloseAppletHook(bool prepareToExit)
-{
-    if (prepareToExit) {
-        PrepareToExit();
+    if (timeout.GetNanoSeconds() == WAIT_INFINITE.GetNanoSeconds()) {
+        return TryReceive(pSenderAppId, pCommand, pBuffer, bufferSize, pSize, pHandle, false);
     }
-    if (detail::s_Callbacks.closeHook1) {
-        detail::s_Callbacks.closeHook1(detail::s_CallbackArguments[detail::CALLBACK_CLOSE_HOOK_1]);
-    }
-    if (detail::s_Callbacks.closeHook2) {
-        detail::s_Callbacks.closeHook2(detail::s_CallbackArguments[detail::CALLBACK_CLOSE_HOOK_2]);
+    s64 startTick = GetTimeoutStart(timeout);
+    for (;;) {
+        nn::Result result = TryReceive(pSenderAppId, pCommand, pBuffer, bufferSize, pSize, pHandle, true);
+        if (result.IsSuccess()) {
+            return result;
+        }
+        if (result == RESULT_NO_PARAMETER && IsTimedOut(timeout, startTick)) {
+            return result;
+        }
+        WaitToRetry();
     }
 }
 
-// 0x00131684 | tier C
-u32 GetMessageCommand()
+// takes a parameter when the control event is signalled (or waits for it); a command of the
+// client thread comes first
+// 0x0012ADC0 | nintendogs:bytes-fuzzy [tier A]
+nn::Result TryReceive(unsigned* pSenderAppId, unsigned* pCommand, unsigned char* pBuffer, unsigned bufferSize, int* pSize, nn::Handle* pHandle, bool noWait)
 {
-    return detail::s_MessageCommand;
+    if (noWait) {
+        if (!TryWaitForControlEvent()) {
+            return nn::Result(RESULT_NO_PARAMETER);
+        }
+    } else {
+        WaitForControlEvent();
+    }
+
+    nn::Result result;
+    if (GetMessageCommand() != 0) {
+        *pCommand = GetMessageCommand();
+        SetMessageCommand(0);
+        ClearControlEvent();
+        if (pSenderAppId) {
+            *pSenderAppId = 0;
+        }
+        if (pSize) {
+            *pSize = 0;
+        }
+        if (pHandle) {
+            *pHandle = INVALID_HANDLE;
+        }
+        result = nn::Result();
+    } else {
+        unsigned senderAppId;
+        unsigned command;
+        u32 buffer;
+        int size;
+        nn::Handle handle;
+        if (pSenderAppId == 0) {
+            pSenderAppId = &senderAppId;
+        }
+        if (pCommand == 0) {
+            pCommand = &command;
+        }
+        if (pBuffer == 0 || bufferSize == 0) {
+            bufferSize = 0;
+            pBuffer = reinterpret_cast<unsigned char*>(&buffer);
+        }
+        if (pSize == 0) {
+            pSize = &size;
+        }
+        if (pHandle == 0) {
+            pHandle = &handle;
+        }
+        LockAndConnect();
+        result = APPLET::ReceiveParameter(pSenderAppId, GetId(), pCommand, pBuffer, bufferSize, pSize, pHandle);
+        DisconnectAndUnlock();
+        if (handle.IsValid()) {
+            nn::svc::CloseHandle(handle);
+        }
+    }
+    ClearControlEvent();
+    return result;
 }
+
+// the DSP sleeps while another program runs
+// 0x0012AFD4 | nintendogs:bytes [tier A]
+void AssignDspRight(bool isAssigned)
+{
+    if (isAssigned) {
+        if (s_IsDspSleptByApplet) {
+            nn::dsp::CTR::WakeUp();
+            s_IsDspSleptByApplet = false;
+        }
+    } else if (nn::dsp::CTR::IsComponentLoaded()) {
+        nn::dsp::CTR::Sleep();
+        s_IsDspSleptByApplet = true;
+    }
+}
+
+// 0x0012B024 | nintendogs:bytes [tier A]
+void AssignGpuRight(bool isAssigned)
+{
+    if (isAssigned) {
+        s_HasGpuRight = true;
+        nn::err::CTR::ThrowFatalErrIfFailure(nn::gxlow::CTR::AcquireGpuRight());
+    } else if (s_HasGpuRight) {
+        s_HasGpuRight = false;
+        nn::Result result = nn::gxlow::CTR::ReleaseGpuRight();
+        if (result != RESULT_GPU_RIGHT_NOT_HELD_1 && result != RESULT_GPU_RIGHT_NOT_HELD_2) {
+            nn::err::CTR::ThrowFatalErrIfFailure(result);
+        }
+    }
+}
+
+// starts another application (or this one again); does not return
+// 0x0012B58C | fefates:bytes [tier B]
+nn::Result DoApplicationJump(const unsigned char* pParameter, unsigned int size, const unsigned char* pHmac, unsigned int hmacSize)
+{
+    SetTransitionType(TRANSITION_APPLICATION_JUMP);
+    nn::gxlow::CTR::StopLcdDisplay();
+    AssignDspRight(false);
+    AssignGpuRight(false);
+    nn::camera::CTR::detail::LeaveApplication();
+    if (pParameter == 0) {
+        size = 0;
+    } else if (size > JUMP_PARAMETER_SIZE_MAX) {
+        size = JUMP_PARAMETER_SIZE_MAX;
+    }
+    if (pHmac == 0) {
+        hmacSize = 0;
+    } else if (hmacSize > JUMP_HMAC_SIZE_MAX) {
+        hmacSize = JUMP_HMAC_SIZE_MAX;
+    }
+    nn::Result result;
+    for (;;) {
+        LockAndConnect();
+        result = APPLET::DoApplicationJump(pParameter, size, pHmac, hmacSize);
+        DisconnectAndUnlock();
+        if (!IsBusy(result)) {
+            break;
+        }
+        WaitToRetry();
+    }
+    nn::err::CTR::ThrowFatalErrIfFailure(result);
+    SetInactive();
+    CloseAppletHook(true);
+    nn::svc::ExitProcess();
+}
+} // namespace detail
 
 // 0x001372E8 | tier C
 void PrepareToExit()
 {
     detail::s_pExitLock->LockForWrite();
-}
-
-// 0x001372F8 | nintendogs:bytes [tier A]
-bool IsSystemApplet()
-{
-    return (detail::s_Attribute & ATTRIBUTE_TYPE_MASK) == APPLET_TYPE_SYSTEM;
-}
-
-// 0x0047F8C4 | nintendogs:bytes [tier A]
-void DisableSleep(bool rejectQuery)
-{
-    detail::s_IsSleepEnabled = false;
-    if (rejectQuery) {
-        SetSleepNotificationState(SLEEP_NOTIFICATION_REJECTED);
-        detail::ReplySleepQueryToManager(REPLY_REJECT);
-    }
-}
-
-// 0x0047F8FC | fefates:bytes [tier B]
-void JumpToManual()
-{
-    u8 parameter[MANUAL_PARAMETER_SIZE];
-    parameter[0] = 'A';
-    parameter[4] = 1;
-    parameter[1] = 'S';
-    parameter[2] = 'H';
-    parameter[3] = 'P';
-    nn::Handle handle = INVALID_HANDLE;
-    detail::LockTransition(TRANSITION_HOME_MENU, true);
-    SetExpectationToJumpToHome(false);
-    if (GetAppletType() == 0 || GetAppletType() == APPLET_TYPE_SYSTEM) {
-        detail::CancelLibraryAppletIfRegistered(false, 0);
-        if (detail::s_Callbacks.leaveApplet) {
-            detail::s_Callbacks.leaveApplet(detail::s_CallbackArguments[detail::CALLBACK_LEAVE_APPLET]);
-        }
-    }
-    detail::PrepareToJumpToHomeMenu();
-    detail::JumpToHomeMenu(parameter, MANUAL_PARAMETER_SIZE, handle);
-}
-
-// 0x0047F9B0 | nintendogs:callgraph [tier A]
-bool IsEnableSleep()
-{
-    return detail::s_IsSleepEnabled;
 }
 
 // 0x0047F9C0 | fefates:bytes [tier B]
@@ -589,69 +475,6 @@ nn::Result StartExitTask(bool flag)
     return detail::CallUtility(UTILITY_START_EXIT_TASK, reinterpret_cast<const u8*>(&flag), sizeof(flag), 0, 0, 0);
 }
 
-// 0x0047FAC8 (name is ours)
-void JumpToHomeMenuIfRequested()
-{
-    bool isSleepEnabled = IsEnableSleep();
-    if (isSleepEnabled) {
-        DisableSleep(true);
-    }
-    if (IsExpectedToJumpToHomeMenu() || GetHomeButtonState() != HOME_BUTTON_NONE) {
-        SetExpectationToJumpToHome(false);
-        if (GetAppletType() == 0 || GetAppletType() == APPLET_TYPE_SYSTEM) {
-            detail::CancelLibraryAppletIfRegistered(false, 0);
-            if (detail::s_Callbacks.leaveApplet) {
-                detail::s_Callbacks.leaveApplet(detail::s_CallbackArguments[detail::CALLBACK_LEAVE_APPLET]);
-            }
-        }
-        detail::PrepareToJumpToHomeMenu();
-        detail::JumpToHomeMenu(0, 0, INVALID_HANDLE);
-    }
-    detail::WaitForStarting(0, 0, 0, 0, 0, WAIT_INFINITE);
-    if (isSleepEnabled) {
-        EnableSleep(true);
-    }
-}
-
-// 0x0047FBE0 | tier C
-nn::applet::CTR::SleepNotificationState GetSleepNotificationState()
-{
-    return detail::s_SleepNotificationState;
-}
-
-// 0x0047FBF0 (name is ours)
-void JumpToRequestedSystemApplet()
-{
-    bool isSleepEnabled = IsEnableSleep();
-    if (isSleepEnabled) {
-        DisableSleep(true);
-    }
-    detail::CancelLibraryAppletIfRegistered(false, 0);
-    if (detail::s_Callbacks.leaveApplet) {
-        detail::s_Callbacks.leaveApplet(detail::s_CallbackArguments[detail::CALLBACK_LEAVE_APPLET]);
-    }
-    u32 homeMenuAppId;
-    u32 requestedAppId;
-    detail::GetAppletManInfo(POS_SYS, 0, &requestedAppId, &homeMenuAppId, 0);
-    if (requestedAppId == 0 || requestedAppId == homeMenuAppId) {
-        detail::PrepareToJumpToHomeMenu();
-        detail::JumpToHomeMenu(0, 0, INVALID_HANDLE);
-    } else {
-        detail::PrepareToStartSystemApplet(requestedAppId);
-        detail::StartSystemApplet(requestedAppId, 0, 0, INVALID_HANDLE);
-    }
-    detail::WaitForStarting(0, 0, 0, 0, 0, WAIT_INFINITE);
-    if (isSleepEnabled) {
-        EnableSleep(true);
-    }
-}
-
-// 0x0047FD04 | nintendogs:callgraph [tier A]
-bool IsExpectedToJumpToHomeMenu()
-{
-    return detail::s_IsExpectedToJumpToHome;
-}
-
 // 0x0047FD14 (name is ours)
 bool IsSleepReplyPending()
 {
@@ -664,20 +487,120 @@ bool IsExpectedToProcessHomeButton()
     return IsExpectedToJumpToHomeMenu() || GetHomeButtonState() != HOME_BUTTON_NONE;
 }
 
-namespace {
-// the internet browser (the names are ours)
-const u32 APP_ID_INTERNET_BROWSER = 0x114;
-// the URL is the parameter of the applet
-const u32 BROWSER_PARAMETER_SIZE = 0x400;
-// StartInternetBrowser (module applet)
-const bit32 RESULT_INVALID_URL = 0xE0A13C01;           // usage, 1
-const bit32 RESULT_BROWSER_NOT_AVAILABLE = 0xE0A13C02; // usage, 2
-const bit32 RESULT_BROWSER_NOT_NOW = 0xC8A13C03;       // status, 3
-// wifi states (nwm::CTR::GetWifiState) in which the browser does not start (meaning not known)
-const u8 WIFI_STATE_3 = 3;
-const u8 WIFI_STATE_4 = 4;
-const u8 WIFI_STATE_6 = 6;
-} // namespace
+namespace detail {
+// leaves the application for the HOME menu (the program waits in WaitForStarting)
+// 0x00480038 | tier C
+nn::Result JumpToHomeMenu(const unsigned char* pParameter, unsigned int size, nn::Handle handle)
+{
+    nn::applet::CTR::AppletPos pos;
+    u32 requestedAppId;
+    u32 homeMenuAppId;
+    u32 activeAppId;
+    LockAndConnect();
+    nn::err::CTR::ThrowFatalErrIfFailure(
+        APPLET::GetAppletManInfo(POS_NONE, &pos, &requestedAppId, &homeMenuAppId, &activeAppId));
+    DisconnectAndUnlock();
+    u32 appId = homeMenuAppId;
+    if (IsApplication()) {
+        for (;;) {
+            bool isRegistered;
+            LockAndConnect();
+            nn::err::CTR::ThrowFatalErrIfFailure(APPLET::IsRegistered(appId, &isRegistered));
+            DisconnectAndUnlock();
+            if (isRegistered) {
+                break;
+            }
+            WaitToRetry();
+        }
+        s_IsVramSaved = true;
+        nn::gxlow::CTR::SaveVramSysArea();
+        CaptureScreenForSystemApplet(appId);
+        nn::nfp::CTR::Finalize();
+        FinalizeModule98();
+    }
+    AssignDspRight(false);
+    AssignGpuRight(false);
+    nn::camera::CTR::detail::LeaveApplication();
+    LockAndConnect();
+    nn::Result result = APPLET::JumpToHomeMenu(pParameter, size, handle);
+    nn::err::CTR::ThrowFatalErrIfFailure(result);
+    DisconnectAndUnlock();
+    SetInactive();
+    return result;
+}
+
+// 0x004804F0 | tier C (confirmed by the code)
+nn::Result StartSystemApplet(unsigned int appId, const unsigned char* pParameter, unsigned int size, nn::Handle handle)
+{
+    if (!IsApplication() && !IsSystemApplet()) {
+        return nn::Result(RESULT_NOT_ALLOWED);
+    }
+    if (IsSystemApplet()) {
+        AssignDspRight(false);
+        AssignGpuRight(false);
+    } else if (IsApplication()) {
+        s_IsVramSaved = true;
+        nn::gxlow::CTR::SaveVramSysArea();
+        nn::nfp::CTR::Finalize();
+        FinalizeModule98();
+        AssignDspRight(false);
+        AssignGpuRight(false);
+        nn::camera::CTR::detail::LeaveApplication();
+    }
+    bool isSleepEnabled = DisableSleepForTransition();
+    nn::Result result;
+    for (;;) {
+        LockAndConnect();
+        result = APPLET::StartSystemApplet(appId, pParameter, size, handle);
+        DisconnectAndUnlock();
+        if (!IsBusy(result)) {
+            break;
+        }
+        WaitToRetry();
+    }
+    RestoreSleep(isSleepEnabled);
+    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
+    SetInactive();
+    if (IsApplication()) {
+        result = CaptureScreenForSystemApplet(appId);
+    }
+    if (IsSystemApplet() && !IsHomeMenuResident()) {
+        nn::svc::ExitProcess();
+    }
+    return result;
+}
+
+// 0x00480710 | nintendogs:callgraph [tier A]
+nn::Result StartLibraryApplet(unsigned appId, const unsigned char* pParameter, unsigned size, nn::Handle handle)
+{
+    if (!IsApplication() && !IsSystemApplet()) {
+        return nn::Result(RESULT_NOT_ALLOWED);
+    }
+    if (IsApplication()) {
+        s_IsVramSaved = true;
+        nn::gxlow::CTR::SaveVramSysArea();
+        nn::nfp::CTR::Finalize();
+        FinalizeModule98();
+    }
+    CaptureScreen(appId);
+    AssignGpuRight(false);
+    bool isSleepEnabled = DisableSleepForTransition();
+    nn::Result result;
+    for (;;) {
+        LockAndConnect();
+        result = APPLET::StartLibraryApplet(appId, pParameter, size, handle);
+        DisconnectAndUnlock();
+        if (!IsBusy(result)) {
+            break;
+        }
+        WaitToRetry();
+    }
+    RestoreSleep(isSleepEnabled);
+    nn::err::CTR::ThrowFatalErrAllIfFailure(result);
+    SetInactive();
+    return result;
+}
+} // namespace detail
 
 // starts the internet browser with an http or https URL and waits until it has started (name is
 // ours)
@@ -701,7 +624,7 @@ nn::Result StartInternetBrowser(const char* url)
             }
             result = detail::StartSystemApplet(APP_ID_INTERNET_BROWSER, reinterpret_cast<const u8*>(url),
                                                BROWSER_PARAMETER_SIZE, INVALID_HANDLE);
-            if (result.IsFailure()) {
+            if (IsFailure(result)) {
                 nndbgPanic();
             }
             detail::WaitForStarting(0, 0, 0, 0, 0, WAIT_INFINITE);
@@ -721,10 +644,6 @@ bool IsInternetBrowserRestricted()
     return (info.flags & nn::cfg::CTR::ParentalControlInfo::FLAG_ENABLED) &&
            (info.flags & nn::cfg::CTR::ParentalControlInfo::FLAG_RESTRICT_INTERNET_BROWSER);
 }
-
 } // namespace CTR
 } // namespace applet
 } // namespace nn
-
-// ARMCC's static initializer of the file (applet_API.cpp): the constructors of the globals above
-// 0x00788744 (static initializer)

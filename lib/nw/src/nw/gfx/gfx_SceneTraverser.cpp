@@ -17,7 +17,7 @@ namespace {
 // (inline) the node among the animated ones if it has an animation binding (name is ours)
 inline void AddAnimatableNode(SceneContext* pSceneContext, SceneNode* pNode)
 {
-    if (pNode->m_AnimBinding.Get() != nullptr) {
+    if (pNode->m_AnimBinding.Get() != NULL) {
         pSceneContext->m_AnimatableNodes.push_back(pNode);
     }
 }
@@ -127,7 +127,7 @@ void nw::gfx::SceneTraverser::VisitHemiSphereLight(HemiSphereLight* pLight)
 void nw::gfx::SceneTraverser::VisitParticleSet(ParticleSet* pParticleSet)
 {
     // a particle set takes over the traversal results of its parent
-    if (pParticleSet->m_pParent != nullptr) {
+    if (pParticleSet->m_pParent != NULL) {
         pParticleSet->m_TraversalResults = pParticleSet->m_pParent->m_TraversalResults;
     }
     m_pSceneContext->m_SceneNodes.push_back(pParticleSet);
@@ -153,7 +153,7 @@ void nw::gfx::SceneTraverser::VisitParticleModel(ParticleModel* pModel)
 // 0x0049A76C (name is ours)
 void nw::gfx::SceneTraverser::End()
 {
-    m_pSceneContext = nullptr;
+    m_pSceneContext = NULL;
 }
 
 // 0x0049A778 | nintendogs:bytes [tier B]

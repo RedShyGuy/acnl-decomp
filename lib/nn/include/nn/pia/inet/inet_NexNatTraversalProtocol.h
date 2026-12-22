@@ -29,10 +29,10 @@ public:
     NexNatTraversalProtocol(); // 0x00407808 | fefates:bytes [tier B]
     virtual ~NexNatTraversalProtocol(); // 0x00407AF0 slot 0x00 | fefates:bytes
     // 0x00407AE0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072EFE4 slot 0x08 | virtual slot, introduced by nn::pia::transport::Protocol
-    virtual u16 GetProtocolType() const; // 0x0072F530 slot 0x0C | slot vf_0x0C of nn::pia::transport::Protocol
+    virtual void Trace(u64 flag) const { m_ProbeList.Trace(flag); } // 0x0072EFE4 slot 0x08 | virtual slot, introduced by nn::pia::transport::Protocol
+    virtual u16 GetProtocolType() const { return transport::PROTOCOL_TYPE_NAT; } // 0x0072F530 slot 0x0C | slot vf_0x0C of nn::pia::transport::Protocol
     virtual nn::Result Dispatch(); // 0x00407374 slot 0x18 | slot vf_0x18 of nn::pia::transport::Protocol
-    virtual bool IsEnableProtocolFiltering() const; // 0x0072F538 slot 0x20 | slot vf_0x20 of nn::pia::transport::Protocol
+    virtual bool IsEnableProtocolFiltering() const { return false; } // 0x0072F538 slot 0x20 | slot vf_0x20 of nn::pia::transport::Protocol
 
     // the probe of the station (name is ours; armlink placed it in NatProbeList)
     NatProbe* findProbe(const nn::pia::transport::StationLocation& location); // 0x003E4788
@@ -124,6 +124,11 @@ ASSERT_OFFSET(NexNatTraversalProtocol, m_TraversalTimeList, 0x120);
 ASSERT_OFFSET(NexNatTraversalProtocol, m_RequestLocation, 0x4CC);
 ASSERT_OFFSET(NexNatTraversalProtocol, m_pPortDetecter, 0x500);
 ASSERT_SIZE(NexNatTraversalProtocol, 0x508);
+
+// the interval of updateNatTraversal (name is ours)
+extern s32 g_NatTraversalUpdateIntervalMSec; // 0x0097E41C
+// a probe of a connected station is kept this long (name is ours)
+extern s32 g_NatProbeKeepTimeMSec;           // 0x0097FA10
 } // namespace inet
 } // namespace pia
 } // namespace nn

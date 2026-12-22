@@ -35,7 +35,7 @@ class ResTransformAnim : public ResMemberAnim
 {
 public:
     // (inline)
-    explicit ResTransformAnim(const void* pData = nullptr) : ResMemberAnim(pData) {}
+    explicit ResTransformAnim(const void* pData = NULL) : ResMemberAnim(pData) {}
     const ResTransformAnimData* ptr() const { return reinterpret_cast<const ResTransformAnimData*>(m_pData); }
 
     // pTarget: a gfx::CalculatedTransform that is built anew; pOriginalValue: the nn::math::Transform3

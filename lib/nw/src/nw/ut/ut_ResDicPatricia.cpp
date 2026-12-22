@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nw/ut/ut_ResDicPatricia.h"
 
@@ -36,7 +36,7 @@ const nw::ut::ResDicPatricia::Node* nw::ut::ResDicPatricia::Get(const char* key,
             return pNode;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 } // namespace ut

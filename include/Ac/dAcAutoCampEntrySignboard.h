@@ -19,7 +19,7 @@ class AcAutoCampEntrySignboard : public ::UtlBase<DemoActor>, public ::ObjTalkRe
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_WAIT = 0, // nothing
         STATE_TALK = 1, // the talk runs (ObjTalkRecept::BeginAndStartTalk) until the demo ends
@@ -34,23 +34,23 @@ public:
     };
 
     AcAutoCampEntrySignboard(); // 0x003360A0
-    ~AcAutoCampEntrySignboard() override; // 0x00336104 slot 0x00
+    ~AcAutoCampEntrySignboard(); // 0x00336104 slot 0x00
     // 0x003360E8 slot 0x04 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x00336038 slot 0x24
-    oml::framework::Result Draw() override; // 0x00336030 slot 0x30
-    bool vf_0x48(DemoActor* actor) override { return true; } // 0x00726684 slot 0x48
+    oml::framework::Result Calc(); // 0x00336038 slot 0x24
+    oml::framework::Result Draw(); // 0x00336030 slot 0x30
+    bool vf_0x48(DemoActor* actor) { return true; } // 0x00726684 slot 0x48
     // the messages 2 and 4 start the talk
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x00336088 slot 0x50
-    bool StartInitialize() override; // 0x00335EF4 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x00335EEC slot 0x7C
-    bool EndInitialize() override; // 0x00335E70 slot 0x80
-    bool StartFinalize() override; // 0x00335F0C slot 0x84
-    oml::framework::Result UpdateFinalize() override; // 0x00335F04 slot 0x88
-    bool EndFinalize() override; // 0x00335EFC slot 0x8C
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x00336088 slot 0x50
+    bool StartInitialize(); // 0x00335EF4 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x00335EEC slot 0x7C
+    bool EndInitialize(); // 0x00335E70 slot 0x80
+    bool StartFinalize(); // 0x00335F0C slot 0x84
+    oml::framework::Result UpdateFinalize(); // 0x00335F04 slot 0x88
+    bool EndFinalize(); // 0x00335EFC slot 0x8C
     // the message of the sign
-    void SetupTalk() override; // 0x00335F14 slot 0x90
+    void SetupTalk(); // 0x00335F14 slot 0x90
 
-    DECOMP_NOINLINE void ChangeState(u8 state); // 0x00335F44
+    void ChangeState(u8 state); // 0x00335F44
     void CalcWait(); // 0x00335FD4
     // the talk is released once it has ended; STATE_WAIT when the demo has ended too
     void CalcStateTalk(); // 0x00335FD8

@@ -32,18 +32,6 @@ nn::pia::local::UdsNetworkFactory::~UdsNetworkFactory()
     // empty (in the original too)
 }
 
-// 0x007302AC
-u32 nn::pia::local::UdsNetworkFactory::GetSessionInfoNumMax()
-{
-    return 16;
-}
-
-// 0x007302B4
-void nn::pia::local::UdsNetworkFactory::vf_0xAC()
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

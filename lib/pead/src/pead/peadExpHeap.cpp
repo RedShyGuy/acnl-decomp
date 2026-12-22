@@ -29,7 +29,7 @@ uptr alignDown(uptr value, u32 alignment)
 // 0x0053883C slot 0x1C | nintendogs:callseq
 void pead::ExpHeap::free(void* ptr)
 {
-    if (ptr == nullptr) {
+    if (ptr == NULL) {
         return;
     }
     if (!isInclude(ptr)) {
@@ -40,7 +40,7 @@ void pead::ExpHeap::free(void* ptr)
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     MemBlock* block = MemBlock::fromMemory(ptr);
-    if (block == nullptr) {
+    if (block == NULL) {
         dumpUseList();
         dumpFreeList();
         return;
@@ -62,7 +62,7 @@ void pead::ExpHeap::vf_0x54()
 void* pead::ExpHeap::resizeBack(void* ptr, u32 newSize)
 {
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     for (MemBlock* block = mUseList.front(); block != mUseList.endObj(); block = mUseList.next(block)) {
@@ -79,14 +79,14 @@ void* pead::ExpHeap::resizeBack(void* ptr, u32 newSize)
         pushToFreeList_(free);
         return block->getMemory();
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0053C81C slot 0x20 (name after sead)
 void* pead::ExpHeap::resizeFront(void* ptr, u32 newSize)
 {
     if (!isInclude(ptr)) {
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     for (MemBlock* block = mUseList.front(); block != mUseList.endObj(); block = mUseList.next(block)) {
@@ -109,7 +109,7 @@ void* pead::ExpHeap::resizeFront(void* ptr, u32 newSize)
         pushToFreeList_(block);
         return used->getMemory();
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0053C9A4 slot 0x58 (name after sead)
@@ -122,8 +122,8 @@ void pead::ExpHeap::setAllocMode(FindMode mode)
 pead::MemBlock* pead::ExpHeap::allocFromHead_(u32 size, s32 alignment)
 {
     MemBlock* block = findFreeMemBlockFromHead_(size, alignment, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     u8* memory = block->getMemory();
     u32 offset = alignUp(reinterpret_cast<uptr>(memory), alignment) - reinterpret_cast<uptr>(memory);
@@ -140,8 +140,8 @@ pead::MemBlock* pead::ExpHeap::allocFromHead_(u32 size, s32 alignment)
 pead::MemBlock* pead::ExpHeap::allocFromTail_(u32 size)
 {
     MemBlock* block = findFreeMemBlockFromTail_(size, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     u32 rest = block->mSize - size;
     if (rest > sizeof(MemBlock)) {
@@ -161,8 +161,8 @@ pead::MemBlock* pead::ExpHeap::allocFromTail_(u32 size)
 pead::MemBlock* pead::ExpHeap::allocFromTail_(u32 size, s32 alignment)
 {
     MemBlock* block = findFreeMemBlockFromTail_(size, alignment, static_cast<FindMode>(mAllocMode));
-    if (block == nullptr) {
-        return nullptr;
+    if (block == NULL) {
+        return NULL;
     }
     uptr start = reinterpret_cast<uptr>(block->getMemory()) + (block->mSize - size);
     u32 usedSize = size + (start - alignDown(start, alignment));
@@ -235,7 +235,7 @@ void pead::ExpHeap::createMaxSizeFreeMemBlock_(ExpHeap* heap)
 // 0x0053CEF8 slot 0x14 | nintendogs:bytes-fuzzy
 u32 pead::ExpHeap::adjust()
 {
-    if (mParent == nullptr) {
+    if (mParent == NULL) {
         return mSize;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
@@ -244,12 +244,12 @@ u32 pead::ExpHeap::adjust()
         // the free block at the end goes back to the parent
         MemBlock* lastFree = mFreeList.backOrNull();
         MemBlock* lastUsed = mUseList.backOrNull();
-        if (lastFree <= lastUsed || lastFree == nullptr) {
+        if (lastFree <= lastUsed || lastFree == NULL) {
             return mSize;
         }
         u32 newSize = reinterpret_cast<u8*>(lastFree) - static_cast<u8*>(mStart);
         mFreeList.erase(lastFree);
-        if (mParent->resizeBack(mStart, newSize) == nullptr) {
+        if (mParent->resizeBack(mStart, newSize) == NULL) {
             return mSize;
         }
         mSize = newSize;
@@ -258,13 +258,13 @@ u32 pead::ExpHeap::adjust()
     // the free block at the start goes back to the parent
     MemBlock* firstFree = mFreeList.frontOrNull();
     MemBlock* firstUsed = mUseList.frontOrNull();
-    if (firstFree >= firstUsed || firstFree == nullptr) {
+    if (firstFree >= firstUsed || firstFree == NULL) {
         return mSize;
     }
     u32 newSize = mSize - (firstFree->mAlignOffset + firstFree->mSize) - sizeof(MemBlock);
     mFreeList.erase(firstFree);
     void* start = mParent->resizeFront(mStart, newSize);
-    if (start == nullptr) {
+    if (start == NULL) {
         return mSize;
     }
     mStart = start;
@@ -279,7 +279,7 @@ void pead::ExpHeap::destroy()
     Heap* parent = mParent;
     void* start = mStart;
     this->~ExpHeap();
-    if (parent != nullptr && parent->isFreeable()) {
+    if (parent != NULL && parent->isFreeable()) {
         parent->free(start);
     }
 }
@@ -288,7 +288,7 @@ void pead::ExpHeap::destroy()
 void pead::ExpHeap::freeAll()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
+    dispose_(NULL, NULL);
     mUseList.clear();
     mFreeList.clear();
     createMaxSizeFreeMemBlock_(this);
@@ -297,12 +297,12 @@ void pead::ExpHeap::freeAll()
 // 0x0053D1B8 slot 0x18 | nintendogs:bytes-fuzzy
 void* pead::ExpHeap::tryAlloc(u32 size, s32 alignment)
 {
-    HeapMgr::AllocFailedCallback* callback = nullptr;
+    HeapMgr::AllocFailedCallback* callback = NULL;
     HeapMgr::AllocFailedCallbackArg arg;
-    if (HeapMgr::s_pInstance != nullptr) {
+    if (HeapMgr::s_pInstance != NULL) {
         callback = HeapMgr::s_pInstance->mAllocFailedCallback;
     }
-    if (callback != nullptr) {
+    if (callback != NULL) {
         arg.heap = this;
         arg.requestSize = size;
         arg.requestAlignment = alignment;
@@ -311,17 +311,17 @@ void* pead::ExpHeap::tryAlloc(u32 size, s32 alignment)
         size = 4;
     }
     if (mSize <= size || !isPowerOfTwo(absAlignment(alignment))) {
-        if (callback != nullptr) {
+        if (callback != NULL) {
             arg.allocSize = size;
             arg.allocAlignment = alignment;
             callback->invoke(&arg);
         }
-        return nullptr;
+        return NULL;
     }
     size = (size + 3) & ~3u;
     ConditionalScopedLock lock(&mCS, isEnableLock());
     s32 align = mDirection * alignment;
-    if (callback != nullptr) {
+    if (callback != NULL) {
         arg.allocSize = size;
         arg.allocAlignment = align;
     }
@@ -340,13 +340,13 @@ void* pead::ExpHeap::tryAlloc(u32 size, s32 alignment)
             block = allocFromTail_(size, align);
         }
     }
-    if (block != nullptr) {
+    if (block != NULL) {
         return block->getMemory();
     }
-    if (callback != nullptr) {
+    if (callback != NULL) {
         callback->invoke(&arg);
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0053D400 | nintendogs:callseq [tier A]
@@ -355,9 +355,9 @@ pead::ExpHeap* pead::ExpHeap::tryCreate(void* start, u32 size, const SafeStringB
     ScopedLock treeLock(HeapMgr::getHeapTreeLockCS_());
     size = (size + 3) & ~3u;
     if (size <= sizeof(ExpHeap) + sizeof(MemBlock)) {
-        return nullptr;
+        return NULL;
     }
-    ExpHeap* heap = new (start) ExpHeap(name, nullptr, start, size, HEAP_DIRECTION_FORWARD, enableLock);
+    ExpHeap* heap = new (start) ExpHeap(name, NULL, start, size, HEAP_DIRECTION_FORWARD, enableLock);
     createMaxSizeFreeMemBlock_(heap);
     return heap;
 }
@@ -367,10 +367,10 @@ pead::ExpHeap* pead::ExpHeap::tryCreate(u32 size, const SafeStringBase<char>& na
                                         HeapDirection direction, bool enableLock)
 {
     ScopedLock treeLock(HeapMgr::getHeapTreeLockCS_());
-    if (parent == nullptr) {
+    if (parent == NULL) {
         parent = HeapMgr::s_pInstance->getCurrentHeap();
-        if (parent == nullptr) {
-            return nullptr;
+        if (parent == NULL) {
+            return NULL;
         }
     }
     if (size == 0) {
@@ -378,11 +378,11 @@ pead::ExpHeap* pead::ExpHeap::tryCreate(u32 size, const SafeStringBase<char>& na
     }
     size = (size + 3) & ~3u;
     if (size <= sizeof(ExpHeap) + sizeof(MemBlock)) {
-        return nullptr;
+        return NULL;
     }
     void* memory = parent->tryAlloc(size, direction * 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     // the heap object at the start or at the end of its memory
     void* heapAddress =
@@ -497,7 +497,7 @@ u32 pead::ExpHeap::getMaxAllocatableSize(s32 alignment) const
             block = findFreeMemBlockFromTail_(4, align, FIND_MODE_LARGEST_FIT);
         }
     }
-    if (block == nullptr) {
+    if (block == NULL) {
         return 0;
     }
     return block->mSize;
@@ -506,7 +506,7 @@ u32 pead::ExpHeap::getMaxAllocatableSize(s32 alignment) const
 // 0x00749928 | nintendogs:bytes [tier A]
 pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, FindMode mode) const
 {
-    MemBlock* found = nullptr;
+    MemBlock* found = NULL;
     for (MemBlock* it = mFreeList.front(); it != mFreeList.endObj(); it = mFreeList.next(it)) {
         if (size > it->mSize) {
             continue;
@@ -514,7 +514,7 @@ pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, FindMode mode
         if (mode == FIND_MODE_FIRST_FIT) {
             return it;
         }
-        if (found == nullptr) {
+        if (found == NULL) {
             found = it;
         } else if (mode == FIND_MODE_SMALLEST_FIT) {
             if (found->mSize > it->mSize) {
@@ -532,7 +532,7 @@ pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, FindMode mode
 // 0x007499C4 | nintendogs:bytes [tier A]
 pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 alignment, FindMode mode) const
 {
-    MemBlock* found = nullptr;
+    MemBlock* found = NULL;
     for (MemBlock* it = mFreeList.front(); it != mFreeList.endObj(); it = mFreeList.next(it)) {
         if (it->mSize < size) {
             continue;
@@ -544,7 +544,7 @@ pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 alignment
         if (mode == FIND_MODE_FIRST_FIT) {
             return it;
         }
-        if (found == nullptr) {
+        if (found == NULL) {
             found = it;
         } else if (mode == FIND_MODE_SMALLEST_FIT) {
             if (found->mSize > it->mSize) {
@@ -562,8 +562,8 @@ pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromHead_(u32 size, s32 alignment
 // 0x00749A90 | nintendogs:bytes [tier A]
 pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromTail_(u32 size, s32 alignment, FindMode mode) const
 {
-    MemBlock* found = nullptr;
-    for (MemBlock* it = mFreeList.backOrNull(); it != nullptr && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
+    MemBlock* found = NULL;
+    for (MemBlock* it = mFreeList.backOrNull(); it != NULL && it != mFreeList.endObj(); it = mFreeList.prev(it)) {
         if (it->mSize < size) {
             continue;
         }
@@ -574,7 +574,7 @@ pead::MemBlock* pead::ExpHeap::findFreeMemBlockFromTail_(u32 size, s32 alignment
         if (mode == FIND_MODE_FIRST_FIT) {
             return it;
         }
-        if (found == nullptr) {
+        if (found == NULL) {
             found = it;
         } else if (mode == FIND_MODE_SMALLEST_FIT) {
             if (found->mSize > it->mSize) {

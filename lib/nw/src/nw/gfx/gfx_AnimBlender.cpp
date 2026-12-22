@@ -13,7 +13,7 @@ void nw::gfx::AnimBlender::UpdateCache()
 {
     for (int i = 0; i < m_AnimObjects.size(); ++i) {
         AnimObject* pAnimObject = m_AnimObjects[i];
-        if (pAnimObject != nullptr) {
+        if (pAnimObject != NULL) {
             pAnimObject->UpdateCache();
         }
     }
@@ -24,7 +24,7 @@ void nw::gfx::AnimBlender::UpdateFrame()
 {
     for (int i = 0; i < m_AnimObjects.size(); ++i) {
         AnimObject* pAnimObject = m_AnimObjects[i];
-        if (pAnimObject != nullptr) {
+        if (pAnimObject != NULL) {
             pAnimObject->UpdateFrame();
         }
     }
@@ -33,7 +33,7 @@ void nw::gfx::AnimBlender::UpdateFrame()
 // 0x0048C548 slot 0x10 (name is ours)
 void nw::gfx::AnimBlender::Release()
 {
-    m_pAnimGroup = nullptr;
+    m_pAnimGroup = NULL;
 }
 
 // 0x0048C554 slot 0x0C | slot vf_0x0C of nw::gfx::AnimBlender

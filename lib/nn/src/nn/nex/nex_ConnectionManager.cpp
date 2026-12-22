@@ -20,25 +20,18 @@ namespace nex {
 u32 ConnectionManager::s_DisconnectTimeout = 15000;
 
 namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
 // the router of the transport of the network
 inline Router* GetRouter()
 {
     Network* pNetwork = Network::GetInstance();
-    return (pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr)->GetRouter();
+    return (pNetwork != NULL ? pNetwork->m_pRootTransport : NULL)->GetRouter();
 }
 } // namespace
 
 // 0x0038625C
 bool nn::nex::ConnectionManager::Disconnect(nn::nex::CallContext* pContext, nn::nex::EndPoint* pEndPoint)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
@@ -57,14 +50,14 @@ bool nn::nex::ConnectionManager::ConnectImpl(nn::nex::CallContext* pContext, nn:
                                              const nn::nex::qList<nn::nex::StationURL>& urls, nn::nex::EndPoint** ppEndPoint, unsigned int timeout, bool unknown,
                                              nn::nex::JobConnectEndPoint** ppJob)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (!pContext->InitiateCall()) {
         return false;
     }
     JobConnectEndPoint* pJob = new JobConnectEndPoint(static_cast<Job::JobType>(m_JobType), this, pContext->m_Id, pConnectData, pReplyData, urls, ppEndPoint, timeout, unknown);
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
-    if (ppJob != nullptr) {
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
+    if (ppJob != NULL) {
         *ppJob = pJob;
     }
     return true;
@@ -98,7 +91,7 @@ bool nn::nex::ConnectionManager::ConnectionRequest(nn::nex::ConnectionOrientedSt
 bool nn::nex::ConnectionManager::FilterConnectionRequest(nn::nex::ConnectionOrientedStream* pStream, const nn::nex::StationURL* pURL, nn::nex::Buffer* pData,
                                                          nn::nex::EndPoint* pEndPoint)
 {
-    if (m_pFilter == nullptr) {
+    if (m_pFilter == NULL) {
         return true;
     }
     Buffer reply;
@@ -122,12 +115,12 @@ bool nn::nex::ConnectionManager::Connect(nn::nex::CallContext* pContext, const n
 {
     qList<StationURL> urls;
     urls.push_back(url);
-    return ConnectImpl(pContext, nullptr, nullptr, urls, ppEndPoint, timeout, false, ppJob);
+    return ConnectImpl(pContext, NULL, NULL, urls, ppEndPoint, timeout, false, ppJob);
 }
 
 // 0x0038678C | fefates:bytes-fuzzy [tier B]
 nn::nex::ConnectionManager::ConnectionManager(nn::nex::EndPointEventHandler* pHandler, nn::nex::Job::JobType jobType, bool unknown, bool isRoutingEnabled)
-    : m_State(String(L"ConnectionManager")), m_pFilter(nullptr), m_pHandler(pHandler), m_Unknown0x74(unknown), m_IsRoutingEnabled(isRoutingEnabled), m_JobType(jobType)
+    : m_State(String(L"ConnectionManager")), m_pFilter(NULL), m_pHandler(pHandler), m_Unknown0x74(unknown), m_IsRoutingEnabled(isRoutingEnabled), m_JobType(jobType)
 {
     m_FilterContext.m_Value = 0;
     m_IsAccepting = false;
@@ -172,18 +165,12 @@ void nn::nex::ConnectionManager::Receive(nn::nex::ConnectionOrientedStream* pStr
 // 0x005290F4 (name is ours)
 void nn::nex::ConnectionManager::DisconnectCompletion(nn::nex::EndPoint* pEndPoint, nn::nex::qResult result, const nn::nex::UserContext* pContext)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     CallContext* pCallContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(pContext->m_Value);
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         pCallContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
     pEndPoint->m_pStream->CloseEndPoint(pEndPoint);
-}
-
-// 0x0072C1E4 | fefates:bytes [tier B]
-bool nn::nex::ConnectionManager::IsTerminated() const
-{
-    return m_State.m_State == SystemComponent::STATE_TERMINATED;
 }
 
 } // namespace nex

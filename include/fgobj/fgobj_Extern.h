@@ -6,7 +6,7 @@
 #include "stage/stage_Api.h"
 #include "Sv/dSvApi.h"
 #include "fgobj/dFieldItemEffect.h"
-#include <cstring>
+#include <string.h>
 
 class AudioObjPlayer;
 class SvFgName;
@@ -17,7 +17,7 @@ struct SvPlayer;
 // until their owners are known).
 
 // the kinds of ground of GetGroundKind (names are ours, after the hole particles HOLESOIL/HOLESAND)
-enum GroundKind : s32
+enum GroundKind
 {
     GROUND_KIND_SOIL = 0,
     GROUND_KIND_SAND = 1,

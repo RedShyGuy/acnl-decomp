@@ -19,7 +19,11 @@ public:
     LocalDisconnectNetworkJob(); // 0x004206C0
     virtual ~LocalDisconnectNetworkJob(); // 0x00420748 slot 0x00
     // 0x00420704 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316A4 slot 0x14
+    // 0x007316A4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult WaitForCancel(); // 0x00420304
     common::ExecuteResult WaitDisconnectNetwork(); // 0x0042034C

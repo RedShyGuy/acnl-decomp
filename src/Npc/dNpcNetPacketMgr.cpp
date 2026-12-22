@@ -120,13 +120,13 @@ void Func29D4C8(NpcNetPacketMgr::Record* record, u8 index)
 }
 
 // 0x0029D4EC (name is ours)
-DECOMP_NOINLINE void SendRecord(NpcNetPacketMgr::Record* record, u8 index, bool shouldSend)
+void SendRecord(NpcNetPacketMgr::Record* record, u8 index, bool shouldSend)
 {
     netgame::UpdateState(static_cast<u8>(index + NpcNetPacketMgr::STATE_ID_FIRST), record, shouldSend);
 }
 
 // 0x0029D500 (name is ours)
-DECOMP_NOINLINE void ReceiveRecord(NpcNetPacketMgr::Record* record, u8 index)
+void ReceiveRecord(NpcNetPacketMgr::Record* record, u8 index)
 {
     *record = *GetStateRecord(index);
 }
@@ -140,7 +140,7 @@ void Func29D730(NpcNetPacketMgr::Record* record, u8 index)
     record->state = NpcNetPacketMgr::STATE_1;
     record->counter++;
     SendRecord(record, index, true);
-    NpcNetPacketMgr::Packet packet = {};
+    NpcNetPacketMgr::Packet packet = {0};
     packet.command = NpcNetPacketMgr::COMMAND_ASK_OWNER;
     packet.SetIndex(index);
     packet.player = record->owner;
@@ -150,7 +150,7 @@ void Func29D730(NpcNetPacketMgr::Record* record, u8 index)
 // 0x0029D7E4 (name is ours)
 void AskTime(u8 index)
 {
-    NpcNetPacketMgr::Packet packet = {};
+    NpcNetPacketMgr::Packet packet = {0};
     packet.command = NpcNetPacketMgr::COMMAND_ASK_TIME;
     packet.SetIndex(index);
     packet.player = netgame::GetMyPlayerNo();
@@ -172,7 +172,7 @@ void AskTime(u8 index)
 // 0x0029D910 (name is ours)
 void AskReset(NpcNetPacketMgr::Record* /* record */, u8 index)
 {
-    NpcNetPacketMgr::Packet packet = {};
+    NpcNetPacketMgr::Packet packet = {0};
     packet.command = NpcNetPacketMgr::COMMAND_ASK_RESET;
     packet.SetIndex(index);
     packet.player = netgame::GetMyPlayerNo();
@@ -193,7 +193,7 @@ void AskReset(NpcNetPacketMgr::Record* /* record */, u8 index)
 // 0x0029DA0C (name is ours)
 void NpcNetPacketMgr::OnPacket(u32 player, const Packet* data, u32 /* size */, u32 /* target */, u32 /* stage */)
 {
-    Packet reply = {};
+    Packet reply = {0};
     Packet packet = *data;
     NpcPermitBitMgr* permits = NpcPermitBitMgr::s_pInstance;
     switch (packet.command) {
@@ -307,7 +307,7 @@ void ReleaseRecord(NpcNetPacketMgr::Record* record, u8 index)
     record->state = NpcNetPacketMgr::STATE_1;
     record->counter++;
     SendRecord(record, index, true);
-    NpcNetPacketMgr::Packet packet = {};
+    NpcNetPacketMgr::Packet packet = {0};
     packet.command = NpcNetPacketMgr::COMMAND_ASK_HOST;
     packet.SetIndex(index);
     packet.player = record->owner;

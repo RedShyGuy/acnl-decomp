@@ -23,7 +23,11 @@ public:
     DisconnectStationJob(); // 0x00458884 | fefates:bytes [tier B]
     virtual ~DisconnectStationJob(); // 0x004588E8 slot 0x00
     // 0x004588D4 slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x007360A8 slot 0x14
+    // 0x007360A8 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
     // called when the station is gone (empty here; name is ours)
     virtual void OnDisconnected(nn::pia::transport::Station* pStation); // 0x0045841C slot 0x18
     virtual nn::Result StartupImpl(nn::pia::transport::Station* pStation); // 0x00458274 slot 0x1C | fefates:bytes

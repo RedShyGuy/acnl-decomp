@@ -61,7 +61,7 @@ namespace {
 const u32 s_RankShares[GROUP_NUM] = {55, 30, 13, 2};
 
 // (inline) the byte of the ranks of a kind (item::KIND_DUMMY_WALL / KIND_CARPET / KIND_DUMMY_FTR); other kinds get 27
-DECOMP_ALWAYS_INLINE u32 GetRanksOfKind(const SvTownDataUnkEE28* data, u8 kind)
+inline u32 GetRanksOfKind(const SvTownDataUnkEE28* data, u8 kind)
 {
     if (kind == item::KIND_DUMMY_WALL) {
         return data->ranks[0];
@@ -76,7 +76,7 @@ DECOMP_ALWAYS_INLINE u32 GetRanksOfKind(const SvTownDataUnkEE28* data, u8 kind)
 }
 
 // (inline) the group (item::GROUP_TOWN_0..3) that has a rank, from group 3 to group 0; 0 for none
-DECOMP_ALWAYS_INLINE u32 GetGroupOfRank(u32 ranks, u32 rank)
+inline u32 GetGroupOfRank(u32 ranks, u32 rank)
 {
     if ((ranks & 3) == rank) {
         return item::GROUP_TOWN_3;

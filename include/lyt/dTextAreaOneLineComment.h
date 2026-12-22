@@ -14,6 +14,6 @@ public:
     TextAreaOneLineComment(u32 unknown, s32 priority, sead::Heap* heap) : TextAreaOneLine(unknown, priority, heap) {}
     virtual ~TextAreaOneLineComment(); // 0x00507E8C slot 0x00
     // 0x00507E7C slot 0x04 (deleting dtor)
-    const char* GetLayoutName() override { return "key16_cmnt"; } // 0x0074793C slot 0x1C
+    const char* GetLayoutName() { return "key16_cmnt"; } // 0x0074793C slot 0x1C
 };
 } // namespace lyt

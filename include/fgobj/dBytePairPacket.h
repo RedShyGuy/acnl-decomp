@@ -10,7 +10,7 @@ namespace fgobj {
 // names are ours)
 struct BytePairPacket {
     // (inline; a copy for the packet handler)
-    DECOMP_EMIT_COPY BytePairPacket() : a(0), b(0) {} // 0x0059591C
+    BytePairPacket() : a(0), b(0) {} // 0x0059591C
 
     void Set(u8 a, u8 b); // 0x00595910
     void Send() const; // 0x005958FC

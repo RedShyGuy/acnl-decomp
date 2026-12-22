@@ -62,7 +62,7 @@ bool sead::FaderTaskBase::requestCreateTask(const TaskBase::CreateArg& arg)
         criticalSection->unlock();
         return false;
     }
-    mFromTask = nullptr;
+    mFromTask = NULL;
     mFrame = mFadeOutEnd;
     mFadeState = STATE_WAIT;
     mTransitionDone = false;
@@ -78,7 +78,7 @@ sead::MethodTreeNode* sead::FaderTaskBase::getMethodTreeNode(s32 methodType)
     if (methodType == 0 || methodType == 1) {
         return &mCalcNode;
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x005424B8 slot 0x60 (name is ours)
@@ -164,12 +164,12 @@ void sead::FaderTaskBase::calcCore_()
             mFromTask->pauseDraw(true);
             break;
         case TRANSITION_RETURN: {
-            TaskBase* task = mFromTask->parent() != nullptr ? mFromTask->parent()->val() : nullptr;
-            if (mToTask != nullptr) {
+            TaskBase* task = mFromTask->parent() != NULL ? mFromTask->parent()->val() : NULL;
+            if (mToTask != NULL) {
                 mTaskMgr->doDestroyTask_(mFromTask);
                 while (mToTask != task) {
                     mTaskMgr->doDestroyTask_(task);
-                    task = task->parent() != nullptr ? task->parent()->val() : nullptr;
+                    task = task->parent() != NULL ? task->parent()->val() : NULL;
                 }
             } else {
                 mTaskMgr->doDestroyTask_(mFromTask);
@@ -212,10 +212,10 @@ void sead::FaderTaskBase::calcCore_()
         mFadeState = STATE_IDLE;
         detachCalcImpl();
         detachDrawImpl();
-        if (mFromTask != nullptr) {
+        if (mFromTask != NULL) {
             mFromTask->mInternalFlag &= ~1u;
         }
-        if (mToTask != nullptr) {
+        if (mToTask != NULL) {
             mToTask->mInternalFlag &= ~1u;
         }
         break;
@@ -233,16 +233,16 @@ void sead::FaderTaskBase::pauseCalc(bool pause)
 
 // (out of line: the derived constructors call it)
 // 0x00542A1C | mk7dlp:bytes
-DECOMP_NOINLINE sead::FaderTaskBase::FaderTaskBase(const TaskConstructArg& arg, const char* name)
-    : TaskBase(arg, name), mTransition(TRANSITION_NONE), mFromTask(nullptr), mCreateArg(), mToTask(nullptr),
-      mCreatedSlot(this, &FaderTaskBase::onCreateTask_), mCalcNode(nullptr), mCalcCoreNode(nullptr), mFrame(0),
+sead::FaderTaskBase::FaderTaskBase(const TaskConstructArg& arg, const char* name)
+    : TaskBase(arg, name), mTransition(TRANSITION_NONE), mFromTask(NULL), mCreateArg(), mToTask(NULL),
+      mCreatedSlot(this, &FaderTaskBase::onCreateTask_), mCalcNode(NULL), mCalcCoreNode(NULL), mFrame(0),
       mFadeOutEnd(30), mWaitEnd(31), mFadeInEnd(61), mFadeValue(0.0f), mTransitionDone(false),
       mFadeState(STATE_IDLE)
 {
     mCalcNode.mINamableName = name;
     mCalcNode.pause(true);
     mCalcNode.bind(this, &FaderTaskBase::calc);
-    if (name != nullptr) {
+    if (name != NULL) {
         mCalcNode.mINamableName = name;
     }
     mCalcCoreNode.bind(this, &FaderTaskBase::calcCore_);

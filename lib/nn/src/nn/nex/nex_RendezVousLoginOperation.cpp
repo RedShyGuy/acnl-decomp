@@ -9,18 +9,6 @@ nn::nex::RendezVousLoginOperation::~RendezVousLoginOperation()
     // nothing to do
 }
 
-// 0x0072D598 slot 0x0C
-u32 nn::nex::RendezVousLoginOperation::GetTypeImpl() const
-{
-    return TYPE;
-}
-
-// 0x0072D570 slot 0x10
-const wchar_t* nn::nex::RendezVousLoginOperation::GetName() const
-{
-    return L"RendezVousLogin";
-}
-
 // 0x003B575C slot 0x14
 void nn::nex::RendezVousLoginOperation::vf_0x14()
 {

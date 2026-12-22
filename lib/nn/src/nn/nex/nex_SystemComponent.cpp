@@ -1,7 +1,8 @@
 #include "nn/nex/nex_SystemComponent.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_SpinTest.h"
-#include <cwchar>
+#include "nn/nex/nex_SourceFile.h"
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -121,7 +122,7 @@ nn::nex::qResult nn::nex::SystemComponent::WaitForTerminatedState(unsigned int t
     SpinTest spinTest(10, timeout);
     spinTest.m_Mode = SpinTest::MODE_STOP;
     while (TestState() != STATE_TERMINATED) {
-        if (!spinTest.SpinOnce(const_cast<wchar_t*>(L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/SystemComponent.cpp"),
+        if (!spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/SystemComponent.cpp")),
                                339, const_cast<wchar_t*>(L"TestState()!=Terminated"))) {
             break;
         }
@@ -199,7 +200,7 @@ nn::nex::SystemComponent::_State nn::nex::SystemComponent::TestState()
 }
 
 // 0x0037E3C8 | fefates:bytes [tier B]
-nn::nex::SystemComponent::SystemComponent(const nn::nex::String& name) : m_Name(name), m_State(STATE_CREATED), m_UseCount(0), m_pGroup(nullptr)
+nn::nex::SystemComponent::SystemComponent(const nn::nex::String& name) : m_Name(name), m_State(STATE_CREATED), m_UseCount(0), m_pGroup(NULL)
 {
 }
 
@@ -207,21 +208,9 @@ nn::nex::SystemComponent::SystemComponent(const nn::nex::String& name) : m_Name(
 // 0x0037E420 (deleting dtor)
 nn::nex::SystemComponent::~SystemComponent()
 {
-    if (m_pGroup != nullptr) {
-        m_pGroup = nullptr;
+    if (m_pGroup != NULL) {
+        m_pGroup = NULL;
     }
-}
-
-// 0x0072B6EC
-const wchar_t* nn::nex::SystemComponent::GetType() const
-{
-    return L"SystemComponent";
-}
-
-// 0x0072B714
-bool nn::nex::SystemComponent::IsAKindOf(const wchar_t* pType) const
-{
-    return wcscmp(L"SystemComponent", pType) == 0;
 }
 
 } // namespace nex

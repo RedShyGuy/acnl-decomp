@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_SkeletonUpdater.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nn/math/math_ARMv6.h"
 #include "nw/gfx/gfx_BillboardUpdater.h"
@@ -16,7 +16,7 @@ namespace {
 const f32 WORLD_SCALE_EPSILON = 1.00000011e-6f;
 
 // (inline) the world transform and matrix of one bone
-DECOMP_ALWAYS_INLINE void UpdateBoneWorld(const WorldMatrixUpdater& worldMatrixUpdater, Skeleton* pSkeleton, res::ResSkeleton resSkeleton,
+inline void UpdateBoneWorld(const WorldMatrixUpdater& worldMatrixUpdater, Skeleton* pSkeleton, res::ResSkeleton resSkeleton,
                                           bool isModelCoordinate, Skeleton::TransformArray* pLocalTransforms,
                                           Skeleton::TransformArray* pWorldTransforms, nn::math::MTX34* pWorldMatrix, int boneIdx,
                                           u8 scalingRule)

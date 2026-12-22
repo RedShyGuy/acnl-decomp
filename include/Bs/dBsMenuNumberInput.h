@@ -23,10 +23,10 @@ public:
     BsMenuNumberInput() : m_IsOkDisabled(1), m_SeOk(static_cast<SeID>(0)), m_Result(0) {}
     // 0x002C952C (deleting dtor)
     virtual ~BsMenuNumberInput(); // 0x002C953C slot 0x00
-    oml::framework::Result Initialize() override; // 0x002C8F88 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002C931C slot 0x18
-    oml::framework::Result Calc() override; // 0x002C9104 slot 0x24
-    oml::framework::Result Draw() override; // 0x002C8F58 slot 0x30
+    oml::framework::Result Initialize(); // 0x002C8F88 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002C931C slot 0x18
+    oml::framework::Result Calc(); // 0x002C9104 slot 0x24
+    oml::framework::Result Draw(); // 0x002C8F58 slot 0x30
 
     // the menu is open (read by other menus)
     static u8 s_IsOpen; // 0x00951008

@@ -8,7 +8,7 @@ u32 nw::anim::res::ResTextureAnim::Setup(os::IAllocator* /*pAllocator*/, gfx::re
 {
     u32 result = gfx::RESULT_SUCCESS;
     for (int i = 0; i < GetTextureCount(); ++i) {
-        if (GetTexture(i)->target.ToPtr() != nullptr) {
+        if (GetTexture(i)->target.ToPtr() != NULL) {
             continue;
         }
         gfx::res::ReferenceTarget<gfx::res::ResTexture> target =

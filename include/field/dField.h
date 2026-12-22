@@ -18,8 +18,8 @@ class Heap;
 class BgInfo
 {
 public:
-    DECOMP_EMIT_COPY BgInfo() : m_Name(BG_NAME_NONE) {} // 0x0057C898
-    DECOMP_EMIT_COPY ~BgInfo() {} // 0x0057C8A8
+    BgInfo() : m_Name(BG_NAME_NONE) {} // 0x0057C898
+    ~BgInfo() {} // 0x0057C8A8
 
     // (the block position is not used)
     bool Initialize(s32 blockX, s32 blockZ); // 0x0057C860
@@ -28,15 +28,15 @@ public:
     void SetName(SvBgName name); // 0x0057C874
 
     // the item of a unit of the block (NULL outside of the block or without the layer)
-    DECOMP_NOINLINE SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer); // 0x0075383C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer) const // 0x00753838
+    SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer); // 0x0075383C
+    const SvFgName* GetFg(s32 unitX, s32 unitZ, u8 layer) const // 0x00753838
     {
         return const_cast<BgInfo*>(this)->GetFg(unitX, unitZ, layer);
     }
     // places an item, not while the save data is written; false if the unit has no item
     bool SetFg(const SvFgName& fg, s32 unitX, s32 unitZ, u8 layer); // 0x0057C7C8
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvBgName GetName() const { return m_Name; } // 0x00753930
+    SvBgName GetName() const { return m_Name; } // 0x00753930
     // the same, inline (StrcPlaceCheck reads the name directly; name is ours)
     SvBgName GetNameInline() const { return m_Name; }
 
@@ -83,10 +83,10 @@ public:
 
     const FieldRect& GetBlockBounds() const { return m_BlockBounds; }
     const FieldRect& GetUnitBounds() const { return m_UnitBounds; }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBlockWidth() const { return m_BlockBounds.GetWidth(); }   // 0x00748F70
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBlockHeight() const { return m_BlockBounds.GetHeight(); } // 0x00748FC4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnitWidth() const { return m_UnitBounds.GetWidth(); }     // 0x007539AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnitHeight() const { return m_UnitBounds.GetHeight(); }   // 0x007539B4
+    s32 GetBlockWidth() const { return m_BlockBounds.GetWidth(); }   // 0x00748F70
+    s32 GetBlockHeight() const { return m_BlockBounds.GetHeight(); } // 0x00748FC4
+    s32 GetUnitWidth() const { return m_UnitBounds.GetWidth(); }     // 0x007539AC
+    s32 GetUnitHeight() const { return m_UnitBounds.GetHeight(); }   // 0x007539B4
 
     // the block (NULL outside of the field)
     BgInfo* GetBg(s32 blockX, s32 blockZ); // 0x00316F40

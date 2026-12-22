@@ -84,7 +84,7 @@ nw::snd::internal::FsFileStream::FsFileStream(const char* pPath, u32 offset, u32
       m_IsOwnFileReader(true)
 {
     if (!m_FileReader.Initialize(pPath, isTry)) {
-        if (m_pCallback != nullptr) {
+        if (m_pCallback != NULL) {
             m_pCallback(m_FileReader.m_Result, m_pCallbackArg);
         }
         return;

@@ -12,10 +12,10 @@ public:
     PikohanBuilder(Field* field, sead::Random* random, TourData* tourData) : BasicBuilder(field, random, tourData)
     {
     }
-    ~PikohanBuilder() override;
-    void SetupBlocks() override;
-    void Setup10() override;
-    void SetupItems() override;
+    ~PikohanBuilder();
+    void SetupBlocks();
+    void Setup10();
+    void SetupItems();
 };
 ASSERT_SIZE(PikohanBuilder, 0x10);
 } // namespace isfactory

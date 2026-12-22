@@ -23,7 +23,6 @@ public:
     {
     }
 
-    Matrix34(const Matrix34&) = default;
     // (an assignment calls Matrix34CalcCtr::copy, e.g. ptcl::EmitterSet::setMtx)
     Matrix34& operator=(const Matrix34& m)
     {

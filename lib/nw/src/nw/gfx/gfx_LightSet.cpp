@@ -6,10 +6,10 @@ namespace nw {
 namespace gfx {
 namespace {
 // (inline) a light set with room for the vertex lights: a fixed array, or one that grows (name is ours)
-DECOMP_ALWAYS_INLINE LightSet* CreateLightSet(res::ResLightSet resLightSet, bool isFixedSizeMemory, s32 maxVertexLights, os::IAllocator* pAllocator)
+inline LightSet* CreateLightSet(res::ResLightSet resLightSet, bool isFixedSizeMemory, s32 maxVertexLights, os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(LightSet), 4);
-    LightSet* pLightSet = pMemory != nullptr ? new (pMemory) LightSet(pAllocator, resLightSet) : nullptr;
+    LightSet* pLightSet = pMemory != NULL ? new (pMemory) LightSet(pAllocator, resLightSet) : NULL;
     if (isFixedSizeMemory && maxVertexLights != 0) {
         void* pBuffer = pAllocator->Alloc(maxVertexLights * sizeof(Light*), 4);
         ut::MoveArray<Light*> vertexLights(pBuffer, maxVertexLights, pAllocator);
@@ -23,7 +23,7 @@ DECOMP_ALWAYS_INLINE LightSet* CreateLightSet(res::ResLightSet resLightSet, bool
 } // namespace
 
 // 0x009760D4
-const TypeInfo nw::gfx::LightSet::s_TypeInfo(nullptr);
+const TypeInfo nw::gfx::LightSet::s_TypeInfo(NULL);
 
 // sets s_TypeInfo
 // 0x0079673C (static initializer)

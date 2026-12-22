@@ -17,11 +17,11 @@ class _DDL_DataStoreReqGetInfoV1 : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreReqGetInfoV1() : m_StructureVersion(0), m_RequestHeaders(0), m_RootCaCert(0) {}
-    virtual ~_DDL_DataStoreReqGetInfoV1(); // 0x003BBDFC slot 0x00
-    // 0x003BBDC4 slot 0x04 (deleting dtor)
+    // 0x003BBDC4 (deleting dtor)
+    virtual ~_DDL_DataStoreReqGetInfoV1() {} // 0x003BBDFC slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreReqGetInfoV1& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreReqGetInfoV1& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -29,7 +29,7 @@ public:
             start = DDLStructure::BeginAdd(pMessage, data.m_StructureVersion);
         }
         _Type_string::Add(pMessage, data.m_Url);
-        _Type_qvector<DDLClassMetaType<DataStoreKeyValue>>::Add(pMessage, data.m_RequestHeaders);
+        _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Add(pMessage, data.m_RequestHeaders);
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Size), sizeof(u32));
         _Type_qvector<_Type_byte>::Add(pMessage, data.m_RootCaCert);
         if (!isWithoutHeader) {
@@ -37,7 +37,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfoV1* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreReqGetInfoV1* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
@@ -53,7 +53,7 @@ public:
         if (pMessage->m_IsError) {
             return;
         }
-        _Type_qvector<DDLClassMetaType<DataStoreKeyValue>>::Extract(pMessage, &pData->m_RequestHeaders);
+        _Type_qvector<DDLClassMetaType<DataStoreKeyValue> >::Extract(pMessage, &pData->m_RequestHeaders);
         if (pMessage->m_IsError) {
             return;
         }

@@ -20,7 +20,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::Complet
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -41,7 +41,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::Unregis
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     // the other matchmake session of a joint session (the "buffer") goes first
@@ -65,7 +65,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::Unregis
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -90,7 +90,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::WaitUnr
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -109,7 +109,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchDestroySessionJob::WaitUnr
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     session::Session* pSession = session::Session::s_pInstance;
@@ -140,12 +140,6 @@ nn::pia::inet::NexMatchDestroySessionJob::~NexMatchDestroySessionJob()
 void nn::pia::inet::NexMatchDestroySessionJob::Cleanup()
 {
     DestroySessionJob::Cleanup();
-}
-
-// 0x0072F850
-void nn::pia::inet::NexMatchDestroySessionJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

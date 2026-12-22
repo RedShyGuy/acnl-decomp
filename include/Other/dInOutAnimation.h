@@ -23,7 +23,7 @@ class InOutAnimation
 {
 public:
     // the animation that runs (m_State)
-    enum State : u8
+    enum State
     {
         STATE_IN = 0,
         STATE_OUT = 1,

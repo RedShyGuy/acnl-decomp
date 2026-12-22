@@ -1,4 +1,5 @@
 #include "nn/nex/nex_PRUDPMessageV1.h"
+#include "byteswap.h"
 #include "nn/nex/nex_ByteStream.h"
 #include "nn/nex/nex_Key.h"
 #include "nn/nex/nex_LiteByteStream.h"
@@ -6,22 +7,10 @@
 #include "nn/nex/nex_PacketOut.h"
 #include "nn/nex/nex_Platform.h"
 #include "nn/nex/nex_SignatureBytes.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
-namespace {
-// (inline) the position moves by size; false behind the end
-inline bool Skip(ByteStream* pStream, u32 size)
-{
-    u32 position = pStream->m_Position + size;
-    if (position > pStream->m_pBuffer->m_ContentSize) {
-        return false;
-    }
-    pStream->m_Position = position;
-    return true;
-}
-} // namespace
 
 // 0x00372710 | fefates:bytes
 bool nn::nex::PRUDPMessageV1::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int* pSize)
@@ -35,7 +24,7 @@ bool nn::nex::PRUDPMessageV1::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
     if (!HeaderParse(pStream, pPacket, optionsSize, payloadSize)) {
         return false;
     }
-    if (!Skip(pStream, SIGNATURE_SIZE) || !Skip(pStream, optionsSize)) {
+    if (!pStream->Skip(SIGNATURE_SIZE) || !pStream->Skip(optionsSize)) {
         return false;
     }
     u32 end = pStream->m_Position + payloadSize;
@@ -43,7 +32,7 @@ bool nn::nex::PRUDPMessageV1::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
         return false;
     }
     pStream->m_Position = end;
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = end - start;
     }
     return true;
@@ -53,12 +42,12 @@ bool nn::nex::PRUDPMessageV1::FastUnpack(nn::nex::ByteStream* pStream, nn::nex::
 bool nn::nex::PRUDPMessageV1::HeaderParse(nn::nex::ByteStream* pStream, nn::nex::PacketIn* pPacket, unsigned int& optionsSize, unsigned int& payloadSize)
 {
     // the magic
-    if (!Skip(pStream, sizeof(MAGIC_0) + sizeof(MAGIC_1))) {
+    if (!pStream->Skip(sizeof(MAGIC_0) + sizeof(MAGIC_1))) {
         return false;
     }
     if (pPacket->m_IsHeaderV1Valid) {
         pPacket->m_IsHeaderV1Valid = true;
-        if (!Skip(pStream, sizeof(Packet::HeaderV1))) {
+        if (!pStream->Skip(sizeof(Packet::HeaderV1))) {
             return false;
         }
         optionsSize = pPacket->m_HeaderV1.m_OptionsSize;
@@ -141,7 +130,7 @@ bool nn::nex::PRUDPMessageV1::OptionUnpack(nn::nex::ByteStream* pStream, nn::nex
         }
         default:
             // (an unknown option is skipped)
-            if (!Skip(pStream, length)) {
+            if (!pStream->Skip(length)) {
                 return false;
             }
             break;
@@ -279,14 +268,14 @@ void nn::nex::PRUDPMessageV1::CalcSignatureHelper(const nn::nex::Packet* pPacket
     case 1: {
         // the address and the port of the peer
         KeyedChecksumAlgorithm* pAlgorithm = Stream::GetSettings(type)->m_pChecksumAlgorithm;
-        if (pAlgorithm == nullptr) {
+        if (pAlgorithm == NULL) {
             memset(signature.m_Data, SIGNATURE_FILL_NO_ALGORITHM, SIGNATURE_SIZE);
             return;
         }
         LiteByteStream<6> address;
-        u32 ip = __builtin_bswap32(pPacket->m_Address.m_SockAddr.m_Address);
+        u32 ip = ByteSwap32(pPacket->m_Address.m_SockAddr.m_Address);
         address.m_Buffer.AppendData(&ip, sizeof(ip), address.m_Buffer.m_Size);
-        u16 port = __builtin_bswap16(pPacket->m_Address.m_SockAddr.m_Port);
+        u16 port = ByteSwap16(pPacket->m_Address.m_SockAddr.m_Port);
         address.m_Buffer.AppendData(&port, sizeof(port), address.m_Buffer.m_Size);
         const u8* data[1] = {address.m_Buffer.m_Data};
         u32 sizes[1] = {address.m_Buffer.m_Size};
@@ -301,13 +290,13 @@ void nn::nex::PRUDPMessageV1::CalcSignatureHelper(const nn::nex::Packet* pPacket
         // the header, the key (6), the key sum and the received signature (not 7), the options and
         // the payload
         KeyedChecksumAlgorithm* pAlgorithm = Stream::GetSettings(type)->m_pChecksumAlgorithm;
-        if (pAlgorithm == nullptr) {
+        if (pAlgorithm == NULL) {
             memset(signature.m_Data, SIGNATURE_FILL_NO_ALGORITHM, SIGNATURE_SIZE);
             return;
         }
-        const u8* data[5] = {&pPacket->m_HeaderV1.m_SourcePort, nullptr};
+        const u8* data[5] = {&pPacket->m_HeaderV1.m_SourcePort, NULL};
         u32 sizes[5] = {8, 0};
-        if (method == 6 && pKey != nullptr) {
+        if (method == 6 && pKey != NULL) {
             data[1] = pKey->GetContentPtr();
             sizes[1] = pKey->GetLength();
         }
@@ -318,7 +307,7 @@ void nn::nex::PRUDPMessageV1::CalcSignatureHelper(const nn::nex::Packet* pPacket
             extra.m_Buffer.AppendData(&keySum, sizeof(keySum), extra.m_Buffer.m_Size);
         }
         bool isReceivedSkipped = false;
-        if (pReceived != nullptr && (typeFlags & Packet::TYPE_MASK) != Packet::TYPE_SYN) {
+        if (pReceived != NULL && (typeFlags & Packet::TYPE_MASK) != Packet::TYPE_SYN) {
             if (method == 4 && (typeFlags & Packet::TYPE_MASK) == Packet::TYPE_CONNECT) {
                 isReceivedSkipped = true;
             } else if ((typeFlags & 0x200) == 0 && (typeFlags & 0x400) == 0 && (typeFlags & Packet::TYPE_MASK) != 5 && pReceived->m_Size != 0) {
@@ -326,7 +315,7 @@ void nn::nex::PRUDPMessageV1::CalcSignatureHelper(const nn::nex::Packet* pPacket
             }
         }
         if (method == 7 && !isReceivedSkipped) {
-            data[2] = nullptr;
+            data[2] = NULL;
             sizes[2] = 0;
         } else {
             data[2] = extra.m_Buffer.m_Data;
@@ -336,15 +325,15 @@ void nn::nex::PRUDPMessageV1::CalcSignatureHelper(const nn::nex::Packet* pPacket
             data[3] = pPacket->m_Options.m_Buffer.m_Data;
             sizes[3] = pPacket->m_Options.m_Buffer.m_Size;
         } else {
-            data[3] = nullptr;
+            data[3] = NULL;
             sizes[3] = 0;
         }
         Buffer* pPayload = pPacket->m_pPayload;
-        if (pPayload != nullptr && pPayload->m_ContentSize != 0) {
+        if (pPayload != NULL && pPayload->m_ContentSize != 0) {
             data[4] = pPayload->m_pData + pPayload->m_HeaderSize;
             sizes[4] = pPayload->m_ContentSize;
         } else {
-            data[4] = nullptr;
+            data[4] = NULL;
             sizes[4] = 0;
         }
         pAlgorithm->ComputeChecksum(data, sizes, 5, signature);
@@ -378,7 +367,7 @@ int nn::nex::PRUDPMessageV1::CalcExpectedSignature(const nn::nex::Packet* pPacke
 // 0x00373414
 nn::nex::PRUDPMessageInterface::SignatureMethod nn::nex::PRUDPMessageV1::DecideSignatureMethod(const nn::nex::Packet* pPacket, nn::nex::Stream::Type type, bool isOutgoing)
 {
-    if (Stream::GetSettings(type)->m_pChecksumAlgorithm == nullptr) {
+    if (Stream::GetSettings(type)->m_pChecksumAlgorithm == NULL) {
         return static_cast<SignatureMethod>(0);
     }
     u32 packetType = pPacket->GetType();
@@ -396,7 +385,7 @@ nn::nex::PRUDPMessageInterface::SignatureMethod nn::nex::PRUDPMessageV1::DecideS
 // 0x00373480 | fefates:callseq
 bool nn::nex::PRUDPMessageV1::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStream* pStream)
 {
-    Buffer* pData = nullptr;
+    Buffer* pData = NULL;
     bool isOwned = false;
     u16 payloadSize = 0;
     Stream::Type streamType = static_cast<Stream::Type>(pPacket->GetStreamType());
@@ -418,20 +407,20 @@ bool nn::nex::PRUDPMessageV1::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStr
             return false;
         }
     }
-    if (pPacket->m_pPayload != nullptr) {
+    if (pPacket->m_pPayload != NULL) {
         // the payload compressed and encrypted with the algorithms of the stream type
         pData = pPacket->m_pPayload;
         CompressionAlgorithm* pCompression = Stream::GetSettings(streamType)->m_pCompressionAlgorithm;
-        if (pCompression != nullptr) {
+        if (pCompression != NULL) {
             pData = new Buffer(pPacket->m_pPayload->m_ContentSize + 64);
             pCompression->Compress(*pPacket->m_pPayload, pData);
             isOwned = true;
         }
         EncryptionAlgorithm* pEncryption = Stream::GetSettings(streamType)->m_pEncryptionAlgorithm;
-        if (pEncryption != nullptr) {
+        if (pEncryption != NULL) {
             Buffer* pEncrypted = new Buffer(pData->m_ContentSize);
             pEncryption->Encrypt(*pData, pEncrypted);
-            if (isOwned && pData != nullptr) {
+            if (isOwned && pData != NULL) {
                 delete pData;
             }
             pData = pEncrypted;
@@ -464,11 +453,11 @@ bool nn::nex::PRUDPMessageV1::Pack(nn::nex::PacketOut* pPacket, nn::nex::ByteStr
             return false;
         }
     }
-    if (pPacket->m_pPayload != nullptr) {
+    if (pPacket->m_pPayload != NULL) {
         pStream->m_pBuffer->AppendData(pData->m_pData + pData->m_HeaderSize, pData->m_ContentSize, static_cast<unsigned>(-1));
     }
     pPacket->m_Unknown0x134 = pStream->m_pBuffer->m_ContentSize;
-    if (isOwned && pData != nullptr) {
+    if (isOwned && pData != NULL) {
         delete pData;
     }
     return true;
@@ -515,11 +504,11 @@ bool nn::nex::PRUDPMessageV1::Unpack(nn::nex::ByteStream* pStream, nn::nex::Pack
             }
             if (pPacket->m_pPayload->m_ContentSize != 0) {
                 EncryptionAlgorithm* pEncryption = Stream::GetSettings(streamType)->m_pEncryptionAlgorithm;
-                if (pEncryption != nullptr) {
+                if (pEncryption != NULL) {
                     pEncryption->Decrypt(pPacket->m_pPayload);
                 }
                 CompressionAlgorithm* pCompression = Stream::GetSettings(streamType)->m_pCompressionAlgorithm;
-                if (pCompression != nullptr) {
+                if (pCompression != NULL) {
                     Buffer* pData = pPacket->m_pPayload;
                     int result;
                     {
@@ -535,7 +524,7 @@ bool nn::nex::PRUDPMessageV1::Unpack(nn::nex::ByteStream* pStream, nn::nex::Pack
             }
         }
     }
-    if (pSize != nullptr) {
+    if (pSize != NULL) {
         *pSize = pStream->m_Position;
     }
     return isUnpacked;

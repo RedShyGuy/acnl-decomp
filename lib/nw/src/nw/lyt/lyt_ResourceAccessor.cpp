@@ -24,7 +24,7 @@ TextureInfo nw::lyt::ResourceAccessor::LoadTexture(const char* name)
 {
     u32 texSize = 0;
     void* pTexRes = GetResource(RESOURCE_TYPE_TEXTURE, name, &texSize);
-    if (pTexRes == nullptr || texSize == 0) {
+    if (pTexRes == NULL || texSize == 0) {
         return TextureInfo();
     }
     const TextureInfo texInfo = lyt::LoadTexture(pTexRes, texSize, 0);
@@ -39,17 +39,17 @@ font::Font* nw::lyt::ResourceAccessor::LoadFont(const char* name)
 {
     u32 fontSize = 0;
     void* pFontRes = GetResource(RESOURCE_TYPE_FONT, name, &fontSize);
-    if (pFontRes == nullptr || fontSize == 0) {
-        return nullptr;
+    if (pFontRes == NULL || fontSize == 0) {
+        return NULL;
     }
 
     font::ResFont* pResFont = Layout::NewObj<font::ResFont>();
-    if (pResFont == nullptr) {
-        return nullptr;
+    if (pResFont == NULL) {
+        return NULL;
     }
     if (!pResFont->SetResource(pFontRes)) {
         Layout::DeleteObj(pResFont);
-        return nullptr;
+        return NULL;
     }
     pResFont->SetDrawBuffer(Layout::AllocMemory(font::ResFont::GetDrawBufferSize(pFontRes)));
     return pResFont;

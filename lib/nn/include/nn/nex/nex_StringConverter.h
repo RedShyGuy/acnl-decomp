@@ -24,8 +24,8 @@ public:
     // (inline) frees the buffer
     void ReleaseBuffer()
     {
-        if (m_pBuffer != nullptr) {
-            MemoryManager::FreeInline(reinterpret_cast<u32*>(m_pBuffer) - 1);
+        if (m_pBuffer != NULL) {
+            MemoryManager::Free(reinterpret_cast<u32*>(m_pBuffer) - 1);
         }
     }
 

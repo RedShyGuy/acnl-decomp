@@ -8,8 +8,8 @@ template <typename T>
 class Vector2
 {
 public:
-    Vector2() = default;
-    constexpr Vector2(T x_, T y_) : x(x_), y(y_) {}
+    Vector2() {}
+    Vector2(T x_, T y_) : x(x_), y(y_) {}
 
     static const Vector2 zero;
     static const Vector2 ones;

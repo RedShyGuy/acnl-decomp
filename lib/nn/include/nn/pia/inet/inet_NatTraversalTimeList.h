@@ -33,12 +33,12 @@ class NatTraversalTimeList : public ::nn::pia::common::FixedObjList<nn::pia::ine
 public:
     // (inline)
     NatTraversalTimeList() { ClearNodes(); }
-    virtual ~NatTraversalTimeList(); // 0x004000D4 slot 0x00
+    virtual ~NatTraversalTimeList() { ClearNodes(); } // 0x004000D4 slot 0x00
     // 0x00400064 slot 0x04 (deleting dtor)
 
     // updates the entry of the location or adds one
     void Add(const nn::pia::inet::NatTraversalTime& time); // 0x003FFE2C | fefates:bytes-fuzzy [tier B]
-    DECOMP_NOINLINE NatTraversalTime* Find(const nn::pia::transport::StationLocation& location); // 0x003FFF40 | fefates:bytes [tier B]
+    NatTraversalTime* Find(const nn::pia::transport::StationLocation& location); // 0x003FFF40 | fefates:bytes [tier B]
     void Remove(const nn::pia::transport::StationLocation& location); // 0x003FFFB0 | fefates:bytes [tier B]
 
     // (inline; name is ours) the same station key or the same address and port

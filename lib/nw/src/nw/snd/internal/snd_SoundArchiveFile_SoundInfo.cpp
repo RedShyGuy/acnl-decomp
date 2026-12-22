@@ -98,7 +98,7 @@ const void* nw::snd::internal::SoundArchiveFile::SoundInfo::GetSound3DInfo() con
 {
     u32 offset;
     if (!optionParams.GetValue(&offset, OPTION_SOUND_3D)) {
-        return nullptr;
+        return NULL;
     }
     return reinterpret_cast<const u8*>(this) + offset;
 }

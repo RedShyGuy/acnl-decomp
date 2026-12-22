@@ -14,14 +14,14 @@
 namespace HeapInit {
 namespace {
 // an ExpHeap of parent at its front (inline)
-DECOMP_ALWAYS_INLINE sead::ExpHeap* CreateExpHeap(u32 size, const char* name, sead::Heap* parent, bool enableLock)
+inline sead::ExpHeap* CreateExpHeap(u32 size, const char* name, sead::Heap* parent, bool enableLock)
 {
     return sead::ExpHeap::create(size, name, parent, sead::Heap::HEAP_DIRECTION_FORWARD, enableLock);
 }
 
 // the heap is destroyed and the variable cleared (inline)
 template <typename T>
-DECOMP_ALWAYS_INLINE void DestroyHeap(T*& heap)
+inline void DestroyHeap(T*& heap)
 {
     heap->destroy();
     heap = NULL;
@@ -29,7 +29,7 @@ DECOMP_ALWAYS_INLINE void DestroyHeap(T*& heap)
 
 // the same for a variable that may be NULL (inline)
 template <typename T>
-DECOMP_ALWAYS_INLINE void DestroyHeapIfAny(T*& heap)
+inline void DestroyHeapIfAny(T*& heap)
 {
     if (heap != NULL) {
         heap->destroy();

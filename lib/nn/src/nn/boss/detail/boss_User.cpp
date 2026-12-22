@@ -9,8 +9,8 @@ nn::Result nn::boss::detail::User::InitializeSession(unsigned long long programI
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = ipc::COMMAND_INITIALIZE_SESSION;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
-    command[3] = ipc::DESCRIPTOR_PROCESS_ID;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
+    nn::os::detail::SetIpcProcessId(&command[3]);
     return ipc::Send(m_Session, command);
 }
 
@@ -41,7 +41,7 @@ nn::Result nn::boss::detail::User::GetTaskState(const unsigned char* pTaskId, un
 // 0x0046EAA0 | nintendogs:callgraph [tier A]
 nn::Result nn::boss::detail::User::RegisterTask(const unsigned char* pTaskId, unsigned size, unsigned char hasOption, unsigned char option)
 {
-    return ipc::RegisterTaskCommand(m_Session, ipc::COMMAND_REGISTER_TASK, pTaskId, size, hasOption, option);
+    return ipc::RegisterTask(m_Session, pTaskId, size, hasOption, option);
 }
 
 // 0x0046EAF4 | fefates:callgraph [tier A]
@@ -137,7 +137,7 @@ nn::Result nn::boss::detail::User::SendPropertyHandle(nn::boss::PropertyType typ
 // 0x0046EF4C | nintendogs:callgraph [tier A]
 nn::Result nn::boss::detail::User::StartTaskImmediate(const unsigned char* pTaskId, unsigned size)
 {
-    return ipc::StartTaskCommand(m_Session, ipc::COMMAND_START_TASK_IMMEDIATE, pTaskId, size);
+    return ipc::StartTaskImmediate(m_Session, pTaskId, size);
 }
 
 // 0x0046EF8C | nintendogs:callgraph [tier A]
@@ -167,13 +167,13 @@ nn::Result nn::boss::detail::User::GetTaskServiceStatus(const unsigned char* pTa
 // 0x0046F0A0 | tier C
 nn::Result nn::boss::detail::User::RegisterImmediateTask(const unsigned char* pTaskId, unsigned int size, unsigned char hasOption, unsigned char option)
 {
-    return ipc::RegisterTaskCommand(m_Session, ipc::COMMAND_REGISTER_IMMEDIATE_TASK, pTaskId, size, hasOption, option);
+    return ipc::RegisterImmediateTask(m_Session, pTaskId, size, hasOption, option);
 }
 
 // 0x0046F0F4 | nintendogs:callgraph [tier A]
 nn::Result nn::boss::detail::User::StartTask(const unsigned char* pTaskId, unsigned size)
 {
-    return ipc::StartTaskCommand(m_Session, ipc::COMMAND_START_TASK, pTaskId, size);
+    return ipc::StartTask(m_Session, pTaskId, size);
 }
 
 } // namespace detail

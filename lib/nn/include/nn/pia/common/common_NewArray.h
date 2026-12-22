@@ -14,10 +14,10 @@ namespace nn {
 namespace pia {
 namespace common {
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewArray(u32 num)
+inline T* NewArray(u32 num)
 {
     T* p = static_cast<T*>(pead::AllocMemory(num * sizeof(T), HeapManager::GetHeap()));
-    if (p != nullptr) {
+    if (p != NULL) {
         for (u32 i = 0; i < num; i++) {
             ::new (&p[i]) T();
         }
@@ -27,10 +27,10 @@ DECOMP_ALWAYS_INLINE T* NewArray(u32 num)
 
 // the same with an alignment (operator new(size, heap, alignment))
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewArray(u32 num, int alignment)
+inline T* NewArray(u32 num, int alignment)
 {
     T* p = static_cast<T*>(::operator new(num * sizeof(T), HeapManager::GetHeap(), alignment));
-    if (p != nullptr) {
+    if (p != NULL) {
         for (u32 i = 0; i < num; i++) {
             ::new (&p[i]) T();
         }
@@ -39,7 +39,7 @@ DECOMP_ALWAYS_INLINE T* NewArray(u32 num, int alignment)
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE void DeleteArray(T* p)
+inline void DeleteArray(T* p)
 {
     u32 num = pead::GetMemoryBlockInfo(p) / sizeof(T);
     for (u32 i = 0; i < num; i++) {
@@ -50,14 +50,14 @@ DECOMP_ALWAYS_INLINE void DeleteArray(T* p)
 // one object on the current pia heap (null if the heap is full), and its release with the
 // virtual destructor (pia local; names are ours)
 template <typename T>
-DECOMP_ALWAYS_INLINE T* NewObject()
+inline T* NewObject()
 {
     void* p = pead::AllocMemory(sizeof(T), HeapManager::GetHeap());
     return ::new (p) T();
 }
 
 template <typename T>
-DECOMP_ALWAYS_INLINE void DeleteObject(T* p)
+inline void DeleteObject(T* p)
 {
     p->~T();
     pead::FreeMemory(p);

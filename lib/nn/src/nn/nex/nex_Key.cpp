@@ -19,7 +19,7 @@ inline wchar_t ValueToDigit(u32 value)
 unsigned char* nn::nex::Key::PrepareContentPtr(unsigned int size)
 {
     m_Data.resize(size, 0);
-    return m_Data.m_pBegin;
+    return m_Data.begin();
 }
 
 // 0x003CC840 | mk7dlp:callseq-callee [tier A]
@@ -33,7 +33,7 @@ nn::nex::Key::Key(const unsigned char* pData, unsigned size) : m_Data(size)
 // 0x003CC8A4 | fefates:bytes [tier B]
 nn::nex::Key::Key(const nn::nex::String& string)
 {
-    u32 size = string.GetLengthInline() / 2;
+    u32 size = string.GetLength() / 2;
     m_Data.resize(size, 0);
     for (u32 i = 0; i < size; i++) {
         u8 high = DigitToValue(string.m_pString[i * 2]);
@@ -64,9 +64,14 @@ nn::nex::Key::~Key()
 // 0x003CCB14 | fefates:bytes [tier B]
 nn::nex::Key& nn::nex::Key::operator=(const nn::nex::Key& other)
 {
-    // (the vector's operator= inline here; the other users call it out of line)
-    m_Data.AssignInline(other.m_Data);
+    m_Data = other.m_Data;
     return *this;
+}
+
+// 0x0072DF34 | fefates:bytes [tier B]
+const unsigned char* nn::nex::Key::GetContentPtr() const
+{
+    return m_Data.begin() != m_Data.end() ? m_Data.begin() : NULL;
 }
 
 // 0x0072DF4C | fefates:bytes [tier B]
@@ -90,5 +95,10 @@ nn::nex::String nn::nex::Key::ToString() const
     return string;
 }
 
+// 0x0072E078 | fefates:bytes [tier C]
+u32 nn::nex::Key::GetLength() const
+{
+    return m_Data.end() - m_Data.begin();
+}
 } // namespace nex
 } // namespace nn

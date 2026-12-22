@@ -6,13 +6,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003B1A2C slot 0x00
-// 0x003B1A1C (deleting dtor)
-nn::nex::_DDL_AutoMatchmakeParam::~_DDL_AutoMatchmakeParam()
-{
-    // nothing to do
-}
-
 // 0x003B18C4 (name is ours)
 void nn::nex::_DDL_AutoMatchmakeParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_AutoMatchmakeParam& data)
 {

@@ -1,7 +1,7 @@
 #include "Sound/dSoundSongQueue.h"
 #include "Sound/dSoundKKInfo.h"
 #include "sead/seadRandom.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the scores of the songs

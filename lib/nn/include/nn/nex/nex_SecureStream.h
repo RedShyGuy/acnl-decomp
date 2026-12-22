@@ -35,7 +35,7 @@ public:
     virtual nn::nex::EndPoint* FindEndPointByPrincipalID(unsigned principalId); // 0x00360A58 slot 0x30
     virtual u32 GetNumberOfConnectionIDs(); // 0x00360A68 slot 0x34
     virtual nn::nex::EndPoint* FindEndPointByConnectionID(unsigned connectionId); // 0x00360A48 slot 0x38
-    virtual nn::nex::qVector<u32> GetConnectionIDs(); // 0x0072A5F4 slot 0x3C
+    virtual nn::nex::qVector<u32> GetConnectionIDs() { return m_pStream->GetConnectionIDs(); } // 0x0072A5F4 slot 0x3C
     virtual void CloseEndPoint(nn::nex::EndPoint* pEndPoint); // 0x00360948 slot 0x40 | fefates:bytes
     virtual void Lock(); // 0x00360A38 slot 0x44
     virtual void Unlock(); // 0x00360A94 slot 0x48

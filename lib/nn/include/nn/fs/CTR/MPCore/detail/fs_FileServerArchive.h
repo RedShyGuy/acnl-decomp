@@ -38,7 +38,16 @@ public:
     virtual nn::Result GetPriority(s32* priority); // 0x003482E4 slot 0x28
     virtual nn::Result GetFreeBytes(s64* freeBytes); // 0x003480E8 slot 0x2C
     virtual void DeleteObject(); // 0x00348098 slot 0x30 | nintendogs:bytes
-    virtual ~FileServerArchive(); // 0x00348938 slot 0x34 | nintendogs:bytes
+    // 0x00348938 slot 0x34 | nintendogs:bytes
+    virtual ~FileServerArchive()
+    {
+        if (mArchive != 0) {
+            GetIpcFileSystem().CloseArchive(mArchive);
+            mArchive = 0;
+        }
+        // the session belongs to the file system, ~HandleObject must not close it
+        mHandle = nn::Handle();
+    }
 
     // the archive handle of the FS service (inline; name is ours)
     u64 GetArchiveHandle() const { return mArchive; }

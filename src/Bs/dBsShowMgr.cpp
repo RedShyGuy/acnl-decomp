@@ -99,7 +99,7 @@ const f32 SHOW_SIZE_BASE = 40.0f;
 const f32 SHOW_SIZE_RANGE = 20.0f;
 
 // the show parameters of a fish or insect (other ids: the first)
-DECOMP_ALWAYS_INLINE const BsShowMgr::ShowParam* GetShowParam(u32 id)
+inline const BsShowMgr::ShowParam* GetShowParam(u32 id)
 {
     if (id >= BsShowMgr::SHOW_PARAM_NUM) {
         id = 0;
@@ -114,21 +114,21 @@ const u32 INSECT_ID_BEE = SvFgName::NAME_BEE - SvFgName::NAME_COMMON_BUTTERFLY;
 const u32 INSECT_ID_FLEA = SvFgName::NAME_FLEA - SvFgName::NAME_COMMON_BUTTERFLY;
 
 // an insect or another item that is shown like one
-DECOMP_ALWAYS_INLINE bool IsInsectKind(item::Kind kind)
+inline bool IsInsectKind(item::Kind kind)
 {
     return kind == item::KIND_INSECT || kind == item::KIND_SNOW_CRYSTAL || kind == item::KIND_FEATHER ||
            kind == item::KIND_AMULET || kind == item::KIND_SMP;
 }
 
 // (the same, the kind asked for every test)
-DECOMP_ALWAYS_INLINE bool IsInsectItem(const SvFgName* item)
+inline bool IsInsectItem(const SvFgName* item)
 {
     return item->GetKind() == item::KIND_INSECT || item->GetKind() == item::KIND_SNOW_CRYSTAL ||
            item->GetKind() == item::KIND_FEATHER || item->GetKind() == item::KIND_AMULET || item->GetKind() == item::KIND_SMP;
 }
 
 // the insect of the field with the serial that may be shown (NULL: none or shown already)
-DECOMP_ALWAYS_INLINE AcInsectFieldBase* FindFreeInsect(u8 serial)
+inline AcInsectFieldBase* FindFreeInsect(u8 serial)
 {
     AcInsectFieldBase* insect = NULL;
     if (BsInsectFieldMgr::s_pInstance != NULL) {
@@ -145,7 +145,7 @@ DECOMP_ALWAYS_INLINE AcInsectFieldBase* FindFreeInsect(u8 serial)
 }
 
 // the insect of the field with the serial (NULL: none)
-DECOMP_ALWAYS_INLINE AcInsectFieldBase* FindInsect(u8 serial)
+inline AcInsectFieldBase* FindInsect(u8 serial)
 {
     BsInsectFieldMgr::ListInsectEntry* entry = BsInsectFieldMgr::s_pInstance->FindEntryBySerial(serial);
     if (entry == NULL) {
@@ -155,7 +155,7 @@ DECOMP_ALWAYS_INLINE AcInsectFieldBase* FindInsect(u8 serial)
 }
 
 // the insect is shown by a player: it enters the slot of the player
-DECOMP_ALWAYS_INLINE void LinkInsect(BsShowMgr* mgr, AcInsectFieldBase* insect, u32 player)
+inline void LinkInsect(BsShowMgr* mgr, AcInsectFieldBase* insect, u32 player)
 {
     AcInsectFieldBase::Link* link = &mgr->m_Links[player];
     if (link->pInsect != NULL) {
@@ -165,7 +165,7 @@ DECOMP_ALWAYS_INLINE void LinkInsect(BsShowMgr* mgr, AcInsectFieldBase* insect, 
 }
 
 // the step of the packet; also the request of the own player
-DECOMP_ALWAYS_INLINE void SetStep(BsShowMgr* mgr, BsShowMgr::InsectPacket* packet, u8 step)
+inline void SetStep(BsShowMgr* mgr, BsShowMgr::InsectPacket* packet, u8 step)
 {
     packet->step = step;
     if (netgame::GetMyPlayerNo() == packet->player) {

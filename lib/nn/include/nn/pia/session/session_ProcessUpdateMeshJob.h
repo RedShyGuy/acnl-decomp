@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_StepSequenceJob.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/transport/transport_StationConnectionInfo.h"
 
 namespace nn {
 namespace pia {
@@ -34,7 +35,11 @@ public:
     ProcessUpdateMeshJob(); // 0x0043DE40
     virtual ~ProcessUpdateMeshJob(); // 0x0043E14C slot 0x00
     // 0x0043E13C slot 0x04 (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x007339E8 slot 0x14
+    // 0x007339E8 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the first list of an update: UPDATE_STATE_ACCEPTED starts the job (isSameVersion: the mesh has
     // this version already, but not this number of stations)
@@ -42,12 +47,12 @@ public:
     // a newer list while the job runs
     u32 UpdateStationDataList(const unsigned char* pData, unsigned int size); // 0x0043D490 | fefates:bytes-fuzzy [tier B]
     void Cleanup(); // 0x0043DBB0
-    DECOMP_NOINLINE void CalcTimeLimit(bool isSameVersion); // 0x0043B8E0 | fefates:bytes-fuzzy [tier B]
+    void CalcTimeLimit(bool isSameVersion); // 0x0043B8E0 | fefates:bytes-fuzzy [tier B]
     // the call context of the connection to the station is free again
     void ClearStationIndex(nn::pia::StationIndex stationIndex); // 0x0043BAA8 | fefates:bytes [tier B]
-    DECOMP_NOINLINE u32 SetStationDataList(const unsigned char* pData, unsigned int size); // 0x0043BF90 | fefates:bytes [tier B]
+    u32 SetStationDataList(const unsigned char* pData, unsigned int size); // 0x0043BF90 | fefates:bytes [tier B]
     // takes over the new list: disconnects the stations that are not in it any more
-    DECOMP_NOINLINE void UpdateDataTakeover(unsigned int stationNum); // 0x0043C2F8 | fefates:bytes [tier B]
+    void UpdateDataTakeover(unsigned int stationNum); // 0x0043C2F8 | fefates:bytes [tier B]
     // the host tells that the station could not connect to another one
     void SetConnectionFailureNotice(nn::pia::StationIndex stationIndex, unsigned char reason); // 0x0043D9CC | fefates:bytes [tier B]
     void SetMonitoringData(); // 0x0043BACC
@@ -68,9 +73,9 @@ public:
 
     // (names are ours)
     // connects and disconnects the stations after the list; false if the update failed
-    DECOMP_NOINLINE bool UpdateStations(); // 0x0043AD8C
+    bool UpdateStations(); // 0x0043AD8C
     // the result of the join after the failure reason
-    DECOMP_NOINLINE void SetJoinFailureResult(nn::pia::StationIndex stationIndex, u8 reason, bool isFromNotice); // 0x0043DA20
+    void SetJoinFailureResult(nn::pia::StationIndex stationIndex, u8 reason, bool isFromNotice); // 0x0043DA20
 
     // (inline; names are ours)
     void ReleaseCallContext(StationIndex stationIndex)

@@ -1,6 +1,6 @@
 #include "netgame/dStateFunctions.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Bs/dBsBalloonChat.h"
 #include "Bs/dBsCockroachMgr.h"
@@ -22,7 +22,7 @@ namespace {
 
 // (inline) the value is copied (a NULL value leaves the state)
 template <typename T>
-DECOMP_ALWAYS_INLINE void CopyState(void* state, const void* value)
+inline void CopyState(void* state, const void* value)
 {
     if (value != NULL) {
         *static_cast<T*>(state) = *static_cast<const T*>(value);
@@ -30,7 +30,7 @@ DECOMP_ALWAYS_INLINE void CopyState(void* state, const void* value)
 }
 
 // (inline) the data of the action are cleared
-DECOMP_ALWAYS_INLINE void InitPlayerActionState(void* state)
+inline void InitPlayerActionState(void* state)
 {
     if (state != NULL) {
         std::memset(state, 0, sizeof(PlayerState::action));
@@ -38,7 +38,7 @@ DECOMP_ALWAYS_INLINE void InitPlayerActionState(void* state)
 }
 
 // (inline) a cleared record (stage: none, no owner)
-DECOMP_ALWAYS_INLINE void InitNpcRecordState(void* state)
+inline void InitNpcRecordState(void* state)
 {
     NpcNetPacketMgr::Record value;
     value.Clear();
@@ -47,7 +47,7 @@ DECOMP_ALWAYS_INLINE void InitNpcRecordState(void* state)
 
 // (inline) the stored balloon: it ends s_ChatFrames frames from now; the players without their bit in g_PlayerFlags get
 // a bit; the text is copied (NULL: none). A NULL value clears the time.
-DECOMP_ALWAYS_INLINE void UpdateChatState(void* state, const void* value)
+inline void UpdateChatState(void* state, const void* value)
 {
     BsBalloonChat::StoredChatState* stored = static_cast<BsBalloonChat::StoredChatState*>(state);
     const BsBalloonChat::ChatState* chat = static_cast<const BsBalloonChat::ChatState*>(value);
@@ -79,7 +79,7 @@ namespace netgame {
 
 // 0x00186A78 (name is ours)
 // the state of a player: no stage yet
-DECOMP_NOINLINE void InitPlayerState(void* state)
+void InitPlayerState(void* state)
 {
     if (state != NULL) {
         // (the bit flags constructed, the rest zero)
@@ -91,7 +91,7 @@ DECOMP_NOINLINE void InitPlayerState(void* state)
 
 // 0x0018201C (name is ours)
 // the record of NpcNetPacketMgr (without owner), else a cleared one
-DECOMP_NOINLINE void InitNpcRecordStateFromMgr(void* state, u32 index)
+void InitNpcRecordStateFromMgr(void* state, u32 index)
 {
     NpcNetPacketMgr::Record* record = static_cast<NpcNetPacketMgr::Record*>(state);
     NpcNetPacketMgr* mgr = NpcNetPacketMgr::s_pInstance;
@@ -108,7 +108,7 @@ DECOMP_NOINLINE void InitNpcRecordStateFromMgr(void* state, u32 index)
 
 // 0x00178690 (name is ours)
 // no insect (the owner stays 0)
-DECOMP_NOINLINE void InitInsectState(void* state)
+void InitInsectState(void* state)
 {
     BsInsectFieldMgr::NetInsectState value;
     value.id = item::INSECT_ID_INVALID;
@@ -117,7 +117,7 @@ DECOMP_NOINLINE void InitInsectState(void* state)
 
 // 0x00174810 (name is ours)
 // no fish, owned by the stage
-DECOMP_NOINLINE void InitFishState(void* state)
+void InitFishState(void* state)
 {
     BsFishFieldMgr::NetFishState value;
     value.Reset();
@@ -126,7 +126,7 @@ DECOMP_NOINLINE void InitFishState(void* state)
 
 // 0x0017C74C (name is ours)
 // a cleared state
-DECOMP_NOINLINE void InitCockroachState(void* state)
+void InitCockroachState(void* state)
 {
     *static_cast<BsCockroachMgr::NetState*>(state) = BsCockroachMgr::NetState();
 }

@@ -18,6 +18,8 @@ namespace nex {
 class JobNATCheckBase : public ::nn::nex::StepSequenceJob
 {
 public:
+    static const int WAIT_TIME = 10;
+
     // a message for a server
     struct Request
     {
@@ -98,8 +100,3 @@ ASSERT_OFFSET(JobCheckNATProperties, m_StartTime, 0x1C8);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original; nex_JobNATCheckBase.cpp)
-template <>
-DECOMP_NOINLINE void list<nn::nex::JobNATCheckBase::Request, nn::nex::MemAllocator<nn::nex::JobNATCheckBase::Request> >::push_back(const nn::nex::JobNATCheckBase::Request& value);
-} // namespace std

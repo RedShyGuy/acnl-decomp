@@ -23,11 +23,11 @@ public:
         Recept() {}
         virtual ~Recept(); // 0x00316D78 slot 0x00 (a nop that falls into ~ITalkRecept)
         // 0x0018FA0C slot 0x04 (deleting dtor)
-        void GetVoices(sead::CheckedArray<u8, 4>* voices) override; // 0x0070B2C0 slot 0xF8
+        void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x0070B2C0 slot 0xF8
     };
 
     // the states (m_State; s_StateFuncs)
-    enum State : u8
+    enum State
     {
         STATE_WAIT = 0,       // waits for the start of the event
         STATE_PHASE = 1,      // follows the phases of the event
@@ -41,9 +41,9 @@ public:
 
     BsEventMgr(); // 0x0018FB88
     virtual ~BsEventMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x0018FA1C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0018FB20 slot 0x18
-    oml::framework::Result Calc() override; // 0x0018FA84 slot 0x24
+    oml::framework::Result Initialize(); // 0x0018FA1C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0018FB20 slot 0x18
+    oml::framework::Result Calc(); // 0x0018FA84 slot 0x24
 
     void UpdatePhase(); // 0x0018F618
     void UpdateCountdown(); // 0x0018F6F4

@@ -43,7 +43,7 @@ public:
     // whether the box (in world space) may be inside the view volume: first against the box around the view volume, then
     // the corner of the box farthest inside each world plane against the plane (inline: the copy lies in the area of the
     // inline functions; the name is ours; the game tests the walls of a room with it)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IntersectAABB(const AABB& box) const // 0x0074589C
+    bool IntersectAABB(const AABB& box) const // 0x0074589C
     {
         if (box.m_Min.x > m_Box.m_Max.x || m_Box.m_Min.x > box.m_Max.x || box.m_Min.y > m_Box.m_Max.y ||
             m_Box.m_Min.y > box.m_Max.y || box.m_Min.z > m_Box.m_Max.z || m_Box.m_Min.z > box.m_Max.z) {
@@ -63,7 +63,7 @@ public:
 
     // whether the sphere (in world space) may be inside the view volume: tested against the near and far plane and the four
     // planes through the camera (inline: the copy lies in the area of the inline functions; the name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IntersectSphere(const SPHERE& sphere) const // 0x0074599C
+    bool IntersectSphere(const SPHERE& sphere) const // 0x0074599C
     {
         const nn::math::VEC3& c = sphere.center;
         f32 z = m_Camera.m[2][0] * c.x + m_Camera.m[2][1] * c.y + m_Camera.m[2][2] * c.z + m_Camera.m[2][3];

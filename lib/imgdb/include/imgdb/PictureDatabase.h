@@ -35,10 +35,10 @@ public:
     void InitializeValidityStateTable();
     int GetEmptyRecordNum() const;
 
-    DECOMP_EMIT_COPY bool IsInitialized() const { return m_pAllocator != NULL; } // 0x00755994
-    DECOMP_EMIT_COPY PictureDbRecord* GetRecord(int index) const { return &m_pRecords[index]; } // 0x00755A58
+    bool IsInitialized() const { return m_pAllocator != NULL; } // 0x00755994
+    PictureDbRecord* GetRecord(int index) const { return &m_pRecords[index]; } // 0x00755A58
     // the buffers are freed
-    DECOMP_EMIT_COPY void Finalize() // 0x0013F8D4 (name is ours)
+    void Finalize() // 0x0013F8D4 (name is ours)
     {
         if (m_pAllocator == NULL)
         {

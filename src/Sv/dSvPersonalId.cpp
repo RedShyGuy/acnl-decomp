@@ -1,6 +1,6 @@
 #include "Sv/dSvPersonalId.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Sv/dSvNpcRef.h"
 #include "netgame/dGameFunctions.h"
@@ -24,7 +24,7 @@
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 
 // 0x0076D6F0 (name is ours)
-DECOMP_NOINLINE bool SvTownId::IsValid() const
+bool SvTownId::IsValid() const
 {
     return tid != 0;
 }
@@ -40,7 +40,7 @@ bool SvPersonalId::IsValid() const
 
 namespace {
 // (inline) the town id is cleared and gets the name (the name is copied and then cut with the word functions)
-DECOMP_ALWAYS_INLINE void SetTownName(SvTownId* town, const char16* name)
+inline void SetTownName(SvTownId* town, const char16* name)
 {
     std::memset(town->dataTownName, 0, sizeof(town->dataTownName));
     town->tid = 0;
@@ -176,7 +176,7 @@ const u32 s_PresentKinds[PRESENT_PERSONALITY_NUM][PRESENT_ROW_NUM] = {
 };
 
 // (inline) only the items below the price (and with a price) stay
-DECOMP_ALWAYS_INLINE void KeepPriceRange(SvFgNameSet* set, u32 priceBelow)
+inline void KeepPriceRange(SvFgNameSet* set, u32 priceBelow)
 {
     set->KeepPriceBelow(priceBelow);
     set->KeepPriceAtLeast(1);
@@ -184,7 +184,7 @@ DECOMP_ALWAYS_INLINE void KeepPriceRange(SvFgNameSet* set, u32 priceBelow)
 
 // (inline) the clothes of the sex and those of both sexes, only the tops of the clothes group (the personalities 4 and
 // 5 send these instead of other tops)
-DECOMP_ALWAYS_INLINE void AddTopsOfSex(SvFgNameSet* set, u32 sex)
+inline void AddTopsOfSex(SvFgNameSet* set, u32 sex)
 {
     set->AddOfClothesSex(sex);
     set->AddOfClothesSex(2);
@@ -193,7 +193,7 @@ DECOMP_ALWAYS_INLINE void AddTopsOfSex(SvFgNameSet* set, u32 sex)
 }
 
 // (inline) the tops of the clothes group (or AddTopsOfSex for the personalities 4 and 5)
-DECOMP_ALWAYS_INLINE void AddPresentTops(SvFgNameSet* set, u32 personality, u32 sex)
+inline void AddPresentTops(SvFgNameSet* set, u32 personality, u32 sex)
 {
     if (personality == 4 || personality == 5) {
         AddTopsOfSex(set, sex);
@@ -203,14 +203,14 @@ DECOMP_ALWAYS_INLINE void AddPresentTops(SvFgNameSet* set, u32 personality, u32 
 }
 
 // (inline) an item is added to the set
-DECOMP_ALWAYS_INLINE void AddPresentItem(SvFgNameSet* set, SvFgName::Name name)
+inline void AddPresentItem(SvFgNameSet* set, SvFgName::Name name)
 {
     SvFgName item(static_cast<SvFgName::ID>(name));
     set->Func302F80(&item);
 }
 
 // (inline) an item is taken out of the set
-DECOMP_ALWAYS_INLINE void RemovePresentItem(SvFgNameSet* set, SvFgName::Name name)
+inline void RemovePresentItem(SvFgNameSet* set, SvFgName::Name name)
 {
     SvFgName item(static_cast<SvFgName::ID>(name));
     set->RemoveFgName(&item);
@@ -493,7 +493,7 @@ script::WordFix<9> SvPlayerId::GetPlayerNameWord() const
 }
 
 // 0x0030F69C (name is ours)
-DECOMP_NOINLINE void SvTownId::AssignTownId(const SvTownId* other)
+void SvTownId::AssignTownId(const SvTownId* other)
 {
     *this = *other;
 }

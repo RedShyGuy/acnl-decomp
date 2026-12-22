@@ -3,12 +3,6 @@
 
 namespace nn {
 namespace fnd {
-// 0x003523A4 slot 0x00
-// 0x00352360 slot 0x04 (deleting dtor)
-nn::fnd::ExpHeapBase::~ExpHeapBase()
-{
-    Finalize();
-}
 
 // 0x00352340 slot 0x08
 void nn::fnd::ExpHeapBase::FreeV(void* p)
@@ -65,5 +59,16 @@ void nn::fnd::ExpHeapBase::Free(void* p)
     mAllocationCount--;
 }
 
+// 0x007296E0 | fefates:bytes
+bool nn::fnd::ExpHeapBase::HasAddress(const void* p) const
+{
+    return mImpl.heapStart <= p && p < mImpl.heapEnd;
+}
+
+// 0x00729700 (name is ours)
+size_t nn::fnd::ExpHeapBase::GetHeapSize() const
+{
+    return static_cast<u8*>(mImpl.heapEnd) - static_cast<u8*>(mImpl.heapStart);
+}
 } // namespace fnd
 } // namespace nn

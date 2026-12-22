@@ -14,10 +14,10 @@ void nn::nex::Pacer::Pace()
 {
     if (m_IsFirst) {
         m_IsFirst = false;
-        m_Chrono.StartInline();
+        m_Chrono.Start();
         return;
     }
-    s32 workTime = m_Chrono.CheckInline();
+    s32 workTime = m_Chrono.Check();
     if (workTime < 0) {
         workTime = m_FrameTime;
     }
@@ -43,7 +43,7 @@ void nn::nex::Pacer::Pace()
         m_MaxWorkTime = workTime;
         m_MinWorkTime = workTime;
     }
-    m_Chrono.StartInline();
+    m_Chrono.Start();
 }
 
 // 0x003CEBDC (name is ours)
@@ -64,8 +64,8 @@ nn::nex::Pacer::Pacer(float fps) : m_Fps(fps)
 // 0x003CECCC (deleting dtor)
 nn::nex::Pacer::~Pacer()
 {
-    if (m_pEventHandler != nullptr) {
-        if (m_pEvent != nullptr) {
+    if (m_pEventHandler != NULL) {
+        if (m_pEvent != NULL) {
             m_pEventHandler->DeleteEventObject(m_pEvent);
         }
         delete m_pEventHandler;

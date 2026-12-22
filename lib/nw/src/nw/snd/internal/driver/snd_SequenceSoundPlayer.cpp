@@ -41,18 +41,18 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Initialize()
     m_SkipTimeCounter = 0.0f;
     m_PanRange = 1.0f;
     m_TickCounter = 0;
-    m_SeqUserprocCallback = nullptr;
-    m_pSeqUserprocCallbackArg = nullptr;
+    m_SeqUserprocCallback = NULL;
+    m_pSeqUserprocCallbackArg = NULL;
     m_Tempo = 120;
     m_Timebase = 48;
     m_SequenceVolume.InitValue(127);
     m_Priority = 64;
-    m_pNoteOnCallback = nullptr;
+    m_pNoteOnCallback = NULL;
     for (int i = 0; i < VARIABLE_COUNT; ++i) {
         m_LocalVariable[i] = -1;
     }
     for (int i = 0; i < TRACK_COUNT; ++i) {
-        m_pTracks[i] = nullptr;
+        m_pTracks[i] = NULL;
     }
     m_IsRegisteredPlayerCallback = false;
     m_IsInitialized = true;
@@ -75,7 +75,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::UpdateTick()
         bool isActive = false;
         for (int i = 0; i < TRACK_COUNT; ++i) {
             SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack == nullptr) {
+            if (pTrack == NULL) {
                 continue;
             }
             pTrack->UpdateChannelLength();
@@ -156,7 +156,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackPitch(unsigned trac
 nw::snd::internal::driver::SequenceTrack* nw::snd::internal::driver::SequenceSoundPlayer::GetPlayerTrack(int trackNo)
 {
     if (trackNo > TRACK_COUNT - 1) {
-        return nullptr;
+        return NULL;
     }
     return m_pTracks[trackNo];
 }
@@ -170,7 +170,7 @@ s16* nw::snd::internal::driver::SequenceSoundPlayer::GetVariablePtr(int index)
     if (index < VARIABLE_COUNT * 2) {
         return &s_GlobalVariable[index - VARIABLE_COUNT];
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004D2B3C slot 0x1C
@@ -182,7 +182,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::InvalidateData(const void* 
     }
     for (int i = 0; i < TRACK_COUNT; ++i) {
         SequenceTrack* pTrack = GetPlayerTrack(i);
-        if (pTrack == nullptr) {
+        if (pTrack == NULL) {
             continue;
         }
         const void* pSeqBase = pTrack->m_pSeqBase;
@@ -226,7 +226,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackSilence(unsigned lo
         }
         if (trackBitFlag & 1) {
             SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack != nullptr) {
+            if (pTrack != NULL) {
                 pTrack->SetSilence(isSilence, fadeTimes);
             }
         }
@@ -306,7 +306,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackBiquadFilter(unsign
         }
         if (trackBitFlag & 1) {
             SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack != nullptr) {
+            if (pTrack != NULL) {
                 pTrack->SetBiquadFilter(type, value);
             }
         }
@@ -344,7 +344,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SetSeqUserprocCallback(Sequ
 // 0x004D2F88 | fefates:bytes [tier B]
 void nw::snd::internal::driver::SequenceSoundPlayer::CallSequenceUserprocCallback(unsigned short procId, SequenceTrack* pTrack)
 {
-    if (m_SeqUserprocCallback == nullptr) {
+    if (m_SeqUserprocCallback == NULL) {
         return;
     }
     SequenceUserprocCallbackParam param;
@@ -380,7 +380,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Pause(bool isPause)
     m_IsPause = isPause;
     for (int i = 0; i < TRACK_COUNT; ++i) {
         SequenceTrack* pTrack = GetPlayerTrack(i);
-        if (pTrack != nullptr) {
+        if (pTrack != NULL) {
             pTrack->PauseAllChannel(isPause);
         }
     }
@@ -441,11 +441,11 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Update()
 {
     switch (m_ResState) {
     case RES_STATE_LOAD_REQUESTED: {
-        if (m_pLoaderManager == nullptr) {
+        if (m_pLoaderManager == NULL) {
             return;
         }
         SequenceSoundLoader* pLoader = m_pLoaderManager->Alloc();
-        if (pLoader == nullptr) {
+        if (pLoader == NULL) {
             return;
         }
         m_pLoader = pLoader;
@@ -455,9 +455,9 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Update()
         // fall through
     case RES_STATE_LOADING: {
         SequenceSoundLoader::DataLoadTask& task = m_pLoader->m_Task;
-        if (task.m_pPlayerHeap == nullptr) {
+        if (task.m_pPlayerHeap == NULL) {
             task.m_pPlayerHeap = task.m_Arg.soundPlayer->detail_AllocPlayerHeap();
-            if (task.m_pPlayerHeap == nullptr) {
+            if (task.m_pPlayerHeap == NULL) {
                 return;
             }
             task.m_pPlayerHeap->Clear();
@@ -488,7 +488,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Update()
             FinishPlayer();
         }
         SequenceTrack* pTrack = m_pTracks[0];
-        if (pTrack == nullptr) {
+        if (pTrack == NULL) {
             Finalize();
         } else {
             SequenceSoundFileReader reader(arg.seqFile);
@@ -533,7 +533,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Update()
     }
     for (int i = 0; i < TRACK_COUNT; ++i) {
         SequenceTrack* pTrack = GetPlayerTrack(i);
-        if (pTrack != nullptr) {
+        if (pTrack != NULL) {
             pTrack->UpdateChannelParam();
         }
     }
@@ -546,7 +546,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Prepare(const PrepareArg& a
         FinishPlayer();
     }
     SequenceTrack* pTrack = m_pTracks[0];
-    if (pTrack == nullptr) {
+    if (pTrack == NULL) {
         Finalize();
         return;
     }
@@ -581,9 +581,9 @@ void nw::snd::internal::driver::SequenceSoundPlayer::Finalize()
         BasicSoundPlayer::Finalize();
         m_IsInitialized = false;
     }
-    if (m_pLoader != nullptr) {
+    if (m_pLoader != NULL) {
         m_pLoaderManager->Free(m_pLoader);
-        m_pLoader = nullptr;
+        m_pLoader = NULL;
     }
 }
 
@@ -593,7 +593,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SkipTick()
     // the playing notes end
     for (int i = 0; i < TRACK_COUNT; ++i) {
         SequenceTrack* pTrack = GetPlayerTrack(i);
-        if (pTrack != nullptr) {
+        if (pTrack != NULL) {
             pTrack->ReleaseAllChannel(SKIP_RELEASE);
             pTrack->FreeAllChannel();
         }
@@ -622,7 +622,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SkipTick()
         bool isActive = false;
         for (int i = 0; i < TRACK_COUNT; ++i) {
             SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack == nullptr) {
+            if (pTrack == NULL) {
                 continue;
             }
             pTrack->UpdateChannelLength();
@@ -645,11 +645,11 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SkipTick()
 
 // 0x004D38E8 | fefates:bytes [tier B]
 nw::snd::internal::driver::SequenceSoundPlayer::SequenceSoundPlayer()
-    : m_IsInitialized(false), m_IsRegisteredPlayerCallback(false), m_pLoaderManager(nullptr), m_pLoader(nullptr)
+    : m_IsInitialized(false), m_IsRegisteredPlayerCallback(false), m_pLoaderManager(NULL), m_pLoader(NULL)
 {
     m_SequenceVolume.InitValue(127);
     for (int i = 0; i < TRACK_COUNT; ++i) {
-        m_pTracks[i] = nullptr;
+        m_pTracks[i] = NULL;
     }
 }
 
@@ -674,7 +674,7 @@ void nw::snd::internal::driver::SequenceSoundPlayer::SetTrackParam<float>(unsign
         }
         if (trackBitFlag & 1) {
             SequenceTrack* pTrack = GetPlayerTrack(i);
-            if (pTrack != nullptr) {
+            if (pTrack != NULL) {
                 (pTrack->*pFunc)(param);
             }
         }

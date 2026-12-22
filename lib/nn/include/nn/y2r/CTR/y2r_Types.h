@@ -10,7 +10,7 @@ namespace nn {
 namespace y2r {
 namespace CTR {
 
-enum InputFormat : u8 {
+enum InputFormat {
     INPUT_YUV422_INDIV_8 = 0,
     INPUT_YUV420_INDIV_8 = 1,
     INPUT_YUV422_INDIV_16 = 2,
@@ -18,26 +18,26 @@ enum InputFormat : u8 {
     INPUT_YUV422_BATCH = 4,
 };
 
-enum OutputFormat : u8 {
+enum OutputFormat {
     OUTPUT_RGB_32 = 0,
     OUTPUT_RGB_24 = 1,
     OUTPUT_RGB_16_555 = 2,
     OUTPUT_RGB_16_565 = 3,
 };
 
-enum Rotation : u8 {
+enum Rotation {
     ROTATION_NONE = 0,
     ROTATION_CLOCKWISE_90 = 1,
     ROTATION_CLOCKWISE_180 = 2,
     ROTATION_CLOCKWISE_270 = 3,
 };
 
-enum BlockAlignment : u8 {
+enum BlockAlignment {
     BLOCK_LINE = 0,
     BLOCK_8_BY_8 = 1,
 };
 
-enum StandardCoefficient : u8 {
+enum StandardCoefficient {
     COEFFICIENT_ITU_R_BT_601 = 0,
     COEFFICIENT_ITU_R_BT_709 = 1,
     COEFFICIENT_ITU_R_BT_601_SCALING = 2,

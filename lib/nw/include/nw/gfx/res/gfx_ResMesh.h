@@ -58,7 +58,7 @@ class ResMesh
 {
 public:
     // (inline)
-    explicit ResMesh(const void* pData = nullptr) : m_pData(static_cast<const ResMeshData*>(pData)) {}
+    explicit ResMesh(const void* pData = NULL) : m_pData(static_cast<const ResMeshData*>(pData)) {}
     const ResMeshData* ptr() const { return m_pData; }
     ResMeshData* ptr() { return const_cast<ResMeshData*>(m_pData); }
 

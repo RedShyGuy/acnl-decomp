@@ -69,12 +69,12 @@ public:
     static T* NewArray(u32 num)
     {
         T* pArray = static_cast<T*>(AllocMemory(sizeof(T) * num));
-        if (pArray == nullptr) {
-            return nullptr;
+        if (pArray == NULL) {
+            return NULL;
         }
         for (u32 i = 0; i < num; ++i) {
             T* p = &pArray[i];
-            if (p != nullptr) {
+            if (p != NULL) {
                 new (p) T();
             }
         }
@@ -86,8 +86,8 @@ public:
     static T* NewObj()
     {
         void* pMem = AllocMemory(sizeof(T));
-        if (pMem == nullptr) {
-            return nullptr;
+        if (pMem == NULL) {
+            return NULL;
         }
         return new (pMem) T();
     }
@@ -95,8 +95,8 @@ public:
     static T* NewObj(P1 param1)
     {
         void* pMem = AllocMemory(sizeof(T));
-        if (pMem == nullptr) {
-            return nullptr;
+        if (pMem == NULL) {
+            return NULL;
         }
         return new (pMem) T(param1);
     }
@@ -104,8 +104,8 @@ public:
     static T* NewObj(P1 param1, P2 param2)
     {
         void* pMem = AllocMemory(sizeof(T));
-        if (pMem == nullptr) {
-            return nullptr;
+        if (pMem == NULL) {
+            return NULL;
         }
         return new (pMem) T(param1, param2);
     }
@@ -113,7 +113,7 @@ public:
     template <typename T>
     static void DeleteObj(T* pObj)
     {
-        if (pObj != nullptr) {
+        if (pObj != NULL) {
             pObj->~T();
             FreeMemory(pObj);
         }

@@ -1,4 +1,5 @@
 #include "nn/nex/nex_Relay.h"
+#include "byteswap.h"
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_NATTraversalEngine.h"
 #include "nn/nex/nex_Network.h"
@@ -9,14 +10,6 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-} // namespace
 
 // 0x003CEDB4 | fefates:bytes [tier B]
 bool nn::nex::Relay::ShouldRelay(const nn::nex::InetAddress* pAddress)
@@ -37,22 +30,22 @@ bool nn::nex::Relay::Send(nn::nex::Buffer* pData, const nn::nex::InetAddress* pA
     InetAddress via;
     m_pStream->m_RoutingTable.Find(*pAddress, via);
     PacketOut* pPacket = RelayStream::CreatePacket(pData, RelayStream::RELAY_TYPE_DATA);
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         return false;
     }
-    if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+    if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
         delete pPacket;
         return false;
     }
     pPacket->m_Address.m_SockAddr = via.m_SockAddr;
     pPacket->m_Unknown0x130 = true;
     Packet::RelayHeader& header = pPacket->GetRelayHeader();
-    header.m_Unknown0x04 = __builtin_bswap32(m_Address.m_SockAddr.m_Address);
-    header.m_Unknown0x0C = __builtin_bswap16(m_Address.m_SockAddr.m_Port);
+    header.m_Unknown0x04 = ByteSwap32(m_Address.m_SockAddr.m_Address);
+    header.m_Unknown0x0C = ByteSwap16(m_Address.m_SockAddr.m_Port);
     header.m_Unknown0x10 = m_pStream->m_Unknown0x40;
     header.m_Unknown0x14 = m_pStream->m_Unknown0x44;
-    header.m_Unknown0x08 = __builtin_bswap32(pAddress->m_SockAddr.m_Address);
-    header.m_Unknown0x0E = __builtin_bswap16(pAddress->m_SockAddr.m_Port);
+    header.m_Unknown0x08 = ByteSwap32(pAddress->m_SockAddr.m_Address);
+    header.m_Unknown0x0E = ByteSwap16(pAddress->m_SockAddr.m_Port);
     bool result = m_pStream->m_pTransport->SendPacket(port, m_pStream->m_Type, PORT, PORT, pPacket, true);
     pPacket->ReleaseRef();
     return result;
@@ -63,8 +56,8 @@ void nn::nex::Relay::EnableRelay(bool enable)
 {
     m_IsEnabled = enable;
     if (enable) {
-        if (m_pStream->m_pTransport != nullptr) {
-            m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, nullptr);
+        if (m_pStream->m_pTransport != NULL) {
+            m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
         }
         m_pNetwork = Network::GetInstance();
         return;
@@ -72,7 +65,7 @@ void nn::nex::Relay::EnableRelay(bool enable)
     if (!m_IsRegistered) {
         return;
     }
-    if (m_pStream->m_pTransport != nullptr) {
+    if (m_pStream->m_pTransport != NULL) {
         m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
     }
     Clear();
@@ -81,19 +74,19 @@ void nn::nex::Relay::EnableRelay(bool enable)
 // 0x003CF054 (name is ours)
 void nn::nex::Relay::Clear()
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_pStream->m_RoutingTable.m_Entries.clear();
     m_pStream->m_Unknown0x44 = -1;
     m_pStream->m_Unknown0x40 = -1;
-    if (Network::GetInstance() == nullptr) {
+    if (Network::GetInstance() == NULL) {
         return;
     }
-    if (Network::GetInstance()->m_pNATTraversalEngine != nullptr) {
+    if (Network::GetInstance()->m_pNATTraversalEngine != NULL) {
         NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
         pEngine->m_RelayHost = String("");
         Network::GetInstance()->m_pNATTraversalEngine->m_RelayPort = 0;
     }
-    if (&Network::GetInstance()->m_MessageSelector != nullptr) {
+    if (&Network::GetInstance()->m_MessageSelector != NULL) {
         Network::GetInstance()->m_MessageSelector.m_pRelayMessage->m_Key.m_Size = 0;
     }
 }
@@ -103,7 +96,7 @@ void nn::nex::Relay::Clear()
 nn::nex::Relay::~Relay()
 {
     if (m_IsRegistered) {
-        if (m_pStream->m_pTransport != nullptr) {
+        if (m_pStream->m_pTransport != NULL) {
             m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
         }
         Clear();

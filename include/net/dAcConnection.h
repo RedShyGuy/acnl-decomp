@@ -14,7 +14,7 @@ public:
     static const u32 ERROR_CODE_AC_FAILED = 30399;
 
     static void Create(); // 0x0050D3EC
-    DECOMP_EMIT_COPY static void Destroy() // 0x0012C0A4
+    static void Destroy() // 0x0012C0A4
     {
         if (s_pInstance != NULL) {
             delete s_pInstance;

@@ -1,7 +1,7 @@
 #include "Other/dGrShader.h"
 #include "g3d/g3d_System.h"
 #include "nw/gfx/res/gfx_ResShader.h"
-#include <cstring>
+#include <string.h>
 
 // 0x00953B00 (name is ours)
 const char* GrShader::s_InputNames[GrShader::INPUT_NUM] = {

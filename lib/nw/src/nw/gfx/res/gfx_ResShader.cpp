@@ -20,7 +20,7 @@ const u8 SHADER_ALIGNMENT = 4;
 u32 SetupBinaryShader(os::IAllocator* pAllocator, ResShaderData* pData)
 {
     ResBinaryShaderData* pShader = const_cast<ResBinaryShaderData*>(DynamicCastData<ResBinaryShaderData>(pData, ResShader::TYPE_BINARY));
-    if (pShader->shaderSlots.To<const void*>()[0] != nullptr) {
+    if (pShader->shaderSlots.To<const void*>()[0] != NULL) {
         return RESULT_SUCCESS;
     }
 
@@ -30,8 +30,8 @@ u32 SetupBinaryShader(os::IAllocator* pAllocator, ResShaderData* pData)
     }
 
     void* pMemory = pAllocator->Alloc(sizeof(ShaderBinaryInfo), SHADER_ALIGNMENT);
-    ShaderBinaryInfo* pInfo = nullptr;
-    if (pMemory != nullptr) {
+    ShaderBinaryInfo* pInfo = NULL;
+    if (pMemory != NULL) {
         pInfo = new (pMemory) ShaderBinaryInfo(pShader->binary.ToPtr());
     }
     pShader->pBinaryInfo = pInfo;
@@ -45,7 +45,7 @@ u32 SetupBinaryShader(os::IAllocator* pAllocator, ResShaderData* pData)
     for (int i = 0; i < pShader->descriptions.count; ++i) {
         ResShaderProgramDescriptionData* pDescription = static_cast<ResShaderProgramDescriptionData*>(pShader->descriptions.GetData(i));
         const void* pVertexShader = pShader->shaderSlots.To<const void*>()[pDescription->vertexShaderIndex];
-        const void* pGeometryShader = nullptr;
+        const void* pGeometryShader = NULL;
         const s32 geometryShaderIndex = pDescription->geometryShaderIndex;
         if (geometryShaderIndex >= 0 && geometryShaderIndex < pShader->shaderSlotCount) {
             pGeometryShader = pShader->shaderSlots.To<const void*>()[geometryShaderIndex];
@@ -63,7 +63,7 @@ u32 SetupReferenceShader(os::IAllocator* pAllocator, ResShaderData* pData)
 {
     const ResReferenceShaderData* pShader = DynamicCastData<ResReferenceShaderData>(pData, ResShader::TYPE_REFERENCE);
     const ResShaderData* pTarget = DynamicCastData<ResShaderData>(pShader->target.ToPtr(), ResShader::TYPE_BINARY);
-    if (pTarget != nullptr) {
+    if (pTarget != NULL) {
         SetupBinaryShader(pAllocator, const_cast<ResShaderData*>(pTarget));
     }
     return RESULT_SUCCESS;
@@ -78,25 +78,25 @@ ShaderSetupFunc s_ShaderSetupFuncs[] = {SetupBinaryShader, SetupReferenceShader}
 void nw::gfx::res::ResShader::Cleanup()
 {
     ResBinaryShaderData* pShader = const_cast<ResBinaryShaderData*>(DynamicCastData<ResBinaryShaderData>(m_pData, TYPE_BINARY));
-    if (pShader == nullptr) {
+    if (pShader == NULL) {
         return;
     }
 
-    if (pShader->pCommonCommand != nullptr) {
+    if (pShader->pCommonCommand != NULL) {
         pShader->pAllocator->Free(pShader->pCommonCommand);
-        pShader->pCommonCommand = nullptr;
+        pShader->pCommonCommand = NULL;
         pShader->commonCommandSize = 0;
     }
-    if (pShader->pBinaryInfo != nullptr) {
+    if (pShader->pBinaryInfo != NULL) {
         pShader->pAllocator->Free(pShader->pBinaryInfo);
-        pShader->pBinaryInfo = nullptr;
+        pShader->pBinaryInfo = NULL;
     }
 
     const ut::Offset* pBegin = pShader->descriptions.array.To<ut::Offset>();
     const ut::Offset* pEnd = pBegin + pShader->descriptions.count;
     for (const ut::Offset* pIt = pBegin; pIt != pEnd; ++pIt) {
         ResShaderProgramDescriptionData* pDescription = const_cast<ResShaderProgramDescriptionData*>(pIt->To<ResShaderProgramDescriptionData>());
-        if (pDescription == nullptr) {
+        if (pDescription == NULL) {
             continue;
         }
         const int symbolCount = pDescription->symbols.count;
@@ -106,19 +106,19 @@ void nw::gfx::res::ResShader::Cleanup()
             pSymbol->isGeometry = false;
         }
         pDescription->m_Unknown0x74 = 0;
-        if (pDescription->pCommand != nullptr) {
+        if (pDescription->pCommand != NULL) {
             pDescription->owner.To<ResBinaryShaderData>()->pAllocator->Free(pDescription->pCommand);
-            pDescription->pCommand = nullptr;
+            pDescription->pCommand = NULL;
             pDescription->commandSize = 0;
         }
     }
 
     for (int i = 0; i < pShader->shaderSlotCount; ++i) {
-        if (pShader->shaderSlots.To<const void*>()[i] != nullptr) {
-            pShader->shaderSlots.To<const void*>()[i] = nullptr;
+        if (pShader->shaderSlots.To<const void*>()[i] != NULL) {
+            pShader->shaderSlots.To<const void*>()[i] = NULL;
         }
     }
-    pShader->pAllocator = nullptr;
+    pShader->pAllocator = NULL;
 }
 
 // 0x004AA6C8 | nintendogs:bytes [tier A]
@@ -130,7 +130,7 @@ nw::gfx::res::ResShader nw::gfx::res::ResShader::Dereference()
     case TYPE_BINARY:
         return *this;
     default:
-        return ResShader(nullptr);
+        return ResShader(NULL);
     }
 }
 
@@ -182,7 +182,7 @@ u32 nw::gfx::res::ResShaderProgramDescription::Setup(os::IAllocator* pAllocator)
     }
 
     // the commands of the program (once)
-    if (ptr()->pCommand != nullptr) {
+    if (ptr()->pCommand != NULL) {
         return result;
     }
     const ShaderBinaryInfo* pInfo = ptr()->owner.To<ResBinaryShaderData>()->pBinaryInfo;

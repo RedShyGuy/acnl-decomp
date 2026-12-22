@@ -10,12 +10,12 @@
 
 namespace sead {
 // 0x009762F4
-ControllerMgr* ControllerMgr::s_pInstance = nullptr;
+ControllerMgr* ControllerMgr::s_pInstance = NULL;
 
 // 0x00541B54 | nintendogs:bytes [tier A]
 void sead::ControllerMgr::setInstance_(TaskBase* task)
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         s_pInstance = static_cast<ControllerMgr*>(task);
         s_pInstance->mIsInstance = true;
     }
@@ -36,22 +36,22 @@ void sead::ControllerMgr::calc()
 void sead::ControllerMgr::prepare()
 {
     Parameter* parameter = DynamicCast<Parameter>(mParameter);
-    if (parameter != nullptr) {
-        mControllers.allocBuffer(parameter->controllerMax, nullptr, 4);
-        if (parameter->proc != nullptr) {
+    if (parameter != NULL) {
+        mControllers.allocBuffer(parameter->controllerMax, NULL, 4);
+        if (parameter->proc != NULL) {
             parameter->proc->invoke(this);
         }
         return;
     }
-    mControllers.allocBuffer(1, nullptr, 4);
-    mDevices.pushBack(new (nullptr, 4) CtrHidDevice(this));
-    CtrController* controller = new (nullptr, 4) CtrController(this);
+    mControllers.allocBuffer(1, NULL, 4);
+    mDevices.pushBack(new (NULL, 4) CtrHidDevice(this));
+    CtrController* controller = new (NULL, 4) CtrController(this);
     mControllers.pushBack(controller);
-    controller->mAddons.pushBack(new (nullptr, 4) CtrAccelerometerAddon(controller));
+    controller->mAddons.pushBack(new (NULL, 4) CtrAccelerometerAddon(controller));
 }
 
 // 0x00541DAC
-DECOMP_NOINLINE sead::ControllerMgr::ControllerMgr(const TaskConstructArg& arg)
+sead::ControllerMgr::ControllerMgr(const TaskConstructArg& arg)
     : CalculateTask(arg, "sead::ControllerMgr"), mIsInstance(false), mDevices(), mControllers()
 {
     mDevices.initOffset(offsetof(ControlDevice, mNode));
@@ -62,7 +62,7 @@ DECOMP_NOINLINE sead::ControllerMgr::ControllerMgr(const TaskConstructArg& arg)
 sead::ControllerMgr::~ControllerMgr()
 {
     if (mIsInstance) {
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 } // namespace sead

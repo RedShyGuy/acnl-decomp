@@ -5,27 +5,19 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_RendezVous.h"
 #include "nn/nex/nex_StringStream.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_HttpStatus.h"
 #include "nn/os/CTR/detail/detail_Api.h"
 #include "nn/svc/svc_Api.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results of the login (the names are ours)
-const int RESULT_TIMEOUT = static_cast<int>(0x8001000B);
-const int RESULT_REQUEST_FAILED = static_cast<int>(0x8001000C);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_AUTHENTICATION_REJECTED = static_cast<int>(0x80680001);
-const int RESULT_FRIENDS_SERVER_ERROR = static_cast<int>(0x80680003);
-const int RESULT_FRIENDS_SERVER_ERROR_260 = static_cast<int>(0x80680004);
-const int RESULT_FRIENDS_SERVER_ERROR_261 = static_cast<int>(0x80680005);
-const int RESULT_NO_PASSWORD = static_cast<int>(0x80030065);
 // the friends server is busy with another request
 const u32 RESULT_FRIENDS_BUSY = 0xC8A0C7F0;
 // the successful results of the friends server
-const s32 HTTP_STATUS_OK = 200;
 const s32 GAME_AUTHENTICATION_SUCCESS = 1;
 const s32 SERVICE_LOCATOR_SUCCESS = 7;
 // the descriptions of failed friends requests with their own results
@@ -77,7 +69,7 @@ void nn::nex::JobCTRLogin::StepFirst()
     nn::Result result = nn::friends::CTR::detail::GetGameAuthenticationData(&data);
     if (result.IsFailure() || data.httpStatusCode != HTTP_STATUS_OK || data.result != GAME_AUTHENTICATION_SUCCESS) {
         SetStep(Step(&JobCTRLogin::StepGetGameAuthentication, ""));
-    } else if (m_pKeyHash != nullptr) {
+    } else if (m_pKeyHash != NULL) {
         SetStep(Step(&JobCTRLogin::StepRequestAuthenticationToken, ""));
     } else {
         SetStep(Step(&JobCTRLogin::StepLogin, ""));
@@ -100,7 +92,7 @@ void nn::nex::JobCTRLogin::StepLogin()
 {
     u32 principalId = nn::friends::CTR::detail::GetMyPrincipalId();
     nnfriesndsGameAuthenticationData data;
-    char password[0x20] = {};
+    char password[0x20] = {0};
     nn::friends::CTR::detail::GetGameAuthenticationData(&data);
     m_pBackEndServices->m_LastHttpStatusCode = data.httpStatusCode;
     m_pBackEndServices->m_LastResponseResult = data.result;
@@ -109,7 +101,7 @@ void nn::nex::JobCTRLogin::StepLogin()
         return;
     }
     if (nn::friends::CTR::detail::GetMyPassword(password).IsFailure()) {
-        Complete(qResult(RESULT_NO_PASSWORD));
+        Complete(qResult(RESULT_INVALID_PASSWORD));
         return;
     }
     if (m_Timeout == -1) {
@@ -142,7 +134,7 @@ void nn::nex::JobCTRLogin::StepLogin()
 // 0x00357CDC | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepWaitingForGameLogin()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -162,7 +154,7 @@ void nn::nex::JobCTRLogin::StepWaitingForGameLogin()
 // 0x00357DBC | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepGetGameAuthentication()
 {
-    wchar_t name[12] = {};
+    wchar_t name[12] = {0};
     InitializeEvent();
     nn::Result result = nn::friends::CTR::detail::RequestGameAuthenticationWithoutLogin(&m_Event, m_Unknown0xE4, name, 0, 0);
     if (result.IsSuccess()) {
@@ -173,7 +165,7 @@ void nn::nex::JobCTRLogin::StepGetGameAuthentication()
         Complete(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -187,7 +179,7 @@ void nn::nex::JobCTRLogin::StepGetGameAuthentication()
 // 0x00357F2C | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
 {
-    char keyHash[12] = {};
+    char keyHash[12] = {0};
     char service[8];
     std::memcpy(service, SERVICE_LOCATOR_PREFIX, sizeof(service));
     InitializeEvent();
@@ -201,7 +193,7 @@ void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
         Complete(qResult(RESULT_REQUEST_FAILED));
         return;
     }
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -215,7 +207,7 @@ void nn::nex::JobCTRLogin::StepRequestAuthenticationToken()
 // 0x003580B8 (name is ours)
 void nn::nex::JobCTRLogin::StepWaitingForGameAuthentication()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }
@@ -244,7 +236,7 @@ void nn::nex::JobCTRLogin::StepWaitingForGameAuthentication()
         Complete(qResult(RESULT_AUTHENTICATION_REJECTED));
         return;
     }
-    if (m_pKeyHash != nullptr) {
+    if (m_pKeyHash != NULL) {
         SetStep(Step(&JobCTRLogin::StepRequestAuthenticationToken, ""));
     } else {
         SetStep(Step(&JobCTRLogin::StepLogin, ""));
@@ -254,7 +246,7 @@ void nn::nex::JobCTRLogin::StepWaitingForGameAuthentication()
 // 0x00358324 | fefates:bytes [tier B]
 void nn::nex::JobCTRLogin::StepWaitingForRequestAuthenticationToken()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         SetToComplete();
         return;
     }

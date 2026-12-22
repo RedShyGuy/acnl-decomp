@@ -54,7 +54,7 @@ inline void PutBlendCommands(bool isBlendEnabled)
 
 // a capability on or off
 // 0x007A6448 (name is ours)
-DECOMP_NOINLINE void SetCapability(GLenum cap, bool isEnabled)
+void SetCapability(GLenum cap, bool isEnabled)
 {
     GlState* pState = s_pGlState;
     switch (cap) {
@@ -214,7 +214,7 @@ inline void ToFloat31(u32* pResult, f32 value)
 }
 // the viewport: half the size as 24 bit floats, 2 / size as 31 bit floats (the inverses of the usual
 // screen sizes are constants), the position
-DECOMP_ALWAYS_INLINE void PutViewportCommands(GLint x, GLint y, GLsizei width, GLsizei height)
+inline void PutViewportCommands(GLint x, GLint y, GLsizei width, GLsizei height)
 {
     PutCommand(Float32ToFloat24(static_cast<f32>(width) * 0.5f), COMMAND_VIEWPORT_WIDTH);
     PutCommand(Float32ToFloat24(static_cast<f32>(height) * 0.5f), COMMAND_VIEWPORT_HEIGHT);

@@ -12,8 +12,12 @@ class DataStoreRatingInitParam : public ::nn::nex::_DDL_DataStoreRatingInitParam
 public:
     // (inline)
     DataStoreRatingInitParam() {}
-    virtual ~DataStoreRatingInitParam(); // 0x003B24BC slot 0x00
+    // 0x003B24BC slot 0x00
     // 0x003B24B8 slot 0x04 (deleting dtor)
+    virtual ~DataStoreRatingInitParam()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStoreRatingInitParam, 0x20);
 } // namespace nex

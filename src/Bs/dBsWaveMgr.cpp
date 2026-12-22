@@ -1,6 +1,6 @@
 #include "Bs/dBsWaveMgr.h"
 #include "field/dFdInfo.h"
-#include <cmath>
+#include <math.h>
 
 // 0x0095182C
 BsWaveMgr* BsWaveMgr::s_pInstance;

@@ -21,7 +21,7 @@ const u32 INPUT_NEXT_PAGE = 0x800;
 const u32 PAGE_DIGITS = 10;
 
 // (inline) a page after a step: 0 is the last page, one after the last page the first one
-DECOMP_ALWAYS_INLINE u32 WrapPage(u32 page, u32 num)
+inline u32 WrapPage(u32 page, u32 num)
 {
     if (page < 1) {
         return num;

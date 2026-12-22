@@ -19,17 +19,10 @@ inline void ResetCallContext(nex::ProtocolCallContext* pContext)
 }
 } // namespace
 
-// 0x003873B8
-// 0x00401560 (deleting dtor)
-nn::pia::inet::NexNatRelayInterface::~NexNatRelayInterface()
-{
-    // empty (in the original too)
-}
-
 // 0x004013C8 | fefates:bytes
 void nn::pia::inet::NexNatRelayInterface::RequestProbe(const nn::nex::StationURL& url)
 {
-    if (m_pNatRelay == nullptr) {
+    if (m_pNatRelay == NULL) {
         return;
     }
     transport::StationLocation location;
@@ -61,7 +54,7 @@ void nn::pia::inet::NexNatRelayInterface::RelayProbeRequest(const nn::nex::qList
 // 0x00401480 (name is ours)
 void nn::pia::inet::NexNatRelayInterface::RegisterRelayClient(nn::nex::NATTraversalRelayClient* pClient)
 {
-    if (pClient != nullptr) {
+    if (pClient != NULL) {
         m_pRelayClient = pClient;
     }
 }
@@ -82,13 +75,13 @@ bool nn::pia::inet::NexNatRelayInterface::vf_0x2C()
 // 0x004014E0 | slot vf_0x0C of nn::nex::NATRelayInterface
 void nn::pia::inet::NexNatRelayInterface::UnregisterRelayClient()
 {
-    m_pRelayClient = nullptr;
+    m_pRelayClient = NULL;
 }
 
 // 0x004014EC | fefates:bytes
 void nn::pia::inet::NexNatRelayInterface::UpdateConnectionState(unsigned int cid, const nn::nex::StationURL&)
 {
-    if (m_pNatRelay != nullptr) {
+    if (m_pNatRelay != NULL) {
         m_pNatRelay->SetLocalCID(cid);
     }
 }

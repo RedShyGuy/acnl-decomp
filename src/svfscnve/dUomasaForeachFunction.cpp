@@ -4,12 +4,12 @@
 
 namespace {
 // (the fields of an NPC actor that the Fishing Tourney reads; AcNpc has no layout yet)
-DECOMP_ALWAYS_INLINE u8 GetActorByte9A8(const AcNpc* npc)
+inline u8 GetActorByte9A8(const AcNpc* npc)
 {
     return reinterpret_cast<const u8*>(npc)[0x9A8];
 }
 
-DECOMP_ALWAYS_INLINE const void* GetActorObject868(const AcNpc* npc)
+inline const void* GetActorObject868(const AcNpc* npc)
 {
     return reinterpret_cast<const u8*>(npc) + 0x868;
 }

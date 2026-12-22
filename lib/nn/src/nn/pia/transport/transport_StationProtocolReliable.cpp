@@ -36,15 +36,15 @@ nn::Result nn::pia::transport::StationProtocolReliable::receiveProc()
         Station* pStation = StationManager::s_pInstance->GetStation(pReader->GetSourceStationIndex());
         ReliableSlidingWindow* pWindow;
         nn::Result result;
-        if (pStation == nullptr || !common::IsValidPointer(pWindow = pStation->m_pReliableSlidingWindow)) {
+        if (pStation == NULL || !common::IsValidPointer(pWindow = pStation->m_pReliableSlidingWindow)) {
             result = common::RESULT_NOT_FOUND;
         } else if (!pWindow->IsInCommunication()) {
             result = common::RESULT_INVALID_STATE;
         } else {
             result = pWindow->AnalyzeProtocolMessage(*pReader);
-            if (result.IsSuccess() && common::WatermarkManager::s_pInstance != nullptr) {
+            if (result.IsSuccess() && common::WatermarkManager::s_pInstance != NULL) {
                 common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
-                if (common::WatermarkManager::s_pInstance != nullptr) {
+                if (common::WatermarkManager::s_pInstance != NULL) {
                     common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(pWindow->m_ReceiveCount);
                 }
             }
@@ -100,7 +100,7 @@ nn::Result nn::pia::transport::StationProtocolReliable::Receive(nn::pia::Station
     }
     Station* pStation = StationManager::s_pInstance->GetStation(stationIndex);
     ReliableSlidingWindow* pWindow;
-    if (pStation == nullptr || (pWindow = pStation->m_pReliableSlidingWindow) == nullptr) {
+    if (pStation == NULL || (pWindow = pStation->m_pReliableSlidingWindow) == NULL) {
         return common::RESULT_NOT_FOUND;
     }
     if (!pWindow->IsInCommunication()) {
@@ -114,7 +114,7 @@ nn::Result nn::pia::transport::StationProtocolReliable::Receive(nn::pia::Station
     if (result.IsFailure()) {
         return result;
     }
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(pWindow->m_ReceiveCount);
     }
     // (the station of the local index is looked up, its result is not used)
@@ -155,9 +155,9 @@ nn::Result nn::pia::transport::StationProtocolReliable::Dispatch()
 // 0x0045D388 | fefates:bytes [tier B]
 nn::pia::transport::StationProtocolReliable::StationProtocolReliable() : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED)
 {
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->SetName("StationProtocolReliable send buffer num");
-        if (common::WatermarkManager::s_pInstance != nullptr) {
+        if (common::WatermarkManager::s_pInstance != NULL) {
             common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->SetName("StationProtocolReliable receive buffer num");
         }
     }
@@ -166,18 +166,6 @@ nn::pia::transport::StationProtocolReliable::StationProtocolReliable() : m_Local
 // 0x0045D454
 // 0x0045D444 (deleting dtor)
 nn::pia::transport::StationProtocolReliable::~StationProtocolReliable()
-{
-    // empty (in the original too)
-}
-
-// 0x00736770
-u16 nn::pia::transport::StationProtocolReliable::GetProtocolType() const
-{
-    return PROTOCOL_TYPE_STATION;
-}
-
-// 0x00736778
-void nn::pia::transport::StationProtocolReliable::Trace(u64) const
 {
     // empty (in the original too)
 }

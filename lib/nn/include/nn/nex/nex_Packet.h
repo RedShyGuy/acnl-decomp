@@ -141,6 +141,6 @@ public:
 
 // (out of line in the original; nex_Api.cpp)
 template <>
-DECOMP_NOINLINE qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it);
+qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::iterator qChain<Packet*, ChainPolicyHistoryPacket<Packet*> >::erase(iterator it);
 } // namespace nex
 } // namespace nn

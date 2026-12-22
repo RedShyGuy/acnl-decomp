@@ -7,7 +7,7 @@
 #include "Sv/dSvMail.h"
 #include "Sv/dSvNpcRef.h"
 #include "Sv/dSvNpcMove.h"
-#include <cstring>
+#include <string.h>
 
 // (a villager reference is set: a valid villager id and personality and a valid town)
 // 0x00302050

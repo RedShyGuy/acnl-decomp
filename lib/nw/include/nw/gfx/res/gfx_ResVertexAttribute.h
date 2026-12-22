@@ -70,7 +70,7 @@ class ResVertexAttribute
 {
 public:
     // (inline)
-    explicit ResVertexAttribute(const void* pData = nullptr) : m_pData(static_cast<const ResVertexAttributeData*>(pData)) {}
+    explicit ResVertexAttribute(const void* pData = NULL) : m_pData(static_cast<const ResVertexAttributeData*>(pData)) {}
     const ResVertexAttributeData* ptr() const { return m_pData; }
     ResVertexAttributeData* ptr() { return const_cast<ResVertexAttributeData*>(m_pData); }
 

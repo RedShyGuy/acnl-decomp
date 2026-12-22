@@ -27,7 +27,7 @@ const u32 FLAG_SEND_UNLOCKED = 1 << 4;
 inline CriticalSection& GetLock()
 {
     Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
+    return (pCore != NULL ? pCore->m_pScheduler : NULL)->m_Lock;
 }
 
 // the lock of the scheduler through the out-of-line Scheduler::GetInstance (the clients of the
@@ -97,7 +97,7 @@ inline bool EndRegistered(ClientProtocol* pProtocol, Message* pMessage, Critical
 // the results of a call: into the return values, or into temporaries if they are null
 inline void ExtractReturn(Message* pMessage, qResult* pResult)
 {
-    if (pResult != nullptr) {
+    if (pResult != NULL) {
         _Type_qresult::Extract(pMessage, pResult);
     } else {
         qResult temporary[1];
@@ -106,7 +106,7 @@ inline void ExtractReturn(Message* pMessage, qResult* pResult)
 }
 inline void ExtractReturn(Message* pMessage, u32* pValue)
 {
-    if (pValue != nullptr) {
+    if (pValue != NULL) {
         pMessage->ExtractPrimitiveInline(pValue);
     } else {
         u32 temporary;
@@ -115,7 +115,7 @@ inline void ExtractReturn(Message* pMessage, u32* pValue)
 }
 inline void ExtractReturn(Message* pMessage, bool* pValue)
 {
-    if (pValue != nullptr) {
+    if (pValue != NULL) {
         *pMessage >> *pValue;
     } else {
         bool temporary;
@@ -124,7 +124,7 @@ inline void ExtractReturn(Message* pMessage, bool* pValue)
 }
 inline void ExtractReturn(Message* pMessage, Buffer* pBuffer)
 {
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         _Type_buffer::Extract(pMessage, pBuffer);
     } else {
         Buffer temporary[1];
@@ -133,7 +133,7 @@ inline void ExtractReturn(Message* pMessage, Buffer* pBuffer)
 }
 inline void ExtractReturn(Message* pMessage, String* pString)
 {
-    if (pString != nullptr) {
+    if (pString != NULL) {
         _Type_string::Extract(pMessage, pString);
     } else {
         String temporary[1];
@@ -142,7 +142,7 @@ inline void ExtractReturn(Message* pMessage, String* pString)
 }
 inline void ExtractReturn(Message* pMessage, StationURL* pURL)
 {
-    if (pURL != nullptr) {
+    if (pURL != NULL) {
         _Type_stationurl::Extract(pMessage, pURL);
     } else {
         StationURL temporary[1];

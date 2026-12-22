@@ -5,7 +5,7 @@ namespace pia {
 namespace inet {
 // 0x003E7E9C | fefates:bytes [tier B]
 nn::pia::inet::NatProbeRequest::NatProbeRequest(const nn::pia::transport::StationLocation& location)
-    : m_Location(location), m_ConnectionInfo(), m_IsInverse(false), m_Unknown0x88(), m_pCallContext(nullptr)
+    : m_Location(location), m_ConnectionInfo(), m_IsInverse(false), m_Unknown0x88(), m_pCallContext(NULL)
 {
 }
 
@@ -21,13 +21,6 @@ nn::pia::inet::NatProbeRequest::~NatProbeRequest()
 {
     // empty (in the original too)
 }
-
-// 0x0072F100 slot 0x08
-void nn::pia::inet::NatProbeRequest::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace inet
 } // namespace pia
 } // namespace nn

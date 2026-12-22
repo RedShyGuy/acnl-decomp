@@ -47,11 +47,11 @@ public:
     ~NpcViewBox(); // 0x0057AF58
 
     // position is outside of the box around the target of the camera (false: no camera)
-    DECOMP_EMIT_COPY bool IsOutside(const nn::math::VEC3_* position) const; // 0x00753618
-    DECOMP_EMIT_COPY bool IsOutside(const Actor* actor) const; // 0x00753588
+    bool IsOutside(const nn::math::VEC3_* position) const; // 0x00753618
+    bool IsOutside(const Actor* actor) const; // 0x00753588
     // position is outside of the boxes around the views of the players from player (4: all players)
-    DECOMP_EMIT_COPY bool IsOutsideOfPlayers(u8 player, const nn::math::VEC3_* position) const; // 0x0075342C
-    DECOMP_EMIT_COPY bool IsOutsideOfPlayers(u8 player, const Actor* actor) const; // 0x00753424
+    bool IsOutsideOfPlayers(u8 player, const nn::math::VEC3_* position) const; // 0x0075342C
+    bool IsOutsideOfPlayers(u8 player, const Actor* actor) const; // 0x00753424
 
     nn::math::VEC3 m_Min; // 0x00
     nn::math::VEC3 m_Max; // 0x0C
@@ -91,11 +91,11 @@ public:
         static const u16 ANIM_FAST = 15;
 
         void Set(u16 wait, u16 slow, u16 middle, u16 fast); // 0x0057AAB8
-        DECOMP_NOINLINE void SetSlow(u16 animId); // 0x0057A99C
+        void SetSlow(u16 animId); // 0x0057A99C
         void SetMiddle(u16 animId); // 0x0057AB88
         void SetFast(u16 animId); // 0x0057A92C
         // the animation of the NPC for animId (the others stay)
-        DECOMP_EMIT_COPY static u16 Get(const u16* ids, u16 animId); // 0x0075338C
+        static u16 Get(const u16* ids, u16 animId); // 0x0075338C
 
         u16 waitId;            // 0x00 HumanAnimName (NpcAction returns to it)
         u16 moveIds[3];        // 0x02 HumanAnimName: slow, middle and fast movement (NpcAction::UpdateMoveAnim)
@@ -171,23 +171,23 @@ public:
     AcNpc(); // (placeholder for the derived classes that are not decompiled yet)
     virtual ~AcNpc(); // 0x0057C3E0 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0057C348 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
-    void HandleInitializationResult(oml::framework::Result result) override; // 0x0010C669 slot 0x10
-    oml::framework::Result Calc() override; // 0x0057AF5C slot 0x24
-    oml::framework::Result Draw() override; // 0x0057ADCC slot 0x30
-    bool vf_0x48(DemoActor* actor) override; // 0x007536AC slot 0x48
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x0057BBBC slot 0x50
-    const nn::math::VEC3_* vf_0x58() override; // 0x00752DB8 slot 0x58
-    void* vf_0x5C() override; // 0x00752DAC slot 0x5C
-    const nn::math::VEC3_* vf_0x60() override; // 0x00753238 slot 0x60
-    bool vf_0x68(u32 value) override; // 0x00578A78 slot 0x68
-    bool vf_0x6C() override; // 0x00578C24 slot 0x6C
-    bool vf_0x70(DemoActor* actor) override; // 0x00752DD8 slot 0x70
-    bool StartInitialize() override; // 0x00306990 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x00304175 slot 0x7C
-    bool EndInitialize() override; // 0x003064C4 slot 0x80
-    bool StartFinalize() override; // 0x0010C6E1 slot 0x84
-    oml::framework::Result UpdateFinalize() override; // 0x003041A9 slot 0x88
-    bool EndFinalize() override; // 0x0010C6AD slot 0x8C
+    void HandleInitializationResult(oml::framework::Result result); // 0x0010C669 slot 0x10
+    oml::framework::Result Calc(); // 0x0057AF5C slot 0x24
+    oml::framework::Result Draw(); // 0x0057ADCC slot 0x30
+    bool vf_0x48(DemoActor* actor); // 0x007536AC slot 0x48
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0057BBBC slot 0x50
+    const nn::math::VEC3_* vf_0x58(); // 0x00752DB8 slot 0x58
+    void* vf_0x5C(); // 0x00752DAC slot 0x5C
+    const nn::math::VEC3_* vf_0x60(); // 0x00753238 slot 0x60
+    bool vf_0x68(u32 value); // 0x00578A78 slot 0x68
+    bool vf_0x6C(); // 0x00578C24 slot 0x6C
+    bool vf_0x70(DemoActor* actor); // 0x00752DD8 slot 0x70
+    bool StartInitialize(); // 0x00306990 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x00304175 slot 0x7C
+    bool EndInitialize(); // 0x003064C4 slot 0x80
+    bool StartFinalize(); // 0x0010C6E1 slot 0x84
+    oml::framework::Result UpdateFinalize(); // 0x003041A9 slot 0x88
+    bool EndFinalize(); // 0x0010C6AD slot 0x8C
     virtual void vf_0x90(u8 message); // 0x00578480 slot 0x90
     virtual void vf_0x94(); // 0x00578A1C slot 0x94
     virtual bool vf_0x98(); // 0x0075327C slot 0x98
@@ -306,17 +306,17 @@ public:
     bool Func753344(); // 0x00753344
 
     // (inline functions of the header; their copies lie in the shared code)
-    DECOMP_EMIT_COPY bool Func752DE0(DemoActor* actor, bool flag); // 0x00752DE0
+    bool Func752DE0(DemoActor* actor, bool flag); // 0x00752DE0
     // the distance in x and z from position (NULL: the NPC) to player (no player: 160 units)
-    DECOMP_EMIT_COPY f32 GetDistanceToPlayer(u8 player, const nn::math::VEC3_* position, bool flag); // 0x00752F5C
+    f32 GetDistanceToPlayer(u8 player, const nn::math::VEC3_* position, bool flag); // 0x00752F5C
     // the nearest player (findNearest; else the first one) within maxDistance from position (NULL: the NPC), not
     // exclude; checkFacing: in the view of the NPC, checkHeight: within 1.5 units of height (4: none)
-    DECOMP_EMIT_COPY u8 FindNearestPlayer(u8 player, bool checkFacing, bool checkHeight, f32 maxDistance, u8 exclude,
+    u8 FindNearestPlayer(u8 player, bool checkFacing, bool checkHeight, f32 maxDistance, u8 exclude,
                                           bool findNearest, const nn::math::VEC3_* position); // 0x00752FF4
-    DECOMP_EMIT_COPY math::Angle16 GetAngleTo(const Actor* actor); // 0x007531C0
-    DECOMP_EMIT_COPY void GetUnit(s32* x, s32* z) const; // 0x00753224
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Func7533C4(); // 0x007533C4
-    DECOMP_EMIT_COPY bool Func7536D8(); // 0x007536D8
+    math::Angle16 GetAngleTo(const Actor* actor); // 0x007531C0
+    void GetUnit(s32* x, s32* z) const; // 0x00753224
+    bool Func7533C4(); // 0x007533C4
+    bool Func7536D8(); // 0x007536D8
 
     // the bits of the flags (inline; the calls of BitFlag40 are out of line)
     bool IsFlag(u32 bit) const { return (m_Flags.m_Bits[bit >> 3] >> (bit & 7)) & 1; }

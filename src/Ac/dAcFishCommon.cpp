@@ -10,7 +10,7 @@
 #include "nw/gfx/gfx_Skeleton.h"
 #include "Object/dObjectResource.h"
 #include "ssys/ma/ma_Math.h"
-#include <cmath>
+#include <math.h>
 
 // 0x001E922C (name is ours)
 // value turned towards target by step (or less, reaching the target); returns the turn made

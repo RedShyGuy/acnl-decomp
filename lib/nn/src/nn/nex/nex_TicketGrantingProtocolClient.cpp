@@ -12,6 +12,7 @@
 #include "nn/nex/nex_RVConnectionData.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_String.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
@@ -19,13 +20,11 @@ namespace nex {
 TicketGrantingProtocolClient::ProtoReturnFunction TicketGrantingProtocolClient::s_ProtoReturnFunctions[METHOD_COUNT];
 
 namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
 
 // (inline) the connection data of a result
 inline void ExtractReturn(Message* pMessage, RVConnectionData* pData)
 {
-    if (pData != nullptr) {
+    if (pData != NULL) {
         _DDL_RVConnectionData::Extract(pMessage, pData);
     } else {
         RVConnectionData temporary[1];
@@ -48,7 +47,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginEx(nn::nex::ProtocolCallCon
     }
     _Type_string::Add(&message, name);
     data.StreamIn(&message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
         pContext->AddReturnValuePtr(pTicket);
@@ -114,7 +113,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLoginWithContext(nn::nex::Protoc
         return false;
     }
     data.StreamIn(&message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
         pContext->AddReturnValuePtr(pTicket);
@@ -141,11 +140,11 @@ void nn::nex::TicketGrantingProtocolClient::ExtractCallSpecificResults(nn::nex::
     pMessage->ExtractPrimitive(&methodId);
     methodId &= 0x7FFF;
     if (methodId == 0 || methodId > METHOD_COUNT) {
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     ProtoReturnFunction pFunction = s_ProtoReturnFunctions[methodId - 1];
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         pFunction(pMessage, pContext);
     }
 }
@@ -182,7 +181,7 @@ bool nn::nex::TicketGrantingProtocolClient::RequestTicket_PrepareRequest(nn::nex
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&methodId), sizeof(methodId));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&sourceId), sizeof(sourceId));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&targetId), sizeof(targetId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pTicket);
     }
@@ -201,7 +200,7 @@ bool nn::nex::TicketGrantingProtocolClient::CallLogin(nn::nex::ProtocolCallConte
         return false;
     }
     _Type_string::Add(&message, name);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
         pContext->AddReturnValuePtr(pPrincipalId);
         pContext->AddReturnValuePtr(pTicket);
@@ -227,12 +226,6 @@ nn::nex::TicketGrantingProtocolClient::TicketGrantingProtocolClient(unsigned sho
 nn::nex::TicketGrantingProtocolClient::~TicketGrantingProtocolClient()
 {
     // nothing to do
-}
-
-// 0x0072DE60 slot 0x54
-nn::nex::ClientProtocol* nn::nex::TicketGrantingProtocolClient::CreateResponder() const
-{
-    return new TicketGrantingProtocolClient(0);
 }
 
 } // namespace nex

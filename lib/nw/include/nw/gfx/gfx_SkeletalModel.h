@@ -22,7 +22,7 @@ public:
     // (inline in Builder::Create)
     SkeletalModel(os::IAllocator* pAllocator, res::ResModel resource, const Description& description, GfxPtr<Skeleton> skeleton,
                   bool isSharingSkeleton)
-        : Model(pAllocator, resource, description), m_Skeleton(skeleton), m_pSkeletalAnimGroup(nullptr), m_SkeletalAnimGroupIndex(-1),
+        : Model(pAllocator, resource, description), m_Skeleton(skeleton), m_pSkeletalAnimGroup(NULL), m_SkeletalAnimGroupIndex(-1),
           m_IsSharingSkeleton(isSharingSkeleton), m_IsWorldMatrixAnimation(false)
     {
         if (!isSharingSkeleton) {
@@ -39,7 +39,7 @@ public:
 
     // (inline) the memory Builder::Create takes with a skeleton of its own: the local transforms,
     // the skeleton, the model and the animation group of the bones
-    DECOMP_ALWAYS_INLINE static void GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res::ResModel resource, const Description& description)
+    inline static void GetMemorySizeInternal(os::MemorySizeCalculator* pSize, res::ResModel resource, const Description& description)
     {
         const res::ResSkeletonData* pResSkeleton =
             static_cast<const res::ResSkeletalModelData*>(resource.ptr())->skeleton.To<res::ResSkeletonData>();

@@ -9,18 +9,6 @@ nn::nex::Data* nn::nex::_DDL_Data::Clone() const
     return new Data();
 }
 
-// 0x0072EB4C slot 0x0C | mk7dlp:bytes
-nn::nex::String nn::nex::_DDL_Data::GetDataType() const
-{
-    return String(L"Data");
-}
-
-// 0x0072EB60 slot 0x10
-bool nn::nex::_DDL_Data::IsA(const nn::nex::String& name) const
-{
-    return String::IsEqual(name.m_pString, L"Data");
-}
-
 // 0x0072EBA8 slot 0x14
 bool nn::nex::_DDL_Data::IsAKindOf(const nn::nex::String& name) const
 {

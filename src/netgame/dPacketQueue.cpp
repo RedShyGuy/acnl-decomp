@@ -4,7 +4,7 @@
 #include "netgame/dPacketId.h"
 #include "sead/seadHeap.h"
 #include "stage/stage_Api.h"
-#include <cstring>
+#include <string.h>
 
 namespace netgame {
 namespace {
@@ -380,14 +380,14 @@ const u32 SEND_LIMIT = 0xD000;
 
 const u32 STATIONS_SIZE = 4 * sizeof(nn::pia::StationId);
 
-enum PacketTarget : u8
+enum PacketTarget
 {
     PACKET_TARGET_ALL = 4,
     PACKET_TARGET_CONTROLLER = 5,
     PACKET_TARGET_SAME_STAGE = 6,
 };
 
-DECOMP_ALWAYS_INLINE void AppendPacket(u8** writes, u32* extraSizes, s32 no, const void* data, u32 size, u32 headerSize)
+inline void AppendPacket(u8** writes, u32* extraSizes, s32 no, const void* data, u32 size, u32 headerSize)
 {
     if (writes[no] != NULL && extraSizes[no] + size + headerSize <= SEND_LIMIT) {
         std::memcpy(writes[no], data, size);
@@ -467,8 +467,8 @@ void netgame::PacketQueue::ProcessEnd()
             }
         }
     }
-    u32 finalSizes[PLAYER_NO_MAX] = {};
-    bool handled[PLAYER_NO_MAX] = {};
+    u32 finalSizes[PLAYER_NO_MAX] = {0};
+    bool handled[PLAYER_NO_MAX] = {0};
     u8* starts[PLAYER_NO_MAX];
     u8* writes[PLAYER_NO_MAX];
     for (s32 i = 0; i < PLAYER_NO_MAX; i++) {
@@ -509,7 +509,7 @@ void netgame::PacketQueue::ProcessEnd()
         }
         stateSize += size + 1;
     }
-    u32 extraSizes[PLAYER_NO_MAX] = {};
+    u32 extraSizes[PLAYER_NO_MAX] = {0};
     if (controller < PLAYER_NO_MAX) {
         u32 size = transition.m_BufferSize;
         if (size != 0 && writes[controller] != NULL && stateSize + size + sizeof(PacketHeader) <= SEND_LIMIT) {
@@ -662,7 +662,7 @@ void netgame::PacketQueue::ProcessEnd()
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::PacketQueue::FinishFrame()
+inline void netgame::PacketQueue::FinishFrame()
 {
     NetGameMgr* mgr = NetGameMgr::s_pInstance;
     if (m_pShouldSendStateUpdate != NULL) {

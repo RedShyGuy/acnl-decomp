@@ -21,7 +21,7 @@ inline f32 GetRandomRatio(f32 max)
 template <typename T>
 TimedQueue<T>::~TimedQueue()
 {
-    while (m_Entries.GetSize() != 0) {
+    while (m_Entries.size() != 0) {
         PopHead();
     }
 }
@@ -30,20 +30,25 @@ TimedQueue<T>::~TimedQueue()
 template <typename T>
 void TimedQueue<T>::Queue(const T& value, nn::nex::Time time)
 {
-    typename qList<Entry>::Node* pPos = m_Entries.m_pHead;
-    while (pPos != m_Entries.GetFirst() && time < pPos->m_pPrev->m_Value.m_Time) {
-        pPos = pPos->m_pPrev;
+    typename qList<Entry>::iterator itPos = m_Entries.end();
+    while (itPos != m_Entries.begin()) {
+        typename qList<Entry>::iterator itPrev = itPos;
+        --itPrev;
+        if (!(time < itPrev->m_Time)) {
+            break;
+        }
+        itPos = itPrev;
     }
     Entry entry(value);
     entry.m_Time = time;
-    m_Entries.insert(pPos, entry);
+    m_Entries.insert(itPos, entry);
 }
 
 // 0x007D3EA4 (name is ours)
 template <typename T>
 bool TimedQueue<T>::IsHeadReady(nn::nex::Time time)
 {
-    return m_Entries.GetSize() != 0 && !(time < m_Entries.front().m_Time);
+    return m_Entries.size() != 0 && !(time < m_Entries.front().m_Time);
 }
 
 // 0x007D3F68 | fefates:callgraph [tier B]
@@ -57,7 +62,7 @@ T TimedQueue<T>::GetHead(nn::nex::Time time)
 template <typename T>
 void TimedQueue<T>::PopHead()
 {
-    m_Entries.erase(m_Entries.GetFirst());
+    m_Entries.pop_front();
 }
 
 // 0x007D4678
@@ -136,10 +141,10 @@ bool nn::nex::NetworkEmulator::GetHead(nn::nex::Buffer** ppBuffer, nn::nex::Inet
         return false;
     }
     NetworkPacket packet = m_Internet.GetHead(SystemClock::GetTime());
-    if (ppBuffer != nullptr) {
+    if (ppBuffer != NULL) {
         *ppBuffer = packet.m_pBuffer;
     }
-    if (pAddress != nullptr) {
+    if (pAddress != NULL) {
         *pAddress = packet.m_Address;
     }
     return true;

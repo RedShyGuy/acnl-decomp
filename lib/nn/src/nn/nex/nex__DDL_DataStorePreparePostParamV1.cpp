@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003CAB80 slot 0x00
-// 0x003CAB70 (deleting dtor)
-nn::nex::_DDL_DataStorePreparePostParamV1::~_DDL_DataStorePreparePostParamV1()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003CA8DC
 void nn::nex::_DDL_DataStorePreparePostParamV1::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePreparePostParamV1& data)
 {
@@ -28,7 +21,7 @@ void nn::nex::_DDL_DataStorePreparePostParamV1::Add(nn::nex::Message* pMessage, 
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_Period), sizeof(u16));
     pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ReferDataId), sizeof(u32));
     _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
-    _Type_qvector<DDLClassMetaType<DataStoreRatingInitParamWithSlot>>::Add(pMessage, data.m_RatingInitParams);
+    _Type_qvector<DDLClassMetaType<DataStoreRatingInitParamWithSlot> >::Add(pMessage, data.m_RatingInitParams);
     if (!isWithoutHeader) {
         DDLStructure::EndAdd(pMessage, start);
     }

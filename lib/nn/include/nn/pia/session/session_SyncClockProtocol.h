@@ -28,8 +28,12 @@ public:
     SyncClockProtocol(); // 0x00439854 | fefates:bytes [tier B]
     virtual ~SyncClockProtocol(); // 0x004398C8 slot 0x00
     // 0x004398A4 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00733908 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x00733900 slot 0x0C
+    // 0x00733908 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return transport::PROTOCOL_TYPE_SYNC_CLOCK; } // 0x00733900 slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x004394B4 slot 0x10
     virtual void Cleanup(); // 0x0043949C slot 0x14 | fefates:bytes
     virtual nn::Result Dispatch(); // 0x004395DC slot 0x18 | fefates:callseq

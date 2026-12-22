@@ -55,7 +55,7 @@ public:
     bool Start(); // 0x0033EAF4
     void Reset(); // 0x0033EBF8
     // the first result (-1: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetResult() const // 0x00726764
+    s32 GetResult() const // 0x00726764
     {
         return m_Progress == PROGRESS_RESULT ? m_Results[0] : -1;
     }

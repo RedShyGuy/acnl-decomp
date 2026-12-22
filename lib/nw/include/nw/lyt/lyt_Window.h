@@ -33,7 +33,7 @@ public:
     struct Frame
     {
         // (inline)
-        Frame() : textureFlip(0), pMaterial(nullptr) {}
+        Frame() : textureFlip(0), pMaterial(NULL) {}
 
         u8 textureFlip;         // 0x0 the flip of the texture (TEXTUREFLIP_*)
         Material* pMaterial;    // 0x4

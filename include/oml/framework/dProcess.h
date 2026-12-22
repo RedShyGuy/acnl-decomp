@@ -5,7 +5,7 @@
 namespace oml {
 namespace framework {
 // the result of a step of a process (names after libgarden)
-enum Result : u8
+enum Result
 {
     RESULT_INVALID = 0, // the step could not run (Can... returned false)
     RESULT_FAIL = 1,    // the process is stopped
@@ -25,7 +25,7 @@ class Process
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_CREATED = 0,  // waiting for Initialize to succeed
         STATE_RUNNING = 1,  // in the calc and draw lists
@@ -67,18 +67,18 @@ public:
     static void operator delete(void* p); // 0x00313B24 | libgarden [tier A]
 
     // (names are ours) the class index, the argument and the type of the ProcessManager
-    DECOMP_NOIPA void Set(ProcessIndex index, u32 arg, u8 type); // 0x0052176C
+    void Set(ProcessIndex index, u32 arg, u8 type); // 0x0052176C
     void SetArg(u32 arg); // 0x005220EC
 
     // (inline; copies of the original)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetState(u8 state) { m_State = state; } // 0x0052209C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetActivationPending(bool isPending) { m_IsActivationPending = isPending; } // 0x005220A4
-    DECOMP_EMIT_COPY s32 GetHandle() const { return m_Handle; } // 0x007487E4
-    DECOMP_EMIT_COPY u8 GetState() const { return m_State; } // 0x007487EC
-    DECOMP_EMIT_COPY bool IsStopped() const { return m_IsStopped; } // 0x007487F4
-    DECOMP_EMIT_COPY u32 GetArg() const { return m_Arg; } // 0x007487FC
+    void SetState(u8 state) { m_State = state; } // 0x0052209C
+    void SetActivationPending(bool isPending) { m_IsActivationPending = isPending; } // 0x005220A4
+    s32 GetHandle() const { return m_Handle; } // 0x007487E4
+    u8 GetState() const { return m_State; } // 0x007487EC
+    bool IsStopped() const { return m_IsStopped; } // 0x007487F4
+    u32 GetArg() const { return m_Arg; } // 0x007487FC
     // (the Thumb code of the game calls this copy)
-    DECOMP_NOINLINE DECOMP_NOIPA ProcessIndex GetIndex() const { return m_Index; } // 0x003007B4 (name is ours)
+    ProcessIndex GetIndex() const { return m_Index; } // 0x003007B4 (name is ours)
 
     s32 m_Handle;                       // 0x04 (name after libgarden) the slot in the low 10 bits
     u32 m_Arg;                          // 0x08 given to CreateProcess

@@ -7,18 +7,18 @@ namespace sead {
 // values and the other names are ours; only the ones the binary uses)
 namespace ControllerDefine {
 // the input devices of the controller manager
-enum DeviceId : u8
+enum DeviceId
 {
     DEVICE_ID_CTR_HID = 2,
 };
 // the controllers
-enum ControllerId : u8
+enum ControllerId
 {
     CONTROLLER_ID_NULL = 0,
     CONTROLLER_ID_CTR = 2,
 };
 // the addons of a controller
-enum AddonId : u8
+enum AddonId
 {
     ADDON_ID_ACCELEROMETER = 1,
 };

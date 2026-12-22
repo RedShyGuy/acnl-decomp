@@ -3,19 +3,13 @@
 #include "cfl/cfl_Model.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/math/math_ARMv6.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // the texture units (values of the OpenGL ES API)
 const GLenum TEXTURE0 = 0x84C0;
 const GLenum TEXTURE1 = 0x84C1;
@@ -48,22 +42,22 @@ CFLProgramContext s_ProgramContext;
 // the combiners that use only the primary color (stage 0) and that pass the previous result on (stages 1-5; names
 // are ours)
 // 0x008A4154
-const u32 s_TexEnvNone[4] = {0x0EEE0EEE, Header(0x0C0, 0xF, 2, true), 0, 0};
+const u32 s_TexEnvNone[4] = {0x0EEE0EEE, PICA_COMMAND_HEADER_SEQUENCE(0x0C0, 0xF, 2), 0, 0};
 // 0x008A4184
 const u32 s_TexEnvPassThrough[20] = {
-    0x0FFF0FFF, Header(0x0C8, 0xF, 2, true), 0, 0, 0x0FFF0FFF, Header(0x0D0, 0xF, 2, true), 0, 0,
-    0x0FFF0FFF, Header(0x0D8, 0xF, 2, true), 0, 0, 0x0FFF0FFF, Header(0x0F0, 0xF, 2, true), 0, 0,
-    0x0FFF0FFF, Header(0x0F8, 0xF, 2, true), 0, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(0x0C8, 0xF, 2), 0, 0, 0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(0x0D0, 0xF, 2), 0, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(0x0D8, 0xF, 2), 0, 0, 0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(0x0F0, 0xF, 2), 0, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(0x0F8, 0xF, 2), 0, 0,
 };
 // the sources and the scales of all combiner stages (names are ours)
 // 0x008A40B4
 const u32 s_TexEnvSources[12] = {
-    0x0EEE0EEE, Header(0x0C0), 0x0FFF0FFF, Header(0x0C8), 0x0FFF0FFF, Header(0x0D0),
-    0x0FFF0FFF, Header(0x0D8), 0x0FFF0FFF, Header(0x0F0), 0x0FFF0FFF, Header(0x0F8),
+    0x0EEE0EEE, PICA_COMMAND_HEADER(0x0C0), 0x0FFF0FFF, PICA_COMMAND_HEADER(0x0C8), 0x0FFF0FFF, PICA_COMMAND_HEADER(0x0D0),
+    0x0FFF0FFF, PICA_COMMAND_HEADER(0x0D8), 0x0FFF0FFF, PICA_COMMAND_HEADER(0x0F0), 0x0FFF0FFF, PICA_COMMAND_HEADER(0x0F8),
 };
 // 0x008A40E4
 const u32 s_TexEnvScales[12] = {
-    0, Header(0x0C4), 0, Header(0x0CC), 0, Header(0x0D4), 0, Header(0x0DC), 0, Header(0x0F4), 0, Header(0x0FC),
+    0, PICA_COMMAND_HEADER(0x0C4), 0, PICA_COMMAND_HEADER(0x0CC), 0, PICA_COMMAND_HEADER(0x0D4), 0, PICA_COMMAND_HEADER(0x0DC), 0, PICA_COMMAND_HEADER(0x0F4), 0, PICA_COMMAND_HEADER(0x0FC),
 };
 
 extern "C" {
@@ -96,16 +90,16 @@ void CFL_SetShaderParameter(u32 projectionIndex, u32 modelViewIndex, u32 normalI
 
 // two vectors to the uniform at index34
 // 0x001668D8 (name is ours)
-DECOMP_NOINLINE void CFLi_SetUniformMtx24(const f32* values)
+void CFLi_SetUniformMtx24(const f32* values)
 {
     u32 index = s_ProgramContext.index34 | FLOATUNIFORM_F32;
     const u32* v = reinterpret_cast<const u32*>(values);
     if (s_ProgramContext.directUniforms) {
-        u32 command[12] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), v[0], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
+        u32 command[12] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), v[0], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
                            v[1], v[2], v[3], v[4], v[5], v[6], v[7], 0};
         nngxAdd3DCommand(command, sizeof(command), true);
     } else {
-        u32 command[12] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), v[3], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
+        u32 command[12] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), v[3], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7),
                            v[2], v[1], v[0], v[7], v[6], v[5], v[4], 0};
         nngxAdd3DCommand(command, sizeof(command), true);
     }
@@ -113,17 +107,17 @@ DECOMP_NOINLINE void CFLi_SetUniformMtx24(const f32* values)
 
 // a matrix of three rows to a uniform
 // 0x00171598 (name is ours)
-DECOMP_NOINLINE void CFLi_SetUniformMtx34(u32 index, const nn::math::MTX34* mtx, bool direct)
+void CFLi_SetUniformMtx34(u32 index, const nn::math::MTX34* mtx, bool direct)
 {
     index |= FLOATUNIFORM_F32;
     const u32* m = reinterpret_cast<const u32*>(mtx->m);
     if (direct) {
-        u32 command[4] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), m[0], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11)};
+        u32 command[4] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), m[0], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11)};
         nngxAdd3DCommand(command, sizeof(command), true);
         nngxAdd3DCommand(&m[1], 11 * sizeof(u32), true);
         nngxAdd3DCommand(&s_Padding, sizeof(s_Padding), true);
     } else {
-        u32 command[16] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), m[3], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11),
+        u32 command[16] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), m[3], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11),
                            m[2], m[1], m[0], m[7], m[6], m[5], m[4], m[11], m[10], m[9], m[8], 0};
         nngxAdd3DCommand(command, sizeof(command), true);
     }
@@ -131,17 +125,17 @@ DECOMP_NOINLINE void CFLi_SetUniformMtx34(u32 index, const nn::math::MTX34* mtx,
 
 // the projection matrix (four rows)
 // 0x0017549C (name is ours)
-DECOMP_NOINLINE void CFLi_SetUniformMtx44(const f32* mtx)
+void CFLi_SetUniformMtx44(const f32* mtx)
 {
     u32 index = s_ProgramContext.projectionIndex | FLOATUNIFORM_F32;
     const u32* m = reinterpret_cast<const u32*>(mtx);
     if (s_ProgramContext.directUniforms) {
-        u32 command[4] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), m[0], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15)};
+        u32 command[4] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), m[0], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15)};
         nngxAdd3DCommand(command, sizeof(command), true);
         nngxAdd3DCommand(&m[1], 15 * sizeof(u32), true);
         nngxAdd3DCommand(&s_Padding2, sizeof(s_Padding2), true);
     } else {
-        u32 command[20] = {index, Header(REG_VSH_FLOATUNIFORM_INDEX), m[3], Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15),
+        u32 command[20] = {index, PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX), m[3], PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15),
                            m[2], m[1], m[0], m[7], m[6], m[5], m[4], m[11], m[10], m[9], m[8], m[15], m[14], m[13],
                            m[12], 0};
         nngxAdd3DCommand(command, sizeof(command), true);
@@ -150,7 +144,7 @@ DECOMP_NOINLINE void CFLi_SetUniformMtx44(const f32* mtx)
 
 // the model view matrix and the matrix of the normals (a uniform or a GL uniform of the program)
 // 0x0016D118 (name is ours)
-DECOMP_NOINLINE void CFLi_SetModelMatrices(const nn::math::MTX34* pos, const nn::math::MTX34* nrm, bool normalAsUniform)
+void CFLi_SetModelMatrices(const nn::math::MTX34* pos, const nn::math::MTX34* nrm, bool normalAsUniform)
 {
     CFLProgramContext* context = &s_ProgramContext;
     CFLi_SetUniformMtx34(context->modelViewIndex, pos, context->directUniforms);
@@ -174,7 +168,7 @@ DECOMP_NOINLINE void CFLi_SetModelMatrices(const nn::math::MTX34* pos, const nn:
 
 // an orthographic projection of the size of the target with an identity model view
 // 0x0016C448 (name is ours)
-DECOMP_NOINLINE void CFLi_SetOrthoProjection(int width, int height)
+void CFLi_SetOrthoProjection(int width, int height)
 {
     nn::math::MTX44 projection;
     nn::math::ARMv6::MTX44OrthoC_FAST(&projection, 0.0f, width, 0.0f, height, -200.0f, 200.0f);
@@ -184,15 +178,15 @@ DECOMP_NOINLINE void CFLi_SetOrthoProjection(int width, int height)
 }
 
 // 0x001660C8 (name is ours)
-DECOMP_NOINLINE void CFLi_PutAlphaTest(const CFLProgramContext*, bool enable)
+void CFLi_PutAlphaTest(const CFLProgramContext*, bool enable)
 {
     u32* buffer = GetCommandBuffer();
     if (enable) {
         // greater than 0
-        const u32 command[2] = {0x61, Header(REG_FRAGOP_ALPHA_TEST, 0x3)};
+        const u32 command[2] = {0x61, PICA_COMMAND_HEADER_MASK(REG_FRAGOP_ALPHA_TEST, 0x3)};
         std::memcpy(buffer, command, sizeof(command));
     } else {
-        const u32 command[2] = {0, Header(REG_FRAGOP_ALPHA_TEST, 0x1)};
+        const u32 command[2] = {0, PICA_COMMAND_HEADER_MASK(REG_FRAGOP_ALPHA_TEST, 0x1)};
         std::memcpy(buffer, command, sizeof(command));
     }
     nngxMoveCommandbufferPointer(8);
@@ -207,13 +201,13 @@ const GLenum RGBA8 = 0x8058;
 
 // viewport and scissor of a target at (0, 0); returns the end of the commands
 // 0x0017C278 (name is ours)
-DECOMP_NOINLINE u32* CFLi_PutViewport(u32* command, int width, int height)
+u32* CFLi_PutViewport(u32* command, int width, int height)
 {
     u32 commands[16] = {
-        0, Header(REG_VIEWPORT_WIDTH, 0x7), 0, Header(REG_VIEWPORT_HEIGHT, 0x7),
-        0, Header(REG_VIEWPORT_INVW),       0, Header(REG_VIEWPORT_INVH),
-        0, Header(REG_VIEWPORT_XY),         3, Header(REG_SCISSORTEST_MODE),
-        0, Header(REG_SCISSORTEST_POS),     0, Header(REG_SCISSORTEST_DIM),
+        0, PICA_COMMAND_HEADER_MASK(REG_VIEWPORT_WIDTH, 0x7), 0, PICA_COMMAND_HEADER_MASK(REG_VIEWPORT_HEIGHT, 0x7),
+        0, PICA_COMMAND_HEADER(REG_VIEWPORT_INVW),       0, PICA_COMMAND_HEADER(REG_VIEWPORT_INVH),
+        0, PICA_COMMAND_HEADER(REG_VIEWPORT_XY),         3, PICA_COMMAND_HEADER(REG_SCISSORTEST_MODE),
+        0, PICA_COMMAND_HEADER(REG_SCISSORTEST_POS),     0, PICA_COMMAND_HEADER(REG_SCISSORTEST_DIM),
     };
     commands[0] = nn::gr::CTR::Float32ToFloat24(width * 0.5f);
     commands[2] = nn::gr::CTR::Float32ToFloat24(height * 0.5f);
@@ -226,7 +220,7 @@ DECOMP_NOINLINE u32* CFLi_PutViewport(u32* command, int width, int height)
 
 // the color buffer of the target
 // 0x00175350 (name is ours)
-DECOMP_NOINLINE void CFLi_PutColorBuffer(uptr address, int width, int height, GLenum format)
+void CFLi_PutColorBuffer(uptr address, int width, int height, GLenum format)
 {
     u32* buffer = GetCommandBuffer();
     u32 pixelSize = 0;
@@ -243,10 +237,10 @@ DECOMP_NOINLINE void CFLi_PutColorBuffer(uptr address, int width, int height, GL
     }
     u32 dimension = 0x1000000 | ((height - 1) << 12) | width;
     u32 commands[8] = {
-        pixelSize | (colorFormat << 16), Header(REG_COLORBUFFER_FORMAT),
-        nngxGetPhysicalAddr(address) >> 3, Header(REG_COLORBUFFER_LOC),
-        dimension, Header(REG_FRAMEBUFFER_DIM),
-        dimension, Header(REG_RENDERBUF_DIM),
+        pixelSize | (colorFormat << 16), PICA_COMMAND_HEADER(REG_COLORBUFFER_FORMAT),
+        nngxGetPhysicalAddr(address) >> 3, PICA_COMMAND_HEADER(REG_COLORBUFFER_LOC),
+        dimension, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_DIM),
+        dimension, PICA_COMMAND_HEADER(REG_RENDERBUF_DIM),
     };
     std::memcpy(buffer, commands, sizeof(commands));
     nngxMoveCommandbufferPointer(sizeof(commands));
@@ -255,18 +249,18 @@ DECOMP_NOINLINE void CFLi_PutColorBuffer(uptr address, int width, int height, GL
 // the combiners: 0 none, 1 texture, 2 texture with the alpha of the primary color, 3 the texture alpha; the
 // other stages pass the previous result on when resetOthers
 // 0x00179EBC (name is ours)
-DECOMP_NOINLINE void CFLi_PutTexEnv(const CFLProgramContext* context, int mode, bool resetOthers)
+void CFLi_PutTexEnv(const CFLProgramContext* context, int mode, bool resetOthers)
 {
     if (mode == 0) {
         nngxAdd3DCommand(s_TexEnvNone, sizeof(s_TexEnvNone), true);
     } else if (mode == 3) {
-        u32 commands[4] = {0x0EE00EEE | (static_cast<u32>(context->textureUnitIndex) << 16), Header(REG_TEXENV0_SOURCE, 0xF, 2, true),
+        u32 commands[4] = {0x0EE00EEE | (static_cast<u32>(context->textureUnitIndex) << 16), PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2),
                            0, 0};
         nngxAdd3DCommand(commands, sizeof(commands), true);
     } else {
         u32 combine = mode == 2 ? 1 : 0;
         u32 unit = context->textureUnitIndex;
-        u32 commands[4] = {0x0EE00EE0 | (unit << 16) | unit, Header(REG_TEXENV0_SOURCE, 0xF, 2, true), 0,
+        u32 commands[4] = {0x0EE00EE0 | (unit << 16) | unit, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2), 0,
                            combine | (combine << 16)};
         nngxAdd3DCommand(commands, sizeof(commands), true);
     }
@@ -295,23 +289,23 @@ f32 s_QuadTexCoords[8] = {0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f};
 
 // color and depth writes, blending
 // 0x0017D5C0 (name is ours)
-DECOMP_NOINLINE void CFLi_PutFragmentOperation(bool colorWrite, int, bool depth, bool readColor, u32 blendFunc)
+void CFLi_PutFragmentOperation(bool colorWrite, int, bool depth, bool readColor, u32 blendFunc)
 {
     u32* buffer = GetCommandBuffer();
     u32 commands[26] = {
-        0x100,      Header(REG_COLOR_OPERATION, 0x2),
-        0,          Header(REG_BLEND_FUNC),
-        0,          Header(REG_DEPTH_COLOR_MASK, 0x3),
-        0x3000000,  Header(REG_126, 0x8),
-        0,          Header(REG_STENCIL_TEST),
-        0,          Header(REG_EARLYDEPTH_TEST1, 0x1),
-        0,          Header(REG_EARLYDEPTH_TEST2),
-        1,          Header(REG_FRAMEBUFFER_FLUSH),
-        1,          Header(REG_FRAMEBUFFER_INVALIDATE),
-        0,          Header(REG_COLORBUFFER_READING),
-        0xF,        Header(REG_COLORBUFFER_WRITING),
-        0,          Header(REG_DEPTHBUFFER_READING),
-        0,          Header(REG_DEPTHBUFFER_WRITING),
+        0x100,      PICA_COMMAND_HEADER_MASK(REG_COLOR_OPERATION, 0x2),
+        0,          PICA_COMMAND_HEADER(REG_BLEND_FUNC),
+        0,          PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x3),
+        0x3000000,  PICA_COMMAND_HEADER_MASK(REG_126, 0x8),
+        0,          PICA_COMMAND_HEADER(REG_STENCIL_TEST),
+        0,          PICA_COMMAND_HEADER_MASK(REG_EARLYDEPTH_TEST1, 0x1),
+        0,          PICA_COMMAND_HEADER(REG_EARLYDEPTH_TEST2),
+        1,          PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH),
+        1,          PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
+        0,          PICA_COMMAND_HEADER(REG_COLORBUFFER_READING),
+        0xF,        PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING),
+        0,          PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
+        0,          PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
     };
     commands[2] = blendFunc;
     commands[4] = (colorWrite ? 0x100 : 0) | (colorWrite ? 0x200 : 0) | (colorWrite ? 0x400 : 0) |
@@ -325,7 +319,7 @@ DECOMP_NOINLINE void CFLi_PutFragmentOperation(bool colorWrite, int, bool depth,
 
 // vertices as fixed attributes of the vertex shader (immediate mode); returns the end of the commands
 // 0x00172950 (name is ours)
-DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramContext* context, int, int vertexCount,
+u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramContext* context, int, int vertexCount,
                                const u8* indices, const f32* positions, const f32* normals, const f32* texCoords)
 {
     const f32* attributes[3] = {positions, normals, texCoords};
@@ -345,17 +339,17 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
         count++;
     }
     u32 header[22] = {
-        0, Header(REG_VSH_INPUTBUFFER_CONFIG, 0xB),
-        0, Header(REG_VSH_NUM_ATTR),
-        0, Header(REG_VSH_ATTRIBUTES_PERMUTATION_LOW),
-        0, Header(REG_VSH_ATTRIBUTES_PERMUTATION_HIGH),
-        0, Header(REG_GEOSTAGE_CONFIG, 0x2),
-        0, Header(REG_GEOSTAGE_CONFIG2, 0x2),
-        0, Header(REG_PRIMITIVE_CONFIG, 0x2),
-        1, Header(REG_RESTART_PRIMITIVE),
-        0xF, Header(REG_FIXEDATTRIB_INDEX),
-        1, Header(REG_GEOSTAGE_CONFIG2, 0x1),
-        0, Header(REG_START_DRAW_FUNC0, 0x1),
+        0, PICA_COMMAND_HEADER_MASK(REG_VSH_INPUTBUFFER_CONFIG, 0xB),
+        0, PICA_COMMAND_HEADER(REG_VSH_NUM_ATTR),
+        0, PICA_COMMAND_HEADER(REG_VSH_ATTRIBUTES_PERMUTATION_LOW),
+        0, PICA_COMMAND_HEADER(REG_VSH_ATTRIBUTES_PERMUTATION_HIGH),
+        0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2),
+        0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2),
+        0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2),
+        1, PICA_COMMAND_HEADER(REG_RESTART_PRIMITIVE),
+        0xF, PICA_COMMAND_HEADER(REG_FIXEDATTRIB_INDEX),
+        1, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x1),
+        0, PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1),
     };
     header[2] = (count - 1) & 15;
     header[12] = 0x100;
@@ -381,7 +375,7 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
             u32 z24 = nn::gr::CTR::Float32ToFloat24(z);
             u32 w24 = nn::gr::CTR::Float32ToFloat24(1.0f);
             p[0] = (w24 << 8) | (z24 >> 16);
-            p[1] = Header(REG_FIXEDATTRIB_DATA, 0xF, 2, true);
+            p[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_DATA, 0xF, 2);
             p[2] = (z24 << 16) | (y24 >> 8);
             p[3] = x24 | (y24 << 24);
             p += 4;
@@ -393,13 +387,13 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
     CFLi_FreeMemory(data);
 
     u32 footer[14] = {
-        1, Header(REG_START_DRAW_FUNC0, 0x1),
-        1, Header(REG_VTX_FUNC),
-        0, Header(REG_GEOSTAGE_CONFIG2, 0x1),
-        1, Header(REG_FRAMEBUFFER_FLUSH),
-        0, Header(REG_PRIMITIVE_CONFIG, 0x8),
-        0, Header(REG_PRIMITIVE_CONFIG, 0x8),
-        0x7FFF0000, Header(REG_VSH_ENTRYPOINT, 0xC),
+        1, PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1),
+        1, PICA_COMMAND_HEADER(REG_VTX_FUNC),
+        0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x1),
+        1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH),
+        0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8),
+        0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8),
+        0x7FFF0000, PICA_COMMAND_HEADER_MASK(REG_VSH_ENTRYPOINT, 0xC),
     };
     std::memcpy(command, footer, sizeof(footer));
     return command + 14;
@@ -407,7 +401,7 @@ DECOMP_NOINLINE u32* CFLi_PutImmediateVertices(u32* command, const CFLProgramCon
 
 // a quad from (x0, y0) to (x1, y1) at z, into command or (NULL) into the command list
 // 0x00188F70 (name is ours)
-DECOMP_NOINLINE u32* CFLi_DrawQuad(u32* command, const CFLProgramContext* context, int, bool textured, f32 x0, f32 x1, f32 y0,
+u32* CFLi_DrawQuad(u32* command, const CFLProgramContext* context, int, bool textured, f32 x0, f32 x1, f32 y0,
                    f32 y1, f32 z)
 {
     f32 positions[12] = {x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z};
@@ -425,15 +419,15 @@ DECOMP_NOINLINE u32* CFLi_DrawQuad(u32* command, const CFLProgramContext* contex
 // the start of a pass into a texture: projection, no textures, no culling, the combiners and a quad that clears
 // with the color
 // 0x00165984 (name is ours)
-DECOMP_NOINLINE void CFLi_BeginRenderTexture(int width, int height, u32 color, bool depth)
+void CFLi_BeginRenderTexture(int width, int height, u32 color, bool depth)
 {
     CFLi_SetOrthoProjection(width, height);
     u32* buffer = GetCommandBuffer();
-    const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+    const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
     std::memcpy(buffer, texUnits, sizeof(texUnits));
     nngxMoveCommandbufferPointer(sizeof(texUnits));
     buffer = GetCommandBuffer();
-    const u32 culling[2] = {0, Header(REG_FACECULLING_CONFIG)};
+    const u32 culling[2] = {0, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
     std::memcpy(buffer, culling, sizeof(culling));
     nngxMoveCommandbufferPointer(sizeof(culling));
     CFLi_PutAlphaTest(&s_ProgramContext, false);
@@ -444,14 +438,14 @@ DECOMP_NOINLINE void CFLi_BeginRenderTexture(int width, int height, u32 color, b
     std::memcpy(buffer, s_TexEnvScales, sizeof(s_TexEnvScales));
     nngxMoveCommandbufferPointer(sizeof(s_TexEnvScales));
     CFLi_PutFragmentOperation(true, 0, depth, false, 0x1010000);
-    const u32 commands[6] = {0x0EEE0EEE, Header(REG_TEXENV5_SOURCE, 0xF, 2, true), 0, 0, color, Header(0x0FB)};
+    const u32 commands[6] = {0x0EEE0EEE, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV5_SOURCE, 0xF, 2), 0, 0, color, PICA_COMMAND_HEADER(0x0FB)};
     nngxAdd3DCommand(commands, sizeof(commands), true);
     CFLi_DrawQuad(NULL, &s_ProgramContext, 0, false, 0.0f, width, 0.0f, height, depth ? -198.0f : 0.0f);
 }
 
 // draws into a texture from now on
 // 0x0017D074 (name is ours)
-DECOMP_NOINLINE void CFLi_BindRenderTexture(CFLiTexHandle** texture, int width, int height, bool begin, u32 color, bool depth)
+void CFLi_BindRenderTexture(CFLiTexHandle** texture, int width, int height, bool begin, u32 color, bool depth)
 {
     CFLiTexHandle* handle = *texture;
     uptr address = handle->address;
@@ -508,12 +502,12 @@ const u8 s_TexFormats[16] = {0x0A, 0x07, 0x0B, 0x08, 0x09, 0x05, 0x06, 0x03, 0x0
 // the texture to the texture unit of the context (without one the units are switched off); the sizes of the
 // commands go to the three counters
 // 0x0071403C (name is ours)
-DECOMP_NOINLINE DECOMP_NOIPA void CFLi_BindTexture(const CFLiTexHandle* texture, const CFLProgramContext* context, GLenum filter, u32* sizeA,
+void CFLi_BindTexture(const CFLiTexHandle* texture, const CFLProgramContext* context, GLenum filter, u32* sizeA,
                       u32* sizeB, u32* sizeC)
 {
     if (texture->self == NULL) {
         u32* buffer = GetCommandBuffer();
-        const u32 commands[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+        const u32 commands[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
         std::memcpy(buffer, commands, sizeof(commands));
         nngxMoveCommandbufferPointer(sizeof(commands));
         return;
@@ -534,7 +528,7 @@ DECOMP_NOINLINE DECOMP_NOIPA void CFLi_BindTexture(const CFLiTexHandle* texture,
     uptr address = nngxGetPhysicalAddr(texture->address);
     u32 commands[6];
     commands[0] = 0;
-    commands[1] = Header(reg, 0xF, count - 1, true);
+    commands[1] = PICA_COMMAND_HEADER_SEQUENCE(reg, 0xF, count - 1);
     commands[2] = (texture->allocatedWidth << 16) | texture->allocatedHeight;
     u32 mipLinear = filter == NEAREST_MIPMAP_LINEAR || filter == LINEAR_MIPMAP_LINEAR;
     u32 parameter = (mipLinear << 24) | (s_WrapModes[texture->wrapS] << 12) | (s_WrapModes[texture->wrapT] << 8) |
@@ -563,15 +557,15 @@ DECOMP_NOINLINE DECOMP_NOIPA void CFLi_BindTexture(const CFLiTexHandle* texture,
     } else {
         enable = 1;
     }
-    u32 type[6] = {0, 0, 0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+    u32 type[6] = {0, 0, 0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
     type[0] = s_TexFormats[texture->format];
     unit = context->textureUnit;
     if (unit == TEXTURE1) {
-        type[1] = Header(REG_TEXUNIT1_TYPE);
+        type[1] = PICA_COMMAND_HEADER(REG_TEXUNIT1_TYPE);
     } else if (unit == TEXTURE2) {
-        type[1] = Header(REG_TEXUNIT2_TYPE);
+        type[1] = PICA_COMMAND_HEADER(REG_TEXUNIT2_TYPE);
     } else {
-        type[1] = Header(REG_TEXUNIT0_TYPE);
+        type[1] = PICA_COMMAND_HEADER(REG_TEXUNIT0_TYPE);
     }
     type[2] = enable;
     nngxAdd3DCommand(type, sizeof(type), true);
@@ -590,7 +584,7 @@ const u8 s_PartIndices[4] = {2, 1, 3, 0};
 // a part of the face (eye, eyebrow, mouth ...) as a textured quad: 0 drawn left of the position, 1 right of it
 // mirrored, 2 like 0 shifted (name is ours)
 // 0x00170674 (name is ours)
-DECOMP_NOINLINE void CFLi_DrawFacePart(const CFLiFacePart* part)
+void CFLi_DrawFacePart(const CFLiFacePart* part)
 {
     const CFLProgramContext* context = &s_ProgramContext;
     s32 flip = part->flip;
@@ -641,7 +635,7 @@ const GLenum UNSIGNED_SHORT = 0x1403;
 
 // draws the shape with the attributes of the context: arrays from the vertex buffer, the others constant
 // 0x00712A0C | nintendogs:callseq [tier A]
-DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) const
+void CFLiResShape::DirectDraw(const CFLProgramContext* context) const
 {
     if (primitiveNum == 0) {
         return;
@@ -695,12 +689,12 @@ DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) 
     }
     formats[1] |= (total - 1) << 28;
 
-    u32 commands[48] = {};
-    commands[1] = Header(REG_VSH_INPUTBUFFER_CONFIG, 0xB);
-    commands[3] = Header(REG_VSH_NUM_ATTR);
-    commands[5] = Header(REG_ATTRIBBUFFERS_LOC, 0xF, 38, true);
-    commands[45] = Header(REG_VSH_ATTRIBUTES_PERMUTATION_LOW);
-    commands[47] = Header(REG_VSH_ATTRIBUTES_PERMUTATION_HIGH);
+    u32 commands[48] = {0};
+    commands[1] = PICA_COMMAND_HEADER_MASK(REG_VSH_INPUTBUFFER_CONFIG, 0xB);
+    commands[3] = PICA_COMMAND_HEADER(REG_VSH_NUM_ATTR);
+    commands[5] = PICA_COMMAND_HEADER_SEQUENCE(REG_ATTRIBBUFFERS_LOC, 0xF, 38);
+    commands[45] = PICA_COMMAND_HEADER(REG_VSH_ATTRIBUTES_PERMUTATION_LOW);
+    commands[47] = PICA_COMMAND_HEADER(REG_VSH_ATTRIBUTES_PERMUTATION_HIGH);
     commands[0] = 0xA0000000 | ((total - 1) & 15);
     commands[4] = (base >> 4) << 1;
     commands[2] = (context->_38 - 1) & 15;
@@ -722,7 +716,7 @@ DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) 
         u32 y24 = nn::gr::CTR::Float32ToFloat24(attribute->value[1]);
         u32 z24 = nn::gr::CTR::Float32ToFloat24(attribute->value[2]);
         u32 w24 = nn::gr::CTR::Float32ToFloat24(1.0f);
-        u32 fixed[6] = {static_cast<u32>(fixedIndex), Header(REG_FIXEDATTRIB_INDEX, 0xF, 3, true),
+        u32 fixed[6] = {static_cast<u32>(fixedIndex), PICA_COMMAND_HEADER_SEQUENCE(REG_FIXEDATTRIB_INDEX, 0xF, 3),
                         (w24 << 8) | (z24 >> 16), (z24 << 16) | (y24 >> 8), x24 | (y24 << 24), 0};
         nngxAdd3DCommand(fixed, sizeof(fixed), true);
         fixedIndex++;
@@ -739,10 +733,10 @@ DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) 
             mode = 3;
         }
         u32 draw[24] = {
-            0, Header(REG_GEOSTAGE_CONFIG, 0x2), 0, Header(REG_GEOSTAGE_CONFIG2, 0x2), 0, Header(REG_PRIMITIVE_CONFIG, 0x2), 1, Header(REG_RESTART_PRIMITIVE),
-            0, Header(REG_INDEXBUFFER_CONFIG), 0, Header(REG_NUMVERTICES), 0, Header(REG_START_DRAW_FUNC0, 0x1),
-            1, Header(REG_DRAWELEMENTS), 1, Header(REG_START_DRAW_FUNC0, 0x1), 1, Header(REG_VTX_FUNC),
-            0, Header(REG_PRIMITIVE_CONFIG, 0x8), 0, Header(REG_PRIMITIVE_CONFIG, 0x8),
+            0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2), 1, PICA_COMMAND_HEADER(REG_RESTART_PRIMITIVE),
+            0, PICA_COMMAND_HEADER(REG_INDEXBUFFER_CONFIG), 0, PICA_COMMAND_HEADER(REG_NUMVERTICES), 0, PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1),
+            1, PICA_COMMAND_HEADER(REG_DRAWELEMENTS), 1, PICA_COMMAND_HEADER_MASK(REG_START_DRAW_FUNC0, 0x1), 1, PICA_COMMAND_HEADER(REG_VTX_FUNC),
+            0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8), 0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x8),
         };
         draw[0] = primitive->mode == 4 ? 0x100 : 0;
         draw[4] = mode << 8;
@@ -756,10 +750,10 @@ DECOMP_NOINLINE void CFLiResShape::DirectDraw(const CFLProgramContext* context) 
 // binds a texture of the model while the command list is saved and remembers where its address and mip levels are
 // in the list (CFL_SetExpression changes them)
 // 0x00179778 (name is ours)
-DECOMP_NOINLINE u32* CFLi_BindModelTexture(CFLCharModel* model, CFLiTexHandle* texture, u32 offset)
+u32* CFLi_BindModelTexture(CFLCharModel* model, CFLiTexHandle* texture, u32 offset)
 {
     CFLiCharModelData* data = model->data;
-    const u32 marker[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x0, 2), 0, 0};
+    const u32 marker[4] = {0, PICA_COMMAND_HEADER_BURST(REG_TEXUNIT_CONFIG, 0x0, 2), 0, 0};
     nngxAdd3DCommand(marker, sizeof(marker), true);
     GLint used;
     nngxGetCmdlistParameteri(CMDLIST_USED_BUFSIZE, &used);
@@ -802,22 +796,22 @@ const f32 s_IconLight[8] = {0x1p-13f, 0.0f, 0.0f, 0.0f, 0.0f, 0x1p-13f, 0.0f, 0.
 // the fragment operations and combiners of icons (names are ours)
 // 0x008A3FD4
 const u32 s_IconCommands[40] = {
-    0x100, Header(REG_COLOR_OPERATION, 0x2), 0x71760000, Header(REG_BLEND_FUNC), 0x61, Header(REG_FRAGOP_ALPHA_TEST, 0x3),
-    0x1F41, Header(REG_DEPTH_COLOR_MASK, 0x1), 0x3000000, Header(REG_126, 0x8), 0, Header(REG_STENCIL_TEST),
-    0x0FFF0FFF, Header(REG_TEXENV1_SOURCE, 0xF, 2, true), 0, 0, 0x0FFF0FFF, Header(REG_TEXENV3_SOURCE, 0xF, 2, true), 0, 0,
-    0x0FFF0FFF, Header(REG_TEXENV4_SOURCE, 0xF, 2, true), 0, 0, 0x0FFF0FFF, Header(REG_TEXENV5_SOURCE, 0xF, 2, true), 0, 0,
-    0, Header(0x0C4), 0, Header(0x0CC), 0, Header(0x0D4), 0, Header(0x0DC), 0, Header(0x0F4), 0, Header(0x0FC),
+    0x100, PICA_COMMAND_HEADER_MASK(REG_COLOR_OPERATION, 0x2), 0x71760000, PICA_COMMAND_HEADER(REG_BLEND_FUNC), 0x61, PICA_COMMAND_HEADER_MASK(REG_FRAGOP_ALPHA_TEST, 0x3),
+    0x1F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x1), 0x3000000, PICA_COMMAND_HEADER_MASK(REG_126, 0x8), 0, PICA_COMMAND_HEADER(REG_STENCIL_TEST),
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV1_SOURCE, 0xF, 2), 0, 0, 0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV3_SOURCE, 0xF, 2), 0, 0,
+    0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV4_SOURCE, 0xF, 2), 0, 0, 0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV5_SOURCE, 0xF, 2), 0, 0,
+    0, PICA_COMMAND_HEADER(0x0C4), 0, PICA_COMMAND_HEADER(0x0CC), 0, PICA_COMMAND_HEADER(0x0D4), 0, PICA_COMMAND_HEADER(0x0DC), 0, PICA_COMMAND_HEADER(0x0F4), 0, PICA_COMMAND_HEADER(0x0FC),
 };
 // the combiner stage 2 of icons without and with the alpha of the texture
 // 0x008A4074
-const u32 s_IconTexEnv2[4] = {0x0FFF0FFF, Header(REG_TEXENV2_SOURCE, 0xF, 2, true), 0, 0};
+const u32 s_IconTexEnv2[4] = {0x0FFF0FFF, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV2_SOURCE, 0xF, 2), 0, 0};
 // 0x008A4084
-const u32 s_IconTexEnv2Alpha[4] = {0x0FFF021F, Header(REG_TEXENV2_SOURCE, 0xF, 2, true), 0, 8};
+const u32 s_IconTexEnv2Alpha[4] = {0x0FFF021F, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV2_SOURCE, 0xF, 2), 0, 8};
 
 extern "C" {
 // draws a model into the texture (the bound one for 0) as an icon
 // 0x001539C8 (name is ours, after the order of the functions)
-DECOMP_NOINLINE s32 CFL_MakeIconWithModel(GLuint texture, const CFLCharModel* model, int expression,
+s32 CFL_MakeIconWithModel(GLuint texture, const CFLCharModel* model, int expression,
                                           const CFLIconParam* param)
 {
     if (model == NULL || model->expressionTextures[expression] == NULL) {
@@ -833,7 +827,7 @@ DECOMP_NOINLINE s32 CFL_MakeIconWithModel(GLuint texture, const CFLCharModel* mo
     u32* end = CFLi_PutViewport(buffer, param->width, param->height);
     nngxMoveCommandbufferPointer((reinterpret_cast<u8*>(end) - reinterpret_cast<u8*>(buffer)) & ~3);
     buffer = GetCommandBuffer();
-    u32 depth[6] = {0, Header(REG_DEPTHMAP_SCALE), 0, Header(REG_DEPTHMAP_OFFSET), 1, Header(REG_DEPTHMAP_ENABLE)};
+    u32 depth[6] = {0, PICA_COMMAND_HEADER(REG_DEPTHMAP_SCALE), 0, PICA_COMMAND_HEADER(REG_DEPTHMAP_OFFSET), 1, PICA_COMMAND_HEADER(REG_DEPTHMAP_ENABLE)};
     depth[0] = nn::gr::CTR::Float32ToFloat24(-1.0f);
     depth[2] = nn::gr::CTR::Float32ToFloat24(0.0f);
     std::memcpy(buffer, depth, sizeof(depth));
@@ -899,7 +893,7 @@ DECOMP_NOINLINE s32 CFL_MakeIconWithModel(GLuint texture, const CFLCharModel* mo
 
 // makes a model of the Mii in the size of the icon and draws it
 // 0x001559F0 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE void CFLi_MakeIcon(GLuint texture, const CFLiCharInfo* info, int expression, const CFLIconParam* param)
+void CFLi_MakeIcon(GLuint texture, const CFLiCharInfo* info, int expression, const CFLIconParam* param)
 {
     if (texture == 0) {
         GLint bound;
@@ -958,7 +952,7 @@ s32 CFL_MakeIcon(GLuint texture, int source, const void* data, u16 index, int ex
 extern "C" {
 // sets up the model of a Mii in the buffer: the textures of the expressions, the face and the command lists
 // 0x00155060 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE void CFLi_InitCharModel(CFLCharModel* model, const CFLiCharInfo* info, u32 area, void* buffer,
+void CFLi_InitCharModel(CFLCharModel* model, const CFLiCharInfo* info, u32 area, void* buffer,
                                         s32 resolution, u32 expressionMask, u32 flags)
 {
     u32* commands = GetCommandBuffer();
@@ -1105,7 +1099,7 @@ inline void FlushCommands()
 // loads a shape of the archive into the model: positions scaled and moved (in 1/256), mirrored for flip; for the
 // hair (6) only the triangles in the cells of the mask stay
 // 0x0016E2E0 (name is ours)
-DECOMP_NOINLINE void CFLi_LoadShape(CFLiCharModelData* data, int kind, int index, const f32* offset, f32 scaleX,
+void CFLi_LoadShape(CFLiCharModelData* data, int kind, int index, const f32* offset, f32 scaleX,
                                     f32 scaleY, bool flip, const CFLiFaceParts* mask)
 {
     CFLiResShape* shape = &data->shapes[kind];
@@ -1363,7 +1357,7 @@ const f32 s_FacelineLight[8] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
 
 // the shapes of the head and the faceline texture with makeup, wrinkles and beard
 // 0x00175AF4 (name is ours)
-DECOMP_NOINLINE void CFLi_InitShapes(CFLiCharModelData* data, const CFLiFaceParts* mask)
+void CFLi_InitShapes(CFLiCharModelData* data, const CFLiFaceParts* mask)
 {
     const CFLiCharInfo* info = &data->info;
     u32 mode = data->_68C & 3;
@@ -1460,7 +1454,7 @@ DECOMP_NOINLINE void CFLi_InitShapes(CFLiCharModelData* data, const CFLiFacePart
     if (wrinkle.self != NULL) {
         CFLi_PutTexEnv(context, 3, true);
         CFLi_BindTexture(&wrinkle, context, LINEAR_MIPMAP_NEAREST, NULL, NULL, NULL);
-        const u32 commands[2] = {0xFF000000, Header(REG_TEXENV0_COLOR)};
+        const u32 commands[2] = {0xFF000000, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
         nngxAdd3DCommand(commands, sizeof(commands), true);
         CFLi_DrawQuad(NULL, context, 0, true, 0.0f, width, 0.0f, height, 0.0f);
     }
@@ -1473,14 +1467,14 @@ DECOMP_NOINLINE void CFLi_InitShapes(CFLiCharModelData* data, const CFLiFacePart
         } else {
             beardColor = s_HairColors[info->beardColor];
         }
-        const u32 commands[2] = {beardColor, Header(REG_TEXENV0_COLOR)};
+        const u32 commands[2] = {beardColor, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
         nngxAdd3DCommand(commands, sizeof(commands), true);
         CFLi_DrawQuad(NULL, context, 0, true, 0.0f, width, 0.0f, height, 0.0f);
     }
     FlushCommands();
     glGetError();
     u32* buffer = GetCommandBuffer();
-    const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+    const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
     std::memcpy(buffer, texUnits, sizeof(texUnits));
     nngxMoveCommandbufferPointer(sizeof(texUnits));
     beard.Delete();
@@ -1508,18 +1502,18 @@ GLenum s_SavedCommandMode = 0;
 // the fragment operations at the start of the opaque and the translucent list and the end of both (names are ours)
 // 0x009761E0
 u32 s_OpaBegin[14] = {
-    0x1F41, Header(REG_DEPTH_COLOR_MASK, 0x2), 1, Header(REG_FRAMEBUFFER_FLUSH), 1, Header(REG_FRAMEBUFFER_INVALIDATE),
-    0xF, Header(REG_COLORBUFFER_READING), 0xF, Header(REG_COLORBUFFER_WRITING), 2, Header(REG_DEPTHBUFFER_READING),
-    2, Header(REG_DEPTHBUFFER_WRITING),
+    0x1F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
+    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
+    2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
 };
 // 0x00976218
 u32 s_XluBegin[14] = {
-    0x0F41, Header(REG_DEPTH_COLOR_MASK, 0x2), 1, Header(REG_FRAMEBUFFER_FLUSH), 1, Header(REG_FRAMEBUFFER_INVALIDATE),
-    0xF, Header(REG_COLORBUFFER_READING), 0xF, Header(REG_COLORBUFFER_WRITING), 2, Header(REG_DEPTHBUFFER_READING),
-    0, Header(REG_DEPTHBUFFER_WRITING),
+    0x0F41, PICA_COMMAND_HEADER_MASK(REG_DEPTH_COLOR_MASK, 0x2), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH), 1, PICA_COMMAND_HEADER(REG_FRAMEBUFFER_INVALIDATE),
+    0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_READING), 0xF, PICA_COMMAND_HEADER(REG_COLORBUFFER_WRITING), 2, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_READING),
+    0, PICA_COMMAND_HEADER(REG_DEPTHBUFFER_WRITING),
 };
 // 0x00976250
-u32 s_ModelEnd[6] = {0, Header(REG_GEOSTAGE_CONFIG, 0x2), 0, Header(REG_GEOSTAGE_CONFIG2, 0x2), 0, Header(REG_PRIMITIVE_CONFIG, 0x2)};
+u32 s_ModelEnd[6] = {0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_GEOSTAGE_CONFIG2, 0x2), 0, PICA_COMMAND_HEADER_MASK(REG_PRIMITIVE_CONFIG, 0x2)};
 
 // the colors of the glasses (RGBA8; name is ours)
 // 0x008A3FBC
@@ -1591,14 +1585,14 @@ inline void EndSave(CFLiSavedCmdlist* list)
 inline void PutTextureCombiner(const CFLProgramContext* context)
 {
     u32 unit = context->textureUnitIndex;
-    const u32 commands[4] = {0x0EE00EE0 | (unit << 16) | unit, Header(REG_TEXENV0_SOURCE, 0xF, 2, true), 0, 0};
+    const u32 commands[4] = {0x0EE00EE0 | (unit << 16) | unit, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2), 0, 0};
     nngxAdd3DCommand(commands, sizeof(commands), true);
 }
 } // namespace
 
 // records the opaque and the translucent command list of the model
 // 0x00172BA0 (name is ours)
-DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
+void CFLi_MakeModelCmdlists(CFLCharModel* model)
 {
     CFLiCharModelData* data = model->data;
     const CFLProgramContext* context = &s_ProgramContext;
@@ -1623,19 +1617,19 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
     nngxGetCmdlistParameteri(CMDLIST_TOP_BUFADDR, &top);
     nngxAdd3DCommand(s_OpaBegin, sizeof(s_OpaBegin), true);
     data->cullCommands[data->cullCommandNum++] = GetSavedOffset(top);
-    u32 cull[2] = {2, Header(REG_FACECULLING_CONFIG)};
+    u32 cull[2] = {2, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
     nngxAdd3DCommand(cull, sizeof(cull), true);
     PutTextureCombiner(context);
     CFLi_BindModelTexture(model, &data->textures[0], top);
     data->shapes[2].DirectDraw(context);
-    const u32 marker[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x0, 2), 0, 0};
+    const u32 marker[4] = {0, PICA_COMMAND_HEADER_BURST(REG_TEXUNIT_CONFIG, 0x0, 2), 0, 0};
     nngxAdd3DCommand(marker, sizeof(marker), true);
     data->unitCommands[data->unitCommandNum++] = GetSavedOffset(top);
     u32* buffer = GetCommandBuffer();
-    const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+    const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
     std::memcpy(buffer, texUnits, sizeof(texUnits));
     nngxMoveCommandbufferPointer(sizeof(texUnits));
-    u32 beard[6] = {0x0EEE0EEE, Header(REG_TEXENV0_SOURCE, 0xF, 2, true), 0, 0, 0, Header(REG_TEXENV0_COLOR)};
+    u32 beard[6] = {0x0EEE0EEE, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2), 0, 0, 0, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
     beard[4] = special ? s_SpecialHairColor : s_HairColors[data->info.beardColor];
     nngxAdd3DCommand(beard, sizeof(beard), true);
     data->shapes[0].DirectDraw(context);
@@ -1647,17 +1641,17 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
     if (!CFLi_IsHDModeEnabled()) {
         color = QuantizeColor(color);
     }
-    const u32 nose[2] = {color, Header(REG_TEXENV0_COLOR)};
+    const u32 nose[2] = {color, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
     nngxAdd3DCommand(nose, sizeof(nose), true);
     data->shapes[8].DirectDraw(context);
     if (data->info.hairFlip) {
         data->flipCommands[data->flipCommandNum++] = GetSavedOffset(top);
-        const u32 flip[2] = {1, Header(REG_FACECULLING_CONFIG)};
+        const u32 flip[2] = {1, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
         nngxAdd3DCommand(flip, sizeof(flip), true);
     }
     data->shapes[3].DirectDraw(context);
     data->hairColorCommand = GetSavedOffset(top);
-    const u32 hair[2] = {data->hairColor, Header(REG_TEXENV0_COLOR)};
+    const u32 hair[2] = {data->hairColor, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
     nngxAdd3DCommand(hair, sizeof(hair), true);
     data->shapes[5].DirectDraw(context);
     if (data->textures[1].self != NULL) {
@@ -1667,7 +1661,7 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
         }
         u32 c = s_FavoriteColors[favorite];
         u32 half = (c & 0xFF000000) | (((c << 24) >> 25) | (((c << 16) >> 25) << 8)) | (((c << 8) >> 25) << 16);
-        u32 cap[6] = {0x0EEE0EE0, Header(REG_TEXENV0_SOURCE, 0xF, 2, true), 0, 8, 0, Header(REG_TEXENV0_COLOR)};
+        u32 cap[6] = {0x0EEE0EE0, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2), 0, 8, 0, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
         cap[0] |= context->textureUnitIndex;
         cap[4] = half;
         nngxAdd3DCommand(cap, sizeof(cap), true);
@@ -1676,7 +1670,7 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
     }
     if (data->info.hairFlip) {
         data->cullCommands[data->cullCommandNum++] = GetSavedOffset(top);
-        const u32 back[2] = {2, Header(REG_FACECULLING_CONFIG)};
+        const u32 back[2] = {2, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
         nngxAdd3DCommand(back, sizeof(back), true);
     }
     EndSave(&data->opa);
@@ -1687,7 +1681,7 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
     nngxGetCmdlistParameteri(CMDLIST_TOP_BUFADDR, &top);
     nngxAdd3DCommand(s_XluBegin, sizeof(s_XluBegin), true);
     data->cullCommands[data->cullCommandNum++] = GetSavedOffset(top);
-    const u32 cullBack[2] = {2, Header(REG_FACECULLING_CONFIG)};
+    const u32 cullBack[2] = {2, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
     nngxAdd3DCommand(cullBack, sizeof(cullBack), true);
     PutTextureCombiner(context);
     CFLiTexHandle* expression = model->expressionTextures[model->expression];
@@ -1698,7 +1692,7 @@ DECOMP_NOINLINE void CFLi_MakeModelCmdlists(CFLCharModel* model)
     CFLi_BindModelTexture(model, &data->textures[2], top);
     data->shapes[7].DirectDraw(context);
     if (data->textures[3].self != NULL) {
-        u32 glass[6] = {0, Header(REG_FACECULLING_CONFIG), 0x10001, Header(0x0C2), 0, Header(REG_TEXENV0_COLOR)};
+        u32 glass[6] = {0, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG), 0x10001, PICA_COMMAND_HEADER(0x0C2), 0, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
         glass[4] = s_GlassColors[data->info.glassColor];
         nngxAdd3DCommand(glass, sizeof(glass), true);
         CFLi_BindModelTexture(model, &data->textures[3], top);
@@ -1787,9 +1781,9 @@ inline void PutPartCombiners(const CFLProgramContext* context, u32 color0, u32 c
     u32 unit = context->textureUnitIndex;
     u32 source = unit | 0x0FFF0FE0;
     const u32 commands[18] = {
-        0x0EE00EE0 | (unit << 16) | unit, Header(REG_TEXENV0_SOURCE, 0xF, 2, true), 4, 1, color0, Header(REG_TEXENV0_COLOR),
-        source, Header(REG_TEXENV1_SOURCE, 0xF, 2, true), 8, 8, color1, Header(REG_TEXENV1_COLOR),
-        source, Header(REG_TEXENV2_SOURCE, 0xF, 2, true), 0xC, 8, color2, Header(REG_TEXENV2_COLOR),
+        0x0EE00EE0 | (unit << 16) | unit, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV0_SOURCE, 0xF, 2), 4, 1, color0, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR),
+        source, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV1_SOURCE, 0xF, 2), 8, 8, color1, PICA_COMMAND_HEADER(REG_TEXENV1_COLOR),
+        source, PICA_COMMAND_HEADER_SEQUENCE(REG_TEXENV2_SOURCE, 0xF, 2), 0xC, 8, color2, PICA_COMMAND_HEADER(REG_TEXENV2_COLOR),
     };
     nngxAdd3DCommand(commands, sizeof(commands), true);
 }
@@ -1797,7 +1791,7 @@ inline void PutPartCombiners(const CFLProgramContext* context, u32 color0, u32 c
 // a color command of combiner stage 0 (inline; name is ours)
 inline void PutTexEnvColor(u32 color)
 {
-    const u32 commands[2] = {color, Header(REG_TEXENV0_COLOR)};
+    const u32 commands[2] = {color, PICA_COMMAND_HEADER(REG_TEXENV0_COLOR)};
     nngxAdd3DCommand(commands, sizeof(commands), true);
 }
 
@@ -1809,7 +1803,7 @@ inline bool IsVramAddress(uptr address)
 }
 
 // copies a texture the GPU rendered into memory; from VRAM over a texture in FCRAM (inline; name is ours)
-DECOMP_ALWAYS_INLINE void ReadRenderTexture(void* dst, const CFLiTexHandle* texture, int size)
+inline void ReadRenderTexture(void* dst, const CFLiTexHandle* texture, int size)
 {
     FlushCommands();
     uptr address = texture->address;
@@ -1847,7 +1841,7 @@ inline void MakeExpressionMipmaps(CFLiTexHandle* texture, int levels, u32 area, 
     CFLi_PutTexEnv(context, 1, true);
     CFLi_PutAlphaTest(context, false);
     commands = GetCommandBuffer();
-    const u32 cull[2] = {0, Header(REG_FACECULLING_CONFIG)};
+    const u32 cull[2] = {0, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
     std::memcpy(commands, cull, sizeof(cull));
     nngxMoveCommandbufferPointer(sizeof(cull));
     CFLiTexHandle* source = texture;
@@ -1871,7 +1865,7 @@ inline void MakeExpressionMipmaps(CFLiTexHandle* texture, int levels, u32 area, 
             FlushCommands();
             glGetError();
             commands = GetCommandBuffer();
-            const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+            const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
             std::memcpy(commands, texUnits, sizeof(texUnits));
             nngxMoveCommandbufferPointer(sizeof(texUnits));
             source->Delete();
@@ -1882,7 +1876,7 @@ inline void MakeExpressionMipmaps(CFLiTexHandle* texture, int levels, u32 area, 
         size >>= 1;
     }
     commands = GetCommandBuffer();
-    const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+    const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
     std::memcpy(commands, texUnits, sizeof(texUnits));
     nngxMoveCommandbufferPointer(sizeof(texUnits));
     source->Delete();
@@ -1901,7 +1895,7 @@ inline void MakeExpressionMipmaps(CFLiTexHandle* texture, int levels, u32 area, 
 // a face of 64 units), notes the cells of the face texture they cover (for the mask shape) and makes mip levels or
 // moves the textures into the area of the model
 // 0x0016A148 (name is ours)
-DECOMP_NOINLINE void CFLi_MakeFaceTextures(CFLiFaceParts* parts, const CFLiCharInfo* info, CFLCharModel* model,
+void CFLi_MakeFaceTextures(CFLiFaceParts* parts, const CFLiCharInfo* info, CFLCharModel* model,
                                            s32 resolution)
 {
     u8* eyeImage0 = NULL;
@@ -2178,7 +2172,7 @@ DECOMP_NOINLINE void CFLi_MakeFaceTextures(CFLiFaceParts* parts, const CFLiCharI
         CFLi_SetUniformMtx44(&projection.m[0][0]);
         const CFLProgramContext* context = &s_ProgramContext;
         u32* commands = GetCommandBuffer();
-        const u32 cull[2] = {0, Header(REG_FACECULLING_CONFIG)};
+        const u32 cull[2] = {0, PICA_COMMAND_HEADER(REG_FACECULLING_CONFIG)};
         std::memcpy(commands, cull, sizeof(cull));
         nngxMoveCommandbufferPointer(sizeof(cull));
         CFLi_PutAlphaTest(context, true);
@@ -2289,7 +2283,7 @@ DECOMP_NOINLINE void CFLi_MakeFaceTextures(CFLiFaceParts* parts, const CFLiCharI
         FlushCommands();
         glGetError();
         commands = GetCommandBuffer();
-        const u32 texUnits[4] = {0, Header(REG_TEXUNIT_CONFIG, 0x1), 0x10000, Header(REG_TEXUNIT_CONFIG, 0x4)};
+        const u32 texUnits[4] = {0, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x1), 0x10000, PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4)};
         std::memcpy(commands, texUnits, sizeof(texUnits));
         nngxMoveCommandbufferPointer(sizeof(texUnits));
         for (int k = 0; k < 8; k++) {

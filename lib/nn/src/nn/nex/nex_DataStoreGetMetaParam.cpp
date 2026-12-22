@@ -11,7 +11,7 @@ nn::nex::DataStoreGetMetaParam::~DataStoreGetMetaParam()
 
 // 0x003BBA30
 template <>
-DECOMP_NOINLINE void DDLClassMetaType<DataStoreGetMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreGetMetaParam& value)
+void DDLClassMetaType<DataStoreGetMetaParam>::Add(Message* pMessage, const nn::nex::DataStoreGetMetaParam& value)
 {
     DataStoreGetMetaParam::Add(pMessage, value);
 }

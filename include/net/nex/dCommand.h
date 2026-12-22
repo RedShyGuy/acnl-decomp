@@ -14,7 +14,7 @@ namespace nex {
 // processState, status; the other names are ours)
 struct Command
 {
-    enum ID : u8
+    enum ID
     {
         NONE = 0,
         CONNECT_LOCAL = 1,
@@ -61,7 +61,7 @@ struct Command
         STUB_5 = 42,
     };
 
-    enum Status : u8
+    enum Status
     {
         NOT_DONE = 0,
         DONE = 1,

@@ -22,7 +22,7 @@ public:
     }
     virtual ~ProcThread(); // 0x0055D99C slot 0x00
     // the save process for the request runs, then the thread quits
-    void calc_(sead::MessageQueue::Element message) override; // 0x001AF76C slot 0x40 (name after sead::Thread)
+    void calc_(sead::MessageQueue::Element message); // 0x001AF76C slot 0x40 (name after sead::Thread)
 
     SvStepInner* m_pRequest;    // 0x90
     sead::Heap* m_pHeap;        // 0x94

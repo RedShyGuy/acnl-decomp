@@ -14,7 +14,7 @@ public:
     Sphere(const nn::math::VEC3& center, f32 radius); // 0x006F8C84
     virtual ~Sphere(); // 0x006F8CD4 slot 0x00
     // 0x006F8CD0 (deleting dtor)
-    void Translate(const nn::math::VEC3& offset) override; // 0x006F8C2C slot 0x08
+    void Translate(const nn::math::VEC3& offset); // 0x006F8C2C slot 0x08
 
     void Set(const nn::math::VEC3& center, f32 radius); // 0x006F8C64
 

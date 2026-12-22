@@ -369,7 +369,7 @@ ASSERT_SIZE(GaloisField, 0x804);
 
 extern GaloisField s_GaloisField;
 
-DECOMP_EMIT_COPY inline s32 GfMultiply(s32 a, s32 b) // 0x0016A07C
+inline s32 GfMultiply(s32 a, s32 b) // 0x0016A07C
 {
     if (a == 0 || b == 0)
     {

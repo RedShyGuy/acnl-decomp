@@ -21,7 +21,7 @@ public:
     // (inline in ChecksumAlgorithm::DeriveKey; the job owns pAlgorithm)
     JobDeriveKey(CallContext* pContext, ChecksumAlgorithm* pAlgorithm, Buffer password, u32 iterations, Key* pKey, JobType type)
         : Job(type, DebugString()), m_CallId(pContext->m_Id), m_pAlgorithm(pAlgorithm), m_Iteration(0), m_Iterations(iterations), m_pKey(pKey),
-          m_pKeyCache(nullptr)
+          m_pKeyCache(NULL)
     {
         m_Data = password;
         m_Password = password;

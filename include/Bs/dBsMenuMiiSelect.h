@@ -39,12 +39,12 @@ public:
     ASSERT_SIZE(Room, 0x2C0);
 
     BsMenuMiiSelect(); // 0x00289F3C
-    ~BsMenuMiiSelect() override; // 0x0028A118 slot 0x00
+    ~BsMenuMiiSelect(); // 0x0028A118 slot 0x00
     // 0x0028A108 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002895D0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00289890 slot 0x18
-    oml::framework::Result Calc() override; // 0x002897AC slot 0x24
-    oml::framework::Result Draw() override; // 0x00289598 slot 0x30
+    oml::framework::Result Initialize(); // 0x002895D0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00289890 slot 0x18
+    oml::framework::Result Calc(); // 0x002897AC slot 0x24
+    oml::framework::Result Draw(); // 0x00289598 slot 0x30
 
 private:
     // the icons of the Miis of room

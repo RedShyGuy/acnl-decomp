@@ -9,7 +9,7 @@ namespace gfx {
 namespace {
 // (inline) the value of a member from an animation object, written to the member (texture mappers
 // take the texture through a local first)
-DECOMP_ALWAYS_INLINE void EvaluateMember(AnimGroup* pAnimGroup, const AnimObject* pAnimObject, int memberIdx)
+inline void EvaluateMember(AnimGroup* pAnimGroup, const AnimObject* pAnimObject, int memberIdx)
 {
     anim::res::ResAnimGroupMember member = pAnimGroup->GetResAnimGroupMember(memberIdx);
     void* texture;
@@ -21,23 +21,23 @@ DECOMP_ALWAYS_INLINE void EvaluateMember(AnimGroup* pAnimGroup, const AnimObject
     }
     const anim::AnimBlendOp* pBlendOp = pAnimGroup->GetBlendOperation(memberIdx);
     const anim::AnimResult* pResult;
-    if (pBlendOp != nullptr) {
+    if (pBlendOp != NULL) {
         anim::AnimResult result;
         result.m_EnabledFlags = 0;
         pResult = pAnimObject->GetResult(&result, memberIdx);
-        if (pResult != nullptr) {
+        if (pResult != NULL) {
             pBlendOp->Apply(pTarget, pResult);
         }
     } else {
         pResult = pAnimObject->GetResult(pTarget, memberIdx);
     }
-    if (!(member.GetMemberType() == anim::res::ResAnimGroupMemberData::MEMBER_TYPE_SCENE_NODE && member.GetField() == 0) && pResult != nullptr) {
+    if (!(member.GetMemberType() == anim::res::ResAnimGroupMemberData::MEMBER_TYPE_SCENE_NODE && member.GetField() == 0) && pResult != NULL) {
         member.SetValueForType(pAnimGroup->m_Targets[memberIdx], pTarget);
     }
 }
 
 // (inline) the members bound to an evaluator; the enable test is done once per target object
-DECOMP_ALWAYS_INLINE void EvaluateAnimEvaluator(AnimGroup* pAnimGroup, AnimEvaluator* pEvaluator)
+inline void EvaluateAnimEvaluator(AnimGroup* pAnimGroup, AnimEvaluator* pEvaluator)
 {
     void* pLastObject = reinterpret_cast<void*>(-1);
     bool isDisabled = false;
@@ -47,7 +47,7 @@ DECOMP_ALWAYS_INLINE void EvaluateAnimEvaluator(AnimGroup* pAnimGroup, AnimEvalu
         if (memberIdx == BaseAnimEvaluator::NO_MEMBER_ANIM) {
             continue;
         }
-        if (pAnimGroup->m_pIsTargetEnabled != nullptr) {
+        if (pAnimGroup->m_pIsTargetEnabled != NULL) {
             void* pObject = pAnimGroup->m_TargetObjects[memberIdx];
             if (pObject != pLastObject) {
                 isDisabled = !pAnimGroup->m_pIsTargetEnabled(pAnimGroup, pObject);
@@ -67,12 +67,12 @@ void nw::gfx::AnimBinding::Evaluate(u8 evaluationTiming)
 {
     for (int groupIdx = 0; groupIdx < m_AnimGroups.size(); ++groupIdx) {
         AnimGroup* pAnimGroup = m_AnimGroups[groupIdx];
-        if (pAnimGroup == nullptr || pAnimGroup->GetResAnimGroup().GetEvaluationTiming() != evaluationTiming) {
+        if (pAnimGroup == NULL || pAnimGroup->GetResAnimGroup().GetEvaluationTiming() != evaluationTiming) {
             continue;
         }
         for (int objectIdx = 0; objectIdx < m_AnimObjectCountPerGroup; ++objectIdx) {
             AnimObject* pAnimObject = GetAnimObject(groupIdx, objectIdx);
-            if (pAnimObject == nullptr) {
+            if (pAnimObject == NULL) {
                 continue;
             }
             switch (pAnimObject->m_AnimType) {
@@ -91,7 +91,7 @@ void nw::gfx::AnimBinding::Evaluate(u8 evaluationTiming)
                     if (memberIdx == BaseAnimEvaluator::NO_MEMBER_ANIM) {
                         continue;
                     }
-                    if (pAnimGroup->m_pIsTargetEnabled == nullptr ||
+                    if (pAnimGroup->m_pIsTargetEnabled == NULL ||
                         pAnimGroup->m_pIsTargetEnabled(pAnimGroup, pAnimGroup->m_TargetObjects[memberIdx])) {
                         pEvaluator->GetResultDirect(pAnimGroup->m_TargetValues[memberIdx], memberIdx);
                     }
@@ -103,7 +103,7 @@ void nw::gfx::AnimBinding::Evaluate(u8 evaluationTiming)
                 if (pAnimGroup->GetResAnimGroup().GetFlags() & anim::res::ResAnimGroupData::FLAG_DIRECT_RESULT) {
                     const s32 memberCount = pAnimGroup->GetMemberCount();
                     for (int memberIdx = 0; memberIdx < memberCount; ++memberIdx) {
-                        if (pAnimGroup->m_pIsTargetEnabled == nullptr ||
+                        if (pAnimGroup->m_pIsTargetEnabled == NULL ||
                             pAnimGroup->m_pIsTargetEnabled(pAnimGroup, pAnimGroup->m_TargetObjects[memberIdx])) {
                             pAnimObject->GetResult(pAnimGroup->m_TargetValues[memberIdx], memberIdx);
                         }
@@ -112,11 +112,11 @@ void nw::gfx::AnimBinding::Evaluate(u8 evaluationTiming)
                 }
                 // an overrider: the evaluators in it one after the other
                 AnimOverrider* pOverrider = DynamicCast<AnimOverrider>(pAnimObject);
-                if (pOverrider != nullptr) {
+                if (pOverrider != NULL) {
                     const s32 count = pOverrider->m_AnimObjects.size();
                     for (int i = 0; i < count; ++i) {
                         AnimObject* pChild = pOverrider->m_AnimObjects[i];
-                        if (pChild != nullptr && pChild->GetRuntimeTypeInfo() == &AnimEvaluator::s_TypeInfo) {
+                        if (pChild != NULL && pChild->GetRuntimeTypeInfo() == &AnimEvaluator::s_TypeInfo) {
                             EvaluateAnimEvaluator(pAnimGroup, static_cast<AnimEvaluator*>(pChild));
                         }
                     }
@@ -126,7 +126,7 @@ void nw::gfx::AnimBinding::Evaluate(u8 evaluationTiming)
                 bool isDisabled = false;
                 const s32 memberCount = pAnimGroup->GetMemberCount();
                 for (int memberIdx = 0; memberIdx < memberCount; ++memberIdx) {
-                    if (pAnimGroup->m_pIsTargetEnabled != nullptr) {
+                    if (pAnimGroup->m_pIsTargetEnabled != NULL) {
                         void* pObject = pAnimGroup->m_TargetObjects[memberIdx];
                         if (pObject != pLastObject) {
                             isDisabled = !pAnimGroup->m_pIsTargetEnabled(pAnimGroup, pObject);

@@ -5,7 +5,7 @@
 #include "Other/dEmoticonActionEx.h"
 #include "Other/dSeadParticleHandle.h"
 #include "Sv/dSvFgName.h"
-#include <cstring>
+#include <string.h>
 
 class AcNpc;
 class AudioObjNpc;
@@ -68,18 +68,18 @@ public:
     // 0x006EEFC4 slot 0x04 (deleting dtor)
 
     // the request is taken over when it may be (and cleared)
-    DECOMP_NOINLINE void ApplyRequest(); // 0x006E7914
+    void ApplyRequest(); // 0x006E7914
     // the state changes (isInterruptible: a request of any priority may replace it)
-    DECOMP_NOINLINE void ChangeState(u8 state, u8 priority); // 0x006E7C88
+    void ChangeState(u8 state, u8 priority); // 0x006E7C88
     // a request of a state (0: a request of a higher priority is waiting; an int, not a bool: RequestState11/22/23/24
     // normalize it, RequestState0-6/8/9 pass it on)
-    DECOMP_NOINLINE s32 SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
+    s32 SetRequest(u8 state, u8 priority, const nn::math::VEC3* target, f32 arriveDistance, f32 morphFrames,
                    const s16* angle, const s16* turnStep, u8 turnDirection, const Param* moveParam); // 0x006E7D54
     // the requests of the states 0 to 4 (states 1 to 3 move with the speed m_MoveSpeeds[0..2])
     s32 RequestState0(u8 priority, f32 morphFrames); // 0x006EA77C
     // a request waits / the request of state waits (inline functions of the original; copies in the shared code)
-    DECOMP_NOINLINE bool HasRequest() const; // 0x00770C0C
-    DECOMP_NOINLINE bool IsRequested(u8 state) const; // 0x00770BF8
+    bool HasRequest() const; // 0x00770C0C
+    bool IsRequested(u8 state) const; // 0x00770BF8
     s32 RequestState1(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA7D4
     s32 RequestState2(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA198
     s32 RequestState3(u8 priority, const nn::math::VEC3* target, const s16* turnStep, u8 turnDirection, f32 arriveDistance); // 0x006EA6CC
@@ -97,7 +97,7 @@ public:
     bool BeginState17(); // 0x006E807C
     void UpdateState17(); // 0x006E827C
     // the NPC walks to a unit position packed into three bytes (x in 12 bits, z in 12 bits; true: it is there)
-    DECOMP_NOINLINE bool MoveToPackedPosition(const u8* packed); // 0x006E8430
+    bool MoveToPackedPosition(const u8* packed); // 0x006E8430
     // the NPC plays an animation (m_Args.animId from m_Args.frame)
     bool BeginState13(); // 0x006E85E0
     void UpdateState13(); // 0x006E8734
@@ -130,21 +130,21 @@ public:
     void SubState0(); // 0x006EE720 (the walk starts when the NPC is turned to the angle)
     void SubState1(); // 0x006EADD0 (a removed call, then it falls into UpdateWalk)
     // the walk to m_StartArgs.target (the other players: FollowNetPosition)
-    DECOMP_NOINLINE void UpdateWalk(); // 0x006EADD4
+    void UpdateWalk(); // 0x006EADD4
     // the target of the state when it started (and of a waiting request); the other players learn it
-    DECOMP_NOINLINE void SetStartTarget(const nn::math::VEC3* target); // 0x006E88E8
+    void SetStartTarget(const nn::math::VEC3* target); // 0x006E88E8
     // the NPC turns to m_Args.target, or func is called when it is turned to it already
-    DECOMP_NOINLINE bool TurnOrCall(BeginFunc func); // 0x006E8A14
+    bool TurnOrCall(BeginFunc func); // 0x006E8A14
     // the NPC turns to m_StartArgs.angle (with the animation m_Unknown832), then func is called
-    DECOMP_NOINLINE void TurnThenCall(BeginFunc func); // 0x006E8ACC
+    void TurnThenCall(BeginFunc func); // 0x006E8ACC
     void EndState25(); // 0x006E8BD0
     // the state of the NPC of another player in a network game (net: the packet of AcNpc::m_pUnknownAA0; a new
     // counter at +8 requests the state of +7, else the target or the angle of the running state is updated)
     void ApplyNetState(const u8* net); // 0x006E90B0
     // the movement animation of the speed starts (no hysteresis, from frame 0)
-    DECOMP_NOINLINE void StartMoveAnim(); // 0x006EB52C
+    void StartMoveAnim(); // 0x006EB52C
     // the movement animation of the speed (three animations of AcNpc::Anims::moveIds) and its speed
-    DECOMP_NOINLINE void UpdateMoveAnim(); // 0x006E9EEC
+    void UpdateMoveAnim(); // 0x006E9EEC
     // the NPC shows an emotion (m_Args.unknown25)
     bool BeginState12(); // 0x006EA0AC
     void UpdateState12(); // 0x006EA16C
@@ -160,14 +160,14 @@ public:
     void SubState11Turn(); // 0x006EAD50
     void SubState11Walk(); // 0x006EAC58
     // the walk to m_Args.target starts
-    DECOMP_NOINLINE bool BeginWalk(); // 0x006EAD60
+    bool BeginWalk(); // 0x006EAD60
     // after the model: the effects of the emotions and the second update of the state
     void UpdateLate(); // 0x006EAE68
     // a request of the state 16 (the NPC walks to target with an animation)
     bool RequestState16(u8 priority, u16 animId, const nn::math::VEC3* target, f32 arriveDistance, f32 frame,
                         f32 morphFrames, const Param* moveParam, u8 unknown2C); // 0x006EAECC
     // the NPC turns to m_Args.angle (with a movement animation; at once interruptible when it is turned already)
-    DECOMP_NOINLINE bool BeginTurn(); // 0x006EAF44
+    bool BeginTurn(); // 0x006EAF44
     // the NPC pulls a party popper (state 22)
     bool BeginState22(); // 0x006EB020
     void UpdateState22(); // 0x006EB11C
@@ -182,13 +182,13 @@ public:
     // a request of the state 13 (the NPC plays animId from frame)
     bool RequestState13(u8 priority, u16 animId, u8 unknown2C, f32 frame, f32 morphFrames, u8 unknown2D); // 0x006EB384
     // the walk to m_Args.target starts (with UpdateMoveAnim2)
-    DECOMP_NOINLINE bool BeginWalk2(); // 0x006EB4B4
+    bool BeginWalk2(); // 0x006EB4B4
     // the sub states of the states 9 and 10: turn, then walk (turning again when the NPC is turned away)
     void SubState9Turn(); // 0x006EB7B4
     void SubState9Walk(); // 0x006EB698
     // the NPC of another player follows the position that its owner reports (net: AcNpc::m_pUnknownAA0, the packed
     // position in bytes 0..2 and the angle in byte 3)
-    DECOMP_NOINLINE void FollowNetPosition(const u8* net); // 0x006EB7C4
+    void FollowNetPosition(const u8* net); // 0x006EB7C4
     // the NPC throws beans (state 23; the particle follows the left hand)
     bool BeginState23(); // 0x006EBA64
     void UpdateState23(); // 0x006EBC30
@@ -196,7 +196,7 @@ public:
     s32 RequestState6(u8 priority, const nn::math::VEC3* target, const s16* angle, const s16* turnStep, u8 turnDirection,
                        f32 arriveDistance); // 0x006EBCB4
     // like UpdateMoveAnim with the speeds of the object of NpcMove::m_pUnknown2C
-    DECOMP_NOINLINE void UpdateMoveAnim2(); // 0x006EBD1C
+    void UpdateMoveAnim2(); // 0x006EBD1C
     bool BeginState8(); // 0x006EBEE4
     void UpdateState8(); // 0x006EBEF4
     void EndState18(); // 0x006EBF38
@@ -223,7 +223,7 @@ public:
     bool RequestState25(u8 priority, u16 animId); // 0x006EDBCC
     // the states 5 to 7: the NPC turns to m_Args.angle (sub state 0), then walks (sub state 1)
     bool BeginState6(); // 0x006EDC4C (a removed call, then it falls into BeginTurnOrWalk)
-    DECOMP_NOINLINE bool BeginTurnOrWalk(); // 0x006EDC50
+    bool BeginTurnOrWalk(); // 0x006EDC50
     bool BeginState7(); // 0x006EA204
     bool BeginState5(); // 0x006EA24C
     // the NPC dances and changes into or out of the model "mka" (m_StartArgs.isOtherModel)
@@ -260,14 +260,14 @@ public:
     // in every frame: the request, the state and the turn of the NPC
     void Update(); // 0x006EE8F0
     // the target of m_Args for the other players (the state, a new counter and the packed position)
-    DECOMP_NOINLINE void SyncNetTarget(); // 0x006EDD50
+    void SyncNetTarget(); // 0x006EDD50
     // requests of the states 24 (the NPC eats), 11 (with the speeds of an object) and 22 (a party popper)
     bool RequestState24(u8 priority); // 0x006EDE14
     bool RequestState11(u8 priority, const u8* speedObject, const nn::math::VEC3* target, f32 arriveDistance,
                         const s16* turnStep, const Param* moveParam); // 0x006EDE78
     bool RequestState22(u8 priority); // 0x006EDED8
     // the tool of the model changes at once (no animation of the NPC)
-    DECOMP_NOINLINE void SetTool(const SvFgName* tool); // 0x006EDF3C
+    void SetTool(const SvFgName* tool); // 0x006EDF3C
     // (the end of the state 17)
     void EndState17(); // 0x006E78CC
 

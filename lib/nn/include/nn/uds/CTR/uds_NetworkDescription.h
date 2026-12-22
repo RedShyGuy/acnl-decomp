@@ -1,8 +1,10 @@
 #pragma once
 
 #include "decomp.h"
+#include "byteswap.h"
 #include "nn/Result.h"
 #include "nn/uds/CTR/uds_Types.h"
+#include "nn/nstd/nstd_String.h"
 
 namespace nn {
 namespace uds {
@@ -25,7 +27,7 @@ public:
     u16 GetChannel() const { return m_IsInitialized ? m_Channel : 0; }
     u8 GetNodeCount() const { return m_IsInitialized ? m_Element.nodeCount : 0; }
     u8 GetNodeCountMax() const { return m_IsInitialized ? m_Element.nodeCountMax : 0; }
-    u32 GetLocalCommunicationId() const { return m_IsInitialized ? __builtin_bswap32(m_Element.localCommunicationId) : 0; }
+    u32 GetLocalCommunicationId() const { return m_IsInitialized ? ByteSwap32(m_Element.localCommunicationId) : 0; }
     u8 GetSubId() const { return m_IsInitialized ? m_Element.subId : 0; }
 
     u8 m_Bssid[6];                                          // 0x000

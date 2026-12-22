@@ -16,6 +16,7 @@ public:
     static const u32 TYPE_REPLY_NUM = 3;
 
     NATCheckMessage(); // 0x0037A694 (name is ours)
+    ~NATCheckMessage();
 
     void ToNetworkByteOrder(); // 0x0037A62C | fefates:bytes [tier C]
     void ToHostByteOrder(); // 0x0037A660 (name is ours)

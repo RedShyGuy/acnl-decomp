@@ -44,7 +44,7 @@ const BsMenuLetterStock::Info BsMenuLetterStock::s_StateInfos[7] = {
 };
 
 // (inline) the stock and the window rest
-DECOMP_ALWAYS_INLINE bool BsMenuLetterStock::IsIdle()
+inline bool BsMenuLetterStock::IsIdle()
 {
     return m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
            m_Stock.::state::Mode<ChangeRentalBase>::GetState() == &ChangeRentalBase::State_Idle &&
@@ -52,7 +52,7 @@ DECOMP_ALWAYS_INLINE bool BsMenuLetterStock::IsIdle()
 }
 
 // (inline) the icon of a node index
-DECOMP_ALWAYS_INLINE void BsMenuLetterStock::UpdateIcon(s32 index)
+inline void BsMenuLetterStock::UpdateIcon(s32 index)
 {
     if (m_Stock.IsIconIndex(index)) {
         m_Stock.UpdateIcon(index);

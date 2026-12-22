@@ -9,7 +9,7 @@
 #include "nn/uds/CTR/uds_NetworkDescriptionReader.h"
 #include "nn/uds/CTR/uds_Result.h"
 #include "nn/uds/CTR/uds_ScanResultReader.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -34,13 +34,12 @@ inline nn::Result ConvertResult(const nn::Result& result)
 nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::ScanNetwork()
 {
     common::CriticalSection& criticalSection = LocalNetwork::s_pInstance->m_CriticalSection;
-    criticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(criticalSection);
     nn::Result result = nn::uds::CTR::StartScan(m_ScanSetting.m_pBuffer, m_ScanSetting.m_BufferSize, m_ScanSetting.m_SubId, m_ScanSetting.m_LocalCommunicationId);
     if (result.IsFailure()) {
         result = ConvertResult(result);
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
-        criticalSection.Unlock();
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::uds::CTR::ScanResultReader reader(m_ScanSetting.m_pBuffer);
@@ -55,8 +54,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::ScanNetw
             } else {
                 m_pCallContext->SignalFailure(GetNetworkManager()->ConvertUdsResult(result));
             }
-            m_pCallContext = nullptr;
-            criticalSection.Unlock();
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         num++;
@@ -67,8 +65,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::ScanNetw
     } else {
         m_pCallContext->SignalSuccess(result);
     }
-    m_pCallContext = nullptr;
-    criticalSection.Unlock();
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -78,7 +75,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::CreateNe
     nn::Result result = GetNetworkManager()->CreateSystemHandle();
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     result = nn::uds::CTR::CreateNetwork(m_CreateSetting.m_SubId, m_CreateSetting.m_NodeCountMax, m_CreateSetting.m_LocalCommunicationId, m_CreateSetting.m_Passphrase,
@@ -86,12 +83,12 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::CreateNe
     if (result.IsFailure()) {
         result = ConvertResult(result);
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_WaitCount = 0;
@@ -105,7 +102,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::ConnectN
     nn::Result result = GetNetworkManager()->CreateSystemHandle();
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     result = nn::uds::CTR::ConnectNetwork(static_cast<const UdsNetworkDescription*>(m_ConnectSetting.m_pDescription)->m_Description, nn::uds::CTR::CONNECT_TYPE_CLIENT,
@@ -123,19 +120,19 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::ConnectN
             result = GetNetworkManager()->ConvertUdsResult(result);
         }
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
         result = LocalNetwork::s_pInstance->m_pMigrationManager->SetNetworkInfo(m_ConnectSetting);
         if (result.IsFailure()) {
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
     }
@@ -157,7 +154,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::DestroyN
         result = ConvertResult(result);
         m_pCallContext->SignalFailure(result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -170,18 +167,18 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::Disconne
         if (result.IsFailure()) {
             result = ConvertResult(result);
             m_pCallContext->SignalFailure(result);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
     }
     GetNetworkManager()->DestroySystemHandle();
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -239,7 +236,7 @@ nn::Result nn::pia::local::UdsBackgroundProcessJob::StartupConnectNetwork(nn::pi
     criticalSection.Lock();
     const LocalBeaconSystemData* pSystemData = LocalNetwork::s_pInstance->m_pNetworkManager->GetSystemData(m_ConnectSetting.m_pDescription);
     nn::Result result = common::RESULT_INVALID_ARGUMENT;
-    if (pSystemData != nullptr) {
+    if (pSystemData != NULL) {
         result = common::RESULT_LOCAL_CONNECT_FAILED_106;
         if (pSystemData->m_Version == LocalBeaconSystemData::VERSION &&
             LocalNetwork::s_pInstance->m_pNetworkManager->GetApplicationVersion() == pSystemData->m_ApplicationVersion) {
@@ -276,17 +273,17 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::WaitCrea
 {
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_WaitCount > CREATE_NETWORK_WAIT_COUNT_MAX) {
         m_pCallContext->SignalFailure(common::RESULT_TIMEOUT);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsHost()) {
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_WaitCount++;
@@ -298,17 +295,17 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::WaitConn
 {
     if (m_pCallContext->IsCancelRequested()) {
         m_pCallContext->SignalCancel();
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_WaitCount > CONNECT_NETWORK_WAIT_COUNT_MAX) {
         m_pCallContext->SignalFailure(common::RESULT_TIMEOUT);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsClient()) {
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     m_WaitCount++;
@@ -335,12 +332,6 @@ nn::pia::local::UdsBackgroundProcessJob::UdsBackgroundProcessJob() : m_CreateSet
 // 0x00420268
 // 0x0041F6FC (deleting dtor)
 nn::pia::local::UdsBackgroundProcessJob::~UdsBackgroundProcessJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00731688
-void nn::pia::local::UdsBackgroundProcessJob::Trace(u64) const
 {
     // empty (in the original too)
 }

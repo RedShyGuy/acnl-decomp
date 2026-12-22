@@ -40,12 +40,6 @@ public:
     // 0x003D3404 slot 0x04 (deleting dtor)
     static void ReleaseInstance(); // 0x003D2980 | fefates:bytes [tier B]
     static Network* GetInstance(); // 0x003D2828 | fefates:callgraph [tier C]
-    // (where the original inlines GetInstance)
-    static Network* GetInstanceInline()
-    {
-        InstanceControl* pInstance = InstanceTable::s_Instance.GetInstance(KIND, PseudoSingleton::GetCurrentContext());
-        return pInstance != nullptr ? static_cast<Network*>(pInstance->m_pOwner) : nullptr;
-    }
     // a copy of the station URLs (inline in the original, with a copy out of line)
     void GetStationURLs(nn::nex::qList<nn::nex::StationURL>& urls); // 0x0072E438 (name is ours)
     // the station URL replaces the one with the same address; false if there is none
@@ -54,14 +48,6 @@ public:
     bool ReplaceLocalURL(const nn::nex::StationURL& target, const nn::nex::StationURL& url); // 0x003D2BB0 | fefates:callgraph [tier C]
     // creates the instance or takes a reference to it (the name is ours; inline in some callers)
     static void AcquireInstance(); // 0x003D2DC4
-    static void AcquireInstanceInline()
-    {
-        if (GetInstance() != nullptr) {
-            GetInstance()->AcquireRef();
-        } else {
-            new Network();
-        }
-    }
     // the station URL is added if there is none with its address and port (the name is ours)
     void AddStationURL(const nn::nex::StationURL& url); // 0x003D263C
     // the key of the P2P checksum (the configured one, else the default one)

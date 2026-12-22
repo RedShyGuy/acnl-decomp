@@ -17,11 +17,15 @@ public:
     static const u32 TYPE = 19;
 
     // (inline in JobProcessProtocolMessage)
-    CallProtocolMethodOperation() : Operation(0), m_AttemptCount(0), m_Unknown0x14(false), m_Unknown0x18(0), m_Unknown0x1C(0), m_pMessage(nullptr) {}
-    virtual ~CallProtocolMethodOperation(); // 0x003BC2F8 slot 0x00
+    CallProtocolMethodOperation() : Operation(0), m_AttemptCount(0), m_Unknown0x14(false), m_Unknown0x18(0), m_Unknown0x1C(0), m_pMessage(NULL) {}
+    // 0x003BC2F8 slot 0x00
     // 0x003BC2E8 (deleting dtor)
-    virtual u32 GetTypeImpl() const; // 0x0072DE18 slot 0x0C
-    virtual const wchar_t* GetName() const; // 0x0072DDE8 slot 0x10
+    virtual ~CallProtocolMethodOperation()
+    {
+        // nothing to do
+    }
+    virtual u32 GetTypeImpl() const { return TYPE; } // 0x0072DE18 slot 0x0C
+    virtual const wchar_t* GetName() const { return L"CallProtocolMethod"; } // 0x0072DDE8 slot 0x10
     virtual void vf_0x14(); // 0x003BC2E4 slot 0x14
     // the next attempt of the call: its result is reset to success
     void InitializeForNewCallAttempt(); // 0x003BC298 | mk7dlp:bytes [tier A]
@@ -35,10 +39,5 @@ public:
     void* m_pMessage;             // 0x2C
 };
 ASSERT_SIZE(CallProtocolMethodOperation, 0x30);
-// (inline; ServerProtocol.cpp) the result of the call being dispatched
-inline void ServerProtocol::SetCallErrorInline(const nn::nex::qResult& result)
-{
-    static_cast<CallProtocolMethodOperation*>(m_pBroker->m_OperationManager.GetCurrentOperation())->m_Result = result;
-}
 } // namespace nex
 } // namespace nn

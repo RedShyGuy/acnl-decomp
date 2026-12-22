@@ -14,9 +14,13 @@ class Operation : public ::nn::nex::StateMachine::QEvent
 {
 public:
     explicit Operation(unsigned int id); // 0x003D753C
-    virtual ~Operation(); // 0x003D7570 slot 0x00
+    // 0x003D7570 slot 0x00
     // 0x003D7560 (deleting dtor)
-    virtual u32 GetType() const; // 0x0072EA80 slot 0x08
+    virtual ~Operation()
+    {
+        // nothing to do
+    }
+    virtual u32 GetType() const { return GetTypeImpl(); } // 0x0072EA80 slot 0x08
     virtual u32 GetTypeImpl() const = 0; // slot 0x0C
     virtual const wchar_t* GetName() const = 0; // slot 0x10
     virtual void vf_0x14() = 0; // slot 0x14

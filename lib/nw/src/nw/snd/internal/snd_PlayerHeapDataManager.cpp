@@ -13,7 +13,7 @@ void nw::snd::internal::PlayerHeapDataManager::Initialize(const SoundArchive* pS
     m_IsFinalized = false;
     for (int i = 0; i < FILE_ADDRESS_COUNT; ++i) {
         m_FileAddressTable[i].fileId = 0xFFFFFFFF;
-        m_FileAddressTable[i].address = nullptr;
+        m_FileAddressTable[i].address = NULL;
     }
     SetSoundArchive(pSoundArchive);
 }
@@ -23,7 +23,7 @@ void nw::snd::internal::PlayerHeapDataManager::InvalidateData(const void*, const
 {
     for (int i = 0; i < FILE_ADDRESS_COUNT; ++i) {
         m_FileAddressTable[i].fileId = 0xFFFFFFFF;
-        m_FileAddressTable[i].address = nullptr;
+        m_FileAddressTable[i].address = NULL;
     }
 }
 
@@ -42,10 +42,10 @@ const void* nw::snd::internal::PlayerHeapDataManager::SetFileAddressToTable(u32 
         if (m_FileAddressTable[i].fileId == 0xFFFFFFFF) {
             m_FileAddressTable[i].fileId = fileId;
             m_FileAddressTable[i].address = pAddress;
-            return nullptr;
+            return NULL;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004C9418 | nintendogs:bytes [tier A]
@@ -56,7 +56,7 @@ void nw::snd::internal::PlayerHeapDataManager::Finalize()
     }
     m_IsInitialized = false;
     m_IsFinalized = true;
-    SetSoundArchive(nullptr);
+    SetSoundArchive(NULL);
 }
 
 // 0x004C9444 | nintendogs:bytes [tier A]
@@ -89,7 +89,7 @@ const void* nw::snd::internal::PlayerHeapDataManager::GetFileAddressFromTable(u3
             return m_FileAddressTable[i].address;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 } // namespace internal

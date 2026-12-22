@@ -21,7 +21,11 @@ public:
     NexMatchBrowseMatchmakeJob(); // 0x0040CBD8
     virtual ~NexMatchBrowseMatchmakeJob(); // 0x0040CC30 slot 0x00
     // 0x0040CC0C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F854 slot 0x14
+    // 0x0072F854 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // (armlink placed it in front of the one of the base)
     virtual void Cleanup(); // 0x00439914 slot 0x18
     virtual nn::Result vf_0x1C(nn::pia::session::CommonMatchmakeSession* pSession, const nn::pia::session::SessionSearchCriteria* pCriteria); // 0x0040C64C slot 0x1C

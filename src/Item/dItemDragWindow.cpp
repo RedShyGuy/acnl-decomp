@@ -48,7 +48,7 @@ const s32 STAGE_INDEX = 18;
 const s32 BELL_DIGITS = 5;
 
 // the sounds of a part of the window (the same stores as ItemDragIconNode::SetSounds)
-DECOMP_ALWAYS_INLINE void SetPartSounds(PartsDragIconNode* node, SeID se, SeID seOk)
+inline void SetPartSounds(PartsDragIconNode* node, SeID se, SeID seOk)
 {
     node->m_SeOk = seOk;
     node->m_OkSoundEnabled = true;
@@ -883,7 +883,7 @@ bool ItemDragWindow::Setup(u8 kind, bool isMulti)
 
     if (m_HasChara) {
         // the wallet
-        ButtonActionNode::Info walletInfo = {};
+        ButtonActionNode::Info walletInfo = {0};
         walletInfo.index = WALLET_INDEX;
         walletInfo.pane = m_Layout.FindPane("B_itm_00_00");
         walletInfo.pos.x = 0.0f;
@@ -893,7 +893,7 @@ bool ItemDragWindow::Setup(u8 kind, bool isMulti)
         SetPartSounds(&m_Parts[0], SE_SYS_ITEM_WALLET_ACTIVE, SE_SYS_ITEM_WALLET_SELECTED);
 
         // the figure, its button and the stage button
-        ButtonActionNode::Info charaInfo = {};
+        ButtonActionNode::Info charaInfo = {0};
         charaInfo.index = CHARA_INDEX;
         charaInfo.pane = m_CharaLayout.FindPane("B_chara_00");
         charaInfo.group = m_CharaLayout.FindGroup("G_chara");

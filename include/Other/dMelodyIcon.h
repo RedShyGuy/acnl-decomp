@@ -19,7 +19,7 @@ class Pane;
 // 1 a held note, 2..14 the pitches, 15 a random pitch; BsMenuMelody::s_PositionToNote gives the note of the town tune).
 struct MelodyIcon
 {
-    enum Position : u8
+    enum Position
     {
         POSITION_REST = 0,
         POSITION_HOLD = 1,

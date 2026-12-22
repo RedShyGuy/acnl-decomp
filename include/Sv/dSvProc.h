@@ -66,8 +66,8 @@ void SvApplyLoadedOrTitleDemoTown(); // 0x005CD478
 // the access to the archive ends if no save thread runs
 void SvEndAccessIfIdle(); // 0x005CDDC4
 // (copies in the shared area)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool SvIsSaveThreadAlive() // 0x00126568
+inline bool SvIsSaveThreadAlive() // 0x00126568
 {
     return g_pSvProcThread != NULL;
 }
-DECOMP_EMIT_COPY DECOMP_NOINLINE void SvReleaseFinishedSaveThread(); // 0x00126580
+void SvReleaseFinishedSaveThread(); // 0x00126580

@@ -30,7 +30,7 @@ public:
 
     SoundBgmMgr(); // 0x001286DC
     virtual ~SoundBgmMgr();
-    virtual void calc() override; // 0x001D7DE4 slot 0x1C
+    virtual void calc(); // 0x001D7DE4 slot 0x1C
 
     // the BGM (mode 1: prepare only; param 1: keep the variant/volume)
     void Play(u32 soundId); // 0x001D67CC
@@ -59,7 +59,7 @@ public:
     void StopJingle(s32 fadeFrames); // 0x001D5904
     void StopSub(s32 fadeFrames); // 0x001D597C
     void StopSubNow(s32 fadeFrames); // 0x001D5BB0
-    DECOMP_NOINLINE void ResetSub(); // 0x001D5BC8
+    void ResetSub(); // 0x001D5BC8
     // (armlink made it a nop that falls into ResetSub; SoundMgr::SResetSub calls it)
     void ResetSubEntry(); // 0x001D5BC4
     void PlayCarnival(u8 mode); // 0x001D59E0

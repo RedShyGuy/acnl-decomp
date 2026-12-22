@@ -8,7 +8,7 @@
 
 namespace sead {
 namespace ptcl {
-DECOMP_ALWAYS_INLINE bool EmitterCalc::calcEmission_(EmitterInstance* emitter, bool isComplex)
+inline bool EmitterCalc::calcEmission_(EmitterInstance* emitter, bool isComplex)
 {
     EmitterSet* set = emitter->mEmitterSet;
     SimpleEmitterData* res = emitter->mRes;
@@ -57,7 +57,7 @@ DECOMP_ALWAYS_INLINE bool EmitterCalc::calcEmission_(EmitterInstance* emitter, b
         emitter->mEmitInterval = emitter->mRandom.getS32Range(res->emitIntervalRandom) + res->emitInterval;
         return true;
     }
-    if (emitter->mPtclHead == nullptr && (!isComplex || emitter->mChildHead == nullptr)) {
+    if (emitter->mPtclHead == NULL && (!isComplex || emitter->mChildHead == NULL)) {
         system->killEmitter(emitter);
         return false;
     }

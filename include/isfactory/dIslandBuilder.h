@@ -12,7 +12,7 @@ public:
     IslandBuilder(Field* field, sead::Random* random, TourData* tourData) : BasicBuilder(field, random, tourData)
     {
     }
-    void SetupBlocks() override;
+    void SetupBlocks();
 };
 ASSERT_SIZE(IslandBuilder, 0x10);
 } // namespace isfactory

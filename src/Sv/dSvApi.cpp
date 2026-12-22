@@ -13,13 +13,13 @@ u8 g_SvIsSaveMemoryLocked;
 SvPlayer* g_pSvCurrentPlayer;
 
 // 0x002FB344 (name is ours)
-DECOMP_NOINLINE SvGardenPlus* GetGardenPlus()
+SvGardenPlus* GetGardenPlus()
 {
     return g_SvSaveMemory.pData;
 }
 
 // 0x002FAEAC (name is ours)
-DECOMP_NOINLINE SvGardenData* GetGardenData()
+SvGardenData* GetGardenData()
 {
     IsSaveIoOnMainData();
     IsSaveIoOnWholeFile();
@@ -57,7 +57,7 @@ SvPlayer* SvGetCurrentPlayer()
 }
 
 // 0x002FBA60 | libgarden [tier A]
-DECOMP_NOINLINE SvPlayer* SvGetPlayer(PlayerSaveNumber save)
+SvPlayer* SvGetPlayer(PlayerSaveNumber save)
 {
     if (IsSaveIoOnMainData()) {
         return NULL;

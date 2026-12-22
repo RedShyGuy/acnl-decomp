@@ -10,7 +10,7 @@ namespace sead {
 class ListNode
 {
 public:
-    ListNode() : mPrev(nullptr), mNext(nullptr) {}
+    ListNode() : mPrev(NULL), mNext(NULL) {}
 
     // links node in front of this node
     void insertFront_(ListNode* node); // 0x001393A4 | nintendogs:callseq-callee [tier A]

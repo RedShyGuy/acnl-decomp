@@ -4,11 +4,6 @@
 #include "nn/math/math_Vector3.h"
 #include "stage/stage_Extern.h"
 
-// (only dAddressBook.cpp sets it to DECOMP_EMIT_COPY: one copy of the inline operator->)
-#ifndef ADDRESS_BOOK_EMIT_COPY
-#define ADDRESS_BOOK_EMIT_COPY
-#endif
-
 // RTTI 11AddressBook @ 0x008CB22C
 // The structures of a field ("addresses": the houses, the shops, the public works projects ...) in a list that the game
 // walks through (the field builders, the structure manager BsStrcMgr, the map of the menu, the NPCs). The base of the
@@ -67,7 +62,7 @@ public:
         bool operator==(const Iterator& other) const; // 0x0070E38C
         const Entry& operator*() const { return entry; }
         // (the users inline it; dAddressBook.cpp emits the out-of-line copy, which nothing calls)
-        ADDRESS_BOOK_EMIT_COPY const Entry* operator->() const { return &entry; } // 0x003149C4
+        const Entry* operator->() const { return &entry; } // 0x003149C4
 
         u32 index;         // 0x00
         AddressBook* book; // 0x04
@@ -96,7 +91,7 @@ ASSERT_SIZE(AddressBook::Entry, 0x10);
 ASSERT_SIZE(AddressBook::Iterator, 0x18);
 
 // the books of the table 0x00AB8DF4 (names are ours, after the classes)
-enum AddressBookId : u8
+enum AddressBookId
 {
     ADDRESS_BOOK_VILLAGE = 0,
     ADDRESS_BOOK_EVENT = 1,
@@ -138,7 +133,7 @@ struct EntryOfIndex {
 // (template functions; their instances lie in the template area) the first entry of [first, last) that the predicate
 // accepts (last if none) / the first entry of the book that it accepts (the end of the book if none)
 template <typename TPredicate>
-DECOMP_NOINLINE AddressBook::Iterator FindEntryIf(AddressBook::Iterator first, AddressBook::Iterator last,
+AddressBook::Iterator FindEntryIf(AddressBook::Iterator first, AddressBook::Iterator last,
                                                   TPredicate predicate)
 {
     for (; first != last; ++first) {
@@ -149,7 +144,7 @@ DECOMP_NOINLINE AddressBook::Iterator FindEntryIf(AddressBook::Iterator first, A
     return last;
 }
 template <typename TPredicate>
-DECOMP_NOINLINE AddressBook::Iterator FindEntryIf(AddressBook* book, TPredicate predicate);
+AddressBook::Iterator FindEntryIf(AddressBook* book, TPredicate predicate);
 
 inline AddressBook::Iterator::Iterator(AddressBook* book, u32 index) : index(index), book(book), entry()
 {

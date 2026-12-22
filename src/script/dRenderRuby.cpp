@@ -1,6 +1,6 @@
 #include "script/dRenderRuby.h"
 #include "script/dRenderMain.h"
-#include <cmath>
+#include <math.h>
 #include <float.h>
 
 namespace script {

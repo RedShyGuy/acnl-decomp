@@ -14,7 +14,7 @@ public:
     class TourMgrHioNode;
 
     // (libgarden: an empty enum of u8; names ours where the code shows the meaning)
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_UNKNOWN_1 = 1,
@@ -27,15 +27,15 @@ public:
 
     BsTourMgr(); // 0x006E16B8
     virtual ~BsTourMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x006E153C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006E1664 slot 0x18
-    oml::framework::Result Calc() override; // 0x006E1558 slot 0x24
-    oml::framework::Result Draw() override; // 0x006E1534 slot 0x30
+    oml::framework::Result Initialize(); // 0x006E153C slot 0x0C
+    oml::framework::Result Finalize(); // 0x006E1664 slot 0x18
+    oml::framework::Result Calc(); // 0x006E1558 slot 0x24
+    oml::framework::Result Draw(); // 0x006E1534 slot 0x30
 
     static u8 GetState(); // 0x006E13E0
     // Func114828, then no state
     static void Reset(); // 0x006E13F0
-    DECOMP_NOINLINE static void SetState(State state); // 0x006E1404 | libgarden
+    static void SetState(State state); // 0x006E1404 | libgarden
     // the players on the tour (1 without a network game)
     static u8 GetPlayerNum(); // 0x006E1510
     static void SetStateUnknown1(); // 0x006E1550

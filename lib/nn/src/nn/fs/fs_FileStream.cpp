@@ -97,25 +97,5 @@ nn::Result nn::fs::FileStream::TryFlush()
     return FileBase::TryFlush();
 }
 
-// 0x00726848 slot 0x14 (name is ours)
-s64 nn::fs::FileStream::GetPosition() const
-{
-    return FileBase::GetPosition();
-}
-
-// 0x00726850 slot 0x10 (name is ours)
-nn::Result nn::fs::FileStream::TryGetPosition(s64* position) const
-{
-    return FileBase::TryGetPosition(position);
-}
-
-// 0x00726864 slot 0x24 (name is ours)
-s64 nn::fs::FileStream::GetSize() const
-{
-    s64 size;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
-    return size;
-}
-
 } // namespace fs
 } // namespace nn

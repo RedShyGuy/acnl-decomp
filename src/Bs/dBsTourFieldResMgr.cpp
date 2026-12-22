@@ -4,7 +4,7 @@
 #include "sead/seadExpHeap.h"
 #include "Sc/dScStageExtern.h"
 #include "Sv/dSvChecksum.h"
-#include <cstring>
+#include <string.h>
 #include "field/dBgJmpData.h"
 
 // 0x009517FC (name is ours)
@@ -16,7 +16,7 @@ namespace {
 const char* const GRASS_BALDNESS_PATH = "Bg/Outdoor/Textures/GrassBaldness.bcres";
 
 // the key of a resource path (the CRC of the path)
-DECOMP_ALWAYS_INLINE mutil::ResourceKey MakeKey(const char* path)
+inline mutil::ResourceKey MakeKey(const char* path)
 {
     mutil::ResourceKey key;
     key.Set(SvCalcCrc32C(path, std::strlen(path), 0xFFFFFFFF, 0xFFFFFFFF));

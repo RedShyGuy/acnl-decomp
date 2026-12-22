@@ -1,18 +1,14 @@
 // gxlow_Management.cpp (static initializer __sti___20_gxlow_Management_cpp at 0x0079B5C4: s_Lock,
 // s_Lock2 and the handles) with the request functions of the command queue
 #include "nn/gxlow/CTR/CTR_Api.h"
-#include <new>
 #include <string.h>
-#include "nn/gxlow/CTR/detail/detail_Api.h"
 #include "nn/gxlow/CTR/gxlow_Gpu.h"
 #include "nn/gxlow/CTR/gxlow_InterruptReceiver.h"
 #include "nn/os/CTR/CTR_Api.h"
 #include "nn/os/CTR/MPCore/MPCore_Api.h"
 #include "nn/os/os_Atomic.h"
-#include "nn/os/os_CriticalSection.h"
 #include "nn/pl/CTR/CTR_Api.h"
 #include "nn/srv/srv_Api.h"
-#include "nn/svc/svc_Api.h"
 
 namespace nn {
 namespace gxlow {
@@ -20,65 +16,33 @@ namespace CTR {
 namespace {
 // results (module 10; the names are ours)
 const bit32 RESULT_NOT_INITIALIZED = 0x00202BF8; // success, nothing happened, 1016
-
 // the GPU memory as the process sees it and its physical address
 const uptr VRAM_ADDRESS = 0x1F000000;
 const size_t VRAM_SIZE = 0x00600000;
 const uptr VRAM_PHYSICAL_ADDRESS = 0x18000000;
-
 // the shared font: mapped either at 0x18000000.. or ..0x30000000 and above
 const uptr SHARED_FONT_HIGH_ADDRESS = 0x30000000;
 const uptr SHARED_FONT_HIGH_OFFSET = 0x10000000;
 const uptr SHARED_FONT_LOW_OFFSET = 0x0C000000;
-
 // DisplayCaptureInfoScreen::format: the pixel format, stereo, and the bits of an active screen
 const u32 CAPTURE_FORMAT_MASK = 0x07;
 const u32 CAPTURE_FORMAT_STEREO = 0x20;
 const u32 CAPTURE_FORMAT_ACTIVE_MASK = 0x70;
 const s32 CAPTURE_FORMAT_NONE = -1;
-
 const s32 SCREEN_COUNT = 2;
-
-// 0x008B3F50
-const nn::Handle CURRENT_PROCESS(nn::PSEUDO_HANDLE_CURRENT_PROCESS);
 // 0x008B3F54
-const nn::Handle INVALID_HANDLE;
-// (0x008B3F58 and 0x008B3F5C are copies of CURRENT_PROCESS in other files of the original)
-
-// the template of the requests (bytes 1 and 3 are 1)
-// 0x008C23D0
-const detail::CmdReq DEFAULT_CMD_REQ = {0, 1, 0, 1, {0, 0, 0, 0, 0, 0, 0}};
-
+const nn::HandleValue INVALID_HANDLE = {0};
 // 0x00AE95D4
 nn::os::CriticalSection s_Lock((nn::os::CriticalSection::InitializeTag()));
 // (not used in nn::gxlow)
 // 0x00AE95E0
 nn::os::CriticalSection s_Lock2((nn::os::CriticalSection::InitializeTag()));
-
 // the memory of the InterruptReceiver (constructed in Initialize)
 // 0x0094CC40
 u64 s_InterruptReceiverStorage[sizeof(nn::gxlow::CTR::InterruptReceiver) / sizeof(u64)];
-
-inline nn::Result Enqueue(const detail::CmdReq& request)
-{
-    return detail::GetInterruptReceiver()->m_CmdReqQueue.TryEnqueue(&request);
-}
-
-inline bit32 MakeSize(u16 width, u16 height)
-{
-    return width | (height << 16);
-}
 } // namespace
 
 namespace detail {
-// The globals of gxlow_Management.cpp (external: nothing in ACNL writes some of them, but the
-// original reads them every time)
-// what CmdReq::flags of the requests is (except cache flushes)
-// 0x0097FA58
-u8 s_CmdReqFlags = 1;
-// 0x0097FA5C
-const detail::CmdReq* s_pDefaultCmdReq = &DEFAULT_CMD_REQ;
-
 // 0x0097E8C0
 bool s_IsInitialized;
 // 0x0097E8C1
@@ -89,7 +53,6 @@ bool s_IsFatalErrMode;
 bool s_IsSrvInitialized;
 // 0x0097E8C4
 const char* s_GpuServiceName = "gsp::Gpu";
-// (not used in nn::gxlow)
 // 0x0097E8C8
 const char* s_LcdServiceName = "gsp::Lcd";
 // 0x0097E8CC
@@ -172,7 +135,7 @@ void Initialize()
     }
     nn::srv::GetServiceHandle(&s_Session, s_GpuServiceName, strlen(s_GpuServiceName), 0);
     s_Gpu.m_Session = s_Session;
-    s_Gpu.AcquireRight(CURRENT_PROCESS, s_IsFatalErrMode);
+    s_Gpu.AcquireRight(PSEUDO_HANDLE_CURRENT_PROCESS, s_IsFatalErrMode);
     s_pInterruptReceiver = new (s_InterruptReceiverStorage) InterruptReceiver;
     s_pInterruptReceiver->Initialize();
     s_Lock.Exit();
@@ -202,7 +165,7 @@ nn::Result AcquireGpuRight()
     if (!detail::IsInitialized()) {
         return RESULT_NOT_INITIALIZED;
     }
-    nn::Result result = detail::GetGpuIpc()->AcquireRight(CURRENT_PROCESS, false);
+    nn::Result result = detail::GetGpuIpc()->AcquireRight(PSEUDO_HANDLE_CURRENT_PROCESS, false);
     if (result.IsSuccess() && detail::IsAppletMode()) {
         detail::GetInterruptReceiver()->m_InterruptQueue.SuppressPdcEvents(false);
     }
@@ -250,10 +213,9 @@ void (*RegisterInterruptHandler(void (*handler)(), nngxlowInterrupt interrupt))(
     if (interrupt >= NN_GXLOW_INTERRUPT_MAX) {
         return 0;
     }
-    receiver->m_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(receiver->m_Lock);
     InterruptReceiver::Handler old = receiver->m_Handlers[interrupt];
     receiver->m_Handlers[interrupt] = handler;
-    receiver->m_Lock.Exit();
     return old;
 }
 
@@ -292,96 +254,6 @@ void Unlock()
     s_Lock.Exit();
 }
 
-// 0x00136D9C | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void RequestDma(void* pDst, const void* pSrc, unsigned size, bool isFlushed, bool isOnlyToVram)
-{
-    if (isOnlyToVram && !(reinterpret_cast<uptr>(pDst) - VRAM_ADDRESS < VRAM_SIZE)) {
-        return;
-    }
-    detail::CmdReq request = *s_pDefaultCmdReq;
-    request.id = detail::CMD_REQ_REQUEST_DMA;
-    request.flags = s_CmdReqFlags;
-    request.params[0] = reinterpret_cast<uptr>(pSrc);
-    request.params[1] = reinterpret_cast<uptr>(pDst);
-    request.params[2] = size;
-    request.params[6] = isFlushed;
-    Enqueue(request);
-}
-
-// 0x00136E7C | nintendogs:bytes [tier A]
-DECOMP_NOINLINE nn::Result SetMemoryFill(void* start0, void* end0, unsigned value0, unsigned control0, void* start1, void* end1, unsigned value1, unsigned control1)
-{
-    detail::CmdReq request = *s_pDefaultCmdReq;
-    request.id = detail::CMD_REQ_MEMORY_FILL;
-    request.flags = s_CmdReqFlags;
-    request.params[0] = reinterpret_cast<uptr>(start0);
-    request.params[1] = value0;
-    request.params[2] = reinterpret_cast<uptr>(end0);
-    request.params[3] = reinterpret_cast<uptr>(start1);
-    request.params[4] = value1;
-    request.params[5] = reinterpret_cast<uptr>(end1);
-    // the controls as the two halves of the last parameter
-    u16 controls[2] = {static_cast<u16>(control0), static_cast<u16>(control1)};
-    memcpy(&request.params[6], controls, sizeof(controls));
-    return Enqueue(request);
-}
-
-// 0x00136F24 | nintendogs:bytes [tier A]
-nn::Result SetCommandlist(void* buffer, unsigned size, bool isFlushed, bool updatesGasAdditiveBlend)
-{
-    nn::Result result;
-    if (isFlushed) {
-        detail::CmdReq request = *s_pDefaultCmdReq;
-        request.id = detail::CMD_REQ_FLUSH_CACHE_REGIONS;
-        request.flags = 0;
-        request.params[0] = reinterpret_cast<uptr>(buffer);
-        request.params[1] = size;
-        result = Enqueue(request);
-    }
-    if (result.IsFailure()) {
-        return result;
-    }
-    detail::CmdReq request = *s_pDefaultCmdReq;
-    request.id = detail::CMD_REQ_SET_COMMAND_LIST;
-    request.flags = s_CmdReqFlags;
-    request.params[0] = reinterpret_cast<uptr>(buffer);
-    request.params[1] = size;
-    request.params[2] = updatesGasAdditiveBlend;
-    request.params[6] = 0;
-    return Enqueue(request);
-}
-
-// 0x00136FF0 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE nn::Result SetTextureCopy(void* src, void* dst, unsigned size, unsigned short srcLineWidth, unsigned short srcGap, unsigned short dstLineWidth,
-                          unsigned short dstGap, unsigned flags)
-{
-    detail::CmdReq request = *s_pDefaultCmdReq;
-    request.id = detail::CMD_REQ_TEXTURE_COPY;
-    request.flags = s_CmdReqFlags;
-    request.params[0] = reinterpret_cast<uptr>(src);
-    request.params[1] = reinterpret_cast<uptr>(dst);
-    request.params[2] = size;
-    request.params[3] = MakeSize(srcLineWidth, srcGap);
-    request.params[4] = MakeSize(dstLineWidth, dstGap);
-    request.params[5] = flags;
-    return Enqueue(request);
-}
-
-// 0x001371AC | nintendogs:bytes [tier A]
-nn::Result SetDisplayTransfer(void* src, unsigned short srcWidth, unsigned short srcHeight, void* dst, unsigned short dstWidth, unsigned short dstHeight,
-                              unsigned flags)
-{
-    detail::CmdReq request = *s_pDefaultCmdReq;
-    request.id = detail::CMD_REQ_DISPLAY_TRANSFER;
-    request.flags = s_CmdReqFlags;
-    request.params[0] = reinterpret_cast<uptr>(src);
-    request.params[1] = reinterpret_cast<uptr>(dst);
-    request.params[2] = MakeSize(srcWidth, srcHeight);
-    request.params[3] = MakeSize(dstWidth, dstHeight);
-    request.params[4] = flags;
-    return Enqueue(request);
-}
-
 // 0x00140C54 | fefates:bytes [tier B]
 uptr GetPhysicalAddr(unsigned int address)
 {
@@ -410,9 +282,9 @@ uptr GetPhysicalAddr(unsigned int address)
 }
 
 // 0x0014372C (name is ours, after the command)
-DECOMP_NOINLINE nn::Result StoreDataCache(unsigned address, unsigned size)
+nn::Result StoreDataCache(unsigned address, unsigned size)
 {
-    return detail::GetGpuIpc()->StoreDataCache(CURRENT_PROCESS, address, size);
+    return detail::GetGpuIpc()->StoreDataCache(PSEUDO_HANDLE_CURRENT_PROCESS, address, size);
 }
 
 // 0x0047F700 | fefates:bytes [tier B]
@@ -483,7 +355,6 @@ void ImportDisplayCaptureInfo(nn::gxlow::CTR::DisplayCaptureInfo* pInfo)
     }
     pInfo->bottom.rightFramebuffer = pInfo->bottom.leftFramebuffer;
 }
-
 } // namespace CTR
 } // namespace gxlow
 } // namespace nn
@@ -563,7 +434,7 @@ nn::Result nngxlowStoreDataCache(unsigned address, unsigned size)
 // 0x00136EF0
 nn::Result GSPGPU_FlushDataCache(unsigned address, unsigned size)
 {
-    return nn::gxlow::CTR::detail::GetGpuIpc()->FlushDataCache(nn::gxlow::CTR::CURRENT_PROCESS, address, size);
+    return nn::gxlow::CTR::detail::GetGpuIpc()->FlushDataCache(nn::PSEUDO_HANDLE_CURRENT_PROCESS, address, size);
 }
 
 // 0x00140C50
@@ -592,7 +463,6 @@ void nngxlowSetBufferSwap(int screen, int activeFramebuffer, void* left, void* r
 
 // ARMCC's static initializer of the file (gxlow_Management.cpp): the constructors of the globals above
 // 0x0079B5C4 (static initializer)
-
 // the requests of the command queue for gx (C interface; the names are ours, after the other
 // nngxlow functions)
 // 0x00135960 (name is ours)

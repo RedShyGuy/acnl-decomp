@@ -26,7 +26,11 @@ public:
     // (armlink placed it in front of the destructor of the base)
     virtual ~NexMatchCreateSessionJob(); // 0x004382A0 slot 0x00
     // 0x0040B288 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F848 slot 0x14
+    // 0x0072F848 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x0040B240 slot 0x18
     virtual nn::Result vf_0x1C(const nn::pia::session::CreateSessionSetting* pSetting); // 0x0040A128 slot 0x1C
     virtual void vf_0x20(); // 0x0040AF14 slot 0x20

@@ -14,9 +14,9 @@ public:
     // 0x002D247C
     // 0x002D23E8 (deleting dtor)
     virtual ~SoundObjExtVolume();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002D2198 slot 0x08
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002D2260 slot 0x10
-    virtual void SetSoundVolume(f32 volume, s32 index) override; // 0x002D2238 slot 0x34
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002D2198 slot 0x08
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002D2260 slot 0x10
+    virtual void SetSoundVolume(f32 volume, s32 index); // 0x002D2238 slot 0x34
 
     void SetVolume(s32 index, f32 volume, s32 frames); // 0x002D21E8
 

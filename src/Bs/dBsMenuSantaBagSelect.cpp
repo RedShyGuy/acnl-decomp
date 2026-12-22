@@ -177,7 +177,7 @@ oml::framework::Result BsMenuSantaBagSelect::Finalize()
 // 0x0031C7F0 slot 0x00
 // 0x00777A84 (deleting thunk)
 // 0x00777A98 (thunk)
-DECOMP_NOINLINE DECOMP_NOIPA BsMenuSantaBagSelect::~BsMenuSantaBagSelect()
+BsMenuSantaBagSelect::~BsMenuSantaBagSelect()
 {
     // (only the members are destroyed)
 }

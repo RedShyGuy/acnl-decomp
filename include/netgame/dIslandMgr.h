@@ -18,13 +18,13 @@ extern const u32 s_TourTelopFrames;
 class IslandMgr
 {
 public:
-    enum TourDeskSelection : u8
+    enum TourDeskSelection
     {
         TOUR_DESK_SELECTION_TOUR,
         TOUR_DESK_SELECTION_LEAVE_ISLAND,
         TOUR_DESK_SELECTION_NONE,
     };
-    enum LeaveRandomMatchMode : u8
+    enum LeaveRandomMatchMode
     {
         LEAVE_RANDOM_MATCH_MODE_RETIRE,  // we are leaving
         LEAVE_RANDOM_MATCH_MODE_SEE_OFF, // someone else is leaving
@@ -50,7 +50,7 @@ public:
     bool RetireFromIsland(); // 0x0061E954 | libgarden
     bool EndSeaReturnDemo(); // 0x0061E9C8
     void UpdatePlayerTourSplit(u8 depart, u8 stay); // 0x0061EA30 | libgarden
-    DECOMP_NOINLINE void LeaveRandomMatch(LeaveRandomMatchMode mode); // 0x0061EBF4 | libgarden
+    void LeaveRandomMatch(LeaveRandomMatchMode mode); // 0x0061EBF4 | libgarden
     void OnPlayerGone(); // 0x0061EF60
     void ConfirmLeaveSelf(); // 0x0061F018 | libgarden
     void StartTourTransition(); // 0x0061F04C

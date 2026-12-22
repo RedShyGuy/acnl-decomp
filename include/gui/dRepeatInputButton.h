@@ -13,11 +13,11 @@ class RepeatInputButton : public ::gui::RepeatButtonEx
 {
 public:
     explicit RepeatInputButton(const Description& desc); // 0x004FE3B8
-    ~RepeatInputButton() override; // 0x004FE518 slot 0x00
+    ~RepeatInputButton(); // 0x004FE518 slot 0x00
     // 0x004FE4E8 slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_REPEAT_INPUT_BUTTON; } // 0x00747830 slot 0x0C
-    void UpdateIdle() override; // 0x004FE178 slot 0x28
-    void UpdatePressed() override; // 0x004FE214 slot 0x2C
+    u32 GetKind() const { return KIND_REPEAT_INPUT_BUTTON; } // 0x00747830 slot 0x0C
+    void UpdateIdle(); // 0x004FE178 slot 0x28
+    void UpdatePressed(); // 0x004FE214 slot 0x2C
 
     Description m_Desc3;     // 0x230
     bool m_IsRepeatStopped;  // 0x338 no more repeats or decision until the next press (only cleared here)

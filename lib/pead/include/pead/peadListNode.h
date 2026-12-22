@@ -9,7 +9,7 @@ namespace pead {
 class ListNode
 {
 public:
-    ListNode() : mPrev(nullptr), mNext(nullptr) {}
+    ListNode() : mPrev(NULL), mNext(NULL) {}
 
     // links node in front of this node
     void insertFront_(ListNode* node); // 0x0053D914 (name after sead)
@@ -22,7 +22,7 @@ public:
         mNext = node;
         node->mPrev = this;
         node->mNext = next;
-        if (next != nullptr) {
+        if (next != NULL) {
             next->mPrev = node;
         }
     }

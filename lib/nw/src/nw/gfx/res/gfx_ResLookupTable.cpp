@@ -61,7 +61,7 @@ const nw::gfx::res::ResImageLookupTableData* nw::gfx::res::ResLookupTable::Deref
     case TYPE_REFERENCE:
         return static_cast<const ResReferenceLookupTableData*>(m_pData)->target.To<ResImageLookupTableData>();
     default:
-        return nullptr;
+        return NULL;
     }
 }
 
@@ -89,7 +89,7 @@ u32 SetupReferenceLut(ResReferenceLookupTable lut, ResGraphicsFile graphicsFile)
     u32 result = RESULT_SUCCESS;
     if (lut.IsValid()) {
         // not resolved yet
-        if (DynamicCastData<ResLookupTableData>(lut.ptr()->target.ToPtr(), ResLookupTable::TYPE_IMAGE) == nullptr) {
+        if (DynamicCastData<ResLookupTableData>(lut.ptr()->target.ToPtr(), ResLookupTable::TYPE_IMAGE) == NULL) {
             ReferenceTarget<ResLookupTable> target = GetReferenceLutTarget(lut, graphicsFile);
             if (!target.isFound) {
                 result |= RESULT_LUT_NOT_FOUND;
@@ -108,7 +108,7 @@ ReferenceTarget<ResLookupTable> GetReferenceLutTarget(ResReferenceLookupTable lu
     ResLookupTableSet tableSet(graphicsFile.ptr()->luts.GetData(pPath));
     if (tableSet.IsValid()) {
         const void* pTable = DynamicCastData<ResLookupTableData>(tableSet.GetTable(pTableName).ptr(), ResLookupTable::TYPE_IMAGE);
-        if (pTable != nullptr) {
+        if (pTable != NULL) {
             lut.ptr()->target.Set(pTable);
             isFound = true;
         }

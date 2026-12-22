@@ -1,5 +1,6 @@
 #include "nw/gfx/internal/gfx_MaterialState.h"
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/math/math_ARMv6.h"
@@ -21,13 +22,6 @@ namespace nw {
 namespace gfx {
 namespace internal {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // a float uniform index in 32-bit mode
 const u32 FLOAT_UNIFORM_F32 = 0x80000000;
 // the float uniforms of the gfx shaders (names are ours)
@@ -79,22 +73,22 @@ inline void PutUniformValue(u32* pBools, u32 indexRegister, s32 reg, u8 type, co
     switch (type) {
     case res::ResUserUniformData::TYPE_INT:
         pCommand[0] = FLOAT_UNIFORM_F32 + reg;
-        pCommand[1] = Header(indexRegister, 0xF, 4, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(indexRegister, 0xF, 4);
         NWCopyVec1Reverse(pData, pValues);
         break;
     case res::ResUserUniformData::TYPE_VEC2:
         pCommand[0] = FLOAT_UNIFORM_F32 + reg;
-        pCommand[1] = Header(indexRegister, 0xF, 4, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(indexRegister, 0xF, 4);
         NWCopyVec2Reverse(pData, pValues);
         break;
     case res::ResUserUniformData::TYPE_VEC3:
         pCommand[0] = FLOAT_UNIFORM_F32 + reg;
-        pCommand[1] = Header(indexRegister, 0xF, 4, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(indexRegister, 0xF, 4);
         NWCopyVec3Reverse(pData, pValues);
         break;
     case res::ResUserUniformData::TYPE_VEC4:
         pCommand[0] = FLOAT_UNIFORM_F32 + reg;
-        pCommand[1] = Header(indexRegister, 0xF, 4, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(indexRegister, 0xF, 4);
         NWCopyVec4Reverse(pData, pValues);
         break;
     default:
@@ -118,7 +112,7 @@ inline void PutVertexUniform4(u32 index, const f32* pValues)
 {
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = FLOAT_UNIFORM_F32 | index;
-    pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+    pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
     NWCopyVec4Reverse(reinterpret_cast<f32*>(pCommand + 2), pValues);
     nn::gx::detail::s_pCommandBufferCurrent += 6;
 }
@@ -126,7 +120,7 @@ inline void PutVertexUniform3(u32 index, const f32* pValues)
 {
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = FLOAT_UNIFORM_F32 | index;
-    pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+    pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
     NWCopyVec3Reverse(reinterpret_cast<f32*>(pCommand + 2), pValues);
     nn::gx::detail::s_pCommandBufferCurrent += 6;
 }
@@ -179,7 +173,7 @@ inline void PutTextureUnitConfig(const res::ResMaterialData* pMaterial)
     const u32 configs[] = {0x0000, 0x2000, 0x2100, 0x2200, 0x0100, 0x0200};
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = configs[static_cast<u8>(pMaterial->textureCoordinateConfig)] | TEXUNIT_CONFIG_CLEAR_CACHE;
-    pCommand[1] = Header(REG_TEXUNIT_CONFIG, 0xA);
+    pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0xA);
     nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
 }
 
@@ -191,26 +185,26 @@ inline void PutVertexUniformRows(u32 index, int rows, const f32* pValues)
     switch (rows) {
     case 1:
         pCommand[0] = FLOAT_UNIFORM_F32 + index;
-        pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 4);
         NWCopyVec4Reverse(reinterpret_cast<f32*>(pCommand + 2), pValues);
         nn::gx::detail::s_pCommandBufferCurrent += 6;
         break;
     case 2:
         pCommand[0] = FLOAT_UNIFORM_F32 + index;
-        pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 8, true);
+        pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_FLOATUNIFORM_INDEX, 0xF, 8);
         NWCopyMtx24Reverse(reinterpret_cast<f32*>(pCommand + 2), pValues);
         nn::gx::detail::s_pCommandBufferCurrent += 10;
         break;
     case 3:
         pCommand[0] = FLOAT_UNIFORM_F32 + index;
-        pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX);
-        NWCopyMtx34WithHeader(reinterpret_cast<f32*>(pCommand + 2), pValues, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+        pCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
+        NWCopyMtx34WithHeader(reinterpret_cast<f32*>(pCommand + 2), pValues, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
         nn::gx::detail::s_pCommandBufferCurrent += 16;
         break;
     case 4:
         pCommand[0] = FLOAT_UNIFORM_F32 + index;
-        pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX);
-        NWCopyMtx44WithHeader(reinterpret_cast<f32*>(pCommand + 2), pValues, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15));
+        pCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
+        NWCopyMtx44WithHeader(reinterpret_cast<f32*>(pCommand + 2), pValues, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 15));
         nn::gx::detail::s_pCommandBufferCurrent += 20;
         break;
     }
@@ -332,14 +326,14 @@ void nw::gfx::internal::MaterialState::ActivateMaterialColor(const SceneEnvironm
     }
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = lightCount > 0 ? lightCount - 1 : 0;
-    pCommand[1] = Header(REG_LIGHTING_NUM_LIGHTS, 0x1);
+    pCommand[1] = PICA_COMMAND_HEADER_MASK(REG_LIGHTING_NUM_LIGHTS, 0x1);
     pCommand[2] = permutation;
-    pCommand[3] = Header(REG_LIGHTING_LIGHT_PERMUTATION);
+    pCommand[3] = PICA_COMMAND_HEADER(REG_LIGHTING_LIGHT_PERMUTATION);
     pCommand += 4;
 
     // the global ambient: the emission and the ambient light
     u32 ambient;
-    if (environment.m_pAmbientLight != nullptr) {
+    if (environment.m_pAmbientLight != NULL) {
         const res::ResAmbientLightData* pLight =
             static_cast<const res::ResAmbientLightData*>(environment.m_pAmbientLight->GetResSceneObject().ptr());
         const u32 lightColor = pLight->colorU32;
@@ -362,7 +356,7 @@ void nw::gfx::internal::MaterialState::ActivateMaterialColor(const SceneEnvironm
         ambient = ToLightColor(pColor->emissionU8);
     }
     pCommand[0] = ambient;
-    pCommand[1] = Header(REG_LIGHTING_AMBIENT);
+    pCommand[1] = PICA_COMMAND_HEADER(REG_LIGHTING_AMBIENT);
     nn::gx::detail::s_pCommandBufferCurrent = pCommand + 2;
 
     // the colors of each light with the material
@@ -371,7 +365,7 @@ void nw::gfx::internal::MaterialState::ActivateMaterialColor(const SceneEnvironm
             static_cast<const res::ResFragmentLightData*>(environment.m_FragmentLights[i]->GetResSceneObject().ptr());
         u32 lightCommand[ShaderProgram::BOOL_UNIFORM_COMMAND_WORDS];
         lightCommand[0] = ModulateColor(pLight->specular0U8, pColor->specular0U8);
-        lightCommand[1] = Header(REG_LIGHT0_SPECULAR0 + REG_LIGHT_STRIDE * i, 0xF, 3, true);
+        lightCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_LIGHT0_SPECULAR0 + REG_LIGHT_STRIDE * i, 0xF, 3);
         lightCommand[2] = isSpecular1Raw ? ToLightColor(pLight->specular1U8) : ModulateColor(pColor->specular1U8, pLight->specular1U8);
         lightCommand[3] = ModulateColor(pLight->diffuseU8, pColor->diffuseU8);
         lightCommand[4] = ModulateColor(pLight->ambientU8, pColor->ambientU8);
@@ -383,7 +377,7 @@ void nw::gfx::internal::MaterialState::ActivateMaterialColor(const SceneEnvironm
 // 0x004B1108 (name is ours)
 void nw::gfx::internal::MaterialState::ActivateUserUniforms(ShaderProgram* pProgram, res::ResMaterial material)
 {
-    bool isSet[64] = {};
+    bool isSet[64] = {0};
     const res::ResShaderProgramDescriptionData* pDescription = pProgram->m_ActiveDescription.ptr();
     const ut::Offset* pSymbols = pDescription->symbols.array.To<ut::Offset>();
     const int symbolCount = pDescription->symbols.count;
@@ -450,7 +444,7 @@ void nw::gfx::internal::MaterialState::ActivateTextureCoordinators(RenderContext
             break;
         case res::ResTextureCoordinatorData::MAPPING_CUBE_ENV:
             sources[i] = static_cast<f32>(method) + 2.0f;
-            if (environment.m_pCamera != nullptr) {
+            if (environment.m_pCamera != NULL) {
                 matrix = environment.m_pCamera->m_InverseViewMatrix;
             }
             break;
@@ -540,33 +534,33 @@ void nw::gfx::internal::MaterialState::ActivateFragmentLightingTable(res::ResFra
     const res::ResFragmentLightingTableData* pTable = table.ptr();
 
     const res::ResLightingLookupTableData* pSampler = pTable->samplers[SAMPLER_RR].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isReflectionUsed) {
+    if (pSampler != NULL && isReflectionUsed) {
         ActivateLightingSampler(pSampler, 1 << 25, 24, LUT_TARGET_RR);
     }
     pSampler = pTable->samplers[SAMPLER_RG].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isReflectionUsed) {
+    if (pSampler != NULL && isReflectionUsed) {
         ActivateLightingSampler(pSampler, 1 << 21, 20, LUT_TARGET_RG);
     }
     pSampler = pTable->samplers[SAMPLER_RB].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isReflectionUsed) {
+    if (pSampler != NULL && isReflectionUsed) {
         ActivateLightingSampler(pSampler, 1 << 17, 16, LUT_TARGET_RB);
     }
     pSampler = pTable->samplers[SAMPLER_D0].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isD0Used) {
+    if (pSampler != NULL && isD0Used) {
         ActivateLightingSampler(pSampler, 1 << 1, 0, LUT_TARGET_D0);
     }
     pSampler = pTable->samplers[SAMPLER_D1].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isD1Used) {
+    if (pSampler != NULL && isD1Used) {
         ActivateLightingSampler(pSampler, 1 << 5, 4, LUT_TARGET_D1);
     }
     pSampler = pTable->samplers[SAMPLER_FR].To<res::ResLightingLookupTableData>();
-    if (pSampler != nullptr && isFresnelUsed) {
+    if (pSampler != NULL && isFresnelUsed) {
         ActivateLightingSampler(pSampler, 1 << 13, 12, LUT_TARGET_FR);
     }
 
     u32* pCommand = nn::gx::detail::s_pCommandBufferCurrent;
     pCommand[0] = g_LightingLutInputAbs;
-    pCommand[1] = Header(REG_LIGHTING_LUTINPUT_ABS, 0xF, 2, true);
+    pCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_LIGHTING_LUTINPUT_ABS, 0xF, 2);
     pCommand[2] = g_LightingLutInputSelect;
     pCommand[3] = g_LightingLutInputScale;
     nn::gx::detail::s_pCommandBufferCurrent = pCommand + 4;

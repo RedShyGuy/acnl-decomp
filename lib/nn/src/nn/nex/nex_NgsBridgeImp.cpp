@@ -9,7 +9,7 @@ namespace nex {
 // 0x0035D518 slot 0x18 | fefates:callseq
 bool nn::nex::NgsBridgeImp::ReplaceURL(nn::nex::ProtocolCallContext* pContext, const nn::nex::StationURL& oldUrl, const nn::nex::StationURL& newUrl)
 {
-    if (m_pFacade->GetSecureConnectionClient() == nullptr) {
+    if (m_pFacade->GetSecureConnectionClient() == NULL) {
         return false;
     }
     return m_pFacade->GetSecureConnectionClient()->ReplaceURL(pContext, oldUrl, newUrl);
@@ -18,7 +18,7 @@ bool nn::nex::NgsBridgeImp::ReplaceURL(nn::nex::ProtocolCallContext* pContext, c
 // 0x0035D55C slot 0x1C | fefates:callseq
 void nn::nex::NgsBridgeImp::SendReport(unsigned int type, const void* pData, unsigned int size)
 {
-    if (m_pFacade->GetSecureConnectionClient() == nullptr) {
+    if (m_pFacade->GetSecureConnectionClient() == NULL) {
         return;
     }
     m_pFacade->GetSecureConnectionClient()->SendReport(type, pData, size);
@@ -55,12 +55,6 @@ bool nn::nex::NgsBridgeImp::UnregisterNotificationEventHandler(nn::nex::Notifica
 {
     // (the tail call is a nop in the original)
     return m_pFacade->UnregisterNotificationEventHandler(pHandler);
-}
-
-// 0x0072B460 slot 0x20
-nn::nex::qResult nn::nex::NgsBridgeImp::IsConnected()
-{
-    return m_pFacade->IsConnected();
 }
 
 } // namespace nex

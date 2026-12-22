@@ -30,7 +30,7 @@ public:
     void Update(); // 0x006AD428
     // the push of the other bodies in this frame (no contact: zero; one: m_BoundsMax; else the sum of the bounds; an
     // inline function of the original, its copy lies in the shared code and is always called; name is ours)
-    DECOMP_NOINLINE inline nn::math::VEC3 GetPush() const; // 0x00767C14
+    inline nn::math::VEC3 GetPush() const; // 0x00767C14
 
     // whether a body of one of the groups of mask touched this one in this frame (a copy in the shared code of the
     // original; name is ours)

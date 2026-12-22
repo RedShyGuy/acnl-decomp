@@ -50,7 +50,7 @@ nn::Result nn::snd::CTR::ThreadManager::StartSoundThread(Callback userCallback, 
     }
     m_Lock.Initialize();
     nn::Result result = m_Thread.TryStart(&SoundThreadFunc, 0, stackBottom, priority, coreNo);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         m_Lock.Finalize();
         return result;
     }
@@ -187,7 +187,7 @@ nn::Result nn::snd::CTR::ThreadManager::StartUserSoundThread(uptr stackBuffer, u
     m_DoneEvent.Initialize(false);
     m_UserThreadEvent.Initialize(false);
     nn::Result result = m_UserThread.TryStart(&UserSoundThreadFunc, 0, stackBuffer + stackSize, priority, 0);
-    m_IsUserThreadStarted = result.IsSuccess();
+    m_IsUserThreadStarted = IsSuccess(result);
     return result;
 }
 

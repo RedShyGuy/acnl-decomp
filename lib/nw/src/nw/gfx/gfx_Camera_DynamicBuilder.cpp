@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/math/math_MTX34.h"
@@ -17,10 +17,10 @@ const u32 DYNAMIC_CAMERA_REVISION = 0x07010000;
 // 0x004AD2A4 | nintendogs:bytes [tier A]
 nw::gfx::Camera* nw::gfx::Camera::DynamicBuilder::Create(os::IAllocator* pAllocator)
 {
-    if (m_ViewUpdater.Get() == nullptr) {
+    if (m_ViewUpdater.Get() == NULL) {
         m_ViewUpdater = GfxPtr<CameraViewUpdater>(LookAtTargetViewUpdater::Create(pAllocator));
     }
-    if (m_ProjectionUpdater.Get() == nullptr) {
+    if (m_ProjectionUpdater.Get() == NULL) {
         m_ProjectionUpdater = GfxPtr<CameraProjectionUpdater>(PerspectiveProjectionUpdater::Create(pAllocator));
     }
 
@@ -72,8 +72,8 @@ nw::gfx::Camera* nw::gfx::Camera::DynamicBuilder::Create(os::IAllocator* pAlloca
     pResource->flags |= res::ResSceneObjectData::FLAG_IS_BRANCH_VISIBLE;
 
     void* pMemory = pAllocator->Alloc(sizeof(Camera), 4);
-    Camera* pCamera = nullptr;
-    if (pMemory != nullptr) {
+    Camera* pCamera = NULL;
+    if (pMemory != NULL) {
         pCamera = new (pMemory) Camera(pAllocator, res::ResTransformNode(pResource), m_Description, m_ViewUpdater, m_ProjectionUpdater, 0.0f, true);
     }
     pCamera->Initialize(pAllocator);

@@ -227,7 +227,7 @@ struct AnimationBlock
 ASSERT_SIZE(AnimationBlock, 0x14);
 
 // the target of an animation content
-enum AnimContentType : u8 {
+enum AnimContentType {
     ANIMCONTENTTYPE_PANE,
     ANIMCONTENTTYPE_MATERIAL
 };

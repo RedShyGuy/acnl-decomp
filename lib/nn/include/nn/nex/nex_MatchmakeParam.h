@@ -5,6 +5,17 @@
 
 namespace nn {
 namespace nex {
+// the keys of the parameters that pia sets (names are ours)
+extern const wchar_t* g_MatchmakeParamKeySI;   // "@SI"
+extern const wchar_t* g_MatchmakeParamKeyNCC;  // "@NCC"
+extern const wchar_t* g_MatchmakeParamKeyOIA;  // "@OIA"
+extern const wchar_t* g_MatchmakeParamKeyUsGI; // "@UsGI"
+extern const wchar_t* g_MatchmakeParamKeyRV;   // "@RV"
+extern const wchar_t* g_MatchmakeParamKeyDR;   // "@DR"
+extern const wchar_t* g_MatchmakeParamKeyVR;   // "@VR"
+extern const wchar_t* g_MatchmakeParamKeyUpGI; // "@UpGI"
+extern const wchar_t* g_MatchmakeParamKeyLGFPC; // "@LGFPC"
+
 // RTTI N2nn3nex14MatchmakeParamE @ 0x008CE360
 // vtable 0x008FCBE0 (vptr 0x008FCBE8), offset_to_top 0, 2 entries
 class MatchmakeParam : public ::nn::nex::_DDL_MatchmakeParam
@@ -34,22 +45,11 @@ public:
     {
         Variant value;
         bool isFound = GetParam(key, &value);
-        if (isFound && pValue != nullptr) {
+        if (isFound && pValue != NULL) {
             *pValue = value.GetUInt32Value();
         }
         return isFound;
     }
 };
-
-// the keys of the parameters that pia sets (names are ours)
-extern const wchar_t* g_MatchmakeParamKeySI;   // "@SI"
-extern const wchar_t* g_MatchmakeParamKeyNCC;  // "@NCC"
-extern const wchar_t* g_MatchmakeParamKeyOIA;  // "@OIA"
-extern const wchar_t* g_MatchmakeParamKeyUsGI; // "@UsGI"
-extern const wchar_t* g_MatchmakeParamKeyRV;   // "@RV"
-extern const wchar_t* g_MatchmakeParamKeyDR;   // "@DR"
-extern const wchar_t* g_MatchmakeParamKeyVR;   // "@VR"
-extern const wchar_t* g_MatchmakeParamKeyUpGI; // "@UpGI"
-extern const wchar_t* g_MatchmakeParamKeyLGFPC; // "@LGFPC"
 } // namespace nex
 } // namespace nn

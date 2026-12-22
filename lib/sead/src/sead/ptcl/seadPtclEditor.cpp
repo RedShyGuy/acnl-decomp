@@ -128,7 +128,7 @@ void sead::ptcl::PtclEditor::stopPreview(bool kill)
 void sead::ptcl::PtclEditor::clearResource(PtclResource* resource)
 {
     for (s32 i = 0; i < PtclProject::NUM_EMITTER_SET_MAX; i++) {
-        if (mProject->mEmitterSets[i] != nullptr) {
+        if (mProject->mEmitterSets[i] != NULL) {
             mProject->mEmitterSets[i]->unbindResource(resource);
         }
     }
@@ -139,7 +139,7 @@ void sead::ptcl::PtclEditor::bindResource(PtclResource* resource)
 {
     for (s32 i = 0; i < PtclProject::NUM_EMITTER_SET_MAX; i++) {
         PtclProjectEmitterSet* set = mProject->mEmitterSets[i];
-        if (set == nullptr || set->mBind[1].setData != nullptr) {
+        if (set == NULL || set->mBind[1].setData != NULL) {
             continue;
         }
         for (s32 j = 0; j < resource->mHeader->numEmitterSet; j++) {
@@ -160,7 +160,7 @@ void sead::ptcl::PtclEditor::startPreview(bool kill)
     stopPreview(kill);
     for (s32 i = NUM_EMITTER_SET - 1; i >= 0; i--) {
         PtclProjectEmitterSet* set = mProject->mEmitterSets[i];
-        if (set == nullptr) {
+        if (set == NULL) {
             continue;
         }
         if (mSystem->mResources[mResId]->mEmitterSetTbl[set->mBind[0].emitterSetId].numEmitter <= 0 ||
@@ -172,7 +172,7 @@ void sead::ptcl::PtclEditor::startPreview(bool kill)
         u32 mask = 0;
         s32 numEmitter = 0;
         for (u32 j = 0; j < 8; j++) {
-            if (set->mEmitters[j] != nullptr) {
+            if (set->mEmitters[j] != NULL) {
                 if (set->mEmitters[j]->mIsVisible) {
                     mask |= 1 << numEmitter;
                 }
@@ -268,7 +268,7 @@ sead::ptcl::PtclEditor::PtclEditor(Heap* heap, PtclSystem* system, s32 resId)
 // 0x0054EEF4 (deleting dtor)
 sead::ptcl::PtclEditor::~PtclEditor()
 {
-    if (mProject != nullptr) {
+    if (mProject != NULL) {
         delete mProject;
     }
     delete field_0x18;

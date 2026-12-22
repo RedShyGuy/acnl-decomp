@@ -3,7 +3,7 @@
 #include "sead/seadControllerWrapper.h"
 #include "sead/seadControllerWrapperBase.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x008A4B58
@@ -41,7 +41,7 @@ void sead::ControllerWrapper::setPadConfig(s32 padBitMax, const u8* padConfig, b
 // 0x00548CA0 slot 0x10
 void sead::ControllerWrapper::calc(u32 prevHold, bool prevPointerOn)
 {
-    if (mIsEnable && mController != nullptr && mController->isConnected()) {
+    if (mIsEnable && mController != NULL && mController->isConnected()) {
         u32 hold = 0;
         for (s32 i = 0; i < mPadBitMax; i++) {
             if (mController->mPadHold & (1 << mPadConfig[i])) {

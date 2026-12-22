@@ -13,8 +13,8 @@ class RecycleSignTalkRecept : public ::ObjTalkRecept
 public:
     explicit RecycleSignTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void GetWord2AC(script::IWord* word, u32 index, u32 subIndex) override; // ModuleOutdoor.cro +0x05E418 slot 0x4C
-    void OnBegin(u8 value) override; // ModuleOutdoor.cro +0x05E414 slot 0xA0
-    void SetupTalk() override; // ModuleOutdoor.cro +0x05E51C slot 0x104
+    void GetWord2AC(script::IWord* word, u32 index, u32 subIndex); // ModuleOutdoor.cro +0x05E418 slot 0x4C
+    void OnBegin(u8 value); // ModuleOutdoor.cro +0x05E414 slot 0xA0
+    void SetupTalk(); // ModuleOutdoor.cro +0x05E51C slot 0x104
 };
 ASSERT_SIZE(RecycleSignTalkRecept, 0x104);

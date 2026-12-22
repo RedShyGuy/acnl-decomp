@@ -8,7 +8,6 @@
 #include "nn/os/os_Event.h"
 #include "nn/os/os_LightEvent.h"
 #include "nn/os/os_Thread.h"
-#include "nn/svc/svc_Api.h"
 
 namespace nn {
 namespace applet {
@@ -117,7 +116,7 @@ void ThreadFunc(int)
             LockAndConnect();
             nn::Result result = APPLET::InquireNotification(GetId(), &notification);
             DisconnectAndUnlock();
-            if (result.IsFailure()) {
+            if (IsFailure(result)) {
                 break;
             }
             switch (notification) {

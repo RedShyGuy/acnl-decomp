@@ -16,57 +16,57 @@ class SoundHandle
 {
 public:
     // (inline)
-    SoundHandle() : m_pSound(nullptr) {}
+    SoundHandle() : m_pSound(NULL) {}
     ~SoundHandle() { DetachSound(); }
     // (name is ours)
-    bool IsAttached() const { return m_pSound != nullptr; }
+    bool IsAttached() const { return m_pSound != NULL; }
     // (inline; the calls on the attached sound, names after BasicSound)
-    u32 GetId() const { return m_pSound != nullptr ? m_pSound->m_Id : 0xFFFFFFFF; }
+    u32 GetId() const { return m_pSound != NULL ? m_pSound->m_Id : 0xFFFFFFFF; }
     void Stop(int fadeFrames)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->Stop(fadeFrames);
         }
     }
     void Pause(bool isPause, int fadeFrames)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->Pause(isPause, fadeFrames);
         }
     }
     void FadeIn(int frames)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->FadeIn(frames);
         }
     }
     void SetVolume(f32 volume, int frames = 0)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->SetVolume(volume, frames);
         }
     }
     void SetPitch(f32 pitch)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->m_Pitch = pitch;
         }
     }
     void SetPan(f32 pan)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->SetPan(pan);
         }
     }
     void SetSurroundPan(f32 surroundPan)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->m_SurroundPan = surroundPan;
         }
     }
     void SetBiquadFilter(int type, f32 value)
     {
-        if (m_pSound != nullptr) {
+        if (m_pSound != NULL) {
             m_pSound->SetBiquadFilter(type, value);
         }
     }

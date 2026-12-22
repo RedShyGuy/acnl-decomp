@@ -12,7 +12,7 @@ namespace demo {
 class Order;
 
 // the kinds of orders (after libgarden)
-enum OrderID : u8
+enum OrderID
 {
     ORDER_0 = 0,
     INTERACT = 1,
@@ -34,7 +34,7 @@ enum OrderID : u8
 };
 
 // the states of an order
-enum OrderState : u8
+enum OrderState
 {
     ORDER_STATE_FREE = 0,
     ORDER_STATE_QUEUED = 1,
@@ -56,7 +56,7 @@ extern const OrderFunctions s_OrderFunctions[ORDER_ID_NUM];
 // the state of the orders
 struct State
 {
-    enum Flag : u8
+    enum Flag
     {
         FLAG_0 = 1 << 0,
         FLAG_1 = 1 << 1,
@@ -76,9 +76,9 @@ extern State s_State;
 extern u8 s_NetResult;
 
 // the current order is of the kind (REVOKED_PLAYER_CONTROL: any); checkState: only while it runs and its result is not 2
-DECOMP_NOINLINE bool CheckOrder(OrderID id, bool checkState = false); // 0x00316DA4 | libgarden
+bool CheckOrder(OrderID id, bool checkState = false); // 0x00316DA4 | libgarden
 // an order is current (CheckOrder of any order; armlink made its tail call a fall-through into CheckOrder)
-DECOMP_NOINLINE bool IsAnyOrder(); // 0x00316D98
+bool IsAnyOrder(); // 0x00316D98
 
 void Initialize(bool all); // 0x0052C508
 // the first order of the game: talk to the actor of GetEntranceStructureActorId or order 0

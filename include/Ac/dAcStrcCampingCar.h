@@ -30,7 +30,7 @@ class AcStrcCampingCar : public ::UtlBase<AcStrc>
 {
 public:
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,   // nothing (the door may open)
         STATE_SOUND = 1,  // plays m_SoundId once, then STATE_IDLE
@@ -38,7 +38,7 @@ public:
         STATE_NUM = 3,
     };
     // m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_HIDDEN = 1 << 0,    // outside the view volume: not drawn
         FLAG_UNKNOWN_1 = 1 << 1, // STATE_ENGINE ends without the stop sound after m_Timer (set while Func566AD0)
@@ -59,27 +59,27 @@ public:
     };
 
     AcStrcCampingCar(); // 0x002AA0A0
-    ~AcStrcCampingCar() override; // 0x002AA228 slot 0x00
+    ~AcStrcCampingCar(); // 0x002AA228 slot 0x00
     // 0x002AA1A8 slot 0x04 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x002A9DF4 slot 0x24
-    oml::framework::Result Draw() override; // 0x002A9DD0 slot 0x30
+    oml::framework::Result Calc(); // 0x002A9DF4 slot 0x24
+    oml::framework::Result Draw(); // 0x002A9DD0 slot 0x30
     // true while nothing happens
-    bool vf_0x48(DemoActor* actor) override { return m_State == STATE_IDLE; } // 0x0071D80C slot 0x48
+    bool vf_0x48(DemoActor* actor) { return m_State == STATE_IDLE; } // 0x0071D80C slot 0x48
     // the door animation (a: in, else out) and SE_OBJ_CAMPINGCAR_OPEN
-    void vf_0x7C(u32 a, u32 b) override; // 0x002A9A6C slot 0x7C
-    bool vf_0x80() override; // 0x002A9A5C slot 0x80
-    void vf_0xC8(InfoC8* out) override; // 0x002A9CF4 slot 0xC8
-    void vf_0xCC(InfoCC* out) override; // 0x002A9DB4 slot 0xCC
+    void vf_0x7C(u32 a, u32 b); // 0x002A9A6C slot 0x7C
+    bool vf_0x80(); // 0x002A9A5C slot 0x80
+    void vf_0xC8(InfoC8* out); // 0x002A9CF4 slot 0xC8
+    void vf_0xCC(InfoCC* out); // 0x002A9DB4 slot 0xCC
     // (AcPlayer::ApplySvAutocampHonk) when initialized and idle: plays the sound in STATE_SOUND
     void StartHonk(u32 soundId); // 0x002A9860
-    bool StartInitialize() override; // 0x002A9698 slot 0xD8
-    oml::framework::Result UpdateInitialize() override; // 0x002A93E8 slot 0xDC
-    bool EndInitialize() override; // 0x002A8B70 slot 0xE0
-    bool StartFinalize() override; // 0x002A99A4 slot 0xE4
-    oml::framework::Result UpdateFinalize() override; // 0x002A98AC slot 0xE8
-    bool EndFinalize() override; // 0x002A988C slot 0xEC
+    bool StartInitialize(); // 0x002A9698 slot 0xD8
+    oml::framework::Result UpdateInitialize(); // 0x002A93E8 slot 0xDC
+    bool EndInitialize(); // 0x002A8B70 slot 0xE0
+    bool StartFinalize(); // 0x002A99A4 slot 0xE4
+    oml::framework::Result UpdateFinalize(); // 0x002A98AC slot 0xE8
+    bool EndFinalize(); // 0x002A988C slot 0xEC
 
-    DECOMP_NOINLINE void ChangeState(u8 state); // 0x002A99B4
+    void ChangeState(u8 state); // 0x002A99B4
     void BeginIdle(); // 0x002A9CF0
     void CalcIdle(); // 0x002A9A58
     void EndIdle(); // 0x002A9A68

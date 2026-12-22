@@ -1,24 +1,17 @@
 #include "nn/nex/nex_StationURL.h"
+#include "byteswap.h"
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_StringConversion.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_InetAddress.h"
 #include "nn/socket/socket_Api.h"
 #include "nn/socket/socket_Types.h"
-#include <cstring>
-#include <cwchar>
+#include <string.h>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
 namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-// the result codes of GetURLType (Core module)
-const int RESULT_NO_URL = static_cast<int>(0x8001000C);
-const int RESULT_INVALID_ARGUMENT = static_cast<int>(0x8001000A);
-const int RESULT_BUFFER_TOO_SMALL = static_cast<int>(0x8001000F);
-// (Transport module) the scheme of the text is invalid
-const int RESULT_INVALID_URL = static_cast<int>(0x80050003);
-// the sizes of the text forms of the address
-const u32 ADDRESS_LENGTH = 20;
-const u32 ADDRESS_WIDE_LENGTH = 128;
 // the room that Format needs for an address
 const u32 ADDRESS_ROOM = 32;
 const u32 URL_TYPE_LENGTH = 64;
@@ -38,7 +31,7 @@ bool nn::nex::StationURL::ParseParams(wchar_t* pParams, bool isExtended)
     bool isLast = false;
     while (true) {
         wchar_t* pEnd = wcsstr(pParams, L";");
-        if (pEnd == nullptr) {
+        if (pEnd == NULL) {
             isLast = true;
             pEnd = pParams + wcslen(pParams);
             if (pParams == pEnd) {
@@ -52,7 +45,7 @@ bool nn::nex::StationURL::ParseParams(wchar_t* pParams, bool isExtended)
         *pEnd = L'\0';
         bool isValid;
         wchar_t* pEqual = wcsstr(pParams, L"=");
-        if (pEqual == nullptr || pKey == pEqual || pEqual[1] == L'\0' || wcsstr(pEqual + 1, L"=") != nullptr) {
+        if (pEqual == NULL || pKey == pEqual || pEqual[1] == L'\0' || wcsstr(pEqual + 1, L"=") != NULL) {
             isValid = false;
         } else {
             isValid = true;
@@ -69,9 +62,9 @@ bool nn::nex::StationURL::ParseParams(wchar_t* pParams, bool isExtended)
                 m_IsFormatted = false;
                 isValid = m_pAddress->SetAddress(pValue);
             } else if (wcscmp(pKey, L"port") == 0) {
-                u16 port = wcstoul(pValue, nullptr, 10);
+                u16 port = wcstoul(pValue, NULL, 10);
                 ValidateData();
-                m_pAddress->m_SockAddr.m_Port = __builtin_bswap16(port);
+                m_pAddress->m_SockAddr.m_Port = ByteSwap16(port);
                 m_IsFormatted = false;
             } else {
                 String key(pKey);
@@ -121,7 +114,7 @@ nn::nex::qResult nn::nex::StationURL::SetParamValue(const wchar_t* pKey, unsigne
 void nn::nex::StationURL::SetPortNumber(unsigned short port)
 {
     ValidateData();
-    m_pAddress->m_SockAddr.m_Port = __builtin_bswap16(port);
+    m_pAddress->m_SockAddr.m_Port = ByteSwap16(port);
     m_IsFormatted = false;
 }
 
@@ -202,7 +195,7 @@ void nn::nex::StationURL::Copy(const nn::nex::StationURL& other)
         SetURL(other.m_pURL);
         m_IsFormatted = true;
     } else {
-        SetURL(nullptr);
+        SetURL(NULL);
     }
     if (other.m_IsParsed) {
         m_pAddress->m_SockAddr = other.m_pAddress->m_SockAddr;
@@ -243,8 +236,8 @@ void nn::nex::StationURL::Parse()
     }
     wchar_t* pParams = wcsstr(m_pURL, L":/") + wcslen(L":/");
     wchar_t* pHash = wcsstr(pParams, L"#");
-    if (pHash != nullptr) {
-        if (wcsstr(pHash + 1, L"#") != nullptr) {
+    if (pHash != NULL) {
+        if (wcsstr(pHash + 1, L"#") != NULL) {
             return;
         }
         *pHash = L'\0';
@@ -284,8 +277,8 @@ void nn::nex::StationURL::Format()
         u32 room = URL_LENGTH - end;
         wchar_t* pAddress = buffer + end;
         if (room >= ADDRESS_ROOM) {
-            char text[ADDRESS_LENGTH];
-            nn::socket::InetNtoP(nn::socket::AF_INET, &m_pAddress->m_SockAddr.m_Address, text, ADDRESS_LENGTH);
+            char text[InetAddress::ADDRESS_LENGTH];
+            nn::socket::InetNtoP(nn::socket::AF_INET, &m_pAddress->m_SockAddr.m_Address, text, InetAddress::ADDRESS_LENGTH);
             StringConversion::Char8_2T(text, pAddress, room);
         }
         length = wcslen(pAddress) + end;
@@ -309,7 +302,7 @@ void nn::nex::StationURL::Format()
             const wchar_t* pKey = itString->first.m_pString;
             const wchar_t* pValue = itString->second.m_pString;
             ++itString;
-            if (pValue != nullptr) {
+            if (pValue != NULL) {
                 length += swprintf(buffer + length, URL_LENGTH, L"%ls%ls%ls", pKey, L"=", pValue);
             } else {
                 length += swprintf(buffer + length, URL_LENGTH, L"%ls%ls%u", pKey, L"=", 0u);
@@ -341,12 +334,12 @@ void nn::nex::StationURL::Format()
 // 0x00356344 | mk7dlp:callgraph [tier A]
 void nn::nex::StationURL::SetURL(const wchar_t* pURL)
 {
-    if (m_pURL != nullptr) {
+    if (m_pURL != NULL) {
         DeleteArray(m_pURL);
-        m_pURL = nullptr;
+        m_pURL = NULL;
         m_IsFormatted = false;
     }
-    if (pURL != nullptr) {
+    if (pURL != NULL) {
         u32 length = wcslen(pURL) + 1;
         m_pURL = NewArray<wchar_t>(length);
         wcsncpy(m_pURL, pURL, length);
@@ -364,21 +357,21 @@ void nn::nex::StationURL::SetType(unsigned int type)
 }
 
 // 0x00356414 | fefates:bytes [tier B]
-nn::nex::StationURL::StationURL(const wchar_t* pURL) : m_pURL(nullptr), m_IsParsed(false), m_IsFormatted(true), m_IsValid(false)
+nn::nex::StationURL::StationURL(const wchar_t* pURL) : m_pURL(NULL), m_IsParsed(false), m_IsFormatted(true), m_IsValid(false)
 {
     m_pAddress = new InetAddress();
     SetURL(pURL);
 }
 
 // 0x0035649C | mk7dlp:callseq-callee [tier A]
-nn::nex::StationURL::StationURL(const nn::nex::StationURL& other) : m_pURL(nullptr), m_IsParsed(true), m_IsFormatted(false), m_IsValid(false)
+nn::nex::StationURL::StationURL(const nn::nex::StationURL& other) : m_pURL(NULL), m_IsParsed(true), m_IsFormatted(false), m_IsValid(false)
 {
     m_pAddress = new InetAddress();
     Copy(other);
 }
 
 // 0x00356524 | mk7dlp:callseq-callee [tier A]
-nn::nex::StationURL::StationURL() : m_pURL(nullptr), m_IsParsed(true), m_IsFormatted(false), m_IsValid(true)
+nn::nex::StationURL::StationURL() : m_pURL(NULL), m_IsParsed(true), m_IsFormatted(false), m_IsValid(true)
 {
     m_pAddress = new InetAddress();
     SetURLType(URL_TYPE_PRUDP);
@@ -388,7 +381,7 @@ nn::nex::StationURL::StationURL() : m_pURL(nullptr), m_IsParsed(true), m_IsForma
 // 0x003565B8 (deleting dtor)
 nn::nex::StationURL::~StationURL()
 {
-    SetURL(nullptr);
+    SetURL(NULL);
     delete m_pAddress;
 }
 
@@ -409,13 +402,13 @@ nn::nex::StationURL& nn::nex::StationURL::operator=(const nn::nex::StationURL& o
 // 0x00729A88 | mk7dlp:callseq-callee [tier A]
 nn::nex::String nn::nex::StationURL::GetAddress() const
 {
-    wchar_t address[ADDRESS_WIDE_LENGTH];
+    wchar_t address[InetAddress::ADDRESS_WIDE_LENGTH];
     address[0] = L'\0';
     ValidateData();
     if (m_pAddress->GetAddress() != 0) {
-        char text[ADDRESS_LENGTH];
-        nn::socket::InetNtoP(nn::socket::AF_INET, &m_pAddress->m_SockAddr.m_Address, text, ADDRESS_LENGTH);
-        StringConversion::Char8_2T(text, address, ADDRESS_WIDE_LENGTH);
+        char text[InetAddress::ADDRESS_LENGTH];
+        nn::socket::InetNtoP(nn::socket::AF_INET, &m_pAddress->m_SockAddr.m_Address, text, InetAddress::ADDRESS_LENGTH);
+        StringConversion::Char8_2T(text, address, InetAddress::ADDRESS_WIDE_LENGTH);
     }
     return String(address);
 }
@@ -423,14 +416,14 @@ nn::nex::String nn::nex::StationURL::GetAddress() const
 // 0x00729B10 | fefates:callgraph [tier C]
 nn::nex::qResult nn::nex::StationURL::GetURLType(wchar_t* pType, unsigned int size) const
 {
-    if (m_pURL == nullptr) {
-        return qResult(RESULT_NO_URL);
+    if (m_pURL == NULL) {
+        return qResult(RESULT_REQUEST_FAILED);
     }
-    if (pType == nullptr) {
+    if (pType == NULL) {
         return qResult(RESULT_INVALID_ARGUMENT);
     }
     const wchar_t* pSeparator = wcsstr(m_pURL, L":/");
-    if (pSeparator == nullptr || pSeparator == m_pURL) {
+    if (pSeparator == NULL || pSeparator == m_pURL) {
         return qResult(RESULT_INVALID_URL);
     }
     u32 length = pSeparator - m_pURL;
@@ -487,17 +480,10 @@ u32 nn::nex::StationURL::GetParamValue(const wchar_t* pKey, unsigned int default
     if (itString == m_StringParams.end()) {
         return defaultValue;
     }
-    u32 value = wcstoul(itString->second.m_pString, nullptr, 10);
+    u32 value = wcstoul(itString->second.m_pString, NULL, 10);
     // (the converted value is kept as a numeric parameter)
     const_cast<StationURL*>(this)->SetParamValue(pKey, value);
     return value;
-}
-
-// 0x00729DF0 | mk7dlp:callseq-callee [tier A]
-u16 nn::nex::StationURL::GetPortNumber() const
-{
-    ValidateData();
-    return __builtin_bswap16(m_pAddress->m_SockAddr.m_Port);
 }
 
 // 0x00729E14 | fefates:callgraph [tier C]
@@ -585,133 +571,6 @@ bool nn::nex::StationURL::operator!=(const nn::nex::StationURL& other) const
     return wcscmp(GetURL(), pOther) != 0;
 }
 
-// 0x003CE134 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE qMap<String, String>::qMap()
-{
-    // nothing to do: the tree is constructed by the compiler
-}
-
-// 0x003CE1D0 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE qMap<String, u32>::qMap()
-{
-    // nothing to do: the tree is constructed by the compiler
-}
-
-// 0x003CF340 | mk7dlp:bytes [tier A]
-template <>
-DECOMP_NOINLINE qList<StationURL>::qList()
-{
-    // nothing to do: std::list makes the head node
-}
-
-// 0x003CF25C
-template <>
-DECOMP_NOINLINE qList<StationURL>::qList(const qList<StationURL>& other) : base_type(base_type::NoInit())
-{
-    InitializeInline();
-    for (Node* pNode = other.GetFirst(); !other.IsEnd(pNode); pNode = pNode->m_pNext) {
-        insert(m_pHead, pNode->m_Value);
-    }
-}
-
-// 0x003CF394 (name is ours; it calls the destructor of std::list)
-template qList<StationURL>::~qList();
-
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x007FE8D8 | mk7dlp:callgraph [tier A]
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::String>, __select1st<std::pair<const nn::nex::String, nn::nex::String>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::String> > >::iterator
-__rb_tree<nn::nex::String, std::pair<const nn::nex::String, nn::nex::String>, __select1st<std::pair<const nn::nex::String, nn::nex::String>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, nn::nex::String> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-
-// (armlink folded this instance with the equal code of the DOHandle map that symbols.json names)
-// 0x007FF59C
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::String, std::pair<const nn::nex::String, u32>, __select1st<std::pair<const nn::nex::String, u32>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, u32> > >::iterator
-__rb_tree<nn::nex::String, std::pair<const nn::nex::String, u32>, __select1st<std::pair<const nn::nex::String, u32>, nn::nex::String>,
-          std::less<nn::nex::String>, nn::nex::MemAllocator<std::pair<const nn::nex::String, u32> > >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-} // namespace __rw
-
-namespace std {
-// 0x0082E600 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE nn::nex::String& map<nn::nex::String, nn::nex::String, less<nn::nex::String>, nn::nex::MemAllocator<pair<const nn::nex::String, nn::nex::String> > >::operator[](const nn::nex::String& key)
-{
-    return IndexInline(key);
-}
-} // namespace std
-
-namespace std {
-// 0x0082E4D4 | mk7dlp:bytes [tier A]
-template <>
-u32 map<nn::nex::String, nn::nex::String>::erase(const nn::nex::String& key)
-{
-    return EraseInline(key);
-}
-} // namespace std
-
-namespace std {
-// 0x0082F020 | fefates:bytes [tier B]
-template <>
-DECOMP_NOINLINE DECOMP_NOIPA list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::~list()
-{
-    DestroyInline();
-}
-
-// 0x0082EEB8 | mk7dlp:callgraph [tier A]
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::AddBuffer(bool isFirst)
-{
-    AddBufferInline(isFirst);
-}
-
-// 0x0082EF30 (name is ours)
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::clear()
-{
-    ClearEraseInline();
-}
-
-// 0x0082EFA4 | fefates:callgraph [tier B]
-template <>
-DECOMP_NOINLINE void list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::push_back(const nn::nex::StationURL& value)
-{
-    PushBackInline(value);
-}
-
-// 0x0082F0F0
-template <>
-DECOMP_NOINLINE list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >& list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >::operator=(const list<nn::nex::StationURL, nn::nex::MemAllocator<nn::nex::StationURL> >& other)
-{
-    if (this != &other) {
-        Node* pNode = m_pHead->m_pNext;
-        Node* pOther = other.m_pHead->m_pNext;
-        for (; pNode != m_pHead && pOther != other.m_pHead; pNode = pNode->m_pNext, pOther = pOther->m_pNext) {
-            pNode->m_Value.Copy(pOther->m_Value);
-        }
-        if (pOther == other.m_pHead) {
-            while (pNode != m_pHead) {
-                pNode = erase(pNode);
-            }
-        } else {
-            for (; pOther != other.m_pHead; pOther = pOther->m_pNext) {
-                push_back(pOther->m_Value);
-            }
-        }
-    }
-    return *this;
-}
-} // namespace std

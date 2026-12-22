@@ -82,7 +82,7 @@
 #include "nn/pia/transport/transport_Station.h"
 #include "nn/pia/transport/transport_StationManager.h"
 #include "nn/pia/transport/transport_ThreadStreamManager.h"
-#include <cstdio>
+#include <stdio.h>
 #include <new>
 #include "sead/seadNew.h"
 #include "nn/pia/common/common_Scheduler.h"
@@ -473,7 +473,7 @@ void net::nex::Impl::FinalizeCommon()
     }
 }
 
-DECOMP_ALWAYS_INLINE net::nex::Impl::ReceivePool::ReceivePool() : m_pFree(NULL), m_pBuffers(NULL)
+inline net::nex::Impl::ReceivePool::ReceivePool() : m_pFree(NULL), m_pBuffers(NULL)
 {
     void* work = m_Buffers;
     if (work != NULL) {
@@ -1021,7 +1021,7 @@ namespace net {
 namespace nex {
 namespace {
 // 0x0051142C (name is ours)
-DECOMP_NOINLINE s32 CompareSecondWord(const void* a, const void* b)
+s32 CompareSecondWord(const void* a, const void* b)
 {
     u32 left = static_cast<const u32*>(a)[2];
     u32 right = *static_cast<const u32*>(b);
@@ -1035,7 +1035,7 @@ DECOMP_NOINLINE s32 CompareSecondWord(const void* a, const void* b)
 }
 
 // 0x005127C0 (name is ours)
-DECOMP_NOINLINE s32 CompareWord(const void* a, const void* b)
+s32 CompareWord(const void* a, const void* b)
 {
     u32 left = *static_cast<const u32*>(a);
     u32 right = *static_cast<const u32*>(b);
@@ -1700,7 +1700,7 @@ const char* const LOCAL_PASSPHRASE = "kpuapgcdumjbpadqdgxyheiyormpwoks";
 const char* const LOCAL_APPLICATION_DATA = "sulpobiimairomustub";
 
 // (inline) the session info of the pia session with the session id
-DECOMP_ALWAYS_INLINE nn::pia::session::ISessionInfo* FindSessionInfo(u32 sessionId)
+inline nn::pia::session::ISessionInfo* FindSessionInfo(u32 sessionId)
 {
     nn::pia::session::ISessionInfoList* list = nn::pia::session::Session::s_pInstance->GetSessionInfoList();
     nn::pia::session::ISessionInfo** end = list->End();

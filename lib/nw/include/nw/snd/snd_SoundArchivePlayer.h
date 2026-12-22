@@ -105,12 +105,12 @@ public:
     SoundPlayer& GetSoundPlayer(u32 playerId); // 0x004C0C80 | fefates:bytes [tier B]
     // (inline) the sound archive is set and available
     // (inline; the copy is for sead)
-    DECOMP_EMIT_COPY bool IsAvailable() const { return m_pSoundArchive != nullptr && m_pSoundArchive->IsAvailable(); } // 0x0073F104 (name is ours)
+    bool IsAvailable() const { return m_pSoundArchive != NULL && m_pSoundArchive->IsAvailable(); } // 0x0073F104 (name is ours)
     // the callback of the user procedures of the sequences (name is ours)
     void SetSequenceUserprocCallback(SequenceUserprocCallback callback, void* pArg); // 0x00137CB4
 
-    DECOMP_NOINLINE bool SetupMram(const SoundArchive* pArchive, void* pBuffer, u32 bufferSize, u32 userParamSizePerSound); // 0x004C3744 | fefates:bytes [tier B]
-    DECOMP_NOINLINE bool SetupSoundPlayer(const SoundArchive* pArchive, void** ppBuffer, const void* pEnd); // 0x004C0E8C | fefates:bytes [tier B]
+    bool SetupMram(const SoundArchive* pArchive, void* pBuffer, u32 bufferSize, u32 userParamSizePerSound); // 0x004C3744 | fefates:bytes [tier B]
+    bool SetupSoundPlayer(const SoundArchive* pArchive, void** ppBuffer, const void* pEnd); // 0x004C0E8C | fefates:bytes [tier B]
     bool SetupSequenceSound(int count, void** ppBuffer, const void* pEnd); // 0x004C1068 | fefates:bytes [tier B]
     bool SetupWaveSound(int count, void** ppBuffer, const void* pEnd); // 0x004C0C98 | fefates:bytes [tier B]
     bool SetupUserParamForBasicSound(void** ppBuffer, const void* pEnd, u32 size); // 0x004C30F0 | fefates:bytes [tier B]

@@ -39,9 +39,9 @@ class ResSceneObject
 {
 public:
     // (inline)
-    explicit ResSceneObject(const void* pData = nullptr) : m_pData(static_cast<const ResSceneObjectData*>(pData)) {}
+    explicit ResSceneObject(const void* pData = NULL) : m_pData(static_cast<const ResSceneObjectData*>(pData)) {}
     const ResSceneObjectData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     u32 GetFlags() const { return m_pData->flags; }
     s32 GetAnimGroupCount() const { return m_pData->animGroupCount; }
     anim::res::ResAnimGroup GetAnimGroup(int index) const
@@ -51,13 +51,13 @@ public:
     }
     s32 GetUserDataCount() const { return m_pData->userDataCount; }
     // the user data at index of the dictionary (the game reads them; names are ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void* GetUserData(int index) const // 0x004A6BE8 (name is ours)
+    void* GetUserData(int index) const // 0x004A6BE8 (name is ours)
     {
         ut::ResDicPatricia dic = {m_pData->userDataDic.To<ut::ResDicPatricia::Data>()};
         return dic.GetDataByIndex(index);
     }
     // the index of the user data of the name (-1: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE int GetUserDataIndex(const char* name) const // 0x0073C6B8 (name is ours)
+    int GetUserDataIndex(const char* name) const // 0x0073C6B8 (name is ours)
     {
         ut::ResDicPatricia dic = {m_pData->userDataDic.To<ut::ResDicPatricia::Data>()};
         return dic.GetIndex(name);
@@ -81,7 +81,7 @@ class ResTransformNode : public ResSceneObject
 {
 public:
     // (inline)
-    explicit ResTransformNode(const void* pData = nullptr) : ResSceneObject(pData) {}
+    explicit ResTransformNode(const void* pData = NULL) : ResSceneObject(pData) {}
     const ResTransformNodeData* ptr() const { return static_cast<const ResTransformNodeData*>(m_pData); }
     const nn::math::Transform3& GetTransform() const { return ptr()->transform; }
     const nn::math::MTX34& GetWorldMatrix() const { return ptr()->worldMatrix; }

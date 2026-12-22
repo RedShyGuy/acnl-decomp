@@ -32,7 +32,7 @@ sead::Viewport::Viewport(const LogicalFrameBuffer& frameBuffer)
 sead::Viewport::Viewport() : BoundBox2<f32>(), mDevicePosture(Graphics::s_DefaultDevicePosture)
 {
     const LogicalFrameBuffer* frameBuffer = FrameBuffer::s_pBoundFrameBuffer;
-    if (frameBuffer != nullptr) {
+    if (frameBuffer != NULL) {
         setByFrameBuffer(*frameBuffer);
     } else {
         set(0.0f, 0.0f, 32.0f, 32.0f);

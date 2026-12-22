@@ -18,10 +18,10 @@ public:
     PlayerAcceBank(); // 0x00271054
     virtual ~PlayerAcceBank(); // 0x00271238 slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x00270D30 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x00270F90 slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x00270DC4 slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x00270F48 slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x00270D30 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x00270F90 slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x00270DC4 slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x00270F48 slot 0x1C
     // the shown model is drawn this frame (BsPlayerMgr::MODEL_LIST_ACCE)
     void RequestDraw(u32 sceneIdx); // (sceneIdx: not read, PlayerModel passes 0) 0x00270CDC
 };

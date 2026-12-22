@@ -208,8 +208,8 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::MeshRestart()
             m_StationId = GetStationIdOfIndex253();
         } else if (!m_Unknown0x98) {
             bool isFound = false;
-            for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-                if (m_StationId == pNode->m_Value) {
+            for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+                if (m_StationId == *it) {
                     isFound = true;
                     break;
                 }
@@ -320,7 +320,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ProcessFailure
             m_Result = common::RESULT_NOT_IN_SESSION;
         }
         m_pCallContext->SignalFailure(m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_Result = nn::Result();
     m_JobPhase = 22;
@@ -405,7 +405,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ProcessComplet
     }
     if (common::IsValidPointer(m_pCallContext)) {
         m_pCallContext->SignalSuccess(nn::Result());
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     m_JobPhase = 22;
     session::Mesh::s_pInstance->m_IsMonitoringDataSent = false;
@@ -446,12 +446,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::CallSessionEve
     if (session::Mesh::s_pInstance->CheckJoined().IsFailure()) {
         if (common::IsValidPointer(m_pCallContext)) {
             m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
     } else if (IsSessionDisconnected()) {
         if (common::IsValidPointer(m_pCallContext)) {
             m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
     } else {
         BeginJointSession();
@@ -529,7 +529,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitJoinNextMe
             state != common::CallContext::STATE_CALL_CANCEL) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -723,7 +723,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendNextSessio
             state != common::CallContext::STATE_CALL_CANCEL) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -747,9 +747,9 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendNextSessio
     pSession->m_pStationIdStatusTable->ClearUnknown0x12();
     StationId targets[11];
     u32 targetNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            targets[targetNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            targets[targetNum] = *it;
             targetNum++;
         }
     }
@@ -878,7 +878,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitHostStatio
             return common::ExecuteResult(NEXT_DISPATCH);
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(hostStationIndex);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             return common::ExecuteResult(NEXT_DISPATCH);
         }
         u32 principalId;
@@ -954,7 +954,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitHostStatio
             return common::ExecuteResult(NEXT_DISPATCH);
         }
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(hostStationIndex);
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             return common::ExecuteResult(NEXT_DISPATCH);
         }
         u32 principalId;
@@ -1090,7 +1090,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCreateNext
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1166,7 +1166,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendNextSess
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1183,10 +1183,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendNextSess
     // to the stations that did not answer yet
     StationId targets[11];
     u32 targetNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value) && pSession->m_pStationIdStatusTable->GetStatus(pNode->m_Value) == 0 &&
-            !pSession->m_pStationIdStatusTable->GetUnknown0x12(pNode->m_Value)) {
-            targets[targetNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it) && pSession->m_pStationIdStatusTable->GetStatus(*it) == 0 &&
+            !pSession->m_pStationIdStatusTable->GetUnknown0x12(*it)) {
+            targets[targetNum] = *it;
             targetNum++;
         }
     }
@@ -1261,7 +1261,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitRandomMatc
     u32 sessionId = 0;
     u32 jointSessionId;
     NexMatchmakeSession* pOtherSession = static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession());
-    if (!pOtherSession->IsAutoMatchmakeWithParticipantsCompleted(&sessionId, &m_Unknown0x99, &jointSessionId, nullptr, nullptr)) {
+    if (!pOtherSession->IsAutoMatchmakeWithParticipantsCompleted(&sessionId, &m_Unknown0x99, &jointSessionId, NULL, NULL)) {
         return common::ExecuteResult(NEXT_DISPATCH);
     }
     pOtherSession->FinishBrowse();
@@ -1321,7 +1321,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartRandomMat
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1330,11 +1330,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartRandomMat
     session::Session* pSession = session::Session::s_pInstance;
     NexMatchmakeSession* pOtherSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
     // the principal ids of the other stations of the joint session
-    u32 principalIds[11] = {};
+    u32 principalIds[11] = {0};
     u32 principalNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pNode->m_Value != m_StationId && pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            principalIds[principalNum] = pNode->m_Value.m_Low;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (*it != m_StationId && pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            principalIds[principalNum] = it->m_Low;
             principalNum++;
         }
     }
@@ -1383,7 +1383,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCompanionS
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1433,8 +1433,8 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCompanionS
     // all stations of the joint session must be in the new mesh
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        stationIds[stationNum] = *it;
         stationNum++;
     }
     if (!pSession->m_pStationIdStatusTable->AreValid(stationIds, stationNum) || session::Mesh::s_pInstance->m_pProcessHostMigrationJob->m_IsRunning) {
@@ -1466,9 +1466,9 @@ void nn::pia::inet::NexJointSessionJob::vf_0x58(u32 sessionId, u32 principalId)
 {
     session::Session* pSession = session::Session::s_pInstance;
     if (pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
-        for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-            if (pNode->m_Value.m_Low == principalId) {
-                m_StationIdList.Erase(&pNode->m_Value);
+        for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+            if (it->m_Low == principalId) {
+                m_StationIdList.Erase(&*it);
                 break;
             }
         }
@@ -1545,7 +1545,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendDestroyInv
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1567,12 +1567,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendDestroyInv
     if (static_cast<u32>(m_StationIdList.GetCount()) > 1) {
         StationId stationIds[11];
         u32 stationNum = 0;
-        for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-            stationIds[stationNum] = pNode->m_Value;
+        for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+            stationIds[stationNum] = *it;
             stationNum++;
         }
         StationId localStationId = pSession->m_LocalStationId;
-        nn::Result result = pSession->m_pSessionProtocol->SendStationList8(m_Phase, stationIds, stationNum, &localStationId, nullptr, 0);
+        nn::Result result = pSession->m_pSessionProtocol->SendStationList8(m_Phase, stationIds, stationNum, &localStationId, NULL, 0);
         if (result != common::RESULT_BUFFER_IS_FULL) {
             if (result == common::RESULT_NOT_FOUND) {
                 u32 reachableNum = 0;
@@ -1625,7 +1625,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitLeavePrevi
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1842,7 +1842,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendLeaveMeshC
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -1857,10 +1857,9 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendLeaveMeshC
         bool isFound = false;
         transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
         session::StationIdStatusTable* pStatusTable = session::Session::s_pInstance->m_pStationIdStatusTable;
-        for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-             pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
+        for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
             u32 sessionId;
-            if (!pStatusTable->IsValid(pNode->m_Value.m_StationId) && pStatusTable->GetSessionId(pNode->m_Value.m_StationId, &sessionId) &&
+            if (!pStatusTable->IsValid(it->m_StationId) && pStatusTable->GetSessionId(it->m_StationId, &sessionId) &&
                 pSession->m_SessionIds[pSession->m_CurrentIndex] != sessionId) {
                 isFound = true;
                 break;
@@ -1873,15 +1872,15 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendLeaveMeshC
     pSession->m_pStationIdStatusTable->ClearUnknown0x12();
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            stationIds[stationNum] = *it;
             stationNum++;
         }
     }
     if (stationNum > 1) {
         StationId localStationId = pSession->m_LocalStationId;
-        nn::Result result = pSession->m_pSessionProtocol->SendStationList10(m_Phase, stationIds, stationNum, &localStationId, nullptr, 0);
+        nn::Result result = pSession->m_pSessionProtocol->SendStationList10(m_Phase, stationIds, stationNum, &localStationId, NULL, 0);
         if (result != common::RESULT_BUFFER_IS_FULL) {
             if (result == common::RESULT_NOT_FOUND) {
                 u32 reachableNum = 0;
@@ -1989,7 +1988,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitStartRetry
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2027,12 +2026,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::CallDestroySes
     if (session::Mesh::s_pInstance->CheckJoined().IsFailure()) {
         if (common::IsValidPointer(m_pCallContext)) {
             m_pCallContext->SignalFailure(common::RESULT_SESSION_DISCONNECTED);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
     } else if (IsSessionDisconnected()) {
         if (common::IsValidPointer(m_pCallContext)) {
             m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-            m_pCallContext = nullptr;
+            m_pCallContext = NULL;
         }
     } else {
         BeginJointSession();
@@ -2107,7 +2106,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendDestroyI
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2119,14 +2118,14 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendDestroyI
     StationId targets[11];
     u32 stationNum = 0;
     u32 targetNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
         StationIndex stationIndex = STATION_INDEX_UNIDENTIFIED;
-        if (pSession->m_pStationIdStatusTable->GetStationIndex(pNode->m_Value, &stationIndex) &&
+        if (pSession->m_pStationIdStatusTable->GetStationIndex(*it, &stationIndex) &&
             session::Mesh::s_pInstance->CheckStationIndexIsValid(stationIndex)) {
-            stationIds[stationNum] = pNode->m_Value;
+            stationIds[stationNum] = *it;
             stationNum++;
-            if (!(pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value) | pSession->m_pStationIdStatusTable->GetUnknown0x12(pNode->m_Value))) {
-                targets[targetNum] = pNode->m_Value;
+            if (!(pSession->m_pStationIdStatusTable->GetUnknown0x1(*it) | pSession->m_pStationIdStatusTable->GetUnknown0x12(*it))) {
+                targets[targetNum] = *it;
                 targetNum++;
             }
         }
@@ -2160,14 +2159,13 @@ void nn::pia::inet::NexJointSessionJob::SetupStationIdList()
     m_StationIdList.ClearNodes();
     session::StationIdStatusTable* pStatusTable = pSession->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
         u32 sessionId;
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId) && pStatusTable->GetSessionId(pNode->m_Value.m_StationId, &sessionId) &&
+        if (pStatusTable->IsValid(it->m_StationId) && pStatusTable->GetSessionId(it->m_StationId, &sessionId) &&
             pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -2206,7 +2204,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendCompletion
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2215,14 +2213,14 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendCompletion
     session::Session* pSession = session::Session::s_pInstance;
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            stationIds[stationNum] = *it;
             stationNum++;
         }
     }
     StationId localStationId = pSession->m_LocalStationId;
-    nn::Result result = pSession->m_pSessionProtocol->SendStationList20(m_Phase, stationIds, stationNum, &localStationId, nullptr, 0);
+    nn::Result result = pSession->m_pSessionProtocol->SendStationList20(m_Phase, stationIds, stationNum, &localStationId, NULL, 0);
     if (result.IsFailure() && result == common::RESULT_NOT_IN_SESSION) {
         m_Unknown0xC0 = 3;
         m_Result = result;
@@ -2327,7 +2325,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitJoinMatchm
         return common::ExecuteResult(CONTINUE);
     }
     u32 jointSessionId;
-    if (!static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->IsJoinWithParticipantsCompleted(&jointSessionId, nullptr, nullptr)) {
+    if (!static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->IsJoinWithParticipantsCompleted(&jointSessionId, NULL, NULL)) {
         return common::ExecuteResult(NEXT_DISPATCH);
     }
     if (m_CallContext.m_Result.IsFailure()) {
@@ -2367,14 +2365,13 @@ void nn::pia::inet::NexJointSessionJob::UpdateUnknown0x1AD()
     typedef NexMatchMeshLayerController::SessionEntry SessionEntry;
     SessionEntry* pEntry = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController)->FindSessionEntry(sessionId);
     bool isMissing = false;
-    if (pEntry == nullptr) {
+    if (pEntry == NULL) {
         isMissing = true;
     } else {
-        for (SessionEntry::List::Node* pParticipant = pEntry->m_List.Begin(); pParticipant != pEntry->m_List.End();
-             pParticipant = SessionEntry::List::Advance(pParticipant)) {
+        for (SessionEntry::List::Iterator participantIt = pEntry->m_List.Begin(); participantIt != pEntry->m_List.End(); ++participantIt) {
             bool isFound = false;
-            for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-                if (pParticipant->m_Value.m_PrincipalId == pNode->m_Value.m_Low && pParticipant->m_Value.m_Count > 0) {
+            for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+                if (participantIt->m_PrincipalId == it->m_Low && participantIt->m_Count > 0) {
                     isFound = true;
                     break;
                 }
@@ -2422,7 +2419,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendInvitation
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2443,15 +2440,15 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::SendInvitation
     pSession->m_pStationIdStatusTable->ClearUnknown0x12();
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            stationIds[stationNum] = *it;
             stationNum++;
         }
     }
     if (stationNum > 1) {
         StationId localStationId = pSession->m_LocalStationId;
-        nn::Result result = pSession->m_pSessionProtocol->SendStationList6(m_Phase, stationIds, stationNum, &localStationId, nullptr, 0);
+        nn::Result result = pSession->m_pSessionProtocol->SendStationList6(m_Phase, stationIds, stationNum, &localStationId, NULL, 0);
         if (result != common::RESULT_BUFFER_IS_FULL) {
             if (result == common::RESULT_NOT_FOUND) {
                 u32 reachableNum = 0;
@@ -2518,7 +2515,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartJoinMatch
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2527,11 +2524,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartJoinMatch
     session::Session* pSession = session::Session::s_pInstance;
     NexMatchmakeSession* pMatchmakeSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
     // the other stations of the joint session join the session with the local one
-    u32 principalIds[11] = {};
+    u32 principalIds[11] = {0};
     u32 principalNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pNode->m_Value != m_StationId && pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            principalIds[principalNum] = pNode->m_Value.m_Low;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (*it != m_StationId && pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            principalIds[principalNum] = it->m_Low;
             principalNum++;
         }
     }
@@ -2618,7 +2615,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -2628,10 +2625,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
     bool isTimeout = m_Time0x150 < common::Scheduler::s_pInstance->m_DispatchTime;
     bool isAnswered = true;
     session::Session* pSession = session::Session::s_pInstance;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        u8 answer = pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value);
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        u8 answer = pSession->m_pStationIdStatusTable->GetUnknown0x1(*it);
         if (answer == 0) {
-            if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value) && !isTimeout) {
+            if (pSession->m_pStationIdStatusTable->IsValid(*it) && !isTimeout) {
                 isAnswered = false;
             }
         } else if (answer == 2) {
@@ -2776,7 +2773,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
         }
         m_Unknown0x1AC = 0;
         NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-        if (pController != nullptr) {
+        if (pController != NULL) {
             // only the other session may have an entry in the notifications
             u8 sessionNum = 0;
             for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
@@ -2798,14 +2795,13 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
             m_JobPhase = 3;
             session::StationIdStatusTable* pStatusTable = pSession->m_pStationIdStatusTable;
             transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-            for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-                 pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
+            for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
                 u32 sessionId;
-                if (pStatusTable->IsValid(pNode->m_Value.m_StationId) && pStatusTable->GetSessionId(pNode->m_Value.m_StationId, &sessionId) &&
+                if (pStatusTable->IsValid(it->m_StationId) && pStatusTable->GetSessionId(it->m_StationId, &sessionId) &&
                     pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
                     StationId* pStationId = m_StationIdList.PushBackNew();
-                    if (pStationId != nullptr) {
-                        *pStationId = pNode->m_Value.m_StationId;
+                    if (pStationId != NULL) {
+                        *pStationId = it->m_StationId;
                     }
                 }
             }
@@ -2816,7 +2812,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
         }
         m_Unknown0x1AC = 0;
         NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-        if (pController != nullptr) {
+        if (pController != NULL) {
             u8 sessionNum = 0;
             for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
                 if (pController->GetSessionId(i) != 0 && pController->GetSessionId(i) != pSession->m_SessionIds[pSession->m_CurrentIndex == 0 ? 1 : 0]) {
@@ -2832,7 +2828,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
         m_MessageType = 6;
         for (u32 i = 0; i < stationNum; i++) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
+            if (pStationId != NULL) {
                 *pStationId = pStationIds[i];
             }
         }
@@ -2842,7 +2838,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
         }
         m_Unknown0x1AC = 0;
         NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-        if (pController != nullptr) {
+        if (pController != NULL) {
             // only the current session may have an entry in the notifications
             for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
                 if (pController->GetSessionId(i) != 0 && pController->GetSessionId(i) != pSession->m_SessionIds[pSession->m_CurrentIndex]) {
@@ -2854,7 +2850,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x38(u8 phase, u8 messageType, 
         m_MessageType = 6;
         for (u32 i = 0; i < stationNum; i++) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
+            if (pStationId != NULL) {
                 *pStationId = pStationIds[i];
             }
         }
@@ -2881,7 +2877,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCreateMatc
         return common::ExecuteResult(CONTINUE);
     }
     u32 sessionId = 0;
-    if (!static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->IsCreateWithParticipantsCompleted(&sessionId, nullptr, nullptr)) {
+    if (!static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->IsCreateWithParticipantsCompleted(&sessionId, NULL, NULL)) {
         return common::ExecuteResult(NEXT_DISPATCH);
     }
     if (m_CallContext.m_Result.IsFailure()) {
@@ -2933,7 +2929,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x40(u8 /*phase*/, const nn::pi
     StationId localStationId = pSession->m_LocalStationId;
     for (u32 i = 0; i < stationNum; i++) {
         StationId* pStationId = m_StationIdList.PushBackNew();
-        if (pStationId != nullptr) {
+        if (pStationId != NULL) {
             *pStationId = pStationIds[i];
             if (*pStationId == stationId) {
                 isFound = true;
@@ -3016,7 +3012,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendInvitati
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -3028,12 +3024,12 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ResendInvitati
     StationId targets[11];
     u32 stationNum = 0;
     u32 targetNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            stationIds[stationNum] = *it;
             stationNum++;
-            if (!(pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value) | pSession->m_pStationIdStatusTable->GetUnknown0x12(pNode->m_Value))) {
-                targets[targetNum] = pNode->m_Value;
+            if (!(pSession->m_pStationIdStatusTable->GetUnknown0x1(*it) | pSession->m_pStationIdStatusTable->GetUnknown0x12(*it))) {
+                targets[targetNum] = *it;
                 targetNum++;
             }
         }
@@ -3089,7 +3085,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartCreateMat
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -3098,11 +3094,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartCreateMat
     session::Session* pSession = session::Session::s_pInstance;
     NexMatchmakeSession* pMatchmakeSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
     // the session is created for the local station and the other stations of the joint session
-    u32 principalIds[11] = {};
+    u32 principalIds[11] = {0};
     u32 principalNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pNode->m_Value != m_StationId && pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
-            principalIds[principalNum] = pNode->m_Value.m_Low;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (*it != m_StationId && pSession->m_pStationIdStatusTable->IsValid(*it)) {
+            principalIds[principalNum] = it->m_Low;
             principalNum++;
         }
     }
@@ -3138,7 +3134,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x2C(const nn::pia::session::Jo
     }
     m_Unknown0x1AC = 0;
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         // only the current session may have an entry in the notifications
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
             if (pController->GetSessionId(i) != 0 && pController->GetSessionId(i) != pSession->m_SessionIds[pSession->m_CurrentIndex]) {
@@ -3157,12 +3153,11 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x2C(const nn::pia::session::Jo
     m_StationIdList.Clear();
     session::StationIdStatusTable* pStatusTable = session::Session::s_pInstance->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        if (pStatusTable->IsValid(it->m_StationId)) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -3206,7 +3201,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCompanionS
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -3224,9 +3219,9 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitCompanionS
     bool isTimeout = m_Time0x150 < common::Scheduler::s_pInstance->m_DispatchTime;
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value) && pSession->m_pStationIdStatusTable->GetStatus(pNode->m_Value) != 1) {
-            stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->IsValid(*it) && pSession->m_pStationIdStatusTable->GetStatus(*it) != 1) {
+            stationIds[stationNum] = *it;
             stationNum++;
         }
     }
@@ -3326,15 +3321,15 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitUntilCompa
     }
     StationId stationIds[11];
     u32 stationNum = 0;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        stationIds[stationNum] = pNode->m_Value;
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        stationIds[stationNum] = *it;
         stationNum++;
     }
     if (!pSession->m_pStationIdStatusTable->AreValid(stationIds, stationNum)) {
         return common::ExecuteResult(NEXT_DISPATCH);
     }
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (!pSession->m_pStationIdStatusTable->GetUnknown0x13(pNode->m_Value)) {
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (!pSession->m_pStationIdStatusTable->GetUnknown0x13(*it)) {
             return common::ExecuteResult(NEXT_DISPATCH);
         }
     }
@@ -3371,8 +3366,8 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitUntilCompa
     session::Session* pSession = session::Session::s_pInstance;
     // until the timeout it waits for the reachable companions that did not answer
     if (common::Scheduler::s_pInstance->m_DispatchTime < m_Time0x140) {
-        for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-            if (pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value) == 0 && pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
+        for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+            if (pSession->m_pStationIdStatusTable->GetUnknown0x1(*it) == 0 && pSession->m_pStationIdStatusTable->IsValid(*it)) {
                 return common::ExecuteResult(NEXT_DISPATCH);
             }
         }
@@ -3390,7 +3385,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x30()
     }
     m_Unknown0x1AC = 0;
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         // only the other session may have an entry in the notifications
         u8 sessionNum = 0;
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
@@ -3407,14 +3402,13 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x30()
     m_StationIdList.Clear();
     session::StationIdStatusTable* pStatusTable = pSession->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
         u32 sessionId;
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId) && pStatusTable->GetSessionId(pNode->m_Value.m_StationId, &sessionId) &&
+        if (pStatusTable->IsValid(it->m_StationId) && pStatusTable->GetSessionId(it->m_StationId, &sessionId) &&
             pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -3584,7 +3578,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x28(const nn::pia::session::Cr
     }
     m_Unknown0x1AC = 0;
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         // only the current session may have an entry in the notifications
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
             if (pController->GetSessionId(i) != 0 && pController->GetSessionId(i) != pSession->m_SessionIds[pSession->m_CurrentIndex]) {
@@ -3610,12 +3604,11 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x28(const nn::pia::session::Cr
     m_StationIdList.Clear();
     session::StationIdStatusTable* pStatusTable = session::Session::s_pInstance->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        if (pStatusTable->IsValid(it->m_StationId)) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -3688,7 +3681,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x34()
     }
     m_Unknown0x1AC = 0;
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         // only the other session may have an entry in the notifications
         u8 sessionNum = 0;
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
@@ -3705,12 +3698,11 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x34()
     m_StationIdList.Clear();
     session::StationIdStatusTable* pStatusTable = pSession->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        if (pStatusTable->IsValid(it->m_StationId)) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -3915,7 +3907,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::StartLeaveBuff
     }
     // then the other sessions that the notifications still have
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
             u32 sessionId = pController->GetSessionId(i);
             if (sessionId == 0 || pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
@@ -3972,7 +3964,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -3982,10 +3974,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
     bool isTimeout = m_Time0x150 < common::Scheduler::s_pInstance->m_DispatchTime;
     bool isAnswered = true;
     session::Session* pSession = session::Session::s_pInstance;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        u8 answer = pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value);
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        u8 answer = pSession->m_pStationIdStatusTable->GetUnknown0x1(*it);
         if (answer == 0) {
-            if (pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value) && !isTimeout) {
+            if (pSession->m_pStationIdStatusTable->IsValid(*it) && !isTimeout) {
                 isAnswered = false;
             }
         } else if (answer == 2) {
@@ -4093,7 +4085,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitLeavePrevi
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         m_JobPhase = 22;
         return common::ExecuteResult(SUCCESS);
     }
@@ -4125,7 +4117,7 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x24(const nn::pia::session::Cr
     }
     m_Unknown0x1AC = 0;
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(pSession->m_pMeshLayerController);
-    if (pController != nullptr) {
+    if (pController != NULL) {
         // only the current session may have an entry in the notifications
         for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
             if (pController->GetSessionId(i) != 0 && pController->GetSessionId(i) != pSession->m_SessionIds[pSession->m_CurrentIndex]) {
@@ -4154,12 +4146,11 @@ nn::Result nn::pia::inet::NexJointSessionJob::vf_0x24(const nn::pia::session::Cr
     m_StationIdList.Clear();
     session::StationIdStatusTable* pStatusTable = session::Session::s_pInstance->m_pStationIdStatusTable;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
-    for (common::ObjList<transport::StationIdTable::Entry>::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End();
-         pNode = common::ObjList<transport::StationIdTable::Entry>::Advance(pNode)) {
-        if (pStatusTable->IsValid(pNode->m_Value.m_StationId)) {
+    for (common::ObjList<transport::StationIdTable::Entry>::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        if (pStatusTable->IsValid(it->m_StationId)) {
             StationId* pStationId = m_StationIdList.PushBackNew();
-            if (pStationId != nullptr) {
-                *pStationId = pNode->m_Value.m_StationId;
+            if (pStationId != NULL) {
+                *pStationId = it->m_StationId;
             }
         }
     }
@@ -4285,7 +4276,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -4301,8 +4292,8 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitForAnswerT
     }
     session::Session* pSession = session::Session::s_pInstance;
     bool isAnswered = true;
-    for (StationIdList::Node* pNode = m_StationIdList.Begin(); pNode != m_StationIdList.End(); pNode = StationIdList::Advance(pNode)) {
-        if (pSession->m_pStationIdStatusTable->GetUnknown0x1(pNode->m_Value) == 0 && pSession->m_pStationIdStatusTable->IsValid(pNode->m_Value)) {
+    for (StationIdList::Iterator it = m_StationIdList.Begin(); it != m_StationIdList.End(); ++it) {
+        if (pSession->m_pStationIdStatusTable->GetUnknown0x1(*it) == 0 && pSession->m_pStationIdStatusTable->IsValid(*it)) {
             isAnswered = false;
         }
     }
@@ -4329,7 +4320,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::WaitGetNextMes
         if (!m_pCallContext->IsFinished()) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         static_cast<NexMatchmakeSession*>(GetOtherMatchmakeSession())->FinishBrowse();
         UpdateMonitoringPhase();
         m_JobPhase = 22;
@@ -4464,12 +4455,6 @@ nn::pia::inet::NexJointSessionJob::NexJointSessionJob() : m_Result(common::RESUL
 nn::pia::inet::NexJointSessionJob::~NexJointSessionJob()
 {
     // only the members and the base (in the original too)
-}
-
-// 0x0072F154
-void nn::pia::inet::NexJointSessionJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

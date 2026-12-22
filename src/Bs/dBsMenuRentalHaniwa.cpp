@@ -31,13 +31,13 @@ const BsMenuRentalHaniwa::Info BsMenuRentalHaniwa::s_StateInfos[4] = {
 };
 
 // (inline) the box and the window rest
-DECOMP_ALWAYS_INLINE bool BsMenuRentalHaniwa::IsIdle()
+inline bool BsMenuRentalHaniwa::IsIdle()
 {
     return m_Stock.GetState() == &ChangeRentalBase::State_Idle && !m_Window.IsMoving();
 }
 
 // (inline) the item is put into the slot of a node index and its icon is drawn again
-DECOMP_ALWAYS_INLINE void BsMenuRentalHaniwa::SetItem(s32 index, const SvFgName* item)
+inline void BsMenuRentalHaniwa::SetItem(s32 index, const SvFgName* item)
 {
     if (m_Stock.IsIconIndex(index)) {
         m_Stock.SetItem(index, item);

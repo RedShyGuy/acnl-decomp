@@ -24,12 +24,16 @@ public:
 
     // (inline)
     _DDL_MatchmakeSession() : m_StructureVersion(REVISION), m_Attributes(0), m_ApplicationBuffer(0), m_SessionKey(0) {}
-    virtual ~_DDL_MatchmakeSession(); // 0x0039BC30 slot 0x00 | fefates:bytes
-    // 0x0039BC20 slot 0x04 (deleting dtor)
+    // 0x0039BC20 (deleting dtor)
+    virtual ~_DDL_MatchmakeSession() {} // 0x0039BC30 slot 0x00 | fefates:bytes
     virtual nn::nex::Gathering* Clone() const; // 0x0072D008 slot 0x08 | fefates:callseq
-    virtual nn::nex::String GetGatheringType() const; // 0x0072CFA8 slot 0x0C | mk7dlp:bytes
-    virtual bool IsA(const nn::nex::String& typeName) const; // 0x0072CFD4 slot 0x10
-    virtual bool IsAKindOf(const nn::nex::String& typeName) const; // 0x0072D028 slot 0x14
+    virtual nn::nex::String GetGatheringType() const { return String(L"MatchmakeSession"); } // 0x0072CFA8 slot 0x0C | mk7dlp:bytes
+    virtual bool IsA(const nn::nex::String& typeName) const { return String::IsEqual(typeName.m_pString, L"MatchmakeSession"); } // 0x0072CFD4 slot 0x10
+    // 0x0072D028 slot 0x14
+    virtual bool IsAKindOf(const nn::nex::String& typeName) const
+    {
+        return String::IsEqual(typeName.m_pString, L"MatchmakeSession") || Gathering::IsAKindOf(typeName);
+    }
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x0039B71C slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x0039B9B8 slot 0x1C
 

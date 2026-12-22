@@ -12,14 +12,14 @@ class ObjectBury : public ::fgobj::ObjectExe
 {
 public:
     // m_Animation
-    enum Animation : u8
+    enum Animation
     {
         ANIMATION_SHRINK = 0,       // shrinks in 9 frames
         ANIMATION_PRESS = 1,        // pressed to 0.8 and held
         ANIMATION_PRESS_DEEP = 2,   // pressed to 0.65, held and shrinks to nothing
     };
     // m_FinishMode: what happens to the place request of the unit at the end
-    enum FinishMode : u8
+    enum FinishMode
     {
         FINISH_MODE_END = 0,            // EXECUTE_FINISHED
         FINISH_MODE_KEEP = 1,           // EXECUTE_FINISHED_KEEP_REQUEST
@@ -28,7 +28,7 @@ public:
 
     virtual ~ObjectBury(); // 0x00591DEC slot 0x00
     // 0x00591DBC (deleting dtor)
-    s32 Execute() override; // 0x00591BCC slot 0x20
+    s32 Execute(); // 0x00591BCC slot 0x20
 
     u8 m_Frame;         // 0x124
     u8 m_FinishMode;    // 0x125 FinishMode

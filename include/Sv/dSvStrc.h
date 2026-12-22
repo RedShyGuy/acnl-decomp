@@ -14,16 +14,16 @@ struct SvStrc {
 
     // (names are ours) no structure (id 0xFC and above) / the id (the low byte) / a structure is placed when the place is
     // empty and the id valid / the place is emptied (id 0xFC, x and y 0)
-    DECOMP_NOINLINE bool IsEmpty() const; // 0x00718EC8
+    bool IsEmpty() const; // 0x00718EC8
     // (a copy in the collection area; name is ours) the id is at most 0xFC (a structure or empty; the list scan
     // 0x0075A1B0 stops at a larger id)
-    DECOMP_NOINLINE bool IsValidOrEmpty() const; // 0x00718EB4
+    bool IsValidOrEmpty() const; // 0x00718EB4
     // (copies that NextPwpAccessor::GetUnitX/GetUnitZ fall into; names are ours) the unit x / z
-    DECOMP_NOINLINE u8 GetX() const; // 0x00718E88
-    DECOMP_NOINLINE u8 GetY() const; // 0x00718EAC
-    DECOMP_NOINLINE u8 GetId() const; // 0x00302720
-    DECOMP_NOINLINE void Set(u16 id, u8 x, u8 y); // 0x0024EF94
-    DECOMP_NOINLINE void Clear(); // 0x0024EFD8
+    u8 GetX() const; // 0x00718E88
+    u8 GetY() const; // 0x00718EAC
+    u8 GetId() const; // 0x00302720
+    void Set(u16 id, u8 x, u8 y); // 0x0024EF94
+    void Clear(); // 0x0024EFD8
     // (name is ours) a structure that is set gets another id (both below 0xFC)
     void ReplaceId(u16 newId); // 0x0024EF44
 
@@ -144,7 +144,7 @@ struct SvPwpUnlockFlags {
 ASSERT_SIZE(SvPwpUnlockFlags, 0xC);
 
 // The index of a bit of SvPwpUnlockFlags (SvStrcData::UnlockPwp; names after the fields)
-enum SvPwpUnlockId : u8 {
+enum SvPwpUnlockId {
     PWP_UNLOCK_DEFAULT = 0, // All unlocked at default (cobblestone bridge, suspension bridge, yellow bench, water well, fountain, park clock, street lamp, campsite, fence, fire hydrant, custom-design sign, face-cutout standee, do-not-enter sign)
     PWP_UNLOCK_TOPIARIES = 1, // round, square, tulip
     PWP_UNLOCK_DREAM_SUITE = 2,
@@ -241,8 +241,8 @@ struct SvStrcData {
     SvStrcData(); // 0x005CE840
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x0075A2B4
-    DECOMP_NOINLINE bool IsChecksumValid(bool isLogged); // 0x0075A2DC
+    void UpdateChecksum(); // 0x0075A2B4
+    bool IsChecksumValid(bool isLogged); // 0x0075A2DC
 
     // (names are ours) the house of a player (structure id = save number 0..3) is removed / a public works project is
     // unlocked (bit of unlockedPwPs, index < 81) / a structure (index 0 for 56 or more) / the two event structures are
@@ -257,7 +257,7 @@ struct SvStrcData {
     bool IsPwpUnlocked(SvPwpUnlockId index) const; // 0x0075A178
     SvStrc* GetStrc(u32 index); // 0x005CE4C8
     // (name is ours) an event structure (index 0 for 2 or more)
-    DECOMP_NOINLINE SvStrc* GetEventPwp(u32 index); // 0x0075A29C
+    SvStrc* GetEventPwp(u32 index); // 0x0075A29C
     bool ClearEventPwps(); // 0x005CE4D8
     SvDesignStand* GetDesignStands(); // 0x005CE50C
     u32 AddStrc(u16 id, u8 x, u8 y); // 0x005CE514
@@ -267,11 +267,11 @@ struct SvStrcData {
     void Clear(); // 0x005CE6C8
     void UpdateTownTreeSize(); // 0x005CE748
     // (names are ours) normalPwPsAmount / eventPwPsAmount (the books VillageBook/EventBook fall into these copies)
-    DECOMP_NOINLINE u32 GetNormalPwpNum() const; // 0x00759EC0
-    DECOMP_NOINLINE u32 GetEventPwpNum() const; // 0x0075A274
+    u32 GetNormalPwpNum() const; // 0x00759EC0
+    u32 GetEventPwpNum() const; // 0x0075A274
     // (name is ours) townTreeSize, at most TOWN_TREE_SIZE_MAX (the town tree model sobj_symboltree%02d of
     // StrcDataMgr; the flow branch IFlowRecept::Branch31)
-    DECOMP_NOINLINE u32 GetTownTreeSize() const; // 0x0075A27C
+    u32 GetTownTreeSize() const; // 0x0075A27C
 
     static const u32 TOWN_TREE_SIZE_MAX = 7;
 
@@ -310,22 +310,22 @@ struct SvPwpProject {
     void Clear(); // 0x0024EFB8
     // (copies in the shared area; the methods of NextPwpAccessor fall into them; names are ours) the state is 3 /
     // the project is paid: the state is 1 or 2 and totalCost (not 0) is at most paidBells / the state is 4
-    DECOMP_NOINLINE bool IsState3() const; // 0x0070BE38
-    DECOMP_NOINLINE bool IsPaid() const; // 0x0070BE84
-    DECOMP_NOINLINE bool IsState4() const; // 0x0070BEF4
+    bool IsState3() const; // 0x0070BE38
+    bool IsPaid() const; // 0x0070BE84
+    bool IsState4() const; // 0x0070BEF4
     // (copies in the shared area that the methods of NextPwpAccessor fall into; names are ours) paidBells / totalCost /
     // unk_0x0 / unk_0x1 / the bells still needed (totalCost - paidBells, 0 when paid) / a total cost is set
-    DECOMP_NOINLINE u32 GetPaidBells() const; // 0x0070BE64
-    DECOMP_NOINLINE u32 GetTotalCost() const; // 0x0070BED4
-    DECOMP_NOINLINE s8 GetUnk0() const; // 0x0070BF88
-    DECOMP_NOINLINE s8 GetUnk1() const; // 0x0070BFA8
-    DECOMP_NOINLINE s32 GetRemainingBells() const; // 0x0070BFC8
-    DECOMP_NOINLINE bool HasTotalCost() const; // 0x0070BFDC
+    u32 GetPaidBells() const; // 0x0070BE64
+    u32 GetTotalCost() const; // 0x0070BED4
+    s8 GetUnk0() const; // 0x0070BF88
+    s8 GetUnk1() const; // 0x0070BFA8
+    s32 GetRemainingBells() const; // 0x0070BFC8
+    bool HasTotalCost() const; // 0x0070BFDC
     // (name is ours) the project is paid and its structure is the Fortune Shop (the original calls GetGardenPlus first
     // and ignores the result)
     bool IsFortuneShopPaid() const; // 0x0070BF08
     // (name is ours) the structure of the project (NextPwpAccessor::GetStrcId falls through it into SvStrc::GetId)
-    DECOMP_NOINLINE SvStrc* GetStrc(); // 0x003026FC
+    SvStrc* GetStrc(); // 0x003026FC
 
     // ctor sets to 0; an offset of the units x and z of the structure (read signed; PlaceTownStructure and
     // ApplyTownStructureUnits call Func6F9E80 at the unit of a bridge moved by them)
@@ -376,7 +376,7 @@ struct SvTownDataUnk1AE90 {
     // area)
     SvTownDataUnk1AE90(); // 0x0020C0E0
     void Clear(); // 0x0020C0DC
-    DECOMP_NOINLINE bool HasStructure() const; // 0x00713350
+    bool HasStructure() const; // 0x00713350
 
     /* 0x0000 */ SvStrc strc;
 };

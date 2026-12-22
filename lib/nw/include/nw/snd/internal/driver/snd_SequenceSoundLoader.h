@@ -26,7 +26,7 @@ public:
     struct Arg
     {
         // (inline)
-        Arg() : soundArchive(nullptr), soundDataManager(nullptr), soundPlayer(nullptr) {}
+        Arg() : soundArchive(NULL), soundDataManager(NULL), soundPlayer(NULL) {}
 
         const SoundArchive* soundArchive;          // 0x00
         const SoundDataManager* soundDataManager;  // 0x04 (NULL: none)
@@ -69,10 +69,10 @@ public:
         // (inline)
         DataLoadTask()
         {
-            m_Result.seqFile = nullptr;
+            m_Result.seqFile = NULL;
             for (int i = 0; i < BANK_COUNT; ++i) {
-                m_Result.bankFiles[i] = nullptr;
-                m_Result.warcFiles[i] = nullptr;
+                m_Result.bankFiles[i] = NULL;
+                m_Result.warcFiles[i] = NULL;
                 m_Result.warcIsIndividual[i] = false;
             }
         }
@@ -94,15 +94,15 @@ public:
     void Initialize(const Arg& arg)
     {
         m_Task.m_Status = Task::STATUS_FREE;
-        m_Task.m_Result.seqFile = nullptr;
+        m_Task.m_Result.seqFile = NULL;
         for (int i = 0; i < BANK_COUNT; ++i) {
-            m_Task.m_Result.bankFiles[i] = nullptr;
-            m_Task.m_Result.warcFiles[i] = nullptr;
+            m_Task.m_Result.bankFiles[i] = NULL;
+            m_Task.m_Result.warcFiles[i] = NULL;
             m_Task.m_Result.warcIsIndividual[i] = false;
         }
         m_Task.m_IsSucceeded = false;
         m_Task.m_Arg = arg;
-        m_Task.m_pPlayerHeap = nullptr;
+        m_Task.m_pPlayerHeap = NULL;
     }
     // whether the task still runs
     bool IsInUse(); // 0x004D2660 | fefates:callgraph [tier C]

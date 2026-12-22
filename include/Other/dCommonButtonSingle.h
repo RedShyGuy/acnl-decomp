@@ -32,11 +32,11 @@ public:
 
     CommonButtonSingle(); // 0x002E0F60
     // 0x002E1078 (deleting dtor)
-    ~CommonButtonSingle() override; // 0x002E1108 slot 0x00
+    ~CommonButtonSingle(); // 0x002E1108 slot 0x00
 
     // the state (the in and out animations)
-    void FUN_002b72e0() override; // 0x002E0E6C slot 0x10
-    void PlayOkSound() override { SoundMgr::PlaySound(m_SeOk, 0.0f); } // 0x00721270 slot 0x38
+    void FUN_002b72e0(); // 0x002E0E6C slot 0x10
+    void PlayOkSound() { SoundMgr::PlaySound(m_SeOk, 0.0f); } // 0x00721270 slot 0x38
 
     // the archive of the layouts of the buttons (once for all buttons)
     static bool LoadArchive(); // 0x002E0998

@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_ParticleCollection.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/nstd/nstd_String.h"
@@ -40,7 +40,7 @@ void nw::gfx::ParticleCollection::GetMemorySizeInternal(os::MemorySizeCalculator
 {
     const res::ResParticleCollectionData* pData = resource.ptr();
     const int capacity = pData->capacity;
-    bool isGiven[MAX_ATTRIBUTES] = {};
+    bool isGiven[MAX_ATTRIBUTES] = {0};
     isGiven[USAGE_DRAW_INDEX] = true;
     isGiven[USAGE_FREE_INDEX] = true;
     isGiven[USAGE_15] = true;
@@ -181,7 +181,7 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
 
     // the sizes of the memory block and of the streams of the shape
     int deviceSize = 0;
-    bool isGiven[MAX_ATTRIBUTES] = {};
+    bool isGiven[MAX_ATTRIBUTES] = {0};
     isGiven[USAGE_DRAW_INDEX] = true;
     isGiven[USAGE_FREE_INDEX] = true;
     isGiven[USAGE_15] = true;
@@ -264,19 +264,19 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
         isGiven[usage] = false;
     }
 
-    u8* pDeviceMemory = nullptr;
+    u8* pDeviceMemory = NULL;
     if (deviceSize > 0) {
         pDeviceMemory = static_cast<u8*>(pDeviceAllocator->Alloc(deviceSize, 32));
-        if (pDeviceMemory == nullptr) {
-            return nullptr;
+        if (pDeviceMemory == NULL) {
+            return NULL;
         }
     }
     u8* pMemory = static_cast<u8*>(pAllocator->Alloc(size, 32));
-    if (pMemory == nullptr) {
-        if (pDeviceMemory != nullptr) {
+    if (pMemory == NULL) {
+        if (pDeviceMemory != NULL) {
             pDeviceAllocator->Free(pDeviceMemory);
         }
-        return nullptr;
+        return NULL;
     }
     ParticleCollection* pCollection = new (pMemory) ParticleCollection(pAllocator, resource, pDeviceAllocator, pDeviceMemory);
     u8* pBuffer = ut::RoundUp(pMemory + sizeof(ParticleCollection), 4);
@@ -323,7 +323,7 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
         const int usage = pAttribute->usage;
         if (pAttribute->typeInfo == res::ResParticleAttributeData::TYPE_CONSTANT) {
             f32* pValue = const_cast<f32*>(pAttribute->value.To<f32>());
-            void* pConstant = nullptr;
+            void* pConstant = NULL;
             switch (usage) {
             case 0:
             case 1:
@@ -429,7 +429,7 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
         f32 zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
         // 0x008C6468
         f32 one[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-        void* pConstant = nullptr;
+        void* pConstant = NULL;
         switch (usage) {
         case 0:
         case 2:
@@ -461,8 +461,8 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
     }
 
     pCollection->Clear();
-    if (pParticleSet != nullptr) {
-        if (pParticleSet->m_pParticleCollection == nullptr) {
+    if (pParticleSet != NULL) {
+        if (pParticleSet->m_pParticleCollection == NULL) {
             pParticleSet->m_pParticleCollection = pCollection;
         }
         pCollection->m_pParticleSet = pParticleSet;
@@ -474,15 +474,15 @@ nw::gfx::ParticleCollection* nw::gfx::ParticleCollection::Create(ParticleSet* pP
 // 0x0049F998 (deleting dtor)
 nw::gfx::ParticleCollection::~ParticleCollection()
 {
-    if (m_pDeviceMemory != nullptr) {
+    if (m_pDeviceMemory != NULL) {
         m_pDeviceAllocator->Free(m_pDeviceMemory);
     }
     for (int i = 0; i < MAX_ATTRIBUTES; ++i) {
-        if (m_Attributes[i].pBuffer != nullptr) {
-            m_Attributes[i].pBuffer = nullptr;
+        if (m_Attributes[i].pBuffer != NULL) {
+            m_Attributes[i].pBuffer = NULL;
         }
-        m_pBuffers[i][0] = nullptr;
-        m_pBuffers[i][1] = nullptr;
+        m_pBuffers[i][0] = NULL;
+        m_pBuffers[i][1] = NULL;
     }
 }
 

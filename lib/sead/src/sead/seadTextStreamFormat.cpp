@@ -4,7 +4,7 @@
 #include "sead/seadStreamSrc.h"
 #include "sead/seadStringUtil.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 namespace sead {
 namespace {

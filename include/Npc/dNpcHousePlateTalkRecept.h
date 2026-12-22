@@ -13,7 +13,7 @@ class NpcHousePlateTalkRecept : public ::ObjTalkRecept
 public:
     explicit NpcHousePlateTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void OnBegin(u8 value) override; // ModuleOutdoor.cro +0x05E8AC slot 0xA0
-    void SetupTalk() override; // ModuleOutdoor.cro +0x05E8DC slot 0x104
+    void OnBegin(u8 value); // ModuleOutdoor.cro +0x05E8AC slot 0xA0
+    void SetupTalk(); // ModuleOutdoor.cro +0x05E8DC slot 0x104
 };
 ASSERT_SIZE(NpcHousePlateTalkRecept, 0x104);

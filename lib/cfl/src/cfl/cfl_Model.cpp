@@ -3,12 +3,12 @@
 #include "nn/math/math_Api.h"
 #include "nn/math/math_MTX34.h"
 
-#include <cmath>
+#include <math.h>
 
 extern "C" {
 // a rotation about the axis 'x', 'y' or 'z'
 // 0x00153248 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFL_GetRotateMatrixRadian(nn::math::MTX34* mtx, char axis, f32 radian)
+void CFL_GetRotateMatrixRadian(nn::math::MTX34* mtx, char axis, f32 radian)
 {
     f32 c = cosf(radian);
     f32 s = sinf(radian);
@@ -59,7 +59,7 @@ DECOMP_NOINLINE void CFL_GetRotateMatrixRadian(nn::math::MTX34* mtx, char axis, 
 }
 
 // 0x00153340 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFL_GetScaleMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 z)
+void CFL_GetScaleMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 z)
 {
     mtx->m[0][0] = x;
     mtx->m[1][1] = y;
@@ -77,7 +77,7 @@ DECOMP_NOINLINE void CFL_GetScaleMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 
 
 // the number of expressions in a mask (bits 0-18)
 // 0x00154D84 | nintendogs:callgraph [tier C]
-DECOMP_NOINLINE int CFLi_GetExpressionCount(u32 mask)
+int CFLi_GetExpressionCount(u32 mask)
 {
     int count = 0;
     for (int i = 0; i < CFL_EXPRESSION_MAX; i++) {
@@ -128,7 +128,7 @@ void CFL_SetExpression(CFLCharModel* model, int expression)
 
 // a translation (name is ours)
 // 0x00153424 (name is ours)
-DECOMP_NOINLINE void CFL_GetTranslateMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 z)
+void CFL_GetTranslateMatrix(nn::math::MTX34* mtx, f32 x, f32 y, f32 z)
 {
     mtx->m[0][3] = x;
     mtx->m[1][3] = y;
@@ -161,7 +161,7 @@ const s32 s_TileOrder[64][2] = {
 
 // copies a tiled image (two bytes per pixel) into a linear one, bottom row first (name is ours)
 // 0x001765E4 (name is ours)
-DECOMP_NOINLINE void CFLi_UntileImage(u8* dst, const u8* src, int width, int height, int, int format)
+void CFLi_UntileImage(u8* dst, const u8* src, int width, int height, int, int format)
 {
     int offsets[64];
     int bytesPerPixel = format == 11 ? 4 : 2;
@@ -187,7 +187,7 @@ DECOMP_NOINLINE void CFLi_UntileImage(u8* dst, const u8* src, int width, int hei
 
 // loads a texture of the resource archive; returns the buffer of the image (the texture may use it in place)
 // 0x0013DE14 (name is ours)
-DECOMP_NOINLINE void* CFLi_LoadArchiveTexture(CFLiTexHandle* texture, int section, int index, unsigned area)
+void* CFLi_LoadArchiveTexture(CFLiTexHandle* texture, int section, int index, unsigned area)
 {
     void* image;
     s32 size = CFLi_ReadArchiveImage(NULL, section, index);

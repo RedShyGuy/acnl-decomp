@@ -22,12 +22,12 @@ public:
     static const s32 NAME_NUM = 6;
 
     BsMenuSignList(); // 0x00260AD8
-    ~BsMenuSignList() override; // 0x00260BEC slot 0x00
+    ~BsMenuSignList(); // 0x00260BEC slot 0x00
     // 0x00260B78 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00260748 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00260A84 slot 0x18
-    oml::framework::Result Calc() override; // 0x002609F4 slot 0x24
-    oml::framework::Result Draw() override; // 0x00260728 slot 0x30
+    oml::framework::Result Initialize(); // 0x00260748 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00260A84 slot 0x18
+    oml::framework::Result Calc(); // 0x002609F4 slot 0x24
+    oml::framework::Result Draw(); // 0x00260728 slot 0x30
 
     // the menu goes out / it is open
     void RequestClose(); // 0x0025FB28

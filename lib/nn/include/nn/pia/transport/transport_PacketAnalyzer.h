@@ -3,8 +3,10 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_CriticalSection.h"
+#include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/transport/transport_PacketAnalysisData.h"
+#include "nn/pia/transport/transport_Transport.h"
 
 namespace nn {
 namespace pia {
@@ -14,7 +16,7 @@ class Packet;
 namespace transport {
 // Counts the packets and messages that pass (PacketHandler has one for sending and one for
 // receiving). The layout is from the constructor; the member names are ours.
-class PacketAnalyzer
+class PacketAnalyzer : public nn::pia::common::RootObject
 {
 public:
     // name: the name in the analysis; headerSize: the size of the lower protocol headers that is

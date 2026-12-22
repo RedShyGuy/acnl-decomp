@@ -421,7 +421,7 @@ bool IsAnniversary(const nn::fnd::DateTimeParameters& date)
 }
 
 // 0x0058F1D0 (name is ours)
-DECOMP_NOINLINE bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
+bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
 {
     if (date == NULL) {
         return false;
@@ -805,7 +805,7 @@ void Update(const nn::fnd::DateTimeParameters* date, bool force, bool flag)
 
 namespace {
 // (inline) two dates are on the same day
-DECOMP_ALWAYS_INLINE bool IsSameDay(const nn::fnd::DateTimeParameters& a, const nn::fnd::DateTimeParameters& b)
+inline bool IsSameDay(const nn::fnd::DateTimeParameters& a, const nn::fnd::DateTimeParameters& b)
 {
     return a.year == b.year && a.month == b.month && a.day == b.day;
 }
@@ -848,7 +848,7 @@ bool IsEventInDays(u32 id, nn::fnd::DateTimeParameters date, s32 from, s32 to, s
 }
 
 // 0x0030F6DC (name is ours)
-DECOMP_NOINLINE void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from)
+void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimeParameters* from)
 {
     date->year = from->year;
     date->month = from->month;
@@ -856,7 +856,7 @@ DECOMP_NOINLINE void event::Func30F6DC(SvDate* date, const nn::fnd::DateTimePara
 }
 
 // 0x00314104 (name is ours)
-DECOMP_NOINLINE bool event::Func314104(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters other)
+bool event::Func314104(nn::fnd::DateTimeParameters date, nn::fnd::DateTimeParameters other)
 {
     return date.year == other.year && date.month == other.month && date.day == other.day;
 }

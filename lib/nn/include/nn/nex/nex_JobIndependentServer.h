@@ -18,9 +18,12 @@ class IndependentServer;
 class JobIndependentServer : public ::nn::nex::StepSequenceJob, public ::nn::nex::NonCopyable
 {
 public:
+    // the time between the tests of a waiting step (ms)
+    static const int WAIT_TIME = 250;
+
     // (inline in IndependentServer::RequestServiceToken)
     JobIndependentServer()
-        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pServer(nullptr), m_GameServerId(0), m_pAccessKey(nullptr), m_pToken(nullptr),
+        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pServer(NULL), m_GameServerId(0), m_pAccessKey(NULL), m_pToken(NULL),
           m_ChecksRestriction(true)
     {
     }

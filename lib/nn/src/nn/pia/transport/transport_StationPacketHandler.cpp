@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_StationPacketHandler.h"
+#include "byteswap.h"
 #include "nn/pia/common/common_Packet.h"
 #include "nn/pia/common/common_PayloadSizeManager.h"
 #include "nn/pia/common/common_Result.h"
@@ -52,7 +53,7 @@ StationIndex GetLowestStationIndex(u32 bitmap)
 // 0x0044DE9C | fefates:callgraph [tier C]
 void nn::pia::transport::StationPacketHandler::Cleanup()
 {
-    m_pRelayRouteManager = nullptr;
+    m_pRelayRouteManager = NULL;
     m_RelayNodeAddress.Clear();
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
     m_LocalStationBitmap = 0;
@@ -63,7 +64,7 @@ void nn::pia::transport::StationPacketHandler::Cleanup()
 // 0x0044E1E8 | fefates:callgraph [tier C]
 void nn::pia::transport::StationPacketHandler::Finalize()
 {
-    m_pRelayRouteManager = nullptr;
+    m_pRelayRouteManager = NULL;
     m_RelayNodeAddress.Clear();
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
     m_LocalStationBitmap = 0;
@@ -81,7 +82,7 @@ void nn::pia::transport::StationPacketHandler::EndDispatch(const nn::pia::common
         ProtocolId protocolId;
         protocolId.SetPort(0);
         protocolId.SetType(PROTOCOL_TYPE_KEEP_ALIVE);
-        if (AssignByStationBitmap(protocolId, keepAliveBitmap, 0, false) != nullptr) {
+        if (AssignByStationBitmap(protocolId, keepAliveBitmap, 0, false) != NULL) {
             Commit();
             if (m_SentStationBitmap != 0) {
                 m_KeepAliveSender.Update(m_SentStationBitmap, now);
@@ -99,7 +100,7 @@ nn::Result nn::pia::transport::StationPacketHandler::Initialize(unsigned int des
     if (result.IsFailure()) {
         return result;
     }
-    m_pRelayRouteManager = nullptr;
+    m_pRelayRouteManager = NULL;
     m_RelayNodeAddress.Clear();
     m_LocalStationIndex = STATION_INDEX_UNIDENTIFIED;
     m_LocalStationBitmap = 0;
@@ -110,17 +111,17 @@ nn::Result nn::pia::transport::StationPacketHandler::Initialize(unsigned int des
 // 0x00458A9C | fefates:bytes [tier B]
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHandler::AssignMulti(const nn::pia::transport::ProtocolId& protocolId, unsigned int stationBitmap, unsigned int size, bool isOwnPacket, nn::pia::StationIndex sourceStationIndex, unsigned int sourceStationKey, bool isRelayed)
 {
-    if (m_pWriter == nullptr || m_pReservedWriter != nullptr) {
-        return nullptr;
+    if (m_pWriter == NULL || m_pReservedWriter != NULL) {
+        return NULL;
     }
     u32 messageSize = GetMessageSize(size);
     if (messageSize > m_PayloadSizeLimit) {
-        return nullptr;
+        return NULL;
     }
     u32 sizeLimit = m_PacketSizeLimit - messageSize;
     UpdateMyStation();
     if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
-        return nullptr;
+        return NULL;
     }
 
     // the stations directly, through relay stations and through the relay node
@@ -187,7 +188,7 @@ u32 nn::pia::transport::StationPacketHandler::CheckPacket(const nn::pia::common:
         return 0;
     }
     if (m_LocalStationIndex <= STATION_INDEX_MAX) {
-        if (!pStation->m_SequenceIdController.CheckReceivedSequenceId(__builtin_bswap16(packet.m_SequenceId))) {
+        if (!pStation->m_SequenceIdController.CheckReceivedSequenceId(ByteSwap16(packet.m_SequenceId))) {
             return 0;
         }
     }
@@ -202,8 +203,8 @@ u32 nn::pia::transport::StationPacketHandler::CheckPacket(const nn::pia::common:
 nn::pia::common::Packet* nn::pia::transport::StationPacketHandler::AssignPacket(nn::pia::StationIndex stationIndex, unsigned int stationBitmap, const nn::pia::common::StationAddress& address, bool isOwnPacket)
 {
     common::Packet* pPacket = PacketHandler::AssignPacket(stationIndex, stationBitmap, address, isOwnPacket);
-    if (pPacket == nullptr) {
-        return nullptr;
+    if (pPacket == NULL) {
+        return NULL;
     }
     u16 sequenceId = 0;
     u8 value = 0;
@@ -216,7 +217,7 @@ nn::pia::common::Packet* nn::pia::transport::StationPacketHandler::AssignPacket(
             value = pStation->m_LocalConnectionId;
         }
     }
-    pPacket->m_SequenceId = __builtin_bswap16(sequenceId);
+    pPacket->m_SequenceId = ByteSwap16(sequenceId);
     pPacket->m_Unknown0x5 = value;
     m_SentStationBitmap |= stationBitmap;
     return pPacket;
@@ -225,12 +226,12 @@ nn::pia::common::Packet* nn::pia::transport::StationPacketHandler::AssignPacket(
 // 0x00458E3C | fefates:bytes [tier B]
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHandler::AssignSingle(const nn::pia::transport::ProtocolId& protocolId, nn::pia::StationIndex stationIndex, unsigned int size, bool isOwnPacket)
 {
-    if (m_pWriter == nullptr || m_pReservedWriter != nullptr) {
-        return nullptr;
+    if (m_pWriter == NULL || m_pReservedWriter != NULL) {
+        return NULL;
     }
     u32 messageSize = GetMessageSize(size);
     if (messageSize > m_PayloadSizeLimit) {
-        return nullptr;
+        return NULL;
     }
     u32 sizeLimit = m_PacketSizeLimit - messageSize;
     UpdateMyStation();
@@ -241,17 +242,17 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHand
         return ReserveMessageWriter();
     }
     if (stationIndex > STATION_INDEX_MAX || m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
-        return nullptr;
+        return NULL;
     }
     u32 stationBit = 1 << stationIndex;
     if (common::IsValidPointer(m_pRelayRouteManager)) {
         StationIndex route;
         if (m_pRelayRouteManager->GetRelayRoute(m_LocalStationIndex, stationIndex, &route).IsFailure() || route == m_LocalStationIndex) {
-            return nullptr;
+            return NULL;
         }
         if (route == STATION_INDEX_UNIDENTIFIED) {
             if (!m_RelayNodeAddress.IsValid()) {
-                return nullptr;
+                return NULL;
             }
             AssignRelayNodeMessage(stationBit, messageSize, sizeLimit, isOwnPacket);
             return ReserveMessageWriter();
@@ -316,7 +317,7 @@ void nn::pia::transport::StationPacketHandler::RelayMessage(const nn::pia::trans
     u32 sourceStationKey = reader.GetSourceStationKey();
     bool isOwnPacket = (reader.m_pHeader[0] & ProtocolMessageReader::FLAG_OWN_PACKET) >> 3;
     ProtocolMessageWriter* pWriter = AssignMulti(protocolId, stationBitmap, size, isOwnPacket, sourceStationIndex, sourceStationKey, true);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return;
     }
     pWriter->SetPayload(reader.GetPayload());
@@ -383,7 +384,7 @@ bool nn::pia::transport::StationPacketHandler::AssignAllMessage(unsigned int sta
     if (stationBitmap == 0) {
         return true;
     }
-    common::Packet* pPacket = nullptr;
+    common::Packet* pPacket = NULL;
     if (!isOwnPacket) {
         PacketStream::Writer* pWriter = m_pWriter;
         for (s32 i = pWriter->m_Head; i != pWriter->m_Position; i = GetNextIndex(pWriter, i)) {
@@ -394,10 +395,10 @@ bool nn::pia::transport::StationPacketHandler::AssignAllMessage(unsigned int sta
             }
         }
     }
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         common::StationAddress address;
         pPacket = AssignPacket(static_cast<StationIndex>(255), stationBitmap, address, isOwnPacket);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             return false;
         }
     }
@@ -409,7 +410,7 @@ bool nn::pia::transport::StationPacketHandler::AssignAllMessage(unsigned int sta
 // 0x0045946C | fefates:bytes [tier B]
 bool nn::pia::transport::StationPacketHandler::AssignHostMessage(unsigned int messageSize, unsigned int sizeLimit, bool isOwnPacket)
 {
-    common::Packet* pPacket = nullptr;
+    common::Packet* pPacket = NULL;
     if (!isOwnPacket) {
         PacketStream::Writer* pWriter = m_pWriter;
         for (s32 i = pWriter->m_Head; i != pWriter->m_Position; i = GetNextIndex(pWriter, i)) {
@@ -420,10 +421,10 @@ bool nn::pia::transport::StationPacketHandler::AssignHostMessage(unsigned int me
             }
         }
     }
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         common::StationAddress address(StationConnectionInfoTable::s_pInstance->m_HostAddress);
         pPacket = AssignPacket(static_cast<StationIndex>(254), 0, address, isOwnPacket);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             return false;
         }
     }
@@ -435,8 +436,8 @@ bool nn::pia::transport::StationPacketHandler::AssignHostMessage(unsigned int me
 // 0x004595B4 (name is ours)
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHandler::AssignByStationKey(const nn::pia::transport::ProtocolId& protocolId, unsigned int stationKey, unsigned int size, bool isOwnPacket)
 {
-    ProtocolMessageWriter* pResult = nullptr;
-    if (m_pWriter == nullptr || m_pReservedWriter != nullptr || !m_RelayNodeAddress.IsValid()) {
+    ProtocolMessageWriter* pResult = NULL;
+    if (m_pWriter == NULL || m_pReservedWriter != NULL || !m_RelayNodeAddress.IsValid()) {
         return pResult;
     }
     u32 messageSize = GetMessageSize(size);
@@ -447,7 +448,7 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHand
     UpdateMyStation();
 
     // a packet to the relay node that still has room, else a new one
-    common::Packet* pPacket = nullptr;
+    common::Packet* pPacket = NULL;
     if (!isOwnPacket) {
         PacketStream::Writer* pWriter = m_pWriter;
         for (s32 i = pWriter->m_Head; i != pWriter->m_Position; i = GetNextIndex(pWriter, i)) {
@@ -459,9 +460,9 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHand
             }
         }
     }
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         pPacket = AssignPacket(STATION_INDEX_UNIDENTIFIED, 0, m_RelayNodeAddress, isOwnPacket);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             return pResult;
         }
     }
@@ -518,7 +519,7 @@ bool nn::pia::transport::StationPacketHandler::AssignDirectMessage(unsigned int 
                 address.Clear();
             }
             pPacket = AssignPacket(stationIndex, bitmap, address, isOwnPacket);
-            if (pPacket == nullptr) {
+            if (pPacket == NULL) {
                 return false;
             }
             i = GetNextIndex(pWriter, i);
@@ -570,7 +571,7 @@ bool nn::pia::transport::StationPacketHandler::AssignRelayNodeMessage(unsigned i
             }
         } else {
             pPacket = AssignPacket(STATION_INDEX_UNIDENTIFIED, 0, m_RelayNodeAddress, isOwnPacket);
-            if (pPacket == nullptr) {
+            if (pPacket == NULL) {
                 return false;
             }
             i = GetNextIndex(pWriter, i);
@@ -596,7 +597,7 @@ bool nn::pia::transport::StationPacketHandler::AssignRelayStationMessage(nn::pia
     if (stationBitmap == 0) {
         return true;
     }
-    common::Packet* pPacket = nullptr;
+    common::Packet* pPacket = NULL;
     if (!isOwnPacket) {
         PacketStream::Writer* pWriter = m_pWriter;
         for (s32 i = pWriter->m_Head; i != pWriter->m_Position; i = GetNextIndex(pWriter, i)) {
@@ -607,14 +608,14 @@ bool nn::pia::transport::StationPacketHandler::AssignRelayStationMessage(nn::pia
             }
         }
     }
-    if (pPacket == nullptr) {
+    if (pPacket == NULL) {
         u32 relayStationBit = 1 << relayStationIndex;
         common::StationAddress address;
         if (StationManager::s_pInstance->GetStationAddress(&address, relayStationIndex).IsFailure()) {
             return false;
         }
         pPacket = AssignPacket(relayStationIndex, relayStationBit, address, isOwnPacket);
-        if (pPacket == nullptr) {
+        if (pPacket == NULL) {
             return false;
         }
     }
@@ -653,21 +654,21 @@ nn::Result nn::pia::transport::StationPacketHandler::Startup(nn::pia::transport:
 // 0x00459EA0 | fefates:bytes [tier B]
 nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHandler::AssignAll(const nn::pia::transport::ProtocolId& protocolId, unsigned int size, bool isOwnPacket)
 {
-    if (m_pWriter == nullptr || m_pReservedWriter != nullptr) {
-        return nullptr;
+    if (m_pWriter == NULL || m_pReservedWriter != NULL) {
+        return NULL;
     }
     u32 messageSize = GetMessageSize(size);
     if (messageSize > m_PayloadSizeLimit) {
-        return nullptr;
+        return NULL;
     }
     u32 sizeLimit = m_PacketSizeLimit - messageSize;
     UpdateMyStation();
     if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {
-        return nullptr;
+        return NULL;
     }
     u32 stationBitmap = StationManager::s_pInstance->GetParticipatingStationBitmap(false);
     if (stationBitmap == 0) {
-        return nullptr;
+        return NULL;
     }
 
     // the stations in one packet to all, through relay stations and through the relay node
@@ -681,7 +682,7 @@ nn::pia::transport::ProtocolMessageWriter* nn::pia::transport::StationPacketHand
     } else {
         u32 directStationList;
         if (m_pRelayRouteManager->GetDirectStationList(m_LocalStationIndex, &directStationList).IsFailure()) {
-            return nullptr;
+            return NULL;
         }
         directBitmap = directStationList & stationBitmap;
         u32 restBitmap = stationBitmap & ~directBitmap;
@@ -735,21 +736,6 @@ nn::pia::transport::StationPacketHandler::StationPacketHandler()
 nn::pia::transport::StationPacketHandler::~StationPacketHandler()
 {
     // empty (in the original too)
-}
-
-// 0x007360B0
-const pead::RuntimeTypeInfo::Interface* nn::pia::transport::StationPacketHandler::getTypeInfo() const
-{
-    return getTypeInfoStatic();
-}
-
-// 0x007360FC
-bool nn::pia::transport::StationPacketHandler::isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const
-{
-    if (typeInfo == getTypeInfoStatic()) {
-        return true;
-    }
-    return PacketHandler::isKindOf(typeInfo);
 }
 
 } // namespace transport

@@ -18,11 +18,11 @@ class _DDL_NintendoNotificationEvent : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_NintendoNotificationEvent() : m_StructureVersion(0) {}
-    virtual ~_DDL_NintendoNotificationEvent(); // 0x003C4BDC slot 0x00
-    // 0x003C4BA4 slot 0x04 (deleting dtor)
+    // 0x003C4BA4 (deleting dtor)
+    virtual ~_DDL_NintendoNotificationEvent() {} // 0x003C4BDC slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_NintendoNotificationEvent& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_NintendoNotificationEvent& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;

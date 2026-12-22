@@ -17,11 +17,11 @@ public:
     virtual ~AcBrochure(); // 0x006E5358 slot 0x00
     // 0x00313B14 slot 0x04 (deleting dtor)
     // the index of the demo actor is the argument of the process
-    bool CanInitialize() const override; // 0x00189FB8 slot 0x08
+    bool CanInitialize() const; // 0x00189FB8 slot 0x08
     // the message actor
-    void HandleInitializationResult(oml::framework::Result) override; // 0x00189F18 slot 0x10
-    oml::framework::Result Calc() override; // 0x00189FB0 slot 0x24
-    oml::framework::Result Draw() override; // 0x00189FA8 slot 0x30
-    bool vf_0x48(DemoActor* actor) override; // 0x0070B278 slot 0x48
+    void HandleInitializationResult(oml::framework::Result); // 0x00189F18 slot 0x10
+    oml::framework::Result Calc(); // 0x00189FB0 slot 0x24
+    oml::framework::Result Draw(); // 0x00189FA8 slot 0x30
+    bool vf_0x48(DemoActor* actor); // 0x0070B278 slot 0x48
 };
 ASSERT_SIZE(AcBrochure, 0x68);

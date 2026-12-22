@@ -1,4 +1,5 @@
 #include "nn/pia/local/local_UdsMigrationManagerNew.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/local/local_LocalNetwork.h"
@@ -6,7 +7,7 @@
 #include "nn/pia/local/local_UdsNetworkDescription.h"
 #include "nn/uds/CTR/CTR_Api.h"
 #include "pead/peadHeapMgr.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -36,10 +37,9 @@ void nn::pia::local::UdsMigrationManagerNew::SetupParams()
 bool nn::pia::local::UdsMigrationManagerNew::IsNextNetwork(const nn::pia::local::LocalNetworkDescription* pDescription)
 {
     common::CriticalSection& criticalSection = LocalNetwork::s_pInstance->m_pNetworkManager->m_SystemDataCriticalSection;
-    criticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(criticalSection);
     const LocalBeaconSystemData* pSystemData = LocalNetwork::s_pInstance->m_pNetworkManager->GetSystemData(pDescription);
-    if (pSystemData == nullptr || pSystemData->m_Unknown0x0 != LocalNetwork::s_pInstance->m_pNetworkManager->m_Unknown0x123C) {
-        criticalSection.Unlock();
+    if (pSystemData == NULL || pSystemData->m_Unknown0x0 != LocalNetwork::s_pInstance->m_pNetworkManager->m_Unknown0x123C) {
         return false;
     }
     // the network keeps the BSSID of the network of the old host
@@ -47,11 +47,9 @@ bool nn::pia::local::UdsMigrationManagerNew::IsNextNetwork(const nn::pia::local:
     const u8* pBssid = GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description.m_Bssid;
     for (u32 i = 0; i < BSSID_SIZE; i++) {
         if (pBssid[i] != pData->m_Bssid[i]) {
-            criticalSection.Unlock();
             return false;
         }
     }
-    criticalSection.Unlock();
     return true;
 }
 
@@ -66,7 +64,7 @@ nn::Result nn::pia::local::UdsMigrationManagerNew::SetNetworkInfo(const nn::pia:
     m_ApplicationDataSize = size - m_SystemDataSize;
     GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description = description;
     m_PassphraseSize = setting.m_PassphraseSize;
-    std::memmove(m_pPassphrase, setting.m_Passphrase, setting.m_PassphraseSize);
+    nnnstdMemMove(m_pPassphrase, setting.m_Passphrase, setting.m_PassphraseSize);
     return nn::Result();
 }
 
@@ -77,8 +75,8 @@ void nn::pia::local::UdsMigrationManagerNew::SetSystemDataToBeacon(void* pBeacon
     data.m_Unknown0x0 = LocalNetwork::s_pInstance->m_pNetworkManager->m_Unknown0x1238;
     data.m_SessionId = LocalNetwork::s_pInstance->m_pNetworkManager->m_SessionId;
     data.m_ApplicationVersion = LocalNetwork::s_pInstance->m_pNetworkManager->GetApplicationVersion();
-    std::memcpy(data.m_Bssid, GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description.m_Bssid, BSSID_SIZE);
-    std::memcpy(pBeacon, &data, sizeof(data));
+    nnnstdMemCpy(data.m_Bssid, GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description.m_Bssid, BSSID_SIZE);
+    nnnstdMemCpy(pBeacon, &data, sizeof(data));
 }
 
 // 0x0041E6F4 | fefates:bytes
@@ -89,10 +87,10 @@ nn::pia::local::LocalCreateNetworkSetting* nn::pia::local::UdsMigrationManagerNe
     pSetting->m_SubId = description.GetSubId();
     pSetting->m_NodeCountMax = description.GetNodeCountMax();
     pSetting->m_LocalCommunicationId = description.GetLocalCommunicationId();
-    std::memcpy(pSetting->m_Passphrase, m_pPassphrase, m_PassphraseSize);
+    nnnstdMemCpy(pSetting->m_Passphrase, m_pPassphrase, m_PassphraseSize);
     pSetting->m_PassphraseSize = m_PassphraseSize;
     pSetting->m_Channel = static_cast<u8>(description.GetChannel());
-    std::memcpy(pSetting->m_ApplicationData, m_pBeacon + m_SystemDataSize, m_ApplicationDataSize);
+    nnnstdMemCpy(pSetting->m_ApplicationData, m_pBeacon + m_SystemDataSize, m_ApplicationDataSize);
     pSetting->m_ApplicationDataSize = m_ApplicationDataSize;
     return pSetting;
 }
@@ -102,7 +100,7 @@ nn::pia::local::LocalConnectNetworkSetting* nn::pia::local::UdsMigrationManagerN
 {
     LocalConnectNetworkSetting* pSetting = m_pConnectNetworkSetting;
     pSetting->m_pDescription = pDescription;
-    std::memcpy(pSetting->m_Passphrase, m_pPassphrase, m_PassphraseSize);
+    nnnstdMemCpy(pSetting->m_Passphrase, m_pPassphrase, m_PassphraseSize);
     pSetting->m_PassphraseSize = static_cast<u8>(m_PassphraseSize);
     return pSetting;
 }
@@ -119,42 +117,24 @@ nn::pia::local::UdsMigrationManagerNew::UdsMigrationManagerNew()
 // 0x0041E89C (deleting dtor)
 nn::pia::local::UdsMigrationManagerNew::~UdsMigrationManagerNew()
 {
-    if (m_pNextNetworkDescription != nullptr) {
+    if (m_pNextNetworkDescription != NULL) {
         pead::FreeMemory(m_pNextNetworkDescription);
-        m_pNextNetworkDescription = nullptr;
+        m_pNextNetworkDescription = NULL;
     }
-    if (m_pCreateNetworkSetting != nullptr) {
+    if (m_pCreateNetworkSetting != NULL) {
         pead::FreeMemory(m_pCreateNetworkSetting);
-        m_pCreateNetworkSetting = nullptr;
+        m_pCreateNetworkSetting = NULL;
     }
-    if (m_pConnectNetworkSetting != nullptr) {
+    if (m_pConnectNetworkSetting != NULL) {
         pead::FreeMemory(m_pConnectNetworkSetting);
-        m_pConnectNetworkSetting = nullptr;
+        m_pConnectNetworkSetting = NULL;
     }
-}
-
-// 0x007315C8 | fefates:bytes
-u64 nn::pia::local::UdsMigrationManagerNew::GetLocalNodeKey(u16 nodeId) const
-{
-    nn::uds::CTR::NodeInformation information;
-    if (nn::uds::CTR::GetNodeInformation(&information, nodeId).IsFailure()) {
-        return m_InvalidNodeKey;
-    }
-    // the scrambled friend code of the station
-    const u16* pCode = information.scrambledLocalFriendCode.code;
-    return static_cast<u64>(pCode[0]) | static_cast<u64>(pCode[1]) << 16 | static_cast<u64>(pCode[2]) << 32 | static_cast<u64>(pCode[3]) << 48;
 }
 
 // 0x0073163C | fefates:bytes
 u32 nn::pia::local::UdsMigrationManagerNew::GetLocalCommunicationId() const
 {
     return GetNextNetworkDescription(m_pNextNetworkDescription)->m_Description.GetLocalCommunicationId();
-}
-
-// 0x0073165C
-u8 nn::pia::local::UdsMigrationManagerNew::GetSubId() const
-{
-    return m_pNextNetworkDescription->GetSubId();
 }
 
 } // namespace local

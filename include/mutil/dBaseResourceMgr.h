@@ -8,13 +8,13 @@
 #include "ssys/st/dList.h"
 #include "ssys/st/dListNode.h"
 #include "Sv/dSvChecksum.h"
-#include <cstring>
+#include <string.h>
 
 namespace mutil {
 // starts / goes on loading a resource of a BaseResourceMgr (true when it is loaded); other loaders have an overload in
 // their namespace (FgDataLoader)
 template <typename T>
-DECOMP_ALWAYS_INLINE bool StartResourceLoad(T& resource, const char* name, sead::Heap* heap, u32 alignment)
+inline bool StartResourceLoad(T& resource, const char* name, sead::Heap* heap, u32 alignment)
 {
     return resource.LoadAsync(sead::SafeStringBase<char>(name), heap, alignment);
 }
@@ -31,13 +31,13 @@ public:
     void Clear(); // 0x005B24E0
     ResourceKey& operator=(const ResourceKey& other); // 0x005B2514
     // (a copy in the shared area of the inline functions)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool operator==(const ResourceKey& other) const // 0x00756AF0
+    bool operator==(const ResourceKey& other) const // 0x00756AF0
     {
         return m_Hash == other.m_Hash;
     }
 
     // whether the key belongs to a file (a copy in the shared area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsValid() const { return m_Hash != 0; } // 0x00756AE0
+    bool IsValid() const { return m_Hash != 0; } // 0x00756AE0
 
     u32 m_Hash;  // 0x0
     bool m_Flag; // 0x4 (always false in the known code)
@@ -89,8 +89,8 @@ public:
 
     // all is freed first, then the heap of the manager in parent (nothing without parent); some instances have
     // copies out of line (explicit specializations in dResourceLoaderMgr.h)
-    DECOMP_ALWAYS_INLINE void Initialize(sead::Heap* parent, u32 size) { InitializeImpl(parent, size); }
-    DECOMP_ALWAYS_INLINE void InitializeImpl(sead::Heap* parent, u32 size)
+    inline void Initialize(sead::Heap* parent, u32 size) { InitializeImpl(parent, size); }
+    inline void InitializeImpl(sead::Heap* parent, u32 size)
     {
         Finalize();
         if (parent != NULL) {
@@ -100,7 +100,7 @@ public:
     }
 
     // all resources are unloaded, all nodes are free again and the heap is destroyed
-    DECOMP_ALWAYS_INLINE void Finalize()
+    inline void Finalize()
     {
         for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
              node = static_cast<ResourceNode*>(node->GetNext())) {
@@ -124,8 +124,8 @@ public:
     // starts or goes on loading the file name (T::LoadAsync): the key of the file when it is loaded, an empty key while it
     // is loading (a free node starts it and goes into the loading list; a finished one moves into the used list). The key
     // is the CRC of the name followed by a null character, "%s%c".
-    DECOMP_ALWAYS_INLINE ResourceKey Load(const char* name) { return LoadImpl(name); }
-    DECOMP_ALWAYS_INLINE ResourceKey LoadImpl(const char* name)
+    inline ResourceKey Load(const char* name) { return LoadImpl(name); }
+    inline ResourceKey LoadImpl(const char* name)
     {
         sead::FixedSafeString<80> path;
         const s8 terminator = 0;
@@ -164,7 +164,7 @@ public:
     }
 
     // a node of the loaded resources has the key
-    DECOMP_ALWAYS_INLINE bool IsLoaded(const ResourceKey& key)
+    inline bool IsLoaded(const ResourceKey& key)
     {
         for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
              node = static_cast<ResourceNode*>(node->GetNext())) {
@@ -176,7 +176,7 @@ public:
     }
 
     // the resource of a key (NULL if no node has it)
-    DECOMP_ALWAYS_INLINE T* Get(ResourceKey key)
+    inline T* Get(ResourceKey key)
     {
         for (ResourceNode* node = static_cast<ResourceNode*>(m_UsedList.GetFirst()); node != NULL;
              node = static_cast<ResourceNode*>(node->GetNext())) {

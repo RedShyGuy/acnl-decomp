@@ -27,7 +27,7 @@ public:
 
     // (inline in DataStoreFileServerClient::ApiImpl)
     JobDataStoreFileServer()
-        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_URL(L""), m_Method(0), m_pListener(nullptr), m_RedirectCount(0), m_StatusCode(0),
+        : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_URL(L""), m_Method(0), m_pListener(NULL), m_RedirectCount(0), m_StatusCode(0),
           m_IsTooLarge(false), m_Location(L""), m_ChunkSize(0)
     {
     }

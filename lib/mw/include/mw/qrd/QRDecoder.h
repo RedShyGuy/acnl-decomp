@@ -49,7 +49,7 @@ class QRDecoder
 {
 public:
     // mode of the decoded data (names are ours)
-    enum DataMode : u8
+    enum DataMode
     {
         DATA_MODE_NUMERIC = 0,
         DATA_MODE_ALPHANUMERIC = 1,

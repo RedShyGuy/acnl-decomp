@@ -1,5 +1,5 @@
 #include "script/dCopyExcludeKanjiEngine.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x005EA0D8 slot 0x14

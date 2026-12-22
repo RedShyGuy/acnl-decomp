@@ -2,7 +2,7 @@
 #include "script/dChip.h"
 #include "script/dRenderBase.h"
 #include "script/dRenderTag.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x005DFB20 slot 0x14

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include <cstring>
+#include <string.h>
 #include "Bs/dBsHandItem.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dBitFlag19.h"
@@ -101,15 +101,15 @@ public:
     virtual void vf_0x10C(const Event* event); // 0x00237534 slot 0x10C | virtual slot, introduced by NpcTalkRecept
     // the state after a talk (the money windows are closed)
     virtual void vf_0x110(); // 0x00231454 slot 0x110 | virtual slot, introduced by NpcTalkRecept
-    bool IsContinue() override; // 0x00231988 slot 0x114 | slot 0x18 of script::IFlowRecept
+    bool IsContinue(); // 0x00231988 slot 0x114 | slot 0x18 of script::IFlowRecept
     // the voice of the NPC
     virtual u8 GetVoice(); // 0x007145A4 slot 0x118 (name is ours)
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x00230708 slot 0x11C | slot 0x10 of script::IFlowRecept
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x00230DF8 slot 0x120 | slot 0x0C of script::IFlowRecept
-    void OnNode(const libms::FlowNode& node) override; // 0x0023AE78 slot 0x124 | slot 0x1C of script::IFlowRecept
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00230708 slot 0x11C | slot 0x10 of script::IFlowRecept
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00230DF8 slot 0x120 | slot 0x0C of script::IFlowRecept
+    void OnNode(const libms::FlowNode& node); // 0x0023AE78 slot 0x124 | slot 0x1C of script::IFlowRecept
     // a game of the talk is over
     virtual void vf_0x128(bool isLost); // 0x00239C30 slot 0x128 | virtual slot, introduced by NpcTalkRecept
-    void OnFlowEnd() override; // 0x00230DEC slot 0x12C | slot 0x24 of script::IFlowRecept
+    void OnFlowEnd(); // 0x00230DEC slot 0x12C | slot 0x24 of script::IFlowRecept
     // the talk lets the recept go
     virtual void vf_0x130(); // 0x00230A70 slot 0x130 | virtual slot, introduced by NpcTalkRecept
     virtual void vf_0x134(); // 0x0023144C slot 0x134 | virtual slot, introduced by NpcTalkRecept
@@ -165,7 +165,7 @@ public:
     // is cleaned up
     struct TalkCtrl
     {
-        enum State : u8
+        enum State
         {
             STATE_PREPARE_TURN = 0, // the NPC turns to the player before the talk
             STATE_PREPARE = 1,      // the NPC stands still before the talk
@@ -177,14 +177,14 @@ public:
             STATE_RESET = 6,        // (m_NextState) back to STATE_NONE
         };
         // how the NPC looks at m_LookTarget
-        enum LookKind : u8
+        enum LookKind
         {
             LOOK_KIND_HEAD = 0, // with the head; the body only turns as far as it has to
             LOOK_KIND_BODY = 1, // the body turns to the target
             LOOK_KIND_NUM = 2,
             LOOK_KIND_NONE = 2,
         };
-        enum LookTarget : u8
+        enum LookTarget
         {
             // 0..2: a partner of the leader
             LOOK_TARGET_LEADER = 3,
@@ -201,7 +201,7 @@ public:
         explicit TalkCtrl(NpcTalkRecept* owner); // (inline)
 
         // a talk starts or runs (an inline function of the original; its copy lies in the shared code)
-        DECOMP_NOINLINE bool IsActive() const; // 0x00714620
+        bool IsActive() const; // 0x00714620
         // the talk starts; the NPC keeps its angle (isWait: it goes into its wait animation). false: another state waits
         bool StartTalk(bool isWait); // 0x0023A28C
         // the talk starts; the NPC turns to player with step
@@ -222,18 +222,18 @@ public:
         void UpdatePrepareTurn(); // 0x0023A530
         // the kinds of the look
         void BeginLookBody(); // 0x0023A338
-        DECOMP_NOINLINE void UpdateLookBody(); // 0x0023A344
+        void UpdateLookBody(); // 0x0023A344
         void BeginLookHead(); // 0x0023A594
-        DECOMP_NOINLINE void UpdateLookHead(); // 0x0023A5A0
+        void UpdateLookHead(); // 0x0023A5A0
 
         // the emotions of all NPCs of the talk end (false: none runs)
-        DECOMP_NOINLINE bool EndEmoticons(); // 0x0023A9FC
+        bool EndEmoticons(); // 0x0023A9FC
         // the talk is over
-        DECOMP_NOINLINE void End(); // 0x0023AAAC
+        void End(); // 0x0023AAAC
         // m_NextState begins if no state runs
-        DECOMP_NOINLINE void ApplyNextState(); // 0x0023AC3C
+        void ApplyNextState(); // 0x0023AC3C
         // the messages run; at their end: the phase emoticonPhase (emotions run), checkPhase (m_pEndCheck) or End
-        DECOMP_NOINLINE void UpdateMessages(u8 emoticonPhase, u8 checkPhase); // 0x0023ACCC
+        void UpdateMessages(u8 emoticonPhase, u8 checkPhase); // 0x0023ACCC
 
         // (inline)
         bool PrepareInline(bool isWait);
@@ -274,7 +274,7 @@ public:
     // an event of the flow that hands an item over (ItemCtrl)
     struct Event
     {
-        enum Kind : u8
+        enum Kind
         {
             KIND_NPC_PASS = 23,         // the NPC gives the item to the player (or Target)
             KIND_PLAYER_PASS = 24,      // the player gives the item to the NPC (or Target)
@@ -343,7 +343,7 @@ public:
     // the hand-over of an item between the player, the NPC and a partner of the talk (BsHandItem draws the item)
     struct ItemCtrl
     {
-        enum State : u16
+        enum State
         {
             STATE_PLAYER_PASS = 0, // the player holds the item out
             STATE_PLAYER_RECEIVE = 1, // the player takes it
@@ -397,7 +397,7 @@ public:
         s32 ExchangeWithPartner(NpcTalkRecept* owner, u32 partner, u32 unused, BsHandItem::Drawer* drawer); // 0x00233838
         s32 PassFromPartner(NpcTalkRecept* owner, u32 partner, u32 unused, BsHandItem::Drawer* drawer); // 0x002352C4
 
-        DECOMP_NOINLINE void SetState(u32 state, NpcTalkRecept* owner, const Event* event); // 0x00232008
+        void SetState(u32 state, NpcTalkRecept* owner, const Event* event); // 0x00232008
         // the item in the hand changes
         void SetWrap(NpcTalkRecept* owner, u8 wrap); // 0x0023205C
         void SetItem(NpcTalkRecept* owner, const SvFgName* item, u8 wrap); // 0x00232090
@@ -564,7 +564,7 @@ public:
         GAME_ATCH = 2,   // look away
     };
     // m_ErrorState
-    enum ErrorState : u8
+    enum ErrorState
     {
         ERROR_STATE_NONE = 0,
         ERROR_STATE_SET = 1,   // an error waits
@@ -573,7 +573,7 @@ public:
         ERROR_STATE_SHOWN = 4, // the message of the error was started
     };
     // m_BellsTiming: when the bells of the player change
-    enum BellsTiming : u16
+    enum BellsTiming
     {
         BELLS_TIMING_PASS = 0,    // vf_0x108
         BELLS_TIMING_RECEIVE = 1, // vf_0x10C
@@ -600,11 +600,11 @@ public:
     void SetJumpSpeakerName(); // 0x00238CB0
     void ClearJumpName(); // 0x00237B68
     // who speaks the next message: 0 the other one, 1 this NPC, 2..7 a partner (SPEAKER_NONE: nobody changes)
-    DECOMP_NOINLINE void SetNextSpeaker(u32 speaker); // 0x002375C4
+    void SetNextSpeaker(u32 speaker); // 0x002375C4
 
     // (events of the flows) the message number of file; before it a message waits until check returns true (isNoName: in
     // a window without a name; isClose: which closes after it; waitIcon: TalkSystem::SetWaitIcon)
-    DECOMP_NOINLINE s32 StartMessageWithCheck(s32 number, const char* file, sead::IDelegateR<bool>* check, bool isNoName,
+    s32 StartMessageWithCheck(s32 number, const char* file, sead::IDelegateR<bool>* check, bool isNoName,
                                               bool isClose, u8 waitIcon); // 0x00236C00
     // the check: the other players are ready (none without other players) / the save step is done
     s32 StartMessageSync(s32 number, const char* file, bool isNoName, bool isClose); // 0x00238068
@@ -654,12 +654,12 @@ public:
     bool UpdateError(); // 0x00238588
 
     // the games
-    DECOMP_NOINLINE static bool StartAtch(AcNpc* npc); // 0x00238440
-    DECOMP_NOINLINE bool StartAtchHook(); // 0x0023846C
+    static bool StartAtch(AcNpc* npc); // 0x00238440
+    bool StartAtchHook(); // 0x0023846C
     void OnQuizPageEnd(u8 value); // 0x0023768C
     void OnQuizQuestion(u8 value); // 0x00238A24
     void OnQuizChoice(const script::ChoiceItem* item, s32 cursor); // 0x0023873C
-    DECOMP_NOINLINE s32 OnGameEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00238D38
+    s32 OnGameEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00238D38
     s32 EventJanken(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00231D14
     s32 EventAtch(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x00231DA8
     s32 Branch96Janken(u32* index, const libms::FlowNodeBranch& node); // 0x00237BC8

@@ -16,9 +16,8 @@ public:
     // the URL of the probe with the shortest round trip time; finished when no probe is pending
     void Update(); // 0x00360F9C (name is ours)
 
-    u8 m_Unknown0x00[0x1C];          // 0x00 (unknown base)
-    qList<StationURL>::Node* m_pURLs; // 0x1C (the head node of the URLs of the station)
-    u32 m_Unknown0x20;               // 0x20
+    u8 m_Unknown0x00[0xC];           // 0x00 (unknown base)
+    qList<StationURL> m_URLs;        // 0x0C (the URLs of the station)
     StationURL m_URL;                // 0x24 (the chosen URL)
     u32 m_RoundTripTime;             // 0x8C (of the chosen URL; -1: none)
     u32 m_Unknown0x90;               // 0x90

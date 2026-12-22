@@ -9,18 +9,6 @@ nn::nex::RendezVousLogoutOperation::~RendezVousLogoutOperation()
     // nothing to do
 }
 
-// 0x0072D9A8 slot 0x0C
-u32 nn::nex::RendezVousLogoutOperation::GetTypeImpl() const
-{
-    return TYPE;
-}
-
-// 0x0072D97C slot 0x10
-const wchar_t* nn::nex::RendezVousLogoutOperation::GetName() const
-{
-    return L"RendezVousLogout";
-}
-
 // 0x003B85D4 slot 0x14
 void nn::nex::RendezVousLogoutOperation::vf_0x14()
 {

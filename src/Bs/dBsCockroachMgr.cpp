@@ -24,7 +24,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvHouse.h"
 #include "Sv/dSvProcExtern.h"
-#include <cstring>
+#include <string.h>
 
 // 0x0094FE3C
 u8 BsCockroachMgr::s_Unknown94FE3C;
@@ -55,7 +55,7 @@ const u32 NET_STATE_UNKNOWN_26 = 4;
 const u32 NET_STATE_POSITION_SCALE = 4;
 
 // the cockroach data of the house of the current stage and its room
-DECOMP_ALWAYS_INLINE SvCockroachData* GetRoomData(u8* room)
+inline SvCockroachData* GetRoomData(u8* room)
 {
     const FieldName field = ::GetFieldName(stage::GetCurrent());
     *room = Func6FBC1C(field);
@@ -63,7 +63,7 @@ DECOMP_ALWAYS_INLINE SvCockroachData* GetRoomData(u8* room)
 }
 
 // the first netgame state of the room of the current stage
-DECOMP_ALWAYS_INLINE u32 GetNetStateBase()
+inline u32 GetNetStateBase()
 {
     const FieldName field = ::GetFieldName(stage::GetCurrent());
     const u8 room = Func6FBC1C(field);
@@ -75,7 +75,7 @@ DECOMP_ALWAYS_INLINE u32 GetNetStateBase()
 }
 
 // the states of the stage control
-DECOMP_ALWAYS_INLINE void ReadNetStates(BsCockroachMgr* mgr)
+inline void ReadNetStates(BsCockroachMgr* mgr)
 {
     const u32 base = GetNetStateBase();
     for (u32 i = 0; i < BsCockroachMgr::COCKROACH_NUM; i++) {
@@ -84,7 +84,7 @@ DECOMP_ALWAYS_INLINE void ReadNetStates(BsCockroachMgr* mgr)
 }
 
 // the cockroaches of the room: the actors after the initialization, else the save data
-DECOMP_ALWAYS_INLINE u32 GetCockroachNum(BsCockroachMgr* mgr)
+inline u32 GetCockroachNum(BsCockroachMgr* mgr)
 {
     if (mgr->m_InitState == BsCockroachMgr::INIT_STATE_DONE) {
         u32 num = 0;
@@ -101,7 +101,7 @@ DECOMP_ALWAYS_INLINE u32 GetCockroachNum(BsCockroachMgr* mgr)
 }
 
 // the members of an actor
-DECOMP_ALWAYS_INLINE CockroachFields* GetFields(AcCockroach* cockroach)
+inline CockroachFields* GetFields(AcCockroach* cockroach)
 {
     return reinterpret_cast<CockroachFields*>(cockroach);
 }
@@ -250,8 +250,8 @@ bool BsCockroachMgr::RemoveCockroach(u32* total, u32 /* sender */, u8 stage, u32
 void BsCockroachMgr::CreateCockroaches(u32 num)
 {
     // the free units of the room: on the floor and on other heights (furniture)
-    u32 floorUnits[ROOM_UNIT_NUM] = {};
-    u32 otherUnits[ROOM_UNIT_NUM] = {};
+    u32 floorUnits[ROOM_UNIT_NUM] = {0};
+    u32 otherUnits[ROOM_UNIT_NUM] = {0};
     u32 floorNum = 0;
     u32 otherNum = 0;
     for (s32 x = 0; x < ROOM_UNIT_WIDTH; x++) {

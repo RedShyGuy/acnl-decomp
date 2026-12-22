@@ -55,7 +55,7 @@ private:
     // a new tune
     void Begin(); // 0x002E83EC
     void MakeUpTune(); // 0x002E84D0
-    DECOMP_ALWAYS_INLINE static s32 GetTunePitch(u8 note);
+    inline static s32 GetTunePitch(u8 note);
 };
 ASSERT_OFFSET(SoundHum, m_pMelody, 0x18);
 ASSERT_OFFSET(SoundHum, m_Tune, 0x2A);

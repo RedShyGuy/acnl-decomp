@@ -4,8 +4,8 @@
 #include "Other/dSeadParticle.h"
 #include "graphic/dShadow.h"
 
-#include <cfloat>
-#include <cmath>
+#include <float.h>
+#include <math.h>
 #include "Ac/dAcPlayer.h"
 #include "Bank/bank_Extern.h"
 #include "Human/dHumanAnimName.h"
@@ -56,7 +56,7 @@ inline f32 GetAnimFrameSize(u16 id)
 }
 
 // (inline) a morph animation of the human animation table on model (Initialize)
-DECOMP_ALWAYS_INLINE void BuildMorphAnim(g3d::MorphSkeletalAnim* anim, g3d::SkeletalModel* model, u16 id,
+inline void BuildMorphAnim(g3d::MorphSkeletalAnim* anim, g3d::SkeletalModel* model, u16 id,
                                          ssys::ma::HeapAllocator* allocator, s32 playMode, f32 speed)
 {
     anim->Build(model, Func770970(&g_HumanAnimTable, id)->anim0, allocator, 0);
@@ -65,7 +65,7 @@ DECOMP_ALWAYS_INLINE void BuildMorphAnim(g3d::MorphSkeletalAnim* anim, g3d::Skel
 }
 
 // (inline) the body of ToolBank::GetFieldItemKind (GetGroundHeightNear has three copies of it)
-DECOMP_ALWAYS_INLINE s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
+inline s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
 {
     s32 x;
     s32 z;
@@ -82,7 +82,7 @@ DECOMP_ALWAYS_INLINE s32 GetFieldItemKindImpl(const nn::math::VEC3* position)
 }
 
 // (inline) the height of the ground at unit position for GetGroundHeightNear: the field item there decides the margin
-DECOMP_ALWAYS_INLINE f32 GetHeightWithFieldItem(const nn::math::VEC3* unitPosition, f32 base, f32 height, f32 lowMargin,
+inline f32 GetHeightWithFieldItem(const nn::math::VEC3* unitPosition, f32 base, f32 height, f32 lowMargin,
                                                 f32 highMargin)
 {
     const s32 kind = GetFieldItemKindImpl(unitPosition);

@@ -80,14 +80,14 @@ const u8 s_Categories[] = {
 };
 
 // the item of a unit of a room
-DECOMP_ALWAYS_INLINE const SvFgName* GetItem(SvRoom* room, s32 x, s32 z, u32 layer)
+inline const SvFgName* GetItem(SvRoom* room, s32 x, s32 z, u32 layer)
 {
     return room->Func721010(x, z, layer);
 }
 
 // a mannequin: the function for each of its six clothes (those of the mannequin of the player); false: no mannequin
 template <typename T>
-DECOMP_ALWAYS_INLINE bool ForEachClothes(const SvFgName* item, u32 saveNo, T& func)
+inline bool ForEachClothes(const SvFgName* item, u32 saveNo, T& func)
 {
     if (!IsMannequin(item)) {
         return false;
@@ -174,7 +174,7 @@ struct FengShuiCounter {
 };
 
 // the items of a room that a series rule counts
-DECOMP_ALWAYS_INLINE void AddSeriesItem(ItemSet* items, const SvFgName* item, u32 series)
+inline void AddSeriesItem(ItemSet* items, const SvFgName* item, u32 series)
 {
     const item::ParamItemEntry* entry = item::GetParamItemEntry(*item);
     if (entry != NULL && item::GetSeriesOfEntry(entry) == series) {
@@ -182,7 +182,7 @@ DECOMP_ALWAYS_INLINE void AddSeriesItem(ItemSet* items, const SvFgName* item, u3
     }
 }
 
-DECOMP_ALWAYS_INLINE void CollectSeriesItems(ItemSet* items, SvRoom* room, u32 series)
+inline void CollectSeriesItems(ItemSet* items, SvRoom* room, u32 series)
 {
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
         for (s32 z = 0; z < FLOOR_UNITS; z++) {
@@ -197,7 +197,7 @@ DECOMP_ALWAYS_INLINE void CollectSeriesItems(ItemSet* items, SvRoom* room, u32 s
 }
 
 // the themes of the items of a room, its wallpaper and its flooring; the flooring matches the wallpaper (1) or not
-DECOMP_ALWAYS_INLINE u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveNo)
+inline u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveNo)
 {
     ThemeAdder add = {themes};
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
@@ -228,7 +228,7 @@ DECOMP_ALWAYS_INLINE u32 CountThemes(ThemeCount* themes, SvRoom* room, u32 saveN
 }
 
 // an item of a room for the comments of Lyle by its points
-DECOMP_ALWAYS_INLINE void AddCommentItem(u16 (*ids)[COMMENT_ITEM_MAX], u32* counts, const SvFgName* item)
+inline void AddCommentItem(u16 (*ids)[COMMENT_ITEM_MAX], u32* counts, const SvFgName* item)
 {
     SvFgName copy(*item);
     copy.Func6BB17C();
@@ -257,7 +257,7 @@ DECOMP_ALWAYS_INLINE void AddCommentItem(u16 (*ids)[COMMENT_ITEM_MAX], u32* coun
 }
 
 // a random rank with items (COMMENT_RANK_NUM: none)
-DECOMP_ALWAYS_INLINE u32 PickCommentRank(const u32* counts)
+inline u32 PickCommentRank(const u32* counts)
 {
     u8 ranks[COMMENT_RANK_NUM];
     u32 num = 0;
@@ -283,7 +283,7 @@ const u32 CLUTTER_COMMENT_MIN = 10;
 const u8 BONUS_CHOICE_HAPPY_ITEMS = 1;
 
 // the category of the item parameters (out of range: 0)
-DECOMP_ALWAYS_INLINE u32 GetCategoryOfEntry(const item::ParamItemEntry* entry)
+inline u32 GetCategoryOfEntry(const item::ParamItemEntry* entry)
 {
     u32 category = entry->type & 15;
     if (category >= item::FTR_CATEGORY_NUM) {
@@ -308,7 +308,7 @@ struct ColorItemCollector {
 };
 
 // the furniture of a category for a comment
-DECOMP_ALWAYS_INLINE void AddCategoryItem(u16* ids, u32* num, const SvFgName* item, u32 category)
+inline void AddCategoryItem(u16* ids, u32* num, const SvFgName* item, u32 category)
 {
     if (!item->IsUsual() || !item->Func30B658()) {
         return;
@@ -320,7 +320,7 @@ DECOMP_ALWAYS_INLINE void AddCategoryItem(u16* ids, u32* num, const SvFgName* it
 }
 
 // the furniture at x, z of the room faces the wall it stands at (EvaluateClutter)
-DECOMP_ALWAYS_INLINE bool IsFacingWall(const SvFgName* item, SvPlayerHouse* house, u32 roomIndex, s32 x, s32 z)
+inline bool IsFacingWall(const SvFgName* item, SvPlayerHouse* house, u32 roomIndex, s32 x, s32 z)
 {
     SvFgName copy(*item);
     bool isFacingWall = false;
@@ -349,7 +349,7 @@ DECOMP_ALWAYS_INLINE bool IsFacingWall(const SvFgName* item, SvPlayerHouse* hous
 
 // the furniture of a necessity category (seats, dressers, wardrobes, tables, beds) of the series (item::SERIES_NUM:
 // any series)
-DECOMP_ALWAYS_INLINE bool IsNecessityOfSeries(const SvFgName* item, u32 series)
+inline bool IsNecessityOfSeries(const SvFgName* item, u32 series)
 {
     SvFgName copy(*item);
     const item::ParamItemEntry* entry = item::GetParamItemEntry(copy);
@@ -555,7 +555,7 @@ void EvaluateHappyItems(u32* points, u32 saveNo)
 // 0x006FCC94 (name is ours)
 void Evaluate(SvHhaEvaluation* evaluation, u32 saveNo)
 {
-    bool isFulfilled[ADVICE_NUM + 1] = {};
+    bool isFulfilled[ADVICE_NUM + 1] = {0};
     RoomPoints rooms[6];
     SvPlayerHouse* house = GetGardenPlus()->data.townData.playerHouses.Get(saveNo);
     for (u32 i = 0; i < 6; i++) {
@@ -749,7 +749,7 @@ void EvaluateThemeChallenge(SvHhaEvaluation* evaluation, u32 saveNo)
 {
     u32 theme = evaluation->currentHouseTheme;
     bool isFulfilled[ADVICE_NUM + 1];
-    __builtin_memset(isFulfilled, true, sizeof(isFulfilled));
+    memset(isFulfilled, true, sizeof(isFulfilled));
     isFulfilled[ADVICE_THEMES] = false;
     isFulfilled[ADVICE_NECESSITIES] = false;
     isFulfilled[ADVICE_NEATNESS] = true;
@@ -918,7 +918,7 @@ void EvaluateSet(RoomPoints* points, SvRoom* room, u32 series)
 void ChooseCommentItems(SvHhaEvaluation* evaluation, SvRoom* room)
 {
     u16 ids[COMMENT_RANK_NUM][COMMENT_ITEM_MAX];
-    u32 counts[COMMENT_RANK_NUM] = {};
+    u32 counts[COMMENT_RANK_NUM] = {0};
     for (s32 x = 0; x < FLOOR_UNITS; x++) {
         for (s32 z = 0; z < FLOOR_UNITS; z++) {
             AddCommentItem(ids, counts, GetItem(room, x, z, 0));
@@ -1466,7 +1466,7 @@ void EvaluateItemPoints(RoomPoints* points, SvRoom* room, u32 saveNo)
 void EvaluateNecessities(u32* points, u8* series, SvPlayerHouse* house, bool isStrict)
 {
     // the necessity categories of each series and of all items (a bit per category)
-    u8 seriesCategories[item::SERIES_NUM] = {};
+    u8 seriesCategories[item::SERIES_NUM] = {0};
     u8 categories = 0;
     for (u32 i = 0; i < 6; i++) {
         SvRoom* room = static_cast<SvRoom*>(Func30521C(house, static_cast<u8>(i)));

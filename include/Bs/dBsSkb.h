@@ -47,7 +47,7 @@ public:
     // the key sets (m_KeySetKind, m_RequestedKeySet)
     // the result of the NG word check of a letter / of the bulletin board (m_TextCheck of BsMenuLetterMgr /
     // BsMenuBbsEditer)
-    enum TextCheckResult : u8
+    enum TextCheckResult
     {
         TEXT_CHECK_NG = 0,
         TEXT_CHECK_OK = 1,
@@ -64,12 +64,12 @@ public:
 
     BsSkb(); // 0x00581870
     // 0x00581AA0 (deleting dtor)
-    ~BsSkb() override; // 0x00581AB8 slot 0x00
-    oml::framework::Result Initialize() override; // 0x0057FDF4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0058100C slot 0x18
-    oml::framework::Result Calc() override; // 0x00580E0C slot 0x24
-    oml::framework::Result Draw() override; // 0x0057FDB8 slot 0x30
-    void OnClose() override; // 0x0057C900 slot 0x44
+    ~BsSkb(); // 0x00581AB8 slot 0x00
+    oml::framework::Result Initialize(); // 0x0057FDF4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0058100C slot 0x18
+    oml::framework::Result Calc(); // 0x00580E0C slot 0x24
+    oml::framework::Result Draw(); // 0x0057FDB8 slot 0x30
+    void OnClose(); // 0x0057C900 slot 0x44
 
     // the key set of the kind is made and becomes the current one
     bool ChangeKeySet(s32 kind); // 0x0057C9A8

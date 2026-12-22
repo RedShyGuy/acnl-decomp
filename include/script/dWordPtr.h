@@ -10,7 +10,7 @@ namespace script {
 class WordPtr : public ::script::IWord
 {
 public:
-    DECOMP_EMIT_COPY WordPtr() : m_pBuffer(NULL), m_Size(0) {} // 0x005FDA6C
+    WordPtr() : m_pBuffer(NULL), m_Size(0) {} // 0x005FDA6C
     WordPtr(char16* buffer, u32 size); // 0x003081E8 (the stub name of symbols.json is WordPtr())
     virtual ~WordPtr(); // 0x00308368 slot 0x00 | libgarden
     // 0x005FDA88 slot 0x04 (deleting dtor)
@@ -24,12 +24,12 @@ public:
     virtual void Fill(char16 c, u32 num); // 0x005FD980 slot 0x20
 
     // (inline)
-    DECOMP_EMIT_COPY void Set(char16* buffer, u32 size) // 0x005FDA4C
+    void Set(char16* buffer, u32 size) // 0x005FDA4C
     {
         m_pBuffer = buffer;
         m_Size = size;
     }
-    DECOMP_EMIT_COPY void Set(const WordPtr& word) // 0x005FDA58
+    void Set(const WordPtr& word) // 0x005FDA58
     {
         m_pBuffer = word.m_pBuffer;
         m_Size = word.m_Size;

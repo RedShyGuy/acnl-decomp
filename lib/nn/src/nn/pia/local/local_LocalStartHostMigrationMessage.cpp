@@ -1,7 +1,7 @@
 #include "nn/pia/local/local_LocalStartHostMigrationMessage.h"
 #include "nn/pia/local/local_LocalNetworkManager.h"
 #include "pead/peadHashCrc16.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {

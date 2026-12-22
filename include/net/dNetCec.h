@@ -80,7 +80,7 @@ extern nn::cec::CTR::MessageBox* s_pMessageBox;
 extern sead::ExpHeap* s_pHeap;
 
 // the message box and the heap go
-DECOMP_EMIT_COPY inline void Destroy() // 0x00132954
+inline void Destroy() // 0x00132954
 {
     if (s_pMessageBox != NULL) {
         delete s_pMessageBox;

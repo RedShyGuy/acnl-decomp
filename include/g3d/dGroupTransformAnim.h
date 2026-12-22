@@ -34,13 +34,13 @@ public:
     }
     virtual ~GroupTransformAnim(); // 0x004F08F4 slot 0x00
     // 0x004F08E4 (deleting dtor)
-    DECOMP_EMIT_COPY virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00746F94 slot 0x08
+    virtual const nw::gfx::TypeInfo* GetRuntimeTypeInfo() const { return &s_TypeInfo; } // 0x00746F94 slot 0x08
     // (not bound to a group: the evaluators are)
-    u32 TryBind(nw::gfx::AnimGroup* pAnimGroup) override; // 0x004F08BC slot 0x0C
-    void Release() override; // 0x004F08B8 slot 0x10
+    u32 TryBind(nw::gfx::AnimGroup* pAnimGroup); // 0x004F08BC slot 0x0C
+    void Release(); // 0x004F08B8 slot 0x10
     // the frames of the evaluators; an evaluator whose morph has ended gives its members back to evaluator 0
-    void UpdateFrame() override; // 0x004F06DC slot 0x14
-    DECOMP_EMIT_COPY virtual const nw::anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x00746FA0 slot 0x18
+    void UpdateFrame(); // 0x004F06DC slot 0x14
+    virtual const nw::anim::AnimResult* GetResult(void* pTarget, int memberIdx) const // 0x00746FA0 slot 0x18
     {
         const u8 entry = m_pMemberEvaluators[memberIdx];
         const MorphTransformAnimEvaluator* evaluator = m_pEvaluators[entry & EVALUATOR_MASK];
@@ -53,7 +53,7 @@ public:
         }
         return static_cast<const nw::anim::AnimResult*>(pTarget);
     }
-    DECOMP_EMIT_COPY virtual bool HasMemberAnim(int memberIdx) const // 0x00746F40 slot 0x1C
+    virtual bool HasMemberAnim(int memberIdx) const // 0x00746F40 slot 0x1C
     {
         for (s32 i = 0; i < EVALUATOR_COUNT; i++) {
             if (m_pEvaluators[i] != NULL && m_pEvaluators[i]->HasMemberAnim(memberIdx)) {
@@ -62,7 +62,7 @@ public:
         }
         return false;
     }
-    void UpdateCache() override; // 0x004F06A4 slot 0x20
+    void UpdateCache(); // 0x004F06A4 slot 0x20
 
     // the members of evaluatorIdx start to morph into it (duration 0 or less: at once)
     void StartMorph(s32 evaluatorIdx, u8 type, f32 duration); // 0x004F07B8

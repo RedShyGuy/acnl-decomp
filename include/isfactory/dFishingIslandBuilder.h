@@ -12,7 +12,7 @@ public:
     FishingIslandBuilder(Field* field, sead::Random* random, TourData* tourData) : IslandBuilder(field, random, tourData)
     {
     }
-    ~FishingIslandBuilder() override;
+    ~FishingIslandBuilder();
 };
 ASSERT_SIZE(FishingIslandBuilder, 0x10);
 } // namespace isfactory

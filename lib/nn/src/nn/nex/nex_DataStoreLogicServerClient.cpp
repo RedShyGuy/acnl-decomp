@@ -415,7 +415,7 @@ bool nn::nex::DataStoreLogicServerClient::ChangeMetasV1(nn::nex::ProtocolCallCon
 bool nn::nex::DataStoreLogicServerClient::RateObject(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStoreRatingTarget& target,
                                                      const nn::nex::DataStoreRateObjectParam& param, nn::nex::DataStoreRatingInfo* pRating)
 {
-    bool fetchRatings = pRating != nullptr;
+    bool fetchRatings = pRating != NULL;
     return m_Protocol.CallRateObject(pContext, target, param, fetchRatings, pRating);
 }
 
@@ -426,7 +426,7 @@ bool nn::nex::DataStoreLogicServerClient::RateObject(nn::nex::ProtocolCallContex
 {
     qVector<DataStoreRateObjectParam> params;
     params.push_back(param);
-    bool fetchRatings = pRatings != nullptr;
+    bool fetchRatings = pRatings != NULL;
     return m_Protocol.CallRateObjects(pContext, targets, params, transactional, fetchRatings, pRatings, pResults);
 }
 
@@ -435,7 +435,7 @@ bool nn::nex::DataStoreLogicServerClient::RateObject(nn::nex::ProtocolCallContex
                                                      const nn::nex::qVector<nn::nex::DataStoreRateObjectParam>& params, bool transactional,
                                                      nn::nex::qVector<nn::nex::DataStoreRatingInfo>* pRatings, nn::nex::qVector<nn::nex::qResult>* pResults)
 {
-    bool fetchRatings = pRatings != nullptr;
+    bool fetchRatings = pRatings != NULL;
     return m_Protocol.CallRateObjects(pContext, targets, params, transactional, fetchRatings, pRatings, pResults);
 }
 
@@ -448,7 +448,7 @@ bool nn::nex::DataStoreLogicServerClient::RateObjectsWithPosting(nn::nex::Protoc
 {
     // (the original also checks that the post parameters have the rating slots of the targets; the
     // result of the check was only logged in this build)
-    bool fetchRatings = pRatings != nullptr;
+    bool fetchRatings = pRatings != NULL;
     return m_Protocol.CallRateObjectsWithPosting(pContext, targets, rateParams, postParams, transactional, fetchRatings, pRatings, pResults);
 }
 
@@ -481,7 +481,7 @@ bool nn::nex::DataStoreLogicServerClient::RateObjectWithPosting(nn::nex::Protoco
     if (!hasSlot) {
         return false;
     }
-    bool fetchRatings = pRating != nullptr;
+    bool fetchRatings = pRating != NULL;
     return m_Protocol.CallRateObjectWithPosting(pContext, target, rateParam, postParam, fetchRatings, pRating);
 }
 
@@ -492,7 +492,7 @@ bool nn::nex::DataStoreLogicServerClient::ResetRatings(nn::nex::ProtocolCallCont
     qVector<u64> dataIds;
     dataIds.push_back(dataId);
     bool transactional = true;
-    return m_Protocol.CallResetRatings(pContext, dataIds, transactional, nullptr);
+    return m_Protocol.CallResetRatings(pContext, dataIds, transactional, NULL);
 }
 
 // 0x003B9634 slot 0x20
@@ -539,32 +539,18 @@ nn::nex::DataStoreLogicServerClient::~DataStoreLogicServerClient()
     nn::cfg::CTR::Finalize();
 }
 
-// 0x0072DDA0 slot 0x104
-// 0x00775514 (thunk)
-u32 nn::nex::DataStoreLogicServerClient::GetPrincipalId()
-{
-    return m_pDefaultCredentials != nullptr ? m_pDefaultCredentials->m_PrincipalId : 0;
-}
-
-// 0x0072DDB0 slot 0x108
-// 0x00775524 (thunk)
-bool nn::nex::DataStoreLogicServerClient::UsesConnection()
-{
-    return true;
-}
-
 // 0x0072D9B0
 void nn::nex::DataStoreLogicServerClient::SetCTRExtraData(nn::nex::qVector<nn::nex::String>* pExtraData)
 {
     const u32 EXTRA_DATA_COUNT = 6;
-    pExtraData->ResizeInline(EXTRA_DATA_COUNT, String(L""));
+    pExtraData->resize(EXTRA_DATA_COUNT, String(L""));
     (*pExtraData)[0] = L"CTR";
     StringStream stream;
     nn::cfg::CTR::CfgRegionCode region = nn::cfg::CTR::GetRegion();
     stream << static_cast<int>(region);
     (*pExtraData)[1] = stream.m_pBuffer;
     const char* pRegion = nn::cfg::CTR::GetRegionCodeA3(region);
-    if (pRegion != nullptr) {
+    if (pRegion != NULL) {
         (*pExtraData)[2] = pRegion;
     }
     stream.Clear();

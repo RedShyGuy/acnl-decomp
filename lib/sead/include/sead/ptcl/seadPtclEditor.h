@@ -128,7 +128,7 @@ public:
     virtual void onRemoveEmitterSet(PtclProjectEmitterSet* set); // 0x0054EB44 slot 0x0C
 
     // kills the emitter sets of the preview (or lets them fade out)
-    DECOMP_NOINLINE void stopPreview(bool kill); // 0x0054E778 | mk7dlp:bytes [tier B]
+    void stopPreview(bool kill); // 0x0054E778 | mk7dlp:bytes [tier B]
     // creates the emitter sets of the project again (name is ours)
     void startPreview(bool kill); // 0x0054E9B8
     // what the project has bound to resource

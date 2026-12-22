@@ -2,7 +2,7 @@
 #include "ftr/dFtrApi.h"
 #include "Ac/dAcFtrAudio.h"
 #include "Ac/dAcFtrExtern.h"
-#include <cstring>
+#include <string.h>
 #include "Audio/bgm/dBgmRequestMgr.h"
 #include "Audio/dAudioObjFurnitureBase.h"
 #include "Bs/dBsFtrMgr.h"
@@ -34,7 +34,7 @@ namespace {
 const u32 MENU_WAIT_FRAMES = 40;
 
 // the songs a player has: a bit per song (SvPlayer::addedSongs; inline in the original)
-DECOMP_ALWAYS_INLINE u32 CountOwnedSongs(const u32* songs)
+inline u32 CountOwnedSongs(const u32* songs)
 {
     u32 count = 0;
     u32 n = 0;
@@ -51,16 +51,16 @@ DECOMP_ALWAYS_INLINE u32 CountOwnedSongs(const u32* songs)
     }
     return count;
 }
-DECOMP_ALWAYS_INLINE bool HasSong(const u32* songs, u32 song)
+inline bool HasSong(const u32* songs, u32 song)
 {
     return song <= AcFtrAudio::SONG_NUM - 1 && ((songs[song >> 5] >> (song & 31)) & 1);
 }
-DECOMP_ALWAYS_INLINE SvFgName MakeSongItem(s32 song)
+inline SvFgName MakeSongItem(s32 song)
 {
     return SvFgName(static_cast<SvFgName::ID>(SvFgName::NAME_KK_CHORALE + song));
 }
 // the songs the player does not have are removed from the set
-DECOMP_ALWAYS_INLINE void RemoveMissingSongs(SvFgNameSet* set, const u32* songs)
+inline void RemoveMissingSongs(SvFgNameSet* set, const u32* songs)
 {
     for (u32 i = 0; i < AcFtrAudio::SONG_NUM; i++) {
         if (!HasSong(songs, i)) {
@@ -71,7 +71,7 @@ DECOMP_ALWAYS_INLINE void RemoveMissingSongs(SvFgNameSet* set, const u32* songs)
 }
 
 // the music of the room of the stage is cleared (inline in BeginClear and StopMusic)
-DECOMP_ALWAYS_INLINE void ClearRoomMusic(stage::Name stage)
+inline void ClearRoomMusic(stage::Name stage)
 {
     SvRoom* room = Func6FA758(stage);
     if (room == NULL) {
@@ -89,17 +89,17 @@ DECOMP_ALWAYS_INLINE void ClearRoomMusic(stage::Name stage)
 }
 
 // this console decides the music of the stage (inline in the original)
-DECOMP_ALWAYS_INLINE bool IsMusicControl()
+inline bool IsMusicControl()
 {
     return !netgame::IsMultiPlayer() || (netgame::IsMultiPlayer() && netgame::IsStageControl());
 }
-DECOMP_ALWAYS_INLINE bool IsMusicControl(stage::Name stage)
+inline bool IsMusicControl(stage::Name stage)
 {
     return !netgame::IsMultiPlayer() || (netgame::IsMultiPlayer() && netgame::IsStageControl(stage));
 }
 
 // the animations of the stereos 39 and 40 when they are switched off / on (inline in the begin functions)
-DECOMP_ALWAYS_INLINE void PlayOffAnims(AcFtrAudio* ftr)
+inline void PlayOffAnims(AcFtrAudio* ftr)
 {
     const u8 kind = ftr->GetFtrKind();
     if (kind == AcFtr::FTR_KIND_AUDIO_39) {
@@ -109,7 +109,7 @@ DECOMP_ALWAYS_INLINE void PlayOffAnims(AcFtrAudio* ftr)
         ftr->SetAnimSpeed(31, -1.0f);
     }
 }
-DECOMP_ALWAYS_INLINE void PlayOnAnims(AcFtrAudio* ftr)
+inline void PlayOnAnims(AcFtrAudio* ftr)
 {
     const u8 kind = ftr->GetFtrKind();
     if (kind == AcFtr::FTR_KIND_AUDIO_39) {
@@ -119,7 +119,7 @@ DECOMP_ALWAYS_INLINE void PlayOnAnims(AcFtrAudio* ftr)
         ftr->PlayAnimsFromEnd(0, 0, 31, 1.0f);
     }
 }
-DECOMP_ALWAYS_INLINE void UpdateOffAnims(AcFtrAudio* ftr)
+inline void UpdateOffAnims(AcFtrAudio* ftr)
 {
     const u8 kind = ftr->GetFtrKind();
     if (kind == AcFtr::FTR_KIND_AUDIO_39) {
@@ -130,7 +130,7 @@ DECOMP_ALWAYS_INLINE void UpdateOffAnims(AcFtrAudio* ftr)
 }
 
 // the song of the room plays (UpdatePlay and UpdateSyncPlay are two copies)
-DECOMP_ALWAYS_INLINE void UpdatePlaying(AcFtrAudio* ftr)
+inline void UpdatePlaying(AcFtrAudio* ftr)
 {
     ftr->UpdateAnims(31, -10.0f);
     ftr->m_DayNight.Set(true, true, false);

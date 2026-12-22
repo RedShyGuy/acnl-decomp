@@ -20,7 +20,7 @@ bool nn::pia::inet::NatProbeList::ProcessProbe(const nn::pia::transport::Station
     common::Time now;
     now.SetNow();
     NatProbe* pProbe = FindByConnectionId(location.m_StationKey);
-    if (pProbe != nullptr) {
+    if (pProbe != NULL) {
         bool isUpdated = pProbe->UpdateTargetAddress(location);
         removeDifferentConnectionIdAndSameAddressPortProbes(pProbe->m_Location);
         pProbe->m_UpdateTime = now;
@@ -37,7 +37,7 @@ bool nn::pia::inet::NatProbeList::ProcessProbe(const nn::pia::transport::Station
 void nn::pia::inet::NatProbeList::ProcessProbeReply(const nn::pia::transport::StationLocation& location, nn::pia::common::Time sendTime, unsigned char kind)
 {
     NatProbe* pProbe = FindByAddressAndConnectionId(location);
-    if (pProbe == nullptr) {
+    if (pProbe == NULL) {
         location.Trace(TRACE_FLAG);
         return;
     }
@@ -56,24 +56,24 @@ void nn::pia::inet::NatProbeList::ProcessProbeReply(const nn::pia::transport::St
 // 0x003E4794 | fefates:bytes [tier B]
 nn::pia::inet::NatProbe* nn::pia::inet::NatProbeList::FindByConnectionId(unsigned int connectionId)
 {
-    for (Node* node = Begin(); node != End(); node = Advance(node)) {
-        if (node->m_Value.m_Location.m_StationKey == connectionId) {
-            return &node->m_Value;
+    for (Iterator it = Begin(); it != End(); ++it) {
+        if (it->m_Location.m_StationKey == connectionId) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003E47C4 | fefates:bytes [tier B]
 void nn::pia::inet::NatProbeList::removeNotReceivedProbes(unsigned int connectionId)
 {
-    for (Node* node = Begin(); node != End();) {
-        NatProbe* pProbe = &node->m_Value;
+    for (Iterator it = Begin(); it != End();) {
+        NatProbe* pProbe = &*it;
         if (pProbe->m_UpdateTime.m_Tick == 0 && pProbe->m_Location.m_StationKey == connectionId) {
-            node = Advance(node);
+            ++it;
             RemoveProbe(pProbe);
         } else {
-            node = Advance(node);
+            ++it;
         }
     }
 }
@@ -82,9 +82,9 @@ void nn::pia::inet::NatProbeList::removeNotReceivedProbes(unsigned int connectio
 bool nn::pia::inet::NatProbeList::RemoveProbesByConnectionId(unsigned int connectionId)
 {
     bool isRemoved = false;
-    for (Node* node = Begin(); node != End();) {
-        NatProbe* pProbe = &node->m_Value;
-        node = Advance(node);
+    for (Iterator it = Begin(); it != End();) {
+        NatProbe* pProbe = &*it;
+        ++it;
         if (pProbe->m_Location.m_StationKey == connectionId) {
             RemoveProbe(pProbe);
             isRemoved = true;
@@ -96,40 +96,40 @@ bool nn::pia::inet::NatProbeList::RemoveProbesByConnectionId(unsigned int connec
 // 0x003E4900 | fefates:bytes [tier B]
 nn::pia::inet::NatProbe* nn::pia::inet::NatProbeList::FindByAddressAndConnectionId(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End(); node = Advance(node)) {
-        if (node->m_Value.m_Location.m_StationAddress.m_InetAddress.m_Address == location.m_StationAddress.m_InetAddress.m_Address &&
-            node->m_Value.m_Location.m_StationKey == location.m_StationKey) {
-            return &node->m_Value;
+    for (Iterator it = Begin(); it != End(); ++it) {
+        if (it->m_Location.m_StationAddress.m_InetAddress.m_Address == location.m_StationAddress.m_InetAddress.m_Address &&
+            it->m_Location.m_StationKey == location.m_StationKey) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003E4958 | fefates:bytes [tier B]
 nn::pia::inet::NatProbe* nn::pia::inet::NatProbeList::FindByAddressPortAndConnectionId(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End(); node = Advance(node)) {
-        if (node->m_Value.m_Location.m_StationAddress.m_InetAddress.GetKey() == location.m_StationAddress.m_InetAddress.GetKey() &&
-            node->m_Value.m_Location.m_StationKey == location.m_StationKey) {
-            return &node->m_Value;
+    for (Iterator it = Begin(); it != End(); ++it) {
+        if (it->m_Location.m_StationAddress.m_InetAddress.GetKey() == location.m_StationAddress.m_InetAddress.GetKey() &&
+            it->m_Location.m_StationKey == location.m_StationKey) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003E49CC | fefates:bytes [tier B]
 bool nn::pia::inet::NatProbeList::RemoveSameAddressPortAndConnectionIdProbes(const nn::pia::transport::StationLocation& location)
 {
     bool isRemoved = false;
-    for (Node* node = Begin(); node != End();) {
-        NatProbe* pProbe = &node->m_Value;
+    for (Iterator it = Begin(); it != End();) {
+        NatProbe* pProbe = &*it;
         if (pProbe->m_Location.m_StationAddress.m_InetAddress.GetKey() == location.m_StationAddress.m_InetAddress.GetKey() &&
             pProbe->m_Location.m_StationKey == location.m_StationKey) {
-            node = Advance(node);
+            ++it;
             RemoveProbe(pProbe);
             isRemoved = true;
         } else {
-            node = Advance(node);
+            ++it;
         }
     }
     return isRemoved;
@@ -138,14 +138,14 @@ bool nn::pia::inet::NatProbeList::RemoveSameAddressPortAndConnectionIdProbes(con
 // 0x003E4AA0 | fefates:bytes [tier B]
 void nn::pia::inet::NatProbeList::removeDifferentConnectionIdAndSameAddressPortProbes(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End();) {
-        NatProbe* pProbe = &node->m_Value;
+    for (Iterator it = Begin(); it != End();) {
+        NatProbe* pProbe = &*it;
         if (pProbe->m_Location.m_StationKey != location.m_StationKey &&
             pProbe->m_Location.m_StationAddress.m_InetAddress.GetKey() == location.m_StationAddress.m_InetAddress.GetKey()) {
-            node = Advance(node);
+            ++it;
             RemoveProbe(pProbe);
         } else {
-            node = Advance(node);
+            ++it;
         }
     }
 }
@@ -153,14 +153,14 @@ void nn::pia::inet::NatProbeList::removeDifferentConnectionIdAndSameAddressPortP
 // 0x003E4B68 | fefates:bytes [tier B]
 void nn::pia::inet::NatProbeList::removeDifferentPortAndSameAddressAndConnectionIdProbes(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End();) {
-        NatProbe* pProbe = &node->m_Value;
+    for (Iterator it = Begin(); it != End();) {
+        NatProbe* pProbe = &*it;
         if (pProbe->m_Location.m_StationAddress.m_InetAddress.m_Address == location.m_StationAddress.m_InetAddress.m_Address &&
             pProbe->m_Location.m_StationKey == location.m_StationKey) {
-            node = Advance(node);
+            ++it;
             RemoveProbe(pProbe);
         } else {
-            node = Advance(node);
+            ++it;
         }
     }
 }
@@ -182,7 +182,7 @@ bool nn::pia::inet::NatProbeList::AddProbe(const nn::pia::inet::NatProbe& probe)
     } else {
         pProbe = PushBackNew();
     }
-    if (pProbe == nullptr) {
+    if (pProbe == NULL) {
         return false;
     }
     *pProbe = probe;
@@ -190,10 +190,10 @@ bool nn::pia::inet::NatProbeList::AddProbe(const nn::pia::inet::NatProbe& probe)
 }
 
 // 0x003E4E80 | fefates:bytes [tier B]
-nn::pia::inet::NatProbeList::NatProbeList() : m_pNodeBuffer(nullptr)
+nn::pia::inet::NatProbeList::NatProbeList() : m_pNodeBuffer(NULL)
 {
     m_pNodeBuffer = common::NewArray<u8>(PROBE_NUM_MAX * sizeof(Node));
-    if (m_pNodeBuffer != nullptr) {
+    if (m_pNodeBuffer != NULL) {
         Initialize(reinterpret_cast<Node*>(m_pNodeBuffer), PROBE_NUM_MAX);
     }
     Clear();
@@ -207,16 +207,10 @@ nn::pia::inet::NatProbeList::~NatProbeList()
         return;
     }
     Clear();
-    if (m_pNodeBuffer != nullptr) {
+    if (m_pNodeBuffer != NULL) {
         common::DeleteArray(m_pNodeBuffer);
     }
-    m_pNodeBuffer = nullptr;
-}
-
-// 0x0072EFEC slot 0x08
-void nn::pia::inet::NatProbeList::Trace(u64) const
-{
-    // empty (in the original too)
+    m_pNodeBuffer = NULL;
 }
 
 } // namespace inet

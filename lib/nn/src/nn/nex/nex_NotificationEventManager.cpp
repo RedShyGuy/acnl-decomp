@@ -9,13 +9,6 @@
 namespace nn {
 namespace nex {
 namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
 // the events of these types have a time stamp in their string parameter
 const u32 TIMESTAMPED_TYPE_FIRST = 4000;
 const u32 TIMESTAMPED_TYPE_COUNT = 1000;
@@ -37,12 +30,6 @@ nn::nex::NotificationEventManager::~NotificationEventManager()
     // nothing to do: the members and bases are destroyed by the compiler
 }
 
-// 0x0072D548 slot 0x4C
-nn::nex::Protocol* nn::nex::NotificationEventManager::Clone()
-{
-    return new NotificationEventManager(this);
-}
-
 // 0x003B4EA4 slot 0x5C
 void nn::nex::NotificationEventManager::ProcessNotificationEvent(const nn::nex::NotificationEvent& event)
 {
@@ -55,7 +42,7 @@ void nn::nex::NotificationEventManager::ProcessNotificationEvent(unsigned int pr
     if (m_PrincipalId != principalId || m_ConnectionId != connectionId || !IsEventValid(event)) {
         return;
     }
-    for (std::set<NotificationEventHandler*>::iterator it = m_Handlers.begin(); it != m_Handlers.end(); ++it) {
+    for (qSet<NotificationEventHandler*>::iterator it = m_Handlers.begin(); it != m_Handlers.end(); ++it) {
         if (event.m_uiType / 1000 != TYPE_0x115 || m_Unknown0x80) {
             (*it)->ProcessNotificationEvent(event);
         }
@@ -76,17 +63,17 @@ bool nn::nex::NotificationEventManager::IsEventValid(const nn::nex::Notification
         return true;
     }
     // the last event with the same first parameter
-    for (qList<NotificationEvent>::Node* pNode = m_RecentEvents.GetFirst(); !m_RecentEvents.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (event.m_uiParam1 == pNode->m_Value.m_uiParam1) {
-            if (pNode->m_Value.m_strParam.ToUInt64() >= time) {
+    for (qList<NotificationEvent>::iterator it = m_RecentEvents.begin(); it != m_RecentEvents.end(); ++it) {
+        if (event.m_uiParam1 == it->m_uiParam1) {
+            if (it->m_strParam.ToUInt64() >= time) {
                 return false;
             }
-            m_RecentEvents.erase(pNode);
+            m_RecentEvents.erase(it);
             break;
         }
     }
     m_RecentEvents.push_back(event);
-    if (m_RecentEvents.GetSize() > MAX_RECENT_EVENTS) {
+    if (m_RecentEvents.size() > MAX_RECENT_EVENTS) {
         m_RecentEvents.pop_back();
     }
     return true;
@@ -95,19 +82,19 @@ bool nn::nex::NotificationEventManager::IsEventValid(const nn::nex::Notification
 // 0x003B4F88
 bool nn::nex::NotificationEventManager::RegisterEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     if (m_Handlers.find(pHandler) != m_Handlers.end()) {
         return false;
     }
-    m_Handlers.InsertInline(pHandler);
+    m_Handlers.insert(pHandler);
     return true;
 }
 
 // 0x003B5178
 bool nn::nex::NotificationEventManager::UnregisterEventHandler(nn::nex::NotificationEventHandler* pHandler)
 {
-    ScopedCS lock(GetSchedulerLock());
-    std::set<NotificationEventHandler*>::iterator it = m_Handlers.find(pHandler);
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    qSet<NotificationEventHandler*>::iterator it = m_Handlers.find(pHandler);
     if (it == m_Handlers.end()) {
         return false;
     }
@@ -121,7 +108,7 @@ void nn::nex::_Proto_NotificationProtocolServer::DispatchProtocolMessage(nn::nex
     u32 methodId;
     pRequest->ExtractPrimitive(&methodId);
     if (static_cast<u16>(methodId) != 1) {
-        SetCallErrorInline(qResult(static_cast<int>(0x80010002)));
+        SetCallError(qResult(static_cast<int>(0x80010002)));
         return;
     }
     NotificationEvent event;
@@ -137,18 +124,3 @@ void nn::nex::_Proto_NotificationProtocolServer::DispatchProtocolMessage(nn::nex
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x008008AC (name is ours)
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::iterator
-__rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::erase(iterator first, iterator last)
-{
-    return EraseRangeInline(first, last);
-}
-// 0x00800250 (name is ours)
-template __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::iterator __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::erase(iterator it);
-// 0x00800A00 (name is ours)
-template void __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::_C_erase(Node* pNode);
-// 0x00800A3C (name is ours)
-template __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::iterator __rb_tree<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*, __ident<nn::nex::NotificationEventHandler*, nn::nex::NotificationEventHandler*>, std::less<nn::nex::NotificationEventHandler*>, nn::nex::MemAllocator<nn::nex::NotificationEventHandler*> >::_C_insert(Node* pNode, Node* pParent, nn::nex::NotificationEventHandler* const& value);
-} // namespace __rw

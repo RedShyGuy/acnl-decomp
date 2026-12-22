@@ -4,6 +4,7 @@
 #include "nn/nex/nex_AnyObjectHolder.h"
 #include "nn/nex/nex_DDLTypes.h"
 #include "nn/nex/nex_Gathering.h"
+#include "nn/nex/nex_MatchmakeSession.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_String.h"
 
@@ -20,14 +21,14 @@ class _DDL_PlayingSession : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_PlayingSession() : m_StructureVersion(0) {}
-    virtual ~_DDL_PlayingSession(); // 0x0039535C slot 0x00
-    // 0x00395324 slot 0x04 (deleting dtor)
+    // 0x00395324 (deleting dtor)
+    virtual ~_DDL_PlayingSession() {} // 0x0039535C slot 0x00
     // the gathering if it is a matchmake session, else null (inline; armlink placed it at the
     // end of the code; name is ours)
     MatchmakeSession* GetMatchmakeSession() const; // 0x0072B208
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_PlayingSession& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_PlayingSession& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -41,7 +42,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_PlayingSession* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_PlayingSession* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

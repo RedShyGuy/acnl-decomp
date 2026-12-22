@@ -14,7 +14,7 @@ class AudioFxCtr : public ::sead::AudioFx
 {
 public:
     // the kinds of effects
-    enum Type : u8
+    enum Type
     {
         TYPE_NW = 0,             // an nw::snd::FxBase
         TYPE_FX_REVERB = 3,      // nn::snd::CTR::FxReverb
@@ -51,7 +51,7 @@ public:
     // SoundFxMgr; name is ours)
     void initialize(Type type, const void* param, Heap* heap); // 0x0053DF7C
     // whether the effect is no effect of nn::snd (those take a bus alone)
-    DECOMP_EMIT_COPY bool isNw() const // 0x00749DEC (name is ours)
+    bool isNw() const // 0x00749DEC (name is ours)
     {
         return mType != TYPE_FX_REVERB && mType != TYPE_FX_DELAY && mType != TYPE_DSP_FX_REVERB &&
                mType != TYPE_DSP_FX_DELAY;

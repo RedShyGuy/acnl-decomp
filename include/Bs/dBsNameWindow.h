@@ -14,7 +14,7 @@ class BsNameWindow : public ::Base
 {
 public:
     // the argument of the process (the keyboards of sys::KeyboardKind)
-    enum Kind : u8
+    enum Kind
     {
         KIND_YOUR_NAME = 0,
         KIND_TOWN_NAME = 1,
@@ -43,10 +43,10 @@ public:
     BsNameWindow(); // 0x001FEC4C
     virtual ~BsNameWindow(); // 0x001FECB0 slot 0x00
     // 0x001FEC80 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x001FE4E8 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001FE574 slot 0x18
-    oml::framework::Result Calc() override; // 0x001FE544 slot 0x24
-    oml::framework::Result Draw() override; // 0x001FE4E0 slot 0x30
+    oml::framework::Result Initialize(); // 0x001FE4E8 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001FE574 slot 0x18
+    oml::framework::Result Calc(); // 0x001FE544 slot 0x24
+    oml::framework::Result Draw(); // 0x001FE4E0 slot 0x30
 
     // the typed name
     static script::WordCPtr GetName(); // 0x001FE374

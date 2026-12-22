@@ -6,7 +6,7 @@ namespace nn {
 namespace ir {
 namespace CTR {
 // the state of the extra pad (values 0-3 are not used in this program; names are ours)
-enum CepdStatus : u8 {
+enum CepdStatus {
     CEPD_STATUS_SAMPLING = 4,
 };
 

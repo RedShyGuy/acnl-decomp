@@ -575,24 +575,24 @@ f32 CalcSurroundPanRatio(f32 pan, const PanInfo& panInfo)
 int GetWaveArchiveOfBank(LoadItemInfo& loadItemInfo, bool& isLoadIndividual, const void* pBankFile, const SoundArchive& archive, const SoundArchiveLoader& loader)
 {
     loadItemInfo.itemId = 0xFFFFFFFF;
-    loadItemInfo.address = nullptr;
+    loadItemInfo.address = NULL;
     isLoadIndividual = false;
 
     BankFileReader bankReader(pBankFile);
     const BinaryTable<WaveId>* pWaveIdTable = bankReader.GetWaveIdTable();
-    if (pWaveIdTable == nullptr) {
+    if (pWaveIdTable == NULL) {
         return WAVE_ARCHIVE_OF_BANK_NO_TABLE;
     }
     if (pWaveIdTable->count == 0) {
         return WAVE_ARCHIVE_OF_BANK_NO_WAVES;
     }
     // all waves of a bank are in one wave archive
-    const WaveId* pWaveId = pWaveIdTable->count > 0 ? &pWaveIdTable->items[0] : nullptr;
-    if (pWaveId == nullptr) {
+    const WaveId* pWaveId = pWaveIdTable->count > 0 ? &pWaveIdTable->items[0] : NULL;
+    if (pWaveId == NULL) {
         return WAVE_ARCHIVE_OF_BANK_NO_TABLE;
     }
     const void* pWaveArchiveFile = loader.detail_GetFileAddressByItemId(pWaveId->waveArchiveId);
-    if (pWaveArchiveFile == nullptr) {
+    if (pWaveArchiveFile == NULL) {
         return WAVE_ARCHIVE_OF_BANK_NOT_LOADED;
     }
     SoundArchive::WaveArchiveInfo info;
@@ -609,7 +609,7 @@ int GetWaveArchiveOfBank(LoadItemInfo& loadItemInfo, bool& isLoadIndividual, con
     // individually loaded: the waves must be there (the original tests the first wave each time)
     WaveArchiveFileReader waveArchiveReader(pWaveArchiveFile, true);
     for (u32 i = 0; i < pWaveIdTable->count; ++i) {
-        if (!waveArchiveReader.m_IsInitialized || waveArchiveReader.GetWaveFile(pWaveId->waveIndex) == nullptr) {
+        if (!waveArchiveReader.m_IsInitialized || waveArchiveReader.GetWaveFile(pWaveId->waveIndex) == NULL) {
             return WAVE_ARCHIVE_OF_BANK_WAVE_MISSING;
         }
     }
@@ -623,8 +623,8 @@ const void* GetWaveFileOfWaveSound(const void* pWaveSoundFile, u32 index, const 
     WaveSoundNoteInfo noteInfo;
     reader.ReadNoteInfo(&noteInfo, index, 0);
     const void* pWaveArchiveFile = loader.detail_GetFileAddressByItemId(noteInfo.waveArchiveId);
-    if (pWaveArchiveFile == nullptr) {
-        return nullptr;
+    if (pWaveArchiveFile == NULL) {
+        return NULL;
     }
     SoundArchive::WaveArchiveInfo info;
     info.fileId = 0xFFFFFFFF;

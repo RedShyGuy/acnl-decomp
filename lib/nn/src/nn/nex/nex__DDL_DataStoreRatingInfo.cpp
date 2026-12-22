@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003B5A40 slot 0x00
-// 0x003B5A3C (deleting dtor)
-nn::nex::_DDL_DataStoreRatingInfo::~_DDL_DataStoreRatingInfo()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003B57F8
 void nn::nex::_DDL_DataStoreRatingInfo::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingInfo* pData)
 {

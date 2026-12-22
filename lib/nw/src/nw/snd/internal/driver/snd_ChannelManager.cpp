@@ -46,7 +46,7 @@ u32 nw::snd::internal::driver::ChannelManager::GetRequiredMemSize(int channelCou
 void nw::snd::internal::driver::ChannelManager::Free(Channel* pChannel)
 {
     m_ChannelList.erase(&pChannel->m_Link);
-    if (pChannel != nullptr) {
+    if (pChannel != NULL) {
         pChannel->~Channel();
         m_Pool.FreeImpl(pChannel);
     }
@@ -56,7 +56,7 @@ void nw::snd::internal::driver::ChannelManager::Free(Channel* pChannel)
 nw::snd::internal::driver::Channel* nw::snd::internal::driver::ChannelManager::Alloc()
 {
     void* pMemory = m_Pool.AllocImpl();
-    Channel* pChannel = pMemory != nullptr ? new (pMemory) Channel() : nullptr;
+    Channel* pChannel = pMemory != NULL ? new (pMemory) Channel() : NULL;
     m_ChannelList.PushBack(pChannel);
     return pChannel;
 }

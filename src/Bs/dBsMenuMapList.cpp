@@ -14,7 +14,7 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
 #include "stage/stage_Api.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 namespace {
 // the command cache size of the list layout
@@ -40,7 +40,7 @@ const u8 ROW_ID_NONE = 255;
 const SeID s_PageOkSounds[BsMenuMapList::PAGE_BUTTON_NUM] = {SE_SYS_PAGE_INC_S, SE_SYS_PAGE_DEC_S};
 
 // (inline) the button looks pressed
-DECOMP_ALWAYS_INLINE void ShowPressed(ButtonActionNode& node)
+inline void ShowPressed(ButtonActionNode& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, node.m_IsPressed);
@@ -48,7 +48,7 @@ DECOMP_ALWAYS_INLINE void ShowPressed(ButtonActionNode& node)
 }
 
 // (inline) a pane with a number
-DECOMP_ALWAYS_INLINE nw::lyt::Pane* FindNumberedPane(::Layout* layout, const char* name, s32 index)
+inline nw::lyt::Pane* FindNumberedPane(::Layout* layout, const char* name, s32 index)
 {
     g_FormatBuffer.format("%s_%02d", name, index);
     return layout->FindPane(g_FormatBuffer.getCString());

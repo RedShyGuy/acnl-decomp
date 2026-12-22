@@ -8,6 +8,7 @@
 #include "nn/pia/common/common_SimpleContainer.h"
 #include "nn/pia/pia_Types.h"
 #include "nn/pia/transport/transport_Station.h"
+#include "nn/pia/transport/transport_Api.h"
 
 namespace nn {
 namespace pia {
@@ -37,7 +38,11 @@ public:
             Finalize();
         }
     }
-    virtual void Trace(u64 flag) const; // 0x007352E4 slot 0x00
+    // 0x007352E4 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x0044FA24 | fefates:callgraph [tier C]
     static void DestroyInstance(); // 0x0044FBD4 | fefates:bytes [tier B]
@@ -57,7 +62,11 @@ public:
     Station* GetStation(nn::pia::StationIndex stationIndex) const; // 0x00735140 | fefates:callgraph [tier C]
     Station* GetStation(nn::pia::StationId stationId); // 0x0044F6E4 | fefates:bytes [tier B]
     Station* GetStation(const nn::pia::common::StationAddress& address); // 0x0044F754 | fefates:bytes [tier B]
-    nn::Result GetStationAddress(nn::pia::common::StationAddress* pAddress, nn::pia::StationId stationId) const; // 0x00735194 | libgarden [tier A]
+    // 0x00735194 | libgarden [tier A]
+    nn::Result GetStationAddress(nn::pia::common::StationAddress* pAddress, nn::pia::StationId stationId) const
+    {
+        return GetStationAddress(pAddress, Conv2StationIndex(stationId));
+    }
     nn::Result GetStationAddress(nn::pia::common::StationAddress* pAddress, nn::pia::StationIndex stationIndex) const; // 0x007351C0 | fefates:bytes [tier B]
     // the connected stations; without the local one unless includeLocal
     u32 GetParticipatingStationBitmap(bool includeLocal) const; // 0x00735270 | fefates:bytes [tier B]

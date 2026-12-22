@@ -62,7 +62,7 @@ ASSERT_SIZE(SvBulletinBoardMessage, 0x1AC);
 
 // When a snowmen is built, 0x7FF8 is placed as a town item
 // the bits of SvSnowman::topSnowBallSize (the byte holds flags, see there; names are ours)
-enum SvSnowmanFlag : u8
+enum SvSnowmanFlag
 {
     SNOWMAN_FLAG_BUILT = 1 << 0,       // the snowman stands (it has an item and an actor)
     SNOWMAN_FLAG_LETTER = 1 << 1,      // a letter was requested (BsSnowBallMgr::RequestSnowmanLetter)
@@ -124,7 +124,7 @@ ASSERT_SIZE(SvTownWeather, 0xB);
 // ours, the field names after the research).
 // one byte per slot of an acre, 16*16 (the grass of the town; name is ours)
 struct SvAcreGrass {
-    DECOMP_EMIT_COPY SvAcreGrass() {} // 0x001E0928 (empty in the original too)
+    SvAcreGrass() {} // 0x001E0928 (empty in the original too)
 
     // (name is ours) the counter of a slot (x, z) goes up by one, at most 255 (the player walked on it)
     void IncrementSlot(s32 x, s32 z); // 0x001E0910
@@ -167,7 +167,7 @@ struct SvLostAndFound {
     void RemoveAt(s32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001B21B4
     // (a copy in the collection area; name is ours) the item of the slot that the police station shows (the empty item
     // for a slot whose value is set; no range test)
-    DECOMP_NOINLINE const SvFgName* GetDisplayItem(u32 index) const; // 0x0070C294
+    const SvFgName* GetDisplayItem(u32 index) const; // 0x0070C294
     // (from 0x00243DCC) while fewer than three slots are used, a piece of furniture of the most common town group
     // (SvFgNameSet::PICK_RANK_0) is added (three are picked at once; the Yutaro lamp is skipped)
     void AddRandomFurniture(); // 0x001B222C
@@ -237,7 +237,7 @@ struct SvAbleDisplays {
     void Clear(); // 0x001E06D0
     // the display of index (the first one for 8 or more; name is ours)
     // 0x0071006C (copy)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 index) // 0x00304CE0
+    SvMyDesign* GetDesign(u32 index) // 0x00304CE0
     {
         if (index < 8) {
             return &ableDisplayPattern[index];
@@ -399,7 +399,7 @@ struct SvTownDataUnk1CA92 {
 
     SvTownDataUnk1CA92(); // 0x002EC2B0
     // (name is ours) a building of the island (index 0 for 2 or more)
-    DECOMP_NOINLINE SvStrc* GetBuilding(u32 index); // 0x0072419C
+    SvStrc* GetBuilding(u32 index); // 0x0072419C
     // (name is ours) the item block (x, z) of the 2 x 2, NULL outside
     SvFgBlock* GetItemBlock(s32 x, s32 z); // 0x002FF210
 
@@ -415,7 +415,7 @@ ASSERT_SIZE(SvTownDataUnk1CA92, 0x102A);
 // the kinds are SYS_Tree 9..25): sorted by date, the newest entries last, at most HISTORY_NUM. All names are ours.
 struct SvTownHistory {
     // what happened (the text of the credits, SYS_Tree)
-    enum Kind : s8
+    enum Kind
     {
         KIND_NONE = -1,
         KIND_PLAYER_MOVED_IN = 0,     // index: the save number of the player
@@ -511,7 +511,7 @@ struct SvShopZakka {
     void AddBellsSpent(u32 value); // 0x001E5238
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 24: the empty item):
     // the Nooklings' sold-out sign (for walls with Func303BD4) when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0071240C
+    SvFgName GetDisplayItem(u32 index) const; // 0x0071240C
     void BuyItem(u32 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001E5280
     void Upgrade(u8 level); // 0x001E545C
     void UpdateUpgrade(s32 days); // 0x001E57AC
@@ -542,15 +542,15 @@ struct SvShopZakka {
     // night owl ordinance) / and the date of the game is the current date (time::IsDateChanged) / the half price sale runs
     // now: not on the renovation day, the shop is open, the own player finished the first day and the time service hour
     // has come (IsTimeService, Func316C28 of timeServiceTime is 1)
-    DECOMP_NOINLINE bool IsOpenHour() const; // 0x007118A0
-    DECOMP_NOINLINE bool IsOpen() const; // 0x00711BEC
+    bool IsOpenHour() const; // 0x007118A0
+    bool IsOpen() const; // 0x00711BEC
     bool IsTimeServiceNow() const; // 0x00711E18
     // the first item that is not bought and has the value 9 of Func769264 (empty: none)
     SvFgName Func71228C() const; // 0x0071228C
     // the number of items of a group of places at the level (the row of s_NumItems; 0 from the level 5) / of the group of
     // the place 8 (always 1)
     template <u32 ROW>
-    DECOMP_NOINLINE u8 GetNumItems() const
+    u8 GetNumItems() const
     {
         return nooklingState < 5 ? s_NumItems[ROW][nooklingState] : 0;
     }
@@ -634,9 +634,9 @@ struct SvCampground {
     void SellShopItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001B5A30
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 2: the empty item):
     // the sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0070CC80
+    SvFgName GetDisplayItem(u32 index) const; // 0x0070CC80
     // (a copy in the collection area; name is ours) the shop item index (index >= 2: the empty item)
-    DECOMP_NOINLINE SvFgName GetShopItem(u32 index) const; // 0x0070CBCC
+    SvFgName GetShopItem(u32 index) const; // 0x0070CBCC
     // the right camping car gets the character npcId; unk_0x10 = HashPersonalId(data) (the CRC-32 of the personal id), SvTownFlags::unk_0xF_1 is set, Func4DE31C(0) and stage::SetOffset(0, 1) (ModuleIndoor
     // imports it)
     void SetRightCampingCar(u16 npcId, const SvPersonalId* data); // 0x001B5FEC
@@ -670,7 +670,7 @@ struct SvKicksShop {
     void AddBellsSpent(u32 bells); // 0x00614758
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 6: the empty item):
     // the sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x00711860
+    SvFgName GetDisplayItem(u32 index) const; // 0x00711860
     // (name is ours) the unlock status is set: 0 sets unk_0x0 to 10 and unk_0x8 to 0, 1 sets unk_0x0 to 3, 2 sets
     // it to 0 and adds the shop to the town flags and the history; unk_0x4 always becomes 7
     void SetUnlockStatus(u8 status); // 0x00303758 (Thumb)
@@ -699,7 +699,7 @@ struct SvGracieShop {
     void SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x001E4B34
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 18: the empty item):
     // Gracie's sold-out sign (for walls with Func303BD4) when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x00711584
+    SvFgName GetDisplayItem(u32 index) const; // 0x00711584
 
     // the places [start, start + num) of the items of Gracie's shop are filled with different items of a kind (6 also 7,
     // 13 also 12 and 25; item::Kind) and a group (Func302A90): the items with GetClothesSex 1 (and with 2 half of them) go into
@@ -733,7 +733,7 @@ struct SvAbleSistersShop {
     void AddBellsSpent(u32 bells); // 0x0020DA58
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 13: the empty item):
     // the sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x00713EC0
+    SvFgName GetDisplayItem(u32 index) const; // 0x00713EC0
 
     // (names after the addresses) the parts of SvTownShops::UpdateStock / UpdateDay, with the shop part they belong to
     // (Thumb unless noted; the definitions are in dSvTownShopsDay*.cpp, dSvBbsNoticeThumb.cpp and dSvShopZakkaThumb.cpp)
@@ -774,7 +774,7 @@ struct SvLabelleShop {
     void AddBellsSpent(u32 bells); // 0x002A7D7C
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 7: the empty item):
     // Gracie's sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0071CDEC
+    SvFgName GetDisplayItem(u32 index) const; // 0x0071CDEC
 
     void Func2A7C8C(); // 0x002A7C8C (ARM)
     void Func2A7ECC(); // 0x002A7ECC (ARM)
@@ -804,7 +804,7 @@ struct SvLeifShop {
     void AddBellsSpent(u32 bells); // 0x002A8204
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 11: the empty item):
     // the sold-out sign (for walls with Func303BD4) when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0071D364
+    SvFgName GetDisplayItem(u32 index) const; // 0x0071D364
     void Func10B38C(); // 0x0010B38C (Thumb)
     void Func10B3AC(s32 days); // 0x0010B3AC
     // an entry of the town for a day (the ids 9..12 are the renewals of the Nooklings to the levels 1..4)
@@ -817,11 +817,11 @@ struct SvLeifShop {
     // building "rebuilding_00") / it is built (status 2 or above) and SvTownFlags::unk_0x4_1 is not set (Weeding Day is
     // only held then) / the number of the sold sales places (only ModuleShop imports it)
     bool IsLeifShopOpenNow() const; // 0x0071CFB0
-    DECOMP_NOINLINE bool IsUnderConstruction() const; // 0x0071D010
+    bool IsUnderConstruction() const; // 0x0071D010
     bool CanHoldWeedingDay() const; // 0x0071D24C
     s32 CountSoldItems() const; // 0x0071D28C
     // (name is ours) the sales place is sold (true for index >= 11)
-    DECOMP_ALWAYS_INLINE bool IsItemSold(u32 index) const
+    inline bool IsItemSold(u32 index) const
     {
         if (index >= 11) {
             return true;
@@ -870,7 +870,7 @@ struct SvReddShop {
     void SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster, const SvPersonalId* buyer); // 0x0024E510
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 4: the empty item):
     // the item, also when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x007184B4
+    SvFgName GetDisplayItem(u32 index) const; // 0x007184B4
     void Func10A7FC(); // 0x0010A7FC (Thumb)
     void Func10A83C(s32 days); // 0x0010A83C
 
@@ -888,13 +888,13 @@ struct SvTownShopsUnk13428 {
     // (the items of SvTownShops::unk_0x13428 when the next stage is RecycleShop)
     void Func20D838(); // 0x0020D838
     // (a copy in the collection area) the slot (below 4) has no item but an item in unk_0x10
-    DECOMP_NOINLINE bool Func713BC4(u32 slot) const; // 0x00713BC4
+    bool Func713BC4(u32 slot) const; // 0x00713BC4
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 4: the empty item):
     // the item when the slot is active, else unk_0x10
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x00713C00
+    SvFgName GetDisplayItem(u32 index) const; // 0x00713C00
     // (a copy in the collection area; name is ours) unk_0x10 of the slot (index >= 4: the empty item); AcNpcSpShop asks it
     // for the giant item box/sign on the counter
-    DECOMP_NOINLINE SvFgName GetUnk10Item(u32 index) const; // 0x00713BA4
+    SvFgName GetUnk10Item(u32 index) const; // 0x00713BA4
     // (game code, not decompiled yet) the item of the slot (below 4) is taken from the counter of the stage (unk_0x10
     // becomes item 0x7FFE; ApplyShopItemBought calls it for the empty item)
     void Func20D6C0(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x0020D6C0
@@ -935,7 +935,7 @@ struct SvReTailShop {
     void SetPlayerItem(u8 stage, u32 index, const SvFgName* item, u32 saveNo, u32 price, bool isIgnoreMaster); // 0x0024ED44
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 8: the empty item):
     // Re-Tail's sold-out sign for a sold-out slot, else the item without its orientation
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x00718DC0
+    SvFgName GetDisplayItem(u32 index) const; // 0x00718DC0
     // (name is ours) the items that the villager (index 0..9; the sellers 4 and up) put up for sale are removed
     // (sold-out sign, no seller, price 0, design cleared)
     void RemoveVillagerItems(s32 villager); // 0x0024EE94
@@ -951,7 +951,7 @@ struct SvReTailShop {
     // index of the seller (-1: none or a player) / the id of the seller: the player of the town slot, else the current
     // player (no caller in code.bin) / the slot has the sold-out sign (slot >= 8: true) / the position of the slot on the
     // current field (the place index of kind 40 of Func3007BC; false without a field)
-    DECOMP_NOINLINE SellerKind GetSellerKind(u32 slot) const; // 0x007185FC
+    SellerKind GetSellerKind(u32 slot) const; // 0x007185FC
     s32 GetSellerVillager(u32 slot) const; // 0x0071853C
     const SvPlayerId* GetSellerId(u32 slot) const; // 0x00718564
     bool IsSoldOut(u32 slot) const; // 0x00718E40
@@ -1000,7 +1000,7 @@ struct SvMuseumShop {
     void SellItem(u8 stage, u32 index, s32 x, s32 z, bool isIgnoreMaster); // 0x0027BAE4
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 3: the empty item):
     // the sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0071B4BC
+    SvFgName GetDisplayItem(u32 index) const; // 0x0071B4BC
     void Func10AF5C(); // 0x0010AF5C (Thumb)
     void Func10AF6E(s32 days); // 0x0010AF6E
     void SetMuseumShopUnlockState(u8 value); // 0x0010AF0C (Thumb)
@@ -1019,7 +1019,7 @@ struct SvNooksHomesShop {
     void Func10B540(); // 0x0010B540
     // (a copy in the collection area; name is ours) the item shown at the sales place index (index >= 8: the empty item):
     // the sold-out sign when it is sold
-    DECOMP_NOINLINE SvFgName GetDisplayItem(u32 index) const; // 0x0071F664
+    SvFgName GetDisplayItem(u32 index) const; // 0x0071F664
     void Func10B6CC(); // 0x0010B6CC (Thumb)
     void Func10B6D8(s32 days); // 0x0010B6D8
     // the item (a house part) takes the place of its kind in the stock of Nook's Homes
@@ -1079,7 +1079,7 @@ struct SvTurnipPrices {
     // SvTownShops::Clear calls, with the first field of each shop
     void Func314144(); // 0x00314144 (clears the turnip prices and picks a pattern)
     // (a copy in the collection area; name is ours) the bells for bundles of ten turnips at the price of Daisy Mae
-    DECOMP_NOINLINE u32 GetBundlesCost(u32 bundles) const; // 0x0070CCBC
+    u32 GetBundlesCost(u32 bundles) const; // 0x0070CCBC
 
     /* 0x00 */ SvEncValue basePrice;  // 90..110
     /* 0x08 */ SvEncValue prices[14];
@@ -1239,7 +1239,7 @@ ASSERT_SIZE(SvTownClock, 0x10);
 
 struct SvTownData {
     // (inline in the constructor of the save data: the members and these values)
-    DECOMP_ALWAYS_INLINE SvTownData() : unk_0x1DABC(0), unk_0x1DAC6(0), unk_0x1DAC7(0), unk_0x1DAC8(0) {}
+    inline SvTownData() : unk_0x1DABC(0), unk_0x1DAC6(0), unk_0x1DAC7(0), unk_0x1DAC8(0) {}
 
     /* 0x0000 */ u32 checksum; // Checksum of the 0x1E4D8 of this data
     /* 0x0004 */ u8 unk_0x4[0x58];

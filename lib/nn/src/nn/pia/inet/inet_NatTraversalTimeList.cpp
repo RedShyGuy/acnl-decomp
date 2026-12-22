@@ -7,9 +7,9 @@ namespace inet {
 void nn::pia::inet::NatTraversalTimeList::Add(const nn::pia::inet::NatTraversalTime& time)
 {
     NatTraversalTime* pTime = Find(time.m_Location);
-    if (pTime == nullptr) {
+    if (pTime == NULL) {
         pTime = PushBackNew();
-        if (pTime == nullptr) {
+        if (pTime == NULL) {
             return;
         }
     }
@@ -20,35 +20,28 @@ void nn::pia::inet::NatTraversalTimeList::Add(const nn::pia::inet::NatTraversalT
 // 0x003FFF40 | fefates:bytes [tier B]
 nn::pia::inet::NatTraversalTime* nn::pia::inet::NatTraversalTimeList::Find(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End(); node = Advance(node)) {
-        if (IsSameLocation(node->m_Value, location)) {
-            return &node->m_Value;
+    for (Iterator it = Begin(); it != End(); ++it) {
+        if (IsSameLocation(*it, location)) {
+            return &*it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x003FFFB0 | fefates:bytes [tier B]
 void nn::pia::inet::NatTraversalTimeList::Remove(const nn::pia::transport::StationLocation& location)
 {
-    for (Node* node = Begin(); node != End();) {
-        NatTraversalTime* pTime = &node->m_Value;
+    for (Iterator it = Begin(); it != End();) {
+        NatTraversalTime* pTime = &*it;
         if (IsSameLocation(*pTime, location)) {
             pTime->Trace(0x8000);
-            node = Advance(node);
+            ++it;
             pTime->~NatTraversalTime();
             Erase(pTime);
         } else {
-            node = Advance(node);
+            ++it;
         }
     }
-}
-
-// 0x004000D4
-// 0x00400064 (deleting dtor)
-nn::pia::inet::NatTraversalTimeList::~NatTraversalTimeList()
-{
-    ClearNodes();
 }
 
 } // namespace inet

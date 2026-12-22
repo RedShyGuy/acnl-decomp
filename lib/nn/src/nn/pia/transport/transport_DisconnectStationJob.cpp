@@ -18,7 +18,7 @@ namespace transport {
 // 0x00458274 slot 0x1C | fefates:bytes
 nn::Result nn::pia::transport::DisconnectStationJob::StartupImpl(nn::pia::transport::Station* pStation)
 {
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (pStation->m_State != Station::STATION_STATE_CONNECTED) {
@@ -134,7 +134,7 @@ nn::pia::common::ExecuteResult nn::pia::transport::DisconnectStationJob::CutRout
 // 0x0045885C | fefates:bytes [tier B]
 void nn::pia::transport::DisconnectStationJob::Cleanup()
 {
-    m_pStation = nullptr;
+    m_pStation = NULL;
     m_IsWaitingResponse = false;
     m_Deadline = common::Time();
 }
@@ -147,19 +147,13 @@ nn::Result nn::pia::transport::DisconnectStationJob::Startup(nn::pia::transport:
 
 // 0x00458884 | fefates:bytes [tier B]
 nn::pia::transport::DisconnectStationJob::DisconnectStationJob()
-    : m_TimeoutMSec(4000), m_pStation(nullptr), m_IntervalMSec(500), m_IsWaitingResponse(false)
+    : m_TimeoutMSec(4000), m_pStation(NULL), m_IntervalMSec(500), m_IsWaitingResponse(false)
 {
 }
 
 // 0x004588E8
 // 0x004588D4 (deleting dtor)
 nn::pia::transport::DisconnectStationJob::~DisconnectStationJob()
-{
-    // empty (in the original too)
-}
-
-// 0x007360A8 slot 0x14
-void nn::pia::transport::DisconnectStationJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

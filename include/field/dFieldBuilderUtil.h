@@ -44,7 +44,7 @@ public:
     void Unload(); // 0x0020106C
     // the items of the ground bg are copied to out (0: no file, none or out is too small)
     u32 GetItems(FgDataItem* out, u32 size, u32 bg) const; // 0x00201070
-    DECOMP_EMIT_COPY bool IsLoaded() const // 0x00713150
+    bool IsLoaded() const // 0x00713150
     {
         return m_File.m_pData != NULL;
     }
@@ -57,7 +57,7 @@ public:
 extern FgDataLoader g_FgDataLayouts[5];
 
 // (for mutil::BaseResourceMgr<FgDataLoader, N>: the loader starts with an alignment of 0)
-DECOMP_ALWAYS_INLINE bool StartResourceLoad(FgDataLoader& resource, const char* name, sead::Heap* heap, u32)
+inline bool StartResourceLoad(FgDataLoader& resource, const char* name, sead::Heap* heap, u32)
 {
     return resource.Load(name, heap, 0);
 }
@@ -108,7 +108,7 @@ struct BlockNamesSetter
 {
     BlockNamesSetter(Field* field, const u16* names) : m_pField(field), m_pNames(names) {}
     // (inline everywhere; a copy)
-    DECOMP_EMIT_COPY void operator()(const Vector2i& block) // 0x00202B20
+    void operator()(const Vector2i& block) // 0x00202B20
     {
         if (m_pField == NULL) {
             return;
@@ -142,11 +142,11 @@ struct RandomAcreSetter
 
 // the blocks of the acre maps (in the original a copy of the constructor)
 template <>
-DECOMP_NOINLINE sead::FixedObjArray<Vector2i, 50>::FixedObjArray();
+sead::FixedObjArray<Vector2i, 50>::FixedObjArray();
 
 // (the loop with the grounds is inline everywhere in the original)
 template <>
-DECOMP_ALWAYS_INLINE BlockNamesSetter ForEachBlock<BlockNamesSetter>(const FieldRect& rect, BlockNamesSetter function)
+inline BlockNamesSetter ForEachBlock<BlockNamesSetter>(const FieldRect& rect, BlockNamesSetter function)
 {
     for (FieldRect::iterator it = rect.begin(); it != rect.end(); ++it) {
         function(*it);

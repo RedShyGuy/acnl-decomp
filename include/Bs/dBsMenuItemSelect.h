@@ -22,12 +22,12 @@ public:
     static const u32 SLOT_NUM = 16;
 
     BsMenuItemSelect(); // 0x002B13FC (name after the RTTI)
-    ~BsMenuItemSelect() override; // 0x002B15E8 slot 0x00
+    ~BsMenuItemSelect(); // 0x002B15E8 slot 0x00
     // 0x002B15D8 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002B0A74 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002B0E78 slot 0x18
-    oml::framework::Result Calc() override; // 0x002B0C8C slot 0x24
-    oml::framework::Result Draw() override; // 0x002B0A38 slot 0x30
+    oml::framework::Result Initialize(); // 0x002B0A74 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002B0E78 slot 0x18
+    oml::framework::Result Calc(); // 0x002B0C8C slot 0x24
+    oml::framework::Result Draw(); // 0x002B0A38 slot 0x30
 
 private:
     // the title and the ok sounds of the menu kind

@@ -1,6 +1,6 @@
 #include "Item/dItemSelectNameWindow.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "Other/dPaneVisible.h"
 #include "Other/dSantaBagWindow.h"
@@ -27,7 +27,7 @@ const f32 SCREEN_HALF_WIDTH = 160.0f;
 const f32 SCREEN_HALF_HEIGHT = 120.0f;
 const f32 NAME_WINDOW_SIDE_SPACE = 5.0f;
 // the word of a present ("present" in Japanese, also in the other languages)
-const char16 PRESENT_NAME[] = u"プレゼント";
+const char16 PRESENT_NAME[] = L"プレゼント";
 } // namespace
 
 // 0x0087A4B0

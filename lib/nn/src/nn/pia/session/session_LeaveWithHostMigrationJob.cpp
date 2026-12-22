@@ -27,11 +27,11 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Clea
     Mesh::s_pInstance->CleanupStationsJobs();
     Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_LEAVE;
     Mesh::s_pInstance->CleanupStatus();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalSuccess(nn::Result());
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     CleanupStatus();
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -40,7 +40,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Clea
 // 0x00442DF4 slot 0x1C | fefates:bytes
 void nn::pia::session::LeaveWithHostMigrationJob::CleanupStatus()
 {
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_IsRunning = false;
     m_NewHostStationIndex = STATION_INDEX_UNIDENTIFIED;
     memset(m_IsWaitingResponses, 0, sizeof(m_IsWaitingResponses));
@@ -146,11 +146,11 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Send
 // 0x00443420 | fefates:bytes [tier B]
 void nn::pia::session::LeaveWithHostMigrationJob::Cleanup()
 {
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     CleanupStatus();
     m_Deadline = common::Time();
@@ -165,7 +165,7 @@ bool nn::pia::session::LeaveWithHostMigrationJob::Startup(nn::pia::common::CallC
     common::Time now;
     now.SetNow();
     m_Deadline = now + common::TimeSpan(common::TimeSpan::GetTicksPerMSec().GetTick() * m_TimeoutMSec);
-    if (pCallContext != nullptr) {
+    if (pCallContext != NULL) {
         m_pCallContext = pCallContext;
         pCallContext->InitiateCall();
     }
@@ -179,7 +179,7 @@ bool nn::pia::session::LeaveWithHostMigrationJob::Startup(nn::pia::common::CallC
 // 0x00443570 | fefates:bytes [tier B]
 nn::pia::session::LeaveWithHostMigrationJob::LeaveWithHostMigrationJob() : m_Deadline(), m_TimeoutMSec(TIMEOUT_MSEC)
 {
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     m_IsRunning = false;
     m_NewHostStationIndex = STATION_INDEX_UNIDENTIFIED;
     memset(m_IsWaitingResponses, 0, sizeof(m_IsWaitingResponses));
@@ -189,12 +189,6 @@ nn::pia::session::LeaveWithHostMigrationJob::LeaveWithHostMigrationJob() : m_Dea
 // 0x004435DC
 // 0x004435C8 (deleting dtor)
 nn::pia::session::LeaveWithHostMigrationJob::~LeaveWithHostMigrationJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00734174 slot 0x14
-void nn::pia::session::LeaveWithHostMigrationJob::Trace(unsigned long long) const
 {
     // empty (in the original too)
 }

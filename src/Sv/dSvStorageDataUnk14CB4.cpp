@@ -1,6 +1,6 @@
 #include "Sv/dSvShared.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "netgame/dGameFunctions.h"
 #include "nn/fnd/fnd_DateTime.h"
@@ -21,7 +21,7 @@ inline SvStorageDataUnk14E54Head::SvStorageDataUnk14E54Head()
 
 // 0x002A7634 (name is ours)
 // (inline in the original; the copy has no caller in code.bin)
-DECOMP_EMIT_COPY inline void SvStorageDataUnk14E54Head::Clear()
+inline void SvStorageDataUnk14E54Head::Clear()
 {
     unk_0x0 = 0;
     ClearPersonalId(&unk_0x4);

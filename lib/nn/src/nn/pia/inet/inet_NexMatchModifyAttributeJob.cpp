@@ -20,19 +20,19 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchModifyAttributeJob::Modify
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     nn::Result result = m_pSession->ModifyAttributeAsync(&m_CallContext, m_SessionId, m_Index, m_Value);
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     SetStep(&NexMatchModifyAttributeJob::WaitModifyAttribute, "NexMatchModifyAttributeJob::WaitModifyAttribute");
@@ -44,13 +44,13 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchModifyAttributeJob::WaitMo
 {
     if (session::Session::s_pInstance->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    if (m_pCallContext != nullptr && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
+    if (m_pCallContext != NULL && m_pCallContext->m_State == common::CallContext::STATE_CALL_CANCEL) {
         Cleanup();
         m_pCallContext->SignalFailure(common::RESULT_CANCELED);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (m_pSession->IsModifyAttributeCompleted()) {
@@ -75,23 +75,17 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchModifyAttributeJob::WaitMo
 void nn::pia::inet::NexMatchModifyAttributeJob::Cleanup()
 {
     ModifyAttributeJob::Cleanup();
-    m_pSession = nullptr;
+    m_pSession = NULL;
 }
 
 // 0x0040CFC0
-nn::pia::inet::NexMatchModifyAttributeJob::NexMatchModifyAttributeJob() : m_pSession(nullptr)
+nn::pia::inet::NexMatchModifyAttributeJob::NexMatchModifyAttributeJob() : m_pSession(NULL)
 {
 }
 
 // 0x00439CB8
 // 0x0040CFE0 (deleting dtor)
 nn::pia::inet::NexMatchModifyAttributeJob::~NexMatchModifyAttributeJob()
-{
-    // empty (in the original too)
-}
-
-// 0x0072F858
-void nn::pia::inet::NexMatchModifyAttributeJob::Trace(u64) const
 {
     // empty (in the original too)
 }

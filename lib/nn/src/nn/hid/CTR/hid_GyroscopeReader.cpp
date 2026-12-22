@@ -371,7 +371,7 @@ void nn::hid::CTR::GyroscopeReader::Read(GyroscopeStatus* pBuffer, int* pReadCou
         if (m_pAccelerometerReader->ReadLatest(&accelerometerStatus)) {
             AccelerationFloat acceleration;
             m_pAccelerometerReader->ConvertToAcceleration(&acceleration, 1, &accelerometerStatus);
-            nn::math::VEC3 v = { acceleration.x, acceleration.y, acceleration.z };
+            nn::math::VEC3 v(acceleration.x, acceleration.y, acceleration.z);
             m_AccRevisionState = ReviseDirectionWithAcceleration(m_Status.direction, &v);
             if (count > 0) {
                 pBuffer[0] = m_Status;

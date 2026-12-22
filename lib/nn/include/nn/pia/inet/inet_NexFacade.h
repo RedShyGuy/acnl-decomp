@@ -59,9 +59,9 @@ public:
 
     // (the constructor is inline in CreateInstance)
     NexFacade()
-        : m_Unknown0x4(0), m_pNgsBridge(nullptr), m_pMatchMakingClient(nullptr), m_Unknown0x10(0), m_pRelayClientBuffer(nullptr),
-          m_pRelayClient(nullptr), m_pNatTraverser(nullptr), m_pSocket(nullptr), m_pOutputStream(nullptr), m_pInputStream(nullptr),
-          m_IsStarted(false), m_IsNatSessionStarted(false), m_Unknown0x34(5000), m_Unknown0x38(1500), m_pNotificationEventHandler(nullptr)
+        : m_Unknown0x4(0), m_pNgsBridge(NULL), m_pMatchMakingClient(NULL), m_Unknown0x10(0), m_pRelayClientBuffer(NULL),
+          m_pRelayClient(NULL), m_pNatTraverser(NULL), m_pSocket(NULL), m_pOutputStream(NULL), m_pInputStream(NULL),
+          m_IsStarted(false), m_IsNatSessionStarted(false), m_Unknown0x34(5000), m_Unknown0x38(1500), m_pNotificationEventHandler(NULL)
     {
     }
     virtual nn::Result Bind(nn::pia::inet::NexFacade::LoginInfo* pLoginInfo); // 0x00413624 slot 0x00 | fefates:bytes
@@ -77,7 +77,11 @@ public:
     virtual nn::Result CancelStartNatSession(); // 0x00413388 slot 0x20
     // (armlink placed it in front of CallContext::Reset)
     virtual void StopNatSession(); // 0x004268B8 slot 0x24 | slot vf_0x24 of nn::pia::inet::NexFacade
-    virtual void Trace(u64 flag) const; // 0x0072FAD0 slot 0x28
+    // 0x0072FAD0 slot 0x28
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual ~NexFacade(); // 0x0041395C slot 0x2C
     // 0x0041393C slot 0x30 (deleting dtor)
     virtual nn::Result initialize(); // 0x00412FB4 slot 0x34 | fefates:bytes

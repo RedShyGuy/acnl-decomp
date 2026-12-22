@@ -34,12 +34,12 @@ public:
             }
         }
     }
-    ~MulKey() override; // 0x004FE87C slot 0x00
+    ~MulKey(); // 0x004FE87C slot 0x00
     // 0x004FE830 slot 0x04 (deleting dtor)
-    void Update() override; // 0x004FE82C slot 0x08
-    u32 GetKind() const override { return 'MULK'; } // 0x0074783C slot 0x0C
-    ButtonEx* GetButton() override; // 0x004FE824 slot 0x10
-    void UpdateLabel() override; // 0x004FE7D8 slot 0x14
+    void Update(); // 0x004FE82C slot 0x08
+    u32 GetKind() const { return 'MULK'; } // 0x0074783C slot 0x0C
+    ButtonEx* GetButton(); // 0x004FE824 slot 0x10
+    void UpdateLabel(); // 0x004FE7D8 slot 0x14
 
     // (inline) the input of the key set
     sys::TextManager::CellPhoneInput* GetInput() { return &m_pInputs[m_Label]; }

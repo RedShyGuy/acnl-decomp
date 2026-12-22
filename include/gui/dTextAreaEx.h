@@ -36,10 +36,10 @@ public:
         m_pArrowButtons[BUTTON_TOP] = NULL;
         m_pArrowButtons[BUTTON_BOTTOM] = NULL;
     }
-    ~TextAreaEx() override; // 0x004F7650 slot 0x00
+    ~TextAreaEx(); // 0x004F7650 slot 0x00
     // 0x004F763C slot 0x04 (deleting dtor)
     // the arrow buttons and the touch areas follow the lines and the page
-    void Update() override; // 0x004F73C0 slot 0x0C
+    void Update(); // 0x004F73C0 slot 0x0C
     using TextArea::Initialize;
     // the controls of the text area; keyLayout has the arrow keys and the touch areas (the edit field of the text area)
     virtual void Initialize(lyt::TextAreaEx* textArea, lyt::Object* keyLayout); // 0x004F6FC8 slot 0x14

@@ -8,7 +8,7 @@
 
 namespace {
 // (inline in the original) the index of the first free place (-1: none)
-DECOMP_ALWAYS_INLINE s32 FindFreeLetterInline(SvMailbox* mailbox)
+inline s32 FindFreeLetterInline(SvMailbox* mailbox)
 {
     for (u32 i = 0; i < SvMailbox::LETTER_NUM; i++) {
         if (mailbox->GetLetter(i)->Func759120()) {

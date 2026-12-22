@@ -22,7 +22,7 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "Sv/dSvFgName.h"
-#include <cmath>
+#include <math.h>
 #include <new>
 
 extern const nn::math::VEC3 VEC3_ONE;

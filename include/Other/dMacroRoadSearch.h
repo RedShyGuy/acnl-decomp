@@ -30,8 +30,8 @@ public:
     static void ToQuarter(RoadSearchPos* out, const RoadSearchPos* unit); // 0x0029C3A4
     // the kind of a unit (FdInfo::GetKind: the quarter 0..3 of the block) lies in the half of the block at its lower x /
     // lower z
-    DECOMP_NOINLINE static bool IsQuarterLowX(u8 kind); // 0x0057C658
-    DECOMP_NOINLINE static bool IsQuarterLowZ(u8 kind); // 0x0057C66C
+    static bool IsQuarterLowX(u8 kind); // 0x0057C658
+    static bool IsQuarterLowZ(u8 kind); // 0x0057C66C
 
     // the default agents of the searches
     static DefaultMicroAgent s_DefaultMicroAgent;

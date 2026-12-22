@@ -14,7 +14,7 @@ struct RomInfo
 ASSERT_SIZE(RomInfo, 0x36);
 
 // the target connection status of NFC (the enum name is from the symbols; values not named)
-enum TargetConnectionStatus : u8 {};
+enum TargetConnectionStatus {};
 
 namespace CTR {
 

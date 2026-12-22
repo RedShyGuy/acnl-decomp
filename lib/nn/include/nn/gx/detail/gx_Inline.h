@@ -3,7 +3,7 @@
 // Bodies of gx functions that the original also has inline in other functions (nngxInitialize
 // contains copies of nngxCmdlistStorage, nngxRunCmdlist, nngxWaitCmdlistDone and nngxStopCmdlist).
 
-#include <cstring>
+#include <string.h>
 #include "nn/gx/gx_Api.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
 
@@ -14,7 +14,7 @@ namespace detail {
 const GLint RUN_MODE_AUTO = 0x300;
 
 // 1.7.16 float (the float24 of the GPU)
-DECOMP_ALWAYS_INLINE u32 Float32ToFloat24(f32 value)
+inline u32 Float32ToFloat24(f32 value)
 {
     union {
         f32 f;
@@ -33,7 +33,7 @@ DECOMP_ALWAYS_INLINE u32 Float32ToFloat24(f32 value)
 }
 
 // four floats as three words of float24 (the constant value of a vertex attribute)
-DECOMP_ALWAYS_INLINE void PackFloat24(u32* pPacked, const f32* pValues)
+inline void PackFloat24(u32* pPacked, const f32* pValues)
 {
     u32 x = Float32ToFloat24(pValues[0]);
     u32 y = Float32ToFloat24(pValues[1]);
@@ -57,7 +57,7 @@ inline void PutCommand(u32 value, u32 header)
 }
 
 // the request becomes visible to the execution, which starts if the list waits for it
-DECOMP_ALWAYS_INLINE void AddRequestInline(Cmdlist* pCmdlist, s32 count = 1)
+inline void AddRequestInline(Cmdlist* pCmdlist, s32 count = 1)
 {
     nngxlowLock();
     pCmdlist->m_RequestCount += count;
@@ -68,26 +68,26 @@ DECOMP_ALWAYS_INLINE void AddRequestInline(Cmdlist* pCmdlist, s32 count = 1)
     nngxlowUnlock();
 }
 
-DECOMP_ALWAYS_INLINE void CmdlistStorageInline(GLsizei bufferSize, GLsizei requestCount)
+inline void CmdlistStorageInline(GLsizei bufferSize, GLsizei requestCount)
 {
     Cmdlist* pCmdlist = s_Context.m_pBoundCmdlist;
-    if (pCmdlist == nullptr) {
+    if (pCmdlist == NULL) {
         return;
     }
-    if (pCmdlist->m_pBuffer != nullptr && s_Allocator.m_pFree != nullptr) {
-        s_Allocator.m_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_CMDLIST, pCmdlist->m_Name, pCmdlist->m_pBuffer);
+    if (pCmdlist->m_pBuffer != NULL && s_pFree != NULL) {
+        s_pFree(MEMORY_AREA_MAIN, MEMORY_PURPOSE_CMDLIST, pCmdlist->m_Name, pCmdlist->m_pBuffer);
     }
-    u8* pBuffer = s_Allocator.m_pAllocate != nullptr
-                      ? static_cast<u8*>(s_Allocator.m_pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_CMDLIST, pCmdlist->m_Name,
+    u8* pBuffer = s_pAllocate != NULL
+                      ? static_cast<u8*>(s_pAllocate(MEMORY_AREA_MAIN, MEMORY_PURPOSE_CMDLIST, pCmdlist->m_Name,
                                                                  bufferSize + requestCount * sizeof(CmdlistRequest)))
-                      : nullptr;
+                      : NULL;
     pCmdlist->m_BufferSize = bufferSize;
     pCmdlist->m_UsedSize = 0;
     pCmdlist->m_RequestCount = 0;
     pCmdlist->m_ExecutedSize = 0;
     pCmdlist->m_CurrentRequest = 0;
     pCmdlist->m_IssuedRequestCount = 0;
-    pCmdlist->m_pSubroutine = nullptr;
+    pCmdlist->m_pSubroutine = NULL;
     pCmdlist->m_pBuffer = pBuffer;
     pCmdlist->m_SubroutineSize = 0;
     pCmdlist->m_pRequests = reinterpret_cast<CmdlistRequest*>(pBuffer + bufferSize);
@@ -97,10 +97,10 @@ DECOMP_ALWAYS_INLINE void CmdlistStorageInline(GLsizei bufferSize, GLsizei reque
     s_pCommandBufferEnd = reinterpret_cast<u32*>(pCmdlist->m_pBuffer + pCmdlist->m_BufferSize);
 }
 
-DECOMP_ALWAYS_INLINE void RunCmdlistInline()
+inline void RunCmdlistInline()
 {
     Cmdlist* pCmdlist = s_Context.m_pBoundCmdlist;
-    if (pCmdlist == nullptr || s_Context.m_IsRunning) {
+    if (pCmdlist == NULL || s_Context.m_IsRunning) {
         return;
     }
     s_Context.m_pRunningCmdlist = pCmdlist;
@@ -117,7 +117,7 @@ DECOMP_ALWAYS_INLINE void RunCmdlistInline()
     nngxlowUnlock();
 }
 
-DECOMP_ALWAYS_INLINE void WaitCmdlistDoneInline()
+inline void WaitCmdlistDoneInline()
 {
     s64 start = 0;
     if (s_Context.m_Timeout != 0) {
@@ -125,7 +125,7 @@ DECOMP_ALWAYS_INLINE void WaitCmdlistDoneInline()
     }
     while (s_Context.m_IsRunning) {
         if (s_Context.m_Timeout != 0 && s_Context.m_Timeout - (nngxlowGetSystemTick() - start) < 0) {
-            if (s_Context.m_pTimeoutCallback != nullptr) {
+            if (s_Context.m_pTimeoutCallback != NULL) {
                 s_Context.m_pTimeoutCallback();
             }
             return;
@@ -134,10 +134,10 @@ DECOMP_ALWAYS_INLINE void WaitCmdlistDoneInline()
     }
 }
 
-DECOMP_ALWAYS_INLINE void StopCmdlistInline()
+inline void StopCmdlistInline()
 {
     Cmdlist* pCmdlist = s_Context.m_pRunningCmdlist;
-    if (pCmdlist == nullptr) {
+    if (pCmdlist == NULL) {
         return;
     }
     nngxlowLock();

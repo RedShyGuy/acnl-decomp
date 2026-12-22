@@ -25,9 +25,9 @@ public:
     virtual ~ObjectStumpAnim(); // 0x00596AB4 slot 0x00
     // 0x00596A58 (deleting dtor)
     // kills the effects, then ObjectBase::Finalize
-    void Finalize() override; // 0x00596908 slot 0x14
+    void Finalize(); // 0x00596908 slot 0x14
     // ObjectStump::Update, the effects follow the bush
-    s32 Execute() override; // 0x0059697C slot 0x20
+    s32 Execute(); // 0x0059697C slot 0x20
 
     void Setup(const SvFgName& item, const s32* x, const s32* z); // 0x005964C8
     // the position of the effects: the bone "j_main", moved by the size of the bush

@@ -29,7 +29,7 @@ inline bool IsTypeOf(const void* pData, u32 type)
 template <typename T>
 inline const T* DynamicCastData(const void* pData, u32 type)
 {
-    return (pData != nullptr && IsTypeOf(pData, type)) ? static_cast<const T*>(pData) : nullptr;
+    return (pData != NULL && IsTypeOf(pData, type)) ? static_cast<const T*>(pData) : NULL;
 }
 
 // the count and the dictionary of a kind of objects (count first, then the self-relative offset)

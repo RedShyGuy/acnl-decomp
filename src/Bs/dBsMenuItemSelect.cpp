@@ -546,7 +546,7 @@ BsMenuItemSelect::BsMenuItemSelect()
 // 0x002B15D8 (deleting dtor)
 // 0x007776E4 (thunk)
 // 0x007776D0 (deleting thunk)
-DECOMP_NOINLINE DECOMP_NOIPA BsMenuItemSelect::~BsMenuItemSelect()
+BsMenuItemSelect::~BsMenuItemSelect()
 {
     // (only the members are destroyed)
 }

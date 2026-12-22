@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/uds/CTR/uds_NetworkDescriptionReader.h"
+#include "nn/uds/CTR/uds_ScanResultReaderInternal.h"
 
 namespace nn {
 namespace uds {
@@ -14,7 +15,7 @@ class ScanResultReader
 {
 public:
     // the results of a scan in the buffer (inline; pia local)
-    explicit ScanResultReader(const void* pBuffer) : m_pBuffer(pBuffer), m_pCurrent(nullptr) {}
+    explicit ScanResultReader(const void* pBuffer) : m_pBuffer(pBuffer), m_pCurrent(NULL) {}
     virtual ~ScanResultReader(); // 0x004685D8 slot 0x00
 
     // the next network; its reader has no description at the end

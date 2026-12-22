@@ -2,11 +2,11 @@
 #include "nn/gx/detail/gx_Inline.h"
 #include "nn/gx/detail/gx_Shader.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
-
+#include <string.h>
+#include "nn/gxlow/CTR/detail/detail_Api.h"
 // The state validator of the GL state (__vldtr_*) and the small validators: the framebuffer
 // validator mask (__fbv_initializeFBValidator), the vertex buffer validator (__vbv_*) and the draw
 // check of the shader validator (__shv_preDraw).
-
 using namespace nn::gx::detail;
 
 namespace {
@@ -60,7 +60,7 @@ inline void SetBufferArray(GlState* pState, u32 index, const BufferData* pData)
 
 // an array in the memory of the program (without a buffer object)
 // 0x0013A284 (name is ours)
-DECOMP_NOINLINE void SetClientArray(u32 index)
+void SetClientArray(u32 index)
 {
     GlState* pState = s_pGlState;
     if (index == ELEMENT_ARRAY) {
@@ -76,6 +76,15 @@ DECOMP_NOINLINE void SetClientArray(u32 index)
 }
 } // namespace
 
+namespace nn {
+namespace gx {
+namespace detail {
+// 0x00975AA8 (name is ours)
+StateValidator* s_pStateValidator;
+} // namespace detail
+} // namespace gx
+} // namespace nn
+
 extern "C" {
 // 0x00127D04 | nintendogs:bytes [tier B]
 int __vldtr_initializeStateValidator(StateValidator* pValidator)
@@ -86,6 +95,82 @@ int __vldtr_initializeStateValidator(StateValidator* pValidator)
     __vbv_initializeVBValidator(&s_pStateValidator->m_VertexBufferMask);
     __shv_initializeShaderValidator(&s_pStateValidator->m_ShaderMask);
     return 0;
+}
+
+// 0x0012E3D4 | nintendogs:bytes [tier B]
+void __fbv_initializeFBValidator(u32* pDirtyMask)
+{
+    *pDirtyMask = DIRTY_FRAMEBUFFER_MASK;
+}
+
+// (the arrays are set up right away; the mask goes as the dirty flags, which that validator does not
+// read)
+// 0x001356E0 | nintendogs:bytes [tier A]
+void __vbv_initializeVBValidator(u32* pDirtyMask)
+{
+    *pDirtyMask = DIRTY_VERTEX_BUFFER_MASK;
+    __vbv_validateVBValidator(pDirtyMask);
+}
+
+// the addresses and strides of the vertex arrays
+// 0x001356EC | nintendogs:bytes [tier A]
+void __vbv_validateVBValidator(const u32* pDirtyFlags)
+{
+    GlState* pState = s_pGlState;
+    if ((pState->m_IgnoredStates & STATE_VERTEX) != 0) {
+        pState->m_IsVertexBufferUsable = pState->m_ArrayBufferName != 0;
+    }
+    pState->m_IsArrayMissing = false;
+    if (pState->m_ElementBufferName != 0) {
+        BufferObject* pObject = s_BufferManager.m_pTables->m_pElementBuffer;
+        if (pObject != NULL) {
+            SetBufferArray(pState, ELEMENT_ARRAY, static_cast<BufferData*>(pObject->m_pData));
+        } else {
+            pState->m_IsArrayMissing = true;
+            SetClientArray(ELEMENT_ARRAY);
+        }
+    } else {
+        SetClientArray(ELEMENT_ARRAY);
+    }
+    for (u32 i = 0; i < VERTEX_ATTRIBUTE_COUNT; i++) {
+        VertexAttribute* pAttribute = &pState->m_Attributes[i];
+        if (!pAttribute->m_IsEnabled) {
+            // the constant value
+            pState->m_ArraySources[1 + i] = reinterpret_cast<u32>(pState->m_AttributeValues.m_Values[i]);
+            pState->m_ArrayStrides[i] = 0;
+            continue;
+        }
+        if (pAttribute->m_BufferName == 0) {
+            SetClientArray(i);
+            continue;
+        }
+        BufferObject* pObject = s_BufferManager.m_pTables->m_pAttributeBuffers[i];
+        if (pObject != NULL) {
+            SetBufferArray(s_pGlState, i, static_cast<BufferData*>(pObject->m_pData));
+        } else {
+            pState->m_IsArrayMissing = true;
+            SetClientArray(i);
+        }
+    }
+}
+
+// the gas commands of the previous program are finished when the mode changes
+// 0x007802CC | nintendogs:bytes [tier B]
+void __shv_preDraw()
+{
+    Program* pProgram = s_ShaderManager.m_pTables->m_pCurrentProgram;
+    if (pProgram == NULL) {
+        return;
+    }
+    ShaderTables* pTables = s_ShaderManager.m_pTables;
+    if (pProgram->m_Mode == PROGRAM_MODE_GAS) {
+        if (pTables->m_LastMode != PROGRAM_MODE_GAS) {
+            PutCommand(0, 0xF0125);
+        }
+    } else if (pTables->m_LastMode == PROGRAM_MODE_GAS && pProgram->m_IsGasAutoAcc) {
+        __sys_markGasAcmMax();
+    }
+    s_ShaderManager.m_pTables->m_LastMode = s_ShaderManager.m_pTables->m_pCurrentProgram->m_Mode;
 }
 
 // (the viewport first, then each validator whose dirty flags are set; the flags are cleared)
@@ -109,81 +194,5 @@ void __vldtr_validateAllState()
         __shv_validateShaderValidator(&pState->m_DirtyFlags);
     }
     pState->m_DirtyFlags = 0;
-}
-
-// 0x0012E3D4 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void __fbv_initializeFBValidator(u32* pDirtyMask)
-{
-    *pDirtyMask = DIRTY_FRAMEBUFFER_MASK;
-}
-
-// (the arrays are set up right away; the mask goes as the dirty flags, which that validator does not
-// read)
-// 0x001356E0 | nintendogs:bytes [tier A]
-DECOMP_NOINLINE void __vbv_initializeVBValidator(u32* pDirtyMask)
-{
-    *pDirtyMask = DIRTY_VERTEX_BUFFER_MASK;
-    __vbv_validateVBValidator(pDirtyMask);
-}
-
-// the addresses and strides of the vertex arrays
-// 0x001356EC | nintendogs:bytes [tier A]
-void __vbv_validateVBValidator(const u32* pDirtyFlags)
-{
-    GlState* pState = s_pGlState;
-    if ((pState->m_IgnoredStates & STATE_VERTEX) != 0) {
-        pState->m_IsVertexBufferUsable = pState->m_ArrayBufferName != 0;
-    }
-    pState->m_IsArrayMissing = false;
-    if (pState->m_ElementBufferName != 0) {
-        BufferObject* pObject = s_BufferManager.m_pTables->m_pElementBuffer;
-        if (pObject != nullptr) {
-            SetBufferArray(pState, ELEMENT_ARRAY, static_cast<BufferData*>(pObject->m_pData));
-        } else {
-            pState->m_IsArrayMissing = true;
-            SetClientArray(ELEMENT_ARRAY);
-        }
-    } else {
-        SetClientArray(ELEMENT_ARRAY);
-    }
-    for (u32 i = 0; i < VERTEX_ATTRIBUTE_COUNT; i++) {
-        VertexAttribute* pAttribute = &pState->m_Attributes[i];
-        if (!pAttribute->m_IsEnabled) {
-            // the constant value
-            pState->m_ArraySources[1 + i] = reinterpret_cast<u32>(pState->m_AttributeValues.m_Values[i]);
-            pState->m_ArrayStrides[i] = 0;
-            continue;
-        }
-        if (pAttribute->m_BufferName == 0) {
-            SetClientArray(i);
-            continue;
-        }
-        BufferObject* pObject = s_BufferManager.m_pTables->m_pAttributeBuffers[i];
-        if (pObject != nullptr) {
-            SetBufferArray(s_pGlState, i, static_cast<BufferData*>(pObject->m_pData));
-        } else {
-            pState->m_IsArrayMissing = true;
-            SetClientArray(i);
-        }
-    }
-}
-
-// the gas commands of the previous program are finished when the mode changes
-// 0x007802CC | nintendogs:bytes [tier B]
-void __shv_preDraw()
-{
-    Program* pProgram = s_ShaderManager.m_pTables->m_pCurrentProgram;
-    if (pProgram == nullptr) {
-        return;
-    }
-    ShaderTables* pTables = s_ShaderManager.m_pTables;
-    if (pProgram->m_Mode == PROGRAM_MODE_GAS) {
-        if (pTables->m_LastMode != PROGRAM_MODE_GAS) {
-            PutCommand(0, 0xF0125);
-        }
-    } else if (pTables->m_LastMode == PROGRAM_MODE_GAS && pProgram->m_IsGasAutoAcc) {
-        __sys_markGasAcmMax();
-    }
-    s_ShaderManager.m_pTables->m_LastMode = s_ShaderManager.m_pTables->m_pCurrentProgram->m_Mode;
 }
 } // extern "C"

@@ -1,17 +1,13 @@
 #include "nn/nex/nex_EndPoint.h"
 #include "nn/nex/nex_ConnectionOrientedStream.h"
 #include "nn/nex/nex_TransportAdapter.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// a handler is registered already
-const int RESULT_ALREADY_REGISTERED = static_cast<int>(0x8001000E);
-} // namespace
-
 // 0x003D4DAC | fefates:bytes [tier B]
 nn::nex::EndPoint::EndPoint(nn::nex::ConnectionOrientedStream* pStream, const nn::nex::StationURL* pURL)
-    : m_URL(*pURL), m_pOwner(nullptr), m_Unknown0x8C(0), m_pEventHandler(nullptr), m_pStream(pStream), m_PrincipalId(0), m_ConnectionId(0),
+    : m_URL(*pURL), m_pOwner(NULL), m_Unknown0x8C(0), m_pEventHandler(NULL), m_pStream(pStream), m_PrincipalId(0), m_ConnectionId(0),
       m_OpenCount(0), m_Unknown0x84(0)
 {
 }
@@ -20,11 +16,11 @@ nn::nex::EndPoint::EndPoint(nn::nex::ConnectionOrientedStream* pStream, const nn
 // 0x003D4DF4 (deleting dtor)
 nn::nex::EndPoint::~EndPoint()
 {
-    if (m_pStream != nullptr && m_ConnectionId != 0) {
+    if (m_pStream != NULL && m_ConnectionId != 0) {
         m_pStream->UnregisterConnectionID(m_ConnectionId, this);
     }
     m_ConnectionId = 0;
-    if (m_pStream != nullptr && m_PrincipalId != 0) {
+    if (m_pStream != NULL && m_PrincipalId != 0) {
         m_pStream->UnregisterPrincipalID(m_PrincipalId, this);
     }
     m_PrincipalId = 0;
@@ -40,7 +36,7 @@ void nn::nex::EndPoint::DisableKeepAlive()
 // 0x003D4D48 slot 0x5C | mk7dlp:callseq-callee
 nn::nex::qResult nn::nex::EndPoint::RegisterEventHandler(nn::nex::EndPointEventHandler* pHandler)
 {
-    if (m_pEventHandler != nullptr) {
+    if (m_pEventHandler != NULL) {
         return qResult(RESULT_ALREADY_REGISTERED);
     }
     m_pEventHandler = pHandler;
@@ -56,7 +52,7 @@ void nn::nex::EndPoint::SetFaultResultHolder(nn::nex::FaultResultHolder* pHolder
 // 0x003D4D3C slot 0x84 (name is ours)
 void nn::nex::EndPoint::ClearFaultResultHolder()
 {
-    m_pFaultResultHolder = nullptr;
+    m_pFaultResultHolder = NULL;
 }
 
 // 0x003D4D38 slot 0x88 | slot vf_0x88 of nn::nex::EndPoint
@@ -68,7 +64,7 @@ void nn::nex::EndPoint::SignalFaultEvent(unsigned int error, bool isProcessed)
 // 0x003D4C70 | mk7dlp:bytes-fuzzy [tier A]
 void nn::nex::EndPoint::SetPrincipalID(unsigned principalId)
 {
-    if (m_pStream != nullptr) {
+    if (m_pStream != NULL) {
         if (m_PrincipalId != 0) {
             m_pStream->UnregisterPrincipalID(m_PrincipalId, this);
         }
@@ -82,7 +78,7 @@ void nn::nex::EndPoint::SetPrincipalID(unsigned principalId)
 // 0x003D4CCC | mk7dlp:bytes-fuzzy [tier A]
 void nn::nex::EndPoint::SetConnectionID(unsigned connectionId)
 {
-    if (m_pStream != nullptr) {
+    if (m_pStream != NULL) {
         if (m_ConnectionId != 0) {
             m_pStream->UnregisterConnectionID(m_ConnectionId, this);
         }

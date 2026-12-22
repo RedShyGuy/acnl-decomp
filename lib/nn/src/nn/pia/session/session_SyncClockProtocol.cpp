@@ -117,7 +117,7 @@ nn::Result nn::pia::session::SyncClockProtocol::SendRequest()
         return nn::Result();
     }
     transport::ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(m_ProtocolId, hostStationIndex, MESSAGE_SIZE, false);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return nn::Result();
     }
     pWriter->SetPayload(message);
@@ -177,7 +177,7 @@ nn::Result nn::pia::session::SyncClockProtocol::response(nn::pia::StationIndex s
     message[0] = common::ByteOrder::Swap64(requestTime);
     message[1] = common::ByteOrder::Swap64(m_SyncClock.GetTime());
     transport::ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(m_ProtocolId, stationIndex, MESSAGE_SIZE, false);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return nn::Result();
     }
     pWriter->SetPayload(message);
@@ -194,18 +194,6 @@ nn::pia::session::SyncClockProtocol::SyncClockProtocol()
 // 0x004398C8
 // 0x004398A4 (deleting dtor)
 nn::pia::session::SyncClockProtocol::~SyncClockProtocol()
-{
-    // empty (in the original too)
-}
-
-// 0x00733900 slot 0x0C
-u16 nn::pia::session::SyncClockProtocol::GetProtocolType() const
-{
-    return transport::PROTOCOL_TYPE_SYNC_CLOCK;
-}
-
-// 0x00733908 slot 0x08
-void nn::pia::session::SyncClockProtocol::Trace(u64) const
 {
     // empty (in the original too)
 }

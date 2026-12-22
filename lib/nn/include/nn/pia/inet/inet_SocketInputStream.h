@@ -34,8 +34,8 @@ public:
     static void AddIgnoreAddress(const nn::pia::common::InetAddress& address); // 0x003E8898 | fefates:callgraph [tier C]
 
     // (names are ours)
-    DECOMP_NOINLINE nn::Result readPacket(nn::pia::common::Packet* pPacket); // 0x003E8568
-    DECOMP_NOINLINE nn::Result readPacketOld(nn::pia::common::PacketOld* pPacket); // 0x003E86D8
+    nn::Result readPacket(nn::pia::common::Packet* pPacket); // 0x003E8568
+    nn::Result readPacketOld(nn::pia::common::PacketOld* pPacket); // 0x003E86D8
 
     static common::InetAddress s_IgnoreAddress;
 };

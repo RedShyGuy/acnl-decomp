@@ -5,16 +5,16 @@
 // 0x00492AD8 | nintendogs:bytes [tier A]
 nw::gfx::FragmentLight* nw::gfx::FragmentLight::DynamicBuilder::Create(os::IAllocator* pAllocator)
 {
-    res::ResFragmentLightData* pResource = CreateResFragmentLight(pAllocator, nullptr);
+    res::ResFragmentLightData* pResource = CreateResFragmentLight(pAllocator, NULL);
     void* pMemory = pAllocator->Alloc(sizeof(FragmentLight), 4);
-    FragmentLight* pLight = nullptr;
-    if (pMemory != nullptr) {
+    FragmentLight* pLight = NULL;
+    if (pMemory != NULL) {
         // the light frees the resource
         pLight = new (pMemory) FragmentLight(pAllocator, res::ResTransformNode(pResource), m_Description, pResource, pAllocator);
-        pResource = nullptr;
+        pResource = NULL;
     }
     pLight->Initialize(pAllocator);
-    if (pResource != nullptr) {
+    if (pResource != NULL) {
         DestroyResFragmentLight(pAllocator, pResource);
     }
     return pLight;

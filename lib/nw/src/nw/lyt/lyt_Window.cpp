@@ -165,7 +165,7 @@ inline void SetFrameSpec(const GraphicsResource& graphicsResource, u32 frameSpec
 // (inline) the size of the first texture of the material (0: none)
 inline bool GetTextureSize(TexSize* pSize, const Material* pMaterial)
 {
-    if (pMaterial == nullptr || pMaterial->GetTexMapNum() == 0) {
+    if (pMaterial == NULL || pMaterial->GetTexMapNum() == 0) {
         return false;
     }
     *pSize = pMaterial->GetTexMapAry()[0].m_Size;
@@ -205,10 +205,10 @@ nw::lyt::Window::Window(const res::Window* pBlock, const ResBlockSet& resBlockSe
         reinterpret_cast<const res::Material*>(reinterpret_cast<uptr>(pMaterialList) + matOffsets[pResContent->materialIdx]), resBlockSet);
 
     m_FrameNum = 0;
-    m_pFrames = nullptr;
+    m_pFrames = NULL;
     if (pBlock->frameNum > 0) {
         m_pFrames = Layout::NewArray<Frame>(pBlock->frameNum);
-        if (m_pFrames != nullptr) {
+        if (m_pFrames != NULL) {
             m_FrameNum = pBlock->frameNum;
             const u32* frameOffsets = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(pBlock) + pBlock->frameOffsetTableOffset);
             for (int i = 0; i < m_FrameNum; ++i) {
@@ -225,20 +225,20 @@ nw::lyt::Window::Window(const res::Window* pBlock, const ResBlockSet& resBlockSe
 // 0x004BB8D8 (deleting dtor)
 nw::lyt::Window::~Window()
 {
-    if (m_pFrames != nullptr) {
+    if (m_pFrames != NULL) {
         const u8 frameNum = m_FrameNum;
         for (int i = 0; i < frameNum; ++i) {
             Material* pMaterial = m_pFrames[i].pMaterial;
-            if (pMaterial != nullptr && !pMaterial->IsUserAllocated()) {
+            if (pMaterial != NULL && !pMaterial->IsUserAllocated()) {
                 Layout::DeleteObj(pMaterial);
             }
-            m_pFrames[i].pMaterial = nullptr;
+            m_pFrames[i].pMaterial = NULL;
         }
         Layout::FreeMemory(m_pFrames);
     }
-    if (m_pContentMaterial != nullptr && !m_pContentMaterial->IsUserAllocated()) {
+    if (m_pContentMaterial != NULL && !m_pContentMaterial->IsUserAllocated()) {
         Layout::DeleteObj(m_pContentMaterial);
-        m_pContentMaterial = nullptr;
+        m_pContentMaterial = NULL;
     }
     m_ContentTexCoordAry.Free();
 }
@@ -287,7 +287,7 @@ Material* nw::lyt::Window::GetMaterial(u32 idx)
     }
     const u8 frameIdx = idx - 1;
     if (frameIdx >= m_FrameNum) {
-        return nullptr;
+        return NULL;
     }
     return m_pFrames[frameIdx].pMaterial;
 }
@@ -295,7 +295,7 @@ Material* nw::lyt::Window::GetMaterial(u32 idx)
 // 0x004BB23C slot 0x30
 Material* nw::lyt::Window::FindMaterialByName(const char* findName, bool bRecursive)
 {
-    if (m_pContentMaterial != nullptr && internal::EqualsMaterialName(m_pContentMaterial->GetName(), findName)) {
+    if (m_pContentMaterial != NULL && internal::EqualsMaterialName(m_pContentMaterial->GetName(), findName)) {
         return m_pContentMaterial;
     }
     for (int i = 0; i < m_FrameNum; ++i) {
@@ -306,12 +306,12 @@ Material* nw::lyt::Window::FindMaterialByName(const char* findName, bool bRecurs
     if (bRecursive) {
         for (PaneList::iterator it = m_ChildList.begin(); it != m_ChildList.end(); ++it) {
             Material* pMaterial = FromLink(it.GetNode())->FindMaterialByName(findName, bRecursive);
-            if (pMaterial != nullptr) {
+            if (pMaterial != NULL) {
                 return pMaterial;
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004BB32C slot 0x64 (name is ours)
@@ -458,22 +458,22 @@ void nw::lyt::Window::DrawFrame(DrawInfo& drawInfo, const nn::math::VEC2& basePt
     pos = basePt;
     polSize = Size(m_Size.width - frameSize.r, frameSize.t);
     SetFrameSpec(graphicsResource, s_FrameSpecs[FRAME_LT], s_FlipSpecs[TEXTUREFLIP_NONE]);
-    internal::DrawQuad(drawInfo, pos, polSize, 0, nullptr, nullptr);
+    internal::DrawQuad(drawInfo, pos, polSize, 0, NULL, NULL);
 
     pos = nn::math::VEC2(basePt.x + m_Size.width - frameSize.r, basePt.y);
     polSize = Size(frameSize.r, m_Size.height - frameSize.b);
     SetFrameSpec(graphicsResource, s_FrameSpecs[FRAME_RT], s_FlipSpecs[TEXTUREFLIP_FLIPH]);
-    internal::DrawQuad(drawInfo, pos, polSize, 0, nullptr, nullptr);
+    internal::DrawQuad(drawInfo, pos, polSize, 0, NULL, NULL);
 
     pos = nn::math::VEC2(basePt.x + frameSize.l, basePt.y - m_Size.height + frameSize.b);
     polSize = Size(m_Size.width - frameSize.l, frameSize.b);
     SetFrameSpec(graphicsResource, s_FrameSpecs[FRAME_RB], s_FlipSpecs[TEXTUREFLIP_ROTATE_180]);
-    internal::DrawQuad(drawInfo, pos, polSize, 0, nullptr, nullptr);
+    internal::DrawQuad(drawInfo, pos, polSize, 0, NULL, NULL);
 
     pos = nn::math::VEC2(basePt.x, basePt.y - frameSize.t);
     polSize = Size(frameSize.l, m_Size.height - frameSize.t);
     SetFrameSpec(graphicsResource, s_FrameSpecs[FRAME_LB], s_FlipSpecs[TEXTUREFLIP_FLIPV]);
-    internal::DrawQuad(drawInfo, pos, polSize, 0, nullptr, nullptr);
+    internal::DrawQuad(drawInfo, pos, polSize, 0, NULL, NULL);
 }
 
 // 0x004BAD98 slot 0x78 (name is ours)
@@ -495,7 +495,7 @@ void nw::lyt::Window::DrawFrame4(DrawInfo& drawInfo, const nn::math::VEC2& baseP
 
     for (int i = 0; i <= FRAME_RB; ++i) {
         const Frame& frame = frames[i];
-        if (frame.pMaterial == nullptr || frame.pMaterial->GetTexMapNum() == 0) {
+        if (frame.pMaterial == NULL || frame.pMaterial->GetTexMapNum() == 0) {
             continue;
         }
         frame.pMaterial->SetupGL(drawInfo, alpha, false);
@@ -503,7 +503,7 @@ void nw::lyt::Window::DrawFrame4(DrawInfo& drawInfo, const nn::math::VEC2& baseP
         if (bModelViewMtxLoaded) {
             internal::DrawQuad(drawInfo, poss[i], polSizes[i]);
         } else {
-            internal::DrawQuad(drawInfo, poss[i], polSizes[i], 0, nullptr, nullptr);
+            internal::DrawQuad(drawInfo, poss[i], polSizes[i], 0, NULL, NULL);
             bModelViewMtxLoaded = true;
         }
     }
@@ -542,7 +542,7 @@ void nw::lyt::Window::DrawFrame8(DrawInfo& drawInfo, const nn::math::VEC2& baseP
         if (bModelViewMtxLoaded) {
             internal::DrawQuad(drawInfo, quads[i].pos, quads[i].size);
         } else {
-            internal::DrawQuad(drawInfo, quads[i].pos, quads[i].size, 0, nullptr, nullptr);
+            internal::DrawQuad(drawInfo, quads[i].pos, quads[i].size, 0, NULL, NULL);
             bModelViewMtxLoaded = true;
         }
     }

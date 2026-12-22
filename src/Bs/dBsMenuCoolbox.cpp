@@ -52,14 +52,14 @@ const BsMenuCoolbox::Info BsMenuCoolbox::s_StateInfos[6] = {
 };
 
 // (inline) the stock and the window rest
-DECOMP_ALWAYS_INLINE bool BsMenuCoolbox::IsIdle()
+inline bool BsMenuCoolbox::IsIdle()
 {
     return m_Stock.::state::Mode<ChangeListBase>::GetState() == &ChangeListBase::State_Main &&
            m_Stock.::state::Mode<ChangeRentalBase>::GetState() == &ChangeRentalBase::State_Idle && !m_Window.IsMoving();
 }
 
 // (inline) the node index of an empty slot on the side of a node index (-1: none)
-DECOMP_ALWAYS_INLINE s32 BsMenuCoolbox::FindEmptyIndex(s32 index)
+inline s32 BsMenuCoolbox::FindEmptyIndex(s32 index)
 {
     if (m_Stock.IsIconIndex(index)) {
         return m_Stock.GetEmptyIndex();

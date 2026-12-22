@@ -48,8 +48,8 @@ public:
         typedef common::FixedObjList<Participant, PARTICIPANT_NUM_MAX> List;
 
         // (out of line; armlink placed them in front of NatProbeData)
-        DECOMP_NOINLINE SessionEntry(); // 0x003E434C
-        DECOMP_NOINLINE ~SessionEntry(); // 0x003E4448
+        SessionEntry(); // 0x003E434C
+        ~SessionEntry(); // 0x003E4448
 
         void Clear()
         {
@@ -63,12 +63,13 @@ public:
             common::Time now;
             now.SetNow();
             if (static_cast<s32>((now - m_Time).GetTick() / common::TimeSpan::GetTicksPerMSec().GetTick()) >= PARTICIPANT_TIMEOUT_MSEC) {
-                for (List::Node* node = m_List.Begin(); node != m_List.End();) {
-                    List::Node* next = List::Advance(node);
-                    if (node->m_Value.m_Count < 0 && node->m_Value.m_Type == PARTICIPATION_7) {
-                        m_List.Erase(&node->m_Value);
+                for (List::Iterator it = m_List.Begin(); it != m_List.End();) {
+                    List::Iterator next = it;
+                    ++next;
+                    if (it->m_Count < 0 && it->m_Type == PARTICIPATION_7) {
+                        m_List.Erase(&*it);
                     }
-                    node = next;
+                    it = next;
                 }
             }
             m_Time.SetNow();
@@ -93,7 +94,11 @@ public:
     // 3 without the connection of the game, 2 if a session was deleted, else 1
     virtual u8 GetNetworkStatus(); // 0x0040FE7C slot 0x18
     // (empty)
-    virtual void vf_0x1C(); // 0x0072FA5C slot 0x1C
+    // 0x0072FA5C slot 0x1C
+    virtual void vf_0x1C()
+    {
+        // empty (in the original too)
+    }
     // the number of the joined participants of the current session (from the notifications)
     virtual u32 vf_0x28(); // 0x0072F980 slot 0x28
     virtual bool HasOtherSession(u32 sessionId, u32 otherSessionId); // 0x0040FEE4 slot 0x30

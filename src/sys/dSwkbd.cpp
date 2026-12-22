@@ -1,7 +1,7 @@
 #include "sys/dSwkbd.h"
 
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 #include "event/dEventBase.h"
 #include "Other/dRegion.h"

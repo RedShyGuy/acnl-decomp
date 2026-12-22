@@ -28,10 +28,10 @@ public:
     BsMenuBbsEditer() : m_IsShown(false), m_Unknown0x14C1(false), m_Unknown0x14C2(false), m_IsDone(false) {}
     // 0x0028677C (deleting dtor)
     virtual ~BsMenuBbsEditer(); // 0x00286824 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002863B4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002866F8 slot 0x18
-    oml::framework::Result Calc() override; // 0x0028665C slot 0x24
-    oml::framework::Result Draw() override; // 0x0028637C slot 0x30
+    oml::framework::Result Initialize(); // 0x002863B4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002866F8 slot 0x18
+    oml::framework::Result Calc(); // 0x0028665C slot 0x24
+    oml::framework::Result Draw(); // 0x0028637C slot 0x30
 
 private:
     // the date, the text and the author of the message

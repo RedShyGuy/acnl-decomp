@@ -8,7 +8,7 @@ namespace ptcl {
 namespace {
 // the file name of path into dst (the part after the last backslash; name is ours)
 // 0x0055A774 (name is ours)
-DECOMP_NOINLINE void extractFileName_(BufferedSafeStringBase<char>* dst, const SafeStringBase<char>& path)
+void extractFileName_(BufferedSafeStringBase<char>* dst, const SafeStringBase<char>& path)
 {
     s32 index = path.rfindIndex(SafeStringBase<char>("\\"));
     if (index < 0) {
@@ -23,18 +23,18 @@ DECOMP_NOINLINE void extractFileName_(BufferedSafeStringBase<char>* dst, const S
 
 // 0x0055CFD4 (name is ours)
 sead::ptcl::PtclModelData::PtclModelData(Heap* heap, PtclEditorSetting* setting)
-    : mAllocator(nullptr), mDeviceAllocator(nullptr), mFactory()
+    : mAllocator(NULL), mDeviceAllocator(NULL), mFactory()
 {
     mHeap = heap;
     mSetting = setting;
     field_0x64 = 0;
-    mSkeleton = nullptr;
+    mSkeleton = NULL;
     for (s32 i = 0; i < 6; i++) {
         field_0x68[i] = 0;
     }
     field_0x84 = 0;
-    field_0x88 = nullptr;
-    mModel = nullptr;
+    field_0x88 = NULL;
+    mModel = NULL;
     field_0x9C = true;
     field_0x254 = 0;
     field_0x258 = 0;
@@ -117,7 +117,7 @@ sead::ptcl::PtclModelMgr::PtclModelMgr(Heap* heap, PtclEditorSetting* setting, s
 // 0x005561AC (deleting dtor)
 sead::ptcl::PtclModelMgr::~PtclModelMgr()
 {
-    if (mData != nullptr) {
+    if (mData != NULL) {
         delete mData;
     }
 }

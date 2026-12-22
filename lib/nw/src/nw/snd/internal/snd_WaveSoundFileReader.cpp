@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_WaveSoundFileReader.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/snd_WaveSoundFile_FileHeader.h"
 #include "nw/snd/internal/snd_WaveSoundFile_InfoBlockBody.h"
@@ -17,7 +17,7 @@ const u32 BLOCK_HEADER_SIZE = 8;
 } // namespace
 
 // 0x0013C310 | nintendogs:callgraph [tier A]
-nw::snd::internal::WaveSoundFileReader::WaveSoundFileReader(const void* pWaveSoundFile) : m_pHeader(nullptr), m_pInfoBlockBody(nullptr)
+nw::snd::internal::WaveSoundFileReader::WaveSoundFileReader(const void* pWaveSoundFile) : m_pHeader(NULL), m_pInfoBlockBody(NULL)
 {
     const WaveSoundFile::FileHeader* pHeader = static_cast<const WaveSoundFile::FileHeader*>(pWaveSoundFile);
     if (pHeader->signature != WaveSoundFile::SIGNATURE_FILE) {
@@ -28,7 +28,7 @@ nw::snd::internal::WaveSoundFileReader::WaveSoundFileReader(const void* pWaveSou
     }
     m_pHeader = pHeader;
     const void* pInfoBlock = pHeader->GetInfoBlock();
-    if (pInfoBlock == nullptr) {
+    if (pInfoBlock == NULL) {
         return;
     }
     m_pInfoBlockBody = reinterpret_cast<const WaveSoundFile::InfoBlockBody*>(static_cast<const u8*>(pInfoBlock) + BLOCK_HEADER_SIZE);
@@ -43,7 +43,7 @@ bool nw::snd::internal::WaveSoundFileReader::ReadNoteInfo(WaveSoundNoteInfo* pIn
         return false;
     }
     const WaveId* pWaveId = &pWaveIdTable->items[pNoteInfo->waveIdTableIndex];
-    if (pWaveId == nullptr) {
+    if (pWaveId == NULL) {
         return false;
     }
     pInfo->waveArchiveId = pWaveId->waveArchiveId;

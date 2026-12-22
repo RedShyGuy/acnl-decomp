@@ -193,6 +193,77 @@ inline u32 GetBlock8Index(const JpegMpEncoderContext* context, u32 x, u32 y)
 {
     return s_Block8Swizzle[(x & 7) | ((y & 7) << 3)] + (y & ~7) * context->m_ResampleSourceStride + (x & ~7) * 8;
 }
+
+// the pixel readers of ResampleToRgb565, one per format
+struct Bgr8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 3;
+        return ToRgb565(p[2], p[1], p[0]);
+    }
+};
+
+struct Rgb8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 3;
+        return ToRgb565(p[0], p[1], p[2]);
+    }
+};
+
+struct Abgr8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 4;
+        return ToRgb565(p[3], p[2], p[1]);
+    }
+};
+
+struct Rgba8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 4;
+        return ToRgb565(p[0], p[1], p[2]);
+    }
+};
+
+struct CtrRgb565Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        return reinterpret_cast<const u16*>(context->m_ResampleSource)[y * context->m_ResampleSourceStride + x];
+    }
+};
+
+struct CtrRgb8Block8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + GetBlock8Index(context, x, y) * 3;
+        return ToRgb565(p[2], p[1], p[0]);
+    }
+};
+
+struct CtrRgba8Block8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        const u8* p = context->m_ResampleSource + GetBlock8Index(context, x, y) * 4;
+        return ToRgb565(p[3], p[2], p[1]);
+    }
+};
+
+struct CtrRgb565Block8Reader
+{
+    u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
+    {
+        return reinterpret_cast<const u16*>(context->m_ResampleSource)[GetBlock8Index(context, x, y)];
+    }
+};
 } // namespace
 
 // 0x00470BC4 | nintendogs:bytes [tier B]
@@ -455,57 +526,25 @@ u32 StartJpegEncoderCore(JpegMpEncoderWorkObj* work, u8* dst, u32 dstSize, const
 // 0x00471530 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleBgr8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 3;
-            return ToRgb565(p[2], p[1], p[0]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, Bgr8Reader());
 }
 
 // 0x00471700 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleRgb8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 3;
-            return ToRgb565(p[0], p[1], p[2]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, Rgb8Reader());
 }
 
 // 0x004718C8 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleAbgr8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 4;
-            return ToRgb565(p[3], p[2], p[1]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, Abgr8Reader());
 }
 
 // 0x00471AB0 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleRgba8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + (y * context->m_ResampleSourceStride + x) * 4;
-            return ToRgb565(p[0], p[1], p[2]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, Rgba8Reader());
 }
 
 // 0x00471C94 | nintendogs:bytes [tier B]
@@ -638,55 +677,25 @@ bool InitializeJpegMpEncoderContext(JpegMpEncoderContext* context, u8* dst, u32 
 // 0x00472120 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleCtrRgb565(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            return reinterpret_cast<const u16*>(context->m_ResampleSource)[y * context->m_ResampleSourceStride + x];
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, CtrRgb565Reader());
 }
 
 // 0x004722A8 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleCtrRgb8Block8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + GetBlock8Index(context, x, y) * 3;
-            return ToRgb565(p[2], p[1], p[0]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, CtrRgb8Block8Reader());
 }
 
 // 0x004724E0 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleCtrRgba8Block8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            const u8* p = context->m_ResampleSource + GetBlock8Index(context, x, y) * 4;
-            return ToRgb565(p[3], p[2], p[1]);
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, CtrRgba8Block8Reader());
 }
 
 // 0x00472710 | nintendogs:bytes [tier B]
 void JpegMpEncoderCResampleCtrRgb565Block8(JpegMpEncoderContext* context, u32 mcuX, u32 mcuY)
 {
-    struct Reader
-    {
-        u16 operator()(const JpegMpEncoderContext* context, u32 y, u32 x) const
-        {
-            return reinterpret_cast<const u16*>(context->m_ResampleSource)[GetBlock8Index(context, x, y)];
-        }
-    };
-    ResampleToRgb565(context, mcuX, mcuY, Reader());
+    ResampleToRgb565(context, mcuX, mcuY, CtrRgb565Block8Reader());
 }
 
 } // namespace CTR

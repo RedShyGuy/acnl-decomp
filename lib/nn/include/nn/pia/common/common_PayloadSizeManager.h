@@ -20,7 +20,11 @@ public:
 
     // (inline in CreateInstance)
     PayloadSizeManager() : m_MtuSize(MTU_SIZE_MAX), m_SignatureSize(0) {}
-    virtual void Trace(u64 flag) const; // 0x00731B00 slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00731B00 slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static PayloadSizeManager* GetInstance() { return s_pInstance; }
     static nn::Result CreateInstance(); // 0x00427FD4 | fefates:callgraph [tier C]
@@ -31,7 +35,7 @@ public:
 
 private:
     // both sizes (the two setters branch to it; name is ours)
-    DECOMP_NOINLINE nn::Result SetSize(unsigned int mtuSize, unsigned int signatureSize); // 0x00428094
+    nn::Result SetSize(unsigned int mtuSize, unsigned int signatureSize); // 0x00428094
 
 public:
     unsigned int m_MtuSize;       // 0x4

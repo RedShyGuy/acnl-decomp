@@ -20,10 +20,10 @@ public:
     BsMenuBbsMgr() : m_Unknown0x4C(0), m_pBoard(NULL), m_pEditer(NULL), m_State(0) {}
     // 0x001FB308 (deleting dtor)
     virtual ~BsMenuBbsMgr(); // 0x001FB32C slot 0x00
-    oml::framework::Result Initialize() override; // 0x001FB144 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001FB2B8 slot 0x18
-    oml::framework::Result Calc() override; // 0x001FB228 slot 0x24
-    oml::framework::Result Draw() override; // 0x001FB13C slot 0x30
+    oml::framework::Result Initialize(); // 0x001FB144 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001FB2B8 slot 0x18
+    oml::framework::Result Calc(); // 0x001FB228 slot 0x24
+    oml::framework::Result Draw(); // 0x001FB13C slot 0x30
 
     // the network game: a message (isMessage, the index of the message) or a removed message (its index) goes to the
     // other players

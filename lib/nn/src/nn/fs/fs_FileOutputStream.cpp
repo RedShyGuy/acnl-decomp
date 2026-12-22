@@ -60,43 +60,11 @@ nn::Result nn::fs::FileOutputStream::TryFlush()
     return FileBase::TryFlush();
 }
 
-// 0x003464B8 slot 0x28
-nn::Result nn::fs::FileOutputStream::TryWrite(s32* writtenSize, const void* buffer, size_t size, bool flush)
-{
-    return FileBase::TryWrite(writtenSize, buffer, size, flush);
-}
-
 // 0x00346510 slot 0x00
 // 0x003464D0 slot 0x04 (deleting dtor)
 nn::fs::FileOutputStream::~FileOutputStream()
 {
     // ~FileBase closes the file
-}
-
-// 0x007268E0 slot 0x20
-nn::Result nn::fs::FileOutputStream::TryGetSize(s64* size) const
-{
-    return FileBase::TryGetSize(size);
-}
-
-// 0x007268E8 slot 0x14 (name is ours)
-s64 nn::fs::FileOutputStream::GetPosition() const
-{
-    return FileBase::GetPosition();
-}
-
-// 0x007268F0 slot 0x10 (name is ours)
-nn::Result nn::fs::FileOutputStream::TryGetPosition(s64* position) const
-{
-    return FileBase::TryGetPosition(position);
-}
-
-// 0x00726904 slot 0x24 (name is ours)
-s64 nn::fs::FileOutputStream::GetSize() const
-{
-    s64 size;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(FileBase::TryGetSize(&size));
-    return size;
 }
 
 } // namespace fs

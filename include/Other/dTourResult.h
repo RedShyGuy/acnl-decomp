@@ -18,7 +18,7 @@ public:
     class SingletonDisposer_;
     // the grade of the result (GetGrade; names are ours): GRADE_NONE while the goal is not reached, then by the time left
     // or by how far the scores pass the goal
-    enum Grade : s32
+    enum Grade
     {
         GRADE_NONE = 0,
         GRADE_MAX = 4,

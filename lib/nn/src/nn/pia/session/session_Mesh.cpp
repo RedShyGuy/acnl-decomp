@@ -99,8 +99,8 @@ nn::pia::session::Mesh* nn::pia::session::Mesh::s_pInstance;
 // 0x00447BCC | fefates:callgraph
 nn::Result nn::pia::session::Mesh::CreateMesh(nn::pia::common::CallContext* pCallContext)
 {
-    if ((pCallContext != nullptr && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) || m_IsJoined ||
-        transport::StationManager::s_pInstance->m_pLocalStation != nullptr) {
+    if ((pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) || m_IsJoined ||
+        transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_pCreateMeshJob->GetState() != common::Job::EXECUTE_STATE_IDLE && m_pCreateMeshJob->GetState() != common::Job::EXECUTE_STATE_FINISHED) {
@@ -140,34 +140,34 @@ nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRel
     }
 
     // the jobs
-    if (m_pCreateMeshJob == nullptr) {
+    if (m_pCreateMeshJob == NULL) {
         m_pCreateMeshJob = pFactory->CreateCreateMeshJob();
     }
-    if (m_pJoinMeshJob == nullptr) {
+    if (m_pJoinMeshJob == NULL) {
         m_pJoinMeshJob = pFactory->CreateJoinMeshJob();
     }
-    if (m_pLeaveMeshJob == nullptr) {
+    if (m_pLeaveMeshJob == NULL) {
         m_pLeaveMeshJob = pFactory->CreateLeaveMeshJob();
     }
-    if (m_pProcessJoinRequestJob == nullptr) {
+    if (m_pProcessJoinRequestJob == NULL) {
         m_pProcessJoinRequestJob = new ProcessJoinRequestJob();
     }
-    if (m_pProcessUpdateMeshJob == nullptr) {
+    if (m_pProcessUpdateMeshJob == NULL) {
         m_pProcessUpdateMeshJob = new ProcessUpdateMeshJob();
     }
-    if (m_pDestroyMeshJob == nullptr) {
+    if (m_pDestroyMeshJob == NULL) {
         m_pDestroyMeshJob = new DestroyMeshJob();
     }
-    if (m_pProcessDestroyMeshJob == nullptr) {
+    if (m_pProcessDestroyMeshJob == NULL) {
         m_pProcessDestroyMeshJob = new ProcessDestroyMeshJob();
     }
-    if (m_pSignatureSettingStorage == nullptr) {
+    if (m_pSignatureSettingStorage == NULL) {
         m_pSignatureSettingStorage = pFactory->CreateSignatureSettingStorage();
     }
     m_RelayMode = setting.m_RelayMode;
     if (m_RelayMode == MODE_1 || m_RelayMode == MODE_2) {
         transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-        if (pRelayRouteManager == nullptr) {
+        if (pRelayRouteManager == NULL) {
             pRelayRouteManager = new transport::RelayRouteManager();
             pRelayRouteManager->Initialize(m_StationNumMax, isRelayRouteNetwork);
             transport::Transport::s_pInstance->m_pRelayRouteManager = pRelayRouteManager;
@@ -178,25 +178,25 @@ nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRel
         // (a call was removed by the linker here)
         m_pRelayRouteManageJob = new RelayRouteManageJob();
     } else {
-        transport::Transport::s_pInstance->m_pRelayRouteManager = nullptr;
-        m_pRelayRouteManageJob = nullptr;
+        transport::Transport::s_pInstance->m_pRelayRouteManager = NULL;
+        m_pRelayRouteManageJob = NULL;
     }
     m_HostMigrationMode = pFactory->GetHostMigrationMode();
     if (m_HostMigrationMode == MODE_1 || m_HostMigrationMode == MODE_2) {
         m_pProcessHostMigrationJob = pFactory->CreateProcessHostMigrationJob();
         m_pLeaveWithHostMigrationJob = pFactory->CreateLeaveWithHostMigrationJob();
     } else {
-        m_pProcessHostMigrationJob = nullptr;
-        m_pLeaveWithHostMigrationJob = nullptr;
+        m_pProcessHostMigrationJob = NULL;
+        m_pLeaveWithHostMigrationJob = NULL;
     }
-    if (m_pKickoutManageJob == nullptr) {
+    if (m_pKickoutManageJob == NULL) {
         m_pKickoutManageJob = pFactory->CreateKickoutManageJob();
     }
-    if (m_pMissingStationHandler == nullptr) {
+    if (m_pMissingStationHandler == NULL) {
         m_pMissingStationHandler = pFactory->CreateMissingStationHandler();
     }
     pTransport->SetKeepAliveInterval(KEEP_ALIVE_INTERVAL_MSEC);
-    if (m_pMonitoringDataSender == nullptr) {
+    if (m_pMonitoringDataSender == NULL) {
         m_pMonitoringDataSender = pFactory->CreateMonitoringDataSender();
     }
     pTransport->SetState(nn::Result());
@@ -229,15 +229,15 @@ void nn::pia::session::Mesh::CleanupJobs()
     m_pDestroyMeshJob->Reset(false);
     m_pProcessDestroyMeshJob->Cleanup();
     m_pProcessDestroyMeshJob->Reset(false);
-    if (m_pProcessHostMigrationJob != nullptr) {
+    if (m_pProcessHostMigrationJob != NULL) {
         m_pProcessHostMigrationJob->Cleanup();
         m_pProcessHostMigrationJob->Reset(false);
     }
-    if (m_pLeaveWithHostMigrationJob != nullptr) {
+    if (m_pLeaveWithHostMigrationJob != NULL) {
         m_pLeaveWithHostMigrationJob->Cleanup();
         m_pLeaveWithHostMigrationJob->Reset(false);
     }
-    if (m_pRelayRouteManageJob != nullptr) {
+    if (m_pRelayRouteManageJob != NULL) {
         m_pRelayRouteManageJob->Cleanup();
         m_pRelayRouteManageJob->Reset(false);
     }
@@ -254,7 +254,7 @@ nn::Result nn::pia::session::Mesh::DestroyMesh(nn::pia::common::CallContext* pCa
     if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED || m_LocalStationIndex != m_HostStationIndex) {
         return common::RESULT_INVALID_STATE;
     }
-    if (pCallContext != nullptr && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_IsJoinable = false;
@@ -269,7 +269,7 @@ nn::Result nn::pia::session::Mesh::DestroyMesh(nn::pia::common::CallContext* pCa
         m_DisconnectReason = DISCONNECT_REASON_LEAVE;
         MonitoringProcess(DISCONNECT_REASON_LEAVE, MONITORING_PHASE_END);
         Cleanup();
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             pCallContext->InitiateCall();
             pCallContext->SignalSuccess(nn::Result());
         }
@@ -284,7 +284,7 @@ void nn::pia::session::Mesh::SetJoined(bool isJoined)
         return;
     }
     m_IsJoined = isJoined;
-    if (m_pEventListener != nullptr) {
+    if (m_pEventListener != NULL) {
         Event event;
         event.m_Type = isJoined == true ? EVENT_TYPE_MESH_JOINED : EVENT_TYPE_MESH_LEFT;
         event.m_StationIndex = STATION_INDEX_UNIDENTIFIED;
@@ -297,10 +297,10 @@ void nn::pia::session::Mesh::SetJoined(bool isJoined)
 nn::Result nn::pia::session::Mesh::joinMeshCore(const nn::pia::transport::StationConnectionInfo& info, nn::pia::common::CallContext* pCallContext)
 {
     nn::Result result = common::RESULT_INVALID_STATE;
-    if (m_IsJoined || transport::StationManager::s_pInstance->m_pLocalStation != nullptr) {
+    if (m_IsJoined || transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
         return result;
     }
-    if (pCallContext != nullptr && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return result;
     }
     SetupProtocols();
@@ -315,7 +315,7 @@ nn::Result nn::pia::session::Mesh::joinMeshCore(const nn::pia::transport::Statio
     pTable->AddToTable(pLocalStation, pTable->m_LocalInfo);
     transport::Station::IdentificationInfo identificationInfo;
     transport::IdentificationInfoTable::s_pInstance->GetLocalIdentificationInfo(&identificationInfo);
-    if (s_pInstance->m_IdentificationCallback == nullptr) {
+    if (s_pInstance->m_IdentificationCallback == NULL) {
         identificationInfo.m_Unknown0x48 = 0;
     } else {
         identificationInfo.m_Unknown0x48 = s_pInstance->m_IdentificationCallback();
@@ -421,7 +421,7 @@ nn::Result nn::pia::session::Mesh::CreateInstance(const Setting& setting)
     if (!session::IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (transport::Transport::s_pInstance == nullptr) {
+    if (transport::Transport::s_pInstance == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     if (!common::IsValidPointer(setting.m_pNetworkFactory)) {
@@ -438,16 +438,16 @@ nn::Result nn::pia::session::Mesh::CreateInstance(const Setting& setting)
     if (!isValid) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new Mesh();
     nn::Result result = s_pInstance->Initialize(setting, s_GlobalSetting.m_IsRelayRouteNetwork);
     if (result.IsFailure()) {
-        if (s_pInstance != nullptr) {
+        if (s_pInstance != NULL) {
             delete s_pInstance;
         }
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
         return result;
     }
     common::g_SessionBeginMonitoringContent.m_Unknown0xA4 = setting.m_RelayMode;
@@ -512,14 +512,14 @@ nn::Result nn::pia::session::Mesh::CreateMeshAsync()
 // 0x00448C58 | fefates:bytes
 void nn::pia::session::Mesh::DestroyInstance()
 {
-    if (s_pInstance == nullptr) {
+    if (s_pInstance == NULL) {
         return;
     }
     s_pInstance->Cleanup();
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x00448CD8 | fefates:bytes-fuzzy [tier B]
@@ -541,12 +541,12 @@ void nn::pia::session::Mesh::NoticeMeshEvent(nn::pia::session::Mesh::EventType t
             pStation->m_Unknown0x69 = false;
         }
     }
-    if (m_EventCallback != nullptr) {
+    if (m_EventCallback != NULL) {
         StationId stationId;
         transport::Transport::s_pInstance->ConvertToStationId(&stationId, stationIndex);
         m_EventCallback(type, stationId);
     }
-    if (m_pEventListener != nullptr) {
+    if (m_pEventListener != NULL) {
         Event event;
         event.m_Type = type;
         event.m_StationIndex = stationIndex;
@@ -594,7 +594,7 @@ u8 nn::pia::session::Mesh::CheckApprovalJoin(nn::pia::transport::Station* pStati
     if (principalId == 0) {
         principalId = info.m_PrivateLocation.m_PrincipalId;
     }
-    if (principalId != 0 && transport::Transport::s_pInstance->m_pStationIdTable->FindCore(principalId) != nullptr) {
+    if (principalId != 0 && transport::Transport::s_pInstance->m_pStationIdTable->FindCore(principalId) != NULL) {
         return APPROVAL_OK;
     }
     if (static_cast<u32>(transport::Transport::s_pInstance->m_pStationIdTable->GetEntryNum()) >= transport::Transport::s_pInstance->m_StationNum) {
@@ -610,10 +610,10 @@ u8 nn::pia::session::Mesh::CheckApprovalJoin(nn::pia::transport::Station* pStati
 // 0x00448FAC
 nn::Result nn::pia::session::Mesh::GetJoinMeshAsyncResult() const
 {
-    if (m_AsyncType != ASYNC_TYPE_JOIN || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_JOIN && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x00448FE0 (name is ours)
@@ -657,7 +657,7 @@ void nn::pia::session::Mesh::MonitoringProcess(nn::pia::session::Mesh::Disconnec
     if (common::IsValidPointer(m_pProcessHostMigrationJob)) {
         m_pProcessHostMigrationJob->SetMonitoringData();
     }
-    if (m_pStationProtocol != nullptr) {
+    if (m_pStationProtocol != NULL) {
         common::g_SessionStateMonitoringContent.m_Unknown0x3C4 = m_pStationProtocol->m_AddressChangedNum;
     }
     common::Scheduler::s_pInstance->SetMonitoringData();
@@ -675,10 +675,10 @@ void nn::pia::session::Mesh::MonitoringProcess(nn::pia::session::Mesh::Disconnec
 // 0x00449174
 nn::Result nn::pia::session::Mesh::GetLeaveMeshAsyncResult() const
 {
-    if (m_AsyncType != ASYNC_TYPE_LEAVE || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_LEAVE && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x004491A8 (name is ours)
@@ -703,16 +703,16 @@ void nn::pia::session::Mesh::CleanupStationsJobs()
 // 0x0044921C
 nn::Result nn::pia::session::Mesh::GetCreateMeshAsyncResult() const
 {
-    if (m_AsyncType != ASYNC_TYPE_CREATE || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_CREATE && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x00449250 (name is ours)
 u8 nn::pia::session::Mesh::GetJoinMeshJobPhase() const
 {
-    if (m_pJoinMeshJob == nullptr) {
+    if (m_pJoinMeshJob == NULL) {
         return 0;
     }
     return m_pJoinMeshJob->GetPhase();
@@ -743,7 +743,7 @@ void nn::pia::session::Mesh::UnfixDisconnectedId(nn::pia::StationIndex stationIn
     if (stationIndex <= STATION_INDEX_MAX) {
         u32 bit = GetStationBit(stationIndex);
         m_StationBitmap &= ~bit;
-        if (m_pRelayRouteManageJob != nullptr) {
+        if (m_pRelayRouteManageJob != NULL) {
             m_pRelayRouteManageJob->m_StationBitmap &= ~bit;
         }
     }
@@ -752,10 +752,10 @@ void nn::pia::session::Mesh::UnfixDisconnectedId(nn::pia::StationIndex stationIn
 // 0x00449374
 nn::Result nn::pia::session::Mesh::GetDestroyMeshAsyncResult() const
 {
-    if (m_AsyncType != ASYNC_TYPE_DESTROY || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_DESTROY && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x004493A8
@@ -792,7 +792,7 @@ bool nn::pia::session::Mesh::IsCreateMeshAsyncCompleted() const
 // 0x0044944C (name is ours)
 void nn::pia::session::Mesh::SetSessionBeginMonitoringData()
 {
-    if (m_pStationProtocol != nullptr) {
+    if (m_pStationProtocol != NULL) {
         common::g_SessionBeginMonitoringContent.m_Unknown0x258 = m_pStationProtocol->m_AddressChangedNum;
     }
     if (!m_IsMonitoringDataSent && common::IsValidPointer(m_pMonitoringDataSender)) {
@@ -815,7 +815,7 @@ void nn::pia::session::Mesh::ClearStationBitmap()
 // 0x004494DC (name is ours)
 void nn::pia::session::Mesh::ClearEventListener()
 {
-    m_pEventListener = nullptr;
+    m_pEventListener = NULL;
 }
 
 // 0x004494E8 | fefates:bytes [tier B]
@@ -823,7 +823,7 @@ void nn::pia::session::Mesh::NotifyLeaveStationAddress(const nn::pia::common::St
 {
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
     address.Trace(TRACE_FLAG_ADDRESS);
-    if (pStation != nullptr) {
+    if (pStation != NULL) {
         pStation->m_State = transport::Station::STATION_STATE_DISCONNECTED;
     }
 }
@@ -885,7 +885,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigration(nn::pia::common::C
     if (!m_IsHostMigrationEnabled || m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED || m_LocalStationIndex != m_HostStationIndex) {
         return common::RESULT_INVALID_STATE;
     }
-    if (pCallContext != nullptr && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     m_IsJoinable = false;
@@ -897,7 +897,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigration(nn::pia::common::C
         m_DisconnectReason = DISCONNECT_REASON_LEAVE;
         MonitoringProcess(DISCONNECT_REASON_LEAVE, MONITORING_PHASE_END);
         Cleanup();
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             pCallContext->InitiateCall();
             pCallContext->SignalSuccess(nn::Result());
         }
@@ -908,7 +908,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigration(nn::pia::common::C
 // 0x0044973C (name is ours)
 nn::Result nn::pia::session::Mesh::SetGlobalSetting(const GlobalSetting& setting)
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_INVALID_STATE;
     }
     s_GlobalSetting = setting;
@@ -918,7 +918,7 @@ nn::Result nn::pia::session::Mesh::SetGlobalSetting(const GlobalSetting& setting
 // 0x00449764 (name is ours)
 void nn::pia::session::Mesh::ClearIdentificationCallback()
 {
-    m_IdentificationCallback = nullptr;
+    m_IdentificationCallback = NULL;
 }
 
 // 0x00449770 (name is ours)
@@ -941,10 +941,10 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigrationAsync()
 // 0x004497C8
 nn::Result nn::pia::session::Mesh::GetLeaveMeshWithHostMigrationAsyncResult() const
 {
-    if (m_AsyncType != ASYNC_TYPE_LEAVE_WITH_HOST_MIGRATION || !m_CallContext.IsFinished()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_LEAVE_WITH_HOST_MIGRATION && m_CallContext.IsFinished()) {
+        return m_CallContext.m_Result;
     }
-    return m_CallContext.m_Result;
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x004497FC
@@ -956,7 +956,7 @@ bool nn::pia::session::Mesh::IsLeaveMeshWithHostMigrationAsyncCompleted() const
 // 0x0044982C (name is ours)
 void nn::pia::session::Mesh::ClearJoinApprovalCallback()
 {
-    m_JoinApprovalCallback = nullptr;
+    m_JoinApprovalCallback = NULL;
 }
 
 // 0x00449838 (name is ours)
@@ -972,7 +972,7 @@ nn::Result nn::pia::session::Mesh::SetHostCandidateCallback(HostCandidateCallbac
 // 0x00449854 (name is ours)
 void nn::pia::session::Mesh::ClearHostCandidateCallback()
 {
-    m_HostCandidateCallback = nullptr;
+    m_HostCandidateCallback = NULL;
 }
 
 // 0x00449860 | fefates:callgraph
@@ -994,7 +994,7 @@ nn::Result nn::pia::session::Mesh::Startup(const StartupSetting& setting)
     if (session::IsInSetupMode() || m_IsStarted) {
         return common::RESULT_INVALID_STATE;
     }
-    if (transport::Transport::s_pInstance == nullptr || !common::IsValidPointer(transport::IdentificationInfoTable::s_pInstance)) {
+    if (transport::Transport::s_pInstance == NULL || !common::IsValidPointer(transport::IdentificationInfoTable::s_pInstance)) {
         return common::RESULT_INVALID_STATE;
     }
     if (!s_GlobalSetting.m_IsTimeoutFree && (setting.m_TimeoutMSec < TIMEOUT_MIN_MSEC || setting.m_TimeoutMSec > TIMEOUT_MAX_MSEC)) {
@@ -1007,7 +1007,7 @@ nn::Result nn::pia::session::Mesh::Startup(const StartupSetting& setting)
             return result;
         }
     }
-    if (setting.m_pPlayerName != nullptr && !common::IsValidPointer(setting.m_pPlayerName)) {
+    if (setting.m_pPlayerName != NULL && !common::IsValidPointer(setting.m_pPlayerName)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     {
@@ -1021,7 +1021,7 @@ nn::Result nn::pia::session::Mesh::Startup(const StartupSetting& setting)
     if (!setting.m_IsHostMigrationEnabled) {
         common::g_SessionBeginMonitoringContent.m_Unknown0xA5 = 0;
     } else {
-        if (m_pProcessHostMigrationJob != nullptr && !m_pProcessHostMigrationJob->IsValidHostMigrationSetting()) {
+        if (m_pProcessHostMigrationJob != NULL && !m_pProcessHostMigrationJob->IsValidHostMigrationSetting()) {
             return common::RESULT_INVALID_STATE;
         }
         common::g_SessionBeginMonitoringContent.m_Unknown0xA5 = m_HostMigrationMode;
@@ -1031,7 +1031,7 @@ nn::Result nn::pia::session::Mesh::Startup(const StartupSetting& setting)
 
     // the identification info of the local station
     transport::Station::IdentificationInfo identificationInfo;
-    if (setting.m_pPlayerName != nullptr) {
+    if (setting.m_pPlayerName != NULL) {
         memcpy(&identificationInfo.m_PlayerName, setting.m_pPlayerName, sizeof(identificationInfo.m_PlayerName));
     } else {
         memset(&identificationInfo.m_PlayerName, 0, sizeof(identificationInfo.m_PlayerName));
@@ -1071,7 +1071,7 @@ nn::Result nn::pia::session::Mesh::Startup(const StartupSetting& setting)
     if (common::IsValidPointer(pRelayRouteManager)) {
         pRelayRouteManager->InitRelayRouteManagerData();
     }
-    transport::Transport::s_pInstance->Startup(nullptr, setting.m_pCryptoSetting);
+    transport::Transport::s_pInstance->Startup(NULL, setting.m_pCryptoSetting);
     m_MonitoringStartTime = common::Time();
     m_IsMonitoring = false;
     m_pProcessUpdateMeshJob->ClearMonitoringData();
@@ -1091,7 +1091,7 @@ void nn::pia::session::Mesh::StartUse(nn::pia::StationIndex stationIndex)
     }
     u32 bit = GetStationBit(stationIndex);
     m_StationBitmap |= bit;
-    if (m_pRelayRouteManageJob != nullptr) {
+    if (m_pRelayRouteManageJob != NULL) {
         m_pRelayRouteManageJob->m_StationBitmap |= bit;
     }
 }
@@ -1099,11 +1099,11 @@ void nn::pia::session::Mesh::StartUse(nn::pia::StationIndex stationIndex)
 // 0x00449C5C | fefates:callgraph
 nn::Result nn::pia::session::Mesh::LeaveMesh(nn::pia::common::CallContext* pCallContext)
 {
-    if (pCallContext != nullptr && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+    if (pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
     if (!m_IsJoined) {
-        if (pCallContext != nullptr) {
+        if (pCallContext != NULL) {
             pCallContext->InitiateCall();
             pCallContext->SignalSuccess(nn::Result());
         }
@@ -1128,16 +1128,16 @@ nn::Result nn::pia::session::Mesh::LeaveMesh(nn::pia::common::CallContext* pCall
 
 // 0x00449D4C
 nn::pia::session::Mesh::Mesh()
-    : m_pCreateMeshJob(nullptr), m_pJoinMeshJob(nullptr), m_pLeaveMeshJob(nullptr), m_pProcessJoinRequestJob(nullptr), m_pProcessUpdateMeshJob(nullptr),
-      m_pDestroyMeshJob(nullptr), m_pProcessDestroyMeshJob(nullptr), m_pProcessHostMigrationJob(nullptr), m_pLeaveWithHostMigrationJob(nullptr),
-      m_pSignatureSettingStorage(nullptr), m_pRelayRouteManageJob(nullptr), m_pKickoutManageJob(nullptr), m_pMissingStationHandler(nullptr),
-      m_EventCallback(nullptr), m_JoinApprovalCallback(nullptr), m_HostCandidateCallback(nullptr), m_IdentificationCallback(nullptr), m_MeshProtocolId(0, 0),
-      m_pMeshProtocol(nullptr), m_pStationProtocol(nullptr), m_BandwidthCheckerProtocolId(0, 0), m_pBandwidthCheckerProtocol(nullptr), m_StationNum(0),
+    : m_pCreateMeshJob(NULL), m_pJoinMeshJob(NULL), m_pLeaveMeshJob(NULL), m_pProcessJoinRequestJob(NULL), m_pProcessUpdateMeshJob(NULL),
+      m_pDestroyMeshJob(NULL), m_pProcessDestroyMeshJob(NULL), m_pProcessHostMigrationJob(NULL), m_pLeaveWithHostMigrationJob(NULL),
+      m_pSignatureSettingStorage(NULL), m_pRelayRouteManageJob(NULL), m_pKickoutManageJob(NULL), m_pMissingStationHandler(NULL),
+      m_EventCallback(NULL), m_JoinApprovalCallback(NULL), m_HostCandidateCallback(NULL), m_IdentificationCallback(NULL), m_MeshProtocolId(0, 0),
+      m_pMeshProtocol(NULL), m_pStationProtocol(NULL), m_BandwidthCheckerProtocolId(0, 0), m_pBandwidthCheckerProtocol(NULL), m_StationNum(0),
       m_StationNumMax(0), m_IsJoinable(true), m_Unknown0x61(false), m_HostStationIndex(STATION_INDEX_UNIDENTIFIED),
       m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_IsJoined(false), m_DisconnectReason(DISCONNECT_REASON_NONE), m_HostMigrationMode(0),
       m_IsBandwidthCheckEnabled(false), m_IsHostMigrationEnabled(true), m_StationBitmap(0), m_Unknown0x70(0xFFFF), m_SyncClockProtocolId(0, 0),
       m_MonitoringStartTime(), m_IsMonitoring(false), m_IsStarted(false), m_HostMigrationStartFlag(false), m_Unknown0x83(false),
-      m_pMonitoringDataSender(nullptr), m_CallContext(), m_AsyncType(ASYNC_TYPE_NONE), m_pEventListener(nullptr), m_IsMonitoringDataSent(false),
+      m_pMonitoringDataSender(NULL), m_CallContext(), m_AsyncType(ASYNC_TYPE_NONE), m_pEventListener(NULL), m_IsMonitoringDataSent(false),
       m_Unknown0xA5(false)
 {
 }
@@ -1146,63 +1146,63 @@ nn::pia::session::Mesh::Mesh()
 // 0x00449E40 (deleting dtor)
 nn::pia::session::Mesh::~Mesh()
 {
-    if (m_pCreateMeshJob != nullptr) {
+    if (m_pCreateMeshJob != NULL) {
         delete m_pCreateMeshJob;
-        m_pCreateMeshJob = nullptr;
+        m_pCreateMeshJob = NULL;
     }
-    if (m_pJoinMeshJob != nullptr) {
+    if (m_pJoinMeshJob != NULL) {
         delete m_pJoinMeshJob;
-        m_pJoinMeshJob = nullptr;
+        m_pJoinMeshJob = NULL;
     }
-    if (m_pLeaveMeshJob != nullptr) {
+    if (m_pLeaveMeshJob != NULL) {
         delete m_pLeaveMeshJob;
-        m_pLeaveMeshJob = nullptr;
+        m_pLeaveMeshJob = NULL;
     }
-    if (m_pProcessJoinRequestJob != nullptr) {
+    if (m_pProcessJoinRequestJob != NULL) {
         delete m_pProcessJoinRequestJob;
-        m_pProcessJoinRequestJob = nullptr;
+        m_pProcessJoinRequestJob = NULL;
     }
-    if (m_pProcessUpdateMeshJob != nullptr) {
+    if (m_pProcessUpdateMeshJob != NULL) {
         delete m_pProcessUpdateMeshJob;
-        m_pProcessUpdateMeshJob = nullptr;
+        m_pProcessUpdateMeshJob = NULL;
     }
-    if (m_pDestroyMeshJob != nullptr) {
+    if (m_pDestroyMeshJob != NULL) {
         delete m_pDestroyMeshJob;
-        m_pDestroyMeshJob = nullptr;
+        m_pDestroyMeshJob = NULL;
     }
-    if (m_pProcessDestroyMeshJob != nullptr) {
+    if (m_pProcessDestroyMeshJob != NULL) {
         delete m_pProcessDestroyMeshJob;
-        m_pProcessDestroyMeshJob = nullptr;
+        m_pProcessDestroyMeshJob = NULL;
     }
-    if (m_pProcessHostMigrationJob != nullptr) {
+    if (m_pProcessHostMigrationJob != NULL) {
         delete m_pProcessHostMigrationJob;
-        m_pProcessHostMigrationJob = nullptr;
+        m_pProcessHostMigrationJob = NULL;
     }
-    if (m_pLeaveWithHostMigrationJob != nullptr) {
+    if (m_pLeaveWithHostMigrationJob != NULL) {
         delete m_pLeaveWithHostMigrationJob;
-        m_pLeaveWithHostMigrationJob = nullptr;
+        m_pLeaveWithHostMigrationJob = NULL;
     }
-    if (m_pSignatureSettingStorage != nullptr) {
+    if (m_pSignatureSettingStorage != NULL) {
         delete m_pSignatureSettingStorage;
-        m_pSignatureSettingStorage = nullptr;
+        m_pSignatureSettingStorage = NULL;
     }
-    if (m_pRelayRouteManageJob != nullptr) {
+    if (m_pRelayRouteManageJob != NULL) {
         delete m_pRelayRouteManageJob;
-        m_pRelayRouteManageJob = nullptr;
+        m_pRelayRouteManageJob = NULL;
     }
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr) {
-        transport::Transport::s_pInstance->m_pRelayRouteManager = nullptr;
+    if (pRelayRouteManager != NULL) {
+        transport::Transport::s_pInstance->m_pRelayRouteManager = NULL;
         pRelayRouteManager->Finalize();
         delete pRelayRouteManager;
     }
-    if (m_pKickoutManageJob != nullptr) {
+    if (m_pKickoutManageJob != NULL) {
         delete m_pKickoutManageJob;
-        m_pKickoutManageJob = nullptr;
+        m_pKickoutManageJob = NULL;
     }
-    if (m_pMissingStationHandler != nullptr) {
+    if (m_pMissingStationHandler != NULL) {
         delete m_pMissingStationHandler;
-        m_pMissingStationHandler = nullptr;
+        m_pMissingStationHandler = NULL;
     }
     if (m_SyncClockProtocolId.m_Id != 0) {
         transport::Transport::s_pInstance->m_ProtocolManager.DestroyProtocol(m_SyncClockProtocolId.m_Id);
@@ -1212,25 +1212,25 @@ nn::pia::session::Mesh::~Mesh()
         m_pBandwidthCheckerProtocol->Finalize();
         transport::Transport::s_pInstance->m_ProtocolManager.DestroyProtocol(m_BandwidthCheckerProtocolId.m_Id);
         m_BandwidthCheckerProtocolId = transport::ProtocolId(0, 0);
-        m_pBandwidthCheckerProtocol = nullptr;
+        m_pBandwidthCheckerProtocol = NULL;
     }
     if (common::IsValidPointer(m_pMeshProtocol)) {
         m_pMeshProtocol->Finalize();
     }
-    if (transport::Transport::s_pInstance != nullptr) {
+    if (transport::Transport::s_pInstance != NULL) {
         transport::Transport::s_pInstance->m_ProtocolManager.DestroyProtocol(m_MeshProtocolId.m_Id);
         transport::Transport::s_pInstance->m_ProtocolManager.CleanupProtocols();
         transport::Transport::s_pInstance->SetState(common::RESULT_INVALID_STATE);
     }
     m_MeshProtocolId = transport::ProtocolId(0, 0);
-    m_pMeshProtocol = nullptr;
-    m_pStationProtocol = nullptr;
+    m_pMeshProtocol = NULL;
+    m_pStationProtocol = NULL;
     if (m_BandwidthCheckerProtocolId.m_Id == 0) {
-        m_pBandwidthCheckerProtocol = nullptr;
+        m_pBandwidthCheckerProtocol = NULL;
     }
-    if (m_pMonitoringDataSender != nullptr) {
+    if (m_pMonitoringDataSender != NULL) {
         delete m_pMonitoringDataSender;
-        m_pMonitoringDataSender = nullptr;
+        m_pMonitoringDataSender = NULL;
     }
 }
 
@@ -1263,13 +1263,13 @@ nn::Result nn::pia::session::Mesh::CheckJoined() const
 bool nn::pia::session::Mesh::IsLeaving() const
 {
     bool isLeaving = false;
-    if (m_pLeaveMeshJob != nullptr) {
+    if (m_pLeaveMeshJob != NULL) {
         isLeaving = m_pLeaveMeshJob->IsRunning();
     }
-    if (m_pLeaveWithHostMigrationJob != nullptr) {
+    if (m_pLeaveWithHostMigrationJob != NULL) {
         isLeaving |= m_pLeaveWithHostMigrationJob->IsRunning();
     }
-    if (m_pDestroyMeshJob != nullptr) {
+    if (m_pDestroyMeshJob != NULL) {
         isLeaving |= m_pDestroyMeshJob->IsRunning();
     }
     return isLeaving;
@@ -1291,21 +1291,6 @@ bool nn::pia::session::Mesh::CheckStationIndexIsValid(nn::pia::StationIndex stat
         return false;
     }
     return (m_StationBitmap & GetStationBit(stationIndex)) != 0;
-}
-
-// 0x00734334 slot 0x00
-void nn::pia::session::Mesh::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
-// 0x00734A88 (name is ours)
-s64 nn::pia::session::Mesh::GetInstanceTime()
-{
-    if (common::IsValidPointer(s_pInstance)) {
-        return s_pInstance->GetTime();
-    }
-    return 0;
 }
 
 // 0x00734338 | fefates:bytes-fuzzy [tier B]

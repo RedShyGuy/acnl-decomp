@@ -65,7 +65,7 @@ SvStepInner g_SvDummyRequest(SvStepInner::FLAG_KEEP_ERROR);
 
 namespace {
 // (inline) the ended thread is destroyed and the state before it is restored
-DECOMP_ALWAYS_INLINE void ReleaseSaveThread()
+inline void ReleaseSaveThread()
 {
     if (g_SvIsSaving) {
         g_SvIsSaving = false;
@@ -84,7 +84,7 @@ DECOMP_ALWAYS_INLINE void ReleaseSaveThread()
     }
 }
 
-DECOMP_ALWAYS_INLINE bool IsSaveThreadEnded()
+inline bool IsSaveThreadEnded()
 {
     const s32 state = g_pSvProcThread->mState;
     return state == sead::Thread::STATE_TERMINATED || state == sead::Thread::STATE_RELEASED;
@@ -123,7 +123,7 @@ void SvEndAccessIfIdle()
 namespace {
 // (inline) the region of the console is stored in the town: the region of the game in the low four bits, its region
 // index in the high four bits
-DECOMP_ALWAYS_INLINE void UpdateTownRegion()
+inline void UpdateTownRegion()
 {
     u8& value = GetGardenData()->townData.region;
     const s32 region = GetRegion();
@@ -132,7 +132,7 @@ DECOMP_ALWAYS_INLINE void UpdateTownRegion()
 }
 
 // (inline) the steps at the end of every apply function
-DECOMP_ALWAYS_INLINE void ResetGameState()
+inline void ResetGameState()
 {
     Func5D1080();
     Func28554C();
@@ -146,7 +146,7 @@ DECOMP_ALWAYS_INLINE void ResetGameState()
 }
 
 // (inline) the town map of the index is started when there is none yet
-DECOMP_ALWAYS_INLINE void InitializeTownMap()
+inline void InitializeTownMap()
 {
     if (g_SvProc.unk_0x4 < 0) {
         Func27D8CC();
@@ -155,20 +155,20 @@ DECOMP_ALWAYS_INLINE void InitializeTownMap()
     }
 }
 
-DECOMP_ALWAYS_INLINE SvNpc* GetNpcs()
+inline SvNpc* GetNpcs()
 {
     return GetGardenData()->GetNpcData()->villagers.npcs;
 }
 
 // (inline) the data counts as loaded
-DECOMP_ALWAYS_INLINE void MarkLoaded()
+inline void MarkLoaded()
 {
     GetGardenData()->header.saveVerifier2 = 2;
     SvGetSaveMemoryChecked()->secureValue.saveInitialized = 1;
 }
 
 // (inline) the common part of the kinds 1, 3, 6 and 8
-DECOMP_ALWAYS_INLINE void ApplyTown()
+inline void ApplyTown()
 {
     GetGardenData()->townData.clock.Setup();
     GetGardenData()->SetupNewTown();
@@ -176,7 +176,7 @@ DECOMP_ALWAYS_INLINE void ApplyTown()
     Func51D3F4();
 }
 
-DECOMP_ALWAYS_INLINE void ApplyFirstDay()
+inline void ApplyFirstDay()
 {
     SvPlayerHouse* house = PlayerGetOwnHouse();
     if (house != NULL) {
@@ -186,7 +186,7 @@ DECOMP_ALWAYS_INLINE void ApplyFirstDay()
 }
 
 // (inline) the kind 7 (also the kind 11)
-DECOMP_ALWAYS_INLINE void ApplyKind7()
+inline void ApplyKind7()
 {
     Func6A6EE0();
     RebuildStrcUnitMaps();
@@ -201,7 +201,7 @@ DECOMP_ALWAYS_INLINE void ApplyKind7()
     SvVillagers::FromNpcs(GetNpcs())->Func30C97C(0, 0);
 }
 
-DECOMP_ALWAYS_INLINE SvMovePlayerPls* GetMovePlayerPls()
+inline SvMovePlayerPls* GetMovePlayerPls()
 {
     return g_SvHasMovePlayerPls ? g_pSvMovePlayerPls : NULL;
 }

@@ -20,28 +20,32 @@ const u32 STEPS_PER_COIN = 100;
 const u32 HOURS_PER_DAY = 24;
 // GetGameCoinCount: the file was made new (level success, module 69, description 100)
 const bit32 RESULT_GAME_COIN_CREATED = 0x00011464;
-
 // the results of fs that the functions handle (module 17; the ranges of the descriptions are from
 // the code, the names are ours, after what the code does with them)
 const bit32 MODULE_FS = 17;
+
 inline bool IsFsResultInRange(nn::Result result, int begin, int end)
 {
     return result.GetModule() == MODULE_FS && begin <= static_cast<int>(result.GetDescription()) &&
            static_cast<int>(result.GetDescription()) <= end;
 }
+
 inline bool IsNotFound(nn::Result result)
 {
     return IsFsResultInRange(result, 100, 179);
 }
+
 inline bool IsAlreadyExisting(nn::Result result)
 {
     return IsFsResultInRange(result, 180, 199);
 }
+
 // (the file is opened again 10 ms later)
 inline bool IsBusy(nn::Result result)
 {
     return IsFsResultInRange(result, 230, 339);
 }
+
 // (the file is deleted and made new)
 inline bool IsBroken(nn::Result result)
 {
@@ -77,8 +81,6 @@ inline nn::fnd::DateTime GetToday(nn::fnd::DateTimeParameters* pParameters)
 const char* s_GameCoinMountName = "$coin";
 // 0x0097F020
 const wchar_t* s_GameCoinPath = L"$coin:/gamecoin.dat";
-// 0x00975F96
-bool s_IsGameCoinInitialized;
 
 namespace detail {
 // 0x0011F700 (name is ours)
@@ -273,25 +275,6 @@ nn::Result GetGameCoinCount(u16* pCount)
         return RESULT_GAME_COIN_CREATED;
     }
     return nn::Result();
-}
-
-// 0x0011E078 (name is ours)
-void InitializeGameCoin()
-{
-    if (!s_IsGameCoinInitialized) {
-        detail::MountGameCoin();
-        detail::CreateGameCoinFile();
-        s_IsGameCoinInitialized = true;
-    }
-}
-
-// 0x00130964 (name is ours)
-void FinalizeGameCoin()
-{
-    if (s_IsGameCoinInitialized) {
-        detail::UnmountGameCoin();
-        s_IsGameCoinInitialized = false;
-    }
 }
 
 // 0x0013111C (name is ours)

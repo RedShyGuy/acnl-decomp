@@ -158,13 +158,13 @@ inline u32 BitsOf(f32 value)
     return bits.u;
 }
 
-DECOMP_ALWAYS_INLINE bool IsInfiniteOrNan(f32 value)
+inline bool IsInfiniteOrNan(f32 value)
 {
     return ((BitsOf(value) << 1) >> 24) == 0xFF;
 }
 
 // 1.5.10 float
-DECOMP_ALWAYS_INLINE u32 Float32ToFloat16(f32 value)
+inline u32 Float32ToFloat16(f32 value)
 {
     const u32 bits = BitsOf(value);
     const u32 sign = bits >> 31;
@@ -179,7 +179,7 @@ DECOMP_ALWAYS_INLINE u32 Float32ToFloat16(f32 value)
 }
 
 // 1.7.12 float
-DECOMP_ALWAYS_INLINE u32 Float32ToFloat20(f32 value)
+inline u32 Float32ToFloat20(f32 value)
 {
     const u32 bits = BitsOf(value);
     const u32 sign = bits >> 31;
@@ -194,7 +194,7 @@ DECOMP_ALWAYS_INLINE u32 Float32ToFloat20(f32 value)
 }
 
 // unsigned fixed point of 24 bits (0 for values that are not positive or infinite)
-DECOMP_ALWAYS_INLINE u32 FloatToFixed24(f32 value, f32 scale)
+inline u32 FloatToFixed24(f32 value, f32 scale)
 {
     if (value <= 0.0f || IsInfiniteOrNan(value)) {
         return 0;
@@ -205,7 +205,7 @@ DECOMP_ALWAYS_INLINE u32 FloatToFixed24(f32 value, f32 scale)
 
 // signed fixed point in two's complement: (value + range) * scale is clamped to [0, max] and has its
 // sign bit (half) flipped
-DECOMP_ALWAYS_INLINE u32 FloatToSignedFixed(f32 value, f32 range, f32 scale, f32 max, f32 half)
+inline u32 FloatToSignedFixed(f32 value, f32 range, f32 scale, f32 max, f32 half)
 {
     if (value == 0.0f || IsInfiniteOrNan(value)) {
         return 0;
@@ -223,49 +223,49 @@ DECOMP_ALWAYS_INLINE u32 FloatToSignedFixed(f32 value, f32 range, f32 scale, f32
 }
 
 // a color component of 8 bits
-DECOMP_ALWAYS_INLINE u32 ToColorByte(f32 value)
+inline u32 ToColorByte(f32 value)
 {
     return static_cast<u32>(value * 255.0f + 0.5f);
 }
 
-DECOMP_ALWAYS_INLINE f32 ClampToOne(f32 value)
+inline f32 ClampToOne(f32 value)
 {
     return value > 1.0f ? 1.0f : value;
 }
 
 // a light color: three clamped components in fields of 10 bits, blue first
-DECOMP_ALWAYS_INLINE u32 PackLightColor(f32 red, f32 green, f32 blue)
+inline u32 PackLightColor(f32 red, f32 green, f32 blue)
 {
     return ToColorByte(ClampToOne(blue)) | (ToColorByte(ClampToOne(green)) << 10) | (ToColorByte(ClampToOne(red)) << 20);
 }
 
 // four components of 8 bits, red first
-DECOMP_ALWAYS_INLINE u32 PackColor(const f32* pColor)
+inline u32 PackColor(const f32* pColor)
 {
     return ToColorByte(pColor[0]) | (ToColorByte(pColor[1]) << 8) | (ToColorByte(pColor[2]) << 16) | (ToColorByte(pColor[3]) << 24);
 }
 
-DECOMP_ALWAYS_INLINE f32* ReservedFloats(Program* pProgram, u32 offset)
+inline f32* ReservedFloats(Program* pProgram, u32 offset)
 {
     return reinterpret_cast<f32*>(reinterpret_cast<u8*>(pProgram) + offset);
 }
 
-DECOMP_ALWAYS_INLINE bool* ReservedBool(Program* pProgram, u32 offset)
+inline bool* ReservedBool(Program* pProgram, u32 offset)
 {
     return reinterpret_cast<bool*>(reinterpret_cast<u8*>(pProgram) + offset);
 }
 
-DECOMP_ALWAYS_INLINE u32* ReservedWord(Program* pProgram, u32 offset)
+inline u32* ReservedWord(Program* pProgram, u32 offset)
 {
     return reinterpret_cast<u32*>(reinterpret_cast<u8*>(pProgram) + offset);
 }
 
-DECOMP_ALWAYS_INLINE f32* LightFloats(Program* pProgram, u32 light, u32 offset)
+inline f32* LightFloats(Program* pProgram, u32 light, u32 offset)
 {
     return ReservedFloats(pProgram, RESERVED_LIGHTS + light * LIGHT_SIZE + offset);
 }
 
-DECOMP_ALWAYS_INLINE void CopyFloats(f32* pDestination, const f32* pSource, u32 count)
+inline void CopyFloats(f32* pDestination, const f32* pSource, u32 count)
 {
     for (u32 i = 0; i < count; i++) {
         pDestination[i] = pSource[i];
@@ -273,7 +273,7 @@ DECOMP_ALWAYS_INLINE void CopyFloats(f32* pDestination, const f32* pSource, u32 
 }
 
 // the stored color of a material, true if it changed
-DECOMP_ALWAYS_INLINE bool UpdateMaterialColor(f32* pColor, const f32* pValues)
+inline bool UpdateMaterialColor(f32* pColor, const f32* pValues)
 {
     bool isChanged = false;
     for (u32 i = 0; i < 4; i++) {
@@ -287,14 +287,14 @@ DECOMP_ALWAYS_INLINE bool UpdateMaterialColor(f32* pColor, const f32* pValues)
 }
 
 // the bytes of a register a bit mask touches (the byte mask of its command)
-DECOMP_ALWAYS_INLINE u8 ByteMaskOf(u32 bits)
+inline u8 ByteMaskOf(u32 bits)
 {
     return ((bits & 0xFF) != 0 ? 1 : 0) | ((bits & 0xFF00) != 0 ? 2 : 0) | ((bits & 0xFF0000) != 0 ? 4 : 0) | ((bits & 0xFF000000) != 0 ? 8 : 0);
 }
 
 // bits of a register of the program: the bytes of its command and its value (when the commands are
 // generated later the last value sent is invalidated, so that the validator sends it again)
-DECOMP_ALWAYS_INLINE void SetRegisterBits(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, u32 value, u32 bits, u8 byteMask,
+inline void SetRegisterBits(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, u32 value, u32 bits, u8 byteMask,
                                           u32 dirtyFlags = DIRTY_RESERVED_REGISTERS)
 {
     pProgram->m_RegisterMasks[index] |= byteMask;
@@ -310,13 +310,13 @@ DECOMP_ALWAYS_INLINE void SetRegisterBits(Program* pProgram, GlState* pState, Sh
     }
 }
 
-DECOMP_ALWAYS_INLINE void SetRegister(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, u32 value)
+inline void SetRegister(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, u32 value)
 {
     SetRegisterBits(pProgram, pState, pTables, index, value, 0xFFFFFFFF, 0xF);
 }
 
 // the ambient color of the lighting: emission + ambient of the lighting * ambient of the material
-DECOMP_ALWAYS_INLINE void SetLightingAmbient(Program* pProgram, GlState* pState, ShaderTables* pTables, const f32* pEmission, const f32* pAmbient,
+inline void SetLightingAmbient(Program* pProgram, GlState* pState, ShaderTables* pTables, const f32* pEmission, const f32* pAmbient,
                                const f32* pMaterial)
 {
     SetRegister(pProgram, pState, pTables, REGISTER_LIGHTING_AMBIENT,
@@ -325,14 +325,14 @@ DECOMP_ALWAYS_INLINE void SetLightingAmbient(Program* pProgram, GlState* pState,
 }
 
 // a color of a light times the color of the material
-DECOMP_ALWAYS_INLINE void SetLightColor(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, const f32* pLight, const f32* pMaterial)
+inline void SetLightColor(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, const f32* pLight, const f32* pMaterial)
 {
     SetRegister(pProgram, pState, pTables, index, PackLightColor(pLight[0] * pMaterial[0], pLight[1] * pMaterial[1], pLight[2] * pMaterial[2]));
 }
 
 // the specular color 1 of a light (times that of the material while the reflection lookup table is
 // disabled)
-DECOMP_ALWAYS_INLINE void SetLightSpecular1(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 light, const f32* pLight)
+inline void SetLightSpecular1(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 light, const f32* pLight)
 {
     u32 index = REGISTER_LIGHT_SPECULAR1 + light * LIGHT_REGISTER_STRIDE;
     if (*ReservedBool(pProgram, RESERVED_IS_REFLECTION_LUT_DISABLED)) {
@@ -343,7 +343,7 @@ DECOMP_ALWAYS_INLINE void SetLightSpecular1(Program* pProgram, GlState* pState, 
 }
 
 // the scale of a lookup table: 0.25 ... 8 as 6, 7, 0, 1, 2, 3
-DECOMP_ALWAYS_INLINE void SetLutScale(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 table, f32 value)
+inline void SetLutScale(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 table, f32 value)
 {
     u32 scale;
     switch (static_cast<s32>(value * 4.0f)) {
@@ -374,7 +374,7 @@ DECOMP_ALWAYS_INLINE void SetLutScale(Program* pProgram, GlState* pState, Shader
 }
 
 // the scale of a texture combiner: 1, 2, 4 as 0, 1, 2
-DECOMP_ALWAYS_INLINE bool GetTexEnvScale(f32 value, u32* pScale)
+inline bool GetTexEnvScale(f32 value, u32* pScale)
 {
     switch (static_cast<s32>(value)) {
     case 1:
@@ -393,7 +393,7 @@ DECOMP_ALWAYS_INLINE bool GetTexEnvScale(f32 value, u32* pScale)
 
 // the depth of the w buffer: wScale 0 uses the depth range (offset by the polygon offset in steps of
 // the depth buffer)
-DECOMP_ALWAYS_INLINE void SetWScale(Program* pProgram, GlState* pState, ShaderTables* pTables, f32 value)
+inline void SetWScale(Program* pProgram, GlState* pState, ShaderTables* pTables, f32 value)
 {
     SetRegister(pProgram, pState, pTables, REGISTER_W_SCALE_DISABLED, value == 0.0f ? 1 : 0);
     f32 scale;
@@ -416,7 +416,7 @@ DECOMP_ALWAYS_INLINE void SetWScale(Program* pProgram, GlState* pState, ShaderTa
 }
 
 // the penumbra of the shadows: bias + scale and -scale
-DECOMP_ALWAYS_INLINE void SetPenumbra(Program* pProgram, GlState* pState, ShaderTables* pTables)
+inline void SetPenumbra(Program* pProgram, GlState* pState, ShaderTables* pTables)
 {
     f32 scale = *ReservedFloats(pProgram, RESERVED_PENUMBRA_SCALE);
     u32 negativeScale = Float32ToFloat16(-scale);
@@ -425,7 +425,7 @@ DECOMP_ALWAYS_INLINE void SetPenumbra(Program* pProgram, GlState* pState, Shader
 }
 
 // the noise of procedural textures: phase and amplitude, frequency in the low or high half
-DECOMP_ALWAYS_INLINE void SetNoise(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, const f32* pValues, u32 frequencyShift,
+inline void SetNoise(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, const f32* pValues, u32 frequencyShift,
                      u8 frequencyByteMask)
 {
     u32 amplitude = Float32ToFloat16(pValues[1]);
@@ -436,7 +436,7 @@ DECOMP_ALWAYS_INLINE void SetNoise(Program* pProgram, GlState* pState, ShaderTab
 }
 
 // the reserved uniforms
-DECOMP_ALWAYS_INLINE void SetReservedUniformFloat(u32 uniform, const GLfloat* pValues)
+inline void SetReservedUniformFloat(u32 uniform, const GLfloat* pValues)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     GlState* pState = s_pGlState;
@@ -943,13 +943,13 @@ const u32 s_LightingConfigs[8] = {0x61, 0x64, 0x23, 0x07, 0x7B, 0x7D, 0x67, 0x7F
 // 0x00AE8308 (name is ours)
 UniformLocation s_LastIntLocation;
 
-DECOMP_ALWAYS_INLINE u32 GetLightingConfigValue(u32 index)
+inline u32 GetLightingConfigValue(u32 index)
 {
     return index == 7 ? 8 : index;
 }
 
 // a lookup table of the program: the name and, with deferred commands, the name the GL state last used
-DECOMP_ALWAYS_INLINE void SetLookupTable(Program* pProgram, GlState* pState, u32 offset, u32 slot, GLint name, u32 dirtyFlags)
+inline void SetLookupTable(Program* pProgram, GlState* pState, u32 offset, u32 slot, GLint name, u32 dirtyFlags)
 {
     if (pState->m_IsCommandGenerationDeferred) {
         *ReservedWord(pProgram, offset) = name;
@@ -962,14 +962,14 @@ DECOMP_ALWAYS_INLINE void SetLookupTable(Program* pProgram, GlState* pState, u32
 }
 
 // a value of 1 for a bit: set or clear
-DECOMP_ALWAYS_INLINE void SetRegisterFlag(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, bool isSet, u32 bit, u8 byteMask,
+inline void SetRegisterFlag(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 index, bool isSet, u32 bit, u8 byteMask,
                                           u32 dirtyFlags = DIRTY_RESERVED_REGISTERS)
 {
     SetRegisterBits(pProgram, pState, pTables, index, isSet ? bit : 0, bit, byteMask, dirtyFlags);
 }
 
 // the mapping functions of procedural textures
-DECOMP_ALWAYS_INLINE bool GetProcTexMap(GLenum value, u32* pMap)
+inline bool GetProcTexMap(GLenum value, u32* pMap)
 {
     switch (value - PT_MAP_FIRST) {
     case 0:
@@ -1007,7 +1007,7 @@ DECOMP_ALWAYS_INLINE bool GetProcTexMap(GLenum value, u32* pMap)
     }
 }
 
-DECOMP_ALWAYS_INLINE bool GetProcTexClamp(GLenum value, u32* pClamp)
+inline bool GetProcTexClamp(GLenum value, u32* pClamp)
 {
     switch (value) {
     case PT_CLAMP_0:
@@ -1031,7 +1031,7 @@ DECOMP_ALWAYS_INLINE bool GetProcTexClamp(GLenum value, u32* pClamp)
 }
 
 // the functions of a texture combiner (DOT3_RGB only for the color)
-DECOMP_ALWAYS_INLINE bool GetCombineFunction(GLenum value, bool isAlpha, u32* pFunction)
+inline bool GetCombineFunction(GLenum value, bool isAlpha, u32* pFunction)
 {
     switch (value) {
     case GL_REPLACE_VALUE:
@@ -1073,7 +1073,7 @@ DECOMP_ALWAYS_INLINE bool GetCombineFunction(GLenum value, bool isAlpha, u32* pF
 }
 
 // the three sources of a texture combiner, four bits each
-DECOMP_ALWAYS_INLINE bool GetCombineSources(const GLint* pValues, u32* pSources)
+inline bool GetCombineSources(const GLint* pValues, u32* pSources)
 {
     u32 sources = 0;
     for (u32 i = 0; i < 3; i++) {
@@ -1119,7 +1119,7 @@ DECOMP_ALWAYS_INLINE bool GetCombineSources(const GLint* pValues, u32* pSources)
 }
 
 // the three color operands of a texture combiner, four bits each
-DECOMP_ALWAYS_INLINE bool GetCombineOperandsRgb(const GLint* pValues, u32* pOperands)
+inline bool GetCombineOperandsRgb(const GLint* pValues, u32* pOperands)
 {
     u32 operands = 0;
     for (u32 i = 0; i < 3; i++) {
@@ -1165,7 +1165,7 @@ DECOMP_ALWAYS_INLINE bool GetCombineOperandsRgb(const GLint* pValues, u32* pOper
 }
 
 // the three alpha operands of a texture combiner, four bits each
-DECOMP_ALWAYS_INLINE bool GetCombineOperandsAlpha(const GLint* pValues, u32* pOperands)
+inline bool GetCombineOperandsAlpha(const GLint* pValues, u32* pOperands)
 {
     u32 operands = 0;
     for (u32 i = 0; i < 3; i++) {
@@ -1205,7 +1205,7 @@ DECOMP_ALWAYS_INLINE bool GetCombineOperandsAlpha(const GLint* pValues, u32* pOp
 }
 
 // the sampler type of texture unit 0: 2D (also shadow) or cube (also shadow cube) textures
-DECOMP_ALWAYS_INLINE void SetSamplerType0(Program* pProgram, GlState* pState, GLint value)
+inline void SetSamplerType0(Program* pProgram, GlState* pState, GLint value)
 {
     bool is2d;
     bool isCube;
@@ -1244,7 +1244,7 @@ DECOMP_ALWAYS_INLINE void SetSamplerType0(Program* pProgram, GlState* pState, GL
 }
 
 // the sampler type of texture unit 1 or 2 (2D textures only)
-DECOMP_ALWAYS_INLINE void SetSamplerType(Program* pProgram, GlState* pState, u32 unit, GLint value)
+inline void SetSamplerType(Program* pProgram, GlState* pState, u32 unit, GLint value)
 {
     bool is2d;
     if (value == 0) {
@@ -1266,7 +1266,7 @@ DECOMP_ALWAYS_INLINE void SetSamplerType(Program* pProgram, GlState* pState, u32
 }
 
 // the shadow flag of the lighting: any of primary, secondary and alpha
-DECOMP_ALWAYS_INLINE void SetShadow(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 offset, u32 bit, GLint value)
+inline void SetShadow(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 offset, u32 bit, GLint value)
 {
     *ReservedBool(pProgram, offset) = value != 0;
     SetRegisterFlag(pProgram, pState, pTables, REGISTER_LIGHTING_CONFIG0, value != 0, bit, 0x4);
@@ -1276,7 +1276,7 @@ DECOMP_ALWAYS_INLINE void SetShadow(Program* pProgram, GlState* pState, ShaderTa
 }
 
 // the lighting on or off (the configuration of the lookup tables only while it is on)
-DECOMP_ALWAYS_INLINE void SetLightingEnabled(Program* pProgram, GlState* pState, ShaderTables* pTables, GLint value)
+inline void SetLightingEnabled(Program* pProgram, GlState* pState, ShaderTables* pTables, GLint value)
 {
     if ((pProgram->m_RegisterValues[REGISTER_LIGHTING_ENABLE] & 1) != 0) {
         if (value == 0) {
@@ -1298,7 +1298,7 @@ DECOMP_ALWAYS_INLINE void SetLightingEnabled(Program* pProgram, GlState* pState,
 }
 
 // a light on or off: the number of lights and the order of the enabled ones
-DECOMP_ALWAYS_INLINE void SetLightEnabled(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 light, GLint value)
+inline void SetLightEnabled(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 light, GLint value)
 {
     bool* pIsEnabled = ReservedBool(pProgram, RESERVED_LIGHTS + light * LIGHT_SIZE + LIGHT_IS_ENABLED);
     if (*pIsEnabled == value) {
@@ -1325,7 +1325,7 @@ DECOMP_ALWAYS_INLINE void SetLightEnabled(Program* pProgram, GlState* pState, Sh
 }
 
 // the inputs of the texture combiners from the combiner buffer (combiners 1 to 4): color, alpha
-DECOMP_ALWAYS_INLINE void SetBufferInput(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 combiner, const GLint* pValues)
+inline void SetBufferInput(Program* pProgram, GlState* pState, ShaderTables* pTables, u32 combiner, const GLint* pValues)
 {
     u32 value;
     if (pValues[0] == GL_PREVIOUS_VALUE) {
@@ -1345,7 +1345,7 @@ DECOMP_ALWAYS_INLINE void SetBufferInput(Program* pProgram, GlState* pState, Sha
 }
 
 // the fog mode: none, fog or gas
-DECOMP_ALWAYS_INLINE void SetFogMode(Program* pProgram, GlState* pState, ShaderTables* pTables, GLint value)
+inline void SetFogMode(Program* pProgram, GlState* pState, ShaderTables* pTables, GLint value)
 {
     switch (value) {
     case 0:
@@ -1363,7 +1363,7 @@ DECOMP_ALWAYS_INLINE void SetFogMode(Program* pProgram, GlState* pState, ShaderT
 }
 
 // the reserved integer uniforms
-DECOMP_ALWAYS_INLINE void SetReservedUniformInt(u32 uniform, const GLint* pValues)
+inline void SetReservedUniformInt(u32 uniform, const GLint* pValues)
 {
     ShaderTables* pTables = s_ShaderManager.m_pTables;
     GlState* pState = s_pGlState;
@@ -1949,7 +1949,7 @@ void SetUniformFloat(GLint location, const GLfloat* pValues, GLsizei components,
 // (the integer uniforms of the shaders are ivec3, one integer register each with eight bits per
 // component, the bool uniforms bits of the bool register; the components are not used)
 // 0x007BE1E4 (name is ours)
-DECOMP_NOINLINE void SetUniformInt(GLint location, const GLint* pValues, GLsizei components, GLsizei count)
+void SetUniformInt(GLint location, const GLint* pValues, GLsizei components, GLsizei count)
 {
     if (location == -1 || count == 0) {
         return;

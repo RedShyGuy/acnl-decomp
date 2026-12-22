@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/gfx/gfx_AnimGroup.h"
@@ -37,7 +37,7 @@ void nw::gfx::FragmentLight::UpdateDirection()
         m_Direction = pResource->direction;
         return;
     }
-    if (m_pParent == nullptr) {
+    if (m_pParent == NULL) {
         m_Direction = pResource->direction;
         return;
     }
@@ -52,8 +52,8 @@ void nw::gfx::FragmentLight::UpdateDirection()
 u32 nw::gfx::FragmentLight::CreateOriginalValue(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(res::ResFragmentLightData), 4);
-    res::ResFragmentLightData* pCopy = nullptr;
-    if (pMemory != nullptr) {
+    res::ResFragmentLightData* pCopy = NULL;
+    if (pMemory != NULL) {
         pCopy = new (pMemory) res::ResFragmentLightData(*static_cast<const res::ResFragmentLightData*>(GetResSceneObject().ptr()));
     }
     m_pOriginalValue = pCopy;
@@ -101,7 +101,7 @@ void nw::gfx::FragmentLight::DestroyResFragmentLight(os::IAllocator* pAllocator,
 {
     pAllocator->Free(pResource->distanceSampler.ToPtr());
     res::ResLightingLookupTableData* pAngleSampler = pResource->angleSampler.To<res::ResLightingLookupTableData>();
-    if (pAngleSampler->sampler.ToPtr() != nullptr) {
+    if (pAngleSampler->sampler.ToPtr() != NULL) {
         pAllocator->Free(pAngleSampler->sampler.ToPtr());
     }
     pAllocator->Free(pAngleSampler);
@@ -123,12 +123,12 @@ nw::gfx::FragmentLight* nw::gfx::FragmentLight::Create(SceneNode* pParent, res::
 {
     const res::ResFragmentLightData* pResource = res::DynamicCastData<res::ResFragmentLightData>(resObject.ptr(), res::ResFragmentLightData::TYPE);
     void* pMemory = pAllocator->Alloc(sizeof(FragmentLight), 4);
-    FragmentLight* pLight = nullptr;
-    if (pMemory != nullptr) {
-        pLight = new (pMemory) FragmentLight(pAllocator, res::ResTransformNode(pResource), description, nullptr, nullptr);
+    FragmentLight* pLight = NULL;
+    if (pMemory != NULL) {
+        pLight = new (pMemory) FragmentLight(pAllocator, res::ResTransformNode(pResource), description, NULL, NULL);
     }
     pLight->Initialize(pAllocator);
-    if (pParent != nullptr) {
+    if (pParent != NULL) {
         pParent->AttachChild(pLight);
     }
     return pLight;
@@ -139,7 +139,7 @@ nw::gfx::FragmentLight* nw::gfx::FragmentLight::Create(SceneNode* pParent, res::
 nw::gfx::FragmentLight::~FragmentLight()
 {
     DestroyOriginalValue();
-    if (m_pOwnResource != nullptr) {
+    if (m_pOwnResource != NULL) {
         DestroyResFragmentLight(m_pResourceAllocator, m_pOwnResource);
     }
 }

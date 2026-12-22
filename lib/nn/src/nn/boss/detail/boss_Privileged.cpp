@@ -41,7 +41,7 @@ nn::Result nn::boss::detail::Privileged::GetTaskState(const unsigned char* pTask
 // 0x0046D214 | nintendogs:bytes [tier A]
 nn::Result nn::boss::detail::Privileged::RegisterTask(const unsigned char* pTaskId, unsigned size, unsigned char hasOption, unsigned char option)
 {
-    return ipc::RegisterTaskCommand(m_Session, ipc::COMMAND_REGISTER_TASK, pTaskId, size, hasOption, option);
+    return ipc::RegisterTask(m_Session, pTaskId, size, hasOption, option);
 }
 
 // 0x0046D268 | tier C
@@ -137,7 +137,7 @@ nn::Result nn::boss::detail::Privileged::SendPropertyHandle(nn::boss::PropertyTy
 // 0x0046D688 | nintendogs:bytes [tier A]
 nn::Result nn::boss::detail::Privileged::StartTaskImmediate(const unsigned char* pTaskId, unsigned size)
 {
-    return ipc::StartTaskCommand(m_Session, ipc::COMMAND_START_TASK_IMMEDIATE, pTaskId, size);
+    return ipc::StartTaskImmediate(m_Session, pTaskId, size);
 }
 
 // 0x0046D6C8 | nintendogs:bytes [tier A]
@@ -167,13 +167,13 @@ nn::Result nn::boss::detail::Privileged::GetTaskServiceStatus(const unsigned cha
 // 0x0046D850 | tier C
 nn::Result nn::boss::detail::Privileged::RegisterImmediateTask(const unsigned char* pTaskId, unsigned int size, unsigned char hasOption, unsigned char option)
 {
-    return ipc::RegisterTaskCommand(m_Session, ipc::COMMAND_REGISTER_IMMEDIATE_TASK, pTaskId, size, hasOption, option);
+    return ipc::RegisterImmediateTask(m_Session, pTaskId, size, hasOption, option);
 }
 
 // 0x0046DA04 | nintendogs:bytes [tier A]
 nn::Result nn::boss::detail::Privileged::StartTask(const unsigned char* pTaskId, unsigned size)
 {
-    return ipc::StartTaskCommand(m_Session, ipc::COMMAND_START_TASK, pTaskId, size);
+    return ipc::StartTask(m_Session, pTaskId, size);
 }
 
 // 0x0046D7DC | nintendogs:bytes [tier A]
@@ -182,11 +182,10 @@ nn::Result nn::boss::detail::Privileged::ReadNsDataPrivileged(unsigned long long
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_READ_NS_DATA_PRIVILEGED;
     command[6] = size;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
     command[3] = serialId;
-    command[7] = ipc::WriteBufferDescriptor(size);
-    command[8] = reinterpret_cast<uptr>(pBuffer);
-    *reinterpret_cast<long long*>(&command[4]) = offset;
+    nn::os::detail::SetIpcWriteBuffer(&command[7], pBuffer, size);
+    nn::os::detail::SetIpcParameter(&command[4], offset);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -202,7 +201,7 @@ nn::Result nn::boss::detail::Privileged::DeleteNsDataPrivileged(unsigned long lo
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_DELETE_NS_DATA_PRIVILEGED;
     command[3] = serialId;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
     return ipc::Send(m_Session, command);
 }
 
@@ -212,7 +211,7 @@ nn::Result nn::boss::detail::Privileged::GetNsDataNewFlagPrivileged(unsigned lon
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_NEW_FLAG_PRIVILEGED;
     command[3] = serialId;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -227,8 +226,8 @@ nn::Result nn::boss::detail::Privileged::SetNsDataNewFlagPrivileged(unsigned lon
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_NS_DATA_NEW_FLAG_PRIVILEGED;
     command[3] = serialId;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
-    ipc::SetByte(&command[4], flag);
+    nn::os::detail::SetIpcParameter(&command[1], programId);
+    nn::os::detail::SetIpcParameter(&command[4], flag);
     return ipc::Send(m_Session, command);
 }
 
@@ -237,12 +236,11 @@ nn::Result nn::boss::detail::Privileged::GetNsDataHeaderInfoPrivileged(unsigned 
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_HEADER_INFO_PRIVILEGED;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
     command[3] = serialId;
-    ipc::SetByte(&command[4], type);
+    nn::os::detail::SetIpcParameter(&command[4], type);
     command[5] = size;
-    command[7] = reinterpret_cast<uptr>(pValue);
-    command[6] = ipc::WriteBufferDescriptor(size);
+    nn::os::detail::SetIpcWriteBuffer(&command[6], pValue, size);
     return ipc::Send(m_Session, command);
 }
 
@@ -251,8 +249,8 @@ nn::Result nn::boss::detail::Privileged::GetNsDataLastUpdatedPrivileged(unsigned
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_NS_DATA_LAST_UPDATE_PRIVILEGED;
+    nn::os::detail::SetIpcParameter(&command[1], programId);
     command[3] = serialId;
-    *reinterpret_cast<unsigned long long*>(&command[1]) = programId;
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;

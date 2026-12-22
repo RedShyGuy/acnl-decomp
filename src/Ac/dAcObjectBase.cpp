@@ -23,7 +23,7 @@
 #include "Sv/dSvApi.h"
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvPlayer.h"
-#include <cmath>
+#include <math.h>
 #include "script/dScriptExtern.h"
 
 // (the static initializer builds s_Random and the view area)

@@ -32,12 +32,12 @@ inline u32 GetElapsedMSec(const common::Time& time)
 // 0x004320F4
 void nn::pia::session::JointSessionJob::FreeStationIdList()
 {
-    if (m_pStationIdNodeBuffer != nullptr) {
+    if (m_pStationIdNodeBuffer != NULL) {
         m_StationIdList.Clear();
-        if (m_pStationIdNodeBuffer != nullptr) {
+        if (m_pStationIdNodeBuffer != NULL) {
             pead::FreeMemory(m_pStationIdNodeBuffer);
         }
-        m_pStationIdNodeBuffer = nullptr;
+        m_pStationIdNodeBuffer = NULL;
     }
 }
 
@@ -72,7 +72,7 @@ nn::Result nn::pia::session::JointSessionJob::ReceiveSessionInfo(u8 phase, u32 s
         return result;
     }
     // the owner and the signature of the other session
-    if (ownerPrincipalId != 0 && signatureMode != 0xFF && pSignatureKey != nullptr && signatureKeySize != 0) {
+    if (ownerPrincipalId != 0 && signatureMode != 0xFF && pSignatureKey != NULL && signatureKeySize != 0) {
         Session* pSession = Session::s_pInstance;
         CommonMatchmakeSession* pOtherSession = pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0];
         if (pOtherSession->vf_0x90() == 0) {
@@ -216,16 +216,16 @@ void nn::pia::session::JointSessionJob::RemoveUnknownStations()
     u32 num = 0;
     transport::StationIdTable* pTable = transport::Transport::s_pInstance->m_pStationIdTable;
     StationIdStatusTable* pStatusTable = Session::s_pInstance->m_pStationIdStatusTable;
-    for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End(); pNode = EntryList::Advance(pNode)) {
+    for (EntryList::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
         bool isFound = false;
-        for (StationIdList::Node* pIdNode = m_StationIdList.Begin(); pIdNode != m_StationIdList.End(); pIdNode = StationIdList::Advance(pIdNode)) {
-            if (pNode->m_Value.m_StationId == pIdNode->m_Value) {
+        for (StationIdList::Iterator idIt = m_StationIdList.Begin(); idIt != m_StationIdList.End(); ++idIt) {
+            if (it->m_StationId == *idIt) {
                 isFound = true;
                 break;
             }
         }
-        if (!isFound && !pStatusTable->IsNotified(pNode->m_Value.m_StationId)) {
-            stationIds[num++] = pNode->m_Value.m_StationId;
+        if (!isFound && !pStatusTable->IsNotified(it->m_StationId)) {
+            stationIds[num++] = it->m_StationId;
         }
     }
     for (u32 i = 0; i < num; i++) {
@@ -245,18 +245,17 @@ void nn::pia::session::JointSessionJob::BeginJointSession()
     // the stations that are not in the joint session
     if ((m_Phase == 9 || m_Phase == 10) && m_Unknown0x98) {
         StationIdStatusTable* pStatusTable = pSession->m_pStationIdStatusTable;
-        for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End(); pNode = EntryList::Advance(pNode)) {
+        for (EntryList::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
             u32 sessionId;
-            if (!pStatusTable->GetSessionId(pNode->m_Value.m_StationId, &sessionId) || pSession->m_SessionIds[pSession->m_CurrentIndex] != sessionId) {
-                stationIds[leftNum++] = pNode->m_Value.m_StationId;
+            if (!pStatusTable->GetSessionId(it->m_StationId, &sessionId) || pSession->m_SessionIds[pSession->m_CurrentIndex] != sessionId) {
+                stationIds[leftNum++] = it->m_StationId;
             }
         }
     } else {
-        for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End(); pNode = EntryList::Advance(pNode)) {
+        for (EntryList::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
             bool isFound = false;
-            for (StationIdList::Node* pIdNode = m_StationIdList.Begin(); pIdNode != m_StationIdList.End();
-                 pIdNode = StationIdList::Advance(pIdNode)) {
-                if (pNode->m_Value.m_StationId == pIdNode->m_Value) {
+            for (StationIdList::Iterator idIt = m_StationIdList.Begin(); idIt != m_StationIdList.End(); ++idIt) {
+                if (it->m_StationId == *idIt) {
                     isFound = true;
                     break;
                 }
@@ -264,7 +263,7 @@ void nn::pia::session::JointSessionJob::BeginJointSession()
             if (isFound) {
                 stayingNum++;
             } else {
-                stationIds[leftNum++] = pNode->m_Value.m_StationId;
+                stationIds[leftNum++] = it->m_StationId;
             }
         }
     }
@@ -278,8 +277,8 @@ void nn::pia::session::JointSessionJob::BeginJointSession()
         }
     }
     StationIdStatusTable* pStatusTable = Session::s_pInstance->m_pStationIdStatusTable;
-    for (EntryList::Node* pNode = pTable->m_List.Begin(); pNode != pTable->m_List.End(); pNode = EntryList::Advance(pNode)) {
-        pStatusTable->SetStationIndex(pNode->m_Value.m_StationId, pNode->m_Value.m_StationIndex);
+    for (EntryList::Iterator it = pTable->m_List.Begin(); it != pTable->m_List.End(); ++it) {
+        pStatusTable->SetStationIndex(it->m_StationId, it->m_StationIndex);
     }
     Session::EventType eventType;
     switch (m_Phase) {
@@ -345,7 +344,7 @@ bool nn::pia::session::JointSessionJob::CompleteJointSession()
     }
     // the host of the mesh is the host of the joint session
     transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex);
-    if (pHostStation == nullptr) {
+    if (pHostStation == NULL) {
         return false;
     }
     u32 hostPrincipalId;
@@ -426,7 +425,7 @@ void nn::pia::session::JointSessionJob::Cleanup()
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -453,7 +452,7 @@ void nn::pia::session::JointSessionJob::Cleanup()
 
 // 0x00433094
 nn::pia::session::JointSessionJob::JointSessionJob()
-    : m_pCallContext(nullptr), m_Phase(0), m_Unknown0x59(0), m_pStationIdNodeBuffer(nullptr), m_JointSessionId(0), m_Unknown0x98(0), m_Unknown0x99(0),
+    : m_pCallContext(NULL), m_Phase(0), m_Unknown0x59(0), m_pStationIdNodeBuffer(NULL), m_JointSessionId(0), m_Unknown0x98(0), m_Unknown0x99(0),
       m_Unknown0x9A(0), m_Unknown0x9C(0), m_IsFailed(false), m_Unknown0x9F(false), m_FailureResult(common::RESULT_NOT_SET)
 {
     AllocateStationIdList();
@@ -464,12 +463,6 @@ nn::pia::session::JointSessionJob::JointSessionJob()
 nn::pia::session::JointSessionJob::~JointSessionJob()
 {
     FreeStationIdList();
-}
-
-// 0x007338CC
-void nn::pia::session::JointSessionJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

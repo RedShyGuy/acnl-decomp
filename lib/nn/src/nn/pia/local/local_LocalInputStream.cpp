@@ -58,12 +58,6 @@ nn::pia::local::LocalInputStream::~LocalInputStream()
     // empty (in the original too)
 }
 
-// 0x00730248
-void nn::pia::local::LocalInputStream::vf_0x08()
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

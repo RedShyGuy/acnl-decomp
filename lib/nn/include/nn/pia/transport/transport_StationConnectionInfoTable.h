@@ -6,6 +6,7 @@
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_StationAddress.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/transport/transport_Station.h"
 #include "nn/pia/transport/transport_StationConnectionInfo.h"
 
 namespace nn {
@@ -33,10 +34,14 @@ public:
     };
 
     // (inline in CreateInstance)
-    StationConnectionInfoTable() : m_pInfos(nullptr), m_StationNum(0), m_CriticalSection(-1) {}
+    StationConnectionInfoTable() : m_pInfos(NULL), m_StationNum(0), m_CriticalSection(-1) {}
     virtual ~StationConnectionInfoTable(); // 0x0045E848 slot 0x00
     // 0x0045E788 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00736D08 slot 0x08
+    // 0x00736D08 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x0045E644 | fefates:bytes [tier B]
     static void DestroyInstance(); // 0x0045E758 | fefates:callgraph [tier C]

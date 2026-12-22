@@ -11,8 +11,8 @@ namespace fgobj {
 // Process and Send after libgarden fgobj/trample.hpp)
 struct TramplePacket {
     // (inline; copies for the packet handler)
-    DECOMP_EMIT_COPY TramplePacket() : stage(stage::NAME_NONE), x(0), z(0) {} // 0x00594FEC
-    DECOMP_EMIT_COPY ~TramplePacket() {} // 0x0059500C
+    TramplePacket() : stage(stage::NAME_NONE), x(0), z(0) {} // 0x00594FEC
+    ~TramplePacket() {} // 0x0059500C
 
     // the flower at the unit is removed when it is still replace (not on the host while the unit is locked); on the
     // current stage the unit is made new with the effect of the trampled flower

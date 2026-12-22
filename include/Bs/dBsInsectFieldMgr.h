@@ -45,7 +45,7 @@ public:
     static const u32 OWNER_STAGE = 4;
 
     // the ants (s_AntState)
-    enum AntState : u8
+    enum AntState
     {
         ANT_STATE_NONE = 0,    // no food thrown
         ANT_STATE_SEARCH = 1,  // food near the player is searched for
@@ -61,7 +61,7 @@ public:
         APPEAR_MODE_SNOW = 2,    // only in snow
     };
 
-    enum InitState : u8
+    enum InitState
     {
         INIT_STATE_HEAPS = 0,
         INIT_STATE_SPAWN = 1,
@@ -73,7 +73,7 @@ public:
     struct NetInsectState
     {
         // (the six bytes cleared; unlike NetFishState without Reset)
-        DECOMP_EMIT_COPY NetInsectState() // 0x00206FB4
+        NetInsectState() // 0x00206FB4
         {
             u8* bytes = reinterpret_cast<u8*>(this);
             bytes[0] = 0;
@@ -84,7 +84,7 @@ public:
             bytes[5] = 0;
         }
         // no insect, owned by the stage
-        DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset() // 0x00206F84
+        void Reset() // 0x00206F84
         {
             id = item::INSECT_ID_INVALID;
             owner = OWNER_STAGE;
@@ -105,8 +105,8 @@ public:
     // an entry of the list of the insects (a heap for its actor)
     struct ListInsectEntry
     {
-        DECOMP_NOINLINE ListInsectEntry() : actor(NULL), next(NULL), serial(0), index(-1) {} // 0x002AAB4C
-        DECOMP_NOINLINE ~ListInsectEntry() = default; // 0x002AAB78
+        ListInsectEntry() : actor(NULL), next(NULL), serial(0), index(-1) {} // 0x002AAB4C
+        ~ListInsectEntry() = default; // 0x002AAB78
 
         AcInsectFieldBase* actor;       // 0x00
         ListInsectEntry* next;          // 0x04
@@ -122,11 +122,11 @@ public:
     struct InsectResource
     {
         // (0x002AB130 is the entry for the arrays: it passes INSECT_ID_INVALID)
-        DECOMP_NOINLINE InsectResource(u8 id = item::INSECT_ID_INVALID) // 0x002AB134
+        InsectResource(u8 id = item::INSECT_ID_INVALID) // 0x002AB134
             : id(id), isLoaded(true), refCount(0), next(NULL), prev(NULL)
         {
         }
-        DECOMP_NOINLINE ~InsectResource() = default; // 0x002AB1BC
+        ~InsectResource() = default; // 0x002AB1BC
 
         u8 id;                       // 0x000 item::InsectID
         ResourceBank bank;           // 0x004 "InsectResource" / "InsectResourceParmanent"
@@ -176,17 +176,17 @@ public:
 
     BsInsectFieldMgr(); // 0x002ADD48
     virtual ~BsInsectFieldMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x002ACE68 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002AD290 slot 0x18
-    oml::framework::Result Calc() override; // 0x002AD144 slot 0x24
-    oml::framework::Result Draw() override; // 0x002ACE60 slot 0x30
+    oml::framework::Result Initialize(); // 0x002ACE68 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002AD290 slot 0x18
+    oml::framework::Result Calc(); // 0x002AD144 slot 0x24
+    oml::framework::Result Draw(); // 0x002ACE60 slot 0x30
 
     // the ants at the food at position (false: no place for them)
-    DECOMP_NOINLINE bool CreateAnts(const nn::math::VEC3* position); // 0x002AAB8C
+    bool CreateAnts(const nn::math::VEC3* position); // 0x002AAB8C
     // a fly at position (false: four flies already or one at the unit; true even when it did not spawn)
-    DECOMP_NOINLINE bool CreateFly(const nn::math::VEC3* position); // 0x002AAC8C
+    bool CreateFly(const nn::math::VEC3* position); // 0x002AAC8C
     // the resource of the insect is (re)used for its model file and loaded; false: not loaded yet
-    DECOMP_NOINLINE bool RequestResource(u8 id, const char* path); // 0x002AAD4C
+    bool RequestResource(u8 id, const char* path); // 0x002AAD4C
     // the loader of the model of the insect (it is used once more)
     void GetResource(g3d::ResourceLoader** loader, u8 id); // 0x002AAEF8
     // the bees of a shaken tree at position (false: they are already there or have no place)
@@ -195,37 +195,37 @@ public:
     static bool RollFlea(); // 0x002AB0A8
     // the permanent entry of the bees or the ants
     ListInsectEntry* GetPermanentEntry(u8 id); // 0x002AB114
-    DECOMP_NOINLINE void UpdateAnts(); // 0x002AB2B4
+    void UpdateAnts(); // 0x002AB2B4
     // the item is food for ants / for flies (not buried)
     // (the tests of AcObjectBase::FindFoodUnits; the units and the id are not read)
     static bool IsAntFood(const SvFgName* item, const s32* units, u8 id); // 0x002AB52C
     static bool IsFlyFood(const SvFgName* item, const s32* units, u8 id); // 0x002AB56C
     // the insect may spawn (in the dream town: only insects the player has caught or that are among the three listed)
-    DECOMP_NOINLINE bool CanSpawn(u8 id); // 0x002AB5A0
+    bool CanSpawn(u8 id); // 0x002AB5A0
     // the ants start to search for food (a thrown food item; fgobj::ObjectThrow)
-    DECOMP_EMIT_COPY static void RequestAnts() // 0x002AB738
+    static void RequestAnts() // 0x002AB738
     {
         if (s_AntState == ANT_STATE_NONE) {
             s_AntState = ANT_STATE_SEARCH;
         }
     }
     // the Rafflesia is searched for again (thrown trash; fgobj::ObjectThrow)
-    DECOMP_EMIT_COPY static void RequestRafflesiaSearch() // 0x002AB754
+    static void RequestRafflesiaSearch() // 0x002AB754
     {
         s_IsRafflesiaSearchRequested = true;
     }
     // the entry of the insect back into the free list
     void RemoveInsect(AcInsectFieldBase* insect); // 0x002AB768
     // a serial that no insect has
-    DECOMP_NOINLINE u8 MakeSerial(); // 0x002AB80C
+    u8 MakeSerial(); // 0x002AB80C
     // the model file of the resource loaded and set up; false: not yet
-    DECOMP_NOINLINE bool LoadResource(InsectResource* resource, const char* path); // 0x002AB894
-    DECOMP_NOINLINE void UpdateSpawn(); // 0x002AB988
+    bool LoadResource(InsectResource* resource, const char* path); // 0x002AB894
+    void UpdateSpawn(); // 0x002AB988
     // an insect (INSECT_ID_INVALID: one of the spawn table) at a place for it (position: near it); false only for an
     // invalid id
-    DECOMP_NOINLINE bool SpawnInsect(u8 id, const nn::math::VEC3* position); // 0x002ABA2C
+    bool SpawnInsect(u8 id, const nn::math::VEC3* position); // 0x002ABA2C
     // the insect may spawn in the current weather
-    DECOMP_NOINLINE bool IsAllowedInWeather(u8 id); // 0x002ABE38
+    bool IsAllowedInWeather(u8 id); // 0x002ABE38
     // the snowball is free for a dung beetle again
     void ReleaseSnowball(u32 index); // 0x002AC010
     static const char* GetBeeGroupPath(); // 0x002AC02C
@@ -234,30 +234,30 @@ public:
     // func on all insects (true: on one of them)
     bool ForEachInsect(bool (*func)(AcInsectFieldBase* insect, void* arg), void* arg); // 0x002AC134
     // the position of the Rafflesia (searched again on request)
-    DECOMP_NOINLINE void UpdateRafflesia(); // 0x002AC174
+    void UpdateRafflesia(); // 0x002AC174
     // the insect of the net state created
-    DECOMP_NOINLINE void CreateInsectFromNetState(u32 index); // 0x002AC210
+    void CreateInsectFromNetState(u32 index); // 0x002AC210
     // an insect of the spawn table of today (at Festivale: sometimes a feather)
-    DECOMP_NOINLINE u8 PickInsect(); // 0x002AC3C8
+    u8 PickInsect(); // 0x002AC3C8
     ListInsectEntry* FindEntryBySerial(u8 serial); // 0x002AC52C
     // (constants of the insect actors, meanings unknown)
     static f32 Func2AC59C(); // 0x002AC59C
     static s32 Func2ACB9C(); // 0x002ACB9C
     // the insects go away at events (and the mosquitos, tarantulas and scorpions while 0x951153 / 0x951155 are set)
-    DECOMP_NOINLINE void UpdateEventStops(); // 0x002AC5A8
+    void UpdateEventStops(); // 0x002AC5A8
     // the net states of the stage control from netgame
-    DECOMP_NOINLINE void SyncNetStates(); // 0x002AC738
+    void SyncNetStates(); // 0x002AC738
     // the timer of the actor runs (true: it ran out)
     bool UpdateActorTimer(Actor* actor); // 0x002AC868
     // the snowball of the last dung beetle (-1: none; it is cleared)
     s8 TakeDungBeetleSnowball(); // 0x002AC908
-    DECOMP_NOINLINE void CreateInsect(item::InsectID id, const nn::math::VEC3& position,
+    void CreateInsect(item::InsectID id, const nn::math::VEC3& position,
                                       const math::Angle16Vec3& rotation); // 0x002AC924 | libgarden
     // (the test of the initiative Beekeeper: Func114D08; townSlot is not used)
     static bool Func2ACB48(const nn::fnd::DateTimeParameters* date, u8 townSlot); // 0x002ACB48
     // the permanent entry of the actor is free (the ants search for food again)
     void ClearPermanentEntry(Actor* actor); // 0x002ACB50
-    DECOMP_NOINLINE void UpdateFlee(); // 0x002ACBA8
+    void UpdateFlee(); // 0x002ACBA8
     void UnregisterTimedActor(Actor* actor); // 0x002ACC84
     void ResetActorTimers(); // 0x002ACCB0
     // the actor gets a timer (false: both are used)
@@ -272,10 +272,10 @@ public:
     static bool IsRainy(); // 0x002AD104
     static bool IsSnowy(); // 0x002AD124
     // the insect spawns in one of the hours until 6:00
-    DECOMP_NOINLINE static bool IsInsectOfToday(u8 id); // 0x002AD66C
+    static bool IsInsectOfToday(u8 id); // 0x002AD66C
     static bool IsInsectOfToday(const SvFgName& item); // 0x002AD7C8
     // the heaps of the entries and resources
-    DECOMP_NOINLINE void CreateHeaps(); // 0x002AD7F8
+    void CreateHeaps(); // 0x002AD7F8
     // (inline in libgarden)
     NetInsectState* GetNetState(u32 index) { return index < MAX_ENTRY ? &m_NetInsectStates[index] : NULL; }
     // (name is ours; inline in this class, called by BsShowMgr) the net state of the entry is shared with netgame (only

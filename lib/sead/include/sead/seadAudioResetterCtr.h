@@ -12,7 +12,7 @@ class AudioResetterCtr : public ::sead::AudioResetter
 {
 public:
     // the states of the reset and of the stop
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_FADE = 1,  // the volume goes to 0

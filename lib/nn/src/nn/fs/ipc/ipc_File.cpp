@@ -38,8 +38,8 @@ nn::Result nn::fs::ipc::File::OpenSubFile(nn::Handle* file, s64 offset, s64 size
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_OPEN_SUB_FILE;
-    *reinterpret_cast<s64*>(&command[1]) = offset;
-    *reinterpret_cast<s64*>(&command[3]) = size;
+    nn::os::detail::SetIpcParameter(&command[1], offset);
+    nn::os::detail::SetIpcParameter(&command[3], size);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -75,10 +75,9 @@ nn::Result nn::fs::ipc::File::Read(s32* readSize, s64 offset, void* buffer, size
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_READ;
-    *reinterpret_cast<s64*>(&command[1]) = offset;
+    nn::os::detail::SetIpcParameter(&command[1], offset);
     command[3] = size;
-    command[4] = WriteBufferDescriptor(size);
-    command[5] = reinterpret_cast<uptr>(buffer);
+    nn::os::detail::SetIpcWriteBuffer(&command[4], buffer, size);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -100,11 +99,10 @@ nn::Result nn::fs::ipc::File::Write(s32* writtenSize, s64 offset, const void* bu
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_WRITE;
-    *reinterpret_cast<s64*>(&command[1]) = offset;
+    nn::os::detail::SetIpcParameter(&command[1], offset);
     command[3] = size;
     *reinterpret_cast<nn::fs::WriteOption*>(&command[4]) = option;
-    command[5] = ReadBufferDescriptor(size);
-    command[6] = reinterpret_cast<uptr>(buffer);
+    nn::os::detail::SetIpcReadBuffer(&command[5], buffer, size);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -118,8 +116,8 @@ nn::Result nn::fs::ipc::File::GetAvailable(s64* available, s64 offset, s64 size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_AVAILABLE;
-    *reinterpret_cast<s64*>(&command[1]) = offset;
-    *reinterpret_cast<s64*>(&command[3]) = size;
+    nn::os::detail::SetIpcParameter(&command[1], offset);
+    nn::os::detail::SetIpcParameter(&command[3], size);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -146,7 +144,7 @@ nn::Result nn::fs::ipc::File::SetSize(s64 size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_SIZE;
-    *reinterpret_cast<s64*>(&command[1]) = size;
+    nn::os::detail::SetIpcParameter(&command[1], size);
     return Send(mSession, command);
 }
 

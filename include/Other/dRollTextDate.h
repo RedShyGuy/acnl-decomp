@@ -13,5 +13,5 @@ public:
     static const u32 TEXT_LENGTH = 50;
 
     RollTextDate(); // 0x0020726C (name after the RTTI)
-    ~RollTextDate() override; // 0x00207318
+    ~RollTextDate(); // 0x00207318
 };

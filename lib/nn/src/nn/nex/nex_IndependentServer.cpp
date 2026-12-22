@@ -4,24 +4,16 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_JobIndependentServer.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// an argument is missing
-const int RESULT_INVALID_ARGUMENT = static_cast<int>(0x8001000A);
-// the friends module is not initialized
-const int RESULT_NOT_INITIALIZED = static_cast<int>(0x80650000);
-// the call could not be sent
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-} // namespace
-
 // 0x00386D70 (name is ours)
 nn::nex::qResult nn::nex::IndependentServer::RequestServiceToken(nn::nex::CallContext* pContext, unsigned int gameServerId, const char* pAccessKey, char* pToken,
                                                                  bool checksRestriction)
 {
     // (the debug build warns about the game server ids of the sample servers)
-    if (pContext == nullptr || pAccessKey == nullptr || pToken == nullptr) {
+    if (pContext == NULL || pAccessKey == NULL || pToken == NULL) {
         return qResult(RESULT_INVALID_ARGUMENT);
     }
     if (!nn::friends::CTR::detail::IsInitialized()) {
@@ -39,7 +31,7 @@ nn::nex::qResult nn::nex::IndependentServer::RequestServiceToken(nn::nex::CallCo
     m_LastErrorCode = 0;
     pJob->m_ChecksRestriction = checksRestriction;
     pJob->SetStep(StepSequenceJob::Step(&JobIndependentServer::Start, ""));
-    Scheduler::GetInstanceInline()->Queue(pJob, false);
+    Scheduler::GetInstance()->Queue(pJob, false);
     return qResult(qResult::SUCCESS);
 }
 

@@ -3,14 +3,10 @@
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_JobHttp.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the call could not be started (the name is ours)
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-} // namespace
-
 // 0x003550C0
 nn::nex::HttpClient::HttpClient()
 {
@@ -38,7 +34,7 @@ nn::nex::qResult nn::nex::HttpClient::Start(nn::nex::CallContext* pContext, cons
         return qResult(RESULT_CALL_FAILED);
     }
     Core* pCore = Core::GetInstance();
-    (pCore != nullptr ? pCore->m_pScheduler : nullptr)->Queue(pJob, false);
+    (pCore != NULL ? pCore->m_pScheduler : NULL)->Queue(pJob, false);
     return qResult(qResult::SUCCESS);
 }
 

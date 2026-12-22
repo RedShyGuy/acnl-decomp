@@ -19,19 +19,19 @@ public:
     // (inline)
     NpcResetModel() : m_IsObjLoaded(false), m_IsObjAnimPlaying(false) {}
     // (the frames of NpcModel)
-    void vf_0x08() override; // 0x00230310 slot 0x08
+    void vf_0x08(); // 0x00230310 slot 0x08
     // then the animations of the object
-    void vf_0x0C() override; // 0x002304F0 slot 0x0C
-    void vf_0x10() override; // 0x0023052C slot 0x10
-    void vf_0x14() override; // 0x00230370 slot 0x14
+    void vf_0x0C(); // 0x002304F0 slot 0x0C
+    void vf_0x10(); // 0x0023052C slot 0x10
+    void vf_0x14(); // 0x00230370 slot 0x14
     virtual ~NpcResetModel(); // 0x002305D4 slot 0x1C
     // 0x002305A4 slot 0x20 (deleting dtor)
     // the object gets a matrix made of some elements of the one of the NPC (x axis = (1, 0, 0), then the rotation
     // about x from m11 / m21)
-    void SetMtx(const nn::math::MTX34* mtx) override; // 0x002301FC slot 0x24
+    void SetMtx(const nn::math::MTX34* mtx); // 0x002301FC slot 0x24
     // then the object of the same file
-    bool StartLoad(const stage::NpcInfo* info, u16 modelIndex) override; // 0x002303F0 slot 0x30
-    bool Unload() override; // 0x006AD00C slot 0x34
+    bool StartLoad(const stage::NpcInfo* info, u16 modelIndex); // 0x002303F0 slot 0x30
+    bool Unload(); // 0x006AD00C slot 0x34
 
     // the animation of the name on the object (it is shown from then on)
     void PlayObjAnim(const char* name); // 0x00230274

@@ -124,7 +124,7 @@ nn::pia::common::ExecuteResult nn::pia::session::RelayRouteManageJob::WaitAllDir
     for (u32 i = 0; i < m_StationNum; i++) {
         u16 rtt = 0;
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i));
-        if (pStation != nullptr && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
+        if (pStation != NULL && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
             rtt = transport::NetworkRttManager::s_pInstance->GetAverage(pStation->m_StationAddress);
         }
         u8 value;
@@ -211,24 +211,18 @@ nn::pia::session::RelayRouteManageJob::RelayRouteManageJob()
 // 0x0043A860 (deleting dtor)
 nn::pia::session::RelayRouteManageJob::~RelayRouteManageJob()
 {
-    if (m_pRttTable != nullptr) {
+    if (m_pRttTable != NULL) {
         common::DeleteArray(m_pRttTable);
     }
-    if (m_pReportFormats != nullptr) {
+    if (m_pReportFormats != NULL) {
         common::DeleteArray(m_pReportFormats);
     }
-    if (m_pReportSequences != nullptr) {
+    if (m_pReportSequences != NULL) {
         common::DeleteArray(m_pReportSequences);
     }
-    if (m_pKickoutReasons != nullptr) {
+    if (m_pKickoutReasons != NULL) {
         common::DeleteArray(m_pKickoutReasons);
     }
-}
-
-// 0x00733928 slot 0x14
-void nn::pia::session::RelayRouteManageJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

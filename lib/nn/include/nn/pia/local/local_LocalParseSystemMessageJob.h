@@ -17,7 +17,11 @@ public:
     LocalParseSystemMessageJob(); // 0x004213C8
     virtual ~LocalParseSystemMessageJob(); // 0x004213F0 slot 0x00
     // 0x004213E0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007316B0 slot 0x14
+    // 0x007316B0 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result Startup(); // 0x00421378 slot 0x18 (name is ours)
 
     common::ExecuteResult ParseSystemMessage(); // 0x0042134C

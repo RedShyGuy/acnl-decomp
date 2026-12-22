@@ -29,7 +29,7 @@ nn::Result nn::pia::transport::AttendanceTable::CreateInstance()
     if (!IsInSetupMode()) {
         return common::RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new AttendanceTable;
@@ -39,9 +39,9 @@ nn::Result nn::pia::transport::AttendanceTable::CreateInstance()
 // 0x0044FF6C | fefates:callseq [tier C]
 void nn::pia::transport::AttendanceTable::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -89,12 +89,6 @@ nn::Result nn::pia::transport::AttendanceTable::Startup()
 void nn::pia::transport::AttendanceTable::Finalize()
 {
     m_IsInitialized = false;
-}
-
-// 0x007352E8 slot 0x00
-void nn::pia::transport::AttendanceTable::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

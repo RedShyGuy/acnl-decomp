@@ -13,7 +13,7 @@ class PtrArrayImpl
 public:
     typedef int (*CompareCallback)(const void* a, const void* b);
 
-    PtrArrayImpl() : mPtrNum(0), mPtrNumMax(0), mPtrs(nullptr) {}
+    PtrArrayImpl() : mPtrNum(0), mPtrNumMax(0), mPtrs(NULL) {}
 
     // the memory of the pointers (name is ours)
     void setBuffer(int ptrNumMax, void* buffer); // 0x00538734
@@ -47,7 +47,7 @@ public:
         if (static_cast<u32>(index) < static_cast<u32>(mPtrNum)) {
             return static_cast<T*>(mPtrs[index]);
         }
-        return nullptr;
+        return NULL;
     }
 
     void pushBack(T* ptr)

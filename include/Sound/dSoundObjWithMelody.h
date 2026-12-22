@@ -15,9 +15,9 @@ public:
     // 0x002E98F4
     // 0x002E98E0 (deleting dtor)
     virtual ~SoundObjWithMelody();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002E96E4 slot 0x08
-    virtual void Stop() override; // 0x002E9834 slot 0x0C
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002E9760 slot 0x10
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002E96E4 slot 0x08
+    virtual void Stop(); // 0x002E9834 slot 0x0C
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002E9760 slot 0x10
 
     void PlayDoorChime(u32 soundId); // 0x002E9740
     void PlayDoorChime(u32 soundId, const u8* notes); // 0x002E9748

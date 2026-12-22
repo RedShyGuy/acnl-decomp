@@ -1,6 +1,6 @@
 #include "nw/snd/snd_FxDelay.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nw {
 namespace snd {
@@ -89,7 +89,7 @@ bool nw::snd::FxDelay::AssignWorkBuffer(uptr buffer, u32 size)
 // 0x004C3C08 (name after nn::snd::CTR::FxDelay)
 void nw::snd::FxDelay::ReleaseWorkBuffer()
 {
-    m_WorkBuffer = nullptr;
+    m_WorkBuffer = NULL;
 }
 
 // 0x004C3C1C | nintendogs:bytes [tier B]
@@ -108,7 +108,7 @@ void nw::snd::FxDelay::Finalize()
     m_IsActive = false;
     std::memset(&m_Param, 0, sizeof(m_Param));
     for (int i = 0; i < m_ChannelCount; i++) {
-        m_DelayLine[i] = nullptr;
+        m_DelayLine[i] = NULL;
     }
 }
 
@@ -153,7 +153,7 @@ nw::snd::FxDelay::FxDelay()
     m_Param.feedbackGain = 0.4f;
     m_Param.damping = 0.5f;
     m_Param.isEnableSurround = false;
-    m_WorkBuffer = nullptr;
+    m_WorkBuffer = NULL;
     m_WorkSize = 0;
     m_Position = 0;
     m_Feedback = 0;
@@ -162,7 +162,7 @@ nw::snd::FxDelay::FxDelay()
     m_ChannelCount = CHANNEL_MAX;
     m_IsActive = false;
     for (int i = 0; i < m_ChannelCount; i++) {
-        m_DelayLine[i] = nullptr;
+        m_DelayLine[i] = NULL;
     }
     for (int i = 0; i < m_ChannelCount; i++) {
         m_LpfState[i] = 0;
@@ -174,8 +174,8 @@ nw::snd::FxDelay::FxDelay()
 nw::snd::FxDelay::~FxDelay()
 {
     Finalize();
-    if (m_WorkBuffer != nullptr) {
-        m_WorkBuffer = nullptr;
+    if (m_WorkBuffer != NULL) {
+        m_WorkBuffer = NULL;
     }
 }
 

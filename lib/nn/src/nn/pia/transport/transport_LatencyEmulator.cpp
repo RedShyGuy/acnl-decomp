@@ -74,7 +74,7 @@ nn::Result nn::pia::transport::LatencyEmulator::Read(nn::pia::common::Packet* pP
 // 0x004504FC | fefates:bytes [tier B]
 void nn::pia::transport::LatencyEmulator::init(unsigned int packetNum)
 {
-    m_pEntries = nullptr;
+    m_pEntries = NULL;
     m_LatencyMin = 0;
     m_LatencyMax = 0;
     if (packetNum == 0) {
@@ -121,7 +121,7 @@ nn::Result nn::pia::transport::LatencyEmulator::Dispatch()
 
 // 0x0045075C | fefates:bytes [tier B]
 nn::pia::transport::LatencyEmulator::LatencyEmulator(unsigned int packetNum)
-    : m_pInput(nullptr), m_pOutput(nullptr), m_CriticalSection(-1)
+    : m_pInput(NULL), m_pOutput(NULL), m_CriticalSection(-1)
 {
     init(packetNum);
 }
@@ -129,9 +129,9 @@ nn::pia::transport::LatencyEmulator::LatencyEmulator(unsigned int packetNum)
 // 0x004507C8 | fefates:bytes [tier B]
 nn::pia::transport::LatencyEmulator::~LatencyEmulator()
 {
-    if (m_pEntries != nullptr) {
+    if (m_pEntries != NULL) {
         common::DeleteArray(m_pEntries);
-        m_pEntries = nullptr;
+        m_pEntries = NULL;
     }
 }
 

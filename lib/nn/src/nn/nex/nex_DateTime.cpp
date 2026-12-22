@@ -1,6 +1,6 @@
 #include "nn/nex/nex_DateTime.h"
 #include "nn/nex/nex_StringStream.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -99,40 +99,6 @@ nn::nex::DateTime& nn::nex::DateTime::operator=(const nn::nex::DateTime& other)
 {
     m_Value = other.m_Value;
     return *this;
-}
-
-// 0x0072E644 | fefates:bytes [tier B]
-u64 nn::nex::DateTime::ToEpochTime() const
-{
-    s32 year = GetYear() - 2000;
-    s32 month = GetMonth();
-    s32 shiftedMonth;
-    if (month <= 2) {
-        shiftedMonth = month + 9;
-        year--;
-    } else {
-        shiftedMonth = month - 3;
-    }
-    s32 leapDay = 1;
-    if (year < 0 && year % 400 != 0) {
-        if (year % 100 == 0) {
-            leapDay = 0;
-        } else if ((year & 3) != 0) {
-            leapDay = 0;
-        }
-    }
-    s32 days = (year / 100) * 146097 / 4 + (year % 100) * 1461 / 4 + (153 * shiftedMonth + 2) / 5 + (GetDay() - 1) + leapDay + 59;
-    return static_cast<s64>(days) * 86400 + GetSecond() + (static_cast<u64>(GetMinute()) * 60 + static_cast<u64>(GetHour()) * 3600);
-}
-
-// 0x0072E7D8 (name is ours)
-nn::fnd::DateTime nn::nex::DateTime::ToFndDateTime() const
-{
-    nn::fnd::DateTime dateTime = nn::fnd::DateTime::MIN_DATETIME;
-    if (nn::fnd::DateTime::IsValidParameters(GetYear(), GetMonth(), GetDay(), GetHour(), GetMinute(), GetSecond(), 0)) {
-        dateTime = nn::fnd::DateTime(GetYear(), GetMonth(), GetDay(), GetHour(), GetMinute(), GetSecond(), 0);
-    }
-    return dateTime;
 }
 
 // 0x0072E904

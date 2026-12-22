@@ -78,7 +78,7 @@ class ResAnimGroupMember
 {
 public:
     // (inline)
-    explicit ResAnimGroupMember(const void* pData = nullptr) : m_pData(static_cast<const ResAnimGroupMemberData*>(pData)) {}
+    explicit ResAnimGroupMember(const void* pData = NULL) : m_pData(static_cast<const ResAnimGroupMemberData*>(pData)) {}
     const ResAnimGroupMemberData* ptr() const { return m_pData; }
     u32 GetMemberType() const { return m_pData->memberType; }
     const char* GetPath() const { return m_pData->path.To<char>(); }

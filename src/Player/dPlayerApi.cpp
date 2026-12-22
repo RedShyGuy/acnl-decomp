@@ -52,21 +52,21 @@
 #include "netgame/dGameFunctions.h"
 #include "Item/item_Api.h"
 #include "Audio/dAudioObjPlayer.h"
-#include <cstddef>
-#include <cstring>
+#include <stddef.h>
+#include <string.h>
 
 extern const nn::math::VEC3 VEC3_ZERO;
 
 namespace {
 // a player number, or the own player for an invalid one (the original masks the valid one)
-DECOMP_ALWAYS_INLINE netgame::PlayerNo GetPlayerNoOrOwn(u32 player)
+inline netgame::PlayerNo GetPlayerNoOrOwn(u32 player)
 {
     return player < netgame::PLAYER_NO_MAX ? static_cast<netgame::PlayerNo>(player % netgame::PLAYER_NO_MAX)
                                           : netgame::GetMyPlayerNo();
 }
 
 // the house (Func6FB278) whose field the player is in (-1: no player or not in a house field)
-DECOMP_ALWAYS_INLINE s32 GetHouseOfPlayer(netgame::PlayerNo player)
+inline s32 GetHouseOfPlayer(netgame::PlayerNo player)
 {
     if (player >= netgame::PLAYER_NO_MAX || PlayerGetActor(player, false) == NULL) {
         return -1;
@@ -2033,7 +2033,7 @@ bool PlayerEndEmoticonAction()
 
 // 0x005C3750 (name is ours)
 // the save number of the own player is a valid one (IsNetPlayerSaveValid for the own player)
-DECOMP_NOINLINE bool PlayerIsOwnSaveValid()
+bool PlayerIsOwnSaveValid()
 {
     return SvIsValidPlayerSaveNo(SvGetPlayerSaveNo(netgame::PLAYER_NO_MY_NO));
 }
@@ -2326,7 +2326,7 @@ bool PlayerGetHandItemPosition(nn::math::VEC3* out, netgame::PlayerNo player)
 }
 
 // 0x005C3DDC | libgarden [tier A]
-DECOMP_NOINLINE const PlayerState* PlayerGetState(netgame::PlayerNo player)
+const PlayerState* PlayerGetState(netgame::PlayerNo player)
 {
     if (player >= netgame::PLAYER_NO_MAX) {
         return &g_PlayerWork.states[0];
@@ -2354,7 +2354,7 @@ AcPlayer* PlayerGetActorEntry(netgame::PlayerNo player, bool includeHidden)
 // 0x005C3EA0 | libgarden [tier A]
 // the actor of the player (PLAYER_NO_MAX and above: the own player); NULL when it is not on the current stage (a
 // remote player) or, without includeHidden, while its action is HIDE
-DECOMP_NOINLINE AcPlayer* PlayerGetActor(netgame::PlayerNo player, bool includeHidden)
+AcPlayer* PlayerGetActor(netgame::PlayerNo player, bool includeHidden)
 {
     const u32 no = player < netgame::PLAYER_NO_MAX ? player & 3 : netgame::GetMyPlayerNo();
     if (no >= netgame::PLAYER_NO_MAX) {
@@ -2451,7 +2451,7 @@ bool PlayerDoEmoticon(u8 emoticon, u32 endKind, u32 isLoop, const math::Angle16*
 namespace {
 
 // a part of the own outfit that shows the design slot is taken off (replaced by an empty item)
-DECOMP_ALWAYS_INLINE void AddDesignPart(AcPlayer::ActionChangeOutfitItem* items, u32* itemNum,
+inline void AddDesignPart(AcPlayer::ActionChangeOutfitItem* items, u32* itemNum,
                                         const SvPlayerOutfit* outfit,
                                         const SvFgName* (SvPlayerOutfit::*get)() const, s32 slot, u8 outfitSlot)
 {
@@ -2772,7 +2772,7 @@ bool PlayerRestoreHeldItems1()
 }
 
 // 0x005C4BAC (name is ours)
-DECOMP_NOINLINE bool PlayerRestoreHeldItems(u32 index)
+bool PlayerRestoreHeldItems(u32 index)
 {
     if (index >= BitFlag2::BIT_NUM) {
         return false;
@@ -3046,14 +3046,14 @@ u32 PlayerStartLieTalk()
 namespace {
 
 // the talk kind of the action info is kind (the kinds are below 7)
-DECOMP_ALWAYS_INLINE bool IsTalkKind(const PlayerActionInfo* info, PlayerActionInfo::TalkPose kind)
+inline bool IsTalkKind(const PlayerActionInfo* info, PlayerActionInfo::TalkPose kind)
 {
     u32 talkKind = info->unknown5 >> 4;
     return talkKind < 7 && talkKind == kind;
 }
 
 // the own player sleeps in a bed
-DECOMP_ALWAYS_INLINE bool IsOwnInBed()
+inline bool IsOwnInBed()
 {
     AcPlayer* own = PlayerGetActor(netgame::PLAYER_NO_MAX, false);
     return own != NULL && own->m_CurrentAction == PlayerAction::FTR_BED_SLEEP;
@@ -3062,7 +3062,7 @@ DECOMP_ALWAYS_INLINE bool IsOwnInBed()
 } // namespace
 
 // 0x005C5398 (name is ours)
-DECOMP_NOINLINE DECOMP_NOIPA u32 PlayerStartPoseTalk(u32 poses, bool isStrict)
+u32 PlayerStartPoseTalk(u32 poses, bool isStrict)
 {
     if (!PlayerCanStartPoseTalk(poses, isStrict)) {
         return false;
@@ -3121,7 +3121,7 @@ u32 PlayerStartSitTalk()
 
 namespace {
 
-DECOMP_ALWAYS_INLINE void SetBoatStaying(AcPlayer* actor, bool isStaying)
+inline void SetBoatStaying(AcPlayer* actor, bool isStaying)
 {
     if (isStaying) {
         actor->m_ActionFlags.On(AcPlayer::ACTION_FLAG_UNKNOWN_50);
@@ -3192,13 +3192,13 @@ u8 PlayerGetArrivalType()
 namespace {
 
 // the player number player (PLAYER_NO_MAX and above: the own one)
-DECOMP_ALWAYS_INLINE u32 GetPlayerIndex(u32 player)
+inline u32 GetPlayerIndex(u32 player)
 {
     return player < netgame::PLAYER_NO_MAX ? (player & 3) : static_cast<u32>(netgame::GetMyPlayerNo());
 }
 
 // the save number of the player number no (PLAYER_SAVE_NUMBER_INVALID when it is none)
-DECOMP_ALWAYS_INLINE PlayerSaveNumber GetSaveNoOf(u32 no)
+inline PlayerSaveNumber GetSaveNoOf(u32 no)
 {
     PlayerSaveNumber save = g_PlayerWork.netPlayerList.saveNumbers[no & 3];
     if (!SvIsAnyPlayerSaveNo(save)) {
@@ -3222,7 +3222,7 @@ SvPlayerHouse* PlayerGetOwnHouse()
 namespace {
 
 // the save data of the player number player (PLAYER_NO_MAX and above: the own one; NULL: none)
-DECOMP_ALWAYS_INLINE SvPlayer* GetSvPlayerOf(u32 player)
+inline SvPlayer* GetSvPlayerOf(u32 player)
 {
     const u32 no = GetPlayerIndex(player);
     if (netgame::GetMyPlayerNo() == no) {
@@ -3293,7 +3293,7 @@ bool PlayerCanStartStandTalk()
 }
 
 // 0x005C5B4C (name is ours)
-DECOMP_NOINLINE bool PlayerCanStartPoseTalk(u32 poses, bool isStrict)
+bool PlayerCanStartPoseTalk(u32 poses, bool isStrict)
 {
     if (isStrict && ((g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_UNKNOWN_4) ||
                      g_PlayerWork.unkFlags.Test(PlayerWork::UNK_FLAG_5))) {
@@ -3431,7 +3431,7 @@ bool PlayerRequestDownPaymentAnnouncement()
 }
 
 // 0x005C5FB4 (name is ours)
-DECOMP_NOINLINE bool PlayerRequestAnnouncement(u8 message, u16 anim)
+bool PlayerRequestAnnouncement(u8 message, u16 anim)
 {
     const PlayerAnnouncement announcement(AcPlayer::ANNOUNCEMENT_FILE_SYS_PLAYER, message, anim, 0, &SvFgName::s_Empty, 0, 0,
                                           0, 0, 1, 1, PLAYER_CONST_887ABC);
@@ -3503,7 +3503,7 @@ void PlayerSendMii(u32 playerNo)
 }
 
 // 0x005C63EC (name is ours)
-DECOMP_NOINLINE bool PlayerSetOwnOutfit(const SvPlayerOutfit* outfit)
+bool PlayerSetOwnOutfit(const SvPlayerOutfit* outfit)
 {
     if (IsSaveIoOnMainData()) {
         return false;
@@ -3559,7 +3559,7 @@ void Func5C664C(u32 from, u32 to)
 namespace {
 
 // the save data of player number no below 4 (else the own one, NULL while the save data is written)
-DECOMP_ALWAYS_INLINE SvPlayer* GetNetOrOwnPlayer(u32 no)
+inline SvPlayer* GetNetOrOwnPlayer(u32 no)
 {
     if (no < netgame::PLAYER_NO_MAX) {
         return SvGetNetPlayer(static_cast<netgame::PlayerNo>(no));
@@ -3827,7 +3827,7 @@ bool PlayerRestoreInventory1()
 }
 
 // 0x005C6F74 (name is ours)
-DECOMP_NOINLINE bool PlayerRestoreInventory(u32 slot)
+bool PlayerRestoreInventory(u32 slot)
 {
     if (slot >= 2) {
         return false;
@@ -3862,7 +3862,7 @@ bool PlayerStoreInventory1()
 }
 
 // 0x005C73D8 (name is ours)
-DECOMP_NOINLINE bool PlayerStoreInventory(u32 slot)
+bool PlayerStoreInventory(u32 slot)
 {
     if (slot >= 2) {
         return false;
@@ -3886,7 +3886,7 @@ DECOMP_NOINLINE bool PlayerStoreInventory(u32 slot)
 
 // 0x005C6988 (name is ours)
 // the player is controlled and disappears (DISAPPEAR)
-DECOMP_NOINLINE bool PlayerIsDisappearing(u8 player)
+bool PlayerIsDisappearing(u8 player)
 {
     AcPlayer* actor = PlayerGetActor(static_cast<netgame::PlayerNo>(player), true);
     if (actor == NULL) {
@@ -4064,7 +4064,7 @@ bool PlayerIsChangeToolDone()
 }
 
 // 0x005C7348 (name is ours)
-DECOMP_NOINLINE void PlayerMakeState(PlayerState* out, netgame::PlayerNo player, u8 stage, const nn::math::VEC3_* position, u16 rotation,
+void PlayerMakeState(PlayerState* out, netgame::PlayerNo player, u8 stage, const nn::math::VEC3_* position, u16 rotation,
                      u8 actionName)
 {
     std::memcpy(out, PlayerGetState(player), sizeof(PlayerState));
@@ -4277,7 +4277,7 @@ bool PlayerStartBarberChangeEyes(u32 eyeColor, u8 unknown7)
 namespace {
 
 // the hat of design slot of the own player (PlayerWearDesignHat; hatType as there)
-DECOMP_ALWAYS_INLINE SvFgName MakeDesignHat(u32 slot, u32 hatType)
+inline SvFgName MakeDesignHat(u32 slot, u32 hatType)
 {
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     if (slot >= 10 || player == NULL) {
@@ -4304,7 +4304,7 @@ DECOMP_ALWAYS_INLINE SvFgName MakeDesignHat(u32 slot, u32 hatType)
 } // namespace
 
 // 0x005C855C (name is ours; inline in PlayerWearDesign)
-DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE SvFgName PlayerMakeDesignItem(u32 slot)
+inline SvFgName PlayerMakeDesignItem(u32 slot)
 {
     if (slot >= 10 || g_PlayerWork.own.pPlayer == NULL) {
         return SvFgName::s_Empty;
@@ -4484,7 +4484,7 @@ bool PlayerRequestGotItemAnnouncement(const SvFgName* item)
 }
 
 // 0x005C86F4 (name is ours)
-DECOMP_NOINLINE bool PlayerRequestItemAnnouncement(u8 file, u8 message, u16 anim, const SvFgName* item)
+bool PlayerRequestItemAnnouncement(u8 file, u8 message, u16 anim, const SvFgName* item)
 {
     const PlayerAnnouncement announcement(file, message, anim, 0, item, 0, 0, 0, 0, 1, 1, PLAYER_CONST_887ABC);
     if (g_PlayerWork.flags.flags0 & UnknownAAEAD4::FLAG0_STAGE_ANNOUNCEMENT) {
@@ -4892,7 +4892,7 @@ extern g3d::ResourceLoader g_PlayerMiiLoader;
 
 namespace {
 // (inline) loads a shared file into the heap of the allocator and sets it up (false: the request failed)
-DECOMP_ALWAYS_INLINE bool LoadCommonFile(g3d::ResourceLoader* loader, const char* path, g3d::ResourceLoader* additional)
+inline bool LoadCommonFile(g3d::ResourceLoader* loader, const char* path, g3d::ResourceLoader* additional)
 {
     if (loader->m_SetupResult != g3d::ResourceSet::SETUP_RESULT_NONE && loader->m_GraphicsFile.IsValid()) {
         return true;
@@ -5162,7 +5162,7 @@ void Func5C7E8C(u32 value)
 }
 
 // 0x005C8918 (name is ours)
-DECOMP_NOINLINE SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType)
+SvFgName PlayerMakeDesignClothes(u32 slot, u32 clothesType)
 {
     if (slot >= 10) {
         return SvFgName::s_Empty;

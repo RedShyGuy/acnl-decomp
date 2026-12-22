@@ -25,6 +25,9 @@ class UserContext;
 class JobConnectEndPoint : public ::nn::nex::StepSequenceJob
 {
 public:
+    // the time between the tests of a waiting step (ms)
+    static const int WAIT_TIME = 100;
+
     // unknown: the peer starts the NAT traversal (the probes are only waited for and the result is
     // not reported)
     JobConnectEndPoint(nn::nex::Job::JobType type, nn::nex::ConnectionManager* pManager, unsigned int callContextId, nn::nex::Buffer* pConnectData, nn::nex::Buffer* pReplyData,
@@ -73,10 +76,10 @@ public:
     void NextURL()
     {
         if (m_OriginalPort != 0) {
-            m_pCurrentURL->m_Value.SetPortNumberInline(m_OriginalPort);
+            m_CurrentURL->SetPortNumber(m_OriginalPort);
             m_OriginalPort = 0;
         }
-        m_pCurrentURL = m_pCurrentURL->m_pNext;
+        ++m_CurrentURL;
         SetStepInline(&JobConnectEndPoint::TryNextURL, "");
     }
 
@@ -100,7 +103,7 @@ public:
     qList<StationURL> m_URLs;                 // 0x190
     bool m_IsRouting;                         // 0x1A8
     u16 m_OriginalPort;                       // 0x1AA (0: the port of the current URL was not changed)
-    qList<StationURL>::Node* m_pCurrentURL;   // 0x1AC
+    qList<StationURL>::iterator m_CurrentURL;   // 0x1AC
     bool m_IsPassive;                         // 0x1B0
     bool m_IsCancelled;                       // 0x1B1
     Job* m_pSubJob;                           // 0x1B4 (cancelled with the job; nothing sets it here)
@@ -111,13 +114,8 @@ ASSERT_OFFSET(JobConnectEndPoint, m_pEndPoint, 0x78);
 ASSERT_OFFSET(JobConnectEndPoint, m_Techniques, 0x9C);
 ASSERT_OFFSET(JobConnectEndPoint, m_ResolveContext, 0x118);
 ASSERT_OFFSET(JobConnectEndPoint, m_URLs, 0x190);
-ASSERT_OFFSET(JobConnectEndPoint, m_pCurrentURL, 0x1AC);
+ASSERT_OFFSET(JobConnectEndPoint, m_CurrentURL, 0x1AC);
 ASSERT_SIZE(JobConnectEndPoint, 0x1C0);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line in the original)
-template <>
-DECOMP_NOINLINE void list<nn::nex::StepSequenceJob::Step, nn::nex::MemAllocator<nn::nex::StepSequenceJob::Step> >::push_back(const nn::nex::StepSequenceJob::Step& value);
-} // namespace std

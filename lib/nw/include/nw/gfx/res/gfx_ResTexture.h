@@ -116,9 +116,9 @@ public:
     };
 
     // (inline)
-    explicit ResTexture(const void* pData = nullptr) : m_pData(static_cast<const ResTextureData*>(pData)) {}
+    explicit ResTexture(const void* pData = NULL) : m_pData(static_cast<const ResTextureData*>(pData)) {}
     const ResTextureData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     u32 GetTypeInfo() const { return m_pData->typeInfo; }
     // the name (NULL: none) for a texture the game made; returns the texture (name is ours; the
     // original loads the data pointer as the result and then the type word, which it does not use)
@@ -135,7 +135,7 @@ class ResReferenceTexture : public ResTexture
 {
 public:
     // (inline)
-    explicit ResReferenceTexture(const void* pData = nullptr) : ResTexture(pData) {}
+    explicit ResReferenceTexture(const void* pData = NULL) : ResTexture(pData) {}
     const ResReferenceTextureData* ptr() const { return static_cast<const ResReferenceTextureData*>(m_pData); }
     ResReferenceTextureData* ptr() { return const_cast<ResReferenceTextureData*>(static_cast<const ResReferenceTextureData*>(m_pData)); }
 };
@@ -158,7 +158,7 @@ public:
     };
 
     // (inline)
-    explicit ResImageTexture(const void* pData = nullptr) : ResTexture(pData) {}
+    explicit ResImageTexture(const void* pData = NULL) : ResTexture(pData) {}
     const ResImageTextureData* ptr() const { return static_cast<const ResImageTextureData*>(m_pData); }
     ResImageTextureData* ptr() { return const_cast<ResImageTextureData*>(static_cast<const ResImageTextureData*>(m_pData)); }
 

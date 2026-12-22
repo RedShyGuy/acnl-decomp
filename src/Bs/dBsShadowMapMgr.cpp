@@ -52,9 +52,8 @@
 #include "sead/seadViewport.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
-#include <cstring>
+#include <string.h>
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // the state of the shadow map (one block of globals)
 // 0x0095144C (name is ours)
@@ -154,14 +153,14 @@ struct MeshOrder
 };
 
 // (inline) the resource of a g3d model (NULL: none)
-DECOMP_ALWAYS_INLINE const nw::gfx::res::ResModelData* GetResModel(const g3d::Model* model)
+inline const nw::gfx::res::ResModelData* GetResModel(const g3d::Model* model)
 {
     const nw::gfx::Model* node = model->GetModel();
     return (node != NULL) ? node->GetResModel().ptr() : NULL;
 }
 
 // (inline) the meshes of a model that cast a shadow (Func5291AC), by render priority; their number
-DECOMP_ALWAYS_INLINE s32 CollectMeshes(const nw::gfx::res::ResModelData* model, s32* meshes)
+inline s32 CollectMeshes(const nw::gfx::res::ResModelData* model, s32* meshes)
 {
     MeshOrder order[g3d::Model::MAX_MESHES];
     s32 num = 0;
@@ -194,7 +193,7 @@ DECOMP_ALWAYS_INLINE s32 CollectMeshes(const nw::gfx::res::ResModelData* model, 
 }
 
 // (inline) the start of a command list on a heap (the largest block; shrunk when it is written)
-DECOMP_ALWAYS_INLINE u32* AllocCommands(sead::Heap* heap)
+inline u32* AllocCommands(sead::Heap* heap)
 {
     if (heap == NULL) {
         heap = sead::HeapMgr::s_pInstance->getCurrentHeap();
@@ -202,7 +201,7 @@ DECOMP_ALWAYS_INLINE u32* AllocCommands(sead::Heap* heap)
     return static_cast<u32*>(heap->tryAlloc(heap->getMaxAllocatableSize(4), 4));
 }
 // (inline) a command list shrunk to its end
-DECOMP_ALWAYS_INLINE void ShrinkCommands(sead::Heap* heap, BsShadowMapMgr::CommandEntry* entry, u32* end)
+inline void ShrinkCommands(sead::Heap* heap, BsShadowMapMgr::CommandEntry* entry, u32* end)
 {
     if (heap == NULL) {
         heap = sead::HeapMgr::s_pInstance->getCurrentHeap();
@@ -216,16 +215,16 @@ DECOMP_ALWAYS_INLINE void ShrinkCommands(sead::Heap* heap, BsShadowMapMgr::Comma
 class MeshCommandMaker
 {
 public:
-    DECOMP_ALWAYS_INLINE MeshCommandMaker() : m_IsSetup(false)
+    inline MeshCommandMaker() : m_IsSetup(false)
     {
         for (s32 i = 0; i < BsShadowMapMgr::ATTRIBUTE_NUM; i++) {
             m_Scales[i] = 1.0f;
         }
     }
 
-    DECOMP_ALWAYS_INLINE void Setup(const nw::gfx::res::ResSeparateDataShapeData* shape);
+    inline void Setup(const nw::gfx::res::ResSeparateDataShapeData* shape);
     template <bool IS_ENABLED_OFFSET, typename TSource>
-    DECOMP_ALWAYS_INLINE u32* MakeCommand(u32* command, const TSource& source, const nw::gfx::res::ResMeshData* mesh,
+    inline u32* MakeCommand(u32* command, const TSource& source, const nw::gfx::res::ResMeshData* mesh,
                                           const void* entry, s32 meshIndex, f32 bias);
 
     bool m_IsSetup;
@@ -235,14 +234,14 @@ public:
 };
 
 // (inline) the physical address of a stream (its uploaded copy, else its data)
-DECOMP_ALWAYS_INLINE uptr GetStreamAddress(const nw::gfx::res::ResVertexStreamBaseData* stream)
+inline uptr GetStreamAddress(const nw::gfx::res::ResVertexStreamBaseData* stream)
 {
     const void* data = (stream->pLocationAddress != NULL) ? stream->pLocationAddress : stream->data.ToPtr();
     return nngxGetPhysicalAddr(reinterpret_cast<uptr>(data));
 }
 
 // (inline) the values of a constant attribute
-DECOMP_ALWAYS_INLINE void GetParamValues(const nw::gfx::res::ResVertexParamAttributeData* param, f32* values)
+inline void GetParamValues(const nw::gfx::res::ResVertexParamAttributeData* param, f32* values)
 {
     values[0] = 0.0f;
     values[1] = 0.0f;
@@ -254,7 +253,7 @@ DECOMP_ALWAYS_INLINE void GetParamValues(const nw::gfx::res::ResVertexParamAttri
 }
 
 // (inline) the bytes of a component of a GL type
-DECOMP_ALWAYS_INLINE u32 GetTypeSize(u32 type)
+inline u32 GetTypeSize(u32 type)
 {
     switch (type) {
     case GL_TYPE_BYTE:
@@ -404,7 +403,7 @@ struct G3dModelSource
 
 // (inline) the commands of the meshes of a caster (the outdoor blocks test for the grass)
 template <bool IS_ENABLED_OFFSET, bool IS_GRASS_TEST, typename TSource>
-DECOMP_ALWAYS_INLINE u32* PutMeshes(u32* command, const TSource& source, const s32* meshes, s32 num, const void* entry)
+inline u32* PutMeshes(u32* command, const TSource& source, const s32* meshes, s32 num, const void* entry)
 {
     for (s32 j = 0; j < num; j++) {
         const nw::gfx::res::ResMeshData* mesh =
@@ -449,7 +448,7 @@ struct FieldCasterSource<BsOutdoorViewMgr>
 };
 
 // (inline) the rectangle of the orthographic projection of the map
-DECOMP_ALWAYS_INLINE void SetProjectionRect(nw::gfx::res::ResRectProjectionUpdaterData* projection, f32 aspectRatio,
+inline void SetProjectionRect(nw::gfx::res::ResRectProjectionUpdaterData* projection, f32 aspectRatio,
                                             f32 height)
 {
     // 0x009832B0 (guard 0x009832AC)

@@ -3,7 +3,7 @@
 
 #include "Sv/dSvTown.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Ac/dAcNpc.h"
 #include "Bs/dBsNpcMgr.h"
@@ -46,25 +46,25 @@
 
 namespace {
 // (inline) two towns / villager references are the same
-DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
 
-DECOMP_ALWAYS_INLINE bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
+inline bool IsSameNpc(const SvNpcRef& a, const SvNpcRef& b)
 {
     return a.villagerId == b.villagerId && IsSameTown(a.townData1, b.townData1) && IsSameTown(a.townData2, b.townData2);
 }
 
 // (inline) the points of a caught insect: its size times the factor times a random factor
-DECOMP_ALWAYS_INLINE u16 GetPoints(u8 size, f32 factor, f32 random)
+inline u16 GetPoints(u8 size, f32 factor, f32 random)
 {
     return static_cast<u32>(static_cast<f32>(size) * factor * random);
 }
 } // namespace
 
 // (inline) a place is removed: the places below move up, the last place is cleared
-DECOMP_ALWAYS_INLINE void RemovePlaceInline(SvInsectConvention* convention, u32 place)
+inline void RemovePlaceInline(SvInsectConvention* convention, u32 place)
 {
     switch (place) {
     case 0:
@@ -135,7 +135,7 @@ void SvInsectConvention::UpdateResults(u32 value)
 }
 
 // 0x002EA6D8 (name is ours)
-DECOMP_NOINLINE bool SvInsectConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* item, u16 points)
+bool SvInsectConvention::EnterVillager(const SvNpcRef* npc, const SvFgName* item, u16 points)
 {
     if (!npc->Func302050()) {
         return false;
@@ -232,7 +232,7 @@ SvPersonalId* SvInsectConvention::GetPlacePlayer(s32 place)
 }
 
 // 0x002EAA1C (name is ours)
-DECOMP_NOINLINE bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
+bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
 {
     if (npc == NULL) {
         return false;
@@ -275,7 +275,7 @@ DECOMP_NOINLINE bool SvInsectConvention::VillagerCatch(const SvNpcRef* npc)
 }
 
 // 0x002EACF4 (name is ours)
-DECOMP_NOINLINE void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd::DateTimeParameters* date, bool isLimited)
+void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc, const nn::fnd::DateTimeParameters* date, bool isLimited)
 {
     if (npc == NULL) {
         return;
@@ -373,17 +373,17 @@ DECOMP_NOINLINE void SvInsectConvention::VillagerCatchAtTime(const SvNpcRef* npc
 
 namespace {
 // (the fields of an NPC actor that the Bug-Off reads; AcNpc has no layout yet)
-DECOMP_ALWAYS_INLINE u8 GetActorByte9A8(const AcNpc* npc)
+inline u8 GetActorByte9A8(const AcNpc* npc)
 {
     return reinterpret_cast<const u8*>(npc)[0x9A8];
 }
 
-DECOMP_ALWAYS_INLINE const void* GetActorObject868(const AcNpc* npc)
+inline const void* GetActorObject868(const AcNpc* npc)
 {
     return reinterpret_cast<const u8*>(npc) + 0x868;
 }
 
-DECOMP_ALWAYS_INLINE s32 GetActorNpcIndex(const AcNpc* npc)
+inline s32 GetActorNpcIndex(const AcNpc* npc)
 {
     s32 index;
     std::memcpy(&index, reinterpret_cast<const u8*>(npc) + 0x1030, sizeof(index));
@@ -403,7 +403,7 @@ public:
         }
     }
 
-    void Invoke(AcNpc* npc) override; // 0x0052A294 slot 0x00
+    void Invoke(AcNpc* npc); // 0x0052A294 slot 0x00
 
     bool m_IsMarked[10]; // 0x04
     s32 m_Num;           // 0x10 the number of NPCs handed in
@@ -442,7 +442,7 @@ void (InsectBbsNotice::*const s_NoticeMethod)(script::Phrase*) = &InsectBbsNotic
 void (InsectBbsNotice::*const s_NoNoticeMethod)(script::Phrase*) = NULL;
 
 // (inline) the next Bug-Off from a date: the next Saturday on the day of the event
-DECOMP_ALWAYS_INLINE nn::fnd::DateTimeParameters GetNextDay(const nn::fnd::DateTimeParameters* from)
+inline nn::fnd::DateTimeParameters GetNextDay(const nn::fnd::DateTimeParameters* from)
 {
     nn::fnd::DateTimeParameters date = *from;
     time::Func308EF0(&date);
@@ -468,7 +468,7 @@ nn::fnd::DateTimeParameters SvInsectConventionGetNextDay(const nn::fnd::DateTime
 
 // (inline) a villager is picked from the set: first one that may take part, then one of state 1 (else the others are
 // removed), then a free villager of the town (-1: none)
-DECOMP_ALWAYS_INLINE s32 PickVillager(SvInsectConvention* convention, BitSet32* villagers, bool isFirst, bool check)
+inline s32 PickVillager(SvInsectConvention* convention, BitSet32* villagers, bool isFirst, bool check)
 {
     BitSet32 set;
     set = *villagers;
@@ -513,7 +513,7 @@ DECOMP_ALWAYS_INLINE s32 PickVillager(SvInsectConvention* convention, BitSet32* 
 }
 
 // 0x002EB0CC (name is ours)
-DECOMP_NOINLINE void SvInsectConvention::AdvanceTime(bool a, bool b, bool c)
+void SvInsectConvention::AdvanceTime(bool a, bool b, bool c)
 {
     if (!(flags & 1) || (flags & 2)) {
         return;
@@ -632,7 +632,7 @@ void SvInsectConvention::Start()
 }
 
 // 0x002EB97C (name is ours)
-DECOMP_NOINLINE bool SvInsectConvention::CanVillagerTakePart(s32 index, bool a, bool b, bool c)
+bool SvInsectConvention::CanVillagerTakePart(s32 index, bool a, bool b, bool c)
 {
     (void)b;
     if (static_cast<u32>(index) >= 10) {
@@ -680,7 +680,7 @@ DECOMP_NOINLINE bool SvInsectConvention::CanVillagerTakePart(s32 index, bool a, 
 }
 
 // 0x002EBB9C (name is ours)
-DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
+void SvInsectConvention::GivePrizes(s32 value)
 {
     const nn::fnd::DateTimeParameters today = time::GetGameDate();
     if (time::SvTimeIsValid(&startTime)) {
@@ -733,7 +733,7 @@ DECOMP_NOINLINE void SvInsectConvention::GivePrizes(s32 value)
 }
 
 // 0x002EBDFC (name is ours)
-DECOMP_NOINLINE void SvInsectConvention::PostResultNotice()
+void SvInsectConvention::PostResultNotice()
 {
     if (!time::SvTimeIsValid(&endTime)) {
         return;
@@ -765,7 +765,7 @@ DECOMP_NOINLINE void SvInsectConvention::PostResultNotice()
 }
 
 // 0x002EA2BC (name is ours)
-DECOMP_NOINLINE SvStorageDataUnk153FCC90::SvStorageDataUnk153FCC90()
+SvStorageDataUnk153FCC90::SvStorageDataUnk153FCC90()
 {
     unk_0x0 = 0;
     unk_0x2 = 0;
@@ -858,7 +858,7 @@ template sead::IDelegate1<script::Phrase*>* sead::Delegate1<InsectBbsNotice, scr
 
 namespace {
 // (inline) a character is a digit or a latin letter
-DECOMP_ALWAYS_INLINE bool IsAlphanumericChar(s8 c)
+inline bool IsAlphanumericChar(s8 c)
 {
     return static_cast<u32>(c - '0') <= 9 || static_cast<u32>(c - 'a') <= 25 || static_cast<u32>(c - 'A') <= 25;
 }
@@ -895,7 +895,7 @@ SvStorageDataUnk153FCCA8::SvStorageDataUnk153FCCA8()
 }
 
 // 0x00615F88 (name is ours)
-DECOMP_NOINLINE void SvStorageDataUnk153FC968::CopyAlphanumeric16(const char* src)
+void SvStorageDataUnk153FC968::CopyAlphanumeric16(const char* src)
 {
     u8* dst = unk_0x0;
     for (u32 i = 0; i < 16; i++) {
@@ -911,7 +911,7 @@ DECOMP_NOINLINE void SvStorageDataUnk153FC968::CopyAlphanumeric16(const char* sr
 }
 
 // 0x00615FE0
-DECOMP_NOINLINE void SvStorageDataUnk153FC968::Clear()
+void SvStorageDataUnk153FC968::Clear()
 {
     std::memset(unk_0x0, 0, sizeof(unk_0x0));
 }
@@ -932,7 +932,7 @@ void SvStorageDataUnk153FCCB8::Clear()
 }
 
 // 0x0075EC5C (name is ours)
-DECOMP_NOINLINE bool IsAlphanumeric16(const char* text)
+bool IsAlphanumeric16(const char* text)
 {
     for (u32 i = 0; i < 16; i++) {
         if (!IsAlphanumericChar(text[i])) {

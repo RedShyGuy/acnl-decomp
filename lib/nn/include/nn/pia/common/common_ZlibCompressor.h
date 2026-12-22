@@ -20,7 +20,11 @@ public:
     static const u32 ALLOC_COUNT_MAX = 5;
 
     ZlibCompressor(); // 0x00427294 | fefates:bytes [tier B]
-    virtual void Trace(u64 flag) const; // 0x00731AEC slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00731AEC slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the work buffer (4-aligned)
     nn::Result Initialize(void* pWorkBuffer, unsigned int workBufferSize); // 0x00426F70 | fefates:bytes [tier B]

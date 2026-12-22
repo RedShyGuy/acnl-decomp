@@ -22,7 +22,7 @@ sead::AnyFileDevice::~AnyFileDevice()
 void sead::AnyFileDevice::resolvePathOfFile(const SafeStringBase<char>& path) const
 {
     FileDevice* device = findFileDeviceByFile_(path);
-    if (device != nullptr) {
+    if (device != NULL) {
         device->resolvePathOfFile(path);
     }
 }
@@ -31,7 +31,7 @@ void sead::AnyFileDevice::resolvePathOfFile(const SafeStringBase<char>& path) co
 void sead::AnyFileDevice::resolvePathOfDirectory(const SafeStringBase<char>& path) const
 {
     FileDevice* device = findFileDeviceByDirectory_(path);
-    if (device != nullptr) {
+    if (device != NULL) {
         device->resolvePathOfDirectory(path);
     }
 }
@@ -40,7 +40,7 @@ void sead::AnyFileDevice::resolvePathOfDirectory(const SafeStringBase<char>& pat
 void sead::AnyFileDevice::resolvePathOfFile(BufferedSafeStringBase<char>* out, const SafeStringBase<char>& path) const
 {
     FileDevice* device = findFileDeviceByFile_(path);
-    if (device != nullptr) {
+    if (device != NULL) {
         device->resolvePathOfFile(out, path);
     }
 }
@@ -50,7 +50,7 @@ void sead::AnyFileDevice::resolvePathOfDirectory(BufferedSafeStringBase<char>* o
                                                  const SafeStringBase<char>& path) const
 {
     FileDevice* device = findFileDeviceByDirectory_(path);
-    if (device != nullptr) {
+    if (device != NULL) {
         device->resolvePathOfDirectory(out, path);
     }
 }
@@ -81,8 +81,8 @@ bool sead::AnyFileDevice::doIsAvailable_() const
 u8* sead::AnyFileDevice::doLoad_(LoadArg& arg)
 {
     FileDevice* device = findFileDeviceByFile_(arg.path);
-    if (device == nullptr) {
-        return nullptr;
+    if (device == NULL) {
+        return NULL;
     }
     mLastDevice = device;
     return device->tryLoad(arg);
@@ -92,8 +92,8 @@ u8* sead::AnyFileDevice::doLoad_(LoadArg& arg)
 sead::FileDevice* sead::AnyFileDevice::doOpen_(FileHandle* handle, const SafeStringBase<char>& path, FileOpenFlag flag)
 {
     FileDevice* device = findFileDeviceByFile_(path);
-    if (device == nullptr) {
-        return nullptr;
+    if (device == NULL) {
+        return NULL;
     }
     mLastDevice = device;
     return device->tryOpen(handle, path, flag, handle->mDivSize);
@@ -138,7 +138,7 @@ bool sead::AnyFileDevice::doGetCurrentSeekPos_(u32* pos, FileHandle* handle)
 bool sead::AnyFileDevice::doGetFileSize_(u32* size, const SafeStringBase<char>& path)
 {
     FileDevice* device = findFileDeviceByFile_(path);
-    if (device == nullptr) {
+    if (device == NULL) {
         return false;
     }
     mLastDevice = device;
@@ -157,7 +157,7 @@ bool sead::AnyFileDevice::doIsExistFile_(bool* isExist, const SafeStringBase<cha
 {
     FileDevice* device = findFileDeviceByFile_(path);
     mLastDevice = device;
-    *isExist = device != nullptr;
+    *isExist = device != NULL;
     return true;
 }
 
@@ -166,7 +166,7 @@ bool sead::AnyFileDevice::doIsExistDirectory_(bool* isExist, const SafeStringBas
 {
     FileDevice* device = findFileDeviceByDirectory_(path);
     mLastDevice = device;
-    *isExist = device != nullptr;
+    *isExist = device != NULL;
     return true;
 }
 
@@ -174,12 +174,12 @@ bool sead::AnyFileDevice::doIsExistDirectory_(bool* isExist, const SafeStringBas
 sead::FileDevice* sead::AnyFileDevice::doOpenDirectory_(HandleBase* handle, const SafeStringBase<char>& path)
 {
     if (s_AnyFileDeviceDirectoryPath.getMutableStringTop()[0] != SafeStringBase<char>::s_NullChar) {
-        return nullptr;
+        return NULL;
     }
-    FileDevice* opened = nullptr;
+    FileDevice* opened = NULL;
     for (FileDevice** it = mDeviceList.begin(); it != mDeviceList.end(); it++) {
         opened = (*it)->tryOpenDirectory(handle, path);
-        if (opened != nullptr) {
+        if (opened != NULL) {
             mLastDevice = opened;
             s_AnyFileDeviceDirectoryPath.copy(path);
             break;
@@ -201,14 +201,14 @@ bool sead::AnyFileDevice::doReadDirectory_(u32* readNum, HandleBase* handle, Dir
 {
     u32 read = 0;
     if (!handle->mDevice->tryReadDirectory(&read, handle, entries, num)) {
-        if (readNum != nullptr) {
+        if (readNum != NULL) {
             *readNum = read;
         }
         return false;
     }
     u32 total = read;
     if (num <= total) {
-        if (readNum != nullptr) {
+        if (readNum != NULL) {
             *readNum = total;
         }
         return true;
@@ -224,21 +224,21 @@ bool sead::AnyFileDevice::doReadDirectory_(u32* readNum, HandleBase* handle, Dir
     }
     while (it != mDeviceList.end()) {
         FileDevice* opened = (*it)->tryOpenDirectory(handle, s_AnyFileDeviceDirectoryPath);
-        if (opened == nullptr) {
-            if (readNum != nullptr) {
+        if (opened == NULL) {
+            if (readNum != NULL) {
                 *readNum = total;
             }
             return false;
         }
         mLastDevice = opened;
         if (!handle->mDevice->tryReadDirectory(&read, handle, next, rest)) {
-            if (readNum != nullptr) {
+            if (readNum != NULL) {
                 *readNum = total;
             }
             return false;
         }
         if (rest <= read) {
-            if (readNum != nullptr) {
+            if (readNum != NULL) {
                 *readNum = read + total;
             }
             return true;
@@ -248,7 +248,7 @@ bool sead::AnyFileDevice::doReadDirectory_(u32* readNum, HandleBase* handle, Dir
         rest -= read;
         total += read;
     }
-    if (readNum != nullptr) {
+    if (readNum != NULL) {
         *readNum = total;
     }
     return true;
@@ -263,7 +263,7 @@ bool sead::AnyFileDevice::doMakeDirectory_(const SafeStringBase<char>&, u32)
 // 0x0074AE90 slot 0x68
 s32 sead::AnyFileDevice::doGetLastRawError_() const
 {
-    if (mLastDevice == nullptr) {
+    if (mLastDevice == NULL) {
         return 0;
     }
     return mLastDevice->getLastRawError();
@@ -287,7 +287,7 @@ sead::FileDevice* sead::AnyFileDevice::findFileDeviceByFile_(const SafeStringBas
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0074AFCC (name is ours)
@@ -302,7 +302,7 @@ sead::FileDevice* sead::AnyFileDevice::findFileDeviceByDirectory_(const SafeStri
             }
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 } // namespace sead

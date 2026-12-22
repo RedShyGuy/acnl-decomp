@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "sead/seadListImpl.h"
 #include "sead/seadNew.h"
-#include <cstddef>
+#include <stddef.h>
 #include <new>
 
 namespace sead {
@@ -20,7 +20,7 @@ public:
         ListNode mNode;
     };
 
-    PooledList() : mFreeList(nullptr), mBuffer(nullptr), mMaxNum(0) {}
+    PooledList() : mFreeList(NULL), mBuffer(NULL), mMaxNum(0) {}
     ~PooledList() { freeBuffer(); }
 
     // a buffer for num objects (nothing if it cannot be allocated)
@@ -30,37 +30,37 @@ public:
             return;
         }
         Element* buffer = static_cast<Element*>(::operator new(num * sizeof(Element), heap, alignment, std::nothrow));
-        if (buffer == nullptr) {
+        if (buffer == NULL) {
             return;
         }
         mFreeList = buffer;
         for (s32 i = 0; i < num - 1; i++) {
             *reinterpret_cast<void**>(&buffer[i]) = &buffer[i + 1];
         }
-        *reinterpret_cast<void**>(&buffer[num - 1]) = nullptr;
+        *reinterpret_cast<void**>(&buffer[num - 1]) = NULL;
         mBuffer = buffer;
         mMaxNum = num;
     }
     void freeBuffer()
     {
-        if (mBuffer == nullptr) {
+        if (mBuffer == NULL) {
             return;
         }
         clear();
         ::operator delete[](mBuffer);
         mMaxNum = 0;
-        mFreeList = nullptr;
-        mBuffer = nullptr;
+        mFreeList = NULL;
+        mBuffer = NULL;
     }
 
     // a new object at the end (NULL when the buffer is full)
     T* birthBack()
     {
         if (mCount >= mMaxNum) {
-            return nullptr;
+            return NULL;
         }
         void* memory = mFreeList;
-        if (memory != nullptr) {
+        if (memory != NULL) {
             mFreeList = *static_cast<void**>(memory);
         }
         T* obj = new (memory) T();

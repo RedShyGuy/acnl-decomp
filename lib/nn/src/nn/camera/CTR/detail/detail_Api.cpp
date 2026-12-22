@@ -21,42 +21,36 @@ const bit32 RESULT_DRIVER_UNAVAILABLE = 0xD82053F8;  // permanent, nothing happe
 const bit32 RESULT_SESSIONS_FULL = 0xC8A053F9;       // status, invalid state, 1017
 // GetServiceHandle while all sessions of the service are in use (os)
 const bit32 RESULT_PORT_SESSIONS_FULL = 0xD0401834;
-
 // the errors of the camera's I2C bus are tried again
 const bit32 MODULE_I2C = 11;
 const s32 RETRY_COUNT = 2;
 
 // (ARMCC loads it from .rodata at 0x0089E90C)
-const nn::Handle CURRENT_PROCESS(PSEUDO_HANDLE_CURRENT_PROCESS);
-
-// the retry of the commands with a result (a macro in the original, it seems)
-template <typename Call>
-inline nn::Result CallWithRetry(Call call)
-{
-    for (s32 i = 0; i < RETRY_COUNT; i++) {
-        nn::Result result = call();
-        if (result.IsSuccess()) {
-            return nn::Result();
-        }
-        if (result == RESULT_STATUS_CHANGED) {
-            return result;
-        }
-        if (result.GetModule() == MODULE_I2C) {
-            continue;
-        }
-        if (result == RESULT_FATAL_1022) {
-            break;
-        }
-        if (result.IsFailure()) {
-            nndbgPanic();
-        }
-    }
-    return RESULT_FATAL;
-}
+// returns the result of a command, which is tried again after an error of the I2C bus (a macro in the original, it seems)
+#define RETURN_WITH_RETRY(call)                    \
+    for (s32 i = 0; i < RETRY_COUNT; i++) {        \
+        nn::Result result = call;                  \
+        if (result.IsSuccess()) {                  \
+            return nn::Result();                   \
+        }                                          \
+        if (result == RESULT_STATUS_CHANGED) {     \
+            return result;                         \
+        }                                          \
+        if (result.GetModule() == MODULE_I2C) {    \
+            continue;                              \
+        }                                          \
+        if (result == RESULT_FATAL_1022) {         \
+            break;                                 \
+        }                                          \
+        if (result.IsFailure()) {                  \
+            nndbgPanic();                          \
+        }                                          \
+    }                                              \
+    return RESULT_FATAL
 
 inline void PanicIfFailed(nn::Result result)
 {
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         nndbgPanic();
     }
 }
@@ -82,9 +76,6 @@ inline bool IsInRange(uptr address, uptr begin, size_t size)
 }
 } // namespace
 
-// the globals (names are ours)
-// 0x00975BB0
-nn::Handle s_Session;
 // the cameras that were active when the application left
 // 0x0097E820
 CameraSelect s_SleepCamera;
@@ -170,7 +161,7 @@ void LeaveApplication()
 // 0x0013743C
 nn::Result Activate(nn::camera::CTR::CameraSelect select)
 {
-    return CallWithRetry([&] { return Camera::Activate(select); });
+    RETURN_WITH_RETRY(Camera::Activate(select));
 }
 
 // 0x0048197C
@@ -225,7 +216,7 @@ void SetReceiving(nn::Handle* event, void* buffer, nn::camera::CTR::Port port, s
         }
     }
     nn::Handle newEvent;
-    PanicIfFailed(Camera::SetReceiving(&newEvent, CURRENT_PROCESS, buffer, port, imageSize, transferUnit));
+    PanicIfFailed(Camera::SetReceiving(&newEvent, PSEUDO_HANDLE_CURRENT_PROCESS, buffer, port, imageSize, transferUnit));
     ReplaceEvent(event, newEvent);
 }
 
@@ -280,55 +271,55 @@ void SetTrimmingParamsCenter(nn::camera::CTR::Port port, s16 trimWidth, s16 trim
 // 0x004818F8 | nintendogs:bytes [tier C]
 nn::Result SetSharpness(nn::camera::CTR::CameraSelect select, s8 sharpness)
 {
-    return CallWithRetry([&] { return Camera::SetSharpness(select, sharpness); });
+    RETURN_WITH_RETRY(Camera::SetSharpness(select, sharpness));
 }
 
 // 0x00481BA0 | nintendogs:bytes [tier C]
 nn::Result SetAutoExposure(nn::camera::CTR::CameraSelect select, bool isAutoExposure)
 {
-    return CallWithRetry([&] { return Camera::SetAutoExposure(select, isAutoExposure); });
+    RETURN_WITH_RETRY(Camera::SetAutoExposure(select, isAutoExposure));
 }
 
 // 0x00481CD4
 nn::Result SetAutoWhiteBalance(nn::camera::CTR::CameraSelect select, bool isAutoWhiteBalance)
 {
-    return CallWithRetry([&] { return Camera::SetAutoWhiteBalance(select, isAutoWhiteBalance); });
+    RETURN_WITH_RETRY(Camera::SetAutoWhiteBalance(select, isAutoWhiteBalance));
 }
 
 // 0x00482794
 nn::Result SetSize(nn::camera::CTR::CameraSelect select, nn::camera::CTR::Size size, nn::camera::CTR::Context context)
 {
-    return CallWithRetry([&] { return Camera::SetSize(select, size, context); });
+    RETURN_WITH_RETRY(Camera::SetSize(select, size, context));
 }
 
 // 0x00481710 | nintendogs:bytes [tier C]
 nn::Result SetFrameRate(nn::camera::CTR::CameraSelect select, nn::camera::CTR::FrameRate frameRate)
 {
-    return CallWithRetry([&] { return Camera::SetFrameRate(select, frameRate); });
+    RETURN_WITH_RETRY(Camera::SetFrameRate(select, frameRate));
 }
 
 // 0x00481794 | nintendogs:bytes [tier C]
 nn::Result SetPhotoMode(nn::camera::CTR::CameraSelect select, nn::camera::CTR::PhotoMode photoMode)
 {
-    return CallWithRetry([&] { return Camera::SetPhotoMode(select, photoMode); });
+    RETURN_WITH_RETRY(Camera::SetPhotoMode(select, photoMode));
 }
 
 // 0x00481D58
 nn::Result SetAutoExposureWindow(nn::camera::CTR::CameraSelect select, s16 startX, s16 startY, s16 width, s16 height)
 {
-    return CallWithRetry([&] { return Camera::SetAutoExposureWindow(select, startX, startY, width, height); });
+    RETURN_WITH_RETRY(Camera::SetAutoExposureWindow(select, startX, startY, width, height));
 }
 
 // 0x00481E5C
 nn::Result SetAutoWhiteBalanceWindow(nn::camera::CTR::CameraSelect select, s16 startX, s16 startY, s16 width, s16 height)
 {
-    return CallWithRetry([&] { return Camera::SetAutoWhiteBalanceWindow(select, startX, startY, width, height); });
+    RETURN_WITH_RETRY(Camera::SetAutoWhiteBalanceWindow(select, startX, startY, width, height));
 }
 
 // 0x00481B1C
 nn::Result SetNoiseFilter(nn::camera::CTR::CameraSelect select, bool isNoiseFilter)
 {
-    return CallWithRetry([&] { return Camera::SetNoiseFilter(select, isNoiseFilter); });
+    RETURN_WITH_RETRY(Camera::SetNoiseFilter(select, isNoiseFilter));
 }
 
 // 0x00481F3C
@@ -340,7 +331,7 @@ void GetStereoCameraCalibrationData(nn::camera::CTR::StereoCameraCalibrationData
 // 0x00481F58
 nn::Result GetSuitableY2rStandardCoefficient(nn::y2r::CTR::StandardCoefficient* coefficient)
 {
-    return CallWithRetry([&] { return Camera::GetSuitableY2rStandardCoefficient(coefficient); });
+    RETURN_WITH_RETRY(Camera::GetSuitableY2rStandardCoefficient(coefficient));
 }
 
 // 0x00481C44 | nintendogs:bytes [tier B]
@@ -357,22 +348,7 @@ nn::Result PlayShutterSound(nn::camera::CTR::ShutterSoundType type)
     }
     return RESULT_FATAL;
 }
-
 } // namespace detail
-
-// the library was initialized (the inline Initialize sets it; name is ours)
-// 0x009581EC
-bool s_IsInitialized;
-
-// 0x0012DE08
-void Finalize()
-{
-    if (s_IsInitialized) {
-        detail::FinalizeBase(&detail::s_Session);
-    }
-    s_IsInitialized = false;
-}
-
 } // namespace CTR
 } // namespace camera
 } // namespace nn

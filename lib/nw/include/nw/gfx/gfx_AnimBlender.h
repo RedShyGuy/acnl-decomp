@@ -25,7 +25,7 @@ public:
     {
         for (int i = 0; i < m_AnimObjects.size(); ++i) {
             const AnimObject* pAnimObject = m_AnimObjects[i];
-            if (pAnimObject != nullptr && pAnimObject->HasMemberAnim(memberIdx)) {
+            if (pAnimObject != NULL && pAnimObject->HasMemberAnim(memberIdx)) {
                 return true;
             }
         }

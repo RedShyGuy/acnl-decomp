@@ -20,7 +20,11 @@ public:
     SequenceIdController(); // 0x00458A48 | fefates:bytes [tier B]
     virtual ~SequenceIdController(); // 0x00458A5C slot 0x00
     // 0x00458A58 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007360AC slot 0x08
+    // 0x007360AC slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result Startup(); // 0x00458A1C | fefates:bytes [tier B]
     u16 GetNextSendSequenceId(); // 0x004588EC | fefates:bytes [tier B]

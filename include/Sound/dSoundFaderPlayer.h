@@ -11,16 +11,16 @@
 class SoundFaderPlayer : public ::SoundFader
 {
 public:
-    DECOMP_EMIT_COPY SoundFaderPlayer() : m_pPlayer(NULL), m_pScale(NULL) {} // 0x0012FA44
+    SoundFaderPlayer() : m_pPlayer(NULL), m_pScale(NULL) {} // 0x0012FA44
     virtual ~SoundFaderPlayer();
     // one frame; sets the volume of the player (value times the scale)
-    DECOMP_NOINLINE virtual f32 Update() override; // 0x002BD1CC slot 0x0C
+    virtual f32 Update(); // 0x002BD1CC slot 0x0C
 
     // to the target; a fade-in that is under way keeps its speed
     void SetTarget(f32 target, s32 frames); // 0x002BD30C
 
     // the player at the volume
-    DECOMP_EMIT_COPY void Initialize(nw::snd::SoundPlayer* player, f32 volume) // 0x004BFB04
+    void Initialize(nw::snd::SoundPlayer* player, f32 volume) // 0x004BFB04
     {
         SoundFader::Reset(volume);
         m_pPlayer = player;

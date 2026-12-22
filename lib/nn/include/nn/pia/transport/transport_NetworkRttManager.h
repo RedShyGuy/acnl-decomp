@@ -54,7 +54,7 @@ public:
     class Table
     {
     public:
-        Table() : m_pBuffer(nullptr) {}
+        Table() : m_pBuffer(NULL) {}
 
         // binarySearch: an entry and the station address of the key
         static int Compare(const void* a, const void* b)
@@ -63,12 +63,12 @@ public:
                                                    *static_cast<const common::StationAddress*>(b));
         }
 
-        bool IsInitialized() const { return m_Array.mPtrs != nullptr; }
+        bool IsInitialized() const { return m_Array.mPtrs != NULL; }
 
         void Initialize(u32 num, pead::Heap* pHeap)
         {
             if (num == 0) {
-                m_pBuffer = nullptr;
+                m_pBuffer = NULL;
                 return;
             }
             m_pBuffer = common::NewArray<T>(num);
@@ -76,12 +76,12 @@ public:
         }
         void Finalize()
         {
-            if (m_pBuffer != nullptr) {
+            if (m_pBuffer != NULL) {
                 m_Array.freeBuffer();
-                if (m_pBuffer != nullptr) {
+                if (m_pBuffer != NULL) {
                     common::DeleteArray(m_pBuffer);
                 }
-                m_pBuffer = nullptr;
+                m_pBuffer = NULL;
             }
         }
 
@@ -93,11 +93,11 @@ public:
                     return m_Array.at(index);
                 }
             }
-            return nullptr;
+            return NULL;
         }
 
         // the entry of the station (a new one if there is none)
-        DECOMP_ALWAYS_INLINE T* Update(const common::StationAddress& address, u32 now)
+        inline T* Update(const common::StationAddress& address, u32 now)
         {
             int index = m_Array.binarySearch(&address, Compare);
             T* p;
@@ -139,8 +139,12 @@ public:
     // (inline in CreateInstance)
     NetworkRttManager() : m_TimeStampCriticalSection(-1), m_MeasurementCriticalSection(-1) {}
     // the destructor; symbols.json has nn::nex::DOClassesTable::~DOClassesTable here
-    DECOMP_NOINLINE ~NetworkRttManager(); // 0x00454D3C
-    virtual void Trace(u64 flag) const; // 0x007356D8 slot 0x00
+    ~NetworkRttManager(); // 0x00454D3C
+    // 0x007356D8 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x00454490 | fefates:bytes [tier B]
     // symbols.json has nn::nex::DOClassesTable::TearDownDOClassesTable here

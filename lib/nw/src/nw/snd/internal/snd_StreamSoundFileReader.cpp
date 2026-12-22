@@ -22,7 +22,7 @@ void nw::snd::internal::StreamSoundFileReader::Initialize(const void* pStreamSou
 }
 
 // 0x004C97FC | fefates:bytes [tier B]
-nw::snd::internal::StreamSoundFileReader::StreamSoundFileReader() : m_pHeader(nullptr), m_pInfoBlockBody(nullptr)
+nw::snd::internal::StreamSoundFileReader::StreamSoundFileReader() : m_pHeader(NULL), m_pInfoBlockBody(NULL)
 {
 }
 
@@ -73,7 +73,7 @@ bool nw::snd::internal::StreamSoundFileReader::ReadStreamSoundInfo(StreamSoundFi
 bool nw::snd::internal::StreamSoundFileReader::ReadStreamTrackInfo(TrackInfo* pInfo, int index) const
 {
     const StreamSoundFile::TrackInfoTable* pTable = m_pInfoBlockBody->GetTrackInfoTable();
-    if (pTable == nullptr) {
+    if (pTable == NULL) {
         return false;
     }
     if (static_cast<int>(pTable->table.count) <= index) {
@@ -103,7 +103,7 @@ bool nw::snd::internal::StreamSoundFileReader::ReadDspAdpcmChannelInfo(DspAdpcmP
 {
     const StreamSoundFile::DspAdpcmChannelInfo* pInfo =
         m_pInfoBlockBody->GetChannelInfoTable()->GetChannelInfo(channelIndex)->GetDspAdpcmChannelInfo();
-    if (pInfo == nullptr) {
+    if (pInfo == NULL) {
         return false;
     }
     *pParam = pInfo->param;

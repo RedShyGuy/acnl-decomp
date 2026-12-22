@@ -27,9 +27,9 @@ public:
     // 0x0013E340
     // 0x002D3A2C (deleting dtor)
     virtual ~SoundSharedObjMgr();
-    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap) override; // 0x002D3200 slot 0x14
-    virtual void finalize() override; // 0x002D3804 slot 0x18
-    virtual void calc() override; // 0x002D3570 slot 0x1C
+    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap); // 0x002D3200 slot 0x14
+    virtual void finalize(); // 0x002D3804 slot 0x18
+    virtual void calc(); // 0x002D3570 slot 0x1C
 
     // a sound on a free object
     void PlaySound(u32 soundId, const nn::math::VEC3* world, const nn::math::VEC3* relative, const void* owner, s16 value,
@@ -49,7 +49,7 @@ public:
     void StopSounds(s32 fadeFrames); // 0x002D38FC
     void StopSounds(const void* owner, s32 fadeFrames); // 0x002D3964
     void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative, const void* owner); // 0x002D39D0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsUsedBy(const void* owner) const // 0x00720560
+    bool IsUsedBy(const void* owner) const // 0x00720560
     {
         for (s32 i = 0; i < 4; i++) {
             if (m_Entries[i].owner == owner) {

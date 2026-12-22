@@ -36,12 +36,16 @@ public:
     typedef AnyObjectHolder<Gathering, String> GatheringHolder;
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE MatchMakingProtocolClient(unsigned short id); // 0x003B82EC
-    virtual ~MatchMakingProtocolClient(); // 0x003B83E4 slot 0x00
+    explicit MatchMakingProtocolClient(unsigned short id); // 0x003B82EC
+    // 0x003B83E4 slot 0x00
     // 0x003B83D4 slot 0x04 (deleting dtor)
+    virtual ~MatchMakingProtocolClient()
+    {
+        // nothing to do
+    }
     // (symbols.json names it the one of DataStoreProtocolClient)
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003B7C5C slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072D68C slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new MatchMakingProtocolClient(0); } // 0x0072D68C slot 0x54
 
     // (the return types are ours)
     bool CallUnregisterGathering(nn::nex::ProtocolCallContext* pContext, bool* pRetval, const unsigned int& idGathering); // 0x003B77B0 | fefates
@@ -64,22 +68,6 @@ public:
 };
 ASSERT_SIZE(MatchMakingProtocolClient, 0x44);
 
-// (out of line in the original; nex_MatchMakingProtocolClient.cpp)
-template <>
-DECOMP_NOINLINE qList<AnyObjectHolder<Gathering, String> >::qList();
 } // namespace nex
 } // namespace nn
 
-namespace std {
-template <>
-DECOMP_NOINLINE list<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>, nn::nex::MemAllocator<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String> > >::~list();
-
-template <>
-DECOMP_NOINLINE list<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>, nn::nex::MemAllocator<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String> > >::Node* list<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>, nn::nex::MemAllocator<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String> > >::erase(Node* pNode);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>, nn::nex::MemAllocator<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String> > >::AddBuffer(bool isFirst);
-
-template <>
-DECOMP_NOINLINE void list<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>, nn::nex::MemAllocator<nn::nex::AnyObjectHolder<nn::nex::Gathering, nn::nex::String>> >::clear();
-} // namespace std

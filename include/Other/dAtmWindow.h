@@ -56,7 +56,7 @@ public:
     void StartIn(); // 0x006CEDE8
     void StartOut(); // 0x006CEE3C
     // the window is coming in or going out (copy in the common area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0077004C
+    bool IsBusy() const // 0x0077004C
     {
         return (GetState() == &AtmWindow::State_Out) | (GetState() == &AtmWindow::State_In);
     }

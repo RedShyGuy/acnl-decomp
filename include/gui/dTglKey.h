@@ -21,12 +21,12 @@ public:
 
     // (inline)
     explicit TglKey(const Description& desc) : Key(desc), m_Desc2(desc) {}
-    ~TglKey() override; // 0x004FE658 slot 0x00 (a nop that falls into ~Key)
+    ~TglKey(); // 0x004FE658 slot 0x00 (a nop that falls into ~Key)
     // 0x004FEAB8 slot 0x04 (deleting dtor)
-    void Update() override; // 0x004FEAB4 slot 0x08
-    u32 GetKind() const override { return 'TGLK'; } // 0x00747854 slot 0x0C
-    ButtonEx* GetButton() override; // 0x004FEAAC slot 0x10
-    void UpdateLabel() override; // 0x004FEA60 slot 0x14
+    void Update(); // 0x004FEAB4 slot 0x08
+    u32 GetKind() const { return 'TGLK'; } // 0x00747854 slot 0x0C
+    ButtonEx* GetButton(); // 0x004FEAAC slot 0x10
+    void UpdateLabel(); // 0x004FEA60 slot 0x14
 
     Description m_Desc2;  // 0xA8
 };

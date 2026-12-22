@@ -24,13 +24,13 @@ public:
     static const u32 KIND_MASK = 0xC0000000;
 
     // (inline)
-    MoveArray() : m_pAllocator(nullptr), m_pBegin(nullptr), m_pEnd(nullptr), m_Capacity(0 & ~KIND_MASK) {}
+    MoveArray() : m_pAllocator(NULL), m_pBegin(NULL), m_pEnd(NULL), m_Capacity(0 & ~KIND_MASK) {}
     // an empty array that takes its buffers from the allocator
     explicit MoveArray(os::IAllocator* pAllocator)
-        : m_pAllocator(pAllocator), m_pBegin(nullptr), m_pEnd(nullptr), m_Capacity(0 | (static_cast<u32>(KIND_VARIABLE) << KIND_SHIFT))
+        : m_pAllocator(pAllocator), m_pBegin(NULL), m_pEnd(NULL), m_Capacity(0 | (static_cast<u32>(KIND_VARIABLE) << KIND_SHIFT))
     {
     }
-    MoveArray(void* pBuffer, s32 capacity, os::IAllocator* pAllocator = nullptr, Kind kind = KIND_FIXED)
+    MoveArray(void* pBuffer, s32 capacity, os::IAllocator* pAllocator = NULL, Kind kind = KIND_FIXED)
         : m_pAllocator(pAllocator), m_pBegin(static_cast<T*>(pBuffer)), m_pEnd(static_cast<T*>(pBuffer)),
           m_Capacity((capacity & ~KIND_MASK) | (static_cast<u32>(kind) << KIND_SHIFT))
     {
@@ -39,14 +39,14 @@ public:
     MoveArray(MoveArray& other)
         : m_pAllocator(other.m_pAllocator), m_pBegin(other.m_pBegin), m_pEnd(other.m_pEnd), m_Capacity(other.m_Capacity)
     {
-        other.m_pBegin = nullptr;
-        other.m_pEnd = nullptr;
+        other.m_pBegin = NULL;
+        other.m_pEnd = NULL;
         other.m_Capacity &= KIND_MASK;
     }
     ~MoveArray()
     {
         clear();
-        if (m_pAllocator != nullptr && m_pBegin != nullptr) {
+        if (m_pAllocator != NULL && m_pBegin != NULL) {
             m_pAllocator->Free(m_pBegin);
         }
     }
@@ -100,11 +100,11 @@ public:
         if (this->capacity() >= capacity) {
             return true;
         }
-        if (m_pAllocator == nullptr || (m_Capacity & KIND_MASK) != (KIND_VARIABLE << KIND_SHIFT)) {
+        if (m_pAllocator == NULL || (m_Capacity & KIND_MASK) != (KIND_VARIABLE << KIND_SHIFT)) {
             return false;
         }
         T* pBuffer = static_cast<T*>(m_pAllocator->Alloc(capacity * sizeof(T), 32));
-        if (pBuffer == nullptr) {
+        if (pBuffer == NULL) {
             return false;
         }
         s32 count = 0;
@@ -115,7 +115,7 @@ public:
             }
             count = m_pEnd - m_pBegin;
         }
-        if (m_pBegin != nullptr) {
+        if (m_pBegin != NULL) {
             clear();
             m_pAllocator->Free(m_pBegin);
         }

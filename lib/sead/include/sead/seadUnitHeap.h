@@ -13,8 +13,8 @@ class UnitHeap : public ::sead::Heap
 public:
     // (inline in the creation functions)
     UnitHeap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, u32 blockSize, bool enableLock)
-        : Heap(name, parent, start, size, HEAP_DIRECTION_FORWARD, enableLock), mBlockSize(blockSize), mAreaPtr(nullptr),
-          mAreaSize(0), mFreeSize(0), mFreeListHead(nullptr), mFirstBlock(nullptr)
+        : Heap(name, parent, start, size, HEAP_DIRECTION_FORWARD, enableLock), mBlockSize(blockSize), mAreaPtr(NULL),
+          mAreaSize(0), mFreeSize(0), mFreeListHead(NULL), mFirstBlock(NULL)
     {
     }
 

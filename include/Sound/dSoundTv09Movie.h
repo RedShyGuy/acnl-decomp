@@ -14,8 +14,8 @@ public:
     // 0x00279324
     // 0x00279314 (deleting dtor)
     virtual ~SoundTv09Movie();
-    virtual void Start() override; // 0x0027907C slot 0x08
-    virtual void OnLoaded() override; // 0x002792E4 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x002790E8 slot 0x10
+    virtual void Start(); // 0x0027907C slot 0x08
+    virtual void OnLoaded(); // 0x002792E4 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x002790E8 slot 0x10
 };
 ASSERT_SIZE(SoundTv09Movie, 0xE4);

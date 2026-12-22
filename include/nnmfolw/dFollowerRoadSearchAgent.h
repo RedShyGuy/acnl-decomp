@@ -12,7 +12,7 @@ class FollowerRoadSearchAgent : public ::RoadSearchDefaultAgent
 public:
     // (inline)
     FollowerRoadSearchAgent() {}
-    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to) override; // 0x007607C8 slot 0x00
-    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal) override; // 0x007607C4 slot 0x04
+    f32 GetCost(const RoadSearchNode* from, const RoadSearchNode* to); // 0x007607C8 slot 0x00
+    f32 GetEstimate(const RoadSearchNode* node, const RoadSearchPos* goal); // 0x007607C4 slot 0x04
 };
 } // namespace nnmfolw

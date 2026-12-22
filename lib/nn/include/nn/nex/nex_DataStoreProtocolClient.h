@@ -110,10 +110,14 @@ public:
 
     // id: the protocol id (0: the responder that the registry gets)
     explicit DataStoreProtocolClient(unsigned short id); // 0x003AF880
-    virtual ~DataStoreProtocolClient(); // 0x003AF978 slot 0x00
+    // 0x003AF978 slot 0x00
     // 0x003AF968 (deleting dtor)
+    virtual ~DataStoreProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003A79F8 slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072D0E4 slot 0x54 | fefates:callseq
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new DataStoreProtocolClient(0); } // 0x0072D0E4 slot 0x54 | fefates:callseq
 
     bool CallPrepareGetObjectV1(nn::nex::ProtocolCallContext* pContext, const nn::nex::DataStorePrepareGetParamV1& param, nn::nex::DataStoreReqGetInfoV1* pReqGetInfo); // 0x003A33D4
     static void ProtoReturn_PrepareGetObjectV1(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003AB14C

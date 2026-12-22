@@ -17,7 +17,7 @@ class ProtocolCallContext : public ::nn::nex::CallContext
 {
 public:
     // (the reference symbols have no parameter; this build takes the credentials)
-    explicit ProtocolCallContext(nn::nex::Credentials* pCredentials = nullptr); // 0x00394A28 | mk7dlp:callseq-callee [tier A]
+    explicit ProtocolCallContext(nn::nex::Credentials* pCredentials = NULL); // 0x00394A28 | mk7dlp:callseq-callee [tier A]
     virtual ~ProtocolCallContext(); // 0x00394A98 slot 0x00 | fefates:callgraph [tier C]
     // 0x00394A88 slot 0x04 (deleting dtor)
     // on a failure the result is written to m_pResult (and false to m_pIsSuccess)

@@ -13,10 +13,10 @@ class BsObjCheckMgr : public ::Base
 public:
     BsObjCheckMgr(); // 0x00225C00
     virtual ~BsObjCheckMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x00225BA0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00225BE8 slot 0x18
-    oml::framework::Result Calc() override; // 0x00225BD4 slot 0x24
-    oml::framework::Result Draw() override; // 0x00225B98 slot 0x30
+    oml::framework::Result Initialize(); // 0x00225BA0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00225BE8 slot 0x18
+    oml::framework::Result Calc(); // 0x00225BD4 slot 0x24
+    oml::framework::Result Draw(); // 0x00225B98 slot 0x30
 
     static BsObjCheckMgr* s_pInstance;
 

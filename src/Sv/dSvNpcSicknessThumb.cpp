@@ -1,6 +1,5 @@
 // The Thumb part of the sick villager (SvNpcSickness, Sv/dSvNpcSickness.h; all names are ours): the queries, the day of the
 // sickness and the day change (built with -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Sv/dSvNpcSickness.h"
 
@@ -20,13 +19,13 @@ namespace {
 const u32 VILLAGER_NUM = 10;
 
 // (inline) the villager of the index (NULL: out of range)
-DECOMP_ALWAYS_INLINE SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
+inline SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
 {
     return index < VILLAGER_NUM ? &npcs[index] : NULL;
 }
 
 // (inline) the record of the index at a villager (NULL: out of range)
-DECOMP_ALWAYS_INLINE SvNpcHomeHistory* GetHomeHistoryAt(SvNpc* npc, u32 index)
+inline SvNpcHomeHistory* GetHomeHistoryAt(SvNpc* npc, u32 index)
 {
     return index < 0x10 ? &npc->home[index] : NULL;
 }

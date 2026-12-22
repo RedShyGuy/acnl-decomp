@@ -1,13 +1,8 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
-
-// (only ut_Api.cpp sets it to DECOMP_EMIT_COPY: one ARM copy of the inline constructor, which the Thumb game code calls)
-#ifndef NW_UT_RES_DIC_PATRICIA_EMIT_COPY
-#define NW_UT_RES_DIC_PATRICIA_EMIT_COPY
-#endif
 
 namespace nw {
 namespace ut {
@@ -35,28 +30,28 @@ public:
     };
 
     // (inline; name is ours) a dictionary on its data
-    NW_UT_RES_DIC_PATRICIA_EMIT_COPY constexpr ResDicPatricia(const Data* data) : m_pData(data) {} // 0x0048B8F8
+    ResDicPatricia(const Data* data) : m_pData(data) {} // 0x0048B8F8
 
     // the node of the name (NULL: not found)
     const Node* Get(const char* key, u32 length) const; // 0x007376D4 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
     // the data of the name (NULL: no dictionary, no name or not found; name is ours)
-    DECOMP_EMIT_COPY void* GetData(const char* key) const // 0x0073777C (name is ours)
+    void* GetData(const char* key) const // 0x0073777C (name is ours)
     {
-        if (m_pData != nullptr && key != nullptr) {
+        if (m_pData != NULL && key != NULL) {
             const Node* pNode = Get(key, std::strlen(key));
-            if (pNode != nullptr && pNode->ofsData != 0) {
+            if (pNode != NULL && pNode->ofsData != 0) {
                 return const_cast<char*>(reinterpret_cast<const char*>(&pNode->ofsData) + pNode->ofsData);
             }
         }
-        return nullptr;
+        return NULL;
     }
     // the position of the name in the order of the data (-1: no dictionary, no name or not found;
     // inline, name is ours)
     int GetIndex(const char* key) const
     {
-        if (m_pData != nullptr && key != nullptr) {
+        if (m_pData != NULL && key != NULL) {
             const Node* pNode = Get(key, std::strlen(key));
-            if (pNode != nullptr) {
+            if (pNode != NULL) {
                 return pNode - &m_pData->nodes[1];
             }
         }
@@ -65,11 +60,11 @@ public:
     // the data at a position (NULL: no dictionary; inline, name is ours)
     void* GetDataByIndex(int index) const
     {
-        if (m_pData == nullptr) {
-            return nullptr;
+        if (m_pData == NULL) {
+            return NULL;
         }
         const s32* pOffset = &m_pData->nodes[index + 1].ofsData;
-        return *pOffset != 0 ? const_cast<char*>(reinterpret_cast<const char*>(pOffset) + *pOffset) : nullptr;
+        return *pOffset != 0 ? const_cast<char*>(reinterpret_cast<const char*>(pOffset) + *pOffset) : NULL;
     }
 
     const Data* m_pData; // 0x0

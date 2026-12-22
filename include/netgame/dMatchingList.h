@@ -37,7 +37,7 @@ public:
     class ScanBuf : public ::net::ScanBufBase
     {
     public:
-        DECOMP_NOINLINE ScanBuf(); // 0x006207E0
+        ScanBuf(); // 0x006207E0
         virtual ~ScanBuf(); // 0x0062083C slot 0x00
         virtual void* GetBuffer(); // 0x006207D8 slot 0x08
         virtual u32 GetBufferSize(); // 0x0075F290 slot 0x0C
@@ -49,7 +49,7 @@ public:
     // a session with the players in it
     struct Entry
     {
-        DECOMP_NOINLINE Entry(); // 0x006203F8
+        Entry(); // 0x006203F8
         void Clear();
 
         u32 sessionId;              // 0x0
@@ -60,7 +60,7 @@ public:
     static MatchingList* createInstance(sead::Heap* heap); // 0x0062044C
     static void deleteInstance(); // 0x006205B0
 
-    DECOMP_ALWAYS_INLINE MatchingList();
+    inline MatchingList();
     // (only the members are destroyed)
     ~MatchingList() {}
 

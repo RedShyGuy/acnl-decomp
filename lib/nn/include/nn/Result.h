@@ -19,8 +19,8 @@ public:
     Result() : mValue(0) {}
     Result(bit32 value) : mValue(value) {}
 
-    bool IsSuccess() const { return static_cast<s32>(mValue) >= 0; }
-    bool IsFailure() const { return static_cast<s32>(mValue) < 0; }
+    bool IsFailure() const { return (mValue & FAILURE_BIT) != 0; }
+    bool IsSuccess() const { return !IsFailure(); }
 
     bit32 GetDescription() const { return mValue & 0x3FF; }
     bit32 GetModule() const { return (mValue >> 10) & 0xFF; }
@@ -48,9 +48,15 @@ public:
     };
 
 private:
+    static const bit32 FAILURE_BIT = 0x80000000;  // the sign bit of the level
+
     bit32 mValue;
 };
 
 static const bit32 RESULT_SUCCESS = 0;
+
+// the tests as functions: the code of the tests by them differs from that of the members (names are ours)
+inline bool IsFailure(Result result) { return result.IsFailure(); }
+inline bool IsSuccess(Result result) { return !IsFailure(result); }
 
 } // namespace nn

@@ -101,20 +101,20 @@ public:
     // destructor frees there
     static void* operator new(size_t size); // 0x00150768 (ModuleFtr.cro +0x00CE54)
 
-    void vf_0x50(u8 message, netgame::PlayerNo player) override;              // ModuleFtr.cro +0x00CC20 slot 0x50
+    void vf_0x50(u8 message, netgame::PlayerNo player);              // ModuleFtr.cro +0x00CC20 slot 0x50
     // builds the parts and registers the mannequin in s_Mannequins
-    bool OnModelBuilt() override;                                             // 0x0024F734 slot 0xB0
-    bool OnCalc() override;                                                   // ModuleFtr.cro +0x00C1B8 slot 0xB8
+    bool OnModelBuilt();                                             // 0x0024F734 slot 0xB0
+    bool OnCalc();                                                   // ModuleFtr.cro +0x00C1B8 slot 0xB8
     // removes the mannequin from s_Mannequins and finalizes the parts
-    bool OnEndFinalize() override;                                            // 0x0024F6C4 slot 0xC4
-    void AddToScene() override;                                               // ModuleFtr.cro +0x00AB08 slot 0xCC
-    void UpdateModelMatrix() override;                                        // ModuleFtr.cro +0x00AEA4 slot 0xD0
-    bool LoadExtra(const SvFgName* item, sead::Heap* heap) override;          // ModuleFtr.cro +0x00B2C0 slot 0xE8
-    bool LoadExtraAsync(const SvFgName* item, sead::Heap* heap) override;     // ModuleFtr.cro +0x00C6D8 slot 0xEC
+    bool OnEndFinalize();                                            // 0x0024F6C4 slot 0xC4
+    void AddToScene();                                               // ModuleFtr.cro +0x00AB08 slot 0xCC
+    void UpdateModelMatrix();                                        // ModuleFtr.cro +0x00AEA4 slot 0xD0
+    bool LoadExtra(const SvFgName* item, sead::Heap* heap);          // ModuleFtr.cro +0x00B2C0 slot 0xE8
+    bool LoadExtraAsync(const SvFgName* item, sead::Heap* heap);     // ModuleFtr.cro +0x00C6D8 slot 0xEC
     // calls the member function in m_OnPageEnd once and clears it
-    void OnPageEnd(u8 value) override;                                        // ModuleFtr.cro +0x00B264 slot 0x10C
+    void OnPageEnd(u8 value);                                        // ModuleFtr.cro +0x00B264 slot 0x10C
     // ModuleFtr.cro +0x02041C (thunk 176, with a copy of the body)
-    void OnChoice(const script::ChoiceItem* item, s32 cursor) override;       // ModuleFtr.cro +0x00B738 slot 0x110
+    void OnChoice(const script::ChoiceItem* item, s32 cursor);       // ModuleFtr.cro +0x00B738 slot 0x110
     // ModuleFtr.cro +0x00B730 (thunk 176)
 
     // (module) the index of the mannequin: by the item of the furniture (0x76ACDC; -1 becomes 0)
@@ -139,7 +139,7 @@ public:
     // the outfit of the mannequin of the index was changed by the player (ModuleIndoor; the player is not used)
     static void OnOutfitChanged(const AcPlayer* player, u32 index); // 0x0024F7A4
     // loads the outfit of the mannequin of the index again; for another player's change with SE_OBJ_MANNEQUIN_CHANGE_REMOTE
-    DECOMP_NOINLINE static void OnOutfitChanged(u32 index, bool isRemote); // 0x0024F7B0
+    static void OnOutfitChanged(u32 index, bool isRemote); // 0x0024F7B0
 
     // the outfit of a mannequin for the other players (PACKET_MANNEQUIN_OUTFIT, 26 bytes; names are ours)
     struct OutfitPacket

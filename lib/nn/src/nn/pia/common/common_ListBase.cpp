@@ -7,7 +7,7 @@ namespace common {
 ListNode* nn::pia::common::ListBase::PopBackNode()
 {
     if (m_Count == 0) {
-        return nullptr;
+        return NULL;
     }
     ListNode* node = m_StartEnd.m_pPrev;
     EraseNode(node);
@@ -18,7 +18,7 @@ ListNode* nn::pia::common::ListBase::PopBackNode()
 ListNode* nn::pia::common::ListBase::PopFrontNode()
 {
     if (m_Count == 0) {
-        return nullptr;
+        return NULL;
     }
     ListNode* node = m_StartEnd.m_pNext;
     EraseNode(node);
@@ -58,15 +58,15 @@ void nn::pia::common::ListBase::EraseNode(nn::pia::common::ListNode* node)
 {
     node->m_pPrev->m_pNext = node->m_pNext;
     node->m_pNext->m_pPrev = node->m_pPrev;
-    node->m_pPrev = nullptr;
-    node->m_pNext = nullptr;
+    node->m_pPrev = NULL;
+    node->m_pNext = NULL;
     m_Count--;
 }
 
 // 0x007333D8 | fefates:bytes [tier B]
 bool nn::pia::common::ListBase::IsIncludeNode(const nn::pia::common::ListNode* node) const
 {
-    if (node->m_pPrev == nullptr || node->m_pNext == nullptr) {
+    if (node->m_pPrev == NULL || node->m_pNext == NULL) {
         return false;
     }
     for (const ListNode* it = m_StartEnd.m_pNext; it != &m_StartEnd; it = it->m_pNext) {

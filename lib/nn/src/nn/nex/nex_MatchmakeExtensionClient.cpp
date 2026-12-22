@@ -2,19 +2,16 @@
 #include "nn/nex/nex_MatchmakeSession.h"
 #include "nn/nex/nex_PersistentGathering.h"
 #include "nn/nex/nex_ProtocolCallContext.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the progress score is above 100
-const int RESULT_INVALID_PROGRESS_SCORE = static_cast<int>(0x8001000A);
-// the progress score was updated less than 30 seconds ago
-const int RESULT_PROGRESS_SCORE_TOO_EARLY = static_cast<int>(0x80010011);
 
 // (inline) the prototype is deleted if the adapter does not take it
 inline void RegisterPrototypeInline(Gathering* pPrototype)
 {
-    if (!MatchMakingClient::RegisterPrototype(pPrototype) && pPrototype != nullptr) {
+    if (!MatchMakingClient::RegisterPrototype(pPrototype) && pPrototype != NULL) {
         delete pPrototype;
     }
 }
@@ -55,7 +52,7 @@ bool nn::nex::MatchmakeExtensionClient::UpdateProgressScore(u32 gatheringId, u8 
     Time now = Time::GetTime();
     if (value > MAX_PROGRESS_SCORE) {
         pContext->SetCallInProgressState();
-        pContext->SignalFailure(qResult(RESULT_INVALID_PROGRESS_SCORE));
+        pContext->SignalFailure(qResult(RESULT_INVALID_ARGUMENT));
         return false;
     }
     if (value != 0 && value != MAX_PROGRESS_SCORE && m_LastProgressScoreTime.m_Value != 0

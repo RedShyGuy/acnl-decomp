@@ -14,10 +14,10 @@
 namespace sead {
 // 0x0012C814 (name is ours)
 sead::AudioPlayerCtr::AudioPlayerCtr()
-    : AudioPlayer(), SoundArchivePlayer(), hostio::Node(), m_pSetupBuffer(nullptr), m_SetupBufferSize(0),
-      m_pStreamBuffer(nullptr), m_StreamBufferSize(0), m_RequiredStreamBufferSize(0), m_Unknown134(0),
-      m_pStreamCacheBuffer(nullptr), m_StreamCacheSize(0), m_UserParamSizePerSound(0), m_pSoundDataMgr(nullptr),
-      m_pSoundHeap(nullptr), m_IsPause(false), m_CriticalSection(), m_IsLockUpdate(false)
+    : AudioPlayer(), SoundArchivePlayer(), hostio::Node(), m_pSetupBuffer(NULL), m_SetupBufferSize(0),
+      m_pStreamBuffer(NULL), m_StreamBufferSize(0), m_RequiredStreamBufferSize(0), m_Unknown134(0),
+      m_pStreamCacheBuffer(NULL), m_StreamCacheSize(0), m_UserParamSizePerSound(0), m_pSoundDataMgr(NULL),
+      m_pSoundHeap(NULL), m_IsPause(false), m_CriticalSection(), m_IsLockUpdate(false)
 {
     // (with the global nothrow operator new)
     m_pSoundDataMgr = new (std::nothrow) AudioSoundDataMgrCtr();
@@ -29,25 +29,25 @@ sead::AudioPlayerCtr::AudioPlayerCtr()
 // 0x00778358 (deleting thunk)
 sead::AudioPlayerCtr::~AudioPlayerCtr()
 {
-    if (m_pSetupBuffer != nullptr) {
+    if (m_pSetupBuffer != NULL) {
         delete[] m_pSetupBuffer;
-        m_pSetupBuffer = nullptr;
+        m_pSetupBuffer = NULL;
     }
-    if (m_pStreamBuffer != nullptr) {
+    if (m_pStreamBuffer != NULL) {
         delete[] m_pStreamBuffer;
-        m_pStreamBuffer = nullptr;
+        m_pStreamBuffer = NULL;
     }
-    if (m_pStreamCacheBuffer != nullptr) {
+    if (m_pStreamCacheBuffer != NULL) {
         delete[] m_pStreamCacheBuffer;
-        m_pStreamCacheBuffer = nullptr;
+        m_pStreamCacheBuffer = NULL;
     }
-    if (m_pSoundHeap != nullptr) {
+    if (m_pSoundHeap != NULL) {
         delete m_pSoundHeap;
-        m_pSoundHeap = nullptr;
+        m_pSoundHeap = NULL;
     }
-    if (m_pSoundDataMgr != nullptr) {
+    if (m_pSoundDataMgr != NULL) {
         delete m_pSoundDataMgr;
-        m_pSoundDataMgr = nullptr;
+        m_pSoundDataMgr = NULL;
     }
 }
 
@@ -60,13 +60,13 @@ void sead::AudioPlayerCtr::initialize()
 // 0x00543298 slot 0x20 (name is ours)
 bool sead::AudioPlayerCtr::startSound(nw::snd::SoundHandle* handle, const char* label)
 {
-    return SoundArchivePlayer::StartSound(handle, label, nullptr) == START_SUCCESS;
+    return SoundArchivePlayer::StartSound(handle, label, NULL) == START_SUCCESS;
 }
 
 // 0x005432B8 slot 0x1C (name is ours)
 bool sead::AudioPlayerCtr::startSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
-    return SoundArchivePlayer::StartSound(handle, soundId, nullptr) == START_SUCCESS;
+    return SoundArchivePlayer::StartSound(handle, soundId, NULL) == START_SUCCESS;
 }
 
 // 0x005432D8 (name is ours)
@@ -152,7 +152,7 @@ void sead::AudioPlayerCtr::setupBuffers_(nw::snd::SoundArchive* archive, u32 str
     m_pSetupBuffer = new (heap, 32) u8[m_SetupBufferSize];
     m_StreamBufferSize = streamBufferSize;
     if (streamBufferSize == 0) {
-        m_pStreamBuffer = nullptr;
+        m_pStreamBuffer = NULL;
     } else {
         m_pStreamBuffer = new (heap, 32) u8[streamBufferSize];
         if (streamCacheSize != 0) {
@@ -212,20 +212,20 @@ void sead::AudioPlayerCtr::finalize()
         return;
     }
     stopAllSound(0);
-    m_pSoundDataMgr->connectSoundHeap(nullptr);
-    if (m_pSoundHeap != nullptr) {
+    m_pSoundDataMgr->connectSoundHeap(NULL);
+    if (m_pSoundHeap != NULL) {
         delete m_pSoundHeap;
-        m_pSoundHeap = nullptr;
+        m_pSoundHeap = NULL;
     }
     SoundArchivePlayer::Finalize();
     SoundArchivePlayer::Finalize();
-    if (m_pStreamBuffer != nullptr) {
+    if (m_pStreamBuffer != NULL) {
         delete[] m_pStreamBuffer;
-        m_pStreamBuffer = nullptr;
+        m_pStreamBuffer = NULL;
     }
-    if (m_pSetupBuffer != nullptr) {
+    if (m_pSetupBuffer != NULL) {
         delete[] m_pSetupBuffer;
-        m_pSetupBuffer = nullptr;
+        m_pSetupBuffer = NULL;
     }
     m_pSoundDataMgr->finalize();
 }
@@ -233,13 +233,13 @@ void sead::AudioPlayerCtr::finalize()
 // 0x00543920 slot 0x28 (name is ours)
 bool sead::AudioPlayerCtr::holdSound(nw::snd::SoundHandle* handle, const char* label)
 {
-    return SoundArchivePlayer::HoldSound(handle, label, nullptr) == START_SUCCESS;
+    return SoundArchivePlayer::HoldSound(handle, label, NULL) == START_SUCCESS;
 }
 
 // 0x00543940 slot 0x24 (name is ours)
 bool sead::AudioPlayerCtr::holdSound(nw::snd::SoundHandle* handle, u32 soundId)
 {
-    return SoundArchivePlayer::HoldSound(handle, soundId, nullptr) == START_SUCCESS;
+    return SoundArchivePlayer::HoldSound(handle, soundId, NULL) == START_SUCCESS;
 }
 
 // 0x0054A20C (name is ours)
@@ -253,7 +253,7 @@ void sead::AudioPlayerCtr::createSoundHeap(u32 size, Heap* heap)
 u32 sead::AudioPlayerCtr::getSoundId(const char* label) const
 {
     nw::snd::SoundArchive* archive = m_pSoundDataMgr->getSoundArchive();
-    if (archive == nullptr || !archive->IsAvailable()) {
+    if (archive == NULL || !archive->IsAvailable()) {
         return 0xFFFFFFFF;
     }
     return archive->GetItemId(label);
@@ -263,8 +263,8 @@ u32 sead::AudioPlayerCtr::getSoundId(const char* label) const
 const char* sead::AudioPlayerCtr::getSoundLabel(u32 soundId) const
 {
     nw::snd::SoundArchive* archive = m_pSoundDataMgr->getSoundArchive();
-    if (archive == nullptr || !archive->IsAvailable()) {
-        return nullptr;
+    if (archive == NULL || !archive->IsAvailable()) {
+        return NULL;
     }
     return archive->GetItemLabel(soundId);
 }
@@ -273,7 +273,7 @@ const char* sead::AudioPlayerCtr::getSoundLabel(u32 soundId) const
 u32 sead::AudioPlayerCtr::getSoundCount() const
 {
     nw::snd::SoundArchive* archive = m_pSoundDataMgr->getSoundArchive();
-    if (archive == nullptr || !archive->IsAvailable()) {
+    if (archive == NULL || !archive->IsAvailable()) {
         return 0;
     }
     return archive->GetSoundCount();

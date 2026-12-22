@@ -6,25 +6,25 @@
 #include "pead/peadThreadMgr.h"
 #include "pead/peadThreadMgr_SingletonDisposer_.h"
 
-#include <cstddef>
+#include <stddef.h>
 #include <new>
 
 namespace pead {
 // 0x0097E43C
-ThreadMgr* ThreadMgr::s_pInstance = nullptr;
+ThreadMgr* ThreadMgr::s_pInstance = NULL;
 // 0x0097E440
-ThreadMgr::SingletonDisposer_* ThreadMgr::s_pSingletonDisposer = nullptr;
+ThreadMgr::SingletonDisposer_* ThreadMgr::s_pSingletonDisposer = NULL;
 
 // 0x0053DC2C (name is ours)
 pead::ThreadMgr* pead::ThreadMgr::createInstance(Heap* heap)
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return s_pInstance;
     }
     u8* buffer = NewArray<u8>(sizeof(ThreadMgr), heap);
     s_pSingletonDisposer = ::new (buffer + offsetof(ThreadMgr, mSingletonDisposerBuffer)) SingletonDisposer_();
-    ThreadMgr* mgr = nullptr;
-    if (buffer != nullptr) {
+    ThreadMgr* mgr = NULL;
+    if (buffer != NULL) {
         mgr = ::new (buffer) ThreadMgr();
     }
     s_pInstance = mgr;
@@ -35,17 +35,17 @@ pead::ThreadMgr* pead::ThreadMgr::createInstance(Heap* heap)
 void pead::ThreadMgr::deleteInstance()
 {
     SingletonDisposer_* disposer = s_pSingletonDisposer;
-    if (disposer == nullptr) {
+    if (disposer == NULL) {
         return;
     }
-    s_pSingletonDisposer = nullptr;
+    s_pSingletonDisposer = NULL;
     disposer->~SingletonDisposer_();
     ThreadMgr* mgr = s_pInstance;
-    if (mgr != nullptr) {
+    if (mgr != NULL) {
         mgr->~ThreadMgr();
         FreeMemory(mgr);
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x0053DD18 (name is ours)
@@ -58,7 +58,7 @@ void pead::ThreadMgr::initialize(Heap* heap)
 void pead::ThreadMgr::initMainThread_(Heap* heap)
 {
     u32 id;
-    nn::Result result = nn::svc::GetThreadId(&id, nn::Handle(nn::PSEUDO_HANDLE_CURRENT_THREAD));
+    nn::Result result = nn::svc::GetThreadId(&id, nn::PSEUDO_HANDLE_CURRENT_THREAD);
     if (result.IsFailure()) {
         nn::os::CTR::detail::HandleInternalError(result);
     }
@@ -71,15 +71,15 @@ void pead::ThreadMgr::initMainThread_(Heap* heap)
 void pead::ThreadMgr::destroy()
 {
     Thread* mainThread = mMainThread;
-    if (mainThread != nullptr) {
+    if (mainThread != NULL) {
         mainThread->~Thread();
         FreeMemory(mainThread);
-        mMainThread = nullptr;
+        mMainThread = NULL;
     }
 }
 
 // 0x0053DE74 | nintendogs:bytes [tier A]
-pead::ThreadMgr::ThreadMgr() : mList(), mMainThread(nullptr), mThreadPtrTLS()
+pead::ThreadMgr::ThreadMgr() : mList(), mMainThread(NULL), mThreadPtrTLS()
 {
     // (only the members are initialized)
 }

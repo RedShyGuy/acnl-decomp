@@ -1,6 +1,5 @@
 // A reference to a villager (SvNpcRef, Sv/dSvNpcRef.h; names are ours). The Thumb part (built with -mthumb -mfloat-
 // abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Sc/dScStageExtern.h"
 #include "Sv/dSvApi.h"

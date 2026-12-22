@@ -9,7 +9,7 @@ struct SvNpc;
 // NPC_*_WALK_1, MR_ASERU_2) and the effects of AcNpcNml::FeelingCtrl. In the network every villager has no feeling.
 struct NpcFeeling
 {
-    enum Kind : u8
+    enum Kind
     {
         KIND_NORMAL = 0,
         KIND_HAPPY = 1,     // PARTICLE_CG_MP_UKI_L/_R

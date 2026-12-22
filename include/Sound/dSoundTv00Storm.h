@@ -14,7 +14,7 @@ public:
     // 0x00278E20
     // 0x00278E10 (deleting dtor)
     virtual ~SoundTv00Storm();
-    virtual void Start() override; // 0x00278D94 slot 0x08
-    virtual void OnLoaded() override; // 0x00278E00 slot 0x0C
+    virtual void Start(); // 0x00278D94 slot 0x08
+    virtual void OnLoaded(); // 0x00278E00 slot 0x0C
 };
 ASSERT_SIZE(SoundTv00Storm, 0xE4);

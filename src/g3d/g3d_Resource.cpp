@@ -6,7 +6,7 @@
 #include "nw/gfx/res/gfx_ResMaterial.h"
 #include "nw/gfx/res/gfx_ResSkeleton.h"
 #include "nw/ut/ut_FloatColor.h"
-#include <cstring>
+#include <string.h>
 #include "nonameg3d/dCharTreeNode.h"
 #include "nw/gfx/res/gfx_ResCommon.h"
 #include "nw/gfx/res/gfx_ResLookupTable.h"

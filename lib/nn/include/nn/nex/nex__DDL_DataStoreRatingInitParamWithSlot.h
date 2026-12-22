@@ -15,12 +15,12 @@ class _DDL_DataStoreRatingInitParamWithSlot : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreRatingInitParamWithSlot() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreRatingInitParamWithSlot(); // 0x003CC3E8 slot 0x00
-    // 0x003CC3D8 slot 0x04 (deleting dtor)
+    // 0x003CC3D8 (deleting dtor)
+    virtual ~_DDL_DataStoreRatingInitParamWithSlot() {} // 0x003CC3E8 slot 0x00
     _DDL_DataStoreRatingInitParamWithSlot& operator=(const _DDL_DataStoreRatingInitParamWithSlot& other); // 0x003CC3F8
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingInitParamWithSlot& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingInitParamWithSlot& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -34,7 +34,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingInitParamWithSlot* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingInitParamWithSlot* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

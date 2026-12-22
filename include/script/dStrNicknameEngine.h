@@ -36,7 +36,7 @@ public:
 
 private:
     // the leading characters must be letters; the first letter makes the text valid
-    DECOMP_NOINLINE void CheckLeadingChar(char16 c); // 0x005E8894
+    void CheckLeadingChar(char16 c); // 0x005E8894
     // (inline) a found character of the word with the insert frame (nothing found: an error)
     void InsertChar(const char16* pChar);
 

@@ -26,7 +26,7 @@ public:
 
     static SoundDataLoadMgr* createInstance(sead::Heap* heap); // 0x0012392C
 
-    DECOMP_ALWAYS_INLINE SoundDataLoadMgr();
+    inline SoundDataLoadMgr();
     // (only the members are destroyed)
     ~SoundDataLoadMgr() {}
 
@@ -52,18 +52,18 @@ public:
     // the current level of the heap (-1: none)
     s32 GetLevel(u32 index); // 0x00139A70
 
-    DECOMP_EMIT_COPY bool IsLoaded(u32 itemId, u32 loadFlag = 0xFFFFFFFF) const // 0x0071DF8C
+    bool IsLoaded(u32 itemId, u32 loadFlag = 0xFFFFFFFF) const // 0x0071DF8C
     {
         return static_cast<nw::snd::internal::SoundArchiveLoader*>(m_pPlayer->m_pSoundDataMgr)->IsDataLoaded(itemId, loadFlag);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy(u32 index) const // 0x0071DF9C
+    bool IsBusy(u32 index) const // 0x0071DF9C
     {
         if (index >= HEAP_NUM || m_pHeaps[index] == NULL) {
             return false;
         }
         return m_Requests[index].IsBusy();
     }
-    DECOMP_EMIT_COPY bool HasHeap(u32 index) const // 0x0071DFCC
+    bool HasHeap(u32 index) const // 0x0071DFCC
     {
         if (index >= HEAP_NUM) {
             return false;

@@ -1,5 +1,5 @@
 #include "nn/nex/nex_OutputFormat.h"
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {

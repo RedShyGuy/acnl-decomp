@@ -18,10 +18,14 @@ public:
     virtual ~ClientProtocol(); // 0x00370EF0 slot 0x00 | fefates:bytes [tier B]
     // 0x00370EDC slot 0x04 (deleting dtor)
     // (inline in the original, with copies out of line)
-    virtual const wchar_t* GetType() const; // 0x0072AE64 slot 0x08
-    virtual bool IsAKindOf(const wchar_t* pType) const; // 0x0072AE8C slot 0x0C
+    virtual const wchar_t* GetType() const { return L"ClientProtocol"; } // 0x0072AE64 slot 0x08
+    // 0x0072AE8C slot 0x0C
+    virtual bool IsAKindOf(const wchar_t* pType) const
+    {
+        return wcscmp(L"ClientProtocol", pType) == 0 || wcscmp(L"Protocol", pType) == 0 || wcscmp(L"SystemComponent", pType) == 0;
+    }
     virtual void vf_0x10(); // 0x00370E60 slot 0x10
-    virtual _Type GetProtocolType() const; // 0x0072AE5C slot 0x40
+    virtual _Type GetProtocolType() const { return TYPE_CLIENT; } // 0x0072AE5C slot 0x40
     // the results of the method of a successful call
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext) = 0; // slot 0x50
     virtual nn::nex::ClientProtocol* CreateResponder() const = 0; // slot 0x54

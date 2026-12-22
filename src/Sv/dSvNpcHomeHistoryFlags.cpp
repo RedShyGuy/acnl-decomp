@@ -7,7 +7,7 @@
 namespace {
 // (inline) a value is added to a field: a result above max becomes max for a positive value and 0 for a negative one
 template <u32 MAX>
-DECOMP_ALWAYS_INLINE u32 AddClamped(u32 current, s32 value)
+inline u32 AddClamped(u32 current, s32 value)
 {
     u32 result = current + value;
     if (result > MAX) {

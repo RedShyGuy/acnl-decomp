@@ -9,7 +9,7 @@ template <typename T, typename TParam>
 class AudioDspFxCtr : public T
 {
 public:
-    AudioDspFxCtr() : T(), mParam(nullptr) {}
+    AudioDspFxCtr() : T(), mParam(NULL) {}
 
     const TParam* mParam; // 0x10
 };

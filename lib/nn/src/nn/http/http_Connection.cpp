@@ -284,7 +284,7 @@ nn::Result nn::http::Connection::GetHeaderField(const char* label, char* value, 
         valueSize = 1;
     }
     nn::Result result = m_Ipc.GetHeaderField(m_Handle, label, strlen(label) + 1, value, valueSize, &size);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     if (pValueSize != NULL) {

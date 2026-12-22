@@ -1,10 +1,9 @@
 #include "nn/gx/gx_Api.h"
-
+#include "nn/gxlow/CTR/detail/detail_Api.h"
 // The register writes of the GL functions into the command buffer (__cb_*). A command is a first
 // value and a header (register | mask << 16 | extra values << 20 | consecutive << 31 after 3dbrew),
 // then the extra values, padded to 8 bytes; at most 128 values per header. If the commands do not
 // fit, the buffer is marked full (the current pointer becomes its end).
-
 using namespace nn::gx::detail;
 
 namespace {
@@ -26,31 +25,18 @@ inline bool HasRoomFor(u32* pCurrent, u32 count)
 }
 } // namespace
 
-extern "C" {
-// count registers from reg on get the values
-// 0x0077A780 | nintendogs:bytes [tier B]
-void __cb_writeRegs(u32 reg, u32 count, const u32* pValues)
-{
-    u32* pCurrent = s_pCommandBufferCurrent;
-    if (!HasRoomFor(pCurrent, count)) {
-        return;
-    }
-    for (u32 i = 0; i < count; i += MAX_VALUES) {
-        u32 n = count - i;
-        if (n > MAX_VALUES) {
-            n = MAX_VALUES;
-        }
-        const u32* p = &pValues[i];
-        *pCurrent++ = *p++;
-        *pCurrent++ = ((n - 1) << 20) | (reg + i) | CONSECUTIVE | MASK_ALL;
-        for (u32 j = 0; j < n >> 1; j++) {
-            *pCurrent++ = *p++;
-            *pCurrent++ = *p++;
-        }
-    }
-    s_pCommandBufferCurrent = pCurrent;
-}
+namespace nn {
+namespace gx {
+namespace detail {
+// 0x00975A9C (name is ours)
+u32* s_pCommandBufferCurrent;
+// 0x00975AA0 (name is ours)
+u32* s_pCommandBufferEnd;
+} // namespace detail
+} // namespace gx
+} // namespace nn
 
+extern "C" {
 // count registers from reg get the value
 // 0x0013A01C | nintendogs:bytes [tier B]
 void __cb_fillRegs(u32 reg, u32 count, u32 value)
@@ -117,5 +103,29 @@ void __cb_addDummyWrite(u32 reg, u32 count)
         count++;
     }
     s_pCommandBufferCurrent += count;
+}
+
+// count registers from reg on get the values
+// 0x0077A780 | nintendogs:bytes [tier B]
+void __cb_writeRegs(u32 reg, u32 count, const u32* pValues)
+{
+    u32* pCurrent = s_pCommandBufferCurrent;
+    if (!HasRoomFor(pCurrent, count)) {
+        return;
+    }
+    for (u32 i = 0; i < count; i += MAX_VALUES) {
+        u32 n = count - i;
+        if (n > MAX_VALUES) {
+            n = MAX_VALUES;
+        }
+        const u32* p = &pValues[i];
+        *pCurrent++ = *p++;
+        *pCurrent++ = ((n - 1) << 20) | (reg + i) | CONSECUTIVE | MASK_ALL;
+        for (u32 j = 0; j < n >> 1; j++) {
+            *pCurrent++ = *p++;
+            *pCurrent++ = *p++;
+        }
+    }
+    s_pCommandBufferCurrent = pCurrent;
 }
 } // extern "C"

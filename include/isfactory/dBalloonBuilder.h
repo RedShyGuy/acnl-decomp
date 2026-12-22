@@ -12,9 +12,9 @@ public:
     BalloonBuilder(Field* field, sead::Random* random, TourData* tourData) : PeninsulaBuilder(field, random, tourData)
     {
     }
-    ~BalloonBuilder() override;
-    void SetupItems() override;
-    void Setup1C() override;
+    ~BalloonBuilder();
+    void SetupItems();
+    void Setup1C();
 };
 ASSERT_SIZE(BalloonBuilder, 0x10);
 } // namespace isfactory

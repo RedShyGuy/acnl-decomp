@@ -18,7 +18,7 @@ public:
     // a shot of the file (52 bytes)
     struct Shot
     {
-        enum Kind : s16
+        enum Kind
         {
             KIND_TURN = 0,  // a fixed placement that turns about a pivot every frame
             KIND_MOVE = 1,  // eases from one placement to another
@@ -55,7 +55,7 @@ public:
     ~TotakekeLiveCamera(); // 0x002ECC2C
 
     // (m_pUpdate)
-    void Update(CameraGame::Placement* placement) override; // 0x002ECA50 slot 0x00
+    void Update(CameraGame::Placement* placement); // 0x002ECA50 slot 0x00
 
     // the shots are read from the file (true when the read is done; the pointer g_pTotakekeLiveShots is set)
     bool LoadShots(); // 0x002ECB14

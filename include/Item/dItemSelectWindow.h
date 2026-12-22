@@ -48,7 +48,7 @@ public:
     void Update(); // 0x002BACB8
     bool Finalize(); // 0x002BAC6C
     // the name pane N_itm_nm_00 / the window N_slct_win are shown
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetNameVisible(bool visible) // 0x002BA070
+    void SetNameVisible(bool visible) // 0x002BA070
     {
         m_IsNameVisible = visible;
         SetFlagVisible(m_Layout.FindPane("N_itm_nm_00"), m_IsNameVisible);
@@ -66,12 +66,12 @@ public:
     void RequestClose(); // 0x002BB0B4
 
     // (inline, copies in the shared area) the window is closed / goes in or out / waits
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsClosed() const { return GetState() == &ItemSelectWindow::State_End; } // 0x0071DD70
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsBusy() const // 0x0071DDC0
+    bool IsClosed() const { return GetState() == &ItemSelectWindow::State_End; } // 0x0071DD70
+    bool IsBusy() const // 0x0071DDC0
     {
         return (GetState() == &ItemSelectWindow::State_SelectOut) | (GetState() == &ItemSelectWindow::State_SelectIn);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsWaiting() const { return GetState() == &ItemSelectWindow::State_Wait; } // 0x0071DE5C
+    bool IsWaiting() const { return GetState() == &ItemSelectWindow::State_Wait; } // 0x0071DE5C
 
 private:
     // the rows of the choices, the sizes of the window and the name window

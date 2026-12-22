@@ -17,7 +17,7 @@ namespace g3d {
 class TransformNode
 {
 public:
-    DECOMP_EMIT_COPY DECOMP_NOINLINE TransformNode() : m_pNode(NULL) {} // 0x004EEB74
+    TransformNode() : m_pNode(NULL) {} // 0x004EEB74
     virtual ~TransformNode(); // 0x004EEB9C slot 0x00
     // 0x004EEB88 (deleting dtor)
     // the world matrix of the node
@@ -39,8 +39,8 @@ public:
 
     nw::gfx::TransformNode* GetNode() const { return m_pNode; }
     // (inline; copies for the game) the world / local transform of the node
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const nw::gfx::CalculatedTransform& GetWorldTransform() const; // 0x00746C2C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline const nw::gfx::CalculatedTransform& GetLocalTransform() const; // 0x00746C38
+    inline const nw::gfx::CalculatedTransform& GetWorldTransform() const; // 0x00746C2C
+    inline const nw::gfx::CalculatedTransform& GetLocalTransform() const; // 0x00746C38
 
     nw::gfx::TransformNode* m_pNode; // 0x4
 };

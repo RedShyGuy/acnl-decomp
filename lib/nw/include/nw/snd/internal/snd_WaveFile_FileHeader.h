@@ -16,13 +16,13 @@ public:
         for (int i = 0; i < dataBlocks; ++i) {
             const BinaryReferenceWithSize* pReference = &blocks[i];
             if (pReference->typeId == typeId) {
-                if (pReference != nullptr && pReference->offset != 0) {
+                if (pReference != NULL && pReference->offset != 0) {
                     return GetReferedPointer(this, *pReference);
                 }
-                return nullptr;
+                return NULL;
             }
         }
-        return nullptr;
+        return NULL;
     }
 
     BinaryReferenceWithSize blocks[2]; // 0x14

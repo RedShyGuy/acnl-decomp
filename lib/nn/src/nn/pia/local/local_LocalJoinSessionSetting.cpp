@@ -1,7 +1,7 @@
 #include "nn/pia/local/local_LocalJoinSessionSetting.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/local/local_LocalSessionInfo.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -28,15 +28,6 @@ nn::pia::local::LocalJoinSessionSetting::LocalJoinSessionSetting() : m_Passphras
 nn::pia::local::LocalJoinSessionSetting::~LocalJoinSessionSetting()
 {
     // empty (in the original too)
-}
-
-// 0x0073166C
-u32 nn::pia::local::LocalJoinSessionSetting::GetSessionId() const
-{
-    if (m_pSessionInfo == nullptr) {
-        return 0;
-    }
-    return static_cast<const LocalSessionInfo*>(m_pSessionInfo)->GetSessionId();
 }
 
 } // namespace local

@@ -13,8 +13,12 @@ class SingleThreadCallPolicy : public ::nn::nex::CallPolicy
 {
 public:
     SingleThreadCallPolicy(); // 0x0039E264 | mk7dlp:bytes [tier A]
-    virtual ~SingleThreadCallPolicy(); // 0x0039E2A4 slot 0x00
+    // 0x0039E2A4 slot 0x00
     // 0x0039E28C slot 0x04 (deleting dtor)
+    virtual ~SingleThreadCallPolicy()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
     virtual void BeginCallImpl(); // 0x0039E21C slot 0x08
     virtual void EndCallImpl(); // 0x0039E200 slot 0x0C | mk7dlp:bytes [tier A]
 

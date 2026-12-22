@@ -9,7 +9,7 @@ namespace snd {
 namespace CTR {
 class Voice;
 
-enum AuxBusId : s8
+enum AuxBusId
 {
     AUX_BUS_NONE = -1,
     AUX_BUS_0 = 0,
@@ -17,36 +17,36 @@ enum AuxBusId : s8
     AUX_BUS_COUNT = 2
 };
 
-enum SyncMode : u8
+enum SyncMode
 {
 };
 
-enum ClippingMode : u8
+enum ClippingMode
 {
 };
 
-enum OutputMode : u8
+enum OutputMode
 {
     OUTPUT_MODE_MONO = 0,
     OUTPUT_MODE_STEREO = 1,
     OUTPUT_MODE_SURROUND = 2
 };
 
-enum SurroundSpeakerPosition : u8
+enum SurroundSpeakerPosition
 {
 };
 
-enum FilterType : u8
+enum FilterType
 {
     FILTER_TYPE_MONO = 1,     // bit 0
     FILTER_TYPE_BIQUAD = 2    // bit 1
 };
 
-enum InterpolationType : u8
+enum InterpolationType
 {
 };
 
-enum SampleFormat : u8
+enum SampleFormat
 {
     SAMPLE_FORMAT_PCM8 = 0,
     SAMPLE_FORMAT_PCM16 = 1,
@@ -70,7 +70,7 @@ ASSERT_SIZE(AdpcmContext, 0x6);
 // a buffer of samples, queued in a voice
 struct WaveBuffer
 {
-    enum Status : u8
+    enum Status
     {
         STATUS_FREE = 0,
         STATUS_WAIT = 1,
@@ -80,7 +80,7 @@ struct WaveBuffer
     };
 
     // empty, but out of line in the original (arrays of wave buffers are built with __aeabi_vec_ctor)
-    DECOMP_NOIPA WaveBuffer() {} // 0x00460CFC (name is ours)
+    WaveBuffer() {} // 0x00460CFC (name is ours)
 
     const void* m_BufferAddress;    // 0x00
     u32 m_SampleLength;             // 0x04

@@ -55,7 +55,7 @@ public:
     }
     virtual ~CatalogBase(); // 0x001C5CF4 slot 0x00
     // 0x001C5C50 slot 0x04 (deleting dtor)
-    const char* GetName(Func func) const override; // 0x0082AA40 slot 0x08
+    const char* GetName(Func func) const; // 0x0082AA40 slot 0x08
     virtual void Finalize(); // 0x002F88F4 slot 0x0C
     virtual void Update(); // 0x001C59B0 slot 0x10
     virtual void Draw(); // 0x001C5974 slot 0x14
@@ -130,7 +130,7 @@ public:
     void Enter_ListFadeIn(); // 0x001C57C8
 
     // the scissor of the layout is the frame of the rows
-    DECOMP_NOINLINE void UpdateScissor(); // 0x001C569C
+    void UpdateScissor(); // 0x001C569C
 
     static void OnScrollCallback(void* container); // 0x001C5AF0
     static void OnSelectCallback(void* container, s32 selected, s32 prev); // 0x001C5590

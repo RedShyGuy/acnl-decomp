@@ -31,8 +31,8 @@ template <>
 nn::nex::qList<nn::nex::StationURL>* nn::pia::common::NewObj<nn::nex::qList<nn::nex::StationURL> >()
 {
     void* p = pead::AllocMemory(sizeof(nex::qList<nex::StationURL>), HeapManager::GetHeap());
-    if (p == nullptr) {
-        return nullptr;
+    if (p == NULL) {
+        return NULL;
     }
     return ::new (p) nex::qList<nex::StationURL>();
 }
@@ -85,7 +85,7 @@ NexNotificationEventHandler4Pia::~NexNotificationEventHandler4Pia()
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionURLs()
+inline bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionURLs()
 {
     u32 gatheringId = NexFacade::s_pInstance->m_Unknown0x10;
     if (gatheringId == 0) {
@@ -99,13 +99,13 @@ DECOMP_ALWAYS_INLINE bool nn::pia::inet::NexProcessHostMigrationJob::GetSessionU
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE u32 nn::pia::inet::NexProcessHostMigrationJob::GetHostPrincipalId() const
+inline u32 nn::pia::inet::NexProcessHostMigrationJob::GetHostPrincipalId() const
 {
     return m_pHostUrls->front().GetPrincipalID();
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE void nn::pia::inet::NexProcessHostMigrationJob::StopResendingAll()
+inline void nn::pia::inet::NexProcessHostMigrationJob::StopResendingAll()
 {
     for (u32 i = 0; i < STATION_INDEX_MAX + 1; i++) {
         if (m_ResendIds[i] != 0) {
@@ -166,7 +166,7 @@ bool nn::pia::inet::NexProcessHostMigrationJob::StartupMultiImpl(bool isFromMess
 // 0x0040D240
 bool nn::pia::inet::NexProcessHostMigrationJob::IsFatalErrorOccur()
 {
-    return m_IsSessionHostChanged && session::Session::s_pInstance == nullptr;
+    return m_IsSessionHostChanged && session::Session::s_pInstance == NULL;
 }
 
 // 0x0040D26C
@@ -184,7 +184,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetDe
     u32 next = DecideNextHostCommonProc();
     bool isRelayed = false;
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr) {
+    if (pRelayRouteManager != NULL) {
         StationIndex relay;
         if (pRelayRouteManager->GetRelayRoute(m_OldHostStationIndex, m_NewHostStationIndex, &relay).IsFailure()) {
             SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "NexProcessHostMigrationJob::HostMigrationFailure");
@@ -342,7 +342,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexProcessHostMigrationJob::InetPr
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     session::Session* pSession = session::Session::s_pInstance;
-    if (pSession != nullptr && pSession->GetStatus() == session::Session::STATUS_JOINT) {
+    if (pSession != NULL && pSession->GetStatus() == session::Session::STATUS_JOINT) {
         pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]->vf_0x74(pSession->m_SessionIds[pSession->m_CurrentIndex]);
     }
     SetStep(&NexProcessHostMigrationJob::WaitAfterPrepareForBecomingHost, "NexProcessHostMigrationJob::WaitAfterPrepareForBecomingHost");
@@ -379,7 +379,7 @@ bool nn::pia::inet::NexProcessHostMigrationJob::CheckWhetherReselectNewHost()
 bool nn::pia::inet::NexProcessHostMigrationJob::IsValidHostMigrationSetting()
 {
     NexFacade* pFacade = NexFacade::s_pInstance;
-    if ((m_IsMultiMigration && pFacade->m_pNgsBridge == nullptr) || pFacade->m_Unknown0x10 == 0) {
+    if ((m_IsMultiMigration && pFacade->m_pNgsBridge == NULL) || pFacade->m_Unknown0x10 == 0) {
         return false;
     }
     if (m_IsMultiMigration) {
@@ -771,12 +771,12 @@ nn::pia::inet::NexProcessHostMigrationJob::NexProcessHostMigrationJob()
         pBuffer = pead::AllocMemory(sizeof(NexNotificationEventHandler4Pia), common::HeapManager::GetHeap());
         m_pNotificationEventHandler = ::new (pBuffer) NexNotificationEventHandler4Pia(this);
     } else {
-        if (transport::Transport::s_pInstance->m_pRelayRouteManager != nullptr) {
+        if (transport::Transport::s_pInstance->m_pRelayRouteManager != NULL) {
             m_pHostUrls = common::NewObj<nex::qList<nex::StationURL> >();
         } else {
-            m_pHostUrls = nullptr;
+            m_pHostUrls = NULL;
         }
-        m_pNotificationEventHandler = nullptr;
+        m_pNotificationEventHandler = NULL;
     }
     m_IsSessionHostChanged = false;
 }
@@ -785,33 +785,27 @@ nn::pia::inet::NexProcessHostMigrationJob::NexProcessHostMigrationJob()
 // 0x0040F9EC (deleting dtor)
 nn::pia::inet::NexProcessHostMigrationJob::~NexProcessHostMigrationJob()
 {
-    if (m_pNexCallContext != nullptr) {
+    if (m_pNexCallContext != NULL) {
         m_pNexCallContext->~ProtocolCallContext();
         pead::FreeMemory(m_pNexCallContext);
-        m_pNexCallContext = nullptr;
+        m_pNexCallContext = NULL;
     }
-    if (m_pHostUrls != nullptr) {
+    if (m_pHostUrls != NULL) {
         m_pHostUrls->clear();
-        if (m_pHostUrls != nullptr) {
+        if (m_pHostUrls != NULL) {
             m_pHostUrls->~qList();
             pead::FreeMemory(m_pHostUrls);
         }
-        m_pHostUrls = nullptr;
+        m_pHostUrls = NULL;
     }
-    if (m_pNotificationEventHandler != nullptr) {
+    if (m_pNotificationEventHandler != NULL) {
         NexFacade::s_pInstance->UnregisterNexNotificationEventHandler4Pia(m_pNotificationEventHandler);
-        if (m_pNotificationEventHandler != nullptr) {
+        if (m_pNotificationEventHandler != NULL) {
             m_pNotificationEventHandler->~NotificationEventHandler();
             pead::FreeMemory(m_pNotificationEventHandler);
         }
-        m_pNotificationEventHandler = nullptr;
+        m_pNotificationEventHandler = NULL;
     }
-}
-
-// 0x0072F85C
-void nn::pia::inet::NexProcessHostMigrationJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

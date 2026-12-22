@@ -76,13 +76,13 @@ u8 g_FieldHouses[42] = {
 namespace {
 const u32 PLAYER_HOUSE_FIELD_NUM = FIELD_NAME_PLAYER_HOUSE_3_BACK - FIELD_NAME_PLAYER_HOUSE_0_1F + 1;
 
-DECOMP_ALWAYS_INLINE bool IsPlayerHouseField(u32 field)
+inline bool IsPlayerHouseField(u32 field)
 {
     return field - FIELD_NAME_PLAYER_HOUSE_0_1F < PLAYER_HOUSE_FIELD_NUM;
 }
 
 // the center and eight points at radius around it (north first, clockwise seen from above)
-DECOMP_ALWAYS_INLINE void MakeCirclePoints(nn::math::VEC3* points, const nn::math::VEC3& center, f32 radius)
+inline void MakeCirclePoints(nn::math::VEC3* points, const nn::math::VEC3& center, f32 radius)
 {
     const f32 diagonal = radius * 0.70710677f;
     points[0] = center;
@@ -99,13 +99,13 @@ DECOMP_ALWAYS_INLINE void MakeCirclePoints(nn::math::VEC3* points, const nn::mat
 const u32 CIRCLE_POINT_NUM = 9;
 
 // (inline) the acre of the town with the way to the campground is at x, z
-DECOMP_ALWAYS_INLINE bool IsAutoCampAcre(const u16* acre)
+inline bool IsAutoCampAcre(const u16* acre)
 {
     return *acre == AUTO_CAMP_ACRE_WEST || *acre == AUTO_CAMP_ACRE_EAST;
 }
 
 // (inline) the town has the acre of Func6FA888
-DECOMP_ALWAYS_INLINE bool HasAutoCampAcreInline()
+inline bool HasAutoCampAcreInline()
 {
     u8* townMap = &GetGardenPlus()->data.townData.townMap.oceanSide;
     for (s32 z = 0; z < 6; z++) {
@@ -119,7 +119,7 @@ DECOMP_ALWAYS_INLINE bool HasAutoCampAcreInline()
 }
 
 // (inline) the owner of the house of a stage (GetHouseOwner; 4: no player house)
-DECOMP_ALWAYS_INLINE u32 GetHouseOwnerOf(stage::Name name)
+inline u32 GetHouseOwnerOf(stage::Name name)
 {
     const FieldName field = GetFieldName(name);
     return IsPlayerHouseField(field) ? g_FieldHouses[field] : 4;
@@ -130,7 +130,7 @@ const u32 ROOM_NUM = 6;
 
 // (inline) the first position of [first, last) whose block the predicate accepts (like std::find_if)
 template <typename T>
-DECOMP_ALWAYS_INLINE FieldRect::iterator FindBlock(FieldRect::iterator first, FieldRect::iterator last, T predicate)
+inline FieldRect::iterator FindBlock(FieldRect::iterator first, FieldRect::iterator last, T predicate)
 {
     for (; first != last; ++first) {
         if (predicate(*first)) {
@@ -178,7 +178,7 @@ struct TownBlockFinder {
 
 // (inline; a copy for the game; name is ours) value limited to min..max
 // 0x003180AC (name is ours)
-DECOMP_EMIT_COPY inline s32 ClampValue(s32 value, s32 min, s32 max)
+inline s32 ClampValue(s32 value, s32 min, s32 max)
 {
     if (value < min) {
         return min;
@@ -1515,7 +1515,7 @@ u8 Func6060E8(u16 acre)
 }
 
 // 0x006060F8
-DECOMP_NOINLINE u8 Func6060F8(u16 bgName)
+u8 Func6060F8(u16 bgName)
 {
     return g_BgGroundKinds[bgName];
 }

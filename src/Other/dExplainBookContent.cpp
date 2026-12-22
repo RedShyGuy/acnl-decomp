@@ -20,7 +20,7 @@ const u8 LAYOUT_LAYER = 134;
 const u8 BG_EXPLAIN_OUT_FRAMES = 3;
 
 // (inline) the font of a text box becomes narrower until the text fits
-DECOMP_ALWAYS_INLINE void FitTextBox(nw::lyt::TextBox* textBox, const script::IWord* word)
+inline void FitTextBox(nw::lyt::TextBox* textBox, const script::IWord* word)
 {
     if (textBox != NULL) {
         const f32 scale = script::Chip::CalcFitScale(textBox, word);

@@ -27,10 +27,10 @@ public:
     }
     // 0x002888A0 (deleting dtor)
     virtual ~BsMenuLetterMgr(); // 0x002888D4 slot 0x00
-    oml::framework::Result Initialize() override; // 0x00288634 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x00288838 slot 0x18
-    oml::framework::Result Calc() override; // 0x00288738 slot 0x24
-    oml::framework::Result Draw() override; // 0x0028862C slot 0x30
+    oml::framework::Result Initialize(); // 0x00288634 slot 0x0C
+    oml::framework::Result Finalize(); // 0x00288838 slot 0x18
+    oml::framework::Result Calc(); // 0x00288738 slot 0x24
+    oml::framework::Result Draw(); // 0x0028862C slot 0x30
 
     // (called by BsMenuLetterEditer) the written letter goes into the letters of the player (the paper of the pocket
     // slot is used up) and becomes the last letter / the text is emptied

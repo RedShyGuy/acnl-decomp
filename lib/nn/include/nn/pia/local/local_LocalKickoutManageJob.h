@@ -17,7 +17,11 @@ public:
     // (a nop that falls into the destructor of session::KickoutManageJob)
     virtual ~LocalKickoutManageJob(); // 0x004389B0 slot 0x00
     // 0x0041C3A0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007311E4 slot 0x14
+    // 0x007311E4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void StartupImpl(); // 0x0041C360 slot 0x18
     virtual void OnKickout(const nn::pia::common::StationAddress& address); // 0x0041C378 slot 0x1C
 };

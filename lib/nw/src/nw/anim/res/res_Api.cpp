@@ -1,6 +1,6 @@
 #include "nw/anim/res/res_Api.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nn/math/math_ARMv6.h"
 
@@ -337,13 +337,13 @@ inline const Key* FindKey(const typename Key::Header* pHeader, f32 frame)
 }
 // the key search of the quantized formats is out of line in the original (definitions below)
 template <>
-DECOMP_NOINLINE const UnifiedHermiteKeyQ32* FindKey<UnifiedHermiteKeyQ32>(const QuantizedKeysHeader* pHeader, f32 frame);
+const UnifiedHermiteKeyQ32* FindKey<UnifiedHermiteKeyQ32>(const QuantizedKeysHeader* pHeader, f32 frame);
 template <>
-DECOMP_NOINLINE const UnifiedHermiteKeyQ48* FindKey<UnifiedHermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
+const UnifiedHermiteKeyQ48* FindKey<UnifiedHermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
 template <>
-DECOMP_NOINLINE const HermiteKeyQ48* FindKey<HermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
+const HermiteKeyQ48* FindKey<HermiteKeyQ48>(const QuantizedKeysHeader* pHeader, f32 frame);
 template <>
-DECOMP_NOINLINE const HermiteKeyQ64* FindKey<HermiteKeyQ64>(const QuantizedKeysHeader* pHeader, f32 frame);
+const HermiteKeyQ64* FindKey<HermiteKeyQ64>(const QuantizedKeysHeader* pHeader, f32 frame);
 
 // the value of the key at or before the frame
 template <typename Key>

@@ -14,9 +14,9 @@ public:
     // 0x002D3F70
     // 0x002D3F60 (deleting dtor)
     virtual ~SoundTv255Weather();
-    virtual void Start() override; // 0x002D3D78 slot 0x08
-    virtual void OnLoaded() override; // 0x002D3F48 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x002D3DFC slot 0x10
+    virtual void Start(); // 0x002D3D78 slot 0x08
+    virtual void OnLoaded(); // 0x002D3F48 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x002D3DFC slot 0x10
 
     u8 m_Day;    // 0xE1 a new song every 7 programs
     u8 m_Song;   // 0xE2 SE_TV_255_KK_SWING + m_Song (0..2)

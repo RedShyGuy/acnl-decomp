@@ -37,8 +37,8 @@
 #include "Sv/dSvPlayer.h"
 #include "time/time_Api.h"
 #include "weather/weather_Api.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include "script/dScriptExtern.h"
 
 // 0x00950278
@@ -91,7 +91,7 @@ const u8 ATTRIBUTE_95E93E_DEEP_WATER = 2;
 const f32 NEAR_DISTANCE_SQ = 96.0f * 96.0f;
 
 // the point is in deep water below the surface on flat ground
-DECOMP_ALWAYS_INLINE bool IsDeepWater(const nn::math::VEC3& point)
+inline bool IsDeepWater(const nn::math::VEC3& point)
 {
     return GetAttribute95E93EAt(point, FIELD_NAME_CURRENT) == ATTRIBUTE_95E93E_DEEP_WATER &&
            point.y < FdInfo::GetSurfaceHeightEx(point, FIELD_NAME_CURRENT) &&
@@ -99,7 +99,7 @@ DECOMP_ALWAYS_INLINE bool IsDeepWater(const nn::math::VEC3& point)
 }
 
 // a point in deep water is inside the bounds of the field
-DECOMP_ALWAYS_INLINE bool IsInsideField(const nn::math::VEC3& point)
+inline bool IsInsideField(const nn::math::VEC3& point)
 {
     if (GetAttribute95E93EAt(point, FIELD_NAME_CURRENT) == ATTRIBUTE_95E93E_DEEP_WATER &&
         point.y < FdInfo::GetSurfaceHeightEx(point, FIELD_NAME_CURRENT)) {
@@ -114,7 +114,7 @@ DECOMP_ALWAYS_INLINE bool IsInsideField(const nn::math::VEC3& point)
 }
 
 // the matrix at the curved position of the world
-DECOMP_ALWAYS_INLINE void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::math::VEC3& position)
+inline void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::math::VEC3& position)
 {
     nn::math::VEC3 curved;
     const s16 angle = GetWorldCurvePositionFromCamera(&curved, position).value;
@@ -123,7 +123,7 @@ DECOMP_ALWAYS_INLINE void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::ma
 }
 
 // the net state shared with netgame (only the first MAX_ENTRY)
-DECOMP_ALWAYS_INLINE void ShareNetStateOf(BsFishFieldMgr* mgr, s32 index)
+inline void ShareNetStateOf(BsFishFieldMgr* mgr, s32 index)
 {
     if (index < static_cast<s32>(BsFishFieldMgr::MAX_ENTRY)) {
         netgame::UpdateState(s_FishNetStateIds[index], &mgr->m_NetStates[index], true);
@@ -142,13 +142,13 @@ void BsFishFieldMgr::ShareNetState(s32 index)
 namespace {
 
 // the owner of a net state
-DECOMP_ALWAYS_INLINE u32 GetOwner(const BsFishFieldMgr::NetFishState& state)
+inline u32 GetOwner(const BsFishFieldMgr::NetFishState& state)
 {
     return state.owner;
 }
 
 // the sea creature of the spawn table of the date (106 Deep-Sea Egg on Bunny Day)
-DECOMP_ALWAYS_INLINE u8 PickDiveFish()
+inline u8 PickDiveFish()
 {
     const nn::fnd::DateTimeParameters* date = time::GetCurrentDate();
     if (!stage::IsKind(stage::KIND_KOTOBUKI, stage::GetCurrent()) && event::IsActive(event::EVENT_ID_BUNNY_DAY) &&
@@ -164,7 +164,7 @@ DECOMP_ALWAYS_INLINE u8 PickDiveFish()
 }
 
 // the frames until the next sea creature
-DECOMP_ALWAYS_INLINE s32 GetDiveSpawnInterval()
+inline s32 GetDiveSpawnInterval()
 {
     return s_DiveSpawnIntervals[stage::IsKind(stage::KIND_TOUR, stage::GetCurrent())];
 }
@@ -173,7 +173,7 @@ DECOMP_ALWAYS_INLINE s32 GetDiveSpawnInterval()
 const s32 FISH_OF_TODAY_NUM = 7;
 
 // the junk of the fishing rod
-DECOMP_ALWAYS_INLINE bool IsJunk(u32 id)
+inline bool IsJunk(u32 id)
 {
     return id == item::FISH_ID_EMPTY_CAN || id == item::FISH_ID_BOOT || id == item::FISH_ID_OLD_TIRE;
 }

@@ -20,7 +20,7 @@ class AcPhotoMgr : public ::DemoActor, public ::script::ITalkRecept
 {
 public:
     // the states (m_State, m_NextState; the functions in s_BeginFuncs / s_UpdateFuncs)
-    enum State : u8
+    enum State
     {
         STATE_ORDER = 0,     // the demo talk is ordered until DemoActor message 4 starts it
         STATE_START = 1,     // the talk takes this recept (20 frames)
@@ -41,18 +41,18 @@ public:
     // 0x0018E3E4 slot 0x04 (deleting dtor)
     // 0x00771D50 (thunk)
     // 0x00771CDC (deleting thunk)
-    oml::framework::Result Initialize() override; // 0x0018E188 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0018E2A0 slot 0x18
-    oml::framework::Result Calc() override; // 0x0018E1E8 slot 0x24
-    oml::framework::Result Draw() override; // 0x0018E15C slot 0x30
+    oml::framework::Result Initialize(); // 0x0018E188 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0018E2A0 slot 0x18
+    oml::framework::Result Calc(); // 0x0018E1E8 slot 0x24
+    oml::framework::Result Draw(); // 0x0018E15C slot 0x30
     // message 4 starts the talk (STATE_START)
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // 0x0018E2C4 slot 0x50
+    void vf_0x50(u8 message, netgame::PlayerNo player); // 0x0018E2C4 slot 0x50
     // the number of the message of the talk: NPC_OBJ_COMMON_PHOTO_BOOTH_READY in STATE_TALK,
     // NPC_OBJ_COMMON_UNKNOWN_45 in STATE_WAIT_PASSPORT (dead: no talk is started there, the talk of STATE_TALK is closed
     // before STATE_COUNT, and the file has no message 45; a leftover)
-    void OnMessage(script::TalkLabel* message) override; // 0x0018E128 slot 0x78 (ITalkRecept slot 0x98, thunk 0x00771CAC)
+    void OnMessage(script::TalkLabel* message); // 0x0018E128 slot 0x78 (ITalkRecept slot 0x98, thunk 0x00771CAC)
     // in STATE_TALK the talk ends after its page
-    void OnPageEnd(u8 value) override; // 0x0018DC40 slot 0x7C (ITalkRecept slot 0xA4, thunk 0x00771C78)
+    void OnPageEnd(u8 value); // 0x0018DC40 slot 0x7C (ITalkRecept slot 0xA4, thunk 0x00771C78)
 
     // the begin / update functions of the states
     void BeginOrder(); // 0x0018DF54

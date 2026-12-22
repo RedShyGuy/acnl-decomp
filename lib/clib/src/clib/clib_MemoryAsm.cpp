@@ -7,293 +7,279 @@
 #include <cstddef>
 
 // 0x002F83C4 | nintendogs:callseq-callee [tier A]
-extern "C" __attribute__((naked)) void __rt_memclr_w(void* destination, size_t size)
+extern "C" __asm void __rt_memclr_w(void* destination, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "mov r2, #0\n"
-        "b _memset_w\n");
+    IMPORT _memset_w
+    mov r2, #0
+    b _memset_w
 }
 
-// (fills a word-aligned area by words; the fill value is a word with the byte four times)
+// (fills a word-aligned area by words; __asm the fill value is a word with the byte four times)
 // 0x002F83C8 (name is ours)
-extern "C" __attribute__((naked)) void _memset_w(void* destination, size_t size, int value)
+extern "C" void _memset_w(void* destination, size_t size, int value)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "stmfd sp!, {lr}\n"
-        "mov r3, r2\n"
-        "mov ip, r2\n"
-        "mov lr, r2\n"
-        "subs r1, r1, #32\n"
-        ".L2f83dc:\n"
-        "stmiacs r0!, {r2, r3, ip, lr}\n"
-        "stmiacs r0!, {r2, r3, ip, lr}\n"
-        "subscs r1, r1, #32\n"
-        "bcs .L2f83dc\n"
-        "lsls r1, r1, #28\n"
-        "stmiacs r0!, {r2, r3, ip, lr}\n"
-        "stmiami r0!, {r2, r3}\n"
-        "ldmfd sp!, {lr}\n"
-        "lsls r1, r1, #2\n"
-        "strcs r2, [r0], #4\n"
-        "bxeq lr\n"
-        "strhmi r2, [r0], #2\n"
-        "tst r1, #1073741824\n"
-        "strbne r2, [r0], #1\n"
-        "bx lr\n");
+    stmfd sp!, {lr}
+    mov r3, r2
+    mov ip, r2
+    mov lr, r2
+    subs r1, r1, #32
+L_2f83dc
+    stmiacs r0!, {r2, r3, ip, lr}
+    stmiacs r0!, {r2, r3, ip, lr}
+    subscs r1, r1, #32
+    bcs L_2f83dc
+    lsls r1, r1, #28
+    stmiacs r0!, {r2, r3, ip, lr}
+    stmiami r0!, {r2, r3}
+    ldmfd sp!, {lr}
+    lsls r1, r1, #2
+    strcs r2, [r0], #4
+    bxeq lr
+    strhmi r2, [r0], #2
+    tst r1, #1073741824
+    strbne r2, [r0], #1
+    bx lr
 }
 
-// (aligns the destination; an aligned source goes on in __rt_memcpy_w)
+// (aligns the destination; __asm an aligned source goes on in __rt_memcpy_w)
 // 0x002F85E4 | libgarden [tier A]
-extern "C" __attribute__((naked)) void* memcpy(void* destination, const void* source, size_t size)
+extern "C" void* memcpy(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "cmp r2, #3\n"
-        "bls _memcpy_lastbytes\n"
-        "ands ip, r0, #3\n"
-        "beq .L2f8618\n"
-        "ldrb r3, [r1], #1\n"
-        "cmp ip, #2\n"
-        "add r2, r2, ip\n"
-        "ldrbls ip, [r1], #1\n"
-        "strb r3, [r0], #1\n"
-        "ldrbcc r3, [r1], #1\n"
-        "strbls ip, [r0], #1\n"
-        "sub r2, r2, #4\n"
-        "strbcc r3, [r0], #1\n"
-        ".L2f8618:\n"
-        "ands r3, r1, #3\n"
-        "beq __rt_memcpy_w\n"
-        "subs r2, r2, #8\n"
-        ".L2f8624:\n"
-        "bcc .L2f863c\n"
-        "ldr r3, [r1], #4\n"
-        "subs r2, r2, #8\n"
-        "ldr ip, [r1], #4\n"
-        "stmia r0!, {r3, ip}\n"
-        "b .L2f8624\n"
-        ".L2f863c:\n"
-        "adds r2, r2, #4\n"
-        "ldrpl r3, [r1], #4\n"
-        "strpl r3, [r0], #4\n"
-        "b _memcpy_lastbytes\n");
+    IMPORT _memcpy_lastbytes
+    IMPORT __rt_memcpy_w
+    cmp r2, #3
+    bls _memcpy_lastbytes
+    ands ip, r0, #3
+    beq L_2f8618
+    ldrb r3, [r1], #1
+    cmp ip, #2
+    add r2, r2, ip
+    ldrbls ip, [r1], #1
+    strb r3, [r0], #1
+    ldrbcc r3, [r1], #1
+    strbls ip, [r0], #1
+    sub r2, r2, #4
+    strbcc r3, [r0], #1
+L_2f8618
+    ands r3, r1, #3
+    beq __rt_memcpy_w
+    subs r2, r2, #8
+L_2f8624
+    bcc L_2f863c
+    ldr r3, [r1], #4
+    subs r2, r2, #8
+    ldr ip, [r1], #4
+    stmia r0!, {r3, ip}
+    b L_2f8624
+L_2f863c
+    adds r2, r2, #4
+    ldrpl r3, [r1], #4
+    strpl r3, [r0], #4
+    b _memcpy_lastbytes
 }
 
 // 0x002F864C | nintendogs:bytes [tier B]
-extern "C" __attribute__((naked)) void _memcpy_lastbytes(void* destination, const void* source, size_t size)
+extern "C" __asm void _memcpy_lastbytes(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "lsls r2, r2, #31\n"
-        "ldrbcs r3, [r1], #1\n"
-        "ldrbcs ip, [r1], #1\n"
-        "ldrbmi r2, [r1], #1\n"
-        "strbcs r3, [r0], #1\n"
-        "strbcs ip, [r0], #1\n"
-        "strbmi r2, [r0], #1\n"
-        "bx lr\n");
+    lsls r2, r2, #31
+    ldrbcs r3, [r1], #1
+    ldrbcs ip, [r1], #1
+    ldrbmi r2, [r1], #1
+    strbcs r3, [r0], #1
+    strbcs ip, [r0], #1
+    strbmi r2, [r0], #1
+    bx lr
 }
 
 // 0x002FBC00 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) void __rt_memcpy_w(void* destination, const void* source, size_t size)
+extern "C" __asm void __rt_memcpy_w(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "subs r2, r2, #32\n"
-        "bcc .L2fbc34\n"
-        "ldm r1!, {r3, r4, r5, r6}\n"
-        "pld [r1, #64]\n"
-        "ldm r1!, {r7, r8, r9, sl}\n"
-        ".L2fbc18:\n"
-        "stmia r0!, {r3, r4, r5, r6}\n"
-        "subs r2, r2, #32\n"
-        "stmia r0!, {r7, r8, r9, sl}\n"
-        "ldmcs r1!, {r3, r4, r5, r6}\n"
-        "pld [r1, #64]\n"
-        "ldmcs r1!, {r7, r8, r9, sl}\n"
-        "bcs .L2fbc18\n"
-        ".L2fbc34:\n"
-        "lsls ip, r2, #28\n"
-        "ldmcs r1!, {r3, r4, ip, lr}\n"
-        "stmiacs r0!, {r3, r4, ip, lr}\n"
-        "ldmmi r1!, {r3, r4}\n"
-        "stmiami r0!, {r3, r4}\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, lr}\n"
-        "lsls ip, r2, #30\n"
-        "ldrcs r3, [r1], #4\n"
-        "strcs r3, [r0], #4\n"
-        "bxeq lr\n"
-        "lsls r2, r2, #31\n"
-        "ldrhcs r3, [r1], #2\n"
-        "ldrbmi r2, [r1], #1\n"
-        "strhcs r3, [r0], #2\n"
-        "strbmi r2, [r0], #1\n"
-        "bx lr\n");
+    push {r4, r5, r6, r7, r8, r9, sl, lr}
+    subs r2, r2, #32
+    bcc L_2fbc34
+    ldm r1!, {r3, r4, r5, r6}
+    pld [r1, #64]
+    ldm r1!, {r7, r8, r9, sl}
+L_2fbc18
+    stmia r0!, {r3, r4, r5, r6}
+    subs r2, r2, #32
+    stmia r0!, {r7, r8, r9, sl}
+    ldmcs r1!, {r3, r4, r5, r6}
+    pld [r1, #64]
+    ldmcs r1!, {r7, r8, r9, sl}
+    bcs L_2fbc18
+L_2fbc34
+    lsls ip, r2, #28
+    ldmcs r1!, {r3, r4, ip, lr}
+    stmiacs r0!, {r3, r4, ip, lr}
+    ldmmi r1!, {r3, r4}
+    stmiami r0!, {r3, r4}
+    pop {r4, r5, r6, r7, r8, r9, sl, lr}
+    lsls ip, r2, #30
+    ldrcs r3, [r1], #4
+    strcs r3, [r0], #4
+    bxeq lr
+    lsls r2, r2, #31
+    ldrhcs r3, [r1], #2
+    ldrbmi r2, [r1], #1
+    strhcs r3, [r0], #2
+    strbmi r2, [r0], #1
+    bx lr
 }
 
 // 0x00301278 | nintendogs:callgraph [tier A]
-extern "C" __attribute__((naked)) void __rt_memclr(void* destination, size_t size)
+extern "C" __asm void __rt_memclr(void* destination, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "mov r2, #0\n"
-        "b _memset\n");
+    IMPORT _memset
+    mov r2, #0
+    b _memset
 }
 
 // (the fill value is a word with the byte four times)
 // 0x0030127C | nintendogs:bytes-fuzzy [tier B]
-extern "C" __attribute__((naked)) void _memset(void* destination, size_t size, int value)
+extern "C" __asm void _memset(void* destination, size_t size, int value)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "cmp r1, #4\n"
-        "bcc .L3012a4\n"
-        "ands ip, r0, #3\n"
-        "beq _memset_w\n"
-        "rsb ip, ip, #4\n"
-        "cmp ip, #2\n"
-        "strbne r2, [r0], #1\n"
-        "sub r1, r1, ip\n"
-        "strhge r2, [r0], #2\n"
-        "b _memset_w\n"
-        ".L3012a4:\n"
-        "lsls ip, r1, #31\n"
-        "strbcs r2, [r0], #1\n"
-        "strbcs r2, [r0], #1\n"
-        "strbmi r2, [r0], #1\n"
-        "bx lr\n");
+    IMPORT _memset_w
+    cmp r1, #4
+    bcc L_3012a4
+    ands ip, r0, #3
+    beq _memset_w
+    rsb ip, ip, #4
+    cmp ip, #2
+    strbne r2, [r0], #1
+    sub r1, r1, ip
+    strhge r2, [r0], #2
+    b _memset_w
+L_3012a4
+    lsls ip, r1, #31
+    strbcs r2, [r0], #1
+    strbcs r2, [r0], #1
+    strbmi r2, [r0], #1
+    bx lr
 }
 
 // (the body of memset)
 // 0x0015114C (name is ours)
-extern "C" __attribute__((naked)) void* memsetImpl(void* destination, int value, size_t size)
+extern "C" __asm void* memsetImpl(void* destination, int value, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "and r3, r1, #255\n"
-        "mov r1, r2\n"
-        "push {r0, lr}\n"
-        "orr r2, r3, r3, lsl #8\n"
-        "orr r2, r2, r2, lsl #16\n"
-        "bl _memset\n"
-        "pop {r0, pc}\n");
+    IMPORT _memset
+    and r3, r1, #255
+    mov r1, r2
+    push {r0, lr}
+    orr r2, r3, r3, lsl #8
+    orr r2, r2, r2, lsl #16
+    bl _memset
+    pop {r0, pc}
 }
 
 // 0x001401F0 | nintendogs:callgraph [tier A]
-extern "C" __attribute__((naked)) void __aeabi_memset(void* destination, size_t size, int value)
+extern "C" __asm void __aeabi_memset(void* destination, size_t size, int value)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "and r3, r2, #255\n"
-        "orr r2, r3, r3, lsl #8\n"
-        "orr r2, r2, r2, lsl #16\n"
-        "b _memset\n");
+    IMPORT _memset
+    and r3, r2, #255
+    orr r2, r3, r3, lsl #8
+    orr r2, r2, r2, lsl #16
+    b _memset
 }
 
 // (copies backwards when the areas overlap)
 // 0x0031C4E0 | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) void __rt_memmove(void* destination, const void* source, size_t size)
+extern "C" __asm void __rt_memmove(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "subs r3, r0, r1\n"
-        "cmpcs r2, r3\n"
-        "bls memcpy\n"
-        "cmp r2, #3\n"
-        "add r0, r0, r2\n"
-        "add r1, r1, r2\n"
-        "bls __memmove_lastfew\n"
-        "tst r0, #3\n"
-        ".L31c500:\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "subne r2, r2, #1\n"
-        "strbne r3, [r0, #-1]!\n"
-        "tst r0, #3\n"
-        "bne .L31c500\n"
-        "ands r3, r1, #3\n"
-        "beq __memmove_aligned\n"
-        "subs r2, r2, #8\n"
-        ".L31c520:\n"
-        "bcc .L31c53c\n"
-        "ldr r3, [r1, #-4]!\n"
-        "subs r2, r2, #8\n"
-        "ldr ip, [r1, #-4]!\n"
-        "str r3, [r0, #-4]!\n"
-        "str ip, [r0, #-4]!\n"
-        "b .L31c520\n"
-        ".L31c53c:\n"
-        "adds r2, r2, #4\n"
-        "ldrpl r3, [r1, #-4]!\n"
-        "strpl r3, [r0, #-4]!\n"
-        "b __memmove_lastfew\n");
+    IMPORT memcpy
+    IMPORT __memmove_lastfew
+    IMPORT __memmove_aligned
+    subs r3, r0, r1
+    cmpcs r2, r3
+    bls memcpy
+    cmp r2, #3
+    add r0, r0, r2
+    add r1, r1, r2
+    bls __memmove_lastfew
+    tst r0, #3
+L_31c500
+    ldrbne r3, [r1, #-1]!
+    subne r2, r2, #1
+    strbne r3, [r0, #-1]!
+    tst r0, #3
+    bne L_31c500
+    ands r3, r1, #3
+    beq __memmove_aligned
+    subs r2, r2, #8
+L_31c520
+    bcc L_31c53c
+    ldr r3, [r1, #-4]!
+    subs r2, r2, #8
+    ldr ip, [r1, #-4]!
+    str r3, [r0, #-4]!
+    str ip, [r0, #-4]!
+    b L_31c520
+L_31c53c
+    adds r2, r2, #4
+    ldrpl r3, [r1, #-4]!
+    strpl r3, [r0, #-4]!
+    b __memmove_lastfew
 }
 
 // 0x0031C54C | nintendogs:bytes [tier B]
-extern "C" __attribute__((naked)) void __memmove_lastfew(void* destinationEnd, const void* sourceEnd, size_t size)
+extern "C" __asm void __memmove_lastfew(void* destinationEnd, const void* sourceEnd, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "lsls r2, r2, #31\n"
-        "ldrbcs r3, [r1, #-1]!\n"
-        "ldrbcs ip, [r1, #-1]!\n"
-        "ldrbmi r2, [r1, #-1]\n"
-        "strbcs r3, [r0, #-1]!\n"
-        "strbcs ip, [r0, #-1]!\n"
-        "strbmi r2, [r0, #-1]\n"
-        "bx lr\n");
+    lsls r2, r2, #31
+    ldrbcs r3, [r1, #-1]!
+    ldrbcs ip, [r1, #-1]!
+    ldrbmi r2, [r1, #-1]
+    strbcs r3, [r0, #-1]!
+    strbcs ip, [r0, #-1]!
+    strbmi r2, [r0, #-1]
+    bx lr
 }
 
 // 0x0013A36C | nintendogs:bytes [tier A]
-extern "C" __attribute__((naked)) void __rt_memmove_w(void* destination, const void* source, size_t size)
+extern "C" __asm void __rt_memmove_w(void* destination, const void* source, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "subs r3, r0, r1\n"
-        "cmpcs r2, r3\n"
-        "bls __rt_memcpy_w\n"
-        "add r0, r0, r2\n"
-        "tst r0, #3\n"
-        "add r1, r1, r2\n"
-        ".L13a384:\n"
-        "subne r2, r2, #1\n"
-        "ldrbne r3, [r1, #-1]!\n"
-        "strbne r3, [r0, #-1]!\n"
-        "tst r0, #3\n"
-        "bne .L13a384\n"
-        "b __memmove_aligned\n");
+    IMPORT __rt_memcpy_w
+    IMPORT __memmove_aligned
+    subs r3, r0, r1
+    cmpcs r2, r3
+    bls __rt_memcpy_w
+    add r0, r0, r2
+    tst r0, #3
+    add r1, r1, r2
+L_13a384
+    subne r2, r2, #1
+    ldrbne r3, [r1, #-1]!
+    strbne r3, [r0, #-1]!
+    tst r0, #3
+    bne L_13a384
+    b __memmove_aligned
 }
 
 // 0x0013A398 | nintendogs:callgraph [tier C]
-extern "C" __attribute__((naked)) void __memmove_aligned(void* destinationEnd, const void* sourceEnd, size_t size)
+extern "C" __asm void __memmove_aligned(void* destinationEnd, const void* sourceEnd, size_t size)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "subs r2, r2, #16\n"
-        "bcc .L13a3b8\n"
-        "push {r4, lr}\n"
-        ".L13a3a4:\n"
-        "ldmdb r1!, {r3, r4, ip, lr}\n"
-        "subs r2, r2, #16\n"
-        "stmdb r0!, {r3, r4, ip, lr}\n"
-        "bcs .L13a3a4\n"
-        "pop {r4, lr}\n"
-        ".L13a3b8:\n"
-        "lsls r3, r2, #29\n"
-        "ldmdbcs r1!, {r3, ip}\n"
-        "stmdbcs r0!, {r3, ip}\n"
-        "ldrmi r3, [r1, #-4]!\n"
-        "strmi r3, [r0, #-4]!\n"
-        "tst r2, #3\n"
-        "bxeq lr\n"
-        "lsls r2, r2, #31\n"
-        "ldrhcs r3, [r1, #-2]!\n"
-        "ldrbmi r2, [r1, #-1]\n"
-        "strhcs r3, [r0, #-2]!\n"
-        "strbmi r2, [r0, #-1]\n"
-        "bx lr\n");
+    subs r2, r2, #16
+    bcc L_13a3b8
+    push {r4, lr}
+L_13a3a4
+    ldmdb r1!, {r3, r4, ip, lr}
+    subs r2, r2, #16
+    stmdb r0!, {r3, r4, ip, lr}
+    bcs L_13a3a4
+    pop {r4, lr}
+L_13a3b8
+    lsls r3, r2, #29
+    ldmdbcs r1!, {r3, ip}
+    stmdbcs r0!, {r3, ip}
+    ldrmi r3, [r1, #-4]!
+    strmi r3, [r0, #-4]!
+    tst r2, #3
+    bxeq lr
+    lsls r2, r2, #31
+    ldrhcs r3, [r1, #-2]!
+    ldrbmi r2, [r1, #-1]
+    strhcs r3, [r0, #-2]!
+    strbmi r2, [r0, #-1]
+    bx lr
 }
 
 // (falls into memsetImpl)

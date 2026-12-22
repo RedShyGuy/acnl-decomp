@@ -92,9 +92,9 @@ public:
     };
 
     // (inline)
-    explicit ResShader(const void* pData = nullptr) : m_pData(static_cast<const ResShaderData*>(pData)) {}
+    explicit ResShader(const void* pData = NULL) : m_pData(static_cast<const ResShaderData*>(pData)) {}
     const ResShaderData* ptr() const { return m_pData; }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     u32 GetTypeInfo() const { return m_pData->typeInfo; }
 
     // the memory of the binary freed, the program registers forgotten
@@ -112,7 +112,7 @@ class ResReferenceShader : public ResShader
 {
 public:
     // (inline)
-    explicit ResReferenceShader(const void* pData = nullptr) : ResShader(pData) {}
+    explicit ResReferenceShader(const void* pData = NULL) : ResShader(pData) {}
     const ResReferenceShaderData* ptr() const { return static_cast<const ResReferenceShaderData*>(m_pData); }
     ResReferenceShaderData* ptr() { return const_cast<ResReferenceShaderData*>(static_cast<const ResReferenceShaderData*>(m_pData)); }
 };
@@ -122,7 +122,7 @@ class ResBinaryShader : public ResShader
 {
 public:
     // (inline)
-    explicit ResBinaryShader(const void* pData = nullptr) : ResShader(pData) {}
+    explicit ResBinaryShader(const void* pData = NULL) : ResShader(pData) {}
     const ResBinaryShaderData* ptr() const { return static_cast<const ResBinaryShaderData*>(m_pData); }
     ResBinaryShaderData* ptr() { return const_cast<ResBinaryShaderData*>(static_cast<const ResBinaryShaderData*>(m_pData)); }
     // (inline) a program description
@@ -137,7 +137,7 @@ class ResShaderSymbol
 {
 public:
     // (inline)
-    explicit ResShaderSymbol(const void* pData = nullptr) : m_pData(static_cast<const ResShaderSymbolData*>(pData)) {}
+    explicit ResShaderSymbol(const void* pData = NULL) : m_pData(static_cast<const ResShaderSymbolData*>(pData)) {}
     const ResShaderSymbolData* ptr() const { return m_pData; }
     const char* GetName() const { return m_pData->name.To<char>(); }
 
@@ -149,7 +149,7 @@ class ResShaderProgramDescription
 {
 public:
     // (inline)
-    explicit ResShaderProgramDescription(const void* pData = nullptr)
+    explicit ResShaderProgramDescription(const void* pData = NULL)
         : m_pData(static_cast<const ResShaderProgramDescriptionData*>(pData))
     {
     }

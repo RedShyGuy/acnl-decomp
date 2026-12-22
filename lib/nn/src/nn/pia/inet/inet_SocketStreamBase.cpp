@@ -29,14 +29,14 @@ nn::pia::inet::SocketStreamBase::SocketStreamBase()
 {
     memset(m_Buffer, 0, sizeof(m_Buffer));
     m_IsStarted = false;
-    m_pSocket = nullptr;
+    m_pSocket = NULL;
 }
 
 // 0x003E8000 | fefates:bytes
 // 0x003E7FE4 (deleting dtor)
 nn::pia::inet::SocketStreamBase::~SocketStreamBase()
 {
-    m_pSocket = nullptr;
+    m_pSocket = NULL;
 }
 
 } // namespace inet

@@ -92,7 +92,7 @@ bool Func76A4E0(const SvFgName* item); // 0x0076A4E0
 // the item of the unit can be taken off the furniture
 bool Func76B044(const SvFgName* item); // 0x0076B044
 // the kind of the remake of an item (Func76C5F8; names are ours)
-enum RemakeKind : u8
+enum RemakeKind
 {
     REMAKE_KIND_UNKNOWN_1 = 1, // the remakes 1..7
     REMAKE_KIND_METAL = 2,     // gold or silver (Func76CF84)

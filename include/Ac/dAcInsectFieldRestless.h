@@ -14,7 +14,7 @@ class AcInsectFieldRestless : public ::AcInsectFieldBase
 {
 public:
     // what is at a unit (GetUnitKind)
-    enum UnitKind : u8
+    enum UnitKind
     {
         UNIT_KIND_FREE = 1,
         UNIT_KIND_BLOCKED_FAR = 2,
@@ -26,7 +26,7 @@ public:
     virtual ~AcInsectFieldRestless(); // 0x003246BC slot 0x00
     // 0x003246A4 slot 0x04 (deleting dtor)
     // AcInsectFieldBase::UpdateGround; a blocked insect may stay on the part units, else it goes back on x / z
-    bool UpdateGround() override; // 0x00323C00 slot 0xC8
+    bool UpdateGround(); // 0x00323C00 slot 0xC8
     // the base position falls with the ground distance behind it (in m_PrevRotation.y + half a turn); always: also
     // when the ground there is more than a unit lower
     virtual void UpdateFall(f32 distance, bool always); // 0x00323AB4 slot 0xE0

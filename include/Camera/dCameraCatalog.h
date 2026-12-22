@@ -11,12 +11,12 @@ class CameraCatalog : public ::CameraBase
 {
 public:
     CameraCatalog(); // 0x0022C010
-    ~CameraCatalog() override; // 0x0022C07C slot 0x00
+    ~CameraCatalog(); // 0x0022C07C slot 0x00
     // 0x0022C078 (deleting dtor)
     // (both slots: the fixed projection)
-    const g3d::Camera::PerspectiveParam* InitPerspectiveParam() override; // 0x0071430C slot 0x08
-    const g3d::Camera::PerspectiveParam* GetPerspectiveParam() const override; // 0x00714318 slot 0x0C
-    void Update() override; // 0x0022C00C slot 0x10
+    const g3d::Camera::PerspectiveParam* InitPerspectiveParam(); // 0x0071430C slot 0x08
+    const g3d::Camera::PerspectiveParam* GetPerspectiveParam() const; // 0x00714318 slot 0x0C
+    void Update(); // 0x0022C00C slot 0x10
 
     // the placement after the construction and the projection
     static const Setting s_DefaultSetting;

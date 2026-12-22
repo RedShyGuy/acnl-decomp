@@ -8,7 +8,7 @@
 #include "nn/nex/nex_ProtocolCallContext.h"
 #include "nn/nex/nex_StepSequenceJob.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {

@@ -45,7 +45,7 @@ bool nn::nex::StreamManager::Initialize(unsigned short port, unsigned char strea
             return false;
         }
     }
-    if (!m_pStream->StartListen(streamPort, nullptr) && ((flags & FLAG_FIXED_PORTS) || !m_pStream->StartListen(0, nullptr))) {
+    if (!m_pStream->StartListen(streamPort, NULL) && ((flags & FLAG_FIXED_PORTS) || !m_pStream->StartListen(0, NULL))) {
         return false;
     }
     m_IsInitialized = true;
@@ -69,7 +69,7 @@ void nn::nex::StreamManager::AssociateSecureStream(nn::nex::ConnectionOrientedSt
 }
 
 // 0x0036E6C4
-nn::nex::StreamManager::StreamManager(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport) : m_pBroker(nullptr), m_pTransport(pTransport), m_Type(type)
+nn::nex::StreamManager::StreamManager(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport) : m_pBroker(NULL), m_pTransport(pTransport), m_Type(type)
 {
     Network::AcquireInstance();
     if (s_KeySuffix != 0) {
@@ -89,7 +89,7 @@ nn::nex::StreamManager::StreamManager(nn::nex::Stream::Type type, nn::nex::RootT
     m_pConnectionManager = new ConnectionManager(this, static_cast<Job::JobType>(CONNECTION_JOB_TYPE), true, false);
     m_pConnectionManager->AttachStream(m_pStream, true);
     m_IsInitialized = false;
-    m_pSecureStream = nullptr;
+    m_pSecureStream = NULL;
     m_TransportPort = 0;
 }
 
@@ -97,19 +97,19 @@ nn::nex::StreamManager::StreamManager(nn::nex::Stream::Type type, nn::nex::RootT
 // 0x0036E978 (deleting dtor)
 nn::nex::StreamManager::~StreamManager()
 {
-    if (m_pSecureStream != nullptr) {
+    if (m_pSecureStream != NULL) {
         delete m_pSecureStream;
-        m_pSecureStream = nullptr;
+        m_pSecureStream = NULL;
     }
     if (m_IsInitialized) {
         m_pStream->StopListen();
         m_pTransport->StopListen(m_TransportPort);
         m_IsInitialized = false;
     }
-    if (m_pStream != nullptr) {
+    if (m_pStream != NULL) {
         m_pStream->Terminate();
         delete m_pStream;
-        m_pStream = nullptr;
+        m_pStream = NULL;
     }
     delete m_pConnectionManager;
     delete m_pBroker;

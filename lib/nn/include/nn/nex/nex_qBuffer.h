@@ -15,14 +15,14 @@ public:
     static const u32 MIN_CAPACITY = 10;
 
     // (inline)
-    qBuffer() : m_pStorage(nullptr), m_pBegin(nullptr), m_pEnd(nullptr), m_pStorageEnd(nullptr), m_ReservedSize(0) {}
+    qBuffer() : m_pStorage(NULL), m_pBegin(NULL), m_pEnd(NULL), m_pStorageEnd(NULL), m_ReservedSize(0) {}
     qBuffer(const nn::nex::qBuffer& other); // 0x003D3DAC | fefates:bytes [tier B]
     qBuffer(unsigned int capacity, unsigned int reservedSize); // 0x003D3E60 | fefates:bytes [tier B]
     virtual ~qBuffer(); // 0x003D3F20 slot 0x00 | fefates:bytes
     // 0x003D3EAC slot 0x04 | fefates:bytes (deleting dtor)
 
     // new storage of the capacity (the content is lost)
-    DECOMP_NOINLINE void initialize(unsigned int capacity); // 0x003D3BD0 | fefates:bytes [tier B]
+    void initialize(unsigned int capacity); // 0x003D3BD0 | fefates:bytes [tier B]
     void clear(); // 0x003D3C38 | fefates:bytes [tier B]
     // new storage of at least the capacity (a multiple of half the old one) with the prefix and the
     // old content

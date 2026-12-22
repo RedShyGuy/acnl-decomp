@@ -33,11 +33,11 @@ public:
     // most width wide (and the text box) and maxLineLength characters long (0: any)
     void Setup(nw::lyt::TextBox* textBox, u32 maxLineLength, bool isFixedWidth, f32 width); // 0x00522688
     // the line of the character (the last line if it is behind); its column in column (if not NULL)
-    DECOMP_NOINLINE s32 GetLineOfIndex(s32 index, s32* column); // 0x00522720
+    s32 GetLineOfIndex(s32 index, s32* column); // 0x00522720
     // the number of characters of the line (-1: no such line)
     s32 GetLineLength(s32 line); // 0x00522814
     // the start of the line (-1: no such line)
-    DECOMP_NOINLINE s32 GetLineStartChecked(s32 line); // 0x00522884
+    s32 GetLineStartChecked(s32 line); // 0x00522884
     // the character c still fits into the lines when it is put at pos (isReplace: in place of the character there;
     // isCounted: its width counts); the characters behind it may move down to the next lines
     bool CanInsert(s32 pos, u16 c, bool isReplace, bool isCounted); // 0x005228E0

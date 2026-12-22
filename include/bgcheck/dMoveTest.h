@@ -16,7 +16,7 @@ struct MoveTest
 {
     // the side of the moving actor that a hit touched (by the direction of the contact normal relative to the facing
     // of the actor: front within 0x2100 on both sides, back within 0x2000) and the raise onto the ground
-    enum Flag : u32
+    enum Flag
     {
         HIT_FRONT = 1 << 0,
         HIT_SIDE_PLUS = 1 << 1,  // 0x2100..0x5FFF to the facing
@@ -28,7 +28,7 @@ struct MoveTest
     // a hit of the last test: the normal of its first contact and the group of the body
     struct Hit
     {
-        DECOMP_NOINLINE Hit(); // 0x006153B8
+        Hit(); // 0x006153B8
 
         nn::math::VEC3 normal; // 0x0
         u32 group;             // 0xC
@@ -37,7 +37,7 @@ struct MoveTest
     MoveTest(); // 0x006153BC
     ~MoveTest() {}
     // forgets the hits of the last test
-    DECOMP_NOINLINE void Reset(); // 0x006153A4
+    void Reset(); // 0x006153A4
     // the default mask of the test
     static u32 GetDefaultMask(); // 0x00615238
     // a body of the group with the radius moves from from to *to; *to becomes the end position (pushed out of what it
@@ -62,19 +62,19 @@ extern collision::World g_GroundWallWorld;
 
 // the cylinders of the field objects in rect into world: the items with a collision radius (fgobj::FgModel) and the
 // snowmen
-DECOMP_NOINLINE void AddFgCylinders(collision::World* world, const FieldRect* rect); // 0x007083EC
+void AddFgCylinders(collision::World* world, const FieldRect* rect); // 0x007083EC
 // the walls of the units in rect into world; returns their number (flags is not read)
-DECOMP_NOINLINE u32 AddGroundWalls(collision::World* world, const FieldRect* rect, u32 flags); // 0x00708B50
+u32 AddGroundWalls(collision::World* world, const FieldRect* rect, u32 flags); // 0x00708B50
 // the rectangle of units around a movement from from to to (half a step more at both ends, one unit more on all
 // sides)
-DECOMP_NOINLINE FieldRect MakeTestRect(const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x006150A4
+FieldRect MakeTestRect(const nn::math::VEC3* from, const nn::math::VEC3* to); // 0x006150A4
 // the push out of the hits (num of them, size bytes) for a sphere at center: the deepest contact per normal; one
 // normal pushes along it, more push along the middle of their pushes by the deepest one (only in x and z)
-DECOMP_NOINLINE void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 size, s32 num,
+void ResolveHits(nn::math::VEC3* out, const collision::World::Hit* hits, u32 size, s32 num,
                                  const nn::math::VEC3* center, u32 group); // 0x007086E8
 // the hits that count for a body of the group at center into out (outSize bytes): sorted by the group of their body
 // (field objects, MoveBg, guard boxes, walls, upper walls, the rest), without the hits that some stages ignore; their
 // number
-DECOMP_NOINLINE s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::Hit* hits, u32 size, s32 num,
+s32 FilterHits(collision::World::Hit* out, u32 outSize, const collision::World::Hit* hits, u32 size, s32 num,
                                const nn::math::VEC3* center, u32 group); // 0x007095C4
 } // namespace bgcheck

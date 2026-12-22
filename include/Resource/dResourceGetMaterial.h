@@ -16,12 +16,12 @@ public:
     ResourceGetMaterial(); // 0x002FCF7C
     virtual ~ResourceGetMaterial(); // 0x002FD058 slot 0x00
     // 0x002FD01C (deleting dtor)
-    bool Create(const char* path) override; // 0x002FCD80 slot 0x08
-    void Destroy() override; // 0x002FCF08 slot 0x0C
-    void Update(const nn::math::MTX34& matrix) override; // 0x004EE384 slot 0x10
+    bool Create(const char* path); // 0x002FCD80 slot 0x08
+    void Destroy(); // 0x002FCF08 slot 0x0C
+    void Update(const nn::math::MTX34& matrix); // 0x004EE384 slot 0x10
     // empty
-    void UpdateFrames() override; // 0x002FCD6C slot 0x14
-    void AddToScene() override; // 0x004EE9E0 slot 0x18
+    void UpdateFrames(); // 0x002FCD6C slot 0x14
+    void AddToScene(); // 0x004EE9E0 slot 0x18
 
     g3d::SkeletalModel m_Model;        // 0x04
     g3d::MaterialAnim m_MaterialAnim;  // 0x10

@@ -11,7 +11,7 @@ class TaskBase;
 class TaskClassID
 {
 public:
-    enum Type : u8
+    enum Type
     {
         TYPE_INVALID = 0,
         TYPE_STRING = 1,
@@ -23,27 +23,27 @@ public:
     typedef TaskBase* (*StringFactoryFunc)(const char* name, const TaskConstructArg& arg);
     typedef TaskBase* (*IntFactoryFunc)(s32 id, const TaskConstructArg& arg);
 
-    TaskClassID() : mType(TYPE_INVALID), mFactory(nullptr) {}
+    TaskClassID() : mType(TYPE_INVALID), mFactory(NULL) {}
     TaskClassID(FactoryFunc factory) : mType(TYPE_FACTORY), mFactory(factory) {}
 
     // the task (NULL if it cannot be made)
-    DECOMP_NOINLINE TaskBase* create(const TaskConstructArg& arg) const // 0x0074A86C | nintendogs:bytes [tier A]
+    TaskBase* create(const TaskConstructArg& arg) const // 0x0074A86C | nintendogs:bytes [tier A]
     {
         switch (mType) {
         case TYPE_STRING:
-            if (s_StringFactory != nullptr) {
+            if (s_StringFactory != NULL) {
                 return s_StringFactory(mString, arg);
             }
-            return nullptr;
+            return NULL;
         case TYPE_FACTORY:
             return mFactory(arg);
         case TYPE_INT:
-            if (s_IntFactory != nullptr) {
+            if (s_IntFactory != NULL) {
                 return s_IntFactory(mInt, arg);
             }
-            return nullptr;
+            return NULL;
         default:
-            return nullptr;
+            return NULL;
         }
     }
 

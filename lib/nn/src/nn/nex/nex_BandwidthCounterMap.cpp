@@ -14,9 +14,9 @@ nn::nex::BandwidthCounterMap::~BandwidthCounterMap()
 {
     for (qMap<u32, IOBandwidthCounter*>::iterator it = m_Counters.begin(); it != m_Counters.end(); ++it) {
         IOBandwidthCounter* pCounter = it->second;
-        if (pCounter != nullptr) {
+        if (pCounter != NULL) {
             pCounter->~IOBandwidthCounter();
-            MemoryManager::FreeInline(pCounter);
+            MemoryManager::Free(pCounter);
         }
     }
     m_Counters.clear();
@@ -39,23 +39,3 @@ nn::nex::BandwidthCounterMap::IOBandwidthCounter* nn::nex::BandwidthCounterMap::
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// 0x008074E8 | fefates:callgraph [tier C]
-template <>
-DECOMP_NOINLINE __rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>,
-          std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::iterator
-__rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>,
-          std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::erase(iterator first, iterator last)
-{
-    // (erase(it) inline)
-    return EraseRangeAllInline(first, last);
-}
-} // namespace __rw
-
-namespace __rw {
-// the functions of the tree of the counters
-// 0x00807C44 (name is ours)
-template void __rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::_C_erase(Node* pNode);
-// 0x00807C80 (name is ours)
-template __rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::iterator __rb_tree<u32, std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, __select1st<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>, u32>, std::less<u32>, nn::nex::MemAllocator<std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*> > >::_C_insert(Node* pNode, Node* pParent, const std::pair<const u32, nn::nex::BandwidthCounterMap::IOBandwidthCounter*>& value);
-} // namespace __rw

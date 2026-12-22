@@ -22,10 +22,10 @@ public:
     };
 
     // the relay server goes to the NAT traversal engine; false if it is unknown
-    DECOMP_NOINLINE bool SetRelayAddress(); // 0x00393800 | fefates:bytes-fuzzy [tier B]
+    bool SetRelayAddress(); // 0x00393800 | fefates:bytes-fuzzy [tier B]
     void ResolvedRelayInfo(); // 0x00393950 | fefates:bytes-fuzzy [tier B]
     // the relay is not used
-    DECOMP_NOINLINE static void FailResolvedRelayInfo(); // 0x00393B34 | fefates:callgraph [tier C]
+    static void FailResolvedRelayInfo(); // 0x00393B34 | fefates:callgraph [tier C]
 
     u8 m_Unknown0x68[0x18];  // 0x68
     DateTime m_ServerTime;   // 0x80

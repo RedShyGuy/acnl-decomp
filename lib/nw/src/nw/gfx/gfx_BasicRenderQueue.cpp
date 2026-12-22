@@ -7,7 +7,7 @@
 namespace nw {
 namespace gfx {
 template <typename TElement, typename TContainer, typename TKeyFactory>
-const TypeInfo BasicRenderQueue<TElement, TContainer, TKeyFactory>::s_TypeInfo(nullptr);
+const TypeInfo BasicRenderQueue<TElement, TContainer, TKeyFactory>::s_TypeInfo(NULL);
 
 // (the type info is set by a static initializer of the game)
 template const TypeInfo RenderQueue::s_TypeInfo;

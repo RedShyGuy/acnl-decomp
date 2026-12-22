@@ -8,6 +8,9 @@ namespace nex {
 class UserContext
 {
 public:
+    UserContext() {}
+    ~UserContext() {}
+
     union
     {
         u32 m_Value;

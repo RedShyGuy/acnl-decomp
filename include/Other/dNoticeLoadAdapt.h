@@ -27,10 +27,10 @@ public:
     virtual ~NoticeLoadAdapt(); // 0x003028E8 slot 0x00
     // 0x0029CED8 slot 0x04 (deleting dtor)
     // (the bodies of the sexes lie elsewhere in the program)
-    s32 GetSex() override; // 0x0071C100 slot 0x8C
-    s32 GetSpeakerSex() override; // 0x0071C108 slot 0x90
-    void GetTag5_0(script::IWord* word) override; // 0x0029CE84 slot 0x94
-    void GetTag5_1(script::IWord* word) override; // 0x0029CE94 slot 0x98
+    s32 GetSex(); // 0x0071C100 slot 0x8C
+    s32 GetSpeakerSex(); // 0x0071C108 slot 0x90
+    void GetTag5_0(script::IWord* word); // 0x0029CE84 slot 0x94
+    void GetTag5_1(script::IWord* word); // 0x0029CE94 slot 0x98
 
     // the mail system works with this receiver / ends / its phrase (the words of the tags)
     void Begin(); // 0x003027BC

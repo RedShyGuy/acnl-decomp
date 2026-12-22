@@ -41,7 +41,7 @@ public:
     // (inline; name is ours) the offset of the samples in the file (0: no file)
     u32 GetSampleDataOffset() const
     {
-        if (m_pHeader == nullptr) {
+        if (m_pHeader == NULL) {
             return 0;
         }
         return m_pInfoBlockBody->GetStreamSoundInfo()->sampleDataReference.offset + (m_pHeader->GetDataBlockOffset() + 8);

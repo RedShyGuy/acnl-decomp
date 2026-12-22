@@ -1,8 +1,8 @@
 #include "asr/asr_Network.h"
 #include "asr/asr_Language.h"
 #include "asr/asr_Frontend.h"
-#include <cstdint>
-#include <cstring>
+#include <stdint.h>
+#include <string.h>
 
 // Setting up: the files of the recognizer and the search network of a word list.
 namespace asr {
@@ -87,7 +87,7 @@ enum FileKind
 
 const char s_SilenceName[] = "sil";
 
-DECOMP_ALWAYS_INLINE const char* SkipSeparators(const char* p, const char* end)
+inline const char* SkipSeparators(const char* p, const char* end)
 {
     while (p < end && (*p == ' ' || *p == '\t' || *p == '_')) {
         p++;
@@ -95,7 +95,7 @@ DECOMP_ALWAYS_INLINE const char* SkipSeparators(const char* p, const char* end)
     return p;
 }
 
-DECOMP_ALWAYS_INLINE void LanguageTablesClear(Recognizer* rec, u8 language)
+inline void LanguageTablesClear(Recognizer* rec, u8 language)
 {
     if (language == 9) {
         memset(rec->koreanTables, 0, 0x1594);
@@ -106,7 +106,7 @@ DECOMP_ALWAYS_INLINE void LanguageTablesClear(Recognizer* rec, u8 language)
     }
 }
 
-DECOMP_ALWAYS_INLINE s32 LanguageTablesLoad(Recognizer* rec, u8 language, const File* file)
+inline s32 LanguageTablesLoad(Recognizer* rec, u8 language, const File* file)
 {
     if (language == 9) {
         return KoreanLoad(language, file, reinterpret_cast<KoreanTables*>(rec->koreanTables)) == -1 ? -1 : 0;
@@ -270,7 +270,7 @@ DECOMP_ALWAYS_INLINE s32 LanguageTablesLoad(Recognizer* rec, u8 language, const 
     return 0;
 }
 
-DECOMP_ALWAYS_INLINE bool LanguageTablesReady(Recognizer* rec, u8 language)
+inline bool LanguageTablesReady(Recognizer* rec, u8 language)
 {
     if (reinterpret_cast<WesternTables*>(rec->westernTables)->info != NULL) {
         return true;
@@ -282,7 +282,7 @@ DECOMP_ALWAYS_INLINE bool LanguageTablesReady(Recognizer* rec, u8 language)
 
 // a debug message of the library, empty in this build (armlink folded it with another empty function)
 // 0x0014E1EC (folded)
-DECOMP_NOIPA void DebugMessage(s32, u32)
+void DebugMessage(s32, u32)
 {
     // empty (in the original too)
 }

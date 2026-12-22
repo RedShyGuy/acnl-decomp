@@ -61,7 +61,7 @@ f32 s_PushRatios[5][5] = {
 };
 
 // the other body touched the body: its groups are noted, the functor of the body is called
-DECOMP_ALWAYS_INLINE void Touch(ObjcBody* body, ObjcBody* other)
+inline void Touch(ObjcBody* body, ObjcBody* other)
 {
     body->m_TouchedGroups |= other->m_Group;
     if (body->m_pFunctor != NULL) {
@@ -70,7 +70,7 @@ DECOMP_ALWAYS_INLINE void Touch(ObjcBody* body, ObjcBody* other)
 }
 
 // the push of the body grows to include x, z
-DECOMP_ALWAYS_INLINE void AddPush(ObjcBody* body, f32 x, f32 z)
+inline void AddPush(ObjcBody* body, f32 x, f32 z)
 {
     body->m_ContactNum++;
     if (body->m_BoundsMin.x >= x) {

@@ -11,7 +11,7 @@ struct ReturnPoint
     {
         Clear();
     }
-    DECOMP_EMIT_COPY void Clear() // 0x005B4C18
+    void Clear() // 0x005B4C18
     {
         stage = NAME_NONE;
         action = 0;
@@ -56,13 +56,13 @@ public:
     }
 
     // starts the scene change to the stage; false while another transition runs
-    DECOMP_NOINLINE bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B5864 | libgarden [tier A]
+    bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B5864 | libgarden [tier A]
     // stores the position of the player (or the entrance it came from) as the return point
     void SetReturnParam(); // 0x005B64AC | libgarden [tier A]
 
     void AddHandle(s32 handle); // 0x005B57D0
     // whether the handle was added (an inline function of the original; its copy lies in the shared code)
-    DECOMP_NOINLINE bool HasHandle(s32 handle) const // 0x00756CEC (name is ours)
+    bool HasHandle(s32 handle) const // 0x00756CEC (name is ours)
     {
         for (s32 i = 0; i < m_HandleCount; i++) {
             if (m_Handles[i] == handle) {
@@ -81,14 +81,14 @@ public:
     bool GetExitPoint(ExitPoint* pPoint, u32 index) const; // 0x005B5B68
     bool TransitionByEntrance(u32 index, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B5D14
     // out to the stage of the structure, in front of it (offset added)
-    DECOMP_NOINLINE bool TransitionToStructure(u8 structure, const nn::math::VEC3_* offset, const math::Angle16Vec3* rotation, u8 typeA,
+    bool TransitionToStructure(u8 structure, const nn::math::VEC3_* offset, const math::Angle16Vec3* rotation, u8 typeA,
                                u8 faderA, u8 typeB, u8 faderB); // 0x005B5D58
     // out of the building of the stage (NAME_NONE: the current one) in front of its structure
-    DECOMP_NOINLINE bool TransitionFromStructure(u8 typeA, u8 faderA, u8 typeB, u8 faderB, Name stage); // 0x005B6054
-    DECOMP_NOINLINE bool TransitionTo(Name stage, const nn::math::VEC3_* position, const math::Angle16Vec3* rotation, u32 action, u8 typeA,
+    bool TransitionFromStructure(u8 typeA, u8 faderA, u8 typeB, u8 faderB, Name stage); // 0x005B6054
+    bool TransitionTo(Name stage, const nn::math::VEC3_* position, const math::Angle16Vec3* rotation, u32 action, u8 typeA,
                       u8 faderA, u8 typeB, u8 faderB); // 0x005B6660
     // out in front of the house of a village player
-    DECOMP_NOINLINE bool TransitionToPlayerHouse(u8 owner, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B66FC
+    bool TransitionToPlayerHouse(u8 owner, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B66FC
     // the stage with the start positions of the four players (the own player starts at its position)
     bool TransitionWithStartPositions(Name stage, u32 action, u32 startAction, const nn::math::VEC3_* position0,
                                       const math::Angle16* rotation0, const nn::math::VEC3_* position1,
@@ -96,7 +96,7 @@ public:
                                       const math::Angle16* rotation2, const nn::math::VEC3_* position3,
                                       const math::Angle16* rotation3, u8 typeA, u8 faderA, u8 typeB,
                                       u8 faderB); // 0x005B6820
-    DECOMP_NOINLINE bool TransitionWithStartPositions(Name stage, u32 hostAction, u32 startHostAction, u32 guestAction,
+    bool TransitionWithStartPositions(Name stage, u32 hostAction, u32 startHostAction, u32 guestAction,
                                       u32 startGuestAction, const nn::math::VEC3_* position0,
                                       const math::Angle16* rotation0, const nn::math::VEC3_* position1,
                                       const math::Angle16* rotation1, const nn::math::VEC3_* position2,
@@ -104,14 +104,14 @@ public:
                                       const math::Angle16* rotation3, u8 typeA, u8 faderA, u8 typeB,
                                       u8 faderB); // 0x005B6848
     // out of an island hut back to the field of the tour
-    DECOMP_NOINLINE bool TransitionFromTourHut(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6944
+    bool TransitionFromTourHut(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6944
     // to the return point, or without one into the own house; both reset the wait of the network game
     bool ReturnOrGoHome(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6AA0
     // the same, but going home does not reset the wait
     bool ReturnOrGoHomeKeepWait(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6BCC
     // out in front of the structure that was entered last
-    DECOMP_NOINLINE bool TransitionToLastStructure(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6D30
-    DECOMP_NOINLINE bool TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6E60
+    bool TransitionToLastStructure(u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6D30
+    bool TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 faderA, u8 typeB, u8 faderB); // 0x005B6E60
 
     static const s32 HANDLE_MAX = 4;
 
@@ -136,11 +136,11 @@ extern nn::math::VEC3 s_HouseStartPosition;
 extern math::Angle16Vec3 s_ZeroRotation;
 
 // libgarden (copies in the shared area)
-DECOMP_NOINLINE DECOMP_NOIPA DECOMP_EMIT_COPY inline TransitionMgr* GetTransitionMgr() // 0x00308154 | libgarden [tier A]
+inline TransitionMgr* GetTransitionMgr() // 0x00308154 | libgarden [tier A]
 {
     return &s_TransitionMgr;
 }
-DECOMP_EMIT_COPY inline bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB) // 0x00304A60 | libgarden [tier A]
+inline bool Transition(Name stage, u8 typeA, u8 faderA, u8 typeB, u8 faderB) // 0x00304A60 | libgarden [tier A]
 {
     return s_TransitionMgr.Transition(stage, typeA, faderA, typeB, faderB);
 }

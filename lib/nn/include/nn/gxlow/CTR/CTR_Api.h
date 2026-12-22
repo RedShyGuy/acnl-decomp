@@ -5,7 +5,7 @@
 
 // the interrupts of the GPU module (3dbrew "GSP Shared Memory"; a C enum, the name is from the
 // symbols, the values after 3dbrew)
-enum nngxlowInterrupt : u8
+enum nngxlowInterrupt
 {
     NN_GXLOW_INTERRUPT_PSC0 = 0,
     NN_GXLOW_INTERRUPT_PSC1 = 1,

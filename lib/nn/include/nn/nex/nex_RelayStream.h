@@ -21,7 +21,7 @@ class RelayStream : public ::nn::nex::Stream
 {
 public:
     // the relay types (low 4 bits of the relay header flags)
-    enum RelayType : u8
+    enum RelayType
     {
         RELAY_TYPE_DATA = 0,
         RELAY_TYPE_PING = 1
@@ -34,8 +34,8 @@ public:
 
     // (inline in the constructor of SocketTransport)
     RelayStream()
-        : Stream(static_cast<Type>(TYPE)), m_pTransport(nullptr), m_RoutingTable(GetSettings(static_cast<Type>(1))->m_MaxSilenceTime * 3), m_Unknown0x40(-1),
-          m_Unknown0x44(-1), m_pPingCallback(nullptr)
+        : Stream(static_cast<Type>(TYPE)), m_pTransport(NULL), m_RoutingTable(GetSettings(static_cast<Type>(1))->m_MaxSilenceTime * 3), m_Unknown0x40(-1),
+          m_Unknown0x44(-1), m_pPingCallback(NULL)
     {
         m_PingContext.m_Value = 0;
     }

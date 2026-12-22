@@ -12,10 +12,10 @@ public:
     FlowerPickingBuilder(Field* field, sead::Random* random, TourData* tourData) : PeninsulaBuilder(field, random, tourData)
     {
     }
-    ~FlowerPickingBuilder() override;
-    void SetupBlocks() override;
-    void Setup1C() override;
-    void Setup20() override;
+    ~FlowerPickingBuilder();
+    void SetupBlocks();
+    void Setup1C();
+    void Setup20();
 };
 ASSERT_SIZE(FlowerPickingBuilder, 0x10);
 } // namespace isfactory

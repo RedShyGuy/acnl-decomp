@@ -37,7 +37,7 @@ public:
     typedef void (*ChannelCallback)(Channel* pChannel, ChannelCallbackStatus status, u32 userData); // (name is ours)
 
     // what an LFO changes (names are ours)
-    enum LfoTarget : u8
+    enum LfoTarget
     {
         LFO_TARGET_PITCH = 0,
         LFO_TARGET_VOLUME = 1,

@@ -18,7 +18,7 @@ public:
 
     virtual ~ObjectLeaf(); // 0x00592534 slot 0x00
     // 0x00592504 (deleting dtor)
-    s32 Execute() override; // 0x00592410 slot 0x20
+    s32 Execute(); // 0x00592410 slot 0x20
 
     u8 m_Unk0x143;                  // 0x143
     nn::math::VEC3 m_PathPosition;  // 0x144 the position without the sway

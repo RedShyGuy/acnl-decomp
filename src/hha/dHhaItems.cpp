@@ -28,7 +28,7 @@ const s32 ROOM_SIZE_ON_FTR = 8;
 const u32 CHOOSE_ITEM_MAX = 48;
 
 // adds the item to the feng shui items if it has the color (one of its two colors)
-DECOMP_ALWAYS_INLINE void AddFengShuiItem(const SvFgName* item, u32 color, u32 max, u16* ids, u8* colors, u32* num)
+inline void AddFengShuiItem(const SvFgName* item, u32 color, u32 max, u16* ids, u8* colors, u32* num)
 {
     if (!item->IsUsual() || item->Func30F704()) {
         return;
@@ -44,7 +44,7 @@ DECOMP_ALWAYS_INLINE void AddFengShuiItem(const SvFgName* item, u32 color, u32 m
 }
 
 // adds the item to the items of the theme
-DECOMP_ALWAYS_INLINE void AddThemeItem(const SvFgName* item, u32 theme, u16* ids, u32& num)
+inline void AddThemeItem(const SvFgName* item, u32 theme, u16* ids, u32& num)
 {
     if (IsItemOfTheme(item, theme) && num < CHOOSE_ITEM_MAX) {
         ids[num++] = item->GetFgNameId();
@@ -266,7 +266,7 @@ namespace hha {
 namespace {
 
 // the id of the item without the flag bit (GetFgNameId, which the copies in the shared code embed)
-DECOMP_ALWAYS_INLINE u16 GetIdInline(const SvFgName* item)
+inline u16 GetIdInline(const SvFgName* item)
 {
     return item->id & 0x7FFF;
 }

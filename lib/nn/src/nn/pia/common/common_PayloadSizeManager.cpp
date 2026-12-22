@@ -25,7 +25,7 @@ nn::Result nn::pia::common::PayloadSizeManager::CreateInstance()
     if (!IsInSetupMode()) {
         return RESULT_INVALID_STATE;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new PayloadSizeManager();
@@ -35,9 +35,9 @@ nn::Result nn::pia::common::PayloadSizeManager::CreateInstance()
 // 0x00428058 | fefates:callgraph [tier C]
 void nn::pia::common::PayloadSizeManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -76,12 +76,6 @@ nn::Result nn::pia::common::PayloadSizeManager::SetSize(unsigned int mtuSize, un
     m_MtuSize = mtuSize;
     m_SignatureSize = signatureSize;
     return nn::Result();
-}
-
-// 0x00731B00 (name after StepSequenceJob::Trace)
-void nn::pia::common::PayloadSizeManager::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace common

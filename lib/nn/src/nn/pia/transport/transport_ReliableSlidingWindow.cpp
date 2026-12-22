@@ -1,4 +1,6 @@
 #include "nn/pia/transport/transport_ReliableSlidingWindow.h"
+#include "byteswap.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_SessionStateMonitoringContent.h"
 #include "nn/pia/common/common_TimeSpan.h"
 #include "nn/pia/transport/transport_PacketHandler.h"
@@ -21,7 +23,7 @@ const u32 MONITORED_SIZE_MIN = 100 * 1024;
 } // namespace
 
 // 0x0097E460
-nn::pia::transport::ReliableSlidingWindow::Setting nn::pia::transport::ReliableSlidingWindow::s_Setting = {1.25f, 8, nullptr};
+nn::pia::transport::ReliableSlidingWindow::Setting nn::pia::transport::ReliableSlidingWindow::s_Setting = {1.25f, 8, NULL};
 
 // 0x0045A540 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::ReliableSlidingWindow::Initialize(unsigned int sendNum, unsigned int receiveNum)
@@ -62,7 +64,7 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::AnalyzeProtocolMessage(con
 
     // the acknowledgement of the sent messages
     if (m_LocalStationIndex != STATION_INDEX_UNIDENTIFIED) {
-        s32 ackNum = __builtin_bswap32(pHeader->m_AckSequenceId) - m_SendSequenceId;
+        s32 ackNum = common::ByteOrder::Reverse32(pHeader->m_AckSequenceId) - m_SendSequenceId;
         if (ackNum >= 0) {
             if (m_SendCount < static_cast<u32>(ackNum)) {
                 return common::RESULT_INVALID_FORMAT;
@@ -75,7 +77,7 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::AnalyzeProtocolMessage(con
                 m_SendSequenceId += ackNum;
                 m_SendCount -= ackNum;
             }
-            u64 ackBitmap = (static_cast<u64>(__builtin_bswap32(pHeader->m_AckBitmap[0])) << 32) | __builtin_bswap32(pHeader->m_AckBitmap[1]);
+            u64 ackBitmap = common::ByteOrder::Reverse64(pHeader->m_AckBitmap);
             if (m_SendCount != 0) {
                 for (u32 i = 1; i < m_SendCount; i++) {
                     if (ackBitmap & 1) {
@@ -102,15 +104,15 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::AnalyzeProtocolMessage(con
     }
 
     // the data
-    u16 flags = __builtin_bswap16(pHeader->m_Flags);
+    u16 flags = ByteSwap16(pHeader->m_Flags);
     if (!(flags & FLAG_DATA)) {
         return nn::Result();
     }
-    u16 dataSize = __builtin_bswap16(pHeader->m_DataSize);
+    u16 dataSize = ByteSwap16(pHeader->m_DataSize);
     if (payloadSize != dataSize + sizeof(MessageHeader) || dataSize > DATA_SIZE_MAX) {
         return common::RESULT_INVALID_FORMAT;
     }
-    u32 sequenceId = __builtin_bswap32(pHeader->m_SequenceId);
+    u32 sequenceId = common::ByteOrder::Reverse32(pHeader->m_SequenceId);
     s32 index = sequenceId - m_ReceiveSequenceId;
     if (index < 0) {
         // received again: the acknowledgement was lost
@@ -145,7 +147,7 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::AnalyzeProtocolMessage(con
             s32 lastIndex = m_AckSequenceId + 64 - m_ReceiveSequenceId;
             if (lastIndex >= 0 && static_cast<u32>(lastIndex) < m_ReceiveCount) {
                 ReceiveData* pLast = GetReceiveData(lastIndex);
-                if (pLast != nullptr && pLast->m_IsReceived) {
+                if (pLast != NULL && pLast->m_IsReceived) {
                     m_AckBitmap |= 1ULL << 63;
                 }
             }
@@ -273,9 +275,8 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::Dispatch(nn::pia::transpor
         resendTime = m_Now + interval;
     }
 
-    u32 ackSequenceId = __builtin_bswap32(m_AckSequenceId);
-    u32 ackBitmapHigh = __builtin_bswap32(static_cast<u32>(m_AckBitmap >> 32));
-    u32 ackBitmapLow = __builtin_bswap32(static_cast<u32>(m_AckBitmap));
+    u32 ackSequenceId = common::ByteOrder::Reverse32(m_AckSequenceId);
+    u64 ackBitmap = common::ByteOrder::Reverse64(m_AckBitmap);
     for (u32 i = 0; i < m_SendCount; i++) {
         SendData& data = GetSendData(i);
         if (m_Now < data.m_ResendTime) {
@@ -287,11 +288,10 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::Dispatch(nn::pia::transpor
             return nn::Result();
         }
         data.m_Header.m_AckSequenceId = ackSequenceId;
-        data.m_Header.m_AckBitmap[0] = ackBitmapHigh;
-        data.m_Header.m_AckBitmap[1] = ackBitmapLow;
+        data.m_Header.m_AckBitmap = ackBitmap;
         pWriter->SetPayload(&data.m_Header);
         pPacketHandler->Commit();
-        if (s_Setting.m_pResendIntervalCallback != nullptr) {
+        if (s_Setting.m_pResendIntervalCallback != NULL) {
             s32 msec = s_Setting.m_pResendIntervalCallback(rtt, data.m_ResendCount);
             data.m_ResendTime = m_Now + pead::TickSpan::fromMilliSeconds(msec).mSpan;
         } else {
@@ -316,8 +316,7 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::Dispatch(nn::pia::transpor
             header.m_Reserved = 0;
             header.m_SequenceId = 0;
             header.m_AckSequenceId = ackSequenceId;
-            header.m_AckBitmap[0] = ackBitmapHigh;
-            header.m_AckBitmap[1] = ackBitmapLow;
+            header.m_AckBitmap = ackBitmap;
             pWriter->SetPayload(&header);
             pPacketHandler->Commit();
             m_IsAckRequired = false;
@@ -355,11 +354,11 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::PushData(const void* pData
     const u8* pSrc = static_cast<const u8*>(pData);
     for (u32 i = 0; i < messageNum - 1; i++) {
         SendData& data = GetSendData(m_SendCount);
-        data.m_Header.m_Flags = __builtin_bswap16(FLAG_DATA);
-        data.m_Header.m_SequenceId = __builtin_bswap32(m_SendCount + m_SendSequenceId);
+        data.m_Header.m_Flags = ByteSwap16(FLAG_DATA);
+        data.m_Header.m_SequenceId = common::ByteOrder::Reverse32(m_SendCount + m_SendSequenceId);
         m_SendCount++;
         nnnstdMemCpy(data.m_Data, pSrc, m_DataSizeMax);
-        data.m_Header.m_DataSize = __builtin_bswap16(m_DataSizeMax);
+        data.m_Header.m_DataSize = ByteSwap16(m_DataSizeMax);
         data.m_Size = m_DataSizeMax + sizeof(MessageHeader);
         data.m_ResendTime = 0;
         data.m_ResendCount = 0;
@@ -367,14 +366,14 @@ nn::Result nn::pia::transport::ReliableSlidingWindow::PushData(const void* pData
         size -= m_DataSizeMax;
     }
     SendData& data = GetSendData(m_SendCount);
-    data.m_Header.m_Flags = __builtin_bswap16(FLAG_DATA);
-    data.m_Header.m_SequenceId = __builtin_bswap32(m_SendSequenceId + m_SendCount);
+    data.m_Header.m_Flags = ByteSwap16(FLAG_DATA);
+    data.m_Header.m_SequenceId = common::ByteOrder::Reverse32(m_SendSequenceId + m_SendCount);
     m_SendCount++;
     if (size != 0) {
         nnnstdMemCpy(data.m_Data, pSrc, size);
     }
-    data.m_Header.m_Flags |= __builtin_bswap16(FLAG_LAST);
-    data.m_Header.m_DataSize = __builtin_bswap16(size);
+    data.m_Header.m_Flags |= ByteSwap16(FLAG_LAST);
+    data.m_Header.m_DataSize = ByteSwap16(size);
     data.m_ResendTime = 0;
     data.m_Size = size + sizeof(MessageHeader);
     data.m_ResendCount = 0;
@@ -400,12 +399,6 @@ nn::pia::transport::ReliableSlidingWindow::~ReliableSlidingWindow()
 bool nn::pia::transport::ReliableSlidingWindow::IsInCommunication() const
 {
     return m_ProtocolId != ProtocolId::INVALID;
-}
-
-// 0x00736224
-void nn::pia::transport::ReliableSlidingWindow::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

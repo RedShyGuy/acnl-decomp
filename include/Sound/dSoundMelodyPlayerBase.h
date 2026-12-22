@@ -64,7 +64,7 @@ public:
     void Calc(); // 0x0032C4B0
 
     // the pitch of a note in a scale (0 outside the table)
-    DECOMP_NOINLINE static s16 GetPitch(s32 scale, s32 note); // 0x0032C404
+    static s16 GetPitch(s32 scale, s32 note); // 0x0032C404
 
     // the pitches of the 19 notes (13 and the random ones) in the 10 scales
     static const s16 s_Pitches[10][19];
@@ -98,11 +98,11 @@ public:
 
 private:
     // false at the end of the melody
-    DECOMP_NOINLINE bool Advance(); // 0x0032BE68
+    bool Advance(); // 0x0032BE68
     // the timing from the sequence variables (false: not valid)
-    DECOMP_NOINLINE bool ReadParams(); // 0x0032C110
+    bool ReadParams(); // 0x0032C110
     // the step is skipped
-    DECOMP_NOINLINE bool IsSkip(); // 0x0032C354
+    bool IsSkip(); // 0x0032C354
     void UnloadData();
 };
 ASSERT_OFFSET(SoundMelodyPlayerBase, m_State, 0x24);

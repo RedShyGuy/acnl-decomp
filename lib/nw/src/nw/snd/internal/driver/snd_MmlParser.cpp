@@ -44,7 +44,7 @@ s16* GetVariablePtr(SequenceSoundPlayer* pPlayer, SequenceTrack* pTrack, int var
     if (varNo < TRACK_VARIABLE_END) {
         return pTrack->GetVariablePtr(varNo - PLAYER_VARIABLE_COUNT);
     }
-    return nullptr;
+    return NULL;
 }
 } // namespace
 
@@ -66,7 +66,7 @@ void nw::snd::internal::driver::MmlParser::CommandProc(MmlSequenceTrack* pTrack,
             break;
         case MML_OPEN_TRACK: {
             SequenceTrack* pNewTrack = pPlayer->GetPlayerTrack(commandArg1);
-            if (pNewTrack != nullptr && pNewTrack != pTrack) {
+            if (pNewTrack != NULL && pNewTrack != pTrack) {
                 pNewTrack->Close();
                 pNewTrack->SetSeqData(pTrack->m_pSeqBase, commandArg2);
                 pNewTrack->Open();
@@ -292,11 +292,11 @@ void nw::snd::internal::driver::MmlParser::CommandProc(MmlSequenceTrack* pTrack,
         return;
     }
     // the extended commands
-    s16* pVariable = nullptr;
+    s16* pVariable = NULL;
     const u8 exCommand = command & 0xFF;
     if ((exCommand & 0xF0) == 0x80 || (exCommand & 0xF0) == 0x90) {
         pVariable = GetVariablePtr(pPlayer, pTrack, commandArg1);
-        if (pVariable == nullptr) {
+        if (pVariable == NULL) {
             return;
         }
     }
@@ -675,7 +675,7 @@ s32 nw::snd::internal::driver::MmlParser::ReadArg(const u8** ppData, SequenceSou
     case SEQ_ARG_VARIABLE: {
         const u8 varNo = ReadByte(ppData);
         const s16* pVariable = GetVariablePtr(pPlayer, pTrack, varNo);
-        if (pVariable != nullptr) {
+        if (pVariable != NULL) {
             value = *pVariable;
         }
         break;

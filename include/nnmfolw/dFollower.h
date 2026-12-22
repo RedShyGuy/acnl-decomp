@@ -122,7 +122,7 @@ public:
     // the NPC walks towards the player (canSearch: a new target may be searched at once; false: too near, or no way)
     bool Follow(bool canSearch); // 0x0026B4A0
     // no NPC stands one unit behind the goal (the functor CheckEnterStrc; the copy of an inline function)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CanEnterStrc(); // 0x007196A0
+    bool CanEnterStrc(); // 0x007196A0
 
     // the parameters: [0] at construction, [kind + 1] after Setup
     static Param s_Params[KIND_NUM + 1];

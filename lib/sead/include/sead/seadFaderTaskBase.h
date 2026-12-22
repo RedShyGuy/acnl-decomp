@@ -17,7 +17,7 @@ class FaderTaskBase : public ::sead::TaskBase
 {
 public:
     // what happens between fading out and fading in
-    enum Transition : u8
+    enum Transition
     {
         TRANSITION_CREATE = 0,          // the task of mCreateArg is created (requestCreateTask)
         TRANSITION_DESTROY_CREATE = 1,  // mFromTask is destroyed, then the task is created
@@ -27,7 +27,7 @@ public:
         TRANSITION_NONE = 5,
     };
     // where the fade is
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,
         STATE_FADE_OUT = 1,
@@ -66,7 +66,7 @@ public:
         criticalSection->lock();
         if (mTransition == TRANSITION_DESTROY_CREATE) {
             mTaskMgr->doDestroyTask_(mFromTask);
-            mFromTask = nullptr;
+            mFromTask = NULL;
         }
         bool result = mTaskMgr->doRequestCreateTask_(mCreateArg, &mCreatedSlot);
         criticalSection->unlock();

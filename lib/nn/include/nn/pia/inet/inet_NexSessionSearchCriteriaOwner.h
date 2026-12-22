@@ -18,7 +18,11 @@ public:
     NexSessionSearchCriteriaOwner() : m_OwnerPrincipalId(0) {}
     virtual ~NexSessionSearchCriteriaOwner(); // 0x00411154 slot 0x00
     // 0x00411150 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00734060 slot 0x08
+    // 0x00734060 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     u32 m_OwnerPrincipalId; // 0x10
 };

@@ -23,13 +23,6 @@ nn::nex::_DDL_MatchmakeSessionSearchCriteria& nn::nex::_DDL_MatchmakeSessionSear
     return *this;
 }
 
-// 0x003CBBCC slot 0x00 | fefates:callseq
-// 0x003CBB58 (deleting dtor)
-nn::nex::_DDL_MatchmakeSessionSearchCriteria::~_DDL_MatchmakeSessionSearchCriteria()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003CB984 | fefates:bytes [tier B]
 void nn::nex::_DDL_MatchmakeSessionSearchCriteria::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_MatchmakeSessionSearchCriteria& data)
 {

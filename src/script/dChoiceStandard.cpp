@@ -37,10 +37,10 @@ void ChoiceItem::Set(const ChoiceItemData* data)
         }
     }
     if (data->isPeriod) {
-        word.Append(WordRes(u"."));
+        word.Append(WordRes(L"."));
     }
     if (data->isExclamation) {
-        word.Append(WordRes(u"!"));
+        word.Append(WordRes(L"!"));
     }
 }
 

@@ -30,7 +30,7 @@ class JobConnectSecureEndPoint : public ::nn::nex::Job
 {
 public:
     // the steps of Execute
-    enum Step : u8
+    enum Step
     {
         STEP_PARSE_URL = 0,
         STEP_REQUEST_CONNECTION_DATA = 1,

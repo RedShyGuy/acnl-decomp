@@ -105,7 +105,7 @@ inline bool IsIfdInRange(const u8* ifd, const u8* tiffHeader, const u8* end)
 }
 
 // the entries of an APP1 IFD and their count; the offset of the next IFD follows them
-DECOMP_ALWAYS_INLINE bool GetIfdEntries(const u8** entries, u32* count, const u8* ifd, const u8* tiffHeader, const u8* end, bool isLittleEndian)
+inline bool GetIfdEntries(const u8** entries, u32* count, const u8* ifd, const u8* tiffHeader, const u8* end, bool isLittleEndian)
 {
     const u32 n = ReadU16(ifd, isLittleEndian);
     if (n >= 0x10000) {
@@ -121,7 +121,7 @@ DECOMP_ALWAYS_INLINE bool GetIfdEntries(const u8** entries, u32* count, const u8
 }
 
 // reads the known tags of an IFD into the slots; entry is left behind the entries
-DECOMP_ALWAYS_INLINE bool ReadIfd(JpegTagWorkObj* tags, const u8*& entry, u32 count, const u8* tiffHeader, const u8* end, bool isLittleEndian,
+inline bool ReadIfd(JpegTagWorkObj* tags, const u8*& entry, u32 count, const u8* tiffHeader, const u8* end, bool isLittleEndian,
                     const JpegMpDecoderExifTagITN* itn, u32 itnCount)
 {
     for (; count != 0; count--) {
@@ -137,7 +137,7 @@ DECOMP_ALWAYS_INLINE bool ReadIfd(JpegTagWorkObj* tags, const u8*& entry, u32 co
     return true;
 }
 
-DECOMP_ALWAYS_INLINE void ReadRational(u32* value, const u8* p, bool isLittleEndian)
+inline void ReadRational(u32* value, const u8* p, bool isLittleEndian)
 {
     value[0] = ReadU32(p, isLittleEndian);
     value[1] = ReadU32(p + 4, isLittleEndian);

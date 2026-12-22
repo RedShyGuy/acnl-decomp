@@ -18,7 +18,7 @@ namespace ma {
 class LoadSplit : public ::ssys::st::ListNode
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_REQUESTED = 1,   // waits in the queue
@@ -29,7 +29,7 @@ public:
         STATE_CANCELING = 6,   // the thread resets it
     };
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE LoadSplit() // 0x0012D3C8
+    LoadSplit() // 0x0012D3C8
         : m_pHeap(NULL), m_pData(NULL), m_Size(0), _D8(0), m_ChunkSize(0), m_ReadSize(0), m_Alignment(0),
           m_State(STATE_NONE), m_IsAsync(false), m_IsCancelRequested(false)
     {
@@ -55,14 +55,14 @@ public:
     // asks to stop; true if there is nothing to wait for
     bool RequestCancel(); // 0x0056B4A4
     // stops at once (waits up to a second for the thread), frees the buffer and forgets the file
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Reset(); // 0x00139588
+    void Reset(); // 0x00139588
     // reads the next piece
     void Update(); // 0x0056B5C4
-    DECOMP_EMIT_COPY bool IsFinished() const // 0x0056B5A0
+    bool IsFinished() const // 0x0056B5A0
     {
         return m_State == STATE_DONE || m_State == STATE_ERROR || m_State == STATE_CANCELED;
     }
-    DECOMP_EMIT_COPY bool IsSucceeded() const { return m_State == STATE_DONE; } // 0x0056B7E4
+    bool IsSucceeded() const { return m_State == STATE_DONE; } // 0x0056B7E4
 
     static void SetDefaultChunkSize(u32 size); // 0x0056B570
 
@@ -70,7 +70,7 @@ public:
     void Prepare(); // 0x0056B6D8
     void SetError(); // 0x0056B6B4
     bool OpenFile(); // 0x0056B7F8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void CloseFile(); // 0x00139538
+    void CloseFile(); // 0x00139538
 
     File m_File;                        // 0x0C
     sead::FixedSafeString<128> m_Path;  // 0x40

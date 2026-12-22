@@ -2,7 +2,7 @@
 #include "Sound/dSoundLabel.h"
 #include "Sound/dSoundMgr.h"
 #include "stage/stage_Api.h"
-#include <cmath>
+#include <math.h>
 
 // (in the original near, far and the offset are static and the initializer builds the two VEC2 members: they have a
 // constructor; GCC evaluates the constexpr constructor and puts the whole table into .data)

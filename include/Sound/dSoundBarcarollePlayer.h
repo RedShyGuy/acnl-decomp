@@ -67,8 +67,8 @@ public:
     static void destroyInstance(); // 0x00123AB8
 
     // (the kind and the second argument are not used)
-    DECOMP_NOINLINE void Prepare(u32 soundId, s32 kind, s32 arg); // 0x0032B768
-    DECOMP_NOINLINE void PrepareRandomMatching(u32 soundId, s32 kind); // 0x0032BBB8
+    void Prepare(u32 soundId, s32 kind, s32 arg); // 0x0032B768
+    void PrepareRandomMatching(u32 soundId, s32 kind); // 0x0032BBB8
     void PlaySecond(); // 0x0032B478
     void Stop(); // 0x0032B548
     void Play(u32 kind, u32 song, u32 variation); // 0x0032B580
@@ -80,7 +80,7 @@ public:
     void UpdateFirstSong(); // 0x0032ACE8
     void UpdateSecondSong(); // 0x0032B084
     void UpdateRandomMatching(); // 0x0032AB14
-    DECOMP_EMIT_COPY u8 GetPart() const // 0x00725BF4
+    u8 GetPart() const // 0x00725BF4
     {
         if (m_State == STATE_NONE) {
             return 0;

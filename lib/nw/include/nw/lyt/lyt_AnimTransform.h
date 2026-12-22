@@ -20,7 +20,7 @@ class AnimTransform
 {
 public:
     // (inline)
-    AnimTransform() : m_pRes(nullptr), m_Frame(0.0f) {}
+    AnimTransform() : m_pRes(NULL), m_Frame(0.0f) {}
     // (inline)
     virtual ~AnimTransform() {}
 

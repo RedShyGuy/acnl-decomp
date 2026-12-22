@@ -32,10 +32,10 @@ public:
     BsMenuFriendChatLog(); // 0x002F2E1C (name after the RTTI)
     // 0x002F2F68 (deleting dtor)
     virtual ~BsMenuFriendChatLog(); // 0x002F2F78 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002F2990 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002F2DC8 slot 0x18
-    oml::framework::Result Calc() override; // 0x002F2D24 slot 0x24
-    oml::framework::Result Draw() override; // 0x002F2950 slot 0x30
+    oml::framework::Result Initialize(); // 0x002F2990 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002F2DC8 slot 0x18
+    oml::framework::Result Calc(); // 0x002F2D24 slot 0x24
+    oml::framework::Result Draw(); // 0x002F2950 slot 0x30
 
     // the log of the best friends is open (read by other menus)
     static u8 s_IsOpen; // 0x009509E9

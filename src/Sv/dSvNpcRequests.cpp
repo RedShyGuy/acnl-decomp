@@ -3,7 +3,7 @@
 
 #include "Sv/dSvNpcRequests.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "Ac/dAcNpcNml.h"
@@ -77,7 +77,7 @@ namespace {
 
 // the lost item of a villager (kind KIND_LOST_QUEST) on the town field is removed (the first one found)
 // (ARMCC embeds it in all three callers)
-DECOMP_ALWAYS_INLINE bool RemoveLostItemFromField()
+inline bool RemoveLostItemFromField()
 {
     Field* field = stage::GetField(FIELD_NAME_TOWN);
     if (field != NULL) {
@@ -95,7 +95,7 @@ DECOMP_ALWAYS_INLINE bool RemoveLostItemFromField()
 }
 
 // the lost item in the pockets of a player becomes dust (KIND_LOST_QUEST_DUST) and the villager learns it from the player
-DECOMP_ALWAYS_INLINE void SpoilLostItemInPockets(SvNpcDataUnk1764E* data)
+inline void SpoilLostItemInPockets(SvNpcDataUnk1764E* data)
 {
     SvPlayerData* players = &GetGardenData()->players;
     for (s32 i = 0; i < 4; i++) {
@@ -120,7 +120,7 @@ DECOMP_ALWAYS_INLINE void SpoilLostItemInPockets(SvNpcDataUnk1764E* data)
 }
 
 // no lost item (the state bytes of the record)
-DECOMP_ALWAYS_INLINE void ResetLostItem(SvNpcDataUnk1764E* data)
+inline void ResetLostItem(SvNpcDataUnk1764E* data)
 {
     data->unk_0x8 = 33;
     data->unk_0x9 = 1;
@@ -283,7 +283,7 @@ namespace {
 // SvMail::letterType 0x80 + the index)
 
 // the time capsule of an index (0..7: player index * 2 + slot; others: the first)
-DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, u32 index)
+inline svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, u32 index)
 {
     if (index < 8) {
         return &capsules->capsules[index >> 1][index & 1];
@@ -291,13 +291,13 @@ DECOMP_ALWAYS_INLINE svqst::TimeCapsule* CapsuleAt(SvTimeCapsuleList* capsules, 
     return capsules->capsules[0];
 }
 
-DECOMP_ALWAYS_INLINE SvTimeCapsuleList* GetTimeCapsules()
+inline SvTimeCapsuleList* GetTimeCapsules()
 {
     return &GetGardenData()->GetNpcData()->villagers.unk_0x17448;
 }
 
 // the time of the record becomes now (if there is a date)
-DECOMP_ALWAYS_INLINE void SetTimeNow(SvTime* time)
+inline void SetTimeNow(SvTime* time)
 {
     const nn::fnd::DateTimeParameters* now = time::GetCurrentDate();
     if (now != NULL) {
@@ -386,7 +386,7 @@ bool Func5BC160(const SvFgName* item)
 namespace {
 // a villager (index) that has no move state (+0x250E is 0), no bit of Func30E90C with the arguments (2; 1, 0, 0) and no
 // flag +0x250F, picked at random among them (-1: none)
-DECOMP_ALWAYS_INLINE s32 PickFreeVillager()
+inline s32 PickFreeVillager()
 {
     s32 num = 0;
     s32 found = -1;
@@ -527,7 +527,7 @@ namespace {
 // the empty head of a request record (the first eleven bytes: the time, the topic unk_0x8 (33: none), the state
 // unk_0x9 and the kind unk_0xA); ARMCC inlines this into every clear and constructor
 template <typename T>
-DECOMP_ALWAYS_INLINE void ClearRequestHead(T* data)
+inline void ClearRequestHead(T* data)
 {
     data->unk_0x8 = 33;
     time::SvTimeClear(&data->time);
@@ -537,7 +537,7 @@ DECOMP_ALWAYS_INLINE void ClearRequestHead(T* data)
 
 // a request record starts now with a topic (the state 0, the kind 3)
 template <typename T>
-DECOMP_ALWAYS_INLINE void StartRequestHead(T* data, u8 topic)
+inline void StartRequestHead(T* data, u8 topic)
 {
     data->unk_0x8 = topic;
     data->unk_0x9 = 0;
@@ -546,14 +546,14 @@ DECOMP_ALWAYS_INLINE void StartRequestHead(T* data, u8 topic)
 }
 
 // the signature is set to the villager
-DECOMP_ALWAYS_INLINE void SetSignature(SvPetitionSignature* signature, const SvNpc* npc)
+inline void SetSignature(SvPetitionSignature* signature, const SvNpc* npc)
 {
     signature->town.AssignTownId(&npc->npc.townData1);
     signature->villagerId = npc->npc.villagerId;
 }
 
 // the empty record SvNpcDataUnk173A4 (the appointments of the topics 14..17)
-DECOMP_ALWAYS_INLINE void ClearAppointment(SvNpcDataUnk173A4* data)
+inline void ClearAppointment(SvNpcDataUnk173A4* data)
 {
     data->unk_0x16.unk_0x8 = 33;
     time::SvTimeClear(&data->unk_0x16.time);
@@ -566,7 +566,7 @@ DECOMP_ALWAYS_INLINE void ClearAppointment(SvNpcDataUnk173A4* data)
     data->unk_0x24 = 0;
 }
 
-DECOMP_ALWAYS_INLINE void SendItemResult(const SvFgName* item, u8 value)
+inline void SendItemResult(const SvFgName* item, u8 value)
 {
     ItemResultPayload payload;
     payload.itemId = item->GetFgNameId();
@@ -575,7 +575,7 @@ DECOMP_ALWAYS_INLINE void SendItemResult(const SvFgName* item, u8 value)
 }
 
 // the group (0..11) of a topic: the first upper limit of s_RequestTopicLimits above it (12: none)
-DECOMP_ALWAYS_INLINE u32 GetTopicGroup(s32 topic)
+inline u32 GetTopicGroup(s32 topic)
 {
     for (s32 i = 0; i < REQUEST_TOPIC_GROUP_NUM; i++) {
         if (topic < s_RequestTopicLimits[i]) {
@@ -883,7 +883,7 @@ void SvNpcDataUnk173A4::Func5BDF5C(u8 topic, const SvPersonalId* player, s32 vil
 }
 
 // 0x005BE0E4 (name is ours)
-DECOMP_NOINLINE void SvNpcDataUnk173A4::Func5BE0E4()
+void SvNpcDataUnk173A4::Func5BE0E4()
 {
     SvNpc* npc = GetGardenData()->GetNpcData()->villagers.Func305AC0(unk_0x16.villager);
     SvPlayer* player = GetGardenData()->players.Find(&unk_0x0);
@@ -1334,13 +1334,13 @@ sead::Delegate1<svqst::TimeCapsule, script::Phrase*> g_TimeCapsuleLetterDelegate
 
 namespace {
 // the index of a time capsule (Func757774: player index * 2 + slot)
-DECOMP_ALWAYS_INLINE u32 GetCapsuleIndex(const svqst::TimeCapsule* capsule)
+inline u32 GetCapsuleIndex(const svqst::TimeCapsule* capsule)
 {
     return Func757774(&GetGardenPlus()->data.npcData.villagers.unk_0x17448, capsule);
 }
 
 // the time capsule to its empty state (as the constructor)
-DECOMP_ALWAYS_INLINE void ResetCapsule(svqst::TimeCapsule* capsule)
+inline void ResetCapsule(svqst::TimeCapsule* capsule)
 {
     capsule->unk_0x8 = 33;
     time::SvTimeClear(&capsule->time);
@@ -1830,25 +1830,25 @@ svqst::TimeCapsule::TimeCapsule()
 
 namespace {
 // the value unk_0xB9_1 of the record of a player at a villager (0 without a record; the original tests it for < 0)
-DECOMP_ALWAYS_INLINE s32 GetHistoryValueB9(const SvNpcHomeHistory* history)
+inline s32 GetHistoryValueB9(const SvNpcHomeHistory* history)
 {
     return history != NULL ? static_cast<s32>(history->unk_0xB9_1) : 0;
 }
 
 // the record starts with the player (unk_0x0); the original passes it also for a NULL record
-DECOMP_ALWAYS_INLINE const SvPersonalId* GetHistoryPlayer(const SvNpcHomeHistory* history)
+inline const SvPersonalId* GetHistoryPlayer(const SvNpcHomeHistory* history)
 {
     return reinterpret_cast<const SvPersonalId*>(history);
 }
 
 // the photo of a villager (NAME_PIC_OF_CYRANO + the villager id) with the chance value * 4 in 10000
-DECOMP_ALWAYS_INLINE bool IsPictureChance(s32 value)
+inline bool IsPictureChance(s32 value)
 {
     return static_cast<s32>(Func2FF638(10000)) < value * 4;
 }
 
 // the furniture, walls and carpets of the rarest town group, the featured furniture, the wall furniture and the group 28
-DECOMP_ALWAYS_INLINE void AddRareInteriorItems(SvFgNameSet* set)
+inline void AddRareInteriorItems(SvFgNameSet* set)
 {
     set->AddInteriorOfPick(SvFgNameSet::PICK_RANK_3, false, true, true, true);
     set->SetupFgNameSet(item::GROUP_FEATURED_FURNITURE);
@@ -2031,7 +2031,7 @@ u8* SvNpcDataUnk1767A::Func5B7B28()
 namespace {
 
 // the reply with its present goes to the player (the villager learns it with Func112FB0; true: sent)
-DECOMP_ALWAYS_INLINE bool SendLetterReply(SvMail* mail, const SvFgName& present, SvNpc* npc, SvPlayer* player,
+inline bool SendLetterReply(SvMail* mail, const SvFgName& present, SvNpc* npc, SvPlayer* player,
                                           SvPersonalId* id)
 {
     if (!present.IsEmpty()) {
@@ -2042,7 +2042,7 @@ DECOMP_ALWAYS_INLINE bool SendLetterReply(SvMail* mail, const SvFgName& present,
 }
 
 // the names of a copy of the item and of the other one are the same (Func2FE704)
-DECOMP_ALWAYS_INLINE bool IsSameItemName(SvFgName item, const SvFgName* other)
+inline bool IsSameItemName(SvFgName item, const SvFgName* other)
 {
     return Func2FE704(&item, other);
 }
@@ -2345,7 +2345,7 @@ inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
 }
 
 // (inline) the group of a request topic (index of the first limit above it; 12: none)
-DECOMP_ALWAYS_INLINE u8 GetRequestTopicGroup(u32 topic)
+inline u8 GetRequestTopicGroup(u32 topic)
 {
     if (topic < 33) {
         for (s32 i = 0; i < REQUEST_TOPIC_GROUP_NUM; i++) {
@@ -2384,7 +2384,7 @@ inline void ChangeMinis(SvPlayerUnk8D84* data, SvPlayer* player)
 
 // (inline) the kinds of unk_0x16 (unk_0x8) the bit 2 of unk_0x24 belongs to: 14 with unk_0x9 below 2, 16 with unk_0x9
 // below 3 (15 and 17 pass the first tests, but not the last)
-DECOMP_ALWAYS_INLINE bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, bool is14)
+inline bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, bool is14)
 {
     if (kind >= 33) {
         return false;
@@ -2407,7 +2407,7 @@ DECOMP_ALWAYS_INLINE bool IsKind14Or16(const SvNpcDataUnk173A4* data, u8 kind, b
 }
 
 // (inline; like Func30A834) the request is cleared
-DECOMP_ALWAYS_INLINE void ClearRequest(SvPlayerUnk8DFA* data)
+inline void ClearRequest(SvPlayerUnk8DFA* data)
 {
     data->unk_0x8 = 33;
     time::SvTimeClear(&data->time);
@@ -2459,7 +2459,7 @@ bool SvNpcDataUnk1764E::Func3097A8() const
 }
 
 // 0x003097CC
-DECOMP_NOINLINE bool SvNpcDataUnk173A4::Func3097CC() const
+bool SvNpcDataUnk173A4::Func3097CC() const
 {
     switch (unk_0x16.unk_0x8) {
     case 14:
@@ -2474,7 +2474,7 @@ DECOMP_NOINLINE bool SvNpcDataUnk173A4::Func3097CC() const
 }
 
 // 0x00309DC8
-DECOMP_NOINLINE bool SvNpcDataUnk1764E::Func309DC8() const
+bool SvNpcDataUnk1764E::Func309DC8() const
 {
     return unk_0x8 < 33;
 }
@@ -2657,7 +2657,7 @@ bool SvNpcDataUnk173A4::IsNpcDataUnk173A4Bit(u32 bit) const
 }
 
 // 0x0030B944 (name is ours)
-DECOMP_NOINLINE void SvNpcDataUnk173A4::Func30B944(s32 value)
+void SvNpcDataUnk173A4::Func30B944(s32 value)
 {
     if (value != 0) {
         if (value == 1) {
@@ -2721,7 +2721,7 @@ void SvNpcDataUnk1764E::Func30C5E4()
 // (a present of the villager is kept for the player: the villager id of the kind and the byte of the kind (bit 0 value,
 // from bit 1 the present: 4 bits for the kinds 2/3, 2 bits for 1/5/6/8, 1 bit for 7))
 // 0x0030D960 (name is ours)
-DECOMP_NOINLINE void SvPlayerUnk8EBE::Func30D960(u32 kind, u16 villagerId, u32 present, u32 value)
+void SvPlayerUnk8EBE::Func30D960(u32 kind, u16 villagerId, u32 present, u32 value)
 {
     u8* flags = this->flags;
     villagerIds[kind] = villagerId;
@@ -2777,7 +2777,7 @@ bool SvPlayerUnk8E08::IsVillagerOfPlayerUnk8E08(const SvNpcRef* npc) const
 }
 
 // 0x00318A5C
-DECOMP_NOINLINE u8 SvNpcDataUnk1764E::Func318A5C() const
+u8 SvNpcDataUnk1764E::Func318A5C() const
 {
     const u8 value = unk_0x8;
     for (s32 i = 0; i < REQUEST_TOPIC_GROUP_NUM; i++) {
@@ -2829,7 +2829,7 @@ bool svqst::TimeCapsule::Func318FB4() const
 // (the date is at least value minutes after the time of the data at the hour unk_0x22 and minute unk_0x23; with bit 0 of
 // unk_0x24 a day later if that hour is before the time)
 // 0x0075863C
-DECOMP_NOINLINE bool SvNpcDataUnk173A4::Func75863C(const nn::fnd::DateTimeParameters* date, u32 value)
+bool SvNpcDataUnk173A4::Func75863C(const nn::fnd::DateTimeParameters* date, u32 value)
 {
     const nn::fnd::DateTimeParameters base = time::SvTimeToParameters(&unk_0x16.time);
     nn::fnd::DateTimeParameters start =

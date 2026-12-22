@@ -1,11 +1,17 @@
 #include "nn/pl/CTR/CTR_Api.h"
 #include "nn/dbg/dbg_Api.h"
 #include "nn/ptm/CTR/detail/ptm_PtmIpc.h"
+#include "nn/pl/CTR/pl_GameCoin.h"
+#include "nn/err/CTR/CTR_Api.h"
+#include "nn/fnd/fnd_DateTime.h"
+#include "nn/fs/detail/detail_Api.h"
+#include "nn/fs/fs_Api.h"
+#include "nn/os/os_Thread.h"
+#include "nn/ptm/CTR/CTR_Api.h"
 
 namespace nn {
 namespace pl {
 namespace CTR {
-
 // the start of the shared font memory block (names are ours)
 struct SharedFontHeader
 {
@@ -15,11 +21,20 @@ struct SharedFontHeader
     u8 unknown0C[0x74];     // 0xC
     // 0x80 the font data
 };
-ASSERT_SIZE(SharedFontHeader, 0x80);
 
-// the mapped shared font; nothing in this program sets it (name is ours)
-// 0x00982638
-SharedFontHeader* s_pSharedFont;
+ASSERT_SIZE(SharedFontHeader, 0x80);
+// 0x00975F96
+bool s_IsGameCoinInitialized;
+
+// 0x0011E078 (name is ours)
+void InitializeGameCoin()
+{
+    if (!s_IsGameCoinInitialized) {
+        detail::MountGameCoin();
+        detail::CreateGameCoinFile();
+        s_IsGameCoinInitialized = true;
+    }
+}
 
 // 0x00123DC8 (name is ours, after PTM:GetStepHistory)
 void GetStepHistory(u16* steps, u32 hours, s64 start)
@@ -37,24 +52,14 @@ u32 GetTotalStepCount()
     return count;
 }
 
-// 0x00143234 | fefates:bytes [tier B]
-u32 GetSharedFontSize()
+// 0x00130964 (name is ours)
+void FinalizeGameCoin()
 {
-    if (s_pSharedFont == 0) {
-        return 0;
+    if (s_IsGameCoinInitialized) {
+        detail::UnmountGameCoin();
+        s_IsGameCoinInitialized = false;
     }
-    return s_pSharedFont->size;
 }
-
-// 0x0014324C | fefates:bytes [tier B]
-void* GetSharedFontAddress()
-{
-    if (s_pSharedFont == 0) {
-        return 0;
-    }
-    return s_pSharedFont + 1;
-}
-
 } // namespace CTR
 } // namespace pl
 } // namespace nn

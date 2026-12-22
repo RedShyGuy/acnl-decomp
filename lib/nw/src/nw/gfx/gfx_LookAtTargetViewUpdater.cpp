@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/math/math_ARMv6.h"
@@ -32,8 +32,8 @@ nw::gfx::LookAtTargetViewUpdater* nw::gfx::LookAtTargetViewUpdater::Create(os::I
     pResource->flags = 0;
     pResource->upwardVector = s_DefaultUpwardVector;
 
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) LookAtTargetViewUpdater(pAllocator, true, pResource);
 }
@@ -42,8 +42,8 @@ nw::gfx::LookAtTargetViewUpdater* nw::gfx::LookAtTargetViewUpdater::Create(os::I
 nw::gfx::LookAtTargetViewUpdater* nw::gfx::LookAtTargetViewUpdater::Create(os::IAllocator* pAllocator, res::ResLookAtTargetViewUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(LookAtTargetViewUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) LookAtTargetViewUpdater(pAllocator, false, resource.ptr());
 }
@@ -77,7 +77,7 @@ void nw::gfx::LookAtTargetViewUpdater::Update(nn::math::MTX34* pView, const nn::
 // 0x004A2018 (deleting dtor)
 nw::gfx::LookAtTargetViewUpdater::~LookAtTargetViewUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

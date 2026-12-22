@@ -1,4 +1,5 @@
 #include "nn/pia/local/local_LocalNetworkManager.h"
+#include "nn/nstd/nstd_String.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_TimeSpan.h"
@@ -18,7 +19,7 @@
 #include "nn/pia/local/local_LocalStartHostMigrationMessage.h"
 #include "nn/pia/local/local_LocalUpdateSessionMessage.h"
 #include "nn/svc/svc_Api.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -46,10 +47,10 @@ template <typename T>
 inline void DestroyObject(T*& p)
 {
     if (common::IsValidPointer(p)) {
-        if (p != nullptr) {
+        if (p != NULL) {
             common::DeleteObject(p);
         }
-        p = nullptr;
+        p = NULL;
     }
 }
 
@@ -66,28 +67,28 @@ nn::Result nn::pia::local::LocalNetworkManager::Initialize(nn::pia::local::Local
 {
     SetupParams();
     m_pSetting = pSetting;
-    if (m_pApplicationData == nullptr) {
+    if (m_pApplicationData == NULL) {
         m_pApplicationData = common::NewArray<u8>(m_ApplicationDataSize);
     }
-    if (m_pSendSystemMessageBackgroundJob == nullptr) {
+    if (m_pSendSystemMessageBackgroundJob == NULL) {
         m_pSendSystemMessageBackgroundJob = common::NewObject<LocalSendSystemMessageBackgroundJob>();
     }
-    if (m_pSendMessageJob == nullptr) {
+    if (m_pSendMessageJob == NULL) {
         m_pSendMessageJob = common::NewObject<LocalSendMessageJob>();
     }
-    if (m_pEventJob == nullptr) {
+    if (m_pEventJob == NULL) {
         m_pEventJob = common::NewObject<LocalEventJob>();
     }
-    if (m_pEventCheckBackgroundJob == nullptr) {
+    if (m_pEventCheckBackgroundJob == NULL) {
         m_pEventCheckBackgroundJob = common::NewObject<LocalEventCheckBackgroundJob>();
     }
-    if (m_pReceiveFromJob == nullptr) {
+    if (m_pReceiveFromJob == NULL) {
         m_pReceiveFromJob = common::NewObject<LocalReceiveFromJob>();
     }
-    if (m_pParseSystemMessageJob == nullptr) {
+    if (m_pParseSystemMessageJob == NULL) {
         m_pParseSystemMessageJob = common::NewObject<LocalParseSystemMessageJob>();
     }
-    if (m_pCallContext == nullptr) {
+    if (m_pCallContext == NULL) {
         m_pCallContext = common::NewObject<common::CallContext>();
     }
     return nn::Result();
@@ -99,13 +100,12 @@ nn::Result nn::pia::local::LocalNetworkManager::ReceiveFrom(void* pBuffer, u32, 
     if (m_LocalNodeId == m_InvalidNodeId || GetNodeNum() < 2) {
         return common::RESULT_LOCAL_NETWORK_LOST;
     }
-    m_ReceiveCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_ReceiveCriticalSection);
     LocalMessage message(m_ReceiveBuffer, MESSAGE_BUFFER_SIZE);
     u32 receivedSize = 0;
     u16 nodeId = 0;
     nn::Result result = ReceiveFromCore(message.m_pBuffer, static_cast<u16>(message.m_BufferSize), &receivedSize, &nodeId);
     if (result.IsFailure()) {
-        m_ReceiveCriticalSection.Unlock();
         return result;
     }
     if (receivedSize >= RECEIVE_SIZE_MIN && message.ParseMessageHeader()) {
@@ -117,13 +117,12 @@ nn::Result nn::pia::local::LocalNetworkManager::ReceiveFrom(void* pBuffer, u32, 
                     *pSize = message.m_DataSize;
                     *pTransportId = transportId;
                     message.GetData(pBuffer, 0, message.m_DataSize);
-                    m_ReceiveCriticalSection.Unlock();
                     return nn::Result();
                 }
             }
         } else {
             // the system messages wait in the queue for ParseSystemMessages
-            m_ReceiveQueueCriticalSection.Lock();
+            common::CriticalSection::ScopedLock lock2(m_ReceiveQueueCriticalSection);
             if (IsAroundNetworkSearchMessage(type)) {
                 if (LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch()) {
                     LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->PushReceiveMessage(message.m_pBuffer, type, receivedSize, nodeId);
@@ -139,10 +138,8 @@ nn::Result nn::pia::local::LocalNetworkManager::ReceiveFrom(void* pBuffer, u32, 
                 }
                 m_ReceiveQueueNum++;
             }
-            m_ReceiveQueueCriticalSection.Unlock();
         }
     }
-    m_ReceiveCriticalSection.Unlock();
     return common::RESULT_NO_DATA;
 }
 
@@ -207,34 +204,29 @@ nn::Result nn::pia::local::LocalNetworkManager::SendTo(const void* pData, u32 si
     if (m_LocalNodeId == m_InvalidNodeId || GetNodeNum() < 2) {
         return common::RESULT_LOCAL_NETWORK_LOST;
     }
-    m_SendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_SendCriticalSection);
     LocalMessage message(m_SendBuffer, MESSAGE_BUFFER_SIZE);
     message.SetData(pData, 0, static_cast<u16>(size));
     u16 nodeId = ConvertTransportIdToLocalNodeId(transportId);
     if (nodeId == m_InvalidNodeId) {
-        m_SendCriticalSection.Unlock();
         return common::RESULT_LOCAL_DESTINATION_NOT_FOUND;
     }
     nn::Result result = SendToCore(message.m_pBuffer, message.GetMessageSize(), nodeId);
-    m_SendCriticalSection.Unlock();
     return result;
 }
 
 // 0x00418B04
 nn::Result nn::pia::local::LocalNetworkManager::PushSendSystemMessage(const void* pData, u8 type, u32 size, u16 nodeId)
 {
-    m_SendQueueCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_SendQueueCriticalSection);
     if (IsAroundNetworkSearchMessage(type)) {
         if (LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch()) {
             nn::Result result = LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->PushSendMessage(pData, type, size, nodeId);
-            m_SendQueueCriticalSection.Unlock();
             return result;
         }
-        m_SendQueueCriticalSection.Unlock();
         return common::RESULT_INVALID_STATE;
     }
     if (m_SendQueueNum >= SYSTEM_MESSAGE_NUM_MAX) {
-        m_SendQueueCriticalSection.Unlock();
         return common::RESULT_BUFFER_IS_FULL;
     }
     SystemMessage& systemMessage = m_SendQueue[m_SendQueueNum];
@@ -246,18 +238,16 @@ nn::Result nn::pia::local::LocalNetworkManager::PushSendSystemMessage(const void
         m_IsSendQueueUpdated = true;
     }
     m_SendQueueNum++;
-    m_SendQueueCriticalSection.Unlock();
     return nn::Result();
 }
 
 // 0x00418C48 | fefates:bytes [tier B]
 bool nn::pia::local::LocalNetworkManager::IsActiveLocalInputStream()
 {
-    m_ReceiveTimeCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_ReceiveTimeCriticalSection);
     common::Time now;
     now.SetNow();
     bool isActive = static_cast<u32>((now - m_ReceiveTime).GetTick() / common::TimeSpan::GetTicksPerMSec().GetTick()) < ACTIVE_INPUT_STREAM_MSEC;
-    m_ReceiveTimeCriticalSection.Unlock();
     return isActive;
 }
 
@@ -265,7 +255,7 @@ bool nn::pia::local::LocalNetworkManager::IsActiveLocalInputStream()
 void nn::pia::local::LocalNetworkManager::SendUpdateSessionMessage()
 {
     m_SessionVersion++;
-    m_SystemSendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_SystemSendCriticalSection);
     LocalUpdateSessionMessage message(m_SystemSendBuffer, MESSAGE_BUFFER_SIZE, m_SessionVersion);
     message.SetData(m_NodeIds, 0, sizeof(m_NodeIds));
     if (LocalNetwork::s_pInstance->IsEnableHostMigration()) {
@@ -276,7 +266,6 @@ void nn::pia::local::LocalNetworkManager::SendUpdateSessionMessage()
     }
     // every client has to answer
     m_pSendMessageJob->SetMessage(message.m_Type, message.m_pBuffer, message.GetMessageSize(), m_SessionVersion, GetConnectedTransportIdBitmap(true), true);
-    m_SystemSendCriticalSection.Unlock();
 }
 
 // 0x00418E1C | fefates:bytes [tier B]
@@ -298,11 +287,10 @@ void nn::pia::local::LocalNetworkManager::ParseUpdateSessionMessage(const nn::pi
         // a table that is known already: only the answer
         u32 sessionVersion = m_SessionVersion;
         u8 transportId = ConvertLocalNodeIdToTransportId(pMessage->m_NodeId);
-        m_SystemSendCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(m_SystemSendCriticalSection);
         LocalAckMessage ackMessage(m_SystemSendBuffer, MESSAGE_BUFFER_SIZE, MESSAGE_TYPE_ACK, sessionVersion);
         ackMessage.UpdateMessageHeader();
         SendTo(ackMessage.m_pBuffer, ackMessage.m_Type, ackMessage.GetMessageSize(), transportId);
-        m_SystemSendCriticalSection.Unlock();
         return;
     }
     message.GetData(m_HostNodeIds, 0, sizeof(m_HostNodeIds));
@@ -343,11 +331,10 @@ void nn::pia::local::LocalNetworkManager::ParseUpdateSessionMessage(const nn::pi
     if (isAllNodeInfoSet) {
         m_SessionVersion = version;
         u8 transportId = ConvertLocalNodeIdToTransportId(pMessage->m_NodeId);
-        m_SystemSendCriticalSection.Lock();
+        common::CriticalSection::ScopedLock lock2(m_SystemSendCriticalSection);
         LocalAckMessage ackMessage(m_SystemSendBuffer, MESSAGE_BUFFER_SIZE, MESSAGE_TYPE_ACK, version);
         ackMessage.UpdateMessageHeader();
         SendTo(ackMessage.m_pBuffer, ackMessage.m_Type, ackMessage.GetMessageSize(), transportId);
-        m_SystemSendCriticalSection.Unlock();
     }
     m_HostTransportIdBitmap = GetConnectedTransportIdBitmap(false);
 }
@@ -355,11 +342,10 @@ void nn::pia::local::LocalNetworkManager::ParseUpdateSessionMessage(const nn::pi
 // 0x00419210
 void nn::pia::local::LocalNetworkManager::SendDestroyNetworkMessage()
 {
-    m_SystemSendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_SystemSendCriticalSection);
     LocalDestroyNetworkMessage message(m_SystemSendBuffer, MESSAGE_BUFFER_SIZE);
     message.UpdateMessageHeader();
     SendTo(message.m_pBuffer, message.m_Type, message.GetMessageSize(), TRANSPORT_ID_ALL);
-    m_SystemSendCriticalSection.Unlock();
 }
 
 // 0x0041927C
@@ -370,17 +356,19 @@ void nn::pia::local::LocalNetworkManager::SendSystemMessages()
         return;
     }
     // the queue is copied, the messages go out without the lock
-    m_SendQueueCriticalSection.Lock();
-    u32 num = m_SendQueueNum;
-    for (u32 i = 0; i < num; i++) {
-        m_SendQueueCopy[i] = m_SendQueue[i];
+    u32 num;
+    {
+        common::CriticalSection::ScopedLock lock(m_SendQueueCriticalSection);
+        num = m_SendQueueNum;
+        for (u32 i = 0; i < num; i++) {
+            m_SendQueueCopy[i] = m_SendQueue[i];
+        }
+        m_SendQueueNum = 0;
+        m_IsSendQueueUpdated = false;
+        if (LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch()) {
+            LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->CopySendQueue();
+        }
     }
-    m_SendQueueNum = 0;
-    m_IsSendQueueUpdated = false;
-    if (LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch()) {
-        LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->CopySendQueue();
-    }
-    m_SendQueueCriticalSection.Unlock();
     for (u32 i = 0; i < num; i++) {
         LocalNetwork::s_pInstance->m_pNetworkManager->SendToCore(m_SendQueueCopy[i].m_Data, m_SendQueueCopy[i].m_Size, m_SendQueueCopy[i].m_NodeId);
     }
@@ -396,7 +384,7 @@ void nn::pia::local::LocalNetworkManager::ParseSystemMessages()
         (!LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch() || !LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->m_IsReceiveQueueUpdated)) {
         return;
     }
-    m_ReceiveQueueCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_ReceiveQueueCriticalSection);
     for (u32 i = 0; i < m_ReceiveQueueNum; i++) {
         SystemMessage* pMessage = &m_ReceiveQueue[i];
         switch (pMessage->m_Type) {
@@ -434,7 +422,7 @@ void nn::pia::local::LocalNetworkManager::ParseSystemMessages()
             if (message.GetMessageSize() != pMessage->m_Size) {
                 break;
             }
-            if (LocalNetwork::s_pInstance->m_pMigrationManager == nullptr || !LocalNetwork::s_pInstance->IsEnableHostMigration() ||
+            if (LocalNetwork::s_pInstance->m_pMigrationManager == NULL || !LocalNetwork::s_pInstance->IsEnableHostMigration() ||
                 LocalNetwork::s_pInstance->IsAsyncRunning()) {
                 break;
             }
@@ -460,7 +448,6 @@ void nn::pia::local::LocalNetworkManager::ParseSystemMessages()
     if (LocalNetwork::s_pInstance->IsEnableAroundNetworkSearch()) {
         LocalNetwork::s_pInstance->m_pAroundNetworkSearchManager->ParseMessages();
     }
-    m_ReceiveQueueCriticalSection.Unlock();
 }
 
 // 0x004196E8 | fefates:bytes [tier B]
@@ -472,11 +459,10 @@ nn::Result nn::pia::local::LocalNetworkManager::SendTo(const nn::pia::local::Loc
 // 0x00419710
 void nn::pia::local::LocalNetworkManager::SendStartHostMigrationMessage()
 {
-    m_SystemSendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_SystemSendCriticalSection);
     LocalStartHostMigrationMessage message(m_SystemSendBuffer, MESSAGE_BUFFER_SIZE);
     message.UpdateMessageHeader();
     SendTo(message.m_pBuffer, message.m_Type, message.GetMessageSize(), TRANSPORT_ID_ALL);
-    m_SystemSendCriticalSection.Unlock();
 }
 
 // 0x0041977C (name is ours)
@@ -576,10 +562,10 @@ void nn::pia::local::LocalNetworkManager::ClearIds()
 void nn::pia::local::LocalNetworkManager::Finalize()
 {
     if (common::IsValidPointer(m_pCallContext)) {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             common::DeleteObject(m_pCallContext);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     DestroyObject(m_pParseSystemMessageJob);
     DestroyObject(m_pReceiveFromJob);
@@ -588,29 +574,28 @@ void nn::pia::local::LocalNetworkManager::Finalize()
     DestroyObject(m_pSendMessageJob);
     DestroyObject(m_pSendSystemMessageBackgroundJob);
     if (common::IsValidPointer(m_pApplicationData)) {
-        if (m_pApplicationData != nullptr) {
+        if (m_pApplicationData != NULL) {
             common::DeleteArray(m_pApplicationData);
         }
-        m_pApplicationData = nullptr;
+        m_pApplicationData = NULL;
     }
 }
 
 // 0x00427368
 void nn::pia::local::LocalNetworkManager::SetReceiveTime(const nn::pia::common::Time& time)
 {
-    m_ReceiveTimeCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_ReceiveTimeCriticalSection);
     m_ReceiveTime = time;
-    m_ReceiveTimeCriticalSection.Unlock();
 }
 
 // 0x00419C4C | fefates:bytes [tier B]
 nn::pia::local::LocalNetworkManager::LocalNetworkManager()
-    : m_StatusEvent(), m_pSetting(nullptr), m_SessionVersion(0), m_LocalTransportId(TRANSPORT_ID_INVALID), m_HostTransportId(TRANSPORT_ID_INVALID),
-      m_SystemSendCriticalSection(-1), m_SendCriticalSection(-1), m_ReceiveCriticalSection(-1), m_pSendMessageJob(nullptr), m_ConnectionStatusCriticalSection(-1),
-      m_pConnectionStatus(nullptr), m_ApplicationDataCriticalSection(-1), m_pApplicationData(nullptr), m_ApplicationDataSize(0), m_SystemDataCriticalSection(-1),
-      m_pSystemData(nullptr), m_Unknown0x1238(0), m_Unknown0x123C(0), m_SessionId(0), m_DisconnectedTransportIdBitmap(0), m_pEventJob(nullptr),
-      m_pEventCheckBackgroundJob(nullptr), m_pReceiveFromJob(nullptr), m_pSendSystemMessageBackgroundJob(nullptr), m_pParseSystemMessageJob(nullptr),
-      m_pCallContext(nullptr), m_ReceiveTimeCriticalSection(-1), m_ReceiveTime(), m_Unknown0x1278(true), m_HostTransportIdBitmap(0), m_SendQueueCriticalSection(-1),
+    : m_StatusEvent(), m_pSetting(NULL), m_SessionVersion(0), m_LocalTransportId(TRANSPORT_ID_INVALID), m_HostTransportId(TRANSPORT_ID_INVALID),
+      m_SystemSendCriticalSection(-1), m_SendCriticalSection(-1), m_ReceiveCriticalSection(-1), m_pSendMessageJob(NULL), m_ConnectionStatusCriticalSection(-1),
+      m_pConnectionStatus(NULL), m_ApplicationDataCriticalSection(-1), m_pApplicationData(NULL), m_ApplicationDataSize(0), m_SystemDataCriticalSection(-1),
+      m_pSystemData(NULL), m_Unknown0x1238(0), m_Unknown0x123C(0), m_SessionId(0), m_DisconnectedTransportIdBitmap(0), m_pEventJob(NULL),
+      m_pEventCheckBackgroundJob(NULL), m_pReceiveFromJob(NULL), m_pSendSystemMessageBackgroundJob(NULL), m_pParseSystemMessageJob(NULL),
+      m_pCallContext(NULL), m_ReceiveTimeCriticalSection(-1), m_ReceiveTime(), m_Unknown0x1278(true), m_HostTransportIdBitmap(0), m_SendQueueCriticalSection(-1),
       m_SendQueueNum(0), m_IsSendQueueUpdated(false), m_ReceiveQueueCriticalSection(-1), m_ReceiveQueueNum(0), m_IsReceiveQueueUpdated(false),
       m_EventCriticalSection(-1), m_IsEventSignaled(false), m_IsSessionStarted(false)
 {
@@ -651,16 +636,7 @@ void nn::pia::local::LocalNetworkManager::RemoveBeaconSystemData(void* pBuffer, 
         LocalNetwork::s_pInstance->m_pMigrationManager->RemoveBeaconSystemData(pBuffer, pBeacon, size);
         return;
     }
-    std::memcpy(pBuffer, static_cast<const u8*>(pBeacon) + GetBeaconSystemDataSize(), size);
-}
-
-// 0x00730F70
-u8 nn::pia::local::LocalNetworkManager::GetConnectedNodeNum()
-{
-    m_ConnectionStatusCriticalSection.Lock();
-    u8 num = m_pConnectionStatus->GetNodeCount();
-    m_ConnectionStatusCriticalSection.Unlock();
-    return num;
+    nnnstdMemCpy(pBuffer, static_cast<const u8*>(pBeacon) + GetBeaconSystemDataSize(), size);
 }
 
 // 0x00730FB4 | fefates:bytes [tier B]
@@ -733,12 +709,6 @@ u32 nn::pia::local::LocalNetworkManager::GetConnectedTransportIdBitmapFromHost(b
         bitmap |= bit;
     }
     return bitmap;
-}
-
-// 0x00731184
-void nn::pia::local::LocalNetworkManager::vf_0x80()
-{
-    // empty (in the original too)
 }
 
 // 0x00731188 | fefates:bytes [tier B]

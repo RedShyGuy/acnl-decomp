@@ -96,36 +96,36 @@ public:
     }
     virtual ~TextAreaMail(); // 0x00504FEC slot 0x00
     // 0x00504F20 slot 0x04 (deleting dtor)
-    void Calc(bool isAnimate) override; // 0x00503918 slot 0x08
-    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader) override; // 0x005034DC slot 0x10
-    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos) override; // 0x00502FE0 slot 0x14
-    const char* GetLayoutName() override { return "ltr_base"; } // 0x007478A4 slot 0x1C
-    void ClampCursor(s32* index) override; // 0x00502F38 slot 0x38
+    void Calc(bool isAnimate); // 0x00503918 slot 0x08
+    void Setup(ssys::ma::lyt::ArcResAccReader* arcReader, ssys::ma::lyt::ArcResAccReader* decorArcReader); // 0x005034DC slot 0x10
+    bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos); // 0x00502FE0 slot 0x14
+    const char* GetLayoutName() { return "ltr_base"; } // 0x007478A4 slot 0x1C
+    void ClampCursor(s32* index); // 0x00502F38 slot 0x38
     // the page after the first line at once
-    void vf_0x44() override; // 0x00501F04 slot 0x44
-    void vf_0x48() override; // 0x00502538 slot 0x48
+    void vf_0x44(); // 0x00501F04 slot 0x44
+    void vf_0x48(); // 0x00502538 slot 0x48
     // isShown: the text is stored in the letter; the parts are shown (all, or all but the edited one)
-    void vf_0x58(bool isShown, bool isEditing) override; // 0x005025A0 slot 0x58
+    void vf_0x58(bool isShown, bool isEditing); // 0x005025A0 slot 0x58
 
     // the x of the text: right-aligned text (the signature) is moved by the space left in the line
-    DECOMP_NOINLINE f32 AdjustX(f32 x, f32 offset); // 0x00501F6C
+    f32 AdjustX(f32 x, f32 offset); // 0x00501F6C
     // the typed text into its part of the letter; the lines are formatted again
     void StoreText(bool isEditing); // 0x00502018
-    DECOMP_NOINLINE void FormatLines(bool isEditing); // 0x00502350
+    void FormatLines(bool isEditing); // 0x00502350
     // the parts of the letter shown or hidden
-    DECOMP_NOINLINE void SetPartsVisible(bool isHeader, bool isBody, bool isFooter); // 0x0050260C
+    void SetPartsVisible(bool isHeader, bool isBody, bool isFooter); // 0x0050260C
     // the check of the body: done (the result is given to the letter) / started
     bool CheckText(); // 0x005026B8
     void StartTextCheck(); // 0x00502704
     // the edited text into its part (without ending the input)
-    DECOMP_NOINLINE void StoreCurrentPart(); // 0x00502754
+    void StoreCurrentPart(); // 0x00502754
     // the edit indicator next to the edited part
-    DECOMP_NOINLINE void UpdateIndicator(); // 0x00502968
+    void UpdateIndicator(); // 0x00502968
     // the text boxes and the paper of the layout
-    DECOMP_NOINLINE void SetupTextBoxes(); // 0x00502A50
-    DECOMP_NOINLINE void SetupPaper(); // 0x00502B84
+    void SetupTextBoxes(); // 0x00502A50
+    void SetupPaper(); // 0x00502B84
     // the first line follows the cursor and the page follows the first line
-    DECOMP_NOINLINE void ScrollToCursorPage(); // 0x005033BC
+    void ScrollToCursorPage(); // 0x005033BC
 
     // (inline) the header follows the changes of its text before the name; the colors of the name
     void UpdateHeader(s32 cursor);

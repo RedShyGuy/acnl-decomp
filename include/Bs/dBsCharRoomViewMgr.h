@@ -57,12 +57,12 @@ public:
     // 0x002C70C8 slot 0x04 (deleting dtor)
     virtual oml::framework::Result Calc(); // 0x002C6A84 slot 0x24
     virtual oml::framework::Result Draw(); // 0x002C6898 slot 0x30
-    bool StartInitialize() override; // 0x002C5C34 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x002C58EC slot 0x44
-    bool EndInitialize() override; // 0x002C56C4 slot 0x48
-    bool StartFinalize() override; // 0x002C645C slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002C6288 slot 0x50
-    bool EndFinalize() override; // 0x002C60AC slot 0x54
+    bool StartInitialize(); // 0x002C5C34 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x002C58EC slot 0x44
+    bool EndInitialize(); // 0x002C56C4 slot 0x48
+    bool StartFinalize(); // 0x002C645C slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002C6288 slot 0x50
+    bool EndFinalize(); // 0x002C60AC slot 0x54
 
     // the floor rectangle of the room (from the bones pos_wallN/E/W/S of the ground model)
     void GetRoomRect(f32* minX, f32* minZ, f32* maxX, f32* maxZ); // 0x002C5FA8
@@ -80,7 +80,7 @@ public:
 
 private:
     // (inline) the fixed wallpaper and flooring of the island huts and the chip tutorial
-    DECOMP_ALWAYS_INLINE void SetFixedCoverings();
+    inline void SetFixedCoverings();
 
 public:
     bool m_IsResourceReady;                                         // 0x14

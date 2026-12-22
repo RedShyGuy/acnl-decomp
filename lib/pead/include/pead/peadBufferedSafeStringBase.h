@@ -3,8 +3,8 @@
 #include "decomp.h"
 #include "pead/peadSafeStringBase.h"
 
-#include <cstdarg>
-#include <cstring>
+#include <stdarg.h>
+#include <string.h>
 
 namespace pead {
 // Instantiations found in the binary:
@@ -67,7 +67,7 @@ public:
     }
     // copies length characters of src (length < 0: all; cut at the end of the buffer); the number
     // of copied characters (the version that is called, the one above is inlined)
-    DECOMP_NOINLINE s32 copy(const SafeStringBase<T>& src, s32 length)
+    s32 copy(const SafeStringBase<T>& src, s32 length)
     {
         T* dst = getMutableStringTop();
         const T* srcTop = src.getCString();
@@ -114,7 +114,7 @@ public:
     void clear() { getMutableStringTop()[0] = SafeStringBase<T>::s_NullChar; }
     // appends num times the character c (cut at the end of the buffer); the number appended
     // (name is ours)
-    DECOMP_NOINLINE s32 append(T c, s32 num)
+    s32 append(T c, s32 num)
     {
         if (num <= 0) {
             return 0;
@@ -155,7 +155,7 @@ public:
     s32 copyAt(s32 at, const SafeStringBase<T>& src, s32 length)
     {
         this->assureTerminationImpl_();
-        T* dst = nullptr;
+        T* dst = NULL;
         s32 rest = 0;
         if (at < mBufferSize && at >= 0) {
             dst = getMutableStringTop() + at;

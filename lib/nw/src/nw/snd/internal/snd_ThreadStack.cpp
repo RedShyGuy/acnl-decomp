@@ -6,7 +6,7 @@ namespace internal {
 // 0x004C6BD0 | mk7dlp:callseq-callee [tier A]
 void nw::snd::internal::ThreadStack::Finalize()
 {
-    m_pBuffer = nullptr;
+    m_pBuffer = NULL;
     m_Size = 0;
 }
 

@@ -15,7 +15,7 @@ bool nn::nex::MD5KeyDerivation::CreateKey(nn::nex::CallContext* pContext, unsign
     Buffer password;
     password.AppendData(key.GetContentPtr(), key.GetLength(), static_cast<unsigned>(-1));
     u32 iterations = id % m_Modulus;
-    return ChecksumAlgorithm::DeriveKey(pContext, new MD5Checksum(), password, iterations, pKey, nullptr, JOB_TYPE);
+    return ChecksumAlgorithm::DeriveKey(pContext, new MD5Checksum(), password, iterations, pKey, NULL, JOB_TYPE);
 }
 
 // 0x0038230C slot 0x10 (name is ours)
@@ -38,7 +38,7 @@ nn::nex::Key nn::nex::MD5KeyDerivation::InitializeKey(const char* pPassword)
 // 0x00382400 slot 0x18 | fefates:bytes
 bool nn::nex::MD5KeyDerivation::InitializeKey(nn::nex::CallContext* pContext, const char* pPassword, nn::nex::Key* pKey)
 {
-    return ChecksumAlgorithm::DeriveKey(pContext, new MD5Checksum(), pPassword, m_BaseIterations, pKey, nullptr, JOB_TYPE);
+    return ChecksumAlgorithm::DeriveKey(pContext, new MD5Checksum(), pPassword, m_BaseIterations, pKey, NULL, JOB_TYPE);
 }
 
 // 0x00382450 slot 0x14 | fefates:bytes

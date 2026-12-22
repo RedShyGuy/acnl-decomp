@@ -19,7 +19,7 @@ class ResLightSet
 {
 public:
     // (inline)
-    explicit ResLightSet(const void* pData = nullptr) : m_pData(static_cast<const ResLightSetData*>(pData)) {}
+    explicit ResLightSet(const void* pData = NULL) : m_pData(static_cast<const ResLightSetData*>(pData)) {}
     const ResLightSetData* ptr() const { return m_pData; }
 
     const ResLightSetData* m_pData; // 0x0
@@ -53,7 +53,7 @@ class ResSceneEnvironmentSetting : public ResSceneObject
 {
 public:
     // (inline)
-    explicit ResSceneEnvironmentSetting(const void* pData = nullptr) : ResSceneObject(pData) {}
+    explicit ResSceneEnvironmentSetting(const void* pData = NULL) : ResSceneObject(pData) {}
     const ResSceneEnvironmentSettingData* ptr() const { return reinterpret_cast<const ResSceneEnvironmentSettingData*>(m_pData); }
 };
 ASSERT_SIZE(ResSceneEnvironmentSetting, 0x4);

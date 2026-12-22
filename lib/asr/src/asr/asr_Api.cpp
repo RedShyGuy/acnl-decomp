@@ -2,8 +2,8 @@
 #include "asr/asr_Frontend.h"
 #include "asr/asr_Network.h"
 #include "asr/asr_Search.h"
-#include <cstdlib>
-#include <cstring>
+#include <stdlib.h>
+#include <string.h>
 
 // The interface for the application.
 namespace asr {
@@ -19,7 +19,7 @@ const s32 FILE_NUM = 6;
 const s32 FILE_HEADER_SIZE = 4;
 
 // the first word of a file is the XOR of the rest (in big endian at the end)
-DECOMP_ALWAYS_INLINE u32 CalcChecksum(const u8* data, s32 size)
+inline u32 CalcChecksum(const u8* data, s32 size)
 {
     u32 checksum = 0;
     s32 words = size >> 2;
@@ -42,7 +42,7 @@ DECOMP_ALWAYS_INLINE u32 CalcChecksum(const u8* data, s32 size)
 
 // the words of the list: "id:word", the kind of characters depends on the language
 // 0x001527A4
-DECOMP_NOINLINE s32 CheckWordList(const char* data, s16* num)
+s32 CheckWordList(const char* data, s16* num)
 {
     if (num != NULL) {
         *num = 0;
@@ -177,7 +177,7 @@ DECOMP_NOINLINE s32 CheckWordList(const char* data, s16* num)
 
 // the results at the end of an utterance
 // 0x00144C94
-DECOMP_NOINLINE void FinishUtterance()
+void FinishUtterance()
 {
     Work* work = s_pWork;
     GetResults(&work->rec, work->resultIds, work->scores, &work->resultNum, work->outScores);
@@ -200,7 +200,7 @@ DECOMP_NOINLINE void FinishUtterance()
 }
 
 // 0x001523FC
-DECOMP_NOINLINE void StartUtterance(Work* work)
+void StartUtterance(Work* work)
 {
     work->frameFill = 0;
     work->isFirstFrame = 1;

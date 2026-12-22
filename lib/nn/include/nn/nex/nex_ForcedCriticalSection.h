@@ -18,7 +18,7 @@ public:
     virtual void Enter(); // 0x00398670 slot 0x08
     virtual void Leave(); // 0x00398678 slot 0x0C
     // (inline in the original, with a copy out of line)
-    virtual bool IsForced(); // 0x0072CE04 slot 0x10
+    virtual bool IsForced() { return true; } // 0x0072CE04 slot 0x10
 };
 } // namespace nex
 } // namespace nn

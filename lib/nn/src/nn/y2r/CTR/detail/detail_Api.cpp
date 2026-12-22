@@ -6,7 +6,6 @@
 #include "nn/srv/srv_Api.h"
 #include "nn/svc/svc_Api.h"
 #include "nn/y2r/CTR/detail/y2r_Y2r.h"
-
 #include <string.h>
 
 namespace nn {
@@ -14,7 +13,6 @@ namespace y2r {
 namespace CTR {
 namespace detail {
 namespace {
-
 // srv: the service does not exist (or may not be used)
 const bit32 RESULT_SERVICE_NOT_FOUND = 0xD0401834;
 const size_t MAX_OUTPUT_BLOCK_SIZE = 0x6000;
@@ -22,7 +20,7 @@ const s32 OUTPUT_BLOCK_LINES = 8;
 
 void CheckResult(nn::Result result)
 {
-    if (result.IsFailure()) {
+    if (nn::IsFailure(result)) {
         nndbgPanic();
     }
 }
@@ -40,11 +38,8 @@ inline __attribute__((always_inline)) void CheckBuffer(uptr buffer)
     }
     nndbgPanic();
 }
-
 } // namespace
 
-// 0x00975FD4
-nn::Handle s_Session;
 // 0x00975FD1
 bool s_IsInitialized;
 
@@ -72,7 +67,7 @@ void SetRotation(nn::y2r::CTR::Rotation rotation)
 void SetReceiving(uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
 {
     CheckBuffer(buffer);
-    CheckResult(Y2r::SetReceiving(nn::Handle(nn::PSEUDO_HANDLE_CURRENT_PROCESS), buffer, size,
+    CheckResult(Y2r::SetReceiving(PSEUDO_HANDLE_CURRENT_PROCESS, buffer, size,
                                                   transferUnit, transferGap));
 }
 
@@ -86,7 +81,7 @@ void SetInputLines(s16 lines)
 void SetSendingYuv(uptr buffer, size_t size, s16 transferUnit, s16 transferGap)
 {
     CheckBuffer(buffer);
-    CheckResult(Y2r::SetSendingYuv(nn::Handle(nn::PSEUDO_HANDLE_CURRENT_PROCESS), buffer, size,
+    CheckResult(Y2r::SetSendingYuv(PSEUDO_HANDLE_CURRENT_PROCESS, buffer, size,
                                                    transferUnit, transferGap));
 }
 
@@ -215,7 +210,6 @@ void SetTransferEndInterrupt(bool enable)
 {
     CheckResult(Y2r::SetTransferEndInterrupt(enable));
 }
-
 } // namespace detail
 } // namespace CTR
 } // namespace y2r

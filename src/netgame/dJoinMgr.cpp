@@ -20,7 +20,7 @@ namespace {
 const u32 SAVE_PART_SIZE = 0xCFFC;
 const u32 SAVE_FIRST_PART_SIZE = 0xCFC8;
 
-enum State : u8
+enum State
 {
     STATE_NONE,
     STATE_WAIT_PLAYERS,
@@ -36,7 +36,7 @@ enum State : u8
     STATE_DONE,
 };
 
-DECOMP_ALWAYS_INLINE u16 MakeStageEntry(const StageMgr::PlayerStages& stages, PlayerNo no)
+inline u16 MakeStageEntry(const StageMgr::PlayerStages& stages, PlayerNo no)
 {
     return (stages.HasControl(no) ? JoinMgr::STAGE_ENTRY_CONTROL : 0) | stages.GetStage(no);
 }
@@ -265,8 +265,8 @@ bool netgame::JoinMgr::SendTownData()
         }
         return false;
     }
-    const void* parts[5] = {};
-    size_t partSizes[5] = {};
+    const void* parts[5] = {0};
+    size_t partSizes[5] = {0};
     u32 count = 0;
     SvPlayer* player = SvGetCurrentPlayer();
     if (player != NULL) {

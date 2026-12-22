@@ -15,7 +15,7 @@ class AnimFrameController
 public:
     // (inline)
     AnimFrameController()
-        : m_Speed(1.0f), m_StartFrame(0.0f), m_EndFrame(1.0f), m_PlayPolicy(PlayPolicy_Onetime), m_pUserData(nullptr)
+        : m_Speed(1.0f), m_StartFrame(0.0f), m_EndFrame(1.0f), m_PlayPolicy(PlayPolicy_Onetime), m_pUserData(NULL)
     {
     }
     virtual ~AnimFrameController();

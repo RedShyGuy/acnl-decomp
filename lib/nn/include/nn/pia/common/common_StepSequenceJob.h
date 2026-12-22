@@ -23,10 +23,14 @@ public:
     class Step : public ::nn::pia::common::RootObject
     {
     public:
-        Step() : m_Function(nullptr), m_pName(nullptr) {}
+        Step() : m_Function(NULL), m_pName(NULL) {}
         virtual ~Step(); // 0x00427510 slot 0x00
         // 0x0042750C slot 0x04 (deleting dtor)
-        virtual void Trace(u64 flag) const; // 0x00731AF0 slot 0x08 (name after StepSequenceJob::Trace)
+        // 0x00731AF0 slot 0x08 (name after StepSequenceJob::Trace)
+        virtual void Trace(u64 flag) const
+        {
+            // empty (in the original too)
+        }
 
         StepFunction m_Function; // 0x04
         const char* m_pName;     // 0x0C
@@ -39,7 +43,11 @@ public:
     virtual ExecuteResult ExecuteCore(); // 0x004273C0 slot 0x0C | fefates:bytes
     // called when a canceled job stops (empty here)
     virtual void CancelCleanup(); // 0x00427434 slot 0x10 | slot vf_0x10 of nn::pia::common::StepSequenceJob
-    virtual void Trace(unsigned long long flag) const; // 0x00731AF4 slot 0x14 | slot vf_0x14 of nn::pia::common::StepSequenceJob
+    // 0x00731AF4 slot 0x14 | slot vf_0x14 of nn::pia::common::StepSequenceJob
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // waits while the job runs in the background; a foreground or suspended job is canceled and
     // reset (the parameter is the sleep time in milliseconds; its name is ours)

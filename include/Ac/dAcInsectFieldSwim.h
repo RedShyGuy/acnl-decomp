@@ -49,14 +49,14 @@ public:
     bool TurnAround(f32 minDistance, f32 maxDistance); // 0x002C45C0
     // a target in the direction angle turned by -range..range degrees in steps of 10 at a random distance in
     // [minDistance, maxDistance]: true for the first one that is at least minDistance away
-    DECOMP_NOINLINE bool TrySwimTarget(s16 angle, f32 range, f32 minDistance, f32 maxDistance); // 0x002C4680
+    bool TrySwimTarget(s16 angle, f32 range, f32 minDistance, f32 maxDistance); // 0x002C4680
     // the target becomes the point at distance in the direction angle, shortened to where the water goes on; with no
     // field on the way it is the position, and it is moved towards the position (20% at a time, at most ten times)
     // until the water goes on for 16 around it
-    DECOMP_NOINLINE void SetSwimTarget(s16 angle, f32 distance); // 0x002C4744
+    void SetSwimTarget(s16 angle, f32 distance); // 0x002C4744
     // the water goes on from from for distance in the direction angle and, unless sideDistance is 0, for sideDistance
     // to both sides (false near a waterfall)
-    DECOMP_NOINLINE bool CanSwim(const nn::math::VEC3* from, s16 angle, f32 distance, f32 sideDistance) const; // 0x002C48BC
+    bool CanSwim(const nn::math::VEC3* from, s16 angle, f32 distance, f32 sideDistance) const; // 0x002C48BC
 
     nn::math::VEC3 m_HomePosition; // 0x1D0 the position at the setup (the derived classes, slot 0xD0)
     u8 m_TurnCount;                // 0x1DC the tries of SetNextTarget that found no target

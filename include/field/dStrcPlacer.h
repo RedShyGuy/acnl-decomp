@@ -61,7 +61,7 @@ extern StrcPlacer g_StrcPlacer;
 // an object of the field object list in the block (a copy of an inline function of another file; names are ours)
 struct ObjectInBlock {
     ObjectInBlock(s32 blockX, s32 blockZ) : m_X(blockX), m_Z(blockZ) {}
-    DECOMP_NOINLINE bool operator()(const AddressBook::Entry& entry) const; // 0x0070E334
+    bool operator()(const AddressBook::Entry& entry) const; // 0x0070E334
 
     s32 m_X;
     s32 m_Z;

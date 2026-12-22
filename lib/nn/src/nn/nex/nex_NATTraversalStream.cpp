@@ -13,7 +13,7 @@ void nn::nex::NATTraversalStream::ProcessPayload(const nn::nex::InetAddress* pAd
     url.SetInetAddress(pAddress);
     url.SetParamValue(L"stream", sourceType);
     url.SetParamValue(L"sid", sourcePort);
-    if (m_pEngine != nullptr) {
+    if (m_pEngine != NULL) {
         m_pEngine->ProcessProbe(url, pPayload->m_pData + pPayload->m_HeaderSize, pPayload->m_ContentSize);
     }
     m_ReceivedCount++;
@@ -22,7 +22,7 @@ void nn::nex::NATTraversalStream::ProcessPayload(const nn::nex::InetAddress* pAd
 // 0x00390210 slot 0x0C
 void nn::nex::NATTraversalStream::DoWork()
 {
-    if (m_pEngine != nullptr) {
+    if (m_pEngine != NULL) {
         m_pEngine->DoWork();
     }
 }

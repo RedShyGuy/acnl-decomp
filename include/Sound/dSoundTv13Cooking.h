@@ -14,11 +14,11 @@ public:
     // 0x002BE804
     // 0x002BE7F4 (deleting dtor)
     virtual ~SoundTv13Cooking();
-    virtual void Start() override; // 0x002BDB7C slot 0x08
-    virtual void UpdateProgram(s32 frame) override; // 0x002BDBFC slot 0x10
+    virtual void Start(); // 0x002BDB7C slot 0x08
+    virtual void UpdateProgram(s32 frame); // 0x002BDBFC slot 0x10
     void SetScene(s8 scene, s8 variant); // 0x002BE75C
     // a sound of the cooking (the music stays)
-    DECOMP_ALWAYS_INLINE void PlayEffect(u32 soundId);
+    inline void PlayEffect(u32 soundId);
 
     f32 m_Volume; // 0xE4 of the music
     s8 m_Scene;   // 0xE8 the scene of the cook (sequence variables 0 and 1)

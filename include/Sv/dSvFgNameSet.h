@@ -22,7 +22,7 @@ struct SvFgNameSet
     bool Reset(const SvFgName& item); // 0x0024ABF8 (folded)
 
     // (inline in the original) the number of items in the set
-    DECOMP_ALWAYS_INLINE u32 Count() const
+    inline u32 Count() const
     {
         u32 num = 0;
         for (u32 i = 0; i < WORD_NUM; i++) {
@@ -35,13 +35,13 @@ struct SvFgNameSet
         return num;
     }
     // (inline in the original) the bit of an item index is set / cleared
-    DECOMP_ALWAYS_INLINE void SetBit(u32 index)
+    inline void SetBit(u32 index)
     {
         if (index < BIT_NUM) {
             bits[index >> 5] |= 1u << (index & 31);
         }
     }
-    DECOMP_ALWAYS_INLINE void ResetBit(u32 index)
+    inline void ResetBit(u32 index)
     {
         if (index < BIT_NUM) {
             bits[index >> 5] &= ~(1u << (index & 31));
@@ -52,9 +52,9 @@ struct SvFgNameSet
     // (game code, a copy in the shared code; name is ours) the item is in the set
     bool IsSet(const SvFgName& item) const; // 0x00771454
     // (inline in the original) the index of a random item of the set (-1: the set is empty)
-    DECOMP_ALWAYS_INLINE s32 PickRandomIndex() const;
+    inline s32 PickRandomIndex() const;
     // (inline in the original) true when the set has items; otherwise the item of the index is put back
-    DECOMP_ALWAYS_INLINE bool KeepIfEmpty(s32 index)
+    inline bool KeepIfEmpty(s32 index)
     {
         if (Count() != 0) {
             return true;
@@ -77,7 +77,7 @@ struct SvFgNameSet
 
     // How the Add* functions with a "pick" choose the items of the four groups item::GROUP_TOWN_0..3 that each town
     // ranks (SvTownDataUnkEE28; names are ours). Other values are an item::Group itself.
-    enum Pick : u32 {
+    enum Pick {
         PICK_BY_SHARE = 1,              // every item of the four groups with the share of its group in percent
         PICK_BY_SHARE_NOT_RAREST = 2,   // the same without the group of rank 3
         PICK_RANDOM_RANK_0_TO_2 = 3,    // (AddOfKind) the group of rank 0, 1 or 2 at random
@@ -141,9 +141,9 @@ struct SvFgNameSet
     // the items of a kind of the group after pick (PICK_*: by the ranks of the town, otherwise the group itself);
     // isWithoutFunc749288: without the items of Func749288
     // (recursive; the original calls itself)
-    DECOMP_NOINLINE void AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion); // 0x006F3458
+    void AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion); // 0x006F3458
     // the same without isWithoutFunc749288 (the treasure hunt adds kind 5 of the groups 20..23)
-    DECOMP_NOINLINE void AddOfKind(u32 kind, u32 pick, bool isAnyRegion); // 0x002FECF8
+    void AddOfKind(u32 kind, u32 pick, bool isAnyRegion); // 0x002FECF8
     // only the items of a kind / of a value of the low four bits of byte 0x15 of the item parameters (values 0..10;
     // meaning unknown) / of a color (the high four bits of ParamItemEntry::unk_0x18, values 0..14; after the feathers
     // 1 yellow, 2 red, 4 green, 5 blue, 6 white, 8 purple, 10 pink, 12 rainbow) / of an item::ParamKind stay
@@ -159,7 +159,7 @@ struct SvFgNameSet
 
 private:
     // (inline in the original) the item name is added (the usual names up to 0x372A)
-    DECOMP_ALWAYS_INLINE void AddName(u32 name)
+    inline void AddName(u32 name)
     {
         if (name < SvFgName::USUAL_BEGIN + SvFgName::USUAL_COUNT) {
             const u32 index = name - SvFgName::USUAL_BEGIN;
@@ -168,7 +168,7 @@ private:
     }
     // (inline in the original) a name of a town group (item::GROUP_TOWN_0..3) is added with the share of its group in
     // percent (GetRandom(100) below it); other groups are not added
-    DECOMP_ALWAYS_INLINE void AddNameByShare(u32 group, u32 name, u32 share0, u32 share1, u32 share2, u32 share3);
+    inline void AddNameByShare(u32 group, u32 name, u32 share0, u32 share1, u32 share2, u32 share3);
 
 public:
     // (name is ours) furniture (item::KIND_DUMMY_FTR) of a ParamItemEntry::type (low four bits) is added to the set by the
@@ -215,7 +215,7 @@ u32 Func76ABE0(const SvFgName* item); // 0x0076ABE0
 // a random number in [0, max) (the declaration with the address is in script/dScriptExtern.h)
 u32 GetRandom(u32 max);
 
-DECOMP_ALWAYS_INLINE s32 SvFgNameSet::PickRandomIndex() const
+inline s32 SvFgNameSet::PickRandomIndex() const
 {
     return GetNthBit(GetRandom(Count()));
 }

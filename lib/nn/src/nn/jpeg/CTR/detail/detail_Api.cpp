@@ -938,7 +938,7 @@ inline u32 ReadU16Big(const u8* p)
 }
 
 // SOF0/SOF1: the size and the sampling; chooses the writer
-DECOMP_ALWAYS_INLINE bool DecodeFrameHeader(JpegMpDecoderContext* context, u32 position, u32 length, bool isInThumbnail)
+inline bool DecodeFrameHeader(JpegMpDecoderContext* context, u32 position, u32 length, bool isInThumbnail)
 {
     const u8* src = context->m_Src;
     if (position + 9 >= context->m_SrcSize) {
@@ -1032,7 +1032,7 @@ DECOMP_ALWAYS_INLINE bool DecodeFrameHeader(JpegMpDecoderContext* context, u32 p
 }
 
 // DHT: builds the decoding tables like the example of JPEG Annex C/F
-DECOMP_ALWAYS_INLINE bool DecodeHuffmanTables(JpegMpDecoderContext* context, u32 position, u32 length)
+inline bool DecodeHuffmanTables(JpegMpDecoderContext* context, u32 position, u32 length)
 {
     const u8* src = context->m_Src;
     if (position + 2 >= context->m_SrcSize) {
@@ -1184,7 +1184,7 @@ DECOMP_ALWAYS_INLINE bool DecodeHuffmanTables(JpegMpDecoderContext* context, u32
 }
 
 // DQT: the quantization tables, scaled for the inverse DCT
-DECOMP_ALWAYS_INLINE bool DecodeQuantizationTables(JpegMpDecoderContext* context, u32 position, u32 length)
+inline bool DecodeQuantizationTables(JpegMpDecoderContext* context, u32 position, u32 length)
 {
     const u8* src = context->m_Src;
     u32 p = position + 2;
@@ -1224,7 +1224,7 @@ DECOMP_ALWAYS_INLINE bool DecodeQuantizationTables(JpegMpDecoderContext* context
 }
 
 // SOS: checks the scan header and decodes the image
-DECOMP_ALWAYS_INLINE bool DecodeScan(JpegMpDecoderContext* context, u32 length)
+inline bool DecodeScan(JpegMpDecoderContext* context, u32 length)
 {
     const u32 flags = context->m_Flags;
     if (flags & FLAG_SCAN) {

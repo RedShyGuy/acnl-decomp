@@ -1,6 +1,6 @@
 #include "nw/snd/internal/snd_CurveLfo.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nn/math/math_Api.h"
 #include "nw/snd/internal/Util/Util_Api.h"
@@ -108,7 +108,7 @@ f32 nw::snd::internal::CurveLfo::GetValue() const
     }
     f32 value;
     const CurveFunc func = s_CurveFuncTable[m_Param.curve];
-    if (func == nullptr) {
+    if (func == NULL) {
         value = 1.0f;
     } else if (m_Param.curve == CURVE_RANDOM) {
         // a new random value per cycle

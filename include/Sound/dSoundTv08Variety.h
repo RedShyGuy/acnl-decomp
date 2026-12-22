@@ -14,9 +14,9 @@ public:
     // 0x002BDB78
     // 0x002BDB68 (deleting dtor)
     virtual ~SoundTv08Variety();
-    virtual void Start() override; // 0x002BD6C0 slot 0x08
-    virtual void OnLoaded() override; // 0x002BDB58 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x002BD738 slot 0x10
+    virtual void Start(); // 0x002BD6C0 slot 0x08
+    virtual void OnLoaded(); // 0x002BDB58 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x002BD738 slot 0x10
 
     u16 m_Reaction;   // 0xE2 the reaction of the audience (sequence variables 0..2 of the music)
     u16 m_MusicFrame; // 0xE4 the frames of the music (BGM1 at 154, BGM2 at 1050, again from 1350)

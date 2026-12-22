@@ -25,7 +25,7 @@ public:
         typedef void (StepSequenceJob::*Function)();
 
         // (inline)
-        Step() : m_pFunction(nullptr), m_pName(nullptr) {}
+        Step() : m_pFunction(NULL), m_pName(NULL) {}
         template <typename T>
         Step(void (T::*pFunction)(), const char* pName) : m_pFunction(static_cast<Function>(pFunction)), m_pName(pName)
         {
@@ -43,7 +43,7 @@ public:
     // 0x0037DC20 slot 0x04 (deleting dtor)
     virtual void Execute(); // 0x0037DB18 slot 0x0C | fefates:bytes
     virtual void AddActivity(const wchar_t* pActivity); // 0x0037D958 slot 0x14 | slot vf_0x14 of nn::nex::Job
-    virtual nn::nex::String GetTraceString() const; // 0x0072B6E0 slot 0x18
+    virtual nn::nex::String GetTraceString() const { return String(""); } // 0x0072B6E0 slot 0x18
     virtual void CheckExceptions(); // 0x0037D95C slot 0x30 | slot vf_0x30 of nn::nex::StepSequenceJob
 
     // the step is done: the job is ready again with the step (it is deleted) and releases the
@@ -58,14 +58,14 @@ public:
     // (inline; the name is ours) the step of a function of the job (ARMCC loads the function from a
     // constant)
     template <typename T>
-    DECOMP_ALWAYS_INLINE void SetStepInline(void (T::*pFunction)(), const char* pName)
+    inline void SetStepInline(void (T::*pFunction)(), const char* pName)
     {
         m_StepStartTime = SystemClock::GetTime();
         m_Step.m_pFunction = static_cast<Step::Function>(pFunction);
         m_Step.m_pName = pName;
     }
     // (inline; the name is ours)
-    DECOMP_ALWAYS_INLINE void SetStepInline(const Step& step)
+    inline void SetStepInline(const Step& step)
     {
         m_StepStartTime = SystemClock::GetTime();
         m_Step.m_pFunction = step.m_pFunction;

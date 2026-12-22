@@ -35,11 +35,11 @@ public:
     BsMenuReaction(); // 0x0025F73C (name after the RTTI)
     // 0x0025F93C (deleting dtor)
     virtual ~BsMenuReaction(); // 0x0025F94C slot 0x00
-    oml::framework::Result Initialize() override; // 0x0025E6E0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0025F59C slot 0x18
-    oml::framework::Result Calc() override; // 0x0025F1E8 slot 0x24
-    oml::framework::Result Draw() override; // 0x0025E674 slot 0x30
-    void OnClose() override; // 0x0025D5A4 slot 0x44
+    oml::framework::Result Initialize(); // 0x0025E6E0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0025F59C slot 0x18
+    oml::framework::Result Calc(); // 0x0025F1E8 slot 0x24
+    oml::framework::Result Draw(); // 0x0025E674 slot 0x30
+    void OnClose(); // 0x0025D5A4 slot 0x44
 
     // (game code calls it through BsMenuMgr::m_pBsMenuReaction) no input; a drag is cancelled
     void SetLocked(bool locked); // 0x0025F574

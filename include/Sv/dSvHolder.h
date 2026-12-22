@@ -29,13 +29,13 @@ public:
     SvMail* GetLetter(u32 holder, u32 page, u32 slot); // 0x006CD7C8
     // (game code / inline copy, names are ours) unk_0x1C204 cleared / set
     void Func6CD77C(); // 0x006CD77C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Func76FE30() const { return unk_0x1C204 != 0; } // 0x0076FE30
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 CalcChecksum() const // 0x0076FE44
+    bool Func76FE30() const { return unk_0x1C204 != 0; } // 0x0076FE30
+    u32 CalcChecksum() const // 0x0076FE44
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
     // (isLogged: passed, not used)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChecksumValid(bool isLogged) const // 0x0076FE5C
+    bool IsChecksumValid(bool isLogged) const // 0x0076FE5C
     {
         (void)isLogged;
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
@@ -56,11 +56,11 @@ public:
     MyDesign() : checksum(0) { unk_0x25F8D = 0; }
     // a new file (BsPartsSaveMgr: no file could be loaded; game code, not decompiled yet)
     void SetUpNew(); // 0x006CDA60
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 CalcChecksum() const // 0x0076FF64
+    u32 CalcChecksum() const // 0x0076FF64
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChecksumValid(bool isLogged) const // 0x0076FFB0
+    bool IsChecksumValid(bool isLogged) const // 0x0076FFB0
     {
         (void)isLogged;
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
@@ -72,11 +72,11 @@ public:
     static const u32 SLOT_NUM = 4;
 
     // (inline copies; names are ours) the design of a slot / whether nothing is stored in the slot
-    DECOMP_EMIT_COPY DECOMP_NOINLINE SvMyDesign* GetDesign(u32 holder, u32 page, u32 slot) // 0x0076FF44
+    SvMyDesign* GetDesign(u32 holder, u32 page, u32 slot) // 0x0076FF44
     {
         return &designs[(holder * PAGE_NUM + page) * SLOT_NUM + slot];
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsEmpty(u32 holder, u32 page, u32 slot) const // 0x0076FF7C
+    bool IsEmpty(u32 holder, u32 page, u32 slot) const // 0x0076FF7C
     {
         const u32 index = holder * PAGE_NUM + page;
         if (index & 1) {
@@ -90,7 +90,7 @@ public:
     SvMyDesign* FindDesign(u32 holder, u32 page, u32 slot); // 0x006CD930
     void Func6CD998(); // 0x006CD998
     // (inline copy) unk_0x25F8D is set
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool Func76FF2C() const { return unk_0x25F8D != 0; } // 0x0076FF2C
+    bool Func76FF2C() const { return unk_0x25F8D != 0; } // 0x0076FF2C
     // the slot is emptied (game code, not decompiled yet; name is ours)
     void ClearDesign(u32 holder, u32 page, u32 slot); // 0x006CDA0C
 
@@ -111,11 +111,11 @@ struct SvExhibition
     ~SvExhibition(); // 0x002BF4F8
     // a new file (no file could be loaded)
     void SetUpNew(); // 0x002BF324
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 CalcChecksum() const // 0x0071E46C
+    u32 CalcChecksum() const // 0x0071E46C
     {
         return SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChecksumValid(bool isLogged) const // 0x0071E4BC
+    bool IsChecksumValid(bool isLogged) const // 0x0071E4BC
     {
         (void)isLogged;
         return checksum == SvCalcChecksum(&checksum + 1, sizeof(*this) - sizeof(checksum));
@@ -161,7 +161,7 @@ public:
     void Free(); // 0x002CDBB0
     // exhibition.dat is read / written (a result of SvSaveIo)
     s32 Read(); // 0x002CDAEC
-    DECOMP_NOINLINE s32 Write(); // 0x002CDB14
+    s32 Write(); // 0x002CDB14
     // the checksum of the data is right (falls through into SvExhibition::IsChecksumValid)
     bool IsValid();
     // the request is prepared for the save kind 7 with the callbacks after the load, before the commit and at the end
@@ -195,7 +195,7 @@ extern u8 g_SvIsSavingExhibition;
 extern SvExhibition* g_pSvExhibition;
 // the data (NULL while the file is saved; the call in front of the holder was removed by armlink) / always
 SvExhibition* SvGetExhibitionEntry(); // 0x005CB1C8
-DECOMP_NOINLINE SvExhibition* SvGetExhibition(); // 0x005CB1CC
+SvExhibition* SvGetExhibition(); // 0x005CB1CC
 SvExhibition* SvGetExhibitionAlways(); // 0x005CB788
 // (game code: the object g_pUnknown953630 when its byte +0xA1 is set, else NULL; Free clears the byte)
 u8* Func537B10(); // 0x00537B10
@@ -219,17 +219,17 @@ ASSERT_SIZE(SvMovePlayerPlsUnkBC84, 0xA3C);
 struct SvMovePlayerPls
 {
     // (ModulePlSelect and 0x002E5074 build one; src/Sv/dSvMovePlayerPls.cpp) the parts are built
-    DECOMP_NOINLINE SvMovePlayerPls(); // 0x001B2C84
+    SvMovePlayerPls(); // 0x001B2C84
     // (from 0x002E50BC/0x002E5624; ARMCC embeds it in SvFreeMovePlayerPls)
     ~SvMovePlayerPls(); // 0x001B3018
     // a new file (no file could be loaded; also from ModuleTrain): the player cleared (SvPlayer::Clear(false)), a new
     // house (SvPlayerHouse::SetUpNew(0)), unk_0xC8B0 0
     void SetUpNew(); // 0x001B2C4C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void UpdateChecksum() // 0x0070C2F8
+    void UpdateChecksum() // 0x0070C2F8
     {
         SvUpdateCrc(this, &player, &checksum, sizeof(*this));
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsChecksumValid(bool isLogged) // 0x0070C30C
+    bool IsChecksumValid(bool isLogged) // 0x0070C30C
     {
         return SvIsCrcValid(this, &player, &checksum, sizeof(*this), isLogged);
     }

@@ -74,7 +74,7 @@ size_t GetUsingMemorySize()
 {
     nn::Handle resourceLimit;
     u32 name = RESOURCE_LIMIT_COMMIT;
-    nn::svc::GetResourceLimit(&resourceLimit, nn::Handle(PSEUDO_HANDLE_CURRENT_PROCESS));
+    nn::svc::GetResourceLimit(&resourceLimit, PSEUDO_HANDLE_CURRENT_PROCESS);
     s64 value;
     nn::svc::GetResourceLimitCurrentValues(&value, resourceLimit, &name, 1);
     nn::svc::CloseHandle(resourceLimit);
@@ -143,7 +143,7 @@ uptr GetDeviceMemoryAddress()
 nn::os::Tick GetCreationTime()
 {
     s64 time;
-    nn::svc::GetHandleInfo(&time, nn::Handle(PSEUDO_HANDLE_CURRENT_PROCESS), HANDLE_INFO_CREATION_TIME);
+    nn::svc::GetHandleInfo(&time, PSEUDO_HANDLE_CURRENT_PROCESS, HANDLE_INFO_CREATION_TIME);
     return nn::os::Tick(time);
 }
 

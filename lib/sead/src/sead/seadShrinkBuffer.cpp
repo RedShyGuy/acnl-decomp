@@ -6,7 +6,7 @@ namespace sead {
 // 0x00549FD4 (name is ours)
 void sead::ShrinkBuffer::allocate(Heap* heap, u32 size)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
     }
     if (size == 0) {
@@ -18,7 +18,7 @@ void sead::ShrinkBuffer::allocate(Heap* heap, u32 size)
 // 0x0054A03C (name is ours)
 s32 sead::ShrinkBuffer::shrink(Heap* heap, u32* end)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
     }
     mWordNum = end - mBuffer;

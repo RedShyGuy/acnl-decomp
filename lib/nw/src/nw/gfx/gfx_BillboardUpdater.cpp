@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_BillboardUpdater.h"
 
-#include <cmath>
+#include <math.h>
 #include <new>
 
 #include "nn/math/math_ARMv6.h"
@@ -45,7 +45,7 @@ nw::gfx::BillboardUpdater::~BillboardUpdater()
 nw::gfx::BillboardUpdater* nw::gfx::BillboardUpdater::Create(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(BillboardUpdater), 4);
-    return pMemory != nullptr ? new (pMemory) BillboardUpdater(pAllocator) : nullptr;
+    return pMemory != NULL ? new (pMemory) BillboardUpdater(pAllocator) : NULL;
 }
 
 // 0x00739568 | nintendogs:bytes [tier B]

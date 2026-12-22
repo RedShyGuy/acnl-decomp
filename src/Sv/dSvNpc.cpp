@@ -97,7 +97,7 @@ inline const u8* FindRacePair(const u8 (*pairs)[2], s32 num, u32 race, u32 other
 }
 
 // the room item slot of the villager changed (g_UnknownAD655C, one bit per slot)
-DECOMP_ALWAYS_INLINE void MarkNpcRoomItemChanged(s32 villager, s32 index)
+inline void MarkNpcRoomItemChanged(s32 villager, s32 index)
 {
     if (static_cast<u32>(villager) < 10) {
         g_UnknownAD655C[villager] |= 1 << index;
@@ -105,7 +105,7 @@ DECOMP_ALWAYS_INLINE void MarkNpcRoomItemChanged(s32 villager, s32 index)
 }
 
 // the item of the room slot is replaced by item; the old one goes to the list unk_0x8D6
-DECOMP_ALWAYS_INLINE void ReplaceNpcRoomItem(SvNpc* npc, s32 index, const SvFgName* item, s32 isSend, s32 villager)
+inline void ReplaceNpcRoomItem(SvNpc* npc, s32 index, const SvFgName* item, s32 isSend, s32 villager)
 {
     SvFgName old = npc->Func310880(index);
     npc->Func11262C(&old);
@@ -186,7 +186,7 @@ void SvNpc::SetNpcFurniture14(const SvFgName* item)
 }
 
 // 0x00312870 (name is ours)
-DECOMP_NOINLINE void SvNpc::Func312870()
+void SvNpc::Func312870()
 {
     status.unk_0x1_0 = 1;
 }

@@ -4,31 +4,12 @@
 
 namespace nn {
 namespace nex {
-// 0x0038462C slot 0x00
-// 0x00384604 (deleting dtor)
-nn::nex::_DDL_UserMessage::~_DDL_UserMessage()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x0072BBA8 slot 0x08
 nn::nex::Data* nn::nex::_DDL_UserMessage::Clone() const
 {
     UserMessage* pCopy = new UserMessage();
     static_cast<_DDL_UserMessage&>(*pCopy) = *this;
     return pCopy;
-}
-
-// 0x0072BB60 slot 0x0C
-nn::nex::String nn::nex::_DDL_UserMessage::GetDataType() const
-{
-    return String(L"UserMessage");
-}
-
-// 0x0072BB80 slot 0x10
-bool nn::nex::_DDL_UserMessage::IsA(const nn::nex::String& name) const
-{
-    return String::IsEqual(name.m_pString, L"UserMessage");
 }
 
 // 0x0072BCB0 slot 0x14

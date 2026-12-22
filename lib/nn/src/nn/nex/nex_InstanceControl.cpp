@@ -11,7 +11,7 @@ nn::nex::InstanceControl::InstanceControl(u32 kind, u32 context)
     if (InstanceTable::s_Instance.Register(this, kind, context)) {
         m_Context = context;
         m_Kind = kind;
-        m_pOwner = nullptr;
+        m_pOwner = NULL;
         m_IsRegistered = true;
     }
 }

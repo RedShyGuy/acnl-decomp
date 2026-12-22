@@ -9,7 +9,7 @@ namespace math {
 class AABB
 {
 public:
-    AABB() = default;
+    AABB() {}
     // (inline; e.g. the static initializer 0x0079C4FC of a box of the game)
     AABB(const nn::math::VEC3& min, const nn::math::VEC3& max) : m_Min(min), m_Max(max) { Normalize(); }
 

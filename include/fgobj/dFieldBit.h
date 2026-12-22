@@ -24,7 +24,7 @@ public:
     void Reset(s32 x, s32 z); // 0x005A31F0
     void Clear();             // 0x005A314C
     // (inline; a copy for the game) whether the bit of the unit x, z is set (no range check)
-    DECOMP_EMIT_COPY bool IsSet(s32 x, s32 z) const // 0x00754CB0
+    bool IsSet(s32 x, s32 z) const // 0x00754CB0
     {
         s32 index = x + z * WIDTH;
         return (m_Bits[index >> 5] & (1 << (index & 31))) != 0;

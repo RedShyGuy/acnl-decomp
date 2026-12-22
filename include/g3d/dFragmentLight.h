@@ -22,9 +22,9 @@ public:
     FragmentLight(); // 0x004EDA84
     virtual ~FragmentLight(); // 0x004EDADC slot 0x00
     // 0x004EDAB8 (deleting dtor)
-    void Update() override; // 0x004EDA80 slot 0x08
+    void Update(); // 0x004EDA80 slot 0x08
     // destroys the light and cleans the file up
-    void Finalize() override; // 0x004EDA64 slot 0x0C
+    void Finalize(); // 0x004EDA64 slot 0x0C
     // the light resource of a graphics file (the first light of the file); false if it could not be loaded
     virtual bool Load(const sead::SafeStringBase<char>& path, ssys::ma::Allocator* allocator); // 0x004ED620 slot 0x10
     // the light of the loaded resource, else a white light (ambient 0.2, diffuse 0.8) in the memory of allocator
@@ -42,7 +42,7 @@ public:
     bool SetSpecular1(const nw::ut::FloatColor& color); // 0x004ED7BC
     bool SetDistanceAttenuationEnd(f32 end); // 0x004ED7F0
     bool SetDistanceAttenuationStart(f32 start); // 0x004ED814
-    DECOMP_EMIT_COPY nw::gfx::res::ResFragmentLight& GetResLight() { return m_ResLight; } // 0x004EDA5C
+    nw::gfx::res::ResFragmentLight& GetResLight() { return m_ResLight; } // 0x004EDA5C
 
     ResourceLoader m_ResourceLoader;                 // 0x00C
     nw::gfx::res::ResFragmentLight m_ResLight;       // 0x114

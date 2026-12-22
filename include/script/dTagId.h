@@ -4,7 +4,7 @@
 
 namespace script {
 // (name is ours) the id of a tag of the message texts: group in the upper, index in the lower 16 bits
-constexpr u32 MakeTagId(u32 group, u32 index)
+inline u32 MakeTagId(u32 group, u32 index)
 {
     return (group << 16) | index;
 }
@@ -12,7 +12,7 @@ constexpr u32 MakeTagId(u32 group, u32 index)
 // The tags whose meaning is sure (sources in docs/script_tags.md: libgarden Tag.hpp, Slattz' tag list, the handler code
 // and the string lists the words come from). The handlers of a tag are named after it (TalkSeq::TagDrink for TAG_5_DRINK);
 // tags whose meaning is not sure yet keep the handler name TagN_M. Names are ours unless noted in docs/script_tags.md.
-enum TagId : u32
+enum TagId
 {
     // group 0: text format (libgarden: PREDEFINED)
     TAG_0_RUBY = MakeTagId(0, 0),

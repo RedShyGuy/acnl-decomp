@@ -111,7 +111,7 @@ void LetterDragIconNode::Setup(s32 index, ssys::ma::lyt::Animation* iconAnim, ss
     g_FormatBuffer.format("%s.bclyt", "ltr_icon");
     m_IconLayout.Build(g_FormatBuffer.getCString(), NULL, LETTER_ICON_CMD_CACHE_SIZE);
     m_pLayout->SetLayer(LETTER_ICON_LAYER);
-    ButtonActionNode::Info info = {};
+    ButtonActionNode::Info info = {0};
     info.pane = m_IconLayout.FindPane("B_letrIcon_00");
     info.pos.x = 0.0f;
     info.pos.y = 0.0f;

@@ -31,8 +31,8 @@ nw::font::Font::~Font()
 nw::font::CharStrmReader nw::font::Font::GetCharStrmReader(wchar_t dummy) const
 {
     CharStrmReader reader;
-    reader.m_pCharStrm = nullptr;
-    reader.m_ReadFunc = nullptr;
+    reader.m_pCharStrm = NULL;
+    reader.m_ReadFunc = NULL;
     if (GetCharacterCode() == CHARACTER_CODE_UTF16) {
         reader.m_ReadFunc = s_ReadFuncs[READ_FUNC_UTF16];
     }

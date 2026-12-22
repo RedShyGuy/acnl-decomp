@@ -70,7 +70,7 @@ TextureInfo LoadTexture(const void* pImgRes, u32 size, int texFormat)
 {
     TexResource texRes;
     texRes.Set(const_cast<void*>(pImgRes), size);
-    if (texRes.m_pData == nullptr) {
+    if (texRes.m_pData == NULL) {
         return TextureInfo();
     }
 
@@ -124,14 +124,14 @@ TextureInfo LoadTexture(const void* pImgRes, u32 size, int texFormat)
             break;
         case TEXTURE_TARGET_VRAMA:
         case TEXTURE_TARGET_VRAMB: {
-            GxAllocateFunction pAllocate = nullptr;
-            nngxGetAllocator(&pAllocate, nullptr);
-            if (pAllocate == nullptr) {
+            GxAllocateFunction pAllocate = NULL;
+            nngxGetAllocator(&pAllocate, NULL);
+            if (pAllocate == NULL) {
                 return TextureInfo();
             }
             const u32 area = texFormat & 0x30000;
             void* pVram = pAllocate(area, ALLOCATE_PURPOSE_TEXTURE, texName, imageSize);
-            if (pVram != nullptr) {
+            if (pVram != NULL) {
                 nngxAddVramDmaCommand(pImageData, pVram, imageSize);
                 physicalAddress = nngxGetPhysicalAddr(reinterpret_cast<uptr>(pVram));
                 texName = reinterpret_cast<uptr>(pVram) | (area >> 16);
@@ -159,8 +159,8 @@ void DeleteTexture(const TextureInfo& texInfo)
             glDeleteTextures(1, &texObject);
         }
     } else if (texObject != 0) {
-        GxFreeFunction pFree = nullptr;
-        nngxGetAllocator(nullptr, &pFree);
+        GxFreeFunction pFree = NULL;
+        nngxGetAllocator(NULL, &pFree);
         pFree((texObject & 3) << 16, ALLOCATE_PURPOSE_TEXTURE, 0, reinterpret_cast<void*>(texObject & ~3));
     }
 }

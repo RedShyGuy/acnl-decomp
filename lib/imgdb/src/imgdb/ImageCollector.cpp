@@ -1,4 +1,4 @@
-#include <cwchar>
+#include <wchar.h>
 #include <new>
 
 #include "imgdb/ImageCollector.h"
@@ -183,7 +183,7 @@ void imgdb::ImageCollector::EnterProcessCollectUnofficial()
     m_IsDirectoryOpen = false;
 }
 
-DECOMP_ALWAYS_INLINE void imgdb::ImageCollector::CollectImage(bool isOfficial)
+inline void imgdb::ImageCollector::CollectImage(bool isOfficial)
 {
     const ImageInfo& info = m_pSearcher->m_ImageInfo;
     ImageDbImageValidatorBasic validator;

@@ -32,7 +32,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::MeshStartup()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     Session* pSession = Session::s_pInstance;
@@ -62,7 +62,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::WaitJoinMesh()
 {
     if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (!Mesh::s_pInstance->IsJoinMeshAsyncCompleted()) {
@@ -115,7 +115,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteFailure
     } else {
         m_pCallContext->SignalFailure(m_Result);
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
     common::SessionBeginMonitoringContent& content = common::g_SessionBeginMonitoringContent;
     if (msec >= 0) {
@@ -176,7 +176,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteProcess
         pSession->m_pStationIdStatusTable->NotifyStations();
     }
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
     if (msec >= 0) {
         content.m_Unknown0x180 = msec;
@@ -223,18 +223,18 @@ void nn::pia::session::JoinSessionJob::CancelCall()
 // 0x00431CF8 (name is ours)
 bool nn::pia::session::JoinSessionJob::IsCancelRequested()
 {
-    return m_pCallContext != nullptr && m_pCallContext->m_IsCancelRequested;
+    return m_pCallContext != NULL && m_pCallContext->m_IsCancelRequested;
 }
 
 // 0x00431D14 (name is ours)
 void nn::pia::session::JoinSessionJob::Cleanup()
 {
     vf_0x34();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalCancel();
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         m_CallContext.SignalCancel();
@@ -320,7 +320,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::LeaveMesh()
 }
 
 // 0x00432030
-nn::pia::session::JoinSessionJob::JoinSessionJob() : m_pCallContext(nullptr), m_Phase(0), m_IsJoined(false), m_Result(common::RESULT_NOT_SET)
+nn::pia::session::JoinSessionJob::JoinSessionJob() : m_pCallContext(NULL), m_Phase(0), m_IsJoined(false), m_Result(common::RESULT_NOT_SET)
 {
 }
 
@@ -329,18 +329,6 @@ nn::pia::session::JoinSessionJob::JoinSessionJob() : m_pCallContext(nullptr), m_
 nn::pia::session::JoinSessionJob::~JoinSessionJob()
 {
     // empty (in the original too)
-}
-
-// 0x007338C8
-void nn::pia::session::JoinSessionJob::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
-// 0x00733874
-u8 nn::pia::session::JoinSessionJob::GetPhase() const
-{
-    return m_Phase;
 }
 
 } // namespace session

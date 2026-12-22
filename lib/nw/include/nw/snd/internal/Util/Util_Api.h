@@ -12,7 +12,7 @@ class SoundArchiveLoader;
 
 namespace Util {
 // the shapes of the pan curves (the tables of CalcPanRatio; names are ours)
-enum PanCurveShape : u8
+enum PanCurveShape
 {
     PAN_CURVE_SHAPE_SQRT = 0,
     PAN_CURVE_SHAPE_SINCOS = 1,

@@ -8,7 +8,7 @@ namespace pead {
 class Endian
 {
 public:
-    enum Types : u8
+    enum Types
     {
         BIG = 0,
         LITTLE = 1,

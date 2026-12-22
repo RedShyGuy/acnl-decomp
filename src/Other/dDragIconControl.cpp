@@ -1,6 +1,6 @@
 #include "Other/dDragIconControl.h"
 
-#include <cmath>
+#include <math.h>
 #include "Bs/dBsHandCursor.h"
 #include "Bs/dBsMenuMgr.h"
 #include "Other/dDragIconGroup.h"

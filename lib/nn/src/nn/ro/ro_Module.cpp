@@ -10,67 +10,14 @@ namespace nn {
 namespace ro {
 namespace detail {
 namespace {
-const nn::Handle CURRENT_PROCESS(nn::PSEUDO_HANDLE_CURRENT_PROCESS);
 // ldr:ro maps heap memory (from HEAP_ADDRESS on) behind the program (from PROGRAM_END on)
 const uptr HEAP_ADDRESS = 0x08000000;
 const uptr PROGRAM_END = 0x00AFA000;
 const size_t PAGE_SIZE = 0x1000;
 
-// a hash of the registration list (SHA-256 of the first 0x80 bytes of a module)
-struct Hash
-{
-    u8 m_Data[32];
-};
-
 inline uptr AlignUp(uptr value, uptr alignment)
 {
     return (value + alignment - 1) & ~(alignment - 1);
-}
-
-// the name of a module in the debug information of its registration list
-DECOMP_ALWAYS_INLINE void Notify(Module* module, bool isLoad)
-{
-    if (!s_IsDebugInfoAvailable) {
-        return;
-    }
-    Hash hash;
-    nn::crypto::CalculateSha256(&hash, module, sizeof(module->m_Hashes));
-    RegistrationList* list;
-    int index = FindHash(&list, &hash);
-    if (index < 0) {
-        return;
-    }
-    if (list->m_DebugInfoSize == 0) {
-        return;
-    }
-    const DebugInfoTable* table = reinterpret_cast<const DebugInfoTable*>(reinterpret_cast<uptr>(list) + list->m_DebugInfoOffset);
-    if (table->m_EntryCount <= index) {
-        return;
-    }
-    const u32* entries = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(list) + table->m_EntriesOffset);
-    const u32* nameInfo = reinterpret_cast<const u32*>(reinterpret_cast<uptr>(list) + entries[index * 2]);
-    const char* name = reinterpret_cast<const char*>(list) + nameInfo[0];
-    if (name == NULL) {
-        return;
-    }
-    ModuleNotification notification;
-    notification.m_Name = name;
-    notification.m_NameSize = nameInfo[1] + 1;
-    notification.m_Module = module;
-    uptr data = 0;
-    const Segment* segments = reinterpret_cast<const Segment*>(module->m_SegmentTableOffset);
-    for (s32 i = 0; i < module->m_SegmentTableCount; i++) {
-        if (segments[i].m_Type == SEGMENT_TYPE_DATA) {
-            data = segments[i].m_Offset;
-            break;
-        }
-    }
-    notification.m_DataAddress = data;
-    if (isLoad) {
-        BreakLoadRo(&notification, sizeof(notification));
-    } else {
-        BreakUnloadRo(&notification, sizeof(notification));
-    }
 }
 } // namespace
 
@@ -78,27 +25,6 @@ DECOMP_ALWAYS_INLINE void Notify(Module* module, bool isLoad)
 void BreakUnloadRo(const void* data, size_t size)
 {
     nn::svc::Break(BREAK_REASON_UNLOAD_RO, data, size);
-}
-
-// 0x0013E8F8 (name is ours)
-nn::Result UnregisterExceptionIndex(Module* module)
-{
-    ExceptionIndexNode* node = NULL;
-    if (CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX).IsFailure() || node == NULL) {
-        return nn::Result(RESULT_NO_EXCEPTION_INDEX);
-    }
-    if (s_ExceptionIndexList.m_Tail == node) {
-        s_ExceptionIndexList.m_Tail = node->m_Previous;
-    }
-    if (node->m_Next != NULL) {
-        node->m_Next->m_Previous = node->m_Previous;
-    }
-    node->m_Previous->m_Next = node->m_Next;
-    node->m_Next = NULL;
-    node->m_Previous = NULL;
-    node->m_CodeBegin = 0;
-    node->m_CodeEnd = 0;
-    return nn::Result();
 }
 
 // 0x0013E97C (name is ours)
@@ -110,12 +36,6 @@ uptr ToLoadAddress(uptr address)
     return address;
 }
 
-// 0x0013E998 (name is ours)
-void NotifyUnload(Module* module)
-{
-    Notify(module, false);
-}
-
 // 0x001406A0 (name is ours)
 nn::Result CallControlObject(Module* module, void* out, u32 command)
 {
@@ -124,54 +44,6 @@ nn::Result CallControlObject(Module* module, void* out, u32 command)
         return nn::Result(RESULT_NO_CONTROL_OBJECT);
     }
     return reinterpret_cast<ControlObject>(controlObject)(out, command);
-}
-
-// 0x00140704 (name is ours)
-int FindHash(RegistrationList** found, const void* hash)
-{
-    for (RegistrationList* list = s_State.m_CurrentList; list != NULL; list = list->m_Next) {
-        const Hash* hashes = reinterpret_cast<const Hash*>(reinterpret_cast<uptr>(list) + list->m_HashTableOffset);
-        const Hash* end = hashes + list->m_HashCount;
-        // the first hash that is not smaller (the hashes are sorted)
-        const Hash* first = hashes;
-        s32 count = end - first;
-        while (count > 0) {
-            s32 half = count / 2;
-            const Hash* middle = first + half;
-            if (memcmp(middle, hash, sizeof(Hash)) < 0) {
-                first = middle + 1;
-                count = count - half - 1;
-            } else {
-                count = half;
-            }
-        }
-        if (first != end) {
-            int index = first - hashes;
-            if (index != -1) {
-                *found = list;
-                return index;
-            }
-        }
-    }
-    return -1;
-}
-
-// 0x0034CD08 (name is ours)
-nn::Result RegisterExceptionIndex(Module* module)
-{
-    ExceptionIndexNode* node = NULL;
-    if (CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX).IsFailure() || node == NULL) {
-        return nn::Result(RESULT_NO_EXCEPTION_INDEX);
-    }
-    node->m_CodeBegin = module->m_CodeOffset;
-    node->m_CodeEnd = module->m_CodeOffset + module->m_CodeSize;
-    ExceptionIndexNode* tail = s_ExceptionIndexList.m_Tail;
-    node->m_Previous = tail;
-    node->m_Next = NULL;
-    nn::os::detail::DataMemoryBarrier();
-    tail->m_Next = node;
-    s_ExceptionIndexList.m_Tail = node;
-    return nn::Result();
 }
 
 // 0x0034CF64 (name is ours)
@@ -280,12 +152,6 @@ void GetFixedSizes(SizeInfo* info, const Module* cro)
     info->m_BufferSize = 0;
 }
 
-// 0x0034D1E0 (name is ours)
-void NotifyLoad(Module* module)
-{
-    Notify(module, true);
-}
-
 // 0x0034D2C4 (name is ours)
 void SetUpFunctionList(Module* module, void* buffer, size_t bufferSize)
 {
@@ -316,10 +182,6 @@ void BreakLoadRo(const void* data, size_t size)
 }
 } // namespace detail
 
-namespace {
-const nn::Handle CURRENT_PROCESS(nn::PSEUDO_HANDLE_CURRENT_PROCESS);
-} // namespace
-
 // 0x0013B170 (name is ours)
 nn::Result RegistrationList::Unregister()
 {
@@ -327,7 +189,7 @@ nn::Result RegistrationList::Unregister()
     if (other == NULL) {
         other = m_Next;
     }
-    nn::Result result = detail::LdrRoClient::UnloadCRR(CURRENT_PROCESS, reinterpret_cast<uptr>(this));
+    nn::Result result = detail::LdrRoClient::UnloadCRR(PSEUDO_HANDLE_CURRENT_PROCESS, reinterpret_cast<uptr>(this));
     if (result.IsSuccess()) {
         detail::SetCurrentList(other);
     }
@@ -360,7 +222,7 @@ nn::Result Module::Unload()
             }
         }
     }
-    nn::Result result = detail::LdrRoClient::UnloadCRO(CURRENT_PROCESS, reinterpret_cast<uptr>(this), 0,
+    nn::Result result = detail::LdrRoClient::UnloadCRO(PSEUDO_HANDLE_CURRENT_PROCESS, reinterpret_cast<uptr>(this), 0,
                                                        detail::ToLoadAddress(reinterpret_cast<uptr>(this)));
     if (result.IsFailure()) {
         return result;
@@ -398,7 +260,7 @@ Module* Module::Load(const void* cro, size_t croSize, void* buffer, size_t buffe
     uptr bss = reinterpret_cast<uptr>(buffer) + dataSize;
     size_t bssSize = bufferSize - dataSize;
     size_t fixedSize;
-    if (detail::LdrRoClient::LoadCRO(&fixedSize, detail::CURRENT_PROCESS, address, mapped, croSize, reinterpret_cast<uptr>(buffer), 0, dataSize,
+    if (detail::LdrRoClient::LoadCRO(&fixedSize, PSEUDO_HANDLE_CURRENT_PROCESS, address, mapped, croSize, reinterpret_cast<uptr>(buffer), 0, dataSize,
                                      bss, bssSize, isAutoLink, fixLevel, crr)
             .IsFailure()) {
         return NULL;
@@ -487,6 +349,5 @@ void Module::GetRegionInfo(RegionInfo* info) const
 {
     detail::MakeRegionInfo(info, this);
 }
-
 } // namespace ro
 } // namespace nn

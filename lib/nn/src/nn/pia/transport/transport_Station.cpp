@@ -112,7 +112,7 @@ void nn::pia::transport::Station::Cleanup()
 {
     common::StationAddress address;
     address.Clear();
-    helperStartupCleanup(false, nullptr, STATION_INDEX_UNIDENTIFIED, address, STATION_STATE_NONE);
+    helperStartupCleanup(false, NULL, STATION_INDEX_UNIDENTIFIED, address, STATION_STATE_NONE);
 }
 
 // 0x0045F658 | fefates:bytes [tier B]
@@ -156,21 +156,21 @@ void nn::pia::transport::Station::Finalize()
     if (common::IsValidPointer(m_pReliableSlidingWindow)) {
         m_pReliableSlidingWindow->Finalize();
     }
-    if (m_pDisconnectStationJob != nullptr) {
+    if (m_pDisconnectStationJob != NULL) {
         delete m_pDisconnectStationJob;
-        m_pDisconnectStationJob = nullptr;
+        m_pDisconnectStationJob = NULL;
     }
-    if (m_pConnectStationJob != nullptr) {
+    if (m_pConnectStationJob != NULL) {
         delete m_pConnectStationJob;
-        m_pConnectStationJob = nullptr;
+        m_pConnectStationJob = NULL;
     }
 }
 
 // 0x0045F7E4 | fefates:callgraph [tier C]
 nn::pia::transport::Station::Station()
     : m_StationIndex(STATION_INDEX_UNIDENTIFIED), m_StationId(GetStationIdOfIndex253()), m_State(STATION_STATE_NONE),
-      m_pReliableSlidingWindow(new ReliableSlidingWindow()), m_pStationProtocol(nullptr), m_pConnectStationJob(nullptr),
-      m_pDisconnectStationJob(nullptr), m_pProcessConnectionRequestJob(new ProcessConnectionRequestJob()), m_LocalConnectionId(false),
+      m_pReliableSlidingWindow(new ReliableSlidingWindow()), m_pStationProtocol(NULL), m_pConnectStationJob(NULL),
+      m_pDisconnectStationJob(NULL), m_pProcessConnectionRequestJob(new ProcessConnectionRequestJob()), m_LocalConnectionId(false),
       m_RemoteConnectionId(false), m_ConnectionRoute(CONNECTION_ROUTE_DIRECT), m_Unknown0x68(false), m_Unknown0x69(false)
 {
 }
@@ -178,10 +178,10 @@ nn::pia::transport::Station::Station()
 // 0x0045F894 | fefates:bytes [tier B]
 nn::pia::transport::Station::~Station()
 {
-    if (m_pProcessConnectionRequestJob != nullptr) {
+    if (m_pProcessConnectionRequestJob != NULL) {
         delete m_pProcessConnectionRequestJob;
     }
-    if (m_pReliableSlidingWindow != nullptr) {
+    if (m_pReliableSlidingWindow != NULL) {
         delete m_pReliableSlidingWindow;
     }
 }
@@ -196,12 +196,6 @@ bool nn::pia::transport::Station::IsConnectionRouteRelay() const
 bool nn::pia::transport::Station::IsConnectionRouteDirect() const
 {
     return m_State == STATION_STATE_CONNECTED && m_ConnectionRoute == CONNECTION_ROUTE_DIRECT;
-}
-
-// 0x00736DC4
-void nn::pia::transport::Station::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 // 0x00736DC8 | fefates:bytes [tier B]

@@ -31,8 +31,8 @@ public:
 
     // (inline)
     explicit JobLogin(const DebugString& debugString)
-        : StepSequenceJob(static_cast<JobType>(2), debugString), m_CallContextId(0), m_Unknown0xE4(0), m_pBackEndServices(nullptr),
-          m_pCredentials(nullptr), m_pKeyHash(nullptr), m_pServiceToken(nullptr), m_Timeout(0), m_StartTime(0)
+        : StepSequenceJob(static_cast<JobType>(2), debugString), m_CallContextId(0), m_Unknown0xE4(0), m_pBackEndServices(NULL),
+          m_pCredentials(NULL), m_pKeyHash(NULL), m_pServiceToken(NULL), m_Timeout(0), m_StartTime(0)
     {
     }
     virtual ~JobLogin(); // 0x003D5104 slot 0x00 | fefates:bytes

@@ -27,7 +27,7 @@ public:
     // starts loading the model of the ground bgName (BgName) for block x/z
     bool Load(u32 x, u32 z, u32 bgName); // 0x0018ECF8
     // all models are unloaded and the heap is destroyed (a copy among the inline functions)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Finalize() // 0x002F7274
+    void Finalize() // 0x002F7274
     {
         for (u32 z = 0; z < BLOCK_NUM; z++) {
             for (u32 x = 0; x < BLOCK_NUM; x++) {

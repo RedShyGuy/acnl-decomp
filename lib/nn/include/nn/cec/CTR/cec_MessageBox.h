@@ -2,14 +2,20 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/cec/CTR/cec_MessageId.h"
 #include "nn/cec/CTR/cec_Types.h"
+#include "nn/cec/CTR/detail/cec_Result.h"
 #include "nn/fnd/fnd_DateTime.h"
+#include <string.h>
 
 namespace nn {
 namespace cec {
 namespace CTR {
 class Message;
 class MessageId;
+
+// the message id GetMessageIndex compares when a header is missing (name is ours)
+extern u8 s_ErrorMessageId[];
 
 // RTTI N2nn3cec3CTR10MessageBoxE @ 0x008CDE30
 // vtable 0x008FBFF0 (vptr 0x008FBFF8), offset_to_top 0, 14 entries
@@ -69,16 +75,60 @@ public:
     u32 ReadMessageBoxList(); // 0x0034EE38 | nintendogs:bytes [tier A]
     nn::Result WriteMessageBoxList(); // 0x0034EF7C | nintendogs:bytes [tier A]
     nn::Result CheckEulaParentalControl(); // 0x0034F0A0 | nintendogs:callgraph [tier A]
-    nn::Result GetMessageId(MessageId* pMessageId, CecBoxType type, u32 index) const; // 0x00728CCC | nintendogs:bytes [tier A]
+    // 0x00728CCC | nintendogs:bytes [tier A]
+    nn::Result GetMessageId(MessageId* pMessageId, CecBoxType type, u32 index) const
+    {
+        CecMessageHeader* header = GetMessHeader(type, index);
+        if (header == NULL || header->messageId == NULL) {
+            return nn::Result(detail::RESULT_NO_DATA);
+        }
+        if (pMessageId != NULL) {
+            *pMessageId = MessageId(header->messageId);
+        }
+        return nn::Result();
+    }
     CecMessageHeader* GetMessHeader(CecBoxType type, u32 index) const; // 0x00728D24 | nintendogs:bytes [tier A]
-    u16 GetMessageTag(CecBoxType type, u32 index) const; // 0x00728DE0 | fefates:bytes [tier B]
-    u32 GetMessageSize(CecBoxType type, u32 index) const; // 0x00728DF4 | nintendogs:bytes [tier A]
+    // 0x00728DE0 | fefates:bytes [tier B]
+    u16 GetMessageTag(CecBoxType type, u32 index) const
+    {
+        CecMessageHeader* header = GetMessHeader(type, index);
+        if (header == NULL) {
+            return 0;
+        }
+        return header->userData;
+    }
+    // 0x00728DF4 | nintendogs:bytes [tier A]
+    u32 GetMessageSize(CecBoxType type, u32 index) const
+    {
+        CecMessageHeader* header = GetMessHeader(type, index);
+        if (header == NULL) {
+            return 0;
+        }
+        return header->messageSize;
+    }
     s32 GetMessageIndex(CecBoxType type, u8* pMessageId) const; // 0x00728E08 | nintendogs:bytes-fuzzy [tier A]
-    nn::fnd::DateTimeParameters GetMessageRecvDate(CecBoxType type, u32 index) const; // 0x00728FB8 | nintendogs:bytes [tier B]
+    // 0x00728FB8 | nintendogs:bytes [tier B]
+    nn::fnd::DateTimeParameters GetMessageRecvDate(CecBoxType type, u32 index) const
+    {
+        CecMessageHeader* header = GetMessHeader(type, index);
+        if (header == NULL) {
+            nn::fnd::DateTime minimum = nn::fnd::DateTime::MIN_DATETIME;
+            return minimum.GetParameters();
+        }
+        return header->received;
+    }
     nn::Result ReadMessageBoxInfo(MessageBoxInfo* info, u32 programId) const; // 0x0072901C | nintendogs:callgraph [tier A]
-    u8 GetMessageSendCount(CecBoxType type, u32 index) const; // 0x007290AC | nintendogs:bytes [tier B]
+    // 0x007290AC | nintendogs:bytes [tier B]
+    u8 GetMessageSendCount(CecBoxType type, u32 index) const
+    {
+        CecMessageHeader* header = GetMessHeader(type, index);
+        if (header == NULL) {
+            return 0;
+        }
+        return header->sendCount;
+    }
     nn::Result IsAgreeEulaAppRequired() const; // 0x007290C0 | fefates:bytes [tier B]
-    bool IsOpened() const; // 0x00729190 (name is ours)
+    bool IsOpened() const { return m_ProgramId != 0; } // 0x00729190 (name is ours)
     // the number of messages in the box (inline, name is ours)
     u32 GetMessageNum(CecBoxType type) const
     {

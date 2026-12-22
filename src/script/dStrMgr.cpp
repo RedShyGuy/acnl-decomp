@@ -16,7 +16,7 @@
 #include "sead/seadNew.h"
 #include "sead/seadStringFormatter.h"
 #include "stage/stage_Api.h"
-#include <cstring>
+#include <string.h>
 
 namespace script {
 // 0x0095EEDC

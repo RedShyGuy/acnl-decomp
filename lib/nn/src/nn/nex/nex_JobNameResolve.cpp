@@ -5,23 +5,15 @@
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_PseudoGlobalVariable.h"
 #include "nn/nex/nex_Scheduler.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the name could not be resolved
-const int RESULT_RESOLUTION_FAILED = static_cast<int>(0x80050014);
-// the call was cancelled
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
 // the times between the tests of the waiting steps (ms)
 const int START_WAIT_TIME = 50;
 const int THREAD_WAIT_TIME = 10;
 
-// (inline) the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    return Scheduler::GetInstanceInline()->m_Lock;
-}
 } // namespace
 
 // a JobNameResolve has a thread (name is ours)
@@ -31,7 +23,7 @@ PseudoGlobalVariable<bool> g_IsNameResolutionRunning;
 // 0x0037105C (name is ours)
 void nn::nex::JobNameResolve::Initialize(unsigned int callContextId)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     SetStepInline(&JobNameResolve::Start, "");
 }
@@ -40,17 +32,17 @@ void nn::nex::JobNameResolve::Initialize(unsigned int callContextId)
 void nn::nex::JobNameResolve::Resolve(int unused)
 {
     Network* pNetwork = Network::GetInstance();
-    RootTransport* pTransport = pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
+    RootTransport* pTransport = pNetwork != NULL ? pNetwork->m_pRootTransport : NULL;
     bool isResolved = (pTransport->*m_Method)();
     ScopedCS lock(m_Lock);
-    m_Result = qResult(isResolved ? qResult::SUCCESS : RESULT_RESOLUTION_FAILED);
+    m_Result = qResult(isResolved ? qResult::SUCCESS : RESULT_NAME_RESOLUTION_FAILED);
 }
 
 // 0x0037117C | fefates:bytes [tier B]
 void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
 {
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->SetStateImpl(result.m_Code >= 0 ? CallContext::STATE_SUCCESS : CallContext::STATE_FAILURE, result, true);
     }
     SetState(STATE_COMPLETED);
@@ -59,7 +51,7 @@ void nn::nex::JobNameResolve::CompleteJob(const nn::nex::qResult& result)
 // 0x003711E0 (name is ours)
 void nn::nex::JobNameResolve::Start()
 {
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -93,7 +85,7 @@ void nn::nex::JobNameResolve::WaitForThread()
 void nn::nex::JobNameResolve::WaitForResolution()
 {
     ScopedCS lock(m_Lock);
-    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         if (m_Result.m_Code == qResult::FAILURE) {
             SetStepInline(&JobNameResolve::WaitForThread, "");
         } else {
@@ -117,19 +109,19 @@ s32 g_NameResolutionCoreNo = static_cast<s32>(0x80000000);
 
 // 0x003715FC
 nn::nex::JobNameResolve::JobNameResolve(unsigned int threadPriority, int coreNo, ResolveMethod method)
-    : StepSequenceJob(JOB_TYPE_DEFAULT, DebugString()), m_CallContextId(0), m_Result(qResult::FAILURE), m_pThread(nullptr), m_Lock(1), m_ThreadPriority(threadPriority),
+    : StepSequenceJob(JOB_TYPE_DEFAULT, DebugString()), m_CallContextId(0), m_Result(qResult::FAILURE), m_pThread(NULL), m_Lock(1), m_ThreadPriority(threadPriority),
       m_CoreNo(coreNo), m_Method(method)
 {
-    Network::AcquireInstanceInline();
+    Network::AcquireInstance();
 }
 
 // 0x00371710 slot 0x00
 // 0x003716E0 (deleting dtor)
 nn::nex::JobNameResolve::~JobNameResolve()
 {
-    if (m_pThread != nullptr) {
+    if (m_pThread != NULL) {
         m_pThread->Wait(static_cast<u32>(-1));
-        if (m_pThread != nullptr) {
+        if (m_pThread != NULL) {
             delete m_pThread;
         }
         g_IsNameResolutionRunning.Get() = false;

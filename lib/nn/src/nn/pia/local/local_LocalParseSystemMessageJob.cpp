@@ -32,12 +32,6 @@ nn::pia::local::LocalParseSystemMessageJob::~LocalParseSystemMessageJob()
     // empty (in the original too)
 }
 
-// 0x007316B0
-void nn::pia::local::LocalParseSystemMessageJob::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

@@ -12,12 +12,12 @@
 namespace {
 
 // the theremins that may be on at once
-DECOMP_ALWAYS_INLINE u32 GetMaxThereminOn()
+inline u32 GetMaxThereminOn()
 {
     return 3;
 }
 
-DECOMP_ALWAYS_INLINE void SwitchFtr(stage::Name stage, s32 x, s32 z, u8 layer, bool isSend, bool (*filter)(AcFtr*),
+inline void SwitchFtr(stage::Name stage, s32 x, s32 z, u8 layer, bool isSend, bool (*filter)(AcFtr*),
                                     u32 (*getMaxOn)())
 {
     if (stage != stage::GetCurrent() || !stage::IsKind(stage::KIND_INDOOR, stage)) {
@@ -63,7 +63,7 @@ DECOMP_ALWAYS_INLINE void SwitchFtr(stage::Name stage, s32 x, s32 z, u8 layer, b
 }
 
 // the gyroids that may play at once
-DECOMP_ALWAYS_INLINE u32 GetMaxHaniwaOn()
+inline u32 GetMaxHaniwaOn()
 {
     return SoundMgr::SGetHaniwaPlayableCount();
 }

@@ -5,7 +5,7 @@
 
 namespace {
 // mtx is moved by offset; the actor goes there (on the curve of the world)
-DECOMP_ALWAYS_INLINE void PlaceActor(nn::math::MTX34* mtx, const nn::math::VEC3& offset, Actor* const& actor)
+inline void PlaceActor(nn::math::MTX34* mtx, const nn::math::VEC3& offset, Actor* const& actor)
 {
     const nn::math::MTX34 translate(1.0f, 0.0f, 0.0f, offset.x, 0.0f, 1.0f, 0.0f, offset.y, 0.0f, 0.0f, 1.0f, offset.z);
     sead::Matrix34CalcCtr<f32>::multiply(*mtx, *mtx, translate);

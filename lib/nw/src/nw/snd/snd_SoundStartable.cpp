@@ -24,7 +24,7 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundStartable::StartSound(SoundHa
     if (result != START_SUCCESS) {
         return result;
     }
-    if (pHandle->m_pSound != nullptr) {
+    if (pHandle->m_pSound != NULL) {
         pHandle->m_pSound->StartPrepared();
     }
     return START_SUCCESS;
@@ -52,19 +52,19 @@ nw::snd::SoundStartable::StartResult nw::snd::SoundStartable::HoldSound(SoundHan
 nw::snd::SoundStartable::StartResult nw::snd::SoundStartable::HoldSound(SoundHandle* pHandle, u32 soundId,
                                                                         const StartInfo* pStartInfo)
 {
-    if (pHandle->m_pSound != nullptr && pHandle->m_pSound->m_Id == soundId) {
+    if (pHandle->m_pSound != NULL && pHandle->m_pSound->m_Id == soundId) {
         pHandle->m_pSound->SetAutoStopCounter(1);
     } else {
         const StartResult result = detail_SetupSound(pHandle, soundId, true, pStartInfo);
         if (result != START_SUCCESS) {
             return result;
         }
-        if (pHandle->m_pSound != nullptr) {
+        if (pHandle->m_pSound != NULL) {
             pHandle->m_pSound->StartPrepared();
         }
         pHandle->m_pSound->SetAutoStopCounter(1);
     }
-    if (pStartInfo != nullptr && (pStartInfo->enableFlag & StartInfo::ENABLE_HOLD_FADE_FRAMES) && pHandle->m_pSound != nullptr) {
+    if (pStartInfo != NULL && (pStartInfo->enableFlag & StartInfo::ENABLE_HOLD_FADE_FRAMES) && pHandle->m_pSound != NULL) {
         pHandle->m_pSound->Stop(pStartInfo->holdFadeFrames);
     }
     return START_SUCCESS;

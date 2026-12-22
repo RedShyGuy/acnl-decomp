@@ -2,8 +2,8 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_StationURL.h"
 #include "nn/nex/nex_String.h"
-#include <cstring>
-#include <cwchar>
+#include <string.h>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
@@ -133,7 +133,7 @@ nn::nex::StringStream& operator<<(nn::nex::StringStream& stream, const nn::nex::
 // 0x00361568 | fefates:bytes [tier B]
 nn::nex::StringStream& nn::nex::StringStream::operator<<(const wchar_t* pString)
 {
-    if (pString == nullptr) {
+    if (pString == NULL) {
         pString = L"(null)";
     }
     u32 length = wcslen(pString);
@@ -167,5 +167,10 @@ nn::nex::StringStream& operator<<(nn::nex::StringStream& stream, const nn::nex::
     return stream << string.m_pString;
 }
 
+// 0x0072A604 | fefates:bytes [tier B]
+u32 nn::nex::StringStream::GetLength() const
+{
+    return m_pCursor - m_pBuffer;
+}
 } // namespace nex
 } // namespace nn

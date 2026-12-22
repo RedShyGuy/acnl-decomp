@@ -71,7 +71,7 @@ bool nn::nex::KerberosEncryption::CreateKey(nn::nex::CallContext* pContext, unsi
 nn::nex::Key nn::nex::KerberosEncryption::CreateKey(unsigned int id, const char* pPassword)
 {
     KeyDerivation* pDerivation = GetKeyDerivation();
-    if (s_pKeyCache == nullptr) {
+    if (s_pKeyCache == NULL) {
         return pDerivation->CreateKey(id, pPassword);
     }
     Key key;

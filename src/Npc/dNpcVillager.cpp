@@ -9,7 +9,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvNpc.h"
 
-#include <cstring>
+#include <string.h>
 #include "Other/dHelpers31.h"
 #include "Sound/sound_Extern.h"
 #include "Other/dAddressBook.h"
@@ -22,26 +22,26 @@ const u32 TOWN_REGION_OFFSET = 0x6214E;
 const u32 MODEL_NAME_LENGTH = VillagerEntry::MODEL_NAME_LENGTH;
 
 // (the original copies the table of the pointers onto the stack)
-DECOMP_ALWAYS_INLINE VillagerEntry* GetEntry(const u16* villager)
+inline VillagerEntry* GetEntry(const u16* villager)
 {
     u8* entries[399];
     std::memcpy(entries, event::g_UnknownA84AEC.entries, sizeof(entries));
     return reinterpret_cast<VillagerEntry*>(entries[*villager]);
 }
 
-DECOMP_ALWAYS_INLINE const char* GetModelName(const u16* villager)
+inline const char* GetModelName(const u16* villager)
 {
     VillagerEntry* entry = GetEntry(villager);
     entry->modelName[MODEL_NAME_LENGTH] = 0;
     return entry->modelName;
 }
 
-DECOMP_ALWAYS_INLINE s32 GetTownIndex(const u16* villager)
+inline s32 GetTownIndex(const u16* villager)
 {
     return reinterpret_cast<const s8*>(villager)[2];
 }
 
-DECOMP_ALWAYS_INLINE bool IsInTown(const u16* villager)
+inline bool IsInTown(const u16* villager)
 {
     return reinterpret_cast<const u8*>(villager)[3] == 0;
 }

@@ -1,13 +1,10 @@
 #include "decomp.h"
-// (this file has the ARM copies of the inline Offset::ToPtr 0x0048BA6C and ResDicPatricia() 0x0048B8F8)
-#define NW_UT_OFFSET_EMIT_COPY DECOMP_EMIT_COPY
-#define NW_UT_RES_DIC_PATRICIA_EMIT_COPY DECOMP_EMIT_COPY
 #include "nw/ut/ut_Api.h"
 #include "nw/ut/ut_Offset.h"
 #include "nw/ut/ut_ResDicPatricia.h"
 
-#include <cstdarg>
-#include <cstdio>
+#include <stdarg.h>
+#include <stdio.h>
 
 namespace nw {
 namespace ut {
@@ -67,29 +64,29 @@ nw::ut::BinaryBlockHeader* GetNextBinaryBlockHeader(nw::ut::BinaryFileHeader* pH
 {
     u8* pNext;
     if (pHeader->byteOrder == BYTE_ORDER_MARK) {
-        if (pBlock != nullptr) {
+        if (pBlock != NULL) {
             pNext = reinterpret_cast<u8*>(pBlock) + pBlock->size;
         } else {
             if (pHeader->dataBlocks == 0) {
-                return nullptr;
+                return NULL;
             }
             pNext = reinterpret_cast<u8*>(pHeader) + pHeader->headerSize;
         }
         if (reinterpret_cast<u8*>(pHeader) + pHeader->fileSize <= pNext) {
-            return nullptr;
+            return NULL;
         }
     } else {
         // the file has the other byte order
-        if (pBlock != nullptr) {
+        if (pBlock != NULL) {
             pNext = reinterpret_cast<u8*>(pBlock) + ReverseEndian(pBlock->size);
         } else {
             if (pHeader->dataBlocks == 0) {
-                return nullptr;
+                return NULL;
             }
             pNext = reinterpret_cast<u8*>(pHeader) + ReverseEndian(pHeader->headerSize);
         }
         if (reinterpret_cast<u8*>(pHeader) + ReverseEndian(pHeader->fileSize) <= pNext) {
-            return nullptr;
+            return NULL;
         }
     }
     return reinterpret_cast<BinaryBlockHeader*>(pNext);

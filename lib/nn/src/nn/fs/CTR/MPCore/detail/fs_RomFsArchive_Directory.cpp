@@ -60,12 +60,6 @@ nn::fs::CTR::MPCore::detail::RomFsArchive::Directory::~Directory()
     // nothing to do
 }
 
-// 0x0072696C slot 0x0C
-nn::Result nn::fs::CTR::MPCore::detail::RomFsArchive::Directory::TryGetPriority(s32* priority) const
-{
-    return nn::Result(RESULT_UNSUPPORTED_OPERATION);
-}
-
 } // namespace detail
 } // namespace MPCore
 } // namespace CTR

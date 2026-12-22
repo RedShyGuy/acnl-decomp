@@ -12,12 +12,12 @@
 
 namespace sead {
 // 0x009763F0
-ThreadMgr* ThreadMgr::s_pInstance = nullptr;
+ThreadMgr* ThreadMgr::s_pInstance = NULL;
 // 0x009763F4
-ThreadMgr::SingletonDisposer_* ThreadMgr::s_pSingletonDisposer = nullptr;
+ThreadMgr::SingletonDisposer_* ThreadMgr::s_pSingletonDisposer = NULL;
 
 // 0x00139440 (name is ours)
-sead::ThreadMgr::ThreadMgr() : mList(), mListCS(), mMainThread(nullptr), mThreadPtrTLS()
+sead::ThreadMgr::ThreadMgr() : mList(), mListCS(), mMainThread(NULL), mThreadPtrTLS()
 {
     mThreadPtrTLS.SetValue(0);
 }
@@ -43,13 +43,13 @@ sead::ThreadMgr::~ThreadMgr()
     for (TListNode<Thread*>* node = mList.front(); node != mList.end(); node = TList<Thread*>::next(node)) {
         node->mData->waitDone();
     }
-    s_pInstance = nullptr;
+    s_pInstance = NULL;
 }
 
 // 0x00133888 (name is ours)
 void sead::ThreadMgr::createInstance(Heap* heap)
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return;
     }
     u8* buffer = new (heap, 4) u8[sizeof(ThreadMgr)];
@@ -67,7 +67,7 @@ void sead::ThreadMgr::initialize(Heap* heap)
 void sead::ThreadMgr::initMainThread_(Heap* heap)
 {
     u32 id;
-    nn::Result result = nn::svc::GetThreadId(&id, nn::Handle(nn::PSEUDO_HANDLE_CURRENT_THREAD));
+    nn::Result result = nn::svc::GetThreadId(&id, nn::PSEUDO_HANDLE_CURRENT_THREAD);
     if (result.IsFailure()) {
         nn::os::CTR::detail::HandleInternalError(result);
     }

@@ -11,10 +11,9 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalEventJob::WatchUpdateEvent()
     LocalNetworkManager* pManager = LocalNetwork::s_pInstance->m_pNetworkManager;
     if (pManager->m_IsEventSignaled) {
         common::CriticalSection& criticalSection = pManager->m_EventCriticalSection;
-        criticalSection.Lock();
+        common::CriticalSection::ScopedLock lock(criticalSection);
         LocalNetwork::s_pInstance->m_pNetworkManager->ProcessUpdateEvent();
         LocalNetwork::s_pInstance->m_pNetworkManager->m_IsEventSignaled = false;
-        criticalSection.Unlock();
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
@@ -35,12 +34,6 @@ nn::pia::local::LocalEventJob::LocalEventJob()
 // 0x00416728
 // 0x00416718 (deleting dtor)
 nn::pia::local::LocalEventJob::~LocalEventJob()
-{
-    // empty (in the original too)
-}
-
-// 0x00730080
-void nn::pia::local::LocalEventJob::Trace(u64) const
 {
     // empty (in the original too)
 }

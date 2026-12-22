@@ -14,19 +14,23 @@ namespace common {
 class SignatureSetting
 {
 public:
-    enum Mode : u8
+    enum Mode
     {
         MODE_NONE = 0,
         MODE_HMAC_MD5 = 1,
     };
 
     // off (inline: the static initializer of g_DefaultSignatureSetting)
-    SignatureSetting() : m_Mode(MODE_NONE), m_pKey(nullptr), m_KeySize(0) {}
+    SignatureSetting() : m_Mode(MODE_NONE), m_pKey(NULL), m_KeySize(0) {}
     // Set, and the off state if the arguments are wrong
     SignatureSetting(Mode mode, const void* pKey, unsigned int keySize); // 0x00427F28
-    virtual void Trace(u64 flag) const; // 0x00731AF8 slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00731AF8 slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
-    DECOMP_NOINLINE nn::Result Set(nn::pia::common::SignatureSetting::Mode mode, const void* pKey, unsigned int keySize); // 0x00427EB0 | fefates:bytes-fuzzy [tier B]
+    nn::Result Set(nn::pia::common::SignatureSetting::Mode mode, const void* pKey, unsigned int keySize); // 0x00427EB0 | fefates:bytes-fuzzy [tier B]
 
     Mode m_Mode;            // 0x04
     const void* m_pKey;     // 0x08

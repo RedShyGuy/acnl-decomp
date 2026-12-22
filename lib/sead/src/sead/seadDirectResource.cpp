@@ -4,7 +4,7 @@
 namespace sead {
 // (newResource_ of the factory falls into it)
 // 0x005448A8
-DECOMP_NOINLINE sead::DirectResource::DirectResource() : Resource(), mData(nullptr), mSize(0), mBufferSize(0), mFlags(0)
+sead::DirectResource::DirectResource() : Resource(), mData(NULL), mSize(0), mBufferSize(0), mFlags(0)
 {
 }
 

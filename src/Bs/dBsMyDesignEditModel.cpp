@@ -50,19 +50,19 @@ const f32 BOUNCE_DAMPING = 0.7f;
 const SvFgName::ID DESIGN_ITEM = static_cast<SvFgName::ID>(SvFgName::NAME_CUSTOM_SHIRT);
 
 // the resources of the loader are set up
-DECOMP_ALWAYS_INLINE bool IsReady(const g3d::ResourceLoader& loader)
+inline bool IsReady(const g3d::ResourceLoader& loader)
 {
     return loader.m_SetupResult != g3d::ResourceSet::SETUP_RESULT_NONE && loader.m_GraphicsFile.IsValid();
 }
 
 // the model of the graphics file
-DECOMP_ALWAYS_INLINE const nw::gfx::res::ResModelData* GetModel(g3d::ResourceLoader* loader)
+inline const nw::gfx::res::ResModelData* GetModel(g3d::ResourceLoader* loader)
 {
     return static_cast<const nw::gfx::res::ResModelData*>(loader->GetGraphicsFile().GetModels(0));
 }
 
 // the material "cloth" of the model of the loader
-DECOMP_ALWAYS_INLINE nw::gfx::res::ResMaterial GetClothMaterial(g3d::ResourceLoader* loader)
+inline nw::gfx::res::ResMaterial GetClothMaterial(g3d::ResourceLoader* loader)
 {
     return nw::gfx::res::ResModel(GetModel(loader)).FindMaterial("cloth");
 }
@@ -88,7 +88,7 @@ nn::math::VEC3 BsMyDesignEditModel::s_Positions[MODEL_NUM] = {
 };
 
 // (inline in EndInitialize)
-DECOMP_ALWAYS_INLINE void BsMyDesignEditModel::SetupModel(g3d::ResourceLoader* loader, g3d::SkeletalModel* model,
+inline void BsMyDesignEditModel::SetupModel(g3d::ResourceLoader* loader, g3d::SkeletalModel* model,
                                                           g3d::ResourceLoader* shared, void* texture)
 {
     loader->InitializeCgfx(&m_SetupAllocator, NULL, true);
@@ -100,7 +100,7 @@ DECOMP_ALWAYS_INLINE void BsMyDesignEditModel::SetupModel(g3d::ResourceLoader* l
 }
 
 // (inline in EndInitialize)
-DECOMP_ALWAYS_INLINE void BsMyDesignEditModel::SetupPartAnim(s32 top, const nw::anim::res::ResAnim& anim)
+inline void BsMyDesignEditModel::SetupPartAnim(s32 top, const nw::anim::res::ResAnim& anim)
 {
     m_MaterialAnims[top].Build(&m_Models[top], anim, &m_SetupAllocator, false);
     m_Models[top].SetMaterialAnim(&m_MaterialAnims[top], 0);

@@ -1,5 +1,6 @@
 #include "nn/ptm/CTR/detail/detail_Api.h"
 #include "nn/fnd/fnd_DateTime.h"
+#include "nn/os/os_Atomic.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -29,11 +30,6 @@ const s64 MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 // the range GetSwcMilliSeconds keeps the time in (names are ours)
 const s32 MIN_YEAR = 2000;
 const s32 MAX_YEAR = 2100;
-
-inline void DataMemoryBarrier()
-{
-    __asm__ volatile("mcr p15, 0, %0, c7, c10, 5" : : "r"(0) : "memory");
-}
 
 // the bits 32..95 of the 128 bit product a * b (inline)
 inline s64 MultiplyShift32(s64 a, s64 b)
@@ -70,7 +66,7 @@ s64 GetSwcMilliSeconds()
         updateTick = entry.updateTick;
         tickFrequency = entry.tickFrequency;
         correction = entry.correction;
-        DataMemoryBarrier();
+        nn::os::detail::DataMemoryBarrier();
     } while (selector != *DATETIME_SELECTOR);
 
     // milliseconds per tick as a 32.32 fixed point number

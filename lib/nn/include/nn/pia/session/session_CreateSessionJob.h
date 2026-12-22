@@ -23,7 +23,11 @@ public:
     CreateSessionJob(); // 0x00438248
     virtual ~CreateSessionJob(); // 0x004382A4 slot 0x00
     // 0x0043827C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338F4 slot 0x14
+    // 0x007338F4 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual void Cleanup(); // 0x00438148 slot 0x18
     // the network takes the setting and sets its first step
     virtual nn::Result vf_0x1C(const nn::pia::session::CreateSessionSetting* pSetting) = 0; // slot 0x1C

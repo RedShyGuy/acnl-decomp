@@ -1,7 +1,7 @@
 #include "Player/dPlayerHeadBank.h"
 #include "Player/dPlayerApi.h"
 #include "Player/dPlayerModel.h"
-#include <cstddef>
+#include <stddef.h>
 #include "Bank/bank_Extern.h"
 #include "Bs/dBsPlayerMgr.h"
 #include "Human/dHumanResTextureAnimBank.h"

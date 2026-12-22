@@ -41,15 +41,6 @@ bool nn::cec::CTR::MessageId::IsEmpty() const
     return true;
 }
 
-// 0x007295EC | nintendogs:callgraph [tier A]
-bool nn::cec::CTR::MessageId::IsEqual(const u8* p) const
-{
-    if (p == NULL) {
-        return false;
-    }
-    return memcmp(p, m_Id, SIZE) == 0;
-}
-
 // 0x00729618 | nintendogs:callgraph [tier A]
 void nn::cec::CTR::MessageId::GetBinary(u8* p) const
 {

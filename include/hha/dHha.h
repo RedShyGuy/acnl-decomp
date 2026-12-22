@@ -21,7 +21,7 @@ namespace hha {
 
 // the advice of the evaluation (SvHhaEvaluation::futureAdvice; after the messages NPC_HONMA_COMMENTARY_ADVICE_*): a
 // rule that no room of the house fulfils
-enum Advice : u8 {
+enum Advice {
     ADVICE_POINTS = 0,          // (all rules are fulfilled)
     ADVICE_THEMES = 1,
     ADVICE_SETS = 2,
@@ -37,7 +37,7 @@ enum Advice : u8 {
 };
 
 // the kind of the happy item bonus of an item (GetHappyKind; Lyle's bonus message for hhaItem7)
-enum HappyKind : u8 {
+enum HappyKind {
     HAPPY_KIND_NONE = 0,
     HAPPY_KIND_LUCKY_COLOR = 1,
     HAPPY_KIND_BIRTHDAY = 2,
@@ -59,7 +59,7 @@ enum HappyKind : u8 {
 
 // the kind of the comment of Lyle on hhaItem1/hhaItem2 (houseUnk3/houseUnk5; the value is houseUnk4/houseUnk6): a rule
 // that the best room fulfils (ChooseRuleComment; after the messages NPC_HONMA_COMMENTARY_*)
-enum CommentKind : u8 {
+enum CommentKind {
     COMMENT_KIND_NONE = 0,
     COMMENT_KIND_THEME = 1,      // the interior theme (value: the theme)
     COMMENT_KIND_FULL_SET = 2,   // (value: the series of the set)
@@ -72,14 +72,14 @@ enum CommentKind : u8 {
     COMMENT_KIND_NUM = 9,
 };
 // the values of COMMENT_KIND_LUCKY: the feng shui color of the item and the wall it stands at
-enum LuckyDirection : u8 {
+enum LuckyDirection {
     LUCKY_YELLOW_WEST = 1,
     LUCKY_RED_EAST = 2,
     LUCKY_GREEN_SOUTH = 4,
 };
 
 // the bonus or the deduction of hhaItem5 (houseUnk9; the value is houseUnk10; ChooseBonusComment)
-enum BonusKind : u8 {
+enum BonusKind {
     BONUS_KIND_NONE = 0,
     BONUS_KIND_SEA_CREATURE = 1,
     BONUS_KIND_MONTH = 2,
@@ -110,11 +110,11 @@ struct ItemSet {
     // the number of usual items
     static const u32 ITEM_NUM = 0x172B;
 
-    ItemSet() { __builtin_memset(bits, 0, sizeof(bits)); }
+    ItemSet() { memset(bits, 0, sizeof(bits)); }
 
     bool Has(u32 index) const { return index < ITEM_NUM && (bits[index >> 3] & (1 << (index & 7))) != 0; }
     // the number of items in the set (an inline copy in the shared code)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetNum() const // 0x007709D0
+    u32 GetNum() const // 0x007709D0
     {
         u32 num = 0;
         for (u32 i = 0; i < ITEM_NUM; i++) {
@@ -219,7 +219,7 @@ ASSERT_SIZE(RoomPoints, 0x38);
 
 // the counts of the items of the feng shui colors at their walls in the house of a player (indexed by the color)
 struct FengShuiCounts {
-    DECOMP_EMIT_COPY FengShuiCounts() // 0x006FC1A8
+    FengShuiCounts() // 0x006FC1A8
     {
         counts[0] = 0;
         counts[1] = 0;

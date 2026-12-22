@@ -5,7 +5,7 @@
 
 namespace sead {
 // 0x00132CEC | nintendogs:bytes [tier B]
-sead::AudioFxCtr::AudioFxCtr() : AudioFx(), mDspParam(nullptr), mType(TYPE_NW)
+sead::AudioFxCtr::AudioFxCtr() : AudioFx(), mDspParam(NULL), mType(TYPE_NW)
 {
 }
 
@@ -13,9 +13,9 @@ sead::AudioFxCtr::AudioFxCtr() : AudioFx(), mDspParam(nullptr), mType(TYPE_NW)
 // 0x0053E214 | nintendogs:bytes (deleting dtor)
 sead::AudioFxCtr::~AudioFxCtr()
 {
-    if (mHolder != nullptr) {
+    if (mHolder != NULL) {
         delete mHolder;
-        mHolder = nullptr;
+        mHolder = NULL;
     }
 }
 } // namespace sead

@@ -3,9 +3,9 @@
 namespace nn {
 namespace nex {
 // 0x0096C915 (name is ours)
-bool ThreadVariableList::s_IsCreated;
+bool ThreadVariableList::s_IsCreated = false;
 // 0x0096CA3C (name is ours)
-ThreadVariableList* ThreadVariableList::s_pInstance;
+ThreadVariableList* ThreadVariableList::s_pInstance = NULL;
 
 // 0x00390468 (name is ours)
 void nn::nex::ThreadVariableList::ClearThread(u32 threadId)

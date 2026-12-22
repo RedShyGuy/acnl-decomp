@@ -1,6 +1,6 @@
 #include "nw/snd/internal/driver/snd_Channel.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nw/snd/internal/Util/Util_Api.h"
@@ -43,10 +43,10 @@ void nw::snd::internal::driver::Channel::VoiceCallbackFunc(MultiVoice* pVoice, M
         channelStatus = CALLBACK_STATUS_DROP;
         break;
     }
-    if (pChannel->m_pCallback != nullptr) {
+    if (pChannel->m_pCallback != NULL) {
         pChannel->m_pCallback(pChannel, channelStatus, pChannel->m_CallbackUserData);
     }
-    pChannel->m_pVoice = nullptr;
+    pChannel->m_pVoice = NULL;
     pChannel->m_PauseFlag = false;
     pChannel->m_ActiveFlag = false;
     pChannel->m_AllocFlag = false;
@@ -56,8 +56,8 @@ void nw::snd::internal::driver::Channel::VoiceCallbackFunc(MultiVoice* pVoice, M
 // 0x004D3C70 | nintendogs:callgraph [tier A]
 void nw::snd::internal::driver::Channel::FreeChannel(Channel* pChannel)
 {
-    if (pChannel != nullptr) {
-        pChannel->m_pCallback = nullptr;
+    if (pChannel != NULL) {
+        pChannel->m_pCallback = NULL;
         pChannel->m_CallbackUserData = 0;
     }
 }
@@ -65,7 +65,7 @@ void nw::snd::internal::driver::Channel::FreeChannel(Channel* pChannel)
 // 0x004D3C88 | fefates:bytes [tier B]
 void nw::snd::internal::driver::Channel::SetLoopFlag(bool isLoop)
 {
-    if (m_pVoice == nullptr) {
+    if (m_pVoice == NULL) {
         return;
     }
     const int voiceCount = m_pVoice->m_VoiceCount;
@@ -92,14 +92,14 @@ nw::snd::internal::driver::Channel* nw::snd::internal::driver::Channel::AllocCha
                                                                                      u32 userData)
 {
     Channel* pChannel = ChannelManager::GetInstance().Alloc();
-    if (pChannel == nullptr) {
-        return nullptr;
+    if (pChannel == NULL) {
+        return NULL;
     }
     pChannel->m_AllocFlag = true;
     MultiVoice* pVoice = VoiceManager::GetInstance().AllocVoice(voiceChannelCount, priority, VoiceCallbackFunc, pChannel);
-    if (pVoice == nullptr) {
+    if (pVoice == NULL) {
         ChannelManager::GetInstance().Free(pChannel);
-        return nullptr;
+        return NULL;
     }
     pChannel->m_pVoice = pVoice;
     pChannel->InitParam(pCallback, userData);
@@ -195,15 +195,15 @@ void nw::snd::internal::driver::Channel::AppendWaveBuffer(const WaveInfo& waveIn
 // 0x004D4018 | nintendogs:callseq [tier A]
 void nw::snd::internal::driver::Channel::Stop()
 {
-    if (m_pVoice == nullptr) {
+    if (m_pVoice == NULL) {
         return;
     }
     m_pVoice->Stop();
     m_pVoice->Free();
-    m_pVoice = nullptr;
+    m_pVoice = NULL;
     m_PauseFlag = false;
     m_ActiveFlag = false;
-    if (m_pCallback != nullptr) {
+    if (m_pCallback != NULL) {
         m_pCallback(this, CALLBACK_STATUS_STOPPED, m_CallbackUserData);
     }
     if (m_AllocFlag) {
@@ -295,7 +295,7 @@ void nw::snd::internal::driver::Channel::Update(bool isPeriodic)
         }
     }
 
-    if (m_pVoice == nullptr) {
+    if (m_pVoice == NULL) {
         return;
     }
     m_pVoice->SetVolume(volume);
@@ -317,7 +317,7 @@ void nw::snd::internal::driver::Channel::NoteOff()
         return;
     }
     if (m_CurveAdshr.GetStatus() != CurveAdshr::STATUS_RELEASE) {
-        if (m_pVoice != nullptr && !m_IsReleasePriorityFix) {
+        if (m_pVoice != NULL && !m_IsReleasePriorityFix) {
             m_pVoice->SetPriority(MultiVoice::PRIORITY_RELEASE);
         }
         m_CurveAdshr.SetStatus(CurveAdshr::STATUS_RELEASE);
@@ -329,7 +329,7 @@ void nw::snd::internal::driver::Channel::NoteOff()
 void nw::snd::internal::driver::Channel::Release()
 {
     if (m_CurveAdshr.GetStatus() != CurveAdshr::STATUS_RELEASE) {
-        if (m_pVoice != nullptr && !m_IsReleasePriorityFix) {
+        if (m_pVoice != NULL && !m_IsReleasePriorityFix) {
             m_pVoice->SetPriority(MultiVoice::PRIORITY_RELEASE);
         }
         m_CurveAdshr.SetStatus(CurveAdshr::STATUS_RELEASE);
@@ -340,7 +340,7 @@ void nw::snd::internal::driver::Channel::Release()
 // 0x004D4558 slot 0x08 | nintendogs:callseq
 void nw::snd::internal::driver::Channel::Disposer::InvalidateData(const void* pStart, const void* pEnd)
 {
-    if (m_pChannel->m_pVoice == nullptr) {
+    if (m_pChannel->m_pVoice == NULL) {
         return;
     }
     // a wave buffer in use in the memory
@@ -364,9 +364,9 @@ void nw::snd::internal::driver::Channel::Disposer::InvalidateData(const void* pS
     if (!isInvalid) {
         return;
     }
-    if (m_pChannel->m_pCallback != nullptr) {
+    if (m_pChannel->m_pCallback != NULL) {
         m_pChannel->m_pCallback(m_pChannel, CALLBACK_STATUS_CANCEL, m_pChannel->m_CallbackUserData);
-        m_pChannel->m_pCallback = nullptr;
+        m_pChannel->m_pCallback = NULL;
     }
     m_pChannel->Stop();
 }
@@ -381,7 +381,7 @@ nw::snd::internal::driver::Channel::Disposer::~Disposer()
 // 0x004D46C8 | fefates:bytes [tier B]
 void nw::snd::internal::driver::Channel::InitParam(ChannelCallback pCallback, u32 userData)
 {
-    m_pNextLink = nullptr;
+    m_pNextLink = NULL;
     m_pCallback = pCallback;
     m_CallbackUserData = userData;
     m_PauseFlag = false;
@@ -436,7 +436,7 @@ void nw::snd::internal::driver::Channel::InitParam(ChannelCallback pCallback, u3
 }
 
 // 0x004D4800 | fefates:bytes [tier B]
-nw::snd::internal::driver::Channel::Channel() : m_Disposer(this), m_PauseFlag(false), m_ActiveFlag(false), m_AllocFlag(false), m_pVoice(nullptr)
+nw::snd::internal::driver::Channel::Channel() : m_Disposer(this), m_PauseFlag(false), m_ActiveFlag(false), m_AllocFlag(false), m_pVoice(NULL)
 {
     DisposeCallbackManager::GetInstance().RegisterDisposeCallback(&m_Disposer);
 }

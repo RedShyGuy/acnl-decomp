@@ -19,7 +19,11 @@ public:
     LocalStreamBase(); // 0x00416A2C
     virtual ~LocalStreamBase(); // 0x00416A44 slot 0x00
     // 0x00416A3C slot 0x04 (deleting dtor)
-    virtual void vf_0x08(); // 0x00730244 slot 0x08
+    // 0x00730244 slot 0x08
+    virtual void vf_0x08()
+    {
+        // empty (in the original too)
+    }
 
     u8 m_Buffer[BUFFER_SIZE]; // 0x004
 };

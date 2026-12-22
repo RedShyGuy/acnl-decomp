@@ -1,6 +1,5 @@
 // The table of the villagers (VillagerEntry, Npc/dNpcVillager.h; names are ours). The Thumb part (built with -mthumb
 // -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"

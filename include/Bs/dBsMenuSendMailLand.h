@@ -36,10 +36,10 @@ public:
     BsMenuSendMailLand(); // 0x002DFF2C (name after the RTTI)
     // 0x002DFFDC (deleting dtor)
     virtual ~BsMenuSendMailLand(); // 0x002DFFEC slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DF4DC slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DFA20 slot 0x18
-    oml::framework::Result Calc() override; // 0x002DF814 slot 0x24
-    oml::framework::Result Draw() override; // 0x002DF498 slot 0x30
+    oml::framework::Result Initialize(); // 0x002DF4DC slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DFA20 slot 0x18
+    oml::framework::Result Calc(); // 0x002DF814 slot 0x24
+    oml::framework::Result Draw(); // 0x002DF498 slot 0x30
 
 private:
     // (inline) the letter of a slot (the mailbox or the letters of the player; NULL: none)

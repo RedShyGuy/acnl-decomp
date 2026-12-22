@@ -68,7 +68,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
         address.SetExtensionId(m_OldHostTransportId);
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
         u8 next;
-        if (pStation == nullptr || pStation->m_StationIndex == hostStationIndex) {
+        if (pStation == NULL || pStation->m_StationIndex == hostStationIndex) {
             next = LocalNetwork::s_pInstance->m_pMigrationManager->GetNextHostCandidateTransportId();
         } else {
             // the station of the old host id is not the host of the mesh: it is the new host
@@ -85,7 +85,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
     common::StationAddress address;
     address.SetExtensionId(m_NewHostTransportId);
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -108,13 +108,13 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalProcessHostMigrationJobNew::
 {
     transport::Station* pOldHost = transport::StationManager::s_pInstance->GetStation(m_OldHostStationIndex);
     transport::Station* pNewHost = transport::StationManager::s_pInstance->GetStation(m_NewHostStationIndex);
-    if (pNewHost == nullptr) {
+    if (pNewHost == NULL) {
         SetStep(&ProcessHostMigrationJob::HostMigrationFailure, "LocalProcessHostMigrationJobNew::HostMigrationFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
 
     u8 hostTransportId = GetNetworkManager()->m_HostTransportId;
-    if (pOldHost != nullptr) {
+    if (pOldHost != NULL) {
         m_OldHostTransportId = pOldHost->m_StationAddress.GetExtensionId();
         if (m_OldHostTransportId == hostTransportId || hostTransportId == TRANSPORT_ID_INVALID) {
             m_NewHostTransportId = pNewHost->m_StationAddress.GetExtensionId();
@@ -218,12 +218,6 @@ nn::pia::local::LocalProcessHostMigrationJobNew::LocalProcessHostMigrationJobNew
 // 0x00442AEC
 // 0x0042553C (deleting dtor)
 nn::pia::local::LocalProcessHostMigrationJobNew::~LocalProcessHostMigrationJobNew()
-{
-    // empty (in the original too)
-}
-
-// 0x007317F4
-void nn::pia::local::LocalProcessHostMigrationJobNew::Trace(u64) const
 {
     // empty (in the original too)
 }

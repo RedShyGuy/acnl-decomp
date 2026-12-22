@@ -19,9 +19,13 @@ public:
     // 0x00416DB8 slot 0x04 (deleting dtor)
     virtual nn::pia::session::ISessionInfoList* CreateSessionInfoList(u32 capacity); // 0x00416CCC slot 0x90
     virtual nn::pia::session::CommonMatchmakeSession* CreateMatchmakeSession(); // 0x00416D7C slot 0x94
-    virtual u32 GetSessionInfoNumMax(); // 0x007302AC slot 0xA8
+    virtual u32 GetSessionInfoNumMax() { return 16; } // 0x007302AC slot 0xA8
     // (empty)
-    virtual void vf_0xAC(); // 0x007302B4 slot 0xAC
+    // 0x007302B4 slot 0xAC
+    virtual void vf_0xAC()
+    {
+        // empty (in the original too)
+    }
 };
 } // namespace local
 } // namespace pia

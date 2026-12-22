@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_MD5.h"
 #include "nn/nex/nex_ChecksumAlgorithm.h"
 
 namespace nn {
@@ -18,7 +19,17 @@ public:
     virtual bool ComputeChecksum(const unsigned char** ppData, const unsigned int* pSizes, int count, nn::nex::SignatureBytes& checksum); // 0x00358750 slot 0x0C | fefates:bytes
     // (inline, with a copy out of line)
     virtual bool IsReady() const { return true; } // 0x0072C1D4 slot 0x10
-    virtual u32 ComputeChecksumForTransportArray(const unsigned char** ppData, const unsigned int* pSizes, int count); // 0x00358898 slot 0x18 | fefates:bytes
+    // 0x00358898 slot 0x18 | fefates:bytes
+    virtual u32 ComputeChecksumForTransportArray(const unsigned char** ppData, const unsigned int* pSizes, int count)
+    {
+        MD5 md5;
+        for (int i = 0; i < count; i++) {
+            if (ppData[i] != NULL && pSizes[i] != 0) {
+                md5.Update(ppData[i], pSizes[i]);
+            }
+        }
+        return *reinterpret_cast<const u32*>(md5.GetDigest());
+    }
     virtual u32 GetChecksumLength(); // 0x00358890 slot 0x1C
 };
 } // namespace nex

@@ -1,6 +1,6 @@
 #include "Sv/dSvFgNameSet.h"
 
-#include <cstring>
+#include <string.h>
 #include "Bs/dBsFishFieldMgr.h"
 #include "Bs/dBsFtrMgrExtern.h"
 #include "Bs/dBsInsectFieldMgr.h"
@@ -30,13 +30,13 @@ SvFgNameSet::SvFgNameSet()
 }
 
 // 0x0024ABA8 (folded)
-DECOMP_NOINLINE void SvFgNameSet::Clear()
+void SvFgNameSet::Clear()
 {
     std::memset(bits, 0, sizeof(bits));
 }
 
 // 0x0024ABF8 (folded)
-DECOMP_NOINLINE bool SvFgNameSet::Reset(const SvFgName& item)
+bool SvFgNameSet::Reset(const SvFgName& item)
 {
     const s32 index = item.GetIndex();
     if (index < 0 || static_cast<u32>(index >> 5) >= WORD_NUM) {
@@ -47,7 +47,7 @@ DECOMP_NOINLINE bool SvFgNameSet::Reset(const SvFgName& item)
 }
 
 // 0x007713FC (name is ours)
-DECOMP_NOINLINE s32 SvFgNameSet::GetNthBit(u32 n) const
+s32 SvFgNameSet::GetNthBit(u32 n) const
 {
     u32 count = 0;
     for (u32 i = 0; i < WORD_NUM; i++) {
@@ -66,7 +66,7 @@ DECOMP_NOINLINE s32 SvFgNameSet::GetNthBit(u32 n) const
 }
 
 // 0x00771454 (name is ours)
-DECOMP_NOINLINE bool SvFgNameSet::IsSet(const SvFgName& item) const
+bool SvFgNameSet::IsSet(const SvFgName& item) const
 {
     const s32 index = item.GetIndex();
     if (index < 0 || static_cast<u32>(index >> 5) >= WORD_NUM) {
@@ -164,7 +164,7 @@ u32 item::GetSeriesOfEntry(const ParamItemEntry* entry)
 namespace {
 
 // (inline in the original) the group of an item entry (values from item::GROUP_NUM on count as 0)
-DECOMP_ALWAYS_INLINE u32 GetGroupOfEntry(const item::ParamItemEntry* entry)
+inline u32 GetGroupOfEntry(const item::ParamItemEntry* entry)
 {
     const u32 group = entry->group;
     return group < item::GROUP_NUM ? group : 0;
@@ -172,19 +172,19 @@ DECOMP_ALWAYS_INLINE u32 GetGroupOfEntry(const item::ParamItemEntry* entry)
 
 // (inline in the original) whether an item may be added in the town: everything in a Japanese town (or with isAnyRegion),
 // elsewhere not the items only for Japan (bit 0 of ParamItemEntry::unk_0x1B[0])
-DECOMP_ALWAYS_INLINE bool IsAllowedIn(const item::ParamItemEntry* entry, bool isJapan)
+inline bool IsAllowedIn(const item::ParamItemEntry* entry, bool isJapan)
 {
     return isJapan || !(entry->unk_0x1B[0] & 1);
 }
 
 // (inline in the original) whether the town is a Japanese one (the high four bits of SvTownData::region)
-DECOMP_ALWAYS_INLINE bool IsJapaneseTown()
+inline bool IsJapaneseTown()
 {
     return (GetGardenData()->townData.region >> 4) == 0;
 }
 
 // (inline in the original) the same, or always with isAnyRegion
-DECOMP_ALWAYS_INLINE bool IsJapaneseTownOrAny(bool isAnyRegion)
+inline bool IsJapaneseTownOrAny(bool isAnyRegion)
 {
     return isAnyRegion || (GetGardenData()->townData.region >> 4) == 0;
 }
@@ -685,7 +685,7 @@ void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isAnyRegion)
 }
 
 // 0x006F3458 (name is ours)
-DECOMP_NOINLINE void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion)
+void SvFgNameSet::AddOfKind(u32 kind, u32 pick, bool isWithoutFunc749288, bool isAnyRegion)
 {
     if (pick == PICK_BY_SHARE_NOT_RAREST || pick == PICK_BY_SHARE) {
         if (isWithoutFunc749288) {
@@ -911,7 +911,7 @@ bool SvFgNameSet::KeepParamKind(u32 paramKind)
 
 namespace {
 // (inline) the ParamItemEntry::type of an entry (14 and more count as 0)
-DECOMP_ALWAYS_INLINE u32 GetFurnitureType(const item::ParamItemEntry* entry)
+inline u32 GetFurnitureType(const item::ParamItemEntry* entry)
 {
     u32 type = entry->type & 0xF;
     if (type >= 14) {
@@ -921,13 +921,13 @@ DECOMP_ALWAYS_INLINE u32 GetFurnitureType(const item::ParamItemEntry* entry)
 }
 
 // (inline) the item::Group of an entry (GROUP_NUM and more count as 0)
-DECOMP_ALWAYS_INLINE u32 GetFurnitureGroup(const item::ParamItemEntry* entry)
+inline u32 GetFurnitureGroup(const item::ParamItemEntry* entry)
 {
     return entry->group < item::GROUP_NUM ? entry->group : 0;
 }
 
 // (inline) the item id is added to the set (only a usual item)
-DECOMP_ALWAYS_INLINE void AddFurnitureId(SvFgNameSet* set, u32 id)
+inline void AddFurnitureId(SvFgNameSet* set, u32 id)
 {
     if (id <= SvFgName::USUAL_BEGIN + SvFgName::USUAL_COUNT - 1) {
         const u32 index = id - SvFgName::USUAL_BEGIN;
@@ -1126,7 +1126,7 @@ void SvFgNameSet::Func302F80(const SvFgName* item)
 
 // (the number of items of the set)
 // 0x00302FC0
-DECOMP_NOINLINE u32 SvFgNameSet::Func302FC0() const
+u32 SvFgNameSet::Func302FC0() const
 {
     return Count();
 }
@@ -1269,7 +1269,7 @@ void SvFgNameSet::AddTownFurniture(u32 type, u32 mode)
 
 namespace {
 // (inline) an item of the set at random is taken out of the set into item
-DECOMP_ALWAYS_INLINE void TakeRandomItem(SvFgName* item, SvFgNameSet* set, u32 count)
+inline void TakeRandomItem(SvFgName* item, SvFgNameSet* set, u32 count)
 {
     const s32 index = set->GetNthBit(GetRandom(count));
     const SvFgName name(static_cast<SvFgName::ID>(index + SvFgName::USUAL_BEGIN));

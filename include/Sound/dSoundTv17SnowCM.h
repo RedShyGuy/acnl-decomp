@@ -14,7 +14,7 @@ public:
     // 0x002A6570
     // 0x002A6560 (deleting dtor)
     virtual ~SoundTv17SnowCM();
-    virtual void Start() override; // 0x002A64E4 slot 0x08
-    virtual void OnLoaded() override; // 0x002A6550 slot 0x0C
+    virtual void Start(); // 0x002A64E4 slot 0x08
+    virtual void OnLoaded(); // 0x002A6550 slot 0x0C
 };
 ASSERT_SIZE(SoundTv17SnowCM, 0xE4);

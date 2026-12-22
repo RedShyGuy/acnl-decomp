@@ -1,11 +1,10 @@
 // The update of the initiatives of a player is Thumb code (built with -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Sv/dSvPlayer.h"
 #include "Sv/dSvTown.h"
 #include "event/event_Extern.h"
 #include "script/dWordPtrSv.h"
-#include <cstring>
+#include <string.h>
 
 // ---- the messages of the bulletin board (SvBulletinBoardMessage; the original builds the words with copies of the
 // WordPtrSv constructors for 9 (0x00318378) and 193 (0x0081FDA0) characters) ----

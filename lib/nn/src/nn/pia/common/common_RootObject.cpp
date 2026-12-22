@@ -6,13 +6,13 @@ namespace nn {
 namespace pia {
 namespace common {
 // 0x004266C4 | fefates:callgraph [tier C]
-void* nn::pia::common::RootObject::operator new(size_t size)
+void* nn::pia::common::RootObject::operator new(size_t size) throw()
 {
     return pead::AllocMemory(size, HeapManager::GetHeap());
 }
 
 // 0x0053B2DC | fefates:callgraph [tier C]
-void* nn::pia::common::RootObject::operator new[](size_t size)
+void* nn::pia::common::RootObject::operator new[](size_t size) throw()
 {
     return pead::AllocMemory(size, HeapManager::GetHeap());
 }
@@ -20,7 +20,7 @@ void* nn::pia::common::RootObject::operator new[](size_t size)
 // 0x004266B4
 void nn::pia::common::RootObject::operator delete(void* p)
 {
-    if (p != nullptr) {
+    if (p != NULL) {
         pead::FreeMemory(p);
     }
 }
@@ -28,7 +28,7 @@ void nn::pia::common::RootObject::operator delete(void* p)
 // 0x00426694 | fefates:callgraph [tier C]
 void nn::pia::common::RootObject::operator delete[](void* p)
 {
-    if (p != nullptr) {
+    if (p != NULL) {
         pead::FreeMemory(p);
     }
 }

@@ -74,7 +74,7 @@ sead::MethodTreeNode* sead::DualScreenMethodTreeMgr::getRootMethodTreeNode(s32 m
         if (mSysDrawScreen == SCREEN_BTM) {
             return &mBtmSysDraw;
         }
-        return nullptr;
+        return NULL;
     case METHOD_APP_DRAW:
         if (mAppDrawScreen == SCREEN_TOP) {
             return &mTopAppDraw;
@@ -82,7 +82,7 @@ sead::MethodTreeNode* sead::DualScreenMethodTreeMgr::getRootMethodTreeNode(s32 m
         if (mAppDrawScreen == SCREEN_BTM) {
             return &mBtmAppDraw;
         }
-        return nullptr;
+        return NULL;
     case METHOD_APP_DRAW_FINAL:
         if (mAppDrawScreen == SCREEN_TOP) {
             return &mTopAppDrawFinal;
@@ -90,7 +90,7 @@ sead::MethodTreeNode* sead::DualScreenMethodTreeMgr::getRootMethodTreeNode(s32 m
         if (mAppDrawScreen == SCREEN_BTM) {
             return &mBtmAppDrawFinal;
         }
-        return nullptr;
+        return NULL;
     case METHOD_TOP_SYS_DRAW:
         return &mTopSysDraw;
     case METHOD_TOP_APP_DRAW:
@@ -104,7 +104,7 @@ sead::MethodTreeNode* sead::DualScreenMethodTreeMgr::getRootMethodTreeNode(s32 m
     case METHOD_BTM_APP_DRAW_FINAL:
         return &mBtmAppDrawFinal;
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0054CE68 (name is ours)

@@ -1,12 +1,11 @@
 #include "nn/nex/nex__Proto_NintendoNotificationEventProtocolServer.h"
 #include "nn/nex/nex_Message.h"
 #include "nn/nex/nex_NintendoNotificationEvent.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
 // the method id of a response
 const u32 METHOD_RESPONSE_FLAG = 0x8000;
 } // namespace
@@ -17,7 +16,7 @@ void nn::nex::_Proto_NintendoNotificationEventProtocolServer::DispatchProtocolMe
 {
     u16 methodId = Protocol::ExtractMethodID(pRequest);
     if (methodId != METHOD_PROCESS_NINTENDO_NOTIFICATION_EVENT) {
-        SetCallErrorInline(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     NintendoNotificationEvent eventObject;

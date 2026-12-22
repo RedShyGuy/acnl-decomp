@@ -2,7 +2,7 @@
 #include "sead/seadControllerBase.h"
 #include "sead/seadControllerWrapperBase.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 // 0x0054415C slot 0x14
@@ -14,9 +14,9 @@ void sead::ControllerWrapperBase::setIdle_()
 // 0x0054B17C (name is ours)
 void sead::ControllerWrapperBase::setController(Controller* controller, bool copyRepeat)
 {
-    if (mController != nullptr) {
+    if (mController != NULL) {
         mController->mWrappers.erase(this);
-        mController = nullptr;
+        mController = NULL;
     }
     controller->mWrappers.pushBack(this);
     mController = controller;
@@ -34,8 +34,8 @@ bool sead::ControllerWrapperBase::isIdle_()
 
 // (out of line: the derived constructors call it)
 // 0x0054B210 (name is ours)
-DECOMP_NOINLINE sead::ControllerWrapperBase::ControllerWrapperBase()
-    : ControllerBase(28, -1, -1, 15), IDisposer(), mController(nullptr), mIsEnable(true), mNode()
+sead::ControllerWrapperBase::ControllerWrapperBase()
+    : ControllerBase(28, -1, -1, 15), IDisposer(), mController(NULL), mIsEnable(true), mNode()
 {
 }
 
@@ -45,9 +45,9 @@ DECOMP_NOINLINE sead::ControllerWrapperBase::ControllerWrapperBase()
 // 0x00776458 (deleting thunk 308)
 sead::ControllerWrapperBase::~ControllerWrapperBase()
 {
-    if (mController != nullptr) {
+    if (mController != NULL) {
         mController->mWrappers.erase(this);
-        mController = nullptr;
+        mController = NULL;
     }
 }
 } // namespace sead

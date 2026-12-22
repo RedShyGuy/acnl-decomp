@@ -4,6 +4,7 @@
 #include "nn/pia/common/common_LatestMedian.h"
 #include "nn/pia/common/common_RootObject.h"
 #include "nn/pia/common/common_Time.h"
+#include "nn/pia/transport/transport_Transport.h"
 
 namespace nn {
 namespace pia {
@@ -24,8 +25,22 @@ public:
     void Update(int rtt); // 0x0044EDC0 | fefates:bytes [tier B]
 
     // the median of the latest num round trip times, -1 without values or when not started
-    int GetRtt(unsigned int num) const; // 0x00734D58 | fefates:bytes [tier B]
-    int GetRtt() const; // 0x00734D80 | fefates:bytes [tier B]
+    // 0x00734D58 | fefates:bytes [tier B]
+    int GetRtt(unsigned int num) const
+    {
+        if (!m_IsActive || m_Rtts.GetCount() == 0) {
+            return -1;
+        }
+        return m_Rtts.GetMedian(num);
+    }
+    // 0x00734D80 | fefates:bytes [tier B]
+    int GetRtt() const
+    {
+        if (!m_IsActive || m_Rtts.GetCount() == 0) {
+            return -1;
+        }
+        return m_Rtts.GetMedian(16);
+    }
     // no answer since the last request for 2000 ms (200 ms while the ring is not full)
     bool IsTimeOut() const; // 0x00734DAC | fefates:bytes [tier B]
 

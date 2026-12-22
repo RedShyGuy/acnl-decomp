@@ -8,7 +8,7 @@ sead::ResourceMgr::SingletonDisposer_::~SingletonDisposer_()
     if (this != ResourceMgr::s_pSingletonDisposer) {
         return;
     }
-    ResourceMgr::s_pSingletonDisposer = nullptr;
+    ResourceMgr::s_pSingletonDisposer = NULL;
     ResourceMgr::s_pInstance->~ResourceMgr();
-    ResourceMgr::s_pInstance = nullptr;
+    ResourceMgr::s_pInstance = NULL;
 }

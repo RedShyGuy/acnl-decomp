@@ -17,7 +17,7 @@ const f32 RAD_TO_FIDX = 40.743664f;
 // (inline) sin and cos of an angle index (256 per turn): the table of nn::math, the index reduced
 // with a loop (nn::math::SinCosFIdx uses fmodf; ARMCC inlines this one in gfx and anim; the name is
 // ours)
-DECOMP_ALWAYS_INLINE void SinCosFIdx(f32* pSin, f32* pCos, f32 index)
+inline void SinCosFIdx(f32* pSin, f32* pCos, f32 index)
 {
     f32 value = (index < 0.0f) ? -index : index;
     while (value >= 65536.0f) {
@@ -37,7 +37,7 @@ DECOMP_ALWAYS_INLINE void SinCosFIdx(f32* pSin, f32* pCos, f32 index)
 
 // (inline) the rotation by the angles in radians around X, then Y, then Z, with a zero translation
 // (the name is ours)
-DECOMP_ALWAYS_INLINE nn::math::MTX34* MTX34RotateXYZRad(nn::math::MTX34* pOut, f32 x, f32 y, f32 z)
+inline nn::math::MTX34* MTX34RotateXYZRad(nn::math::MTX34* pOut, f32 x, f32 y, f32 z)
 {
     f32 sinX, cosX, sinY, cosY, sinZ, cosZ;
     SinCosFIdx(&sinX, &cosX, x * RAD_TO_FIDX);

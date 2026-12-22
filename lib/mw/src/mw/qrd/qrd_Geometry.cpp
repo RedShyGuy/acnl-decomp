@@ -1,4 +1,4 @@
-#include <cmath>
+#include <math.h>
 
 #include "mw/qrd/qrd_Internal.h"
 

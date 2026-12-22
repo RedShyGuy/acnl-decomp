@@ -20,21 +20,21 @@ const u32 PACKET_TYPE_RELAY = 15;
 nn::nex::PacketOut* nn::nex::RelayStream::CreatePacket(nn::nex::Buffer* pPayload, unsigned char relayType)
 {
     PacketOut* pPacket;
-    if (pPayload != nullptr && (pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
+    if (pPayload != NULL && (pPayload->m_Flags & Buffer::FLAG_USE_POOL)) {
         void* pMemory = PacketBufferManager::AllocateObject(sizeof(PacketBufferPacketOut), false);
-        if (pMemory == nullptr) {
-            return nullptr;
+        if (pMemory == NULL) {
+            return NULL;
         }
-        pPacket = ::new (pMemory) PacketBufferPacketOut(nullptr, static_cast<PacketType>(PACKET_TYPE_RELAY), 0, pPayload, 0);
-        if (pPacket == nullptr) {
-            return nullptr;
+        pPacket = ::new (pMemory) PacketBufferPacketOut(NULL, static_cast<PacketType>(PACKET_TYPE_RELAY), 0, pPayload, 0);
+        if (pPacket == NULL) {
+            return NULL;
         }
-        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == nullptr) {
+        if ((pPacket->m_TypeFlags & PacketOut::FLAG_NEED_ACK) && pPacket->m_pTimeout == NULL) {
             delete pPacket;
-            return nullptr;
+            return NULL;
         }
     } else {
-        pPacket = new PacketOut(nullptr, static_cast<PacketType>(PACKET_TYPE_RELAY), 0, pPayload, 0);
+        pPacket = new PacketOut(NULL, static_cast<PacketType>(PACKET_TYPE_RELAY), 0, pPayload, 0);
     }
     Packet::RelayHeader& header = pPacket->GetRelayHeader();
     header.m_Unknown0x00 = 0;
@@ -69,7 +69,7 @@ bool nn::nex::RelayStream::ReceiveIncomingPacket(unsigned short port, unsigned c
         if (header.m_Unknown0x1C != 0) {
             return false;
         }
-        if (m_pPingCallback != nullptr) {
+        if (m_pPingCallback != NULL) {
             m_pPingCallback(&m_PingContext, &pPacket->m_Address, port, header.m_TimeStamp, &header.m_Unknown0x1C, pData);
         }
         break;

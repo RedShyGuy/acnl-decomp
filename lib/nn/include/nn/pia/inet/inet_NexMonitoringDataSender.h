@@ -32,7 +32,11 @@ public:
     // 0x00404F24 slot 0x04 (deleting dtor)
     // too large data goes once more without the state content
     virtual void Send(u8 phase); // 0x00404AC4 slot 0x10
-    virtual void Trace(u64 flag) const; // 0x0072F52C slot 0x14
+    // 0x0072F52C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // (name is ours)
     SendResult sendCore(u8 phase, bool isShort); // 0x00404B00

@@ -42,12 +42,12 @@ const bit32 COMMAND_SET_SAVE_ARCHIVE_SECURE_VALUE = 0x08750180;
 nn::Result nn::fs::ipc::FileSystem::OpenArchive(u64* archive, u32 archiveId, u32 pathType, const u8* path, size_t pathSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_OPEN_ARCHIVE;
     command[1] = archiveId;
     command[2] = pathType;
     command[3] = pathSize;
-    command[4] = StaticBufferDescriptor(pathSize, 0);
-    command[5] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[4], path, pathSize, index.value);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -61,7 +61,7 @@ nn::Result nn::fs::ipc::FileSystem::CloseArchive(u64 archive)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_CLOSE_ARCHIVE;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     return Send(mSession, command);
 }
 
@@ -72,6 +72,7 @@ nn::Result nn::fs::ipc::FileSystem::OpenFileDirectly(nn::Handle* file, nn::fs::T
                                                     nn::fs::Attributes attributes)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_OPEN_FILE_DIRECTLY;
     command[1] = transaction;
     command[2] = archiveId;
@@ -81,10 +82,8 @@ nn::Result nn::fs::ipc::FileSystem::OpenFileDirectly(nn::Handle* file, nn::fs::T
     command[6] = pathSize;
     command[7] = openFlags;
     *reinterpret_cast<nn::fs::Attributes*>(&command[8]) = attributes;
-    command[9] = StaticBufferDescriptor(archivePathSize, 2);
-    command[10] = reinterpret_cast<uptr>(archivePath);
-    command[11] = StaticBufferDescriptor(pathSize, 0);
-    command[12] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[9], archivePath, archivePathSize, 2);
+    nn::os::detail::SetIpcStaticBuffer(&command[11], path, pathSize, index.value);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -121,7 +120,7 @@ nn::Result nn::fs::ipc::FileSystem::InitializeWithSdkVersion(u32 version)
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_INITIALIZE_WITH_SDK_VERSION;
     command[1] = version;
-    command[2] = IPC_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[2]);
     return Send(mSession, command);
 }
 
@@ -130,15 +129,15 @@ nn::Result nn::fs::ipc::FileSystem::CreateFile(nn::fs::Transaction transaction, 
                                               size_t pathSize, nn::fs::Attributes attributes, s64 size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_CREATE_FILE;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
     *reinterpret_cast<nn::fs::Attributes*>(&command[6]) = attributes;
-    *reinterpret_cast<s64*>(&command[7]) = size;
-    command[9] = StaticBufferDescriptor(pathSize, 0);
-    command[10] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcParameter(&command[7], size);
+    nn::os::detail::SetIpcStaticBuffer(&command[9], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -147,13 +146,13 @@ nn::Result nn::fs::ipc::FileSystem::DeleteFile(nn::fs::Transaction transaction, 
                                               size_t pathSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_DELETE_FILE;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
-    command[6] = StaticBufferDescriptor(pathSize, 0);
-    command[7] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[6], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -165,16 +164,14 @@ nn::Result nn::fs::ipc::FileSystem::RenameFile(nn::fs::Transaction transaction, 
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_RENAME_FILE;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
-    *reinterpret_cast<u64*>(&command[6]) = newArchive;
+    nn::os::detail::SetIpcParameter(&command[6], newArchive);
     command[8] = newPathType;
     command[9] = newPathSize;
-    command[10] = StaticBufferDescriptor(pathSize, 1);
-    command[11] = reinterpret_cast<uptr>(path);
-    command[12] = StaticBufferDescriptor(newPathSize, 2);
-    command[13] = reinterpret_cast<uptr>(newPath);
+    nn::os::detail::SetIpcStaticBuffer(&command[10], path, pathSize, 1);
+    nn::os::detail::SetIpcStaticBuffer(&command[12], newPath, newPathSize, 2);
     return Send(mSession, command);
 }
 
@@ -183,7 +180,7 @@ nn::Result nn::fs::ipc::FileSystem::GetFreeBytes(s64* freeBytes, u64 archive)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_FREE_BYTES;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -197,13 +194,14 @@ nn::Result nn::fs::ipc::FileSystem::OpenDirectory(nn::Handle* directory, u64 arc
                                                  size_t pathSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
+    nn::Result result;
     command[0] = COMMAND_OPEN_DIRECTORY;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     command[3] = pathType;
     command[4] = pathSize;
-    command[5] = StaticBufferDescriptor(pathSize, 0);
-    command[6] = reinterpret_cast<uptr>(path);
-    nn::Result result = nn::svc::SendSyncRequest(mSession);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], path, pathSize, index.value);
+    result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
     }
@@ -216,15 +214,13 @@ nn::Result nn::fs::ipc::FileSystem::ControlArchive(u64 archive, u32 action, cons
                                                   void* output, size_t outputSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
-    command[0] = COMMAND_CONTROL_ARCHIVE;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
     command[3] = action;
+    command[0] = COMMAND_CONTROL_ARCHIVE;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     command[4] = inputSize;
     command[5] = outputSize;
-    command[6] = ReadBufferDescriptor(inputSize);
-    command[7] = reinterpret_cast<uptr>(input);
-    command[8] = WriteBufferDescriptor(outputSize);
-    command[9] = reinterpret_cast<uptr>(output);
+    nn::os::detail::SetIpcReadBuffer(&command[6], input, inputSize);
+    nn::os::detail::SetIpcWriteBuffer(&command[8], output, outputSize);
     return Send(mSession, command);
 }
 
@@ -234,6 +230,7 @@ nn::Result nn::fs::ipc::FileSystem::FormatSaveData(u32 archiveId, u32 pathType, 
                                                   bool duplicateData)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_FORMAT_SAVE_DATA;
     command[1] = archiveId;
     command[2] = pathType;
@@ -243,9 +240,8 @@ nn::Result nn::fs::ipc::FileSystem::FormatSaveData(u32 archiveId, u32 pathType, 
     command[6] = files;
     command[7] = directoryBuckets;
     command[8] = fileBuckets;
-    *reinterpret_cast<bool*>(&command[9]) = duplicateData;
-    command[10] = StaticBufferDescriptor(pathSize, 0);
-    command[11] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcParameter(&command[9], duplicateData);
+    nn::os::detail::SetIpcStaticBuffer(&command[10], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -280,14 +276,14 @@ nn::Result nn::fs::ipc::FileSystem::CreateDirectory(nn::fs::Transaction transact
                                                    const u8* path, size_t pathSize, nn::fs::Attributes attributes)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_CREATE_DIRECTORY;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
     *reinterpret_cast<nn::fs::Attributes*>(&command[6]) = attributes;
-    command[7] = StaticBufferDescriptor(pathSize, 0);
-    command[8] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[7], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -296,13 +292,13 @@ nn::Result nn::fs::ipc::FileSystem::DeleteDirectory(nn::fs::Transaction transact
                                                    const u8* path, size_t pathSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_DELETE_DIRECTORY;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
-    command[6] = StaticBufferDescriptor(pathSize, 0);
-    command[7] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[6], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -314,16 +310,14 @@ nn::Result nn::fs::ipc::FileSystem::RenameDirectory(nn::fs::Transaction transact
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_RENAME_DIRECTORY;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
-    *reinterpret_cast<u64*>(&command[6]) = newArchive;
+    nn::os::detail::SetIpcParameter(&command[6], newArchive);
     command[8] = newPathType;
     command[9] = newPathSize;
-    command[10] = StaticBufferDescriptor(pathSize, 1);
-    command[11] = reinterpret_cast<uptr>(path);
-    command[12] = StaticBufferDescriptor(newPathSize, 2);
-    command[13] = reinterpret_cast<uptr>(newPath);
+    nn::os::detail::SetIpcStaticBuffer(&command[10], path, pathSize, 1);
+    nn::os::detail::SetIpcStaticBuffer(&command[12], newPath, newPathSize, 2);
     return Send(mSession, command);
 }
 
@@ -337,10 +331,9 @@ nn::Result nn::fs::ipc::FileSystem::CreateExtSaveData(const nn::fs::ExtSaveDataS
     *reinterpret_cast<nn::fs::ExtSaveDataSpecifier*>(&command[1]) = specifier;
     command[5] = directories;
     command[6] = files;
-    *reinterpret_cast<s64*>(&command[7]) = sizeLimit;
+    nn::os::detail::SetIpcParameter(&command[7], sizeLimit);
     command[9] = smdhSize;
-    command[10] = ReadBufferDescriptor(smdhSize);
-    command[11] = reinterpret_cast<uptr>(smdh);
+    nn::os::detail::SetIpcReadBuffer(&command[10], smdh, smdhSize);
     return Send(mSession, command);
 }
 
@@ -358,7 +351,7 @@ nn::Result nn::fs::ipc::FileSystem::GetArchivePriority(s32* priority, u64 archiv
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_GET_ARCHIVE_PRIORITY;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;
@@ -377,7 +370,7 @@ nn::Result nn::fs::ipc::FileSystem::GetArchiveResource(nn::fs::ArchiveResource* 
     if (result.IsFailure()) {
         return result;
     }
-    *resource = *reinterpret_cast<nn::fs::ArchiveResource*>(&command[2]);
+    *resource = nn::os::detail::GetIpcParameter<nn::fs::ArchiveResource>(&command[2]);
     return nn::Result(command[1]);
 }
 
@@ -386,7 +379,7 @@ nn::Result nn::fs::ipc::FileSystem::SetArchivePriority(u64 archive, s32 priority
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_ARCHIVE_PRIORITY;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     command[3] = priority;
     return Send(mSession, command);
 }
@@ -413,10 +406,10 @@ nn::Result nn::fs::ipc::FileSystem::SetSaveArchiveSecureValue(u64 archive, u32 s
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_SAVE_ARCHIVE_SECURE_VALUE;
-    *reinterpret_cast<u64*>(&command[1]) = archive;
+    nn::os::detail::SetIpcParameter(&command[1], archive);
     command[3] = slot;
-    *reinterpret_cast<u64*>(&command[4]) = value;
-    *reinterpret_cast<bool*>(&command[6]) = unknown;
+    nn::os::detail::SetIpcParameter(&command[4], value);
+    nn::os::detail::SetIpcParameter(&command[6], unknown);
     return Send(mSession, command);
 }
 
@@ -425,13 +418,13 @@ nn::Result nn::fs::ipc::FileSystem::DeleteDirectoryRecursively(nn::fs::Transacti
                                                               const u8* path, size_t pathSize)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_DELETE_DIRECTORY_RECURSIVELY;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
-    command[6] = StaticBufferDescriptor(pathSize, 0);
-    command[7] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[6], path, pathSize, index.value);
     return Send(mSession, command);
 }
 
@@ -456,15 +449,15 @@ nn::Result nn::fs::ipc::FileSystem::OpenFile(nn::Handle* file, nn::fs::Transacti
                                             const u8* path, size_t pathSize, u32 openFlags, nn::fs::Attributes attributes)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_OPEN_FILE;
     command[1] = transaction;
-    *reinterpret_cast<u64*>(&command[2]) = archive;
+    nn::os::detail::SetIpcParameter(&command[2], archive);
     command[4] = pathType;
     command[5] = pathSize;
     command[6] = openFlags;
     *reinterpret_cast<nn::fs::Attributes*>(&command[7]) = attributes;
-    command[8] = StaticBufferDescriptor(pathSize, 0);
-    command[9] = reinterpret_cast<uptr>(path);
+    nn::os::detail::SetIpcStaticBuffer(&command[8], path, pathSize, index.value);
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;

@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/Handle.h"
+#include "nn/fnd/fnd_TimeSpan.h"
 #include "nn/os/os_Types.h"
 #include "nn/svc/svc_Api.h"
 
@@ -20,18 +21,17 @@ public:
 
 namespace detail {
 
-// sleeps while *counter < value (all counter based waits; the names are ours)
-inline void ArbitrateWaitIfLessThan(volatile s32* counter, s32 value)
+// asks an address arbiter about the counter at addr (the names here are ours)
+inline void Arbitrate(nn::Handle arbiter, uptr addr, ArbitrationType type, s32 value, nn::fnd::TimeSpan timeout)
 {
-    nn::svc::ArbitrateAddress(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(counter),
-                              ARBITRATION_TYPE_WAIT_IF_LESS_THAN, value, 0);
+    nn::svc::ArbitrateAddress(arbiter, addr, type, value, timeout.GetNanoSeconds());
 }
 
-// wakes count threads sleeping on counter (-1: all)
-inline void ArbitrateSignal(volatile s32* counter, s32 count)
+// all counter based waits: sleeps while *counter < value (ARBITRATION_TYPE_WAIT_IF_LESS_THAN) or wakes value threads
+// sleeping on counter (ARBITRATION_TYPE_SIGNAL, -1: all)
+inline void Arbitrate(volatile s32* counter, ArbitrationType type, s32 value)
 {
-    nn::svc::ArbitrateAddress(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(counter),
-                              ARBITRATION_TYPE_SIGNAL, count, 0);
+    Arbitrate(WaitableCounter::s_ArbitrationObject, reinterpret_cast<uptr>(counter), type, value, nn::fnd::TimeSpan(0));
 }
 
 } // namespace detail

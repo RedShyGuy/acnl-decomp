@@ -7,7 +7,7 @@
 #include "Npc/dNpcNetShareInfo_SingletonDisposer_.h"
 #include "sead/seadHeap.h"
 #include "sead/seadNew.h"
-#include <cstddef>
+#include <stddef.h>
 #include <new>
 
 namespace

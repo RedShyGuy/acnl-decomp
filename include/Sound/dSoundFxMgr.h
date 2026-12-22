@@ -45,9 +45,9 @@ public:
     SoundFxMgr(); // 0x001284CC
     virtual ~SoundFxMgr();
     // the parameters of the effects, the effects (once) and the sound heap of the effects
-    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap) override; // 0x001B0B4C slot 0x14
-    virtual void finalize() override; // 0x001B13E4 slot 0x18
-    virtual void calc() override; // 0x001B1308 slot 0x1C
+    virtual void initialize(sead::AudioMgr* mgr, sead::Heap* heap); // 0x001B0B4C slot 0x14
+    virtual void finalize(); // 0x001B13E4 slot 0x18
+    virtual void calc(); // 0x001B1308 slot 0x1C
 
     // the effect on (effects 6..9 not over another one except FX_HOUSE)
     void Start(s32 fx); // 0x001B0E6C
@@ -59,7 +59,7 @@ public:
     void ChangeStage(stage::Name prev, stage::Name current); // 0x001B11DC
 
     // the effect of the kind of stage
-    static DECOMP_ALWAYS_INLINE s32 GetFxType(stage::Name stage);
+    static inline s32 GetFxType(stage::Name stage);
 
     // the send level of the players for each effect (name is ours)
     static const f32 s_SendLevels[FX_NUM];

@@ -1,4 +1,5 @@
 #include "nn/uds/CTR/uds_NetworkDescription.h"
+#include "byteswap.h"
 #include "nn/nstd/nstd_String.h"
 #include "nn/uds/CTR/uds_Result.h"
 
@@ -44,7 +45,7 @@ nn::Result nn::uds::CTR::NetworkDescription::Initialize(u32 localCommunicationId
     m_Element.subId = subId;
     m_Element.nodeCountMax = nodeCountMax;
     m_Element.ouiType = OUI_TYPE_NETWORK;
-    m_Element.localCommunicationId = __builtin_bswap32(localCommunicationId);
+    m_Element.localCommunicationId = ByteSwap32(localCommunicationId);
     m_Element.attribute = 0x0080;       // big endian 0x8000
     m_Element.applicationDataSize = applicationDataSize;
     m_Element.unknown13 = 1;

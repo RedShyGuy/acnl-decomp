@@ -18,7 +18,7 @@ public:
     class SingletonDisposer_;
 
     // Record::state (meanings unknown)
-    enum State : u8
+    enum State
     {
         STATE_0 = 0,
         STATE_1 = 1, // asked for (Func29D730, ReleaseRecord)
@@ -53,7 +53,7 @@ public:
         }
 
         // nobody owns the record (stage: none; inline in NpcNetPacketMgr, the other files call the copy Clear)
-        DECOMP_ALWAYS_INLINE void ClearInline()
+        inline void ClearInline()
         {
             owner = netgame::PLAYER_NO_INVALID;
             player = netgame::PLAYER_NO_INVALID;
@@ -61,9 +61,9 @@ public:
             counter = 0;
             stage = ::stage::NAME_MAX;
         }
-        DECOMP_EMIT_COPY DECOMP_NOINLINE void Clear() { ClearInline(); } // 0x002069EC
+        void Clear() { ClearInline(); } // 0x002069EC
         // nobody owns the record (inline, the copy lies in another file)
-        DECOMP_EMIT_COPY void Reset() // 0x00206A10
+        void Reset() // 0x00206A10
         {
             owner = netgame::PLAYER_NO_INVALID;
             player = netgame::PLAYER_NO_INVALID;
@@ -71,7 +71,7 @@ public:
             counter = 0;
         }
         // (an inline function of the original; its copy lies in the shared code)
-        DECOMP_EMIT_COPY void SetPlayer(u8 no) { player = no; } // 0x00307F04
+        void SetPlayer(u8 no) { player = no; } // 0x00307F04
         // the unit
         u32 GetX() const { return xLow + (xHigh << 8); }
         u32 GetZ() const { return zLow + (zHigh << 4); }
@@ -109,7 +109,7 @@ public:
     };
 
     // the commands of PACKET_NPC_NET (names are ours)
-    enum Command : u8
+    enum Command
     {
         COMMAND_ASK_OWNER = 0,   // to all: the owner agrees for itself and the sender, the others ask the owner
         COMMAND_AGREE_OWNER = 1, // to the owner: the sender agrees; when all agree, the record gets state 0 (Func29D730)
@@ -173,8 +173,8 @@ public:
     Record m_Records[RECORD_NUM];      // 0x010
     Flags m_Flags[RECORD_NUM];         // 0x400
 };
-static_assert(sizeof(NpcNetPacketMgr::Record) == 0x10, "");
-static_assert(sizeof(NpcNetPacketMgr::Packet) == 7, "");
+DECOMP_STATIC_ASSERT(sizeof(NpcNetPacketMgr::Record) == 0x10);
+DECOMP_STATIC_ASSERT(sizeof(NpcNetPacketMgr::Packet) == 7);
 ASSERT_OFFSET(NpcNetPacketMgr, m_Records, 0x10);
 ASSERT_OFFSET(NpcNetPacketMgr, m_Flags, 0x400);
 

@@ -1,6 +1,6 @@
 #include "asr/asr_Frontend.h"
 #include "asr/asr_Search.h"
-#include <cstring>
+#include <string.h>
 
 // One frame: gain, pre-emphasis, filter tree, voice activity detection, coefficients, adaption.
 namespace asr {
@@ -12,12 +12,12 @@ const s32 DECODE_FRAME_NONE = 30;
 // the frame the search looks at: FRAME_RING - DECODE_DELAY frames back
 const s32 DECODE_DELAY = 19;
 
-DECOMP_ALWAYS_INLINE s32 WrapFrame(s32 frame)
+inline s32 WrapFrame(s32 frame)
 {
     return frame % FRAME_RING;
 }
 
-DECOMP_ALWAYS_INLINE s32 Saturate(s32 value)
+inline s32 Saturate(s32 value)
 {
     if (value >= 32768) {
         return 32767;
@@ -29,7 +29,7 @@ DECOMP_ALWAYS_INLINE s32 Saturate(s32 value)
 }
 
 // from the last sample to the first; the first one uses the last sample of the previous frame
-DECOMP_ALWAYS_INLINE void PreEmphasize(Recognizer* rec, s32 num)
+inline void PreEmphasize(Recognizer* rec, s32 num)
 {
     const s16* samples = rec->samples;
     s16 last = samples[num - 1];

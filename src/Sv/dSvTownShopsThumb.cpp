@@ -1,10 +1,7 @@
 // The shops of the town (SvTownShops and its shops; names are ours). The Thumb part (built with -mthumb
 // -mfloat-abi=softfp, see CMakeLists.txt): the restocking (SvTownShops::UpdateStock) and the updates after days.
 
-// (this file has the Thumb copy of the inline SvPlayerOutfit::operator= 0x0010AC4D)
-#define SV_PLAYER_OUTFIT_EMIT_COPY DECOMP_EMIT_COPY
 #include "decomp.h"
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Bs/dBsGrowUp.h"
@@ -48,11 +45,11 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
-#include <cstddef>
+#include <stddef.h>
 
 namespace {
 // (inline) the two items are swapped when the first one has the smaller furniture shape
-DECOMP_ALWAYS_INLINE void SortByShape(SvFgName* a, SvFgName* b)
+inline void SortByShape(SvFgName* a, SvFgName* b)
 {
     if (!a->IsEmpty() && !b->IsEmpty() && a->GetFtrShape() < b->GetFtrShape()) {
         SvFgName tmp(*a);
@@ -65,19 +62,19 @@ DECOMP_ALWAYS_INLINE void SortByShape(SvFgName* a, SvFgName* b)
 const u32 ABLE_SISTERS_CLOTHES_NUM = 5;
 
 // (inline) the shops of the town
-DECOMP_ALWAYS_INLINE SvTownShops* GetTownShops()
+inline SvTownShops* GetTownShops()
 {
     return &GetGardenData()->townData.shops;
 }
 
 // (inline) a place gets an item
-DECOMP_ALWAYS_INLINE void SetItem(SvFgName* place, SvFgName::Name name)
+inline void SetItem(SvFgName* place, SvFgName::Name name)
 {
     *place = SvFgName(static_cast<SvFgName::ID>(name));
 }
 
 // (inline) two places are swapped
-DECOMP_ALWAYS_INLINE void SwapItems(SvFgName* a, SvFgName* b)
+inline void SwapItems(SvFgName* a, SvFgName* b)
 {
     const SvFgName item(*a);
     *a = *b;
@@ -85,7 +82,7 @@ DECOMP_ALWAYS_INLINE void SwapItems(SvFgName* a, SvFgName* b)
 }
 
 // (inline) an item is added to a set
-DECOMP_ALWAYS_INLINE void AddItem(SvFgNameSet* set, SvFgName::Name name)
+inline void AddItem(SvFgNameSet* set, SvFgName::Name name)
 {
     const SvFgName item(static_cast<SvFgName::ID>(name));
     set->Func302F80(&item);
@@ -93,7 +90,7 @@ DECOMP_ALWAYS_INLINE void AddItem(SvFgNameSet* set, SvFgName::Name name)
 
 // (inline) the pictures and sculptures between first and last are removed from the set when one of the num fakes
 // (items) shows the same piece (byte 0x13 of the item parameters)
-DECOMP_ALWAYS_INLINE void RemoveFakedArt(SvFgNameSet* set, const SvFgName* items, s32 num, u32 first, u32 last)
+inline void RemoveFakedArt(SvFgNameSet* set, const SvFgName* items, s32 num, u32 first, u32 last)
 {
     for (u32 id = first; id <= last; id++) {
         SvFgName art(static_cast<SvFgName::ID>(id));
@@ -106,7 +103,7 @@ DECOMP_ALWAYS_INLINE void RemoveFakedArt(SvFgNameSet* set, const SvFgName* items
 }
 
 // (inline) from index on, the first villager (index < 10) that Func305AC0 gives
-DECOMP_ALWAYS_INLINE bool FindNextVillager(s32* index)
+inline bool FindNextVillager(s32* index)
 {
     for (;;) {
         const bool isFound = GetGardenData()->GetNpcData()->villagers.Func305AC0(*index) != NULL;
@@ -129,7 +126,7 @@ void Func108444(u8* data)
 }
 
 // 0x00108450 (name is ours)
-DECOMP_NOINLINE void UpdateGracieStock(SvGracieShop* gracie, u32 isForced)
+void UpdateGracieStock(SvGracieShop* gracie, u32 isForced)
 {
     if (GetGardenPlus()->data.townData.shops.shopZakka.nooklingState < 4) {
         return;
@@ -377,7 +374,7 @@ void SvGracieShop::Func108A98()
 }
 
 // 0x00108ADC (name is ours)
-DECOMP_NOINLINE void SvKicksShop::UpdateKicksStock()
+void SvKicksShop::UpdateKicksStock()
 {
     for (s32 i = 0; i < 6; i++) {
         items[i] = SvFgName::s_Empty;
@@ -404,7 +401,7 @@ void SvKicksShop::Func108B54()
 }
 
 // 0x00108B84 (name is ours)
-DECOMP_NOINLINE void UpdateKicksUnlock(SvKicksShop* kicks, s32 days)
+void UpdateKicksUnlock(SvKicksShop* kicks, s32 days)
 {
     if (kicks == NULL) {
         return;
@@ -453,7 +450,7 @@ DECOMP_NOINLINE void UpdateKicksUnlock(SvKicksShop* kicks, s32 days)
 }
 
 // 0x00109DA4 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvAbleSistersShop::Func109DA4()
+void SvAbleSistersShop::Func109DA4()
 {
     for (s32 i = 0; i < 5; i++) {
         items[i] = SvFgName::s_Empty;
@@ -554,7 +551,7 @@ void Func10A4A4(u8* data)
 }
 
 // 0x0010A4B4 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvReddShop::Func10A4B4()
+void SvReddShop::Func10A4B4()
 {
     std::memset(this, 0, sizeof(*this));
     for (s32 i = 0; i < 4; i++) {
@@ -661,7 +658,7 @@ void SvReddShop::Func10A7FC()
 }
 
 // 0x0010A83C (Thumb) (name is ours)
-DECOMP_NOINLINE void SvReddShop::Func10A83C(s32 days)
+void SvReddShop::Func10A83C(s32 days)
 {
     (void)this;
     if (days != 0) {
@@ -753,7 +750,7 @@ void SvReTailShop::Func10AB28()
 }
 
 // 0x0010ABC4 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvReTailShop::Func10ABC4(s32 days)
+void SvReTailShop::Func10ABC4(s32 days)
 {
     if (days == 0) {
         return;
@@ -774,7 +771,7 @@ DECOMP_NOINLINE void SvReTailShop::Func10ABC4(s32 days)
 }
 
 // 0x0010ACB4 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvMuseumShop::Func10ACB4()
+void SvMuseumShop::Func10ACB4()
 {
     for (s32 i = 0; i < 3; i++) {
         items[i] = SvFgName::s_Empty;
@@ -851,7 +848,7 @@ void SvMuseumShop::Func10AF5C()
 }
 
 // 0x0010AF6E (Thumb) (name is ours)
-DECOMP_NOINLINE void SvMuseumShop::Func10AF6E(s32 days)
+void SvMuseumShop::Func10AF6E(s32 days)
 {
     if (unlockState == 1 && days > 0 && this->days != 0) {
         if (this->days > days) {
@@ -873,7 +870,7 @@ void Func10B1E0(SvNewYearHats* hats)
 }
 
 // 0x0010B20C (Thumb) (name is ours)
-DECOMP_NOINLINE void SvLeifShop::Func10B20C()
+void SvLeifShop::Func10B20C()
 {
     for (s32 i = 0; i < 11; i++) {
         items[i] = SvFgName::s_Empty;
@@ -925,7 +922,7 @@ void SvLeifShop::Func10B38C()
 }
 
 // 0x0010B3AC (Thumb) (name is ours)
-DECOMP_NOINLINE void SvLeifShop::Func10B3AC(s32 days)
+void SvLeifShop::Func10B3AC(s32 days)
 {
     if (days == 0) {
         return;
@@ -971,7 +968,7 @@ void SvShampoodleShop::Func10B438()
 }
 
 // 0x0010B444 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvShampoodleShop::Func10B444(s32 days)
+void SvShampoodleShop::Func10B444(s32 days)
 {
     if (days == 0) {
         return;
@@ -1013,7 +1010,7 @@ DECOMP_NOINLINE void SvShampoodleShop::Func10B444(s32 days)
 }
 
 // 0x0010B540 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvNooksHomesShop::Func10B540()
+void SvNooksHomesShop::Func10B540()
 {
     for (s32 i = 0; i < 8; i++) {
         items[i] = SvFgName::s_Empty;
@@ -1075,7 +1072,7 @@ void SvNooksHomesShop::Func10B6CC()
 }
 
 // 0x0010B6D8 (Thumb) (name is ours)
-DECOMP_NOINLINE void SvNooksHomesShop::Func10B6D8(s32 days)
+void SvNooksHomesShop::Func10B6D8(s32 days)
 {
     if (days != 0) {
         for (u32 i = 0; i < 4; i++) {
@@ -1319,7 +1316,7 @@ void SpoilAllTurnips()
 }
 
 // 0x00302CAC (name is ours)
-DECOMP_NOINLINE void SvGracieShop::FillGracieShopItems(s32 start, s32 num, u8 kind, u32 group)
+void SvGracieShop::FillGracieShopItems(s32 start, s32 num, u8 kind, u32 group)
 {
     for (s32 i = 0; i < num; i++) {
         this->items[start + i] = SvFgName::s_Empty;
@@ -1377,7 +1374,7 @@ DECOMP_NOINLINE void SvGracieShop::FillGracieShopItems(s32 start, s32 num, u8 ki
 }
 
 // 0x00303758 (name is ours)
-DECOMP_NOINLINE void SvKicksShop::SetUnlockStatus(u8 status)
+void SvKicksShop::SetUnlockStatus(u8 status)
 {
     switch (status) {
     case 0:
@@ -1403,7 +1400,7 @@ DECOMP_NOINLINE void SvKicksShop::SetUnlockStatus(u8 status)
 // 1 being built, 2 built (town flag and history), 3 / 4 the levels, which renew the shop of the Nooklings to the same
 // level when it has another one)
 // 0x0030607C
-DECOMP_NOINLINE void SvLeifShop::Func30607C(u32 level)
+void SvLeifShop::Func30607C(u32 level)
 {
     switch (level) {
     case 0:

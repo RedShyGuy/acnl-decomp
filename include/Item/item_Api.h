@@ -9,7 +9,7 @@ class WordPtr;
 
 namespace item {
 // the kind of an item (names and values after libgarden's item::Kind)
-enum Kind : u8
+enum Kind
 {
     KIND_DEFAULT = 0,
     KIND_MII = 0,
@@ -174,7 +174,7 @@ enum Kind : u8
 // The model of an item on the field (ParamItemEntry::modelID; the index of fgobj::s_ModelInfos). libgarden names DEFAULT,
 // APPLE, ORANGE and COUNT; the other enumerators are ours, after the names of the models in fgobj::s_ModelInfos (only those
 // the decompiled code uses).
-enum ModelID : u8
+enum ModelID
 {
     MODEL_ID_DEFAULT = 0,
     MODEL_ID_APPLE = 1,
@@ -220,7 +220,7 @@ ASSERT_SIZE(ParamItemEntry, 0x1E);
 // The groups of the items for the random item sets (ParamItemEntry::group; SetupFgNameSet and SvFgNameSet::AddOfKind take them).
 // The game has no names for them: the enumerators are ours, after the items of the group in romfs Item/Param/Item.bin;
 // only the groups that the decompiled code uses are listed so far.
-enum Group : u8 {
+enum Group {
     // (1..8 are no groups: SvFgNameSet::AddOfKind reads them as SvFgNameSet::PICK_*)
     GROUP_FEATURED_FURNITURE = 9,                // covered wagon, moon, garden gnome, king, queen, ... (the featured item
                                                  // of the Nooklings)
@@ -341,7 +341,7 @@ enum Group : u8 {
 const u32 GROUP_NUM = 185;
 // the categories of the furniture (the low four bits of ParamItemEntry::type; larger values count as 0; the category
 // rule of the Happy Home Academy, hha::EvaluateCategories; names are ours, after the items)
-enum FtrCategory : u8 {
+enum FtrCategory {
     FTR_CATEGORY_SEATS = 0,
     FTR_CATEGORY_DRESSERS = 1,
     FTR_CATEGORY_WARDROBES = 2,
@@ -361,7 +361,7 @@ enum FtrCategory : u8 {
 // the number of furniture series (ParamItemEntry::series; larger values count as 0)
 const u32 SERIES_NUM = 103;
 // furniture series (ParamItemEntry::series; names after the items, only the ones the decompiled code uses)
-enum Series : u8 {
+enum Series {
     SERIES_EXOTIC = 0,
     SERIES_RANCH = 1,
     SERIES_CLASSIC = 2,
@@ -369,7 +369,7 @@ enum Series : u8 {
 };
 // the sex of clothes (the low two bits of ParamItemEntry::inventoryActionFlags; names after the items: 0 female
 // (FEMALE_VEST_UNUSED, daisy tee, ...), 1 male (MALE_VEST_UNUSED, skull tee, ...), 2 all other items)
-enum ClothesSex : u8 {
+enum ClothesSex {
     CLOTHES_SEX_FEMALE = 0,
     CLOTHES_SEX_MALE = 1,
     CLOTHES_SEX_ANY = 2,
@@ -379,7 +379,7 @@ enum ClothesSex : u8 {
 // GetItemParamKind 0x00311840 returns 0 for values from PARAM_KIND_NUM on). One value set for all items: the
 // enumerators are ours, after the items of a value in romfs Item/Param/Item.bin and the code that tests them (the tools
 // after ToolBank, the animations of HumanAnimName in brackets).
-enum ParamKind : u8
+enum ParamKind
 {
     PARAM_KIND_NONE = 0,
     PARAM_KIND_ACCESSORY = 1,          // glasses, frames, mustaches ... (the accessories PlayerAcceBank loads)
@@ -438,7 +438,7 @@ enum ParamKind : u8
 
 // The part of the outfit an item is worn as (the high four bits of byte 0x0D of the entry of its ParamKind in romfs
 // Item/Param/Outfit.bin; GetItemClothesPart returns CLOTHES_PART_NONE from CLOTHES_PART_NUM on; names are ours)
-enum ClothesPart : u8
+enum ClothesPart
 {
     CLOTHES_PART_NONE = 0,
     CLOTHES_PART_HAT = 1,       // PARAM_KIND_HEADWEAR_*
@@ -490,7 +490,7 @@ struct ParamFgEntry
 ASSERT_SIZE(ParamFgEntry, 0x10);
 
 // (the original calls it out of line, also in its own file)
-DECOMP_NOINLINE const ParamItemEntry* GetParamItemEntry(const SvFgName& item); // 0x00536854 (name after libgarden's item header)
+const ParamItemEntry* GetParamItemEntry(const SvFgName& item); // 0x00536854 (name after libgarden's item header)
 // the entry of the kind of the item (NULL if it has none)
 const KindParamEntry* GetKindParamEntry(const SvFgName& item); // 0x005368C0 (name is ours)
 // the entry of the item::ParamKind of the item in Item/Param/Outfit.bin (NULL: no parameters, a kind from PARAM_KIND_NUM
@@ -502,7 +502,7 @@ const char* GetOutfitModelName(const SvFgName* item); // 0x0076C9A0
 // the entry of a field object (the names up to 0xFD)
 const ParamFgEntry* GetParamFgEntry(const SvFgName& item); // 0x002FCFB4 (name is ours)
 // the index of the field object (the 254 field objects; -1 for other items; a copy of an inline function; name is ours)
-DECOMP_NOINLINE s32 GetFgIndex(const SvFgName& item); // 0x0076A3B8
+s32 GetFgIndex(const SvFgName& item); // 0x0076A3B8
 // the number of field objects (entries of Fg/Param/Fg.bin; name is ours)
 const u32 FG_NUM = 254;
 void GetName(script::WordPtr* out, const SvFgName& item, void* myDesign); // 0x0056E93C (name after libgarden's item header)

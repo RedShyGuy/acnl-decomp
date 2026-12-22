@@ -18,10 +18,10 @@ class AvatarMgr : public ::net::SystemCallback
 public:
     struct AvatarInfoBase : public Principal
     {
-        DECOMP_NOINLINE AvatarInfoBase(); // 0x0061B2CC
+        AvatarInfoBase(); // 0x0061B2CC
         ~AvatarInfoBase(); // 0x00624AF8
-        DECOMP_NOINLINE void Reset(); // 0x0061B288
-        DECOMP_NOINLINE void Set(const nn::pia::StationId& newStation, const Principal& principal); // 0x0061B2A4
+        void Reset(); // 0x0061B288
+        void Set(const nn::pia::StationId& newStation, const Principal& principal); // 0x0061B2A4
         bool IsValid() const { return station != nn::pia::StationId(0xFFFFFFFD, 0xFFFFFFFF); }
 
         nn::pia::StationId station; // 0x08
@@ -33,13 +33,13 @@ public:
         AvatarInfo(); // 0x006278B0
         ~AvatarInfo(); // 0x006278C4
         // a new station without a principal
-        DECOMP_NOINLINE void Set(const nn::pia::StationId& newStation); // 0x00627794
-        DECOMP_NOINLINE void Assign(const AvatarInfoBase& info); // 0x006277B8
-        DECOMP_NOINLINE void Clear(); // 0x006277EC
-        DECOMP_NOINLINE bool Send(const void* data, u32 size); // 0x00627818
+        void Set(const nn::pia::StationId& newStation); // 0x00627794
+        void Assign(const AvatarInfoBase& info); // 0x006277B8
+        void Clear(); // 0x006277EC
+        bool Send(const void* data, u32 size); // 0x00627818
         // whether nothing is on its way to the station
-        DECOMP_NOINLINE bool CanSend() const; // 0x0075FF84
-        DECOMP_NOINLINE u32 GetLatency() const; // 0x0075FFC0
+        bool CanSend() const; // 0x0075FF84
+        u32 GetLatency() const; // 0x0075FFC0
 
         net::Sender::Handle* senderHandle; // 0x10
         s32 unk;                           // 0x14
@@ -48,7 +48,7 @@ public:
 
     struct FriendCode
     {
-        DECOMP_NOINLINE FriendCode(); // 0x0062AFD8
+        FriendCode(); // 0x0062AFD8
 
         void Clear()
         {
@@ -85,8 +85,8 @@ public:
     void GetFriendId(FriendId* id, PlayerNo player) const; // 0x00760214
     bool HasSameStations(const void* stations) const; // 0x00760368
     bool Send(PlayerNo player, const void* data, u32 size); // 0x0062B6B0
-    DECOMP_NOINLINE PlayerNo GetPlayerNo(const nn::pia::StationId& id) const; // 0x007603E8 | libgarden
-    DECOMP_NOINLINE const AvatarInfo* GetAvatarInfo(PlayerNo player) const; // 0x007604F0 | libgarden
+    PlayerNo GetPlayerNo(const nn::pia::StationId& id) const; // 0x007603E8 | libgarden
+    const AvatarInfo* GetAvatarInfo(PlayerNo player) const; // 0x007604F0 | libgarden
     bool IsInSession(PlayerNo player, bool skipSelf) const; // 0x00760660
     PlayerNo FindMyPlayerNo() const; // 0x00760594
     bool CanSend(PlayerNo player) const; // 0x00760464
@@ -94,9 +94,9 @@ public:
     bool GetStations(nn::pia::StationId* stations) const; // 0x00760530
 
 private:
-    DECOMP_NOINLINE const FriendCode* FindFriendCode(const nn::pia::StationId& id) const; // 0x0062B028
+    const FriendCode* FindFriendCode(const nn::pia::StationId& id) const; // 0x0062B028
     void RemoveJoinInfo(const nn::pia::StationId& id); // 0x0062B0A4
-    DECOMP_NOINLINE u32 FindJoinInfo(const nn::pia::StationId& id) const; // 0x007605DC
+    u32 FindJoinInfo(const nn::pia::StationId& id) const; // 0x007605DC
 
 public:
     AvatarInfo* GetInfo(PlayerNo player) { return player < PLAYER_NO_MAX ? &m_Infos[player] : NULL; }

@@ -21,7 +21,7 @@ const u8 ANNOUNCER_VOICE = 28;
 const s8 TILT_LAST_SECOND = 5;
 
 // the end of the event: back to the start
-DECOMP_ALWAYS_INLINE void ResetEvent(BsEventMgr* mgr)
+inline void ResetEvent(BsEventMgr* mgr)
 {
     mgr->m_Number = 0;
     mgr->m_State = BsEventMgr::STATE_WAIT;
@@ -30,7 +30,7 @@ DECOMP_ALWAYS_INLINE void ResetEvent(BsEventMgr* mgr)
 }
 
 // the announcement of m_Number (SYS_Announce)
-DECOMP_ALWAYS_INLINE void StartAnnouncement(BsEventMgr* mgr)
+inline void StartAnnouncement(BsEventMgr* mgr)
 {
     const s32 number = mgr->m_Number;
     mgr->m_Recept.SetFile("SYS_Announce");
@@ -41,7 +41,7 @@ DECOMP_ALWAYS_INLINE void StartAnnouncement(BsEventMgr* mgr)
 }
 
 // the player of the game has finished the first day
-DECOMP_ALWAYS_INLINE bool HasFinishedFirstDay()
+inline bool HasFinishedFirstDay()
 {
     SvPlayer* player = g_PlayerWork.own.pPlayer;
     return player != NULL && player->playerFlags.finishedFirstDay;

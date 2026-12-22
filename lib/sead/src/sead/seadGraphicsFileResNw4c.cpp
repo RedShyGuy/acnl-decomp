@@ -5,7 +5,7 @@
 namespace sead {
 // (newResource_ of the factory falls into it)
 // 0x0054A180
-DECOMP_NOINLINE sead::GraphicsFileResNw4c::GraphicsFileResNw4c() : DirectResource(), mResFile()
+sead::GraphicsFileResNw4c::GraphicsFileResNw4c() : DirectResource(), mResFile()
 {
 }
 

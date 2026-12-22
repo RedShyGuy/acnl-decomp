@@ -13,13 +13,13 @@ class VillageBook : public ::AddressBook
 {
 public:
     VillageBook(); // 0x001E5E38
-    ~VillageBook() override; // 0x001E5E4C slot 0x00
+    ~VillageBook(); // 0x001E5E4C slot 0x00
     // 0x001E5E48 slot 0x04 (deleting dtor)
-    void Build() override; // 0x001E5E30 slot 0x08
-    void Reset() override; // 0x001E5E34 slot 0x0C
-    u32 GetNum() override; // 0x00759EA8 slot 0x10
+    void Build(); // 0x001E5E30 slot 0x08
+    void Reset(); // 0x001E5E34 slot 0x0C
+    u32 GetNum(); // 0x00759EA8 slot 0x10
     // the index-th structure that is not empty
-    Entry Get(u32 index) override; // 0x0071248C slot 0x14
+    Entry Get(u32 index); // 0x0071248C slot 0x14
 };
 
 inline u32 VillageBook::GetNum()

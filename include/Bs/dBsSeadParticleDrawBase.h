@@ -26,10 +26,10 @@ public:
     BsSeadParticleDrawBase(); // 0x0032FDF4
     virtual ~BsSeadParticleDrawBase(); // 0x0032FE70 slot 0x00
     // 0x0032FE40 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0032F958 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0032FD64 slot 0x18
-    oml::framework::Result Calc() override; // 0x0032FB4C slot 0x24
-    oml::framework::Result Draw() override; // 0x0032F8E0 slot 0x30
+    oml::framework::Result Initialize(); // 0x0032F958 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0032FD64 slot 0x18
+    oml::framework::Result Calc(); // 0x0032FB4C slot 0x24
+    oml::framework::Result Draw(); // 0x0032F8E0 slot 0x30
     // plays the commands of the last Calc back
     virtual void Render(nw::gfx::MeshRenderer* renderer); // 0x0032F704 slot 0x40
     // the sizes the command buffer is made for (by default those of the particle system) and the stripes

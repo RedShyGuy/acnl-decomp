@@ -23,7 +23,11 @@ public:
     LocalMatchJoinSessionJob(); // 0x00420028
     virtual ~LocalMatchJoinSessionJob(); // 0x00420058 slot 0x00
     // 0x00420048 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00731698 slot 0x14
+    // 0x00731698 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual nn::Result vf_0x30(const nn::pia::session::JoinSessionSetting* pSetting); // 0x0041F7E0 slot 0x30
     virtual nn::pia::common::ExecuteResult vf_0x38(nn::Result result); // 0x0041FFC0 slot 0x38
     virtual nn::pia::common::ExecuteResult vf_0x3C(); // 0x0041FF54 slot 0x3C

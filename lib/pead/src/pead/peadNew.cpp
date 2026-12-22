@@ -15,7 +15,7 @@ u32 GetMemoryBlockInfo(const void* ptr)
 void FreeMemory(void* ptr)
 {
     Heap* heap = HeapMgr::s_pInstance->findContainHeap(ptr);
-    if (heap != nullptr) {
+    if (heap != NULL) {
         heap->free(ptr);
     }
 }
@@ -23,10 +23,10 @@ void FreeMemory(void* ptr)
 // 0x0053B2F8 (name is ours)
 void* AllocMemory(size_t size, Heap* heap)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
-        if (heap == nullptr) {
-            return nullptr;
+        if (heap == NULL) {
+            return NULL;
         }
     }
     return heap->tryAlloc(size, 4);
@@ -36,10 +36,10 @@ void* AllocMemory(size_t size, Heap* heap)
 // 0x0053B33C | nintendogs:bytes-fuzzy [tier A]
 void* operator new(size_t size, pead::Heap* heap, int alignment)
 {
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = pead::HeapMgr::s_pInstance->getCurrentHeap();
-        if (heap == nullptr) {
-            return nullptr;
+        if (heap == NULL) {
+            return NULL;
         }
     }
     return heap->tryAlloc(size, alignment);

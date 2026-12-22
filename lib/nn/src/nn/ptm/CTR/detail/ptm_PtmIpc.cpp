@@ -1,5 +1,5 @@
 #include "nn/ptm/CTR/detail/ptm_PtmIpc.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/ptm/CTR/detail/detail_Api.h"
 #include "nn/svc/svc_Api.h"
 
@@ -23,8 +23,7 @@ nn::Result nn::ptm::CTR::detail::PtmIpc::GetStepHistory(u16* steps, u32 hours, s
     command[2] = static_cast<bit32>(start);
     command[3] = static_cast<bit32>(start >> 32);
     // the output buffer, mapped for writing
-    command[4] = ((hours * sizeof(u16)) << 4) | 0xC;
-    command[5] = reinterpret_cast<uptr>(steps);
+    nn::os::detail::SetIpcWriteBuffer(&command[4], steps, (hours * sizeof(u16)));
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;

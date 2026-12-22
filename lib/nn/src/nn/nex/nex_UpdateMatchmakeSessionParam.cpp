@@ -20,7 +20,7 @@ nn::nex::UpdateMatchmakeSessionParam::~UpdateMatchmakeSessionParam()
 // 0x003BD65C (name is ours)
 void nn::nex::UpdateMatchmakeSessionParam::SetApplicationBuffer(const qVector<u8>& buffer)
 {
-    m_ApplicationBuffer.AssignInline(buffer);
+    m_ApplicationBuffer.operator=(buffer);
 }
 
 // 0x003BD81C (name is ours)
@@ -28,7 +28,7 @@ void nn::nex::UpdateMatchmakeSessionParam::Reset()
 {
     m_GatheringId = 0;
     m_ModificationFlags = 0;
-    u32 attributes[ATTRIBUTE_COUNT] = {};
+    u32 attributes[ATTRIBUTE_COUNT] = {0};
     m_Attributes.assign(attributes, attributes + ATTRIBUTE_COUNT);
     m_IsOpenParticipation = true;
     SetApplicationBuffer(qVector<u8>());

@@ -27,8 +27,8 @@ ASSERT_SIZE(SceneObject, 0xC);
 template <typename T>
 T* DynamicCast(SceneObject* pObject)
 {
-    if (pObject == nullptr) {
-        return nullptr;
+    if (pObject == NULL) {
+        return NULL;
     }
     const TypeInfo* pTypeInfo = pObject->GetRuntimeTypeInfo();
     do {
@@ -36,8 +36,8 @@ T* DynamicCast(SceneObject* pObject)
             return static_cast<T*>(pObject);
         }
         pTypeInfo = pTypeInfo->pParent;
-    } while (pTypeInfo != nullptr);
-    return nullptr;
+    } while (pTypeInfo != NULL);
+    return NULL;
 }
 } // namespace gfx
 } // namespace nw

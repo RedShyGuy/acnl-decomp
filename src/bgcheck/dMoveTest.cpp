@@ -25,7 +25,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvTown.h"
 #include "sead/seadObjArray.h"
-#include <cmath>
+#include <math.h>
 #include <float.h>
 
 // The movement test of the actors (bgcheck): the cylinder of an actor that moves from one position to another is tested
@@ -76,7 +76,7 @@ collision::World::Body s_MoveTestWallBodies[128];
 
 // 0x00811D14 (name is ours)
 template <>
-DECOMP_NOIPA sead::FixedObjArray<collision::World::Hit, 10>::FixedObjArray()
+sead::FixedObjArray<collision::World::Hit, 10>::FixedObjArray()
 {
     this->mFreeList.init(mWork, sizeof(collision::World::Hit), 10);
     this->setBuffer(10, mPtrWork);
@@ -245,7 +245,7 @@ u32 AddWall(const ssys::ma::Vec3i* a, const ssys::ma::Vec3i* b, const ssys::ma::
 // (inline) the walls between two neighbouring triangles of one unit: where the triangle b is more than 1 higher (lower)
 // than a along their common edge (the corners 0 and 2 of a meet 0 and 1 of b), a wall up to b (to a); with isUpper
 // also the wall above it
-DECOMP_ALWAYS_INLINE u32 AddInnerWalls(const ssys::ma::Vec3i* a, const ssys::ma::Vec3i* b, bool isUpper, u32 index)
+inline u32 AddInnerWalls(const ssys::ma::Vec3i* a, const ssys::ma::Vec3i* b, bool isUpper, u32 index)
 {
     const s32 dy0 = b[0].y - a[0].y;
     const s32 dy1 = b[1].y - a[2].y;
@@ -265,7 +265,7 @@ DECOMP_ALWAYS_INLINE u32 AddInnerWalls(const ssys::ma::Vec3i* a, const ssys::ma:
 
 // (inline) the wall between a triangle of the unit and the facing triangle of the neighbouring unit (the corners 1 and
 // 2 of each meet): up to the neighbour if it is higher and isLower, down from it if it is lower and isUpper
-DECOMP_ALWAYS_INLINE u32 AddOuterWall(const ssys::ma::Vec3i* own, const ssys::ma::Vec3i* other, bool isLower,
+inline u32 AddOuterWall(const ssys::ma::Vec3i* own, const ssys::ma::Vec3i* other, bool isLower,
                                       bool isUpper, u32 index)
 {
     const s32 dy0 = other[1].y - own[2].y;
@@ -377,7 +377,7 @@ u32 AddGroundWalls(collision::World* world, const FieldRect* rect, u32 flags)
 namespace {
 
 // the direction along the axis whose quarter (around the axis) the normal points into: +x, -z, -x or +z
-DECOMP_ALWAYS_INLINE nn::math::VEC3 GetAxisDirection(const nn::math::VEC3& normal)
+inline nn::math::VEC3 GetAxisDirection(const nn::math::VEC3& normal)
 {
     const math::Angle16 angle = math::Angle16::Atan2(normal.x, normal.z);
     switch (static_cast<s16>((angle.value - 0x2000) & 0xC000)) {
@@ -405,25 +405,25 @@ const f32 TEST_CYLINDER_HEIGHT = 64.0f;
 typedef sead::FixedObjArray<collision::World::Hit, 10> HitArray;
 
 // the two values are equal (up to FLT_EPSILON)
-DECOMP_ALWAYS_INLINE bool IsNearlyEqual(f32 a, f32 b)
+inline bool IsNearlyEqual(f32 a, f32 b)
 {
     return fabsf(a - b) <= FLT_EPSILON;
 }
 
-DECOMP_ALWAYS_INLINE f32 Dot(const nn::math::VEC3& a, const nn::math::VEC3& b)
+inline f32 Dot(const nn::math::VEC3& a, const nn::math::VEC3& b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // the normal points neither along nor across x
-DECOMP_ALWAYS_INLINE bool IsNotAxisX(const nn::math::VEC3& normal)
+inline bool IsNotAxisX(const nn::math::VEC3& normal)
 {
     const f32 d = fabsf(Dot(normal, nn::math::VEC3(1.0f, 0.0f, 0.0f)));
     return !IsNearlyEqual(d, 0.0f) && !IsNearlyEqual(d, 1.0f);
 }
 
 // the normal points diagonally in x and z
-DECOMP_ALWAYS_INLINE bool IsDiagonal(const nn::math::VEC3& normal)
+inline bool IsDiagonal(const nn::math::VEC3& normal)
 {
     const f32 x = fabsf(Dot(normal, nn::math::VEC3(1.0f, 0.0f, 0.0f)));
     const f32 z = fabsf(Dot(normal, nn::math::VEC3(0.0f, 0.0f, 1.0f)));
@@ -431,7 +431,7 @@ DECOMP_ALWAYS_INLINE bool IsDiagonal(const nn::math::VEC3& normal)
 }
 
 // takes the hits out whose contact (index) has a diagonal normal
-DECOMP_ALWAYS_INLINE void EraseDiagonal(HitArray& hits, s32 contact)
+inline void EraseDiagonal(HitArray& hits, s32 contact)
 {
     for (u32 i = 0, num = hits.size(); i < num; i++) {
         if (IsDiagonal(hits.get(i)->contacts[contact].normal)) {
@@ -443,7 +443,7 @@ DECOMP_ALWAYS_INLINE void EraseDiagonal(HitArray& hits, s32 contact)
 }
 
 // takes the hits out whose first contact has a normal neither along nor across x
-DECOMP_ALWAYS_INLINE void EraseNotAxisX(HitArray& hits)
+inline void EraseNotAxisX(HitArray& hits)
 {
     for (u32 i = 0, num = hits.size(); i < num; i++) {
         if (IsNotAxisX(hits.get(i)->contacts[0].normal)) {
@@ -455,7 +455,7 @@ DECOMP_ALWAYS_INLINE void EraseNotAxisX(HitArray& hits)
 }
 
 // a unit of the 3x3 units around center has the attribute
-DECOMP_ALWAYS_INLINE bool IsAttributeAround(const nn::math::VEC3* center, FieldAttribute attribute)
+inline bool IsAttributeAround(const nn::math::VEC3* center, FieldAttribute attribute)
 {
     FieldRect rect(Vector2i(-1, -1), Vector2i(1, 1));
     rect += FdInfo::ToUnit(*center);
@@ -481,7 +481,7 @@ DECOMP_ALWAYS_INLINE bool IsAttributeAround(const nn::math::VEC3* center, FieldA
 }
 
 // copies the hits to out at index; the new index
-DECOMP_ALWAYS_INLINE s32 CopyHits(collision::World::Hit* out, s32 index, const HitArray& hits)
+inline s32 CopyHits(collision::World::Hit* out, s32 index, const HitArray& hits)
 {
     for (u32 i = 0; i < static_cast<u32>(hits.size()); i++) {
         out[index] = *hits.get(i);
@@ -503,7 +503,7 @@ void MoveTest::Reset()
 }
 
 // 0x006153B8
-DECOMP_NOIPA MoveTest::Hit::Hit()
+MoveTest::Hit::Hit()
 {
     // empty (in the original too; ARMCC calls it for the array after the zeroing of MoveTest)
 }

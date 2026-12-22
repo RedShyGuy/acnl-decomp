@@ -10,7 +10,7 @@
 #include "nn/pia/local/local_LocalNetwork.h"
 #include "nn/pia/local/local_LocalNetworkManager.h"
 #include "pead/peadHeapMgr.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -26,10 +26,10 @@ template <typename T>
 inline void DestroyObject(T*& p)
 {
     if (common::IsValidPointer(p)) {
-        if (p != nullptr) {
+        if (p != NULL) {
             common::DeleteObject(p);
         }
-        p = nullptr;
+        p = NULL;
     }
 }
 
@@ -46,17 +46,17 @@ inline void ClearStatus(LocalAroundNetworkSearchManager::AroundNetworkStatus& st
 // 0x00423984 | fefates:bytes
 nn::Result nn::pia::local::LocalAroundNetworkSearchManager::Initialize()
 {
-    if (m_pCallContext == nullptr) {
+    if (m_pCallContext == NULL) {
         m_pCallContext = common::NewObject<common::CallContext>();
     }
-    if (m_pSearchJob == nullptr) {
+    if (m_pSearchJob == NULL) {
         m_pSearchJob = common::NewObject<LocalAroundNetworkSearchJob>();
     }
-    if (m_pBackgroundJob == nullptr) {
+    if (m_pBackgroundJob == NULL) {
         m_pBackgroundJob = CreateLocalAroundNetworkSearchBackgroundJob();
     }
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
-        if (m_Statuses[i].m_pInfo == nullptr) {
+        if (m_Statuses[i].m_pInfo == NULL) {
             m_Statuses[i].m_pInfo = CreateLocalAroundNetworkInfo();
         }
     }
@@ -66,24 +66,22 @@ nn::Result nn::pia::local::LocalAroundNetworkSearchManager::Initialize()
 // 0x00423A40 | fefates:bytes [tier B]
 void nn::pia::local::LocalAroundNetworkSearchManager::EndSendMessage(u8 transportId)
 {
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     u32 bit = 1 << (transportId - 1);
     m_CommandDestinationBitmap &= ~bit;
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         m_Statuses[i].m_DestinationBitmap &= ~bit;
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x00423AC0 | fefates:bytes [tier B]
 void nn::pia::local::LocalAroundNetworkSearchManager::EndSendMessage()
 {
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     m_CommandDestinationBitmap = 0;
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         m_Statuses[i].m_DestinationBitmap = 0;
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x00423B1C
@@ -94,7 +92,7 @@ void nn::pia::local::LocalAroundNetworkSearchManager::ResetCommandVersion()
 
 // 0x00423B28
 nn::pia::local::LocalAroundNetworkSearchManager::AroundNetworkStatus::AroundNetworkStatus()
-    : m_pInfo(nullptr), m_Version(0), m_DestinationBitmap(0), m_LifeTime(0), m_Key(0)
+    : m_pInfo(NULL), m_Version(0), m_DestinationBitmap(0), m_LifeTime(0), m_Key(0)
 {
 }
 
@@ -115,8 +113,8 @@ void nn::pia::local::LocalAroundNetworkSearchManager::PrepareNextCommandStatus()
 void nn::pia::local::LocalAroundNetworkSearchManager::SendAroundNetworkStatusMessage()
 {
     common::CriticalSection& sendCriticalSection = GetNetworkManager()->m_SystemSendCriticalSection;
-    sendCriticalSection.Lock();
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(sendCriticalSection);
+    common::CriticalSection::ScopedLock lock2(m_CriticalSection);
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         AroundNetworkStatus& status = m_Statuses[i];
         if (status.m_DestinationBitmap == 0) {
@@ -125,13 +123,9 @@ void nn::pia::local::LocalAroundNetworkSearchManager::SendAroundNetworkStatusMes
         LocalAroundNetworkStatusMessage message(GetNetworkManager()->m_SystemSendBuffer, LocalNetworkManager::MESSAGE_BUFFER_SIZE, status.m_Version);
         SerializeAroundNetworkStatus(&message, &status);
         if (GetNetworkManager()->SendTo(&message, LocalNetworkManager::TRANSPORT_ID_ALL).IsFailure()) {
-            m_CriticalSection.Unlock();
-            sendCriticalSection.Unlock();
             return;
         }
     }
-    m_CriticalSection.Unlock();
-    sendCriticalSection.Unlock();
 }
 
 // 0x00423CF0
@@ -147,11 +141,10 @@ void nn::pia::local::LocalAroundNetworkSearchManager::ParseAroundNetworkStatusMe
     u32 version = message.m_Value;
     u8 transportId = GetNetworkManager()->ConvertLocalNodeIdToTransportId(pMessage->m_NodeId);
     common::CriticalSection& sendCriticalSection = GetNetworkManager()->m_SystemSendCriticalSection;
-    sendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(sendCriticalSection);
     LocalAroundNetworkStatusAckMessage ackMessage(GetNetworkManager()->m_SystemSendBuffer, LocalNetworkManager::MESSAGE_BUFFER_SIZE, version);
     ackMessage.UpdateMessageHeader();
     GetNetworkManager()->SendTo(&ackMessage, transportId);
-    sendCriticalSection.Unlock();
 }
 
 // 0x00423E8C
@@ -162,38 +155,35 @@ void nn::pia::local::LocalAroundNetworkSearchManager::ParseAroundNetworkStatusAc
         return;
     }
     u8 transportId = GetNetworkManager()->ConvertLocalNodeIdToTransportId(pMessage->m_NodeId);
-    m_CriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(m_CriticalSection);
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         if (m_Statuses[i].m_Version == message.m_Value) {
             m_Statuses[i].m_DestinationBitmap &= ~(1 << (transportId - 1));
             break;
         }
     }
-    m_CriticalSection.Unlock();
 }
 
 // 0x00423F9C
 void nn::pia::local::LocalAroundNetworkSearchManager::SendStopAroundNetworkSearchMessage()
 {
     common::CriticalSection& sendCriticalSection = GetNetworkManager()->m_SystemSendCriticalSection;
-    sendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(sendCriticalSection);
     LocalAroundNetworkSearchCommandMessage message(GetNetworkManager()->m_SystemSendBuffer, LocalNetworkManager::MESSAGE_BUFFER_SIZE,
                                                    LocalNetworkManager::MESSAGE_TYPE_AROUND_NETWORK_SEARCH_21, m_CommandVersion);
     message.UpdateMessageHeader();
     GetNetworkManager()->SendTo(&message, LocalNetworkManager::TRANSPORT_ID_ALL);
-    sendCriticalSection.Unlock();
 }
 
 // 0x00424040
 void nn::pia::local::LocalAroundNetworkSearchManager::SendStartAroundNetworkSearchMessage()
 {
     common::CriticalSection& sendCriticalSection = GetNetworkManager()->m_SystemSendCriticalSection;
-    sendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock(sendCriticalSection);
     LocalAroundNetworkSearchCommandMessage message(GetNetworkManager()->m_SystemSendBuffer, LocalNetworkManager::MESSAGE_BUFFER_SIZE,
                                                    LocalNetworkManager::MESSAGE_TYPE_AROUND_NETWORK_SEARCH_20, m_CommandVersion);
     message.UpdateMessageHeader();
     GetNetworkManager()->SendTo(&message, LocalNetworkManager::TRANSPORT_ID_ALL);
-    sendCriticalSection.Unlock();
 }
 
 // 0x00424130
@@ -209,21 +199,19 @@ void nn::pia::local::LocalAroundNetworkSearchManager::ParseAroundNetworkSearchCo
         m_CommandVersion = message.m_Value;
         m_IsSearching = isStart;
         if (!isStart) {
-            m_CriticalSection.Lock();
+            common::CriticalSection::ScopedLock lock(m_CriticalSection);
             for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
                 ClearStatus(m_Statuses[i]);
             }
-            m_CriticalSection.Unlock();
         }
     }
     u32 version = m_CommandVersion;
     u8 transportId = GetNetworkManager()->ConvertLocalNodeIdToTransportId(pMessage->m_NodeId);
     common::CriticalSection& sendCriticalSection = GetNetworkManager()->m_SystemSendCriticalSection;
-    sendCriticalSection.Lock();
+    common::CriticalSection::ScopedLock lock2(sendCriticalSection);
     LocalAroundNetworkSearchCommandAckMessage ackMessage(GetNetworkManager()->m_SystemSendBuffer, LocalNetworkManager::MESSAGE_BUFFER_SIZE, version);
     ackMessage.UpdateMessageHeader();
     GetNetworkManager()->SendTo(&ackMessage, transportId);
-    sendCriticalSection.Unlock();
 }
 
 inline void nn::pia::local::LocalAroundNetworkSearchManager::ParseAroundNetworkSearchCommandAckMessage(const nn::pia::local::LocalAroundNetworkSearchManager::Message* pMessage)
@@ -375,25 +363,25 @@ void nn::pia::local::LocalAroundNetworkSearchManager::Finalize()
     for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         ClearStatus(m_Statuses[i]);
         if (common::IsValidPointer(m_Statuses[i].m_pInfo)) {
-            if (m_Statuses[i].m_pInfo != nullptr) {
+            if (m_Statuses[i].m_pInfo != NULL) {
                 pead::FreeMemory(m_Statuses[i].m_pInfo);
             }
-            m_Statuses[i].m_pInfo = nullptr;
+            m_Statuses[i].m_pInfo = NULL;
         }
     }
     DestroyObject(m_pBackgroundJob);
     DestroyObject(m_pSearchJob);
     if (common::IsValidPointer(m_pCallContext)) {
-        if (m_pCallContext != nullptr) {
+        if (m_pCallContext != NULL) {
             common::DeleteObject(m_pCallContext);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
 // 0x004248F4
 nn::pia::local::LocalAroundNetworkSearchManager::LocalAroundNetworkSearchManager()
-    : m_Setting(), m_pSearchJob(nullptr), m_pBackgroundJob(nullptr), m_pCallContext(nullptr), m_IsSearching(false), m_Unknown0x28(0), m_CommandVersion(0),
+    : m_Setting(), m_pSearchJob(NULL), m_pBackgroundJob(NULL), m_pCallContext(NULL), m_IsSearching(false), m_Unknown0x28(0), m_CommandVersion(0),
       m_CommandDestinationBitmap(0), m_CriticalSection(-1), m_StatusVersion(0), m_SendQueueNum(0), m_SendQueueCopyNum(0), m_IsSendQueueUpdated(false),
       m_ReceiveQueueNum(0), m_IsReceiveQueueUpdated(false)
 {
@@ -431,12 +419,6 @@ bool nn::pia::local::LocalAroundNetworkSearchManager::IsSendingStatusMessage() c
 bool nn::pia::local::LocalAroundNetworkSearchManager::IsSendingCommandMessage() const
 {
     return m_CommandDestinationBitmap != 0;
-}
-
-// 0x007317F0
-void nn::pia::local::LocalAroundNetworkSearchManager::vf_0x24()
-{
-    // empty (in the original too)
 }
 
 } // namespace local

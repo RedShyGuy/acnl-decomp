@@ -85,7 +85,7 @@ void RoadSearch<TRoot>::ForEachNode(RoadSearchForeachNodeCB* callback)
 }
 
 template <typename TRoot>
-DECOMP_NOINLINE void RoadSearch<TRoot>::Reset()
+void RoadSearch<TRoot>::Reset()
 {
     m_pOpen = NULL;
     m_pFlood = NULL;
@@ -142,7 +142,7 @@ void RoadSearch<TRoot>::Block(s32 x, s32 z)
 }
 
 template <typename TRoot>
-DECOMP_NOINLINE RoadSearchNode* RoadSearch<TRoot>::GetNeighbor(RoadSearchNode* node, u8 dir)
+RoadSearchNode* RoadSearch<TRoot>::GetNeighbor(RoadSearchNode* node, u8 dir)
 {
     // (BitFlag8::Test, inline here)
     if (dir >= ROAD_SEARCH_DIR_NUM || ((node->dirs.m_Bits >> (dir & 7)) & 1) == 0) {
@@ -185,7 +185,7 @@ DECOMP_NOINLINE RoadSearchNode* RoadSearch<TRoot>::GetNeighbor(RoadSearchNode* n
 }
 
 template <typename TRoot>
-DECOMP_NOINLINE void RoadSearch<TRoot>::InsertOpen(RoadSearchNode* node)
+void RoadSearch<TRoot>::InsertOpen(RoadSearchNode* node)
 {
     RoadSearchNode** link = &m_pOpen;
     for (RoadSearchNode* other = *link; other != NULL; other = *link) {

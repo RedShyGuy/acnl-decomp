@@ -8,7 +8,7 @@ class CharacterRangeList;
 
 // The built-in character classes: . \d \s \w, then the \p{...} names of s_CharClassNames
 // (Lower, Upper, ...); the values index s_BuiltInCharClasses. Names are ours.
-enum BuiltInCharClassType : u8
+enum BuiltInCharClassType
 {
     BUILT_IN_CHAR_CLASS_ANY = 0,        // .
     BUILT_IN_CHAR_CLASS_DIGIT = 1,      // \d

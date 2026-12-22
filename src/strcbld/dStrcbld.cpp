@@ -22,21 +22,21 @@
 
 namespace {
 // (inline) the absolute value of a difference, taken as a float
-DECOMP_ALWAYS_INLINE s32 AbsAsFloat(s32 value)
+inline s32 AbsAsFloat(s32 value)
 {
     const f32 f = static_cast<f32>(value);
     return static_cast<s32>(f > 0.0f ? f : -f);
 }
 
 // (inline) the rectangle of the units of a structure relative to its position
-DECOMP_ALWAYS_INLINE FieldRect GetFootprintRect(u8 structure)
+inline FieldRect GetFootprintRect(u8 structure)
 {
     const s8* footprint = GetStructureFootprint(structure);
     return FieldRect(Vector2i(footprint[0], footprint[1]), Vector2i(footprint[2], footprint[3]));
 }
 
 // (inline) a pattern lies on one of the units of area in the town
-DECOMP_ALWAYS_INLINE bool HasPatternIn(const FieldRect& area)
+inline bool HasPatternIn(const FieldRect& area)
 {
     Field* field = stage::GetField(FIELD_NAME_TOWN);
     const FieldRect::iterator end = area.end();
@@ -54,7 +54,7 @@ DECOMP_ALWAYS_INLINE bool HasPatternIn(const FieldRect& area)
 
 // (inline) the value of the item at a unit of the town for PlaceStructureInBlockBest (0 nothing worth keeping, 1 usual,
 // 2 rare, 3 the most valuable: rare flowers, patterns and the units of Func6FBAB8)
-DECOMP_ALWAYS_INLINE u32 GetItemValue(Field* field, s32 x, s32 z, u16 townFruit)
+inline u32 GetItemValue(Field* field, s32 x, s32 z, u16 townFruit)
 {
     if (field == NULL) {
         return 0;
@@ -109,7 +109,7 @@ DECOMP_ALWAYS_INLINE u32 GetItemValue(Field* field, s32 x, s32 z, u16 townFruit)
 
 // (inline) the first object of [first, last) that the predicate accepts (like std::find_if)
 template <typename T>
-DECOMP_ALWAYS_INLINE AddressBook::Iterator FindObject(AddressBook::Iterator first, AddressBook::Iterator last, T predicate)
+inline AddressBook::Iterator FindObject(AddressBook::Iterator first, AddressBook::Iterator last, T predicate)
 {
     for (; first != last; ++first) {
         if (predicate(*first)) {

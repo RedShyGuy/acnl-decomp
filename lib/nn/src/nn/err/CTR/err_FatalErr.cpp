@@ -1,6 +1,5 @@
 #include "nn/err/CTR/err_FatalErr.h"
-#include <string.h>
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -16,7 +15,7 @@ nn::Result nn::err::CTR::FatalErr::Throw(const nn::err::CTR::FatalErrInfo& info)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_THROW;
-    memcpy(&command[1], &info, sizeof(info));
+    nn::os::detail::SetIpcParameter(&command[1], info);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;

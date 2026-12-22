@@ -1,5 +1,5 @@
 #include "nn/ro/detail/ro_LdrRoClient.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -14,7 +14,6 @@ const bit32 COMMAND_UNLOAD_CRO = 0x000500C2;
 const bit32 COMMAND_SHUTDOWN = 0x00080042;
 const bit32 COMMAND_LOAD_CRO_NEW = 0x000902C2;
 // the translation header of a copied handle (the process)
-const bit32 COPY_HANDLE = 0;
 } // namespace
 
 // 0x0097F05C (name is ours)
@@ -24,12 +23,12 @@ nn::Handle s_Session;
 nn::Result LdrRoClient::Initialize(nn::Handle process, uptr crs, size_t size, uptr mappedAddress)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_INITIALIZE;
     command[1] = crs;
     command[2] = size;
     command[3] = mappedAddress;
-    command[4] = COPY_HANDLE;
-    command[5] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[4], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -41,11 +40,11 @@ nn::Result LdrRoClient::Initialize(nn::Handle process, uptr crs, size_t size, up
 nn::Result LdrRoClient::LoadCRR(nn::Handle process, uptr crr, size_t size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_LOAD_CRR;
     command[1] = crr;
     command[2] = size;
-    command[3] = COPY_HANDLE;
-    command[4] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[3], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -57,10 +56,10 @@ nn::Result LdrRoClient::LoadCRR(nn::Handle process, uptr crr, size_t size)
 nn::Result LdrRoClient::UnloadCRR(nn::Handle process, uptr crr)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_UNLOAD_CRR;
     command[1] = crr;
-    command[2] = COPY_HANDLE;
-    command[3] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[2], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -73,6 +72,7 @@ nn::Result LdrRoClient::LoadCRO(size_t* fixedSize, nn::Handle process, uptr cro,
                                 size_t dataSize, uptr bss, size_t bssSize, bool isAutoLink, u32 fixLevel, uptr crr)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_LOAD_CRO_NEW;
     command[1] = cro;
     command[2] = mappedAddress;
@@ -83,11 +83,10 @@ nn::Result LdrRoClient::LoadCRO(size_t* fixedSize, nn::Handle process, uptr cro,
     command[7] = bss;
     command[8] = bssSize;
     // (a byte, the rest of the word stays)
-    *reinterpret_cast<bool*>(&command[9]) = isAutoLink;
+    nn::os::detail::SetIpcParameter(&command[9], isAutoLink);
     command[10] = fixLevel;
     command[11] = crr;
-    command[12] = COPY_HANDLE;
-    command[13] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[12], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -100,12 +99,12 @@ nn::Result LdrRoClient::LoadCRO(size_t* fixedSize, nn::Handle process, uptr cro,
 nn::Result LdrRoClient::UnloadCRO(nn::Handle process, uptr mappedAddress, u32 zero, uptr cro)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_UNLOAD_CRO;
     command[1] = mappedAddress;
     command[2] = zero;
     command[3] = cro;
-    command[4] = COPY_HANDLE;
-    command[5] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[4], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;
@@ -117,10 +116,10 @@ nn::Result LdrRoClient::UnloadCRO(nn::Handle process, uptr mappedAddress, u32 ze
 nn::Result LdrRoClient::Shutdown(nn::Handle process, uptr crsMappedAddress)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_SHUTDOWN;
     command[1] = crsMappedAddress;
-    command[2] = COPY_HANDLE;
-    command[3] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[2], process, index);
     nn::Result result = nn::svc::SendSyncRequest(s_Session);
     if (result.IsFailure()) {
         return result;

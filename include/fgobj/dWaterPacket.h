@@ -9,7 +9,7 @@
 namespace fgobj {
 // the units that are watered around the target unit (the rows of s_WaterUnitOffsets: 1, 5 or 9 units; with the area
 // WATER_AREA_SQUARE black roses become gold roses)
-enum WaterArea : u8
+enum WaterArea
 {
     WATER_AREA_UNIT,   // the unit
     WATER_AREA_CROSS,  // the unit and the four next to it
@@ -23,7 +23,7 @@ extern const s8 s_HeightCheckUnitOffsets[2][WATER_UNIT_NUM];
 
 // the bits (by the index of s_HeightCheckUnitOffsets) of the units of area around x, z whose height differs from height by
 // 8 or more
-DECOMP_NOINLINE u16 GetHeightDifferenceMask(s32 x, s32 z, stage::Name stage, s32 area, f32 height); // 0x005970A8
+u16 GetHeightDifferenceMask(s32 x, s32 z, stage::Name stage, s32 area, f32 height); // 0x005970A8
 // the flowers of the units of area around x, z on stage are watered (not the units of the bits of skipMask); isMine: the
 // player of this console waters them (the census and the initiative count newly watered flowers)
 void WaterFlowers(s32 x, s32 z, stage::Name stage, s32 area, u16 skipMask, bool isMine); // 0x00597CCC
@@ -41,7 +41,7 @@ extern const s8 s_WaterEffectUnitOffsets[2][WATER_UNIT_NUM];
 // the watering of another player (packet type 0x49)
 struct WaterPacket {
     // (inline; a copy for the packet handler)
-    DECOMP_EMIT_COPY WaterPacket() : stage(stage::NAME_NONE), x(0), z(0), area(0), skipMask(0) {} // 0x005958B4
+    WaterPacket() : stage(stage::NAME_NONE), x(0), z(0), area(0), skipMask(0) {} // 0x005958B4
 
     // the flowers are watered as by the other player (WaterFlowers)
     void Process() const; // 0x00595884

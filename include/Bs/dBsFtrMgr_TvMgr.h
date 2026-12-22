@@ -16,7 +16,7 @@ class FtrTvMgr
 {
 public:
     // the programs (the numbers of the SoundTv classes; names after them)
-    enum Program : s16
+    enum Program
     {
         PROGRAM_STORM = 0,
         PROGRAM_COLOR = 1,

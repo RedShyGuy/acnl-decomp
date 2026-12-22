@@ -24,7 +24,7 @@ class Material : public SceneObject
 {
 public:
     // the parts of a material that can be buffered (bits of the buffer option; names are ours)
-    enum BufferFlag : u16
+    enum BufferFlag
     {
         BUFFER_USER_UNIFORMS = 1 << 0,
         BUFFER_SHADING = 1 << 1,         // the switches of the lighting, hemisphere lighting and fog
@@ -79,14 +79,14 @@ public:
     // whether the parts a material animation member of the type changes are buffered
     bool CanUseBuffer(u32 memberType) const; // 0x0073C888 | nintendogs:bytes-fuzzy [tier A]
     // the resource a part is read from (the buffer if the part is buffered; name is ours)
-    DECOMP_NOINLINE res::ResMaterial GetResMaterial(BufferFlag flag) const; // 0x00525404 (name is ours)
+    res::ResMaterial GetResMaterial(BufferFlag flag) const; // 0x00525404 (name is ours)
     // the value a material animation member changes in the resource; the member remembers the
     // resource (NULL: an unknown type; name is ours)
     void* GetAnimTargetObject(const anim::res::ResAnimGroupMember& member, res::ResMaterial resource) const; // 0x004AF74C (name is ours)
 
     res::ResMaterial GetOriginal() const { return res::ResMaterial(GetResSceneObject().ptr()); }
     // (inline) the first buffer (NULL: none)
-    res::ResMaterial GetBuffer() const { return res::ResMaterial(m_BufferCount > 0 ? m_Buffers[0] : nullptr); }
+    res::ResMaterial GetBuffer() const { return res::ResMaterial(m_BufferCount > 0 ? m_Buffers[0] : NULL); }
     // (inline) the resource an animation of the member type changes
     res::ResMaterial GetResMaterialForAnim(u32 memberType) const
     {

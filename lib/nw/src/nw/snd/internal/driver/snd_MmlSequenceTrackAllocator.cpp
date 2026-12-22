@@ -12,12 +12,12 @@ namespace driver {
 nw::snd::internal::driver::SequenceTrack* nw::snd::internal::driver::MmlSequenceTrackAllocator::AllocTrack(SequenceSoundPlayer* pPlayer)
 {
     void* pMemory = m_TrackPool.AllocImpl();
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     MmlSequenceTrack* pTrack = new (pMemory) MmlSequenceTrack();
-    if (pTrack == nullptr) {
-        return nullptr;
+    if (pTrack == NULL) {
+        return NULL;
     }
     pTrack->m_pSequenceSoundPlayer = pPlayer;
     pTrack->m_pParser = m_pParser;
@@ -27,8 +27,8 @@ nw::snd::internal::driver::SequenceTrack* nw::snd::internal::driver::MmlSequence
 // 0x004D3C14 slot 0x0C | fefates:bytes
 void nw::snd::internal::driver::MmlSequenceTrackAllocator::FreeTrack(SequenceTrack* pTrack)
 {
-    pTrack->m_pSequenceSoundPlayer = nullptr;
-    if (pTrack == nullptr) {
+    pTrack->m_pSequenceSoundPlayer = NULL;
+    if (pTrack == NULL) {
         return;
     }
     pTrack->~SequenceTrack();

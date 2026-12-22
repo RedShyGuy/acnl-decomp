@@ -13,8 +13,8 @@ class ServeTimeRecept : public ::ObjTalkRecept
 public:
     explicit ServeTimeRecept(DemoActor* actor) : ObjTalkRecept(actor), m_Unknown104(-1) {}
 
-    void OnBegin(u8 value) override; // ModuleOutdoor.cro +0x0351A0 slot 0xA0
-    void SetupTalk() override; // ModuleOutdoor.cro +0x035220 slot 0x104
+    void OnBegin(u8 value); // ModuleOutdoor.cro +0x0351A0 slot 0xA0
+    void SetupTalk(); // ModuleOutdoor.cro +0x035220 slot 0x104
 
     s32 m_Unknown104; // 0x104 (-1 at the start)
 };

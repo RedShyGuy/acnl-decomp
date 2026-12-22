@@ -19,7 +19,7 @@ nn::nex::PacketDispatchQueue::PacketDispatchQueue() : m_NextSequenceId(1)
 // 0x003941B8 | fefates:bytes [tier B]
 nn::nex::PacketIn* nn::nex::PacketDispatchQueue::GetNextToDispatch()
 {
-    PacketIn* pPacket = nullptr;
+    PacketIn* pPacket = NULL;
     PacketMap::iterator it = m_Packets.find(m_NextSequenceId);
     if (it != m_Packets.end()) {
         m_NextSequenceId.m_Value++;
@@ -48,16 +48,9 @@ void nn::nex::PacketDispatchQueue::Queue(nn::nex::PacketIn* pPacket)
         return;
     }
     pPacket->AcquireRef();
-    m_Packets.IndexInline(SequenceId(pPacket->m_SequenceId.m_Value)) = pPacket;
+    m_Packets[SequenceId(pPacket->m_SequenceId.m_Value)] = pPacket;
 }
 
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// the functions of the tree of the packets
-// 0x007F9E5C | fefates:callgraph [tier C]
-template __rb_tree<nn::nex::LogicalClockTmpl<u16, s16>, std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, __select1st<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, nn::nex::LogicalClockTmpl<u16, s16> >, std::less<nn::nex::LogicalClockTmpl<u16, s16> >, nn::nex::MemAllocator<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*> > >::iterator __rb_tree<nn::nex::LogicalClockTmpl<u16, s16>, std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, __select1st<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, nn::nex::LogicalClockTmpl<u16, s16> >, std::less<nn::nex::LogicalClockTmpl<u16, s16> >, nn::nex::MemAllocator<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*> > >::erase(iterator it);
-// 0x007FA630 (name is ours)
-template __rb_tree<nn::nex::LogicalClockTmpl<u16, s16>, std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, __select1st<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, nn::nex::LogicalClockTmpl<u16, s16> >, std::less<nn::nex::LogicalClockTmpl<u16, s16> >, nn::nex::MemAllocator<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*> > >::iterator __rb_tree<nn::nex::LogicalClockTmpl<u16, s16>, std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, __select1st<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>, nn::nex::LogicalClockTmpl<u16, s16> >, std::less<nn::nex::LogicalClockTmpl<u16, s16> >, nn::nex::MemAllocator<std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*> > >::_C_insert(Node* pNode, Node* pParent, const std::pair<const nn::nex::LogicalClockTmpl<u16, s16>, nn::nex::PacketIn*>& value);
-} // namespace __rw

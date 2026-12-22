@@ -17,7 +17,7 @@ public:
     // (inline in the constructor of ArcResAcc)
     ArcResourceAccessorVRAM() : m_Area(0x02010000) {}
     virtual ~ArcResourceAccessorVRAM(); // 0x00569024 slot 0x00
-    nw::lyt::TextureInfo LoadTexture(const char* name) override; // 0x00568BF8 slot 0x14
+    nw::lyt::TextureInfo LoadTexture(const char* name); // 0x00568BF8 slot 0x14
 
     // the image of a BCLIM file in the memory area (0: VRAM A)
     nw::lyt::TextureInfo LoadTextureImage(const void* data, u32 size, u32 area); // 0x00568D90

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "decomp.h"
-#include <cstdlib>
+#include <stdlib.h>
 #include <new>
 
 namespace nn {
@@ -22,20 +22,6 @@ public:
     static void* Allocate(u32 size); // 0x00361FA0 | mk7dlp:callgraph [tier A]
     // (name is ours)
     static void Free(void* p); // 0x00361F78
-    // Free where the original inlines it (ARMCC inlines across the sources of a blob of nex)
-    static DECOMP_ALWAYS_INLINE void FreeInline(void* p)
-    {
-        if (p == nullptr) {
-            return;
-        }
-        void** pHeader = reinterpret_cast<void**>(static_cast<u8*>(p) - HEADER_SIZE);
-        FreeFunction function = reinterpret_cast<FreeFunction>(pHeader[0]);
-        if (function != nullptr) {
-            function(pHeader);
-        } else {
-            free(pHeader);
-        }
-    }
 
     static AllocateFunction s_AllocateFunction; // null: malloc
     static FreeFunction s_FreeFunction;         // stored in the header of every block, null: free
@@ -62,7 +48,6 @@ inline void DeleteArray(T* pArray)
     for (u32 i = 0; i < *pBlock; i++) {
         pArray[i].~T();
     }
-    MemoryManager::FreeInline(pBlock);
 }
 } // namespace nex
 } // namespace nn

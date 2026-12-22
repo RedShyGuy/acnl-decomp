@@ -1,6 +1,6 @@
 #include "Other/dAddressSelectWindow.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "Bs/dBsHandCursor.h"
@@ -45,7 +45,7 @@ const u32 TOWN_PLAYER_NUM = 4;
 const u32 NO_PLAYER = 8;
 
 // (inline) two towns are the same
-DECOMP_ALWAYS_INLINE bool IsSameTown(const SvTownId& a, const SvTownId& b)
+inline bool IsSameTown(const SvTownId& a, const SvTownId& b)
 {
     return a.tid == b.tid && a.region == b.region && std::memcmp(a.dataTownName, b.dataTownName, 18) == 0;
 }
@@ -74,7 +74,7 @@ const char* AddressSelectWindow::s_RowGroups[ROW_NUM] = {"G_msg_00", "G_msg_01",
 s32 AddressSelectWindow::s_SelectedEntry = ENTRY_NONE;
 
 // (inline) the off animation of an arrow and its button
-DECOMP_ALWAYS_INLINE void AddressSelectWindow::SetArrow(s32 index, f32 frame, bool active)
+inline void AddressSelectWindow::SetArrow(s32 index, f32 frame, bool active)
 {
     ssys::ma::lyt::Animation* anim = &m_ArrowAnims[index];
     nw::lyt::Group* group = m_Layout.FindGroup(s_ArrowGroups[index]);

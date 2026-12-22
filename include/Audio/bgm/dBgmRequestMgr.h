@@ -39,7 +39,7 @@ enum Kind
 
 struct Request
 {
-    DECOMP_NOINLINE Request(); // 0x0058CF60
+    Request(); // 0x0058CF60
 
     Request* m_pNext;   // 0x00
     u8 m_Kind;          // 0x04 Kind
@@ -80,7 +80,7 @@ struct Player
     void Stop(u32 fade, bool isEvent); // 0x0058B7E4
     void Reset(); // 0x0058B5EC
     // the music of the kind and id plays
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsPlaying(u8 kind, u32 id) const // 0x00754074
+    bool IsPlaying(u8 kind, u32 id) const // 0x00754074
     {
         return m_State != STATE_IDLE && m_Id == id && m_Kind == kind;
     }
@@ -189,18 +189,18 @@ public:
     u8 m_IsSuspended;                  // 0x43C
 
 private:
-    DECOMP_NOINLINE ::audio::bgm::Request* FindFree(); // 0x0058BB54
-    DECOMP_NOINLINE void Insert(::audio::bgm::Request* request); // 0x0058BA38
+    ::audio::bgm::Request* FindFree(); // 0x0058BB54
+    void Insert(::audio::bgm::Request* request); // 0x0058BA38
     // the removed requests from node on (recursively from the end)
     void Collect(::audio::bgm::Request* node, ::audio::bgm::Request* prev); // 0x0058BBB4
     void Select(); // 0x0058BE84
-    DECOMP_ALWAYS_INLINE void StopKind(u8 kind);
+    inline void StopKind(u8 kind);
 };
 
 extern RequestMgr s_RequestMgr;
 
 // the request manager of the game
-DECOMP_NOINLINE RequestMgr* GetRequestMgr(); // 0x00584B5C
+RequestMgr* GetRequestMgr(); // 0x00584B5C
 // the requests of kind 10 go
 void RemoveKind10(); // 0x0058C5FC
 } // namespace bgm

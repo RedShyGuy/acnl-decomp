@@ -48,13 +48,13 @@ const BsMenuChest::Info BsMenuChest::s_StateInfos[6] = {
 };
 
 // (inline) the storage and the window rest
-DECOMP_ALWAYS_INLINE bool BsMenuChest::IsIdle()
+inline bool BsMenuChest::IsIdle()
 {
     return m_pStock->IsIdle() && !m_Window.IsMoving();
 }
 
 // (inline) the node index of an empty slot on the side of a node index (-1: none)
-DECOMP_ALWAYS_INLINE s32 BsMenuChest::FindEmptyIndex(s32 index)
+inline s32 BsMenuChest::FindEmptyIndex(s32 index)
 {
     if (m_pStock->IsIconIndex(index)) {
         return m_pStock->GetEmptyIndex();

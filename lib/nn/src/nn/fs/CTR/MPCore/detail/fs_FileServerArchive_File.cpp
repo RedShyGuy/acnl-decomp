@@ -100,25 +100,13 @@ nn::fs::CTR::MPCore::detail::FileServerArchive::File::~File()
     // ~HandleObject closes the file session
 }
 
-// 0x007269A0 slot 0x0C
-nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::File::TryGetSize(s64* size) const
-{
-    return GetIpcFile().GetSize(size);
-}
-
 // 0x007269C0 (name is ours)
-DECOMP_NOINLINE nn::fs::ipc::File nn::fs::CTR::MPCore::detail::FileServerArchive::File::GetIpcFile() const
+nn::fs::ipc::File nn::fs::CTR::MPCore::detail::FileServerArchive::File::GetIpcFile() const
 {
     if (!GetHandle().IsValid()) {
-        nn::err::CTR::ThrowFatalErrAll(nn::Result(RESULT_NOT_OPENED), nn::err::CTR::GetCurrentAddress());
+        nn::err::CTR::ThrowFatalErrAllIfFailure(nn::Result(RESULT_NOT_OPENED));
     }
     return nn::fs::ipc::File(GetHandle());
-}
-
-// 0x007269E8 slot 0x1C (name is ours)
-nn::Result nn::fs::CTR::MPCore::detail::FileServerArchive::File::TryGetPriority(s32* priority) const
-{
-    return GetIpcFile().GetPriority(priority);
 }
 
 } // namespace detail

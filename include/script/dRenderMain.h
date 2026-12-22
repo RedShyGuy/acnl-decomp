@@ -24,8 +24,8 @@ public:
     virtual Operation CalcRect(nw::ut::Rect* pRect, u16 code, Context* ctx); // 0x005D71C8 slot 0x0C
 
     // the tags (names are ours)
-    DECOMP_NOINLINE Operation ProcessTag(Context* ctx); // 0x005D6D6C (name is ours)
-    DECOMP_NOINLINE Operation ProcessRgbaTag(Context* ctx, const Tag* tag); // 0x005D6FE0 (name is ours)
+    Operation ProcessTag(Context* ctx); // 0x005D6D6C (name is ours)
+    Operation ProcessRgbaTag(Context* ctx, const Tag* tag); // 0x005D6FE0 (name is ours)
 
     // (inline) the stored ruby bases are reset (name is ours)
     void ResetStore()

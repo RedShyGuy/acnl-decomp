@@ -23,12 +23,12 @@ public:
     static const u32 LETTER_NUM = 10;
 
     BsMenuSendMailMe(); // 0x002B4B94 (name after the RTTI)
-    ~BsMenuSendMailMe() override; // 0x002B4D74 slot 0x00
+    ~BsMenuSendMailMe(); // 0x002B4D74 slot 0x00
     // 0x002B4D64 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x002B4600 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002B4AF4 slot 0x18
-    oml::framework::Result Calc() override; // 0x002B48F4 slot 0x24
-    oml::framework::Result Draw() override; // 0x002B45B8 slot 0x30
+    oml::framework::Result Initialize(); // 0x002B4600 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002B4AF4 slot 0x18
+    oml::framework::Result Calc(); // 0x002B48F4 slot 0x24
+    oml::framework::Result Draw(); // 0x002B45B8 slot 0x30
 
 private:
     // the states (names from the table)

@@ -7,7 +7,7 @@ namespace driver {
 // 0x004CCB04 | fefates:bytes [tier B]
 void nw::snd::internal::driver::StreamChannel::AppendWaveBuffer(nn::snd::CTR::WaveBuffer* pBuffer, bool isLast)
 {
-    if (m_pVoice != nullptr) {
+    if (m_pVoice != NULL) {
         m_pVoice->AppendWaveBuffer(0, pBuffer, isLast);
     }
 }

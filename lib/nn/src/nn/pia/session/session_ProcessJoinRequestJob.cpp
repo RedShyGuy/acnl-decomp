@@ -87,7 +87,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::WaitResp
 // 0x0043FAC4
 nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::SendJoinResponse()
 {
-    if (transport::StationManager::s_pInstance->m_pLocalStation == nullptr) {
+    if (transport::StationManager::s_pInstance->m_pLocalStation == NULL) {
         SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -105,7 +105,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::SendJoin
 
     // the old connections of the same station go
     {
-        transport::Station* pOldStations[STATION_INDEX_MAX + 1] = {};
+        transport::Station* pOldStations[STATION_INDEX_MAX + 1] = {0};
         u32 oldStationNum = 0;
         transport::StationConnectionInfo info;
         transport::StationConnectionInfo otherInfo;
@@ -195,7 +195,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::CheckApp
     // (a trace call of the address was removed by the linker here)
     m_IsProcessing = true;
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_JoiningStationAddress);
-    if (pStation == nullptr || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
+    if (pStation == NULL || pStation->m_State != transport::Station::STATION_STATE_CONNECTED) {
         SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -206,14 +206,14 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::CheckApp
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     // the application decides after the identification info
-    if (Mesh::s_pInstance->m_JoinApprovalCallback != nullptr) {
+    if (Mesh::s_pInstance->m_JoinApprovalCallback != NULL) {
         transport::Station::IdentificationInfo identificationInfo;
         if (transport::IdentificationInfoTable::s_pInstance->GetIdentificationInfo(pStation, &identificationInfo).IsFailure()) {
             SetStep(&ProcessJoinRequestJob::InitialStep, "ProcessJoinRequestJob::InitialStep");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
         if (!Mesh::s_pInstance->m_JoinApprovalCallback(&identificationInfo) ||
-            (Session::s_pInstance != nullptr && !Session::s_pInstance->IsJoinable(0))) {
+            (Session::s_pInstance != NULL && !Session::s_pInstance->IsJoinable(0))) {
             m_RejectReason = REJECT_REASON_APPLICATION;
             // the number of rejected joins (0 stays for none)
             u8 rejectedNum = common::g_SessionStateMonitoringContent.m_Unknown0x3C8;
@@ -237,10 +237,10 @@ void nn::pia::session::ProcessJoinRequestJob::CancellationNotice(nn::pia::Statio
 // 0x00440334 | fefates:bytes [tier B]
 nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::SendDenyingJoinResponse()
 {
-    if (transport::StationManager::s_pInstance->m_pLocalStation != nullptr) {
+    if (transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
         Mesh::s_pInstance->m_pMeshProtocol->SendJoinRejection(m_JoiningStationAddress, m_RejectReason);
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(m_JoiningStationAddress);
-        if (pStation != nullptr) {
+        if (pStation != NULL) {
             pStation->m_State = transport::Station::STATION_STATE_DISCONNECTED;
         }
     }
@@ -252,7 +252,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessJoinRequestJob::SendDeny
 void nn::pia::session::ProcessJoinRequestJob::Cleanup()
 {
     transport::ResendingMessageManager* pManager = transport::ResendingMessageManager::s_pInstance;
-    if (pManager != nullptr) {
+    if (pManager != NULL) {
         if (m_AckId != 0) {
             pManager->StopResending(m_AckId);
         }
@@ -301,7 +301,7 @@ nn::pia::session::ProcessJoinRequestJob::ProcessJoinRequestJob()
         if (i < partNum) {
             m_pResponseBuffers[i] = common::NewArray<u8>(RESPONSE_BUFFER_SIZE, 4);
         } else {
-            m_pResponseBuffers[i] = nullptr;
+            m_pResponseBuffers[i] = NULL;
         }
     }
     m_ResponseAckIds[0] = 0;
@@ -314,7 +314,7 @@ nn::pia::session::ProcessJoinRequestJob::ProcessJoinRequestJob()
 nn::pia::session::ProcessJoinRequestJob::~ProcessJoinRequestJob()
 {
     for (u32 i = 0; i < RESPONSE_PART_NUM; i++) {
-        if (m_pResponseBuffers[i] != nullptr) {
+        if (m_pResponseBuffers[i] != NULL) {
             common::DeleteArray(m_pResponseBuffers[i]);
         }
     }
@@ -325,12 +325,6 @@ void nn::pia::session::ProcessJoinRequestJob::SetJoiningStationData(nn::pia::Sta
 {
     m_JoiningStationIndex = stationIndex;
     m_JoiningStationAddress = address;
-}
-
-// 0x0073405C slot 0x14
-void nn::pia::session::ProcessJoinRequestJob::Trace(unsigned long long) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

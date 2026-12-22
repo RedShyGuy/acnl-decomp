@@ -17,7 +17,7 @@ const u32 CMD_CACHE_SIZE = 0x7000;
 // the argument of the sound state functions (as in BsMenuCatalog: the coupons)
 
 // (inline) the button looks chosen and takes no input
-DECOMP_ALWAYS_INLINE void ShowChosen(ButtonActionNode& node)
+inline void ShowChosen(ButtonActionNode& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, true);
@@ -26,7 +26,7 @@ DECOMP_ALWAYS_INLINE void ShowChosen(ButtonActionNode& node)
 }
 
 // (inline) whether a stamp of the list is waiting to be shown
-DECOMP_ALWAYS_INLINE bool HasNewStamp(const ContentList& list)
+inline bool HasNewStamp(const ContentList& list)
 {
     return list.m_IsNewStamp[0] || list.m_IsNewStamp[1] || list.m_IsNewStamp[2] || list.m_IsNewStamp[3];
 }
@@ -468,14 +468,14 @@ LifeSupportWindow::~LifeSupportWindow()
 
 // 0x0071FE5C (copy in the area of the inline functions; the original calls it)
 // 0x00776BC0 (thunk)
-DECOMP_NOINLINE bool LifeSupportWindow::IsInDone() const
+bool LifeSupportWindow::IsInDone() const
 {
     return GetState() != &LifeSupportWindow::State_In && GetState() != &LifeSupportWindow::State_StampDemo;
 }
 
 // 0x0071FEE0 (copy in the area of the inline functions; the original calls it)
 // 0x00776C48 (thunk)
-DECOMP_NOINLINE bool LifeSupportWindow::IsOutDone() const
+bool LifeSupportWindow::IsOutDone() const
 {
     return GetState() != &LifeSupportWindow::State_Out;
 }

@@ -145,7 +145,7 @@ void LetterDragItemWindow::SetupButton(ssys::ma::lyt::ArcResAccReader* reader)
     };
     m_ButtonGroup.Setup(arg);
     m_ButtonGroup.m_IsDragEnabled = false;
-    ButtonActionNode::Info info = {};
+    ButtonActionNode::Info info = {0};
     info.index = BUTTON_SLOT;
     info.pane = m_Layout.FindPane("B_btn");
     info.pos.x = 0.0f;

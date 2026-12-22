@@ -11,10 +11,10 @@ nn::nex::StreamSettings::StreamSettings()
     m_StreamType = static_cast<u32>(-1);
     m_KeyByteSum = 0;
     m_KeySum = 0;
-    m_pCompressionAlgorithm = nullptr;
+    m_pCompressionAlgorithm = NULL;
     m_Unknown0x60 = 20;
     m_KeepAliveTimeout = 1000;
-    m_pEncryptionAlgorithm = nullptr;
+    m_pEncryptionAlgorithm = NULL;
     m_MaxSilenceTime = 10000;
     m_Unknown0x78 = 1.25f;
     m_Unknown0x7C = 1.0f;
@@ -30,7 +30,7 @@ nn::nex::StreamSettings::StreamSettings()
     m_Unknown0x68 = 1;
     m_Unknown0x98 = 0;
     m_Unknown0x99 = 2;
-    m_pChecksumAlgorithm = nullptr;
+    m_pChecksumAlgorithm = NULL;
     m_Unknown0x74 = 128;
     m_Unknown0xA0 = 0;
 }
@@ -73,7 +73,7 @@ void nn::nex::StreamSettings::SetKey(const nn::nex::String& key)
     String::ReleaseBuffer(pKey);
     m_KeyByteSum = byteSum;
     m_KeySum = sum;
-    if (m_pChecksumAlgorithm == nullptr) {
+    if (m_pChecksumAlgorithm == NULL) {
         return;
     }
     // the key of the checksum is the MD5 of the key
@@ -81,7 +81,7 @@ void nn::nex::StreamSettings::SetKey(const nn::nex::String& key)
     Buffer digest(MD5::DIGEST_SIZE);
     char* pCopy;
     key.CreateCopy(&pCopy);
-    keyBuffer.AppendData(pCopy, key.GetLengthInline(), static_cast<unsigned>(-1));
+    keyBuffer.AppendData(pCopy, key.GetLength(), static_cast<unsigned>(-1));
     String::ReleaseBuffer(pCopy);
     MD5 md5;
     md5.Update(keyBuffer.m_pData + keyBuffer.m_HeaderSize, keyBuffer.m_ContentSize);

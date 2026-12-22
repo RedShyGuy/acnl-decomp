@@ -25,13 +25,13 @@ nw::ut::FrameHeap* nw::ut::FrameHeap::Create(void* pStartAddress, u32 size, u16 
     uptr end = RoundDown(reinterpret_cast<uptr>(pStartAddress) + size, 4);
     uptr start = RoundUp(reinterpret_cast<uptr>(pStartAddress), 4);
     if (static_cast<s32>(start - end) > 0 || end - start < sizeof(FrameHeap)) {
-        return nullptr;
+        return NULL;
     }
     FrameHeap* pHeap = ::new (reinterpret_cast<void*>(start)) FrameHeap();
     pHeap->Initialize(SIGNATURE, reinterpret_cast<void*>(start + sizeof(FrameHeap)), reinterpret_cast<void*>(end), option);
     pHeap->m_pHeadAllocator = pHeap->m_pHeapStart;
     pHeap->m_pTailAllocator = pHeap->m_pHeapEnd;
-    pHeap->m_pState = nullptr;
+    pHeap->m_pState = NULL;
     return pHeap;
 }
 
@@ -48,7 +48,7 @@ inline void* nw::ut::FrameHeap::AllocFromHead(u32 size, s32 alignment)
     void* pMemory = reinterpret_cast<void*>(RoundUp(reinterpret_cast<uptr>(m_pHeadAllocator), alignment));
     void* pEnd = static_cast<u8*>(pMemory) + size;
     if (m_pTailAllocator < pEnd) {
-        return nullptr;
+        return NULL;
     }
     FillAllocMemory(m_pHeadAllocator, static_cast<u8*>(pEnd) - static_cast<u8*>(m_pHeadAllocator));
     m_pHeadAllocator = pEnd;
@@ -60,7 +60,7 @@ inline void* nw::ut::FrameHeap::AllocFromTail(u32 size, s32 alignment)
 {
     void* pMemory = reinterpret_cast<void*>(RoundDown(reinterpret_cast<uptr>(m_pTailAllocator) - size, alignment));
     if (m_pHeadAllocator > pMemory) {
-        return nullptr;
+        return NULL;
     }
     FillAllocMemory(pMemory, static_cast<u8*>(m_pTailAllocator) - static_cast<u8*>(pMemory));
     m_pTailAllocator = pMemory;
@@ -88,12 +88,12 @@ void nw::ut::FrameHeap::Free(s32 mode)
 {
     if ((mode & FREE_HEAD) != 0) {
         FillFreeMemory(m_pHeapStart, static_cast<u8*>(m_pHeadAllocator) - static_cast<u8*>(m_pHeapStart));
-        m_pState = nullptr;
+        m_pState = NULL;
         m_pHeadAllocator = m_pHeapStart;
     }
     if ((mode & FREE_TAIL) != 0) {
         FillFreeMemory(m_pTailAllocator, static_cast<u8*>(m_pHeapEnd) - static_cast<u8*>(m_pTailAllocator));
-        for (HeapState* pState = m_pState; pState != nullptr; pState = pState->pNext) {
+        for (HeapState* pState = m_pState; pState != NULL; pState = pState->pNext) {
             pState->pTailAllocator = m_pHeapEnd;
         }
         m_pTailAllocator = m_pHeapEnd;
@@ -105,7 +105,7 @@ bool nw::ut::FrameHeap::RecordState(u32 tagName)
 {
     void* pOldHead = m_pHeadAllocator;
     void* pMemory = AllocFromHead(sizeof(HeapState), 4);
-    if (pMemory == nullptr) {
+    if (pMemory == NULL) {
         return false;
     }
     HeapState* pState = ::new (pMemory) HeapState(tagName, pOldHead);
@@ -120,13 +120,13 @@ bool nw::ut::FrameHeap::FreeByState(u32 tagName)
 {
     HeapState* pState = m_pState;
     if (tagName != 0) {
-        for (; pState != nullptr; pState = pState->pNext) {
+        for (; pState != NULL; pState = pState->pNext) {
             if (pState->tagName == tagName) {
                 break;
             }
         }
     }
-    if (pState == nullptr) {
+    if (pState == NULL) {
         return false;
     }
     void* pOldHead = m_pHeadAllocator;

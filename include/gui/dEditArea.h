@@ -26,11 +26,11 @@ public:
     static const s32 SCROLL_MARGIN = 5;
 
     EditArea(const Description& desc, lyt::TextArea* textArea); // 0x00500054
-    ~EditArea() override; // 0x00500198 slot 0x00
+    ~EditArea(); // 0x00500198 slot 0x00
     // 0x00500168 slot 0x04 (deleting dtor)
-    u32 GetKind() const override { return KIND_TOUCH_ON_BUTTON; } // 0x0074756C slot 0x0C
-    void UpdateIdle() override; // 0x004FFB18 slot 0x28
-    void UpdatePressed() override; // 0x004FFCD4 slot 0x2C
+    u32 GetKind() const { return KIND_TOUCH_ON_BUTTON; } // 0x0074756C slot 0x0C
+    void UpdateIdle(); // 0x004FFB18 slot 0x28
+    void UpdatePressed(); // 0x004FFCD4 slot 0x2C
 
     lyt::TextArea* m_pTextArea;     // 0x11C
     nw::lyt::Bounding* m_pBounding; // 0x120 the first pane of the group (G_textArea_N of a TextAreaOneLineComTitle)

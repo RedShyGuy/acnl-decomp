@@ -38,7 +38,7 @@ public:
     void Update(bool isFalling); // 0x0060F574
     void Move(AcNpc* npc, bool isFalling); // 0x0060F580
     // the NPC is at the target (an inline function of the original; its copy lies in the shared code)
-    DECOMP_NOINLINE bool IsArrived(AcNpc* npc) const; // 0x0075E8E4
+    bool IsArrived(AcNpc* npc) const; // 0x0075E8E4
 
     // the parameters of the movements (rodata of the file of NpcAction, read by the game)
     static const Param PARAM_STOP;

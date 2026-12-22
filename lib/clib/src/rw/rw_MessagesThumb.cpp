@@ -25,7 +25,7 @@ struct CatalogFile
 
 // 0x0011C222 (name is ours)
 template <>
-DECOMP_NOINLINE DECOMP_NOIPA SimpleVector<CatalogFile*>::~SimpleVector()
+SimpleVector<CatalogFile*>::~SimpleVector()
 {
     delete[] m_pData;
 }
@@ -50,7 +50,7 @@ CatalogFileList s_CatalogFiles(2);
 
 // the index of the catalog, the count if it is not open
 // 0x002FF7A8 (name is ours)
-DECOMP_NOINLINE DECOMP_NOIPA u32 FindCatalog(int catalog)
+u32 FindCatalog(int catalog)
 {
     CatalogFile** pFiles = s_CatalogFiles.m_pData;
     u32 count = s_CatalogFiles.m_Size;
@@ -69,7 +69,7 @@ extern "C" {
 
 // (the opening itself is removed: the new catalog is freed again)
 // 0x001063D8 (name is ours, after POSIX)
-DECOMP_NOINLINE DECOMP_NOIPA int catopen(const char* pName, int flag)
+int catopen(const char* pName, int flag)
 {
     void* pFile = operator new(sizeof(__rw::CatalogFile));
     operator delete(pFile);
@@ -78,14 +78,14 @@ DECOMP_NOINLINE DECOMP_NOIPA int catopen(const char* pName, int flag)
 
 // (the lookup is removed: always the default)
 // 0x001063B8 (name is ours, after POSIX)
-DECOMP_NOINLINE DECOMP_NOIPA char* catgets(int catalog, int set, int id, const char* pDefault)
+char* catgets(int catalog, int set, int id, const char* pDefault)
 {
     __rw::FindCatalog(catalog);
     return const_cast<char*>(pDefault);
 }
 
 // 0x0010693C (name is ours, after POSIX)
-DECOMP_NOINLINE int catclose(int catalog)
+int catclose(int catalog)
 {
     u32 i = __rw::FindCatalog(catalog);
     if (i >= __rw::s_CatalogFiles.m_Size) {
@@ -107,7 +107,7 @@ DECOMP_NOINLINE int catclose(int catalog)
 // ---- the catalogs of messages
 
 // 0x0011BE08 (name is ours)
-DECOMP_NOINLINE __rw::CatalogEntry::CatalogEntry() : m_Catalog(-1), m_Locale(std::locale::classic())
+__rw::CatalogEntry::CatalogEntry() : m_Catalog(-1), m_Locale(std::locale::classic())
 {
 }
 
@@ -118,7 +118,7 @@ __rw::CatalogEntry::~CatalogEntry()
 }
 
 // 0x0031C1C8 (name is ours)
-DECOMP_NOINLINE __rw::CatalogEntry& __rw::CatalogEntry::operator=(const CatalogEntry& other)
+__rw::CatalogEntry& __rw::CatalogEntry::operator=(const CatalogEntry& other)
 {
     m_Catalog = other.m_Catalog;
     m_Locale = other.m_Locale;
@@ -128,14 +128,14 @@ DECOMP_NOINLINE __rw::CatalogEntry& __rw::CatalogEntry::operator=(const CatalogE
 namespace __rw {
 // 0x0011C2B8 (name is ours)
 template <>
-DECOMP_NOINLINE SimpleVector<CatalogEntry>::~SimpleVector()
+SimpleVector<CatalogEntry>::~SimpleVector()
 {
     delete[] m_pData;
 }
 
 // 0x0011C238 (name is ours)
 template <>
-DECOMP_NOINLINE CatalogEntry* SimpleVector<CatalogEntry>::Resize(u32 count)
+CatalogEntry* SimpleVector<CatalogEntry>::Resize(u32 count)
 {
     CatalogEntry fill;
     CatalogEntry* pData = new CatalogEntry[count];
@@ -154,7 +154,7 @@ DECOMP_NOINLINE CatalogEntry* SimpleVector<CatalogEntry>::Resize(u32 count)
 }
 
 // 0x0031B6F8 (name is ours)
-DECOMP_NOINLINE SimpleVector<CatalogEntry>& GetCatalogs()
+SimpleVector<CatalogEntry>& GetCatalogs()
 {
     // 0x00983628 (guard 0x00983624)
     static SimpleVector<CatalogEntry> s_Catalogs = {NULL, 0};
@@ -163,7 +163,7 @@ DECOMP_NOINLINE SimpleVector<CatalogEntry>& GetCatalogs()
 } // namespace __rw
 
 // 0x0011B7E0 (name is ours)
-DECOMP_NOINLINE int std::__rw_messages_base::Open(const string& name, const locale& loc) const
+int std::__rw_messages_base::Open(const string& name, const locale& loc) const
 {
     const int LC_MESSAGES = 6;
     int index = -1;
@@ -190,7 +190,7 @@ DECOMP_NOINLINE int std::__rw_messages_base::Open(const string& name, const loca
 }
 
 // 0x0011B84E (name is ours)
-DECOMP_NOINLINE void std::__rw_messages_base::Close(int catalog) const
+void std::__rw_messages_base::Close(int catalog) const
 {
     __rw::SimpleVector<__rw::CatalogEntry>& catalogs = __rw::GetCatalogs();
     if (catalog < static_cast<int>(catalogs.m_Size) && catalogs.m_pData[catalog].m_Catalog != -1) {
@@ -201,7 +201,7 @@ DECOMP_NOINLINE void std::__rw_messages_base::Close(int catalog) const
 }
 
 // 0x0011B88A (name is ours)
-DECOMP_NOINLINE const std::locale& std::__rw_messages_base::GetLocale(int catalog) const
+const std::locale& std::__rw_messages_base::GetLocale(int catalog) const
 {
     __rw::SimpleVector<__rw::CatalogEntry>& catalogs = __rw::GetCatalogs();
     if (catalog < static_cast<int>(catalogs.m_Size)) {
@@ -211,7 +211,7 @@ DECOMP_NOINLINE const std::locale& std::__rw_messages_base::GetLocale(int catalo
 }
 
 // 0x0011B8A8 (name is ours)
-DECOMP_NOINLINE const char* std::__rw_messages_base::Get(int catalog, int set, int id) const
+const char* std::__rw_messages_base::Get(int catalog, int set, int id) const
 {
     __rw::SimpleVector<__rw::CatalogEntry>& catalogs = __rw::GetCatalogs();
     if (catalog < static_cast<int>(catalogs.m_Size) && catalogs.m_pData[catalog].m_Catalog != -1) {
@@ -228,7 +228,7 @@ DECOMP_NOINLINE const char* std::__rw_messages_base::Get(int catalog, int set, i
 
 // 0x0011BFFA (name after the C++ standard)
 // 0x0011BFEE (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA std::messages<char>::~messages()
+std::messages<char>::~messages()
 {
     // (only the bases are destroyed)
 }

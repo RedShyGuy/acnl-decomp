@@ -22,7 +22,7 @@ Shadow* Shadow::s_pListTails[Shadow::LIST_NUM];
 
 namespace {
 // the scale, the rotation, the light flag and the list of a shadow that is set this frame (both Set functions)
-DECOMP_ALWAYS_INLINE void SetParameters(Shadow* shadow, f32 scaleX, f32 scaleZ, s16 rotateY, bool isTurnedWithLight,
+inline void SetParameters(Shadow* shadow, f32 scaleX, f32 scaleZ, s16 rotateY, bool isTurnedWithLight,
                                         u8 list)
 {
     shadow->m_ScaleX = scaleX;
@@ -40,7 +40,7 @@ DECOMP_ALWAYS_INLINE void SetParameters(Shadow* shadow, f32 scaleX, f32 scaleZ, 
 }
 
 // the matrix at a position, not turned
-DECOMP_ALWAYS_INLINE void SetTranslation(nn::math::MTX34* matrix, f32 x, f32 y, f32 z)
+inline void SetTranslation(nn::math::MTX34* matrix, f32 x, f32 y, f32 z)
 {
     matrix->m[0][0] = 1.0f;
     matrix->m[0][1] = 0.0f;
@@ -57,7 +57,7 @@ DECOMP_ALWAYS_INLINE void SetTranslation(nn::math::MTX34* matrix, f32 x, f32 y, 
 }
 
 // the matrix at a position, turned about x (the sine and cosine of the angle)
-DECOMP_ALWAYS_INLINE void SetRotateX(nn::math::MTX34* matrix, f32 x, f32 y, f32 z, f32 sin, f32 cos)
+inline void SetRotateX(nn::math::MTX34* matrix, f32 x, f32 y, f32 z, f32 sin, f32 cos)
 {
     matrix->m[0][3] = x;
     matrix->m[1][3] = y;
@@ -74,7 +74,7 @@ DECOMP_ALWAYS_INLINE void SetRotateX(nn::math::MTX34* matrix, f32 x, f32 y, f32 
 }
 
 // a shadow of the pool for this frame (NULL when the pool is empty) with the alpha clamped to 0..1
-DECOMP_ALWAYS_INLINE Shadow* TakeShadow(f32 alpha)
+inline Shadow* TakeShadow(f32 alpha)
 {
     Shadow* shadow = Shadow::s_pFree;
     if (shadow == NULL) {

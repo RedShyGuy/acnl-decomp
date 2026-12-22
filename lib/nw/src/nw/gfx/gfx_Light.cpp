@@ -17,22 +17,22 @@ const TypeInfo nw::gfx::Light::s_TypeInfo(&TransformNode::s_TypeInfo);
 u32 nw::gfx::Light::CreateAnimGroup(os::IAllocator* pAllocator)
 {
     u32 result = RESULT_SUCCESS;
-    if (m_AnimBinding.Get() == nullptr) {
+    if (m_AnimBinding.Get() == NULL) {
         return result;
     }
 
     anim::res::ResAnimGroup resAnimGroup = GetResSceneObject().GetAnimGroup(0);
     void* pMemory = pAllocator->Alloc(sizeof(AnimGroup), 4);
-    AnimGroup* pAnimGroup = nullptr;
-    if (pMemory != nullptr) {
+    AnimGroup* pAnimGroup = NULL;
+    if (pMemory != NULL) {
         pAnimGroup = new (pMemory) AnimGroup(resAnimGroup, this, pAllocator);
         if (pAnimGroup->Initialize(true) & RESULT_FAILURE_MASK) {
             pAnimGroup->~AnimGroup();
             pAnimGroup->GetAllocator()->Free(pAnimGroup);
-            pAnimGroup = nullptr;
+            pAnimGroup = NULL;
         }
     }
-    if (pAnimGroup == nullptr) {
+    if (pAnimGroup == NULL) {
         result |= RESULT_FAILURE_MASK;
     }
     if (result & RESULT_FAILURE_MASK) {
@@ -58,7 +58,7 @@ u32 nw::gfx::Light::CreateAnimGroup(os::IAllocator* pAllocator)
             pObject = const_cast<res::ResSceneObjectData*>(GetResSceneObject().ptr());
             break;
         default:
-            pObject = nullptr;
+            pObject = NULL;
             break;
         }
         m_pAnimGroup->m_Targets[i] = pObject;
@@ -67,7 +67,7 @@ u32 nw::gfx::Light::CreateAnimGroup(os::IAllocator* pAllocator)
         } else {
             m_pAnimGroup->m_TargetValues[i] = static_cast<u8*>(pObject) + member.ptr()->valueOffset;
         }
-        m_pAnimGroup->m_TargetObjects[i] = nullptr;
+        m_pAnimGroup->m_TargetObjects[i] = NULL;
         if (member.GetMemberType() == anim::res::ResAnimGroupMemberData::MEMBER_TYPE_SCENE_NODE) {
             m_pAnimGroup->m_OriginalValues[i] = &m_OriginalTransform;
         } else {
@@ -82,7 +82,7 @@ u32 nw::gfx::Light::CreateAnimGroup(os::IAllocator* pAllocator)
 void nw::gfx::Light::DestroyOriginalValue()
 {
     GetAllocator()->Free(m_pOriginalValue);
-    m_pOriginalValue = nullptr;
+    m_pOriginalValue = NULL;
 }
 
 // 0x004AA9D8 slot 0x10 | nintendogs:bytes
@@ -98,10 +98,10 @@ void nw::gfx::Light::Accept(ISceneVisitor* pVisitor)
 // 0x004AAA2C (deleting dtor)
 nw::gfx::Light::~Light()
 {
-    if (m_pAnimGroup != nullptr) {
+    if (m_pAnimGroup != NULL) {
         m_pAnimGroup->~AnimGroup();
         m_pAnimGroup->GetAllocator()->Free(m_pAnimGroup);
-        m_pAnimGroup = nullptr;
+        m_pAnimGroup = NULL;
     }
 }
 

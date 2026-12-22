@@ -31,25 +31,25 @@ public:
     PWorkDeleteList() : m_SetupStep(0) {}
     virtual ~PWorkDeleteList(); // 0x0029EEFC slot 0x00
     // 0x0029EE90 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x0022344C slot 0x0C (falls into BsMenuMapBase::Finalize)
-    void Update() override; // 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Update)
-    void Draw() override; // 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Draw)
+    void Finalize(); // 0x0022344C slot 0x0C (falls into BsMenuMapBase::Finalize)
+    void Update(); // 0x00222E74 slot 0x10 (falls into BsMenuMapBase::Update)
+    void Draw(); // 0x00222B20 slot 0x14 (falls into BsMenuMapBase::Draw)
     // (the index of the structure of the selected project, not its ID)
-    s32 GetSelectedId() const override { return m_Selected != -1 ? m_StrcIndices[m_Selected] : -1; } // 0x0071CA24 slot 0x20
-    bool vf_0x28() override { return false; } // 0x0071CA1C slot 0x28
+    s32 GetSelectedId() const { return m_Selected != -1 ? m_StrcIndices[m_Selected] : -1; } // 0x0071CA24 slot 0x20
+    bool vf_0x28() { return false; } // 0x0071CA1C slot 0x28
     // the cost of the demolition of the selected project
-    u32 vf_0x2C() override; // 0x0071CA40 slot 0x2C
-    bool SetupItems() override; // 0x0029EA84 slot 0x34
-    void OnScroll() override; // 0x0029E7D0 slot 0x3C
-    void OnSelect(s32 selected, s32 prev) override; // 0x0029E754 slot 0x40
-    void OnEnterIn() override; // 0x0029E918 slot 0x4C
-    void UpdateIn() override; // 0x0029E864 slot 0x50
-    void OnEnterOut() override; // 0x0029EA28 slot 0x54
-    void UpdateOut() override; // 0x0029E96C slot 0x58
-    void UpdateWait() override; // 0x0029EDFC slot 0x60
+    u32 vf_0x2C(); // 0x0071CA40 slot 0x2C
+    bool SetupItems(); // 0x0029EA84 slot 0x34
+    void OnScroll(); // 0x0029E7D0 slot 0x3C
+    void OnSelect(s32 selected, s32 prev); // 0x0029E754 slot 0x40
+    void OnEnterIn(); // 0x0029E918 slot 0x4C
+    void UpdateIn(); // 0x0029E864 slot 0x50
+    void OnEnterOut(); // 0x0029EA28 slot 0x54
+    void UpdateOut(); // 0x0029E96C slot 0x58
+    void UpdateWait(); // 0x0029EDFC slot 0x60
 
     // the map marks the structure of an item
-    DECOMP_ALWAYS_INLINE void MarkStructure(s32 item);
+    inline void MarkStructure(s32 item);
 
     static const s32 s_MapPaneIndices[MAP_SIZE][MAP_SIZE];
 

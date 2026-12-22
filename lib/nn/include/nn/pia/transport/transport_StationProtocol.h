@@ -3,7 +3,10 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/pia_Types.h"
+#include "nn/pia/transport/transport_IdentificationInfoTable.h"
 #include "nn/pia/transport/transport_Protocol.h"
+#include "nn/pia/transport/transport_StationConnectionInfoTable.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -44,12 +47,16 @@ public:
     StationProtocol(); // 0x0045262C | fefates:bytes [tier B]
     virtual ~StationProtocol(); // 0x00452660 slot 0x00
     // 0x00452650 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00735664 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x0073551C slot 0x0C
+    // 0x00735664 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return PROTOCOL_TYPE_STATION; } // 0x0073551C slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x00452440 slot 0x10
     virtual void Cleanup(); // 0x00452324 slot 0x14
     virtual nn::Result Dispatch(); // 0x00452450 slot 0x18 | fefates:bytes
-    virtual bool IsEnableProtocolFiltering() const; // 0x00735524 slot 0x20
+    virtual bool IsEnableProtocolFiltering() const { return false; } // 0x00735524 slot 0x20
 
     nn::Result ParseHelper(const nn::pia::transport::ReceivedMessageAccessor& accessor); // 0x00451458 | fefates:bytes-fuzzy [tier B]
     // (name is ours)

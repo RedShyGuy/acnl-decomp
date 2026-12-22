@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "sys/dLineManager.h"
@@ -58,7 +58,7 @@ public:
     // the multi-tap key is ended (isCheck: its character is removed again if it does not fit)
     void EndCellPhone(bool isCheck); // 0x00523B84
     // the selected characters are deleted
-    DECOMP_NOINLINE void DeleteSelection(); // 0x00523C94
+    void DeleteSelection(); // 0x00523C94
     // the text (length < 0: up to the end) replaces the buffer; the cursor goes to the start
     void SetText(const wchar_t* text, s32 length); // 0x00523D04
     // the character before the cursor (or the selection) is deleted; false: nothing was deleted (with an error sound
@@ -66,11 +66,11 @@ public:
     bool Backspace(bool isSilent); // 0x00523DB8
 
     // the character as it is shown ('*' for a masked character that is not being typed)
-    DECOMP_NOINLINE u16 GetDisplayChar(s32 index); // 0x00748968
+    u16 GetDisplayChar(s32 index); // 0x00748968
     // the character is not in the romaji being composed
-    DECOMP_NOINLINE bool IsOutsideComposition(s32 index); // 0x00748A28
+    bool IsOutsideComposition(s32 index); // 0x00748A28
     // the letter with the accent (a dead key) if the region has it (0: none; a line feed and a space stay)
-    DECOMP_NOINLINE u16 ComposeAccent(u16 c, u16 accent); // 0x00748A88
+    u16 ComposeAccent(u16 c, u16 accent); // 0x00748A88
 
 private:
     // (inline) the index within the text

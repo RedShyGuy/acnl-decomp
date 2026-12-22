@@ -17,7 +17,7 @@ class Control2Button : public ::ControlButtonBase
 {
 public:
     // the buttons (GetDecidedIndex; the menus name them after their texts: Quit / OK, Close / Erase ...)
-    enum Button : u8
+    enum Button
     {
         BUTTON_LEFT = 0,
         BUTTON_RIGHT = 1,
@@ -28,7 +28,7 @@ public:
     // 0x00775FCC (thunk)
     // 0x00775F88 (deleting thunk)
     // 0x00268F38 (deleting dtor)
-    ~Control2Button() override; // 0x00268F80 slot 0x00
+    ~Control2Button(); // 0x00268F80 slot 0x00
 
     // the ok sounds of the buttons
     void SetSeOk(SeID a, SeID b); // 0x00268D28

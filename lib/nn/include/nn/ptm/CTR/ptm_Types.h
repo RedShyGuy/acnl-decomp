@@ -9,7 +9,7 @@ namespace nn {
 namespace ptm {
 namespace CTR {
 
-enum TargetPlatform : u8 {
+enum TargetPlatform {
     TARGET_PLATFORM_CTR = 0,    // Nintendo 3DS
     // anything else: New Nintendo 3DS ("SNAKE", nn::os::CTR::IsRunOnSnake)
 };

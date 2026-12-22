@@ -6,7 +6,7 @@
 
 #include "decomp.h"
 
-#include <cstring>
+#include <string.h>
 #include "Sv/dSvCommon.h"
 #include "Sv/dSvPersonalId.h"
 
@@ -88,7 +88,7 @@ struct SvMyDesign {
     // the parts that the pattern type does not use are filled with color 12
     void FillUnusedParts(); // 0x001B406C
     // (copy for the game, name is ours) the parts 2..4 get the color index 12
-    DECOMP_EMIT_COPY void FillExtraParts() { std::memset(patternData2, 0xCC, 3 * sizeof(patternData2)); } // 0x001401E0
+    void FillExtraParts() { std::memset(patternData2, 0xCC, 3 * sizeof(patternData2)); } // 0x001401E0
     // the current player becomes the creator
     void SetCreatorToCurrentPlayer(); // 0x001B42E8
     // the template of the design id (with the creator "Name" of the town of the region; kind: not read, the town flag
@@ -131,9 +131,9 @@ struct SvMyDesign {
 
     // (inline copies for the game) the color of palette index; the region of part for patternType (false: the part is
     // not used); the design has the special shape
-    DECOMP_EMIT_COPY u8 GetColor(u32 index) const { return palette[index]; } // 0x0070C32C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool GetPartRegion(PartRegion* region, u32 part) const; // 0x0070C338
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
+    u8 GetColor(u32 index) const { return palette[index]; } // 0x0070C32C
+    inline bool GetPartRegion(PartRegion* region, u32 part) const; // 0x0070C338
+    bool IsSpecial() const { return patternType == PATTERN_TYPE_SPECIAL; } // 0x0070C438
 
     // the special shape: the first column and row of each part, the masked pixels (bit x of row part * 32 + y) and the
     // origin of each part

@@ -30,7 +30,7 @@ class DisposeCallback;
 struct DriverCommand
 {
     // the commands (by what ProcessCommandList does with them; only those used so far are named)
-    enum Id : u8
+    enum Id
     {
         ID_DUMMY = 0,            // nothing (a flush without commands)
         ID_REPLY = 2,            // the flag of the game is set: the sound thread got the list (name is ours)

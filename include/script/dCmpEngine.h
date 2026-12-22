@@ -20,7 +20,7 @@ public:
 ASSERT_SIZE(CmpEngine, 0x60);
 
 // (inline; name is ours)
-DECOMP_EMIT_COPY inline bool IsEqualWord(const IWord* a, const IWord* b) // 0x0075C8CC
+inline bool IsEqualWord(const IWord* a, const IWord* b) // 0x0075C8CC
 {
     CmpEngine engine;
     return engine.Compare(a, b);

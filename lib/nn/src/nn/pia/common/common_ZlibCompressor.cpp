@@ -112,11 +112,11 @@ void* nn::pia::common::ZlibCompressor::myAlloc(void* opaque, unsigned int items,
 {
     ZlibCompressor* pCompressor = static_cast<ZlibCompressor*>(opaque);
     if (pCompressor->m_AllocCount >= ALLOC_COUNT_MAX) {
-        return nullptr;
+        return NULL;
     }
     u32 offset = items * size + pCompressor->m_AllocOffset;
     if (pCompressor->m_WorkBufferSize < offset) {
-        return nullptr;
+        return NULL;
     }
     void* p = pCompressor->m_pWorkBuffer + pCompressor->m_AllocOffset;
     pCompressor->m_AllocOffset = offset;
@@ -127,20 +127,14 @@ void* nn::pia::common::ZlibCompressor::myAlloc(void* opaque, unsigned int items,
 // 0x00427284 (name is ours)
 void nn::pia::common::ZlibCompressor::Finalize()
 {
-    m_pWorkBuffer = nullptr;
+    m_pWorkBuffer = NULL;
     m_WorkBufferSize = 0;
 }
 
 // 0x00427294 | fefates:bytes [tier B]
 nn::pia::common::ZlibCompressor::ZlibCompressor()
-    : m_pWorkBuffer(nullptr), m_WorkBufferSize(0), m_AllocCount(0), m_AllocOffset(0), m_OverheadSize(0)
+    : m_pWorkBuffer(NULL), m_WorkBufferSize(0), m_AllocCount(0), m_AllocOffset(0), m_OverheadSize(0)
 {
-}
-
-// 0x00731AEC (name after StepSequenceJob::Trace)
-void nn::pia::common::ZlibCompressor::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace common

@@ -30,18 +30,18 @@ public:
     // ours)
     AnimationLink* FindUnbindLink(AnimationLink* pLink) const
     {
-        if (pLink == nullptr) {
+        if (pLink == NULL) {
             pLink = m_pAnimLinks;
-            if (pLink == nullptr) {
-                return nullptr;
+            if (pLink == NULL) {
+                return NULL;
             }
         }
         for (; pLink < &m_pAnimLinks[m_AnimLinkNum]; ++pLink) {
-            if (pLink->m_pAnimTransform == nullptr) {
+            if (pLink->m_pAnimTransform == NULL) {
                 return pLink;
             }
         }
-        return nullptr;
+        return NULL;
     }
 
     TextureInfo* m_pTextures;       // 0x14 of the texture patterns (fileNum)

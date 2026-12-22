@@ -53,7 +53,7 @@ const u8 BG_KIND_NO_UPDATE_3 = 13;
 const u8 BG_KIND_NO_UPDATE_4 = 16;
 
 // the stages the change of the day happens on
-DECOMP_ALWAYS_INLINE bool IsGrowUpStage()
+inline bool IsGrowUpStage()
 {
     return stage::IsKind(stage::KIND_VILLAGE, stage::GetCurrent()) ||
            stage::IsKind(stage::KIND_AUTO_CAMP, stage::GetCurrent()) ||

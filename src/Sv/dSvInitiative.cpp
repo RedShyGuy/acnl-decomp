@@ -1,6 +1,6 @@
 #include "Sv/dSvInitiative.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Bs/dBsNpcMgrExtern.h"
 #include "Player/dPlayerApi.h"
@@ -24,7 +24,7 @@ namespace {
 const u32 MAX_COUPONS = 99999;
 
 // (inline) the coupons of an initiative of a kind
-DECOMP_ALWAYS_INLINE u32 GetCouponsOfKind(u32 kind)
+inline u32 GetCouponsOfKind(u32 kind)
 {
     switch (kind) {
     case SvInitiativeInfo::KIND_TUTORIAL:
@@ -41,13 +41,13 @@ DECOMP_ALWAYS_INLINE u32 GetCouponsOfKind(u32 kind)
 }
 
 // (inline) the progress has reached the goal
-DECOMP_ALWAYS_INLINE bool IsCompletedOf(const SvPlayerInitiative* initiative, u32 id)
+inline bool IsCompletedOf(const SvPlayerInitiative* initiative, u32 id)
 {
     return SvGetInitiativeInfo(id)->goal <= initiative->initiativeProgress[id];
 }
 
 // (inline) AddProgress
-DECOMP_ALWAYS_INLINE void AddProgressOf(SvPlayerInitiative* initiative, u32 id, s32 value)
+inline void AddProgressOf(SvPlayerInitiative* initiative, u32 id, s32 value)
 {
     if (netgame::GetNetgameType() == netgame::TYPE_DREAM) {
         return;
@@ -67,7 +67,7 @@ DECOMP_ALWAYS_INLINE void AddProgressOf(SvPlayerInitiative* initiative, u32 id, 
 }
 
 // (inline) the date becomes the Monday of its week (the day of the game: Func308EF0)
-DECOMP_ALWAYS_INLINE void ToMonday(nn::fnd::DateTimeParameters* date)
+inline void ToMonday(nn::fnd::DateTimeParameters* date)
 {
     time::Func308EF0(date);
     s32 days = nn::fnd::DAY_OF_WEEK_MONDAY - date->dayOfWeek;
@@ -79,7 +79,7 @@ DECOMP_ALWAYS_INLINE void ToMonday(nn::fnd::DateTimeParameters* date)
 
 // (inline) the initiatives of the seven days of a list: each day one of the kind whose test passes on that day and that
 // was not picked for an earlier day of the week (InGoodGracie and PyrotechnicPro first)
-DECOMP_ALWAYS_INLINE void PickDailyInitiatives(SvInitiativeWeek* week, u32 kind, const nn::fnd::DateTimeParameters& monday,
+inline void PickDailyInitiatives(SvInitiativeWeek* week, u32 kind, const nn::fnd::DateTimeParameters& monday,
                                                u8 townSlot)
 {
     SearchCand<SvInitiative::NUM> cand;
@@ -111,7 +111,7 @@ DECOMP_ALWAYS_INLINE void PickDailyInitiatives(SvInitiativeWeek* week, u32 kind,
 }
 
 // (inline) the body of the constructor, Reset and Clear
-DECOMP_ALWAYS_INLINE void ClearInitiative(SvPlayerInitiative* initiative)
+inline void ClearInitiative(SvPlayerInitiative* initiative)
 {
     time::SvTimeClear(&initiative->lastUpdate);
     std::memset(initiative->initiativeProgress, 0, sizeof(initiative->initiativeProgress));
@@ -132,7 +132,7 @@ DECOMP_ALWAYS_INLINE void ClearInitiative(SvPlayerInitiative* initiative)
 }
 
 // (inline) a town is added to a list of towns of an initiative (each once, at most max)
-DECOMP_ALWAYS_INLINE void AddTown(SvPlayerInitiative* initiative, u32 id, u32* towns, s32 max, u32 town)
+inline void AddTown(SvPlayerInitiative* initiative, u32 id, u32* towns, s32 max, u32 town)
 {
     for (s32 i = 0; i < 4; i++) {
         if (initiative->GetInitiative(i) != id) {

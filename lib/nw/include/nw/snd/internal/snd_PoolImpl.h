@@ -11,7 +11,7 @@ class PoolImpl
 {
 public:
     // (inline)
-    PoolImpl() : m_pNext(nullptr) {}
+    PoolImpl() : m_pNext(NULL) {}
 
     // the free objects in the memory; their count
     u32 CreateImpl(void* pMemory, u32 size, u32 objectSize); // 0x004D4A80 | nintendogs:bytes [tier A]

@@ -171,7 +171,7 @@ void netgame::FriendListMgr::OnFriendOnline(const u32* principalId, u32 param, c
     }
 }
 
-DECOMP_ALWAYS_INLINE void netgame::FriendListMgr::OnFriendOffline(const u32* principalId)
+inline void netgame::FriendListMgr::OnFriendOffline(const u32* principalId)
 {
     m_CriticalSection.Enter();
     s32 index = m_OnlineFriends.search(principalId, CompareByPrincipalId);

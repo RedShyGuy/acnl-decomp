@@ -20,7 +20,7 @@ const u8 STATION_INDEX_254 = 254;
 
 inline bool IsMonitoringDataSenderFlagSet()
 {
-    return session::Mesh::s_pInstance != nullptr && session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet();
+    return session::Mesh::s_pInstance != NULL && session::Mesh::s_pInstance->IsMonitoringDataSenderFlagSet();
 }
 } // namespace
 
@@ -32,7 +32,7 @@ void nn::pia::inet::NexConnectStationJob::CleanupImpl()
     if (m_CurrentLocation.m_StationKey != 0) {
         transport::Transport* pTransport = transport::Transport::s_pInstance;
         bool isConnected = true;
-        if (pTransport->m_pStationIdCallback != nullptr && m_CurrentLocation.m_PrincipalId != 0 && pTransport->m_IsUsingStationIdTable) {
+        if (pTransport->m_pStationIdCallback != NULL && m_CurrentLocation.m_PrincipalId != 0 && pTransport->m_IsUsingStationIdTable) {
             // a station that is not gone for good keeps its traversal
             transport::StationIdTable::Entry entry;
             if (pTransport->m_pStationIdTable->Find(&entry, m_CurrentLocation.m_PrincipalId).IsSuccess() &&
@@ -176,7 +176,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::prepareNatTr
     // no traversal: the time of the location starts now
     NatTraversalTimeList& times = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList;
     NatTraversalTime* pTime = times.Find(m_CurrentLocation);
-    if (pTime != nullptr) {
+    if (pTime != NULL) {
         pTime->m_Unknown0x28.SetNow();
         pTime->m_Unknown0x30.SetNow();
         pTime->m_Unknown0x38 = 0;
@@ -206,11 +206,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexConnectStationJob::resolveCurre
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE void nn::pia::inet::NexConnectStationJob::SetNatTraversalTime()
+inline void nn::pia::inet::NexConnectStationJob::SetNatTraversalTime()
 {
     if (!m_CurrentLocation.m_ProbeRequestInitiation) {
         NatTraversalTime* pTime = NexFacade::s_pInstance->m_pNatTraverser->m_pProtocol->m_TraversalTimeList.Find(m_CurrentLocation);
-        if (pTime != nullptr) {
+        if (pTime != NULL) {
             common::Time now;
             now.SetNow();
             pTime->m_Unknown0x38 = (now - pTime->m_Unknown0x30).GetTick() / common::TimeSpan::GetTicksPerMSec().GetTick();
@@ -340,12 +340,6 @@ nn::pia::inet::NexConnectStationJob::~NexConnectStationJob()
 {
     m_NatCallContext.SignalCancel();
     m_NatCallContext.Reset();
-}
-
-// 0x0072F174
-void nn::pia::inet::NexConnectStationJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

@@ -19,14 +19,14 @@ public:
     // (inline in BsMenuPassport)
     ChangeMenuWindow() : m_CanUseCensus(true), m_IsShown(true) {}
     // 0x002B7984 (deleting dtor)
-    ~ChangeMenuWindow() override; // 0x002B79E0 slot 0x00
-    bool ReadArchive() override; // 0x002B7948 slot 0x1C
-    ssys::ma::lyt::ArcResAccReader* GetReader() override; // 0x002B793C slot 0x20
-    void SetupExtra(const InitArg& arg) override; // 0x002B75F4 slot 0x2C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const char* GetButtonGroupName() override { return "G_tab"; } // 0x0071DC50 slot 0x34
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const char* GetButtonPaneName() override { return "B_tab"; } // 0x0071DC40 slot 0x38
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetButtonNum() override { return TAB_NUM; } // 0x0071DC38 slot 0x3C
-    void SetupButtons() override; // 0x002B78EC slot 0x40
+    ~ChangeMenuWindow(); // 0x002B79E0 slot 0x00
+    bool ReadArchive(); // 0x002B7948 slot 0x1C
+    ssys::ma::lyt::ArcResAccReader* GetReader(); // 0x002B793C slot 0x20
+    void SetupExtra(const InitArg& arg); // 0x002B75F4 slot 0x2C
+    const char* GetButtonGroupName() { return "G_tab"; } // 0x0071DC50 slot 0x34
+    const char* GetButtonPaneName() { return "B_tab"; } // 0x0071DC40 slot 0x38
+    s32 GetButtonNum() { return TAB_NUM; } // 0x0071DC38 slot 0x3C
+    void SetupButtons(); // 0x002B78EC slot 0x40
 
     ssys::ma::lyt::ArcResAccReader m_Reader;   // 0x534 m_pset.arc
     ssys::ma::lyt::Animation m_KindAnim;       // 0x77C <name>_kind (frame 1: without the census tab)

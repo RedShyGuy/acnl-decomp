@@ -21,7 +21,7 @@ namespace {
 const u32 HEAP_SIZE = 0xC800;
 
 // the material of a model (NULL: none)
-DECOMP_ALWAYS_INLINE nw::gfx::res::ResMaterialData* GetMaterial(const g3d::SkeletalModel& model, u32 index)
+inline nw::gfx::res::ResMaterialData* GetMaterial(const g3d::SkeletalModel& model, u32 index)
 {
     nw::gfx::Model* gfxModel = model.GetModel();
     const nw::gfx::res::ResModelData* res = gfxModel != NULL ? gfxModel->GetResModel().ptr() : NULL;

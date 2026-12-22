@@ -13,7 +13,7 @@ class IslandHutPlateTalkRecept : public ::ObjTalkRecept
 public:
     explicit IslandHutPlateTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
 
-    void OnBegin(u8 value) override; // ModuleOutdoor.cro +0x05EA48 slot 0xA0
-    void SetupTalk() override; // ModuleOutdoor.cro +0x05EA4C slot 0x104
+    void OnBegin(u8 value); // ModuleOutdoor.cro +0x05EA48 slot 0xA0
+    void SetupTalk(); // ModuleOutdoor.cro +0x05EA4C slot 0x104
 };
 ASSERT_SIZE(IslandHutPlateTalkRecept, 0x104);

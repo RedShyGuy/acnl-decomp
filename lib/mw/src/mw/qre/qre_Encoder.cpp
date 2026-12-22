@@ -1,5 +1,5 @@
-#include <cstdio>
-#include <cstring>
+#include <stdio.h>
+#include <string.h>
 
 #include "mw/qre/qre_Encoder.h"
 
@@ -337,7 +337,7 @@ bool Encoder::Encode(EncodeParam* param)
     ResetError();
     ResetMemory();
 
-    DivideInfo info = {};
+    DivideInfo info = {0};
     bool result = true;
     s32 mode = DetectMode(param->data, param->size);
     m_DivideNum = param->divideNum;

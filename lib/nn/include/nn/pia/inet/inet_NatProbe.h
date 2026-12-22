@@ -26,7 +26,11 @@ public:
     NatProbe(const nn::pia::transport::StationLocation& location, const nn::pia::common::Time& time, const nn::pia::common::TimeSpan& timeout, unsigned char kind, unsigned char sprayCountMax, unsigned char portRange); // 0x00412E70 | fefates:bytes [tier B]
     virtual ~NatProbe(); // 0x00412F98 slot 0x00
     // 0x00412F78 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072FACC slot 0x08
+    // 0x0072FACC slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the next port of the range
     void SprayTargetPort(); // 0x00412C90 | fefates:bytes [tier B]

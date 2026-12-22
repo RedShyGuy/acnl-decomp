@@ -127,13 +127,13 @@ void DestroyVillageSeasonHeap(); // 0x0010C5F8
 void DestroyExhibitionParkHeap(); // 0x0010C610 (also without a heap)
 
 // the sizes of some heaps (inline; ARMCC made ARM copies for the Thumb code; names are ours)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline u32 GetUgcHeapSize() // 0x00120758
+inline u32 GetUgcHeapSize() // 0x00120758
 {
     return 0x11400;
 }
 // (the Japanese fonts need more memory)
 u32 GetFontHeapSize(); // 0x00120760
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline u32 GetPhotoHeapSize() // 0x00120E24
+inline u32 GetPhotoHeapSize() // 0x00120E24
 {
     return 0x180000;
 }

@@ -13,8 +13,12 @@ public:
     AutoMatchmakeParam(); // 0x00387808
     // (the assignment of the list is inline; name is ours)
     void SetSearchCriteria(const qList<MatchmakeSessionSearchCriteria>& criteria); // 0x00387440
-    virtual ~AutoMatchmakeParam(); // 0x0038795C slot 0x00
+    // 0x0038795C slot 0x00
     // 0x0038794C slot 0x04 (deleting dtor)
+    virtual ~AutoMatchmakeParam()
+    {
+        // nothing to do
+    }
 };
 } // namespace nex
 } // namespace nn

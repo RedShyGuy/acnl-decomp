@@ -1,8 +1,8 @@
 #include "lyt/dObject.h"
 
-#include <cmath>
-#include <cwchar>
-#include <cstring>
+#include <math.h>
+#include <wchar.h>
+#include <string.h>
 
 #include "libms/lms_Api.h"
 #include "lyt/dAnmObject.h"

@@ -16,7 +16,7 @@ class CameraShutter : public ::state::Mode<CameraShutter>
 public:
     // (inline in the owners)
     CameraShutter() {}
-    ~CameraShutter() override; // 0x0022C210 slot 0x00
+    ~CameraShutter(); // 0x0022C210 slot 0x00
     // 0x0022C1E0 (deleting dtor)
 
     // the animation is taken from the group again
@@ -31,8 +31,8 @@ public:
     // the next frame
     void Calc(); // 0x0022C1C4
     // (inline; copies in the shared area) the animation is bound (Start until Stop) / at its end
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsActive() const { return m_Anim.m_IsBound; } // 0x00714324
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsDone() const { return m_Anim.IsDone(); } // 0x00750DE4
+    bool IsActive() const { return m_Anim.m_IsBound; } // 0x00714324
+    bool IsDone() const { return m_Anim.IsDone(); } // 0x00750DE4
 
     Layout m_Layout;                              // 0x024 cmr_shutter
     ssys::ma::lyt::ArcResAccReader m_ResAccReader; // 0x170 (shares the archive of HomeBtnProhibition)

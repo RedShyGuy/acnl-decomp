@@ -17,7 +17,7 @@ namespace {
 
 // the actor starts the talk (busy: result 7); the host is told about it if the actor is locked and the player is a
 // guest outside its stage
-DECOMP_ALWAYS_INLINE bool BeginActorTalk(Order* order, DemoActor* actor)
+inline bool BeginActorTalk(Order* order, DemoActor* actor)
 {
     if (actor->vf_0x6C()) {
         order->m_Result = 7;
@@ -33,7 +33,7 @@ DECOMP_ALWAYS_INLINE bool BeginActorTalk(Order* order, DemoActor* actor)
 }
 
 // the talk ends: the actor is told and unlocked
-DECOMP_ALWAYS_INLINE bool FinishTalk(Order* order)
+inline bool FinishTalk(Order* order)
 {
     s_State.counter = 5;
     if (order->m_Result == 12) {
@@ -61,7 +61,7 @@ DECOMP_ALWAYS_INLINE bool FinishTalk(Order* order)
 }
 
 // the talk is told to end (results 1, 2: done; 3: the actor gets the messages 7 and 8)
-DECOMP_ALWAYS_INLINE bool EndTalk(Order* order)
+inline bool EndTalk(Order* order)
 {
     switch (order->m_Result) {
     case 1:

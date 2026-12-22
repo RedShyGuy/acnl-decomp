@@ -18,16 +18,12 @@
 #include "nn/nex/nex_ResultRange.h"
 #include "nn/nex/nex_String.h"
 #include "nn/nex/nex_UpdateMatchmakeSessionParam.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 // 0x00ADDA30 (name is ours)
 MatchmakeExtensionProtocolClient::ProtoReturnFunction MatchmakeExtensionProtocolClient::s_ProtoReturnFunctions[METHOD_COUNT];
-
-namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
-} // namespace
 
 using namespace ClientProtocolCall;
 namespace {
@@ -36,20 +32,20 @@ typedef AnyObjectHolder<Gathering, String> GatheringHolder;
 // (inline) the gatherings of a result
 inline void ExtractGatherings(Message* pMessage, qList<GatheringHolder>* pList)
 {
-    pList->ClearInline();
+    pList->clear();
     u32 count;
     pMessage->ExtractPrimitiveInline(&count);
     for (u32 i = 0; i < count; i++) {
         GatheringHolder holder;
         holder.StreamOut(pMessage);
-        pList->PushBackInline(holder);
+        pList->push_back(holder);
     }
 }
 
 // (inline) a result into the return value or into a temporary
 inline void ExtractReturnU64(Message* pMessage, u64* pValue)
 {
-    if (pValue != nullptr) {
+    if (pValue != NULL) {
         pMessage->ExtractPrimitiveInline(pValue);
     } else {
         u64 temporary;
@@ -58,7 +54,7 @@ inline void ExtractReturnU64(Message* pMessage, u64* pValue)
 }
 inline void ExtractReturnSession(Message* pMessage, MatchmakeSession* pSession)
 {
-    if (pSession != nullptr) {
+    if (pSession != NULL) {
         _DDL_MatchmakeSession::Extract(pMessage, pSession);
     } else {
         MatchmakeSession temporary[1];
@@ -67,7 +63,7 @@ inline void ExtractReturnSession(Message* pMessage, MatchmakeSession* pSession)
 }
 inline void ExtractReturnGathering(Message* pMessage, GatheringHolder* pGathering)
 {
-    if (pGathering != nullptr) {
+    if (pGathering != NULL) {
         pGathering->StreamOut(pMessage);
     } else {
         GatheringHolder temporary[1];
@@ -114,7 +110,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallGetPlayingSession(nn::nex::P
         return false;
     }
     _Type_qlist<_Type_uint32>::Add(&message, principalIds);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSessions);
     }
     s_ProtoReturnFunctions[METHOD_GET_PLAYING_SESSION - 1] = ProtoReturn_GetPlayingSession;
@@ -156,7 +152,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod45(nn::nex::ProtocolCa
         return false;
     }
     _DDL_AutoMatchmakeParam::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pResult);
     }
     s_ProtoReturnFunctions[METHOD_45 - 1] = ProtoReturn_Method45;
@@ -201,7 +197,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallAutoMatchmakePostpone(nn::ne
     }
     gathering.StreamIn(&request);
     _Type_string::Add(&request, message);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pJoinedGathering);
     }
     s_ProtoReturnFunctions[METHOD_AUTO_MATCHMAKE_POSTPONE - 1] = ProtoReturn_AutoMatchmakePostpone;
@@ -219,7 +215,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallBrowseMatchmakeSession(nn::n
     }
     _DDL_MatchmakeSessionSearchCriteria::Add(&message, criteria);
     _DDL_ResultRange::Add(&message, range);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pGatherings);
     }
     s_ProtoReturnFunctions[METHOD_BROWSE_MATCHMAKE_SESSION - 1] = ProtoReturn_BrowseMatchmakeSession;
@@ -266,7 +262,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod10(nn::nex::ProtocolCa
         return false;
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&value), sizeof(value));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pEvents);
     }
     s_ProtoReturnFunctions[METHOD_10 - 1] = ProtoReturn_Method10;
@@ -277,7 +273,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallMethod10(nn::nex::ProtocolCa
 void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_GetPlayingSession(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
     qList<PlayingSession>* pSessions = static_cast<qList<PlayingSession>*>(pContext->GetReturnValuePtr(0));
-    if (pSessions != nullptr) {
+    if (pSessions != NULL) {
         _Type_qlist<DDLClassMetaType<PlayingSession> >::Extract(pMessage, pSessions);
     } else {
         qList<PlayingSession> temporary[1];
@@ -330,7 +326,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallJoinMatchmakeSession(nn::nex
         return false;
     }
     _DDL_JoinMatchmakeSessionParam::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_JOIN_MATCHMAKE_SESSION - 1] = ProtoReturn_JoinMatchmakeSession;
@@ -347,7 +343,7 @@ void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_AutoMatchmakePostpon
 void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_BrowseMatchmakeSession(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
     qList<GatheringHolder>* pGatherings = static_cast<qList<GatheringHolder>*>(pContext->GetReturnValuePtr(0));
-    if (pGatherings != nullptr) {
+    if (pGatherings != NULL) {
         ExtractGatherings(pMessage, pGatherings);
     } else {
         qList<GatheringHolder> temporary[1];
@@ -364,7 +360,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallAutoMatchmake(nn::nex::Proto
         return false;
     }
     _DDL_AutoMatchmakeParam::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_AUTO_MATCHMAKE - 1] = ProtoReturn_AutoMatchmake;
@@ -381,7 +377,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallCreateMatchmakeSession(nn::n
         return false;
     }
     _DDL_CreateMatchmakeSessionParam::Add(&message, param);
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_CREATE_MATCHMAKE_SESSION - 1] = ProtoReturn_CreateMatchmakeSession;
@@ -392,7 +388,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallCreateMatchmakeSession(nn::n
 void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_Method10(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
     qList<NotificationEvent>* pEvents = static_cast<qList<NotificationEvent>*>(pContext->GetReturnValuePtr(0));
-    if (pEvents != nullptr) {
+    if (pEvents != NULL) {
         _Type_qlist<DDLClassMetaType<NotificationEvent> >::Extract(pMessage, pEvents);
     } else {
         qList<NotificationEvent> temporary[1];
@@ -429,7 +425,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallGenerateMatchmakeSessionSyst
         return false;
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pPassword);
     }
     s_ProtoReturnFunctions[METHOD_GENERATE_MATCHMAKE_SESSION_SYSTEM_PASSWORD - 1] = ProtoReturn_GenerateMatchmakeSessionSystemPassword;
@@ -445,7 +441,7 @@ bool nn::nex::MatchmakeExtensionProtocolClient::CallGetMatchmakeSession(nn::nex:
         return false;
     }
     message.AppendRaw(reinterpret_cast<const u8*>(&gatheringId), sizeof(gatheringId));
-    if (pContext != nullptr) {
+    if (pContext != NULL) {
         pContext->AddReturnValuePtr(pSession);
     }
     s_ProtoReturnFunctions[METHOD_GET_MATCHMAKE_SESSION - 1] = ProtoReturn_GetMatchmakeSession;
@@ -468,7 +464,7 @@ void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_CreateMatchmakeSessi
 void nn::nex::MatchmakeExtensionProtocolClient::ProtoReturn_GenerateMatchmakeSessionSystemPassword(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext)
 {
     String* pPassword = static_cast<String*>(pContext->GetReturnValuePtr(0));
-    if (pPassword != nullptr) {
+    if (pPassword != NULL) {
         _Type_string::Extract(pMessage, pPassword);
     } else {
         String temporary[1];
@@ -553,11 +549,11 @@ void nn::nex::MatchmakeExtensionProtocolClient::ExtractCallSpecificResults(nn::n
 {
     u32 methodId = ExtractMethodID(pMessage) & 0x7FFF;
     if (methodId == 0 || methodId > METHOD_COUNT) {
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     ProtoReturnFunction pFunction = s_ProtoReturnFunctions[methodId - 1];
-    if (pFunction != nullptr) {
+    if (pFunction != NULL) {
         pFunction(pMessage, pContext);
     }
 }
@@ -568,21 +564,8 @@ nn::nex::MatchmakeExtensionProtocolClient::MatchmakeExtensionProtocolClient(unsi
     if (id != 0) {
         m_ProtocolId = id;
         MatchmakeExtensionProtocolClient* pResponder = new MatchmakeExtensionProtocolClient(0);
-        RVClientCore::GetInstanceInline()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
+        RVClientCore::GetInstance()->m_pProtocolRegistry->RegisterProtocol(id, pResponder);
     }
-}
-
-// 0x003CA5F0 slot 0x00
-// 0x003CA5E0 (deleting dtor)
-nn::nex::MatchmakeExtensionProtocolClient::~MatchmakeExtensionProtocolClient()
-{
-    // nothing to do
-}
-
-// 0x0072DEDC slot 0x54
-nn::nex::ClientProtocol* nn::nex::MatchmakeExtensionProtocolClient::CreateResponder() const
-{
-    return new MatchmakeExtensionProtocolClient(0);
 }
 
 } // namespace nex

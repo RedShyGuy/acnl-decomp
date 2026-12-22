@@ -16,8 +16,8 @@ class _DDL_UpdateMatchmakeSessionParam : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_UpdateMatchmakeSessionParam() : m_StructureVersion(REVISION), m_Attributes(0), m_ApplicationBuffer(0) {}
-    virtual ~_DDL_UpdateMatchmakeSessionParam(); // 0x003CB0B8 slot 0x00
-    // 0x003CB074 slot 0x04 (deleting dtor)
+    // 0x003CB074 (deleting dtor)
+    virtual ~_DDL_UpdateMatchmakeSessionParam() {} // 0x003CB0B8 slot 0x00
     // the highest revision of the structure
     static const u8 REVISION = 1;
     static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_UpdateMatchmakeSessionParam& data); // 0x003CAE2C (name is ours)

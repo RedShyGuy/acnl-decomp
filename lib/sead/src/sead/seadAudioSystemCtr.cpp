@@ -32,9 +32,9 @@ inline nw::snd::AuxBus toNwAuxBus(AudioGlobal::AuxBus bus)
 // 0x0012C8A0 (name is ours)
 sead::AudioSystemCtr::AudioSystemCtr()
     : AudioSystem(), hostio::Node(), mSoundThreadPriority(4), mTaskThreadPriority(3), mSoundThreadStackSize(16384),
-      mTaskThreadStackSize(16384), mHeap(nullptr), mWorkMem(nullptr), mWorkMemSize(0), mSoundThreadCoreNo(0),
+      mTaskThreadStackSize(16384), mHeap(NULL), mWorkMem(NULL), mWorkMemSize(0), mSoundThreadCoreNo(0),
       mEnableSoundThread(true), mEnableGetSoundThreadTick(false), mSoundThreadProfileCount(-1),
-      mEnableUserThread(true), mParam(), mIsInitialized(false), mDriverCommandMem(nullptr),
+      mEnableUserThread(true), mParam(), mIsInitialized(false), mDriverCommandMem(NULL),
       mIsSplitInitialize(false), mIsSoundSystemInitialized(false), mFrameCallbacks(), mCriticalSection()
 {
     mFrameCallbacks.initOffset(offsetof(FrameCallback, mNode));
@@ -187,7 +187,7 @@ void sead::AudioSystemCtr::clearFrameCallbacks()
     mFrameCallbacks.clear();
     mCriticalSection.unlock();
     nw::snd::internal::driver::SoundThread& thread = nw::snd::internal::driver::SoundThread::GetInstance();
-    thread.m_pUserCallback = nullptr;
+    thread.m_pUserCallback = NULL;
     nn::os::detail::DataMemoryBarrier();
     thread.m_UserCallbackArg = 0;
 }
@@ -218,7 +218,7 @@ void sead::AudioSystemCtr::removeFrameCallback(FrameCallback* callback)
     mCriticalSection.unlock();
     if (mFrameCallbacks.mCount == 0) {
         nw::snd::internal::driver::SoundThread& thread = nw::snd::internal::driver::SoundThread::GetInstance();
-        thread.m_pUserCallback = nullptr;
+        thread.m_pUserCallback = NULL;
         nn::os::detail::DataMemoryBarrier();
         thread.m_UserCallbackArg = 0;
     }
@@ -229,13 +229,13 @@ void sead::AudioSystemCtr::finalize()
 {
     nw::snd::SoundSystem::Finalize();
     finalizeDsp_();
-    if (mWorkMem != nullptr) {
+    if (mWorkMem != NULL) {
         delete[] static_cast<u8*>(mWorkMem);
-        mWorkMem = nullptr;
+        mWorkMem = NULL;
     }
-    if (mDriverCommandMem != nullptr) {
+    if (mDriverCommandMem != NULL) {
         delete[] static_cast<u8*>(mDriverCommandMem);
-        mDriverCommandMem = nullptr;
+        mDriverCommandMem = NULL;
     }
     mIsInitialized = false;
     mIsSoundSystemInitialized = false;

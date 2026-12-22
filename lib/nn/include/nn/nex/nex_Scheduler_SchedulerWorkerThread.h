@@ -12,7 +12,7 @@ class nn::nex::Scheduler::SchedulerWorkerThread : public ::nn::nex::WorkerThread
 {
 public:
     // (inline)
-    SchedulerWorkerThread() : m_pScheduler(nullptr) {}
+    SchedulerWorkerThread() : m_pScheduler(NULL) {}
     virtual ~SchedulerWorkerThread(); // 0x0036FA3C slot 0x00
     // 0x003D879C slot 0x04 (deleting dtor)
     // the thread uses the context of the scheduler

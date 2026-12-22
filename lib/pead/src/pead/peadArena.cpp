@@ -8,13 +8,13 @@ bool Arena::s_IsDeviceMemoryUsed = false;
 void pead::Arena::destroy()
 {
     mSize = 0;
-    mStart = nullptr;
+    mStart = NULL;
     s_IsDeviceMemoryUsed = false;
     mInitialized = false;
 }
 
 // 0x0053B89C (name after sead)
-pead::Arena::Arena() : mStart(nullptr), mSize(0), mInitialized(false)
+pead::Arena::Arena() : mStart(NULL), mSize(0), mInitialized(false)
 {
 }
 

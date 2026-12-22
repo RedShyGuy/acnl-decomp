@@ -62,7 +62,7 @@ const s32 ROOM_UNITS_1 = 8;
 const u32 NO_POSITION = 0xFFFFFFFF;
 
 // the node looks pressed
-DECOMP_ALWAYS_INLINE void ShowPressed(MyDesignDragIconNode& node)
+inline void ShowPressed(MyDesignDragIconNode& node)
 {
     node.m_IsPressed = true;
     node.Animate(node.m_TouchOk, node.m_IsPressed);
@@ -97,7 +97,7 @@ const BsMenuMyDesignDreamPresent::Info BsMenuMyDesignDreamPresent::s_StateInfos[
 };
 
 // (inline in Trans_PresentIn and Trans_ChangePage)
-DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::UpdatePageTexts()
+inline void BsMenuMyDesignDreamPresent::UpdatePageTexts()
 {
     script::WordNumDigit word;
     word.Func312CD4(m_Page, 10, 10, 4);
@@ -109,7 +109,7 @@ DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::UpdatePageTexts()
 }
 
 // (inline in CollectHouseDesigns)
-DECOMP_ALWAYS_INLINE void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgName* item)
+inline void BsMenuMyDesignDreamPresent::AddItemDesign(const SvFgName* item)
 {
     if (item->IsEmpty()) {
         return;

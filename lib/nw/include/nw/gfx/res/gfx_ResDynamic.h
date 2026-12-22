@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "nn/math/math_MTX34.h"
@@ -29,7 +29,7 @@ inline void SetupDynamicResSceneObject(ResSceneObjectData* pResource, u32 typeIn
     pResource->typeInfo = typeInfo;
     pResource->userDataCount = 0;
     pResource->userDataDic.m_Offset = 0;
-    if (name != nullptr) {
+    if (name != NULL) {
         u32 length = std::strlen(name);
         if (length >= DYNAMIC_RESOURCE_NAME_MAX) {
             length = DYNAMIC_RESOURCE_NAME_MAX;
@@ -71,7 +71,7 @@ inline ResReferenceLookupTableData* CreateDynamicReferenceLut(os::IAllocator* pA
 // (inline) the name of a dynamic resource freed with the resource
 inline void DestroyDynamicResSceneObject(os::IAllocator* pAllocator, ResSceneObjectData* pResource)
 {
-    if (pResource->name.ToPtr() != nullptr) {
+    if (pResource->name.ToPtr() != NULL) {
         pAllocator->Free(pResource->name.ToPtr());
     }
     pAllocator->Free(pResource);

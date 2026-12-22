@@ -39,7 +39,11 @@ public:
     NexProcessHostMigrationJob(); // 0x0040F8C8
     virtual ~NexProcessHostMigrationJob(); // 0x0040F9FC slot 0x00
     // 0x0040F9EC slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x0072F85C slot 0x14
+    // 0x0072F85C slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     virtual bool IsFatalErrorOccur(); // 0x0040D240 slot 0x1C
     virtual void vf_0x20(); // 0x0040DEF8 slot 0x20
     virtual bool IsValidHostMigrationSetting(); // 0x0040DE98 slot 0x24

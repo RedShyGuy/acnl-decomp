@@ -29,7 +29,7 @@ public:
         TKey key = TQuantizer()(depth);
         const res::ResMeshData* pMesh = element.m_Mesh.ptr();
         Model* pModel = element.m_pModel;
-        if (pMesh != nullptr && pModel != nullptr) {
+        if (pMesh != NULL && pModel != NULL) {
             const Material* pMaterial = pModel->GetMaterial(pMesh->materialIndex);
             const u32 id = pMaterial->GetOriginal().ptr()->renderKeyId;
             const u32 owner = static_cast<u32>((static_cast<u64>(reinterpret_cast<uintptr_t>(pMaterial->GetOwner())) >> 2) & 7);

@@ -6,16 +6,16 @@
 // 0x0049A9E0 | nintendogs:bytes [tier A]
 nw::gfx::HemiSphereLight* nw::gfx::HemiSphereLight::DynamicBuilder::Create(os::IAllocator* pAllocator)
 {
-    res::ResHemiSphereLightData* pResource = CreateResHemiSphereLight(pAllocator, nullptr);
+    res::ResHemiSphereLightData* pResource = CreateResHemiSphereLight(pAllocator, NULL);
     void* pMemory = pAllocator->Alloc(sizeof(HemiSphereLight), 4);
-    HemiSphereLight* pLight = nullptr;
-    if (pMemory != nullptr) {
+    HemiSphereLight* pLight = NULL;
+    if (pMemory != NULL) {
         // the light frees the resource
         pLight = new (pMemory) HemiSphereLight(pAllocator, res::ResTransformNode(pResource), m_Description, pResource, pAllocator);
-        pResource = nullptr;
+        pResource = NULL;
     }
     pLight->Initialize(pAllocator);
-    if (pResource != nullptr) {
+    if (pResource != NULL) {
         res::DestroyDynamicResSceneObject(pAllocator, pResource);
     }
     return pLight;

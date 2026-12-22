@@ -75,7 +75,7 @@ bool IsRetryable(nn::Result result)
 
 // 0x004674BC (name is ours)
 // writes the list; the file is made again if it is missing or has the wrong size
-DECOMP_NOINLINE nn::Result Save()
+nn::Result Save()
 {
     nn::fs::FileOutputStream stream;
     if (nn::fs::MountSharedExtSaveData(s_MountName, SAVE_ID).IsFailure()) {
@@ -115,7 +115,7 @@ DECOMP_NOINLINE nn::Result Save()
 
 // 0x00467724 (name is ours)
 // reads the list; an empty list if it cannot be read
-DECOMP_NOINLINE nn::Result Load(bool unused)
+nn::Result Load(bool unused)
 {
     nn::fs::FileInputStream stream;
     bool isInvalid = true;

@@ -21,7 +21,11 @@ public:
     RelayRouteManageJob(); // 0x0043A6C4 | fefates:bytes [tier B]
     virtual ~RelayRouteManageJob(); // 0x0043A904 slot 0x00
     // 0x0043A860 slot 0x04 | fefates:bytes (deleting dtor)
-    virtual void Trace(unsigned long long flag) const; // 0x00733928 slot 0x14
+    // 0x00733928 slot 0x14
+    virtual void Trace(unsigned long long flag) const
+    {
+        // empty (in the original too)
+    }
 
     // false if the job runs or the report is not newer
     bool Startup(nn::pia::StationIndex stationIndex, unsigned int version, unsigned int sequence); // 0x0043A5EC | fefates:bytes [tier B]

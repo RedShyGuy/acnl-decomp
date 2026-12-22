@@ -176,7 +176,7 @@ public:
     static void SStopBarcarolleAndClear(); // 0x00583A64
     static s32 SGetBarcarolleFrames(); // 0x00583A8C
     // (the first two arguments are not used) the low byte 1: a song of Kapp'n packed as kind << 24 | variation << 16 | song << 8
-    DECOMP_NOINLINE static void SPlayBarcarollePacked(u32 param); // 0x00583ABC
+    static void SPlayBarcarollePacked(u32 param); // 0x00583ABC
     static void SCreateBarcarolle(); // 0x00583AE4
     static void SDestroyBarcarolle(); // 0x00583B0C
     static void SPlayBarcarolleSecond(); // 0x00583B28
@@ -326,7 +326,7 @@ public:
     static bool s_IsLiveRequested;
 
     // a pause reason other than 0x20 (and other than 0x10 alone) is set
-    DECOMP_EMIT_COPY bool IsPaused() const // 0x007680A0
+    bool IsPaused() const // 0x007680A0
     {
         u32 flags = m_PauseFlags;
         if (flags & PAUSE_FLAG_20) {
@@ -338,7 +338,7 @@ public:
         return flags != 0;
     }
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE nw::snd::SoundPlayer* GetSoundPlayer(u32 index) // 0x00767F20
+    nw::snd::SoundPlayer* GetSoundPlayer(u32 index) // 0x00767F20
     {
         return m_pSoundPlayers[index];
     }
@@ -355,7 +355,7 @@ public:
     bool StartSoundChecked(nw::snd::SoundHandle* handle, u32 soundId); // 0x006B4CC0
     bool ReadSoundInfo(nw::snd::SoundArchive::SoundInfo* info, u32 soundId); // 0x0013CFDC
     // the user parameter of the sound (0: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 ReadSoundUserParam(u32 soundId); // 0x00767E80
+    u32 ReadSoundUserParam(u32 soundId); // 0x00767E80
     // the root of the external files of the archive (rom:/Sound/ or patch://Sound/)
     void SetExternalFileRoot(bool isRom); // 0x006B315C
     // a volume of SoundVolumeMgr (after the initialization)
@@ -368,12 +368,12 @@ public:
     // a handle that holds the sound (the one that has it already, else a free one; NULL: none)
     sead::SoundHandle* HoldSound(u32 soundId); // 0x006B28EC
     // stops the sound in all handles
-    DECOMP_NOINLINE void StopHeldSound(u32 soundId); // 0x006B29BC
+    void StopHeldSound(u32 soundId); // 0x006B29BC
     // the system sounds and the animal speech silent (or back)
     void MuteSystemAndSpeech(bool isMute); // 0x006B2A78
     // pauses the players of the reason (s_PlayerPauseMasks) and the sounds that pause with it
-    DECOMP_NOINLINE void Pause(u32 flag); // 0x006B2B0C
-    DECOMP_NOINLINE void Unpause(u32 flag); // 0x006B3024
+    void Pause(u32 flag); // 0x006B2B0C
+    void Unpause(u32 flag); // 0x006B3024
     void Pause2(); // 0x006B2BB4
     void Unpause2(); // 0x006B30CC
     void Pause10(); // 0x006B29A4
@@ -383,16 +383,16 @@ public:
     void PauseHard(bool isStop); // 0x006B3F74
     // undoes PauseHard
     void UnpauseHard(); // 0x006B3FEC
-    DECOMP_NOINLINE void PauseSounds(u32 flag); // 0x006B37B8
-    DECOMP_NOINLINE void UnpauseSounds(u32 flag); // 0x006B3ED4
+    void PauseSounds(u32 flag); // 0x006B37B8
+    void UnpauseSounds(u32 flag); // 0x006B3ED4
     // the sound group of the stage into data heap 5 and its extra group into heap 4
     void LoadStageGroups(stage::Name stage); // 0x006B2D94
     // a system sound (SE_SYS_*) in a free handle; quick repeats get lower volumes and pitches
     void PlaySystemSound(u32 soundId, f32 pan); // 0x006B2C00
     // the pan of a system sound (0 for the centered ones, else 0.8 of the clamped pan)
-    DECOMP_NOINLINE f32 GetSystemSoundPan(u32 soundId, f32 pan); // 0x006B3C54
+    f32 GetSystemSoundPan(u32 soundId, f32 pan); // 0x006B3C54
     // what a system sound does to other sounds
-    DECOMP_NOINLINE void OnSystemSoundStarted(u32 soundId); // 0x006B4014
+    void OnSystemSoundStarted(u32 soundId); // 0x006B4014
     // SE_SYS_EDIT_PREVIEW_ACTIVE when the position changed
     void PlayEditPreview(const f32* pos, f32 pan); // 0x006B30EC
     // the melody of a character while nothing pauses the sounds
@@ -418,9 +418,9 @@ public:
     // the train in the distance, by the position of the player (only at night)
     void UpdateTrainFaraway(const nn::math::VEC3* pos); // 0x006B3D44
     // 0 no outside sounds, 1 outdoors, 2 indoors
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetStageSoundKind(stage::Name stage); // 0x00767F38
+    s32 GetStageSoundKind(stage::Name stage); // 0x00767F38
     // data is being loaded into a stage heap
-    DECOMP_EMIT_COPY bool IsLoadingStageGroup(); // 0x00768060
+    bool IsLoadingStageGroup(); // 0x00768060
     // the system sounds of the Puzzle League game: the value goes into sequence variable 15 (and 14)
     void PlayPanelBreak(u32 size, s16 chain, s16 value, f32 pan); // 0x006B4320
     void PlayCandyBreak(s16 chain, s16 value, f32 pan); // 0x006B41D8
@@ -431,9 +431,9 @@ public:
     // the sound of a furniture model that is moved, by the speed
     void PlayFurnitureMove(f32 speed); // 0x006B4C08
     // false: the system sound must not start (the event mute, another sound in front of it, played a moment ago)
-    DECOMP_NOINLINE bool CanPlaySystemSound(u32 soundId); // 0x006B48A0
+    bool CanPlaySystemSound(u32 soundId); // 0x006B48A0
     // PlaySystemSound with the test of CanPlaySystemSound and the history
-    DECOMP_NOINLINE void PlaySystemSoundChecked(u32 soundId, f32 pan); // 0x006B566C
+    void PlaySystemSoundChecked(u32 soundId, f32 pan); // 0x006B566C
     void PlaySystemSoundChecked(u32 soundId, s16 value, f32 pan); // 0x006B5788
     // the time chime and the shared objects off (players 4 and 17 at 0)
     void MuteForEvent(bool isMute, s32 frames); // 0x006B4514
@@ -466,18 +466,18 @@ public:
     // the sound prepared in a free handle
     void PrepareSoundInFreeHandle(u32 soundId); // 0x006B5984
     // the playable sounds of PLAYER_SE_HANIWA
-    DECOMP_EMIT_COPY s32 GetHaniwaPlayableCount() const // 0x00768054
+    s32 GetHaniwaPlayableCount() const // 0x00768054
     {
         return m_pSoundPlayers[13]->m_PlayableCount;
     }
     // the stage heaps 2 and 3 exist (false before the initialization)
-    DECOMP_EMIT_COPY bool HasHeaps23(); // 0x00767EA4
+    bool HasHeaps23(); // 0x00767EA4
     // the parameters of a sound from the archive
     void ReadSoundParam(SoundParam* param, u32 soundId); // 0x006B3A58
     // the time of the game is at night (before 7:00 or from 19:00)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsNight(); // 0x00767EF0
+    bool IsNight(); // 0x00767EF0
     // y0..y1 for x in x0..x1 (y0 if x0 == x1)
-    DECOMP_NOINLINE static f32 Lerp(s32 x, s32 x0, s32 x1, f32 y0, f32 y1); // 0x006B55F8
+    static f32 Lerp(s32 x, s32 x0, s32 x1, f32 y0, f32 y1); // 0x006B55F8
     // a flag of the BGM manager (until SoundBgmMgr is written)
     bool IsBgmFlag14() const { return m_BgmMgr.m_State != 0; }
 

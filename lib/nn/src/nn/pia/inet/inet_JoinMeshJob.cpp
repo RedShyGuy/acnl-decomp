@@ -50,7 +50,7 @@ bool nn::pia::inet::JoinMeshJob::StartupImpl()
 nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitBandWidthCheck()
 {
     transport::BandwidthCheckerProtocol* pChecker = session::Mesh::s_pInstance->m_pBandwidthCheckerProtocol;
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         pChecker->Cancel();
         SetLeaveStep();
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
@@ -86,15 +86,15 @@ nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::StartBandWidthCheck()
         }
         transport::StationConnectionInfoTable::s_pInstance->Trace(TABLE_TRACE_FLAG);
         // the check goes to a station of the response from its end, not the own one
-        transport::Station* pStation = nullptr;
+        transport::Station* pStation = NULL;
         for (u32 i = 2; i <= m_StationNum; i++) {
             pStation = transport::StationConnectionInfoTable::s_pInstance->GetStation(m_pStationConnectionInfos[m_StationNum - i]);
-            if (pStation != nullptr && pStation->m_StationIndex != STATION_INDEX_UNIDENTIFIED &&
+            if (pStation != NULL && pStation->m_StationIndex != STATION_INDEX_UNIDENTIFIED &&
                 pStation->m_StationIndex != session::Mesh::s_pInstance->m_LocalStationIndex) {
                 break;
             }
         }
-        if (pStation == nullptr) {
+        if (pStation == NULL) {
             SetStep(&JoinMeshJob::WaitBandWidthCheck, "JoinMeshJob::WaitBandWidthCheck");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
@@ -107,7 +107,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::StartBandWidthCheck()
 // 0x003E2B1C
 nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckKickoutJob()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         SetLeaveStep();
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -124,7 +124,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckKickoutJob()
 // 0x003E2C88
 nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckHostConnection()
 {
-    if (m_pCallContext != nullptr && m_pCallContext->IsCancelRequested()) {
+    if (m_pCallContext != NULL && m_pCallContext->IsCancelRequested()) {
         SetLeaveStep();
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
@@ -136,7 +136,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::JoinMeshJob::WaitCheckHostConnecti
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     transport::Station* pHost = transport::StationManager::s_pInstance->GetStation(session::Mesh::s_pInstance->m_HostStationIndex);
-    if (pHost == nullptr || pHost->m_State != transport::Station::STATION_STATE_CONNECTED) {
+    if (pHost == NULL || pHost->m_State != transport::Station::STATION_STATE_CONNECTED) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     SetStep(&JoinMeshJob::CompleteProcess, "JoinMeshJob::CompleteProcess");

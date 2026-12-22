@@ -54,7 +54,7 @@ void NpcPermitBitMgr::AgreeHost(NpcPlayerBits* bits, const NpcNetPacketMgr::Pack
     record->state = NpcNetPacketMgr::STATE_3;
     record->counter++;
     netgame::UpdateState(stateId, record, false);
-    NpcNetPacketMgr::Packet reply = {};
+    NpcNetPacketMgr::Packet reply = {0};
     reply.command = NpcNetPacketMgr::COMMAND_STATE_3;
     reply.counter = record->counter;
     reply.SetIndex(packet->GetIndex());
@@ -84,7 +84,7 @@ void NpcPermitBitMgr::AgreeReset(NpcPlayerBits* bits, const NpcNetPacketMgr::Pac
     netgame::UpdateState(stateId, record, true);
     bits->bits = 0;
     mgr->m_Flags[index < NpcNetPacketMgr::RECORD_NUM ? index : 0].bits &= ~1;
-    NpcNetPacketMgr::Packet reply = {};
+    NpcNetPacketMgr::Packet reply = {0};
     reply.command = NpcNetPacketMgr::COMMAND_RESET_DONE;
     reply.SetIndex(index);
     reply.player = netgame::GetMyPlayerNo();
@@ -95,7 +95,7 @@ void NpcPermitBitMgr::AgreeReset(NpcPlayerBits* bits, const NpcNetPacketMgr::Pac
 void NpcPermitBitMgr::SendTime(NpcPlayerBits* /* bits */, const NpcNetPacketMgr::Packet* packet)
 {
     const u8 index = packet->GetIndex();
-    NpcNetPacketMgr::Packet reply = {};
+    NpcNetPacketMgr::Packet reply = {0};
     reply.command = NpcNetPacketMgr::COMMAND_TIME;
     reply.SetIndex(index);
     reply.player = netgame::GetMyPlayerNo();

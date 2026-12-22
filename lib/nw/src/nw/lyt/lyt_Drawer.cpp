@@ -1,7 +1,8 @@
 #include "nw/lyt/lyt_Drawer.h"
 
-#include <cstring>
+#include <string.h>
 
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_Registers.h"
 #include "nn/gx/detail/gx_Context.h"
 #include "nn/math/math_ARMv6.h"
@@ -17,17 +18,10 @@
 namespace nw {
 namespace lyt {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters,
-// consecutive registers (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0, bool isConsecutive = false)
-{
-    return reg | (mask << 16) | (extraCount << 20) | (isConsecutive ? 0x80000000 : 0);
-}
-
 // the header of the five registers of a texture combiner stage
-constexpr u32 TexEnvHeader(u32 sourceReg)
+inline u32 TexEnvHeader(u32 sourceReg)
 {
-    return Header(sourceReg, 0xF, 4, true);
+    return PICA_COMMAND_HEADER_SEQUENCE(sourceReg, 0xF, 4);
 }
 
 // the commands of a texture combiner stage (struct and names are ours)
@@ -109,20 +103,20 @@ TexEnvOneTexture s_TexEnvOneTexture = {
 // the texture units as set (only changed textures are sent again)
 // 0x00982754 (name is ours)
 TexUnitCommand s_TexUnitCommands[Material::TEXMAP_MAX] = {
-    {0x00000000, Header(REG_TEXUNIT0_DIM), 0x00000000, Header(REG_TEXUNIT0_ADDR1), 0x00000000, Header(REG_TEXUNIT0_TYPE), 0x00000000,
-     Header(REG_TEXUNIT0_PARAM)},
-    {0x00000000, Header(REG_TEXUNIT1_DIM), 0x00000000, Header(REG_TEXUNIT1_ADDR), 0x00000000, Header(REG_TEXUNIT1_TYPE), 0x00000000,
-     Header(REG_TEXUNIT1_PARAM)},
-    {0x00000000, Header(REG_TEXUNIT2_DIM), 0x00000000, Header(REG_TEXUNIT2_ADDR), 0x00000000, Header(REG_TEXUNIT2_TYPE), 0x00000000,
-     Header(REG_TEXUNIT2_PARAM)},
+    {0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT0_DIM), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT0_ADDR1), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT0_TYPE), 0x00000000,
+     PICA_COMMAND_HEADER(REG_TEXUNIT0_PARAM)},
+    {0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT1_DIM), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT1_ADDR), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT1_TYPE), 0x00000000,
+     PICA_COMMAND_HEADER(REG_TEXUNIT1_PARAM)},
+    {0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT2_DIM), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT2_ADDR), 0x00000000, PICA_COMMAND_HEADER(REG_TEXUNIT2_TYPE), 0x00000000,
+     PICA_COMMAND_HEADER(REG_TEXUNIT2_PARAM)},
 };
 // 0x009827B4 (name is ours)
 TexEnvTwoTextures s_TexEnvTwoTextures = {
     {0x0E430E43, TexEnvHeader(REG_TEXENV3_SOURCE), 0x00000200, 0x00040004, ut::Color8(0, 0, 0, 0), 0x00000000},
     {0x0FDE0FDE, TexEnvHeader(REG_TEXENV4_SOURCE), 0x00000000, 0x00040004, ut::Color8(0xFF, 0xFF, 0xFF, 0xFF), 0x00000000},
-    {ut::Color8(0, 0, 0, 0), Header(REG_TEXENV_BUFFER_COLOR)},
+    {ut::Color8(0, 0, 0, 0), PICA_COMMAND_HEADER(REG_TEXENV_BUFFER_COLOR)},
     {0x0FF00FF0, TexEnvHeader(REG_TEXENV5_SOURCE), 0x00000000, 0x00010001, ut::Color8(0, 0, 0, 0), 0x00000000},
-    {0x00000000, Header(REG_TEXENV_UPDATE_BUFFER, 0x2)},
+    {0x00000000, PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x2)},
 };
 // 0x0098280C (name is ours)
 TexEnvThreeTextures s_TexEnvThreeTextures = {
@@ -130,9 +124,9 @@ TexEnvThreeTextures s_TexEnvThreeTextures = {
     {0x0FE40FE4, TexEnvHeader(REG_TEXENV2_SOURCE), 0x000600C0, 0x00080008, ut::Color8(0, 0, 0, 0), 0x00000000},
     {0x0FE50FE5, TexEnvHeader(REG_TEXENV3_SOURCE), 0x00040080, 0x00080008, ut::Color8(0, 0, 0, 0), 0x00000000},
     {0x0FDE0FDE, TexEnvHeader(REG_TEXENV4_SOURCE), 0x00000000, 0x00040004, ut::Color8(0xFF, 0xFF, 0xFF, 0xFF), 0x00000000},
-    {ut::Color8(0, 0, 0, 0), Header(REG_TEXENV_BUFFER_COLOR)},
+    {ut::Color8(0, 0, 0, 0), PICA_COMMAND_HEADER(REG_TEXENV_BUFFER_COLOR)},
     {0x0FF00FF0, TexEnvHeader(REG_TEXENV5_SOURCE), 0x00000000, 0x00010001, ut::Color8(0, 0, 0, 0), 0x00000000},
-    {0x00000000, Header(REG_TEXENV_UPDATE_BUFFER, 0x2)},
+    {0x00000000, PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x2)},
 };
 
 // the source of a stage that passes the previous result
@@ -140,13 +134,13 @@ const u32 TEXENV_SOURCE_PASS = 0x0EEF0EEF;
 
 // 0x004D8484 (name is ours)
 // the current command list of gx
-DECOMP_NOINLINE u32* GetCommandBufferCurrent()
+u32* GetCommandBufferCurrent()
 {
     return nn::gx::detail::s_pCommandBufferCurrent;
 }
 
 // 0x004D84E4 (name is ours)
-DECOMP_NOINLINE void SetCommandBufferCurrent(u32* pCommand)
+void SetCommandBufferCurrent(u32* pCommand)
 {
     nn::gx::detail::s_pCommandBufferCurrent = pCommand;
 }
@@ -197,7 +191,7 @@ u32* nw::lyt::Drawer::DrawBegin(u32* pCommand, u32 flags)
     m_Unknown0x694 = 0;
     m_TexEnvMode = TEXENV_MODE_UNKNOWN;
     m_IsBlendDefault = true;
-    pCommand = SetUpTextures(pCommand, nullptr, false);
+    pCommand = SetUpTextures(pCommand, NULL, false);
     return RectDrawer::DrawBegin(pCommand, flags);
 }
 
@@ -219,9 +213,9 @@ u32* nw::lyt::Drawer::DrawEnd(u32* pCommand, u32 flags)
 // 0x004B8AEC | nintendogs:callseq [tier A]
 void nw::lyt::Drawer::Initialize(GraphicsResource& graphicsResource, void* pBuffer)
 {
-    const u32 size = GetCommandBufferSize(graphicsResource.m_pRectDrawerShader) + (pBuffer != nullptr ? 0 : VERTEX_BUFFER_SIZE);
+    const u32 size = GetCommandBufferSize(graphicsResource.m_pRectDrawerShader) + (pBuffer != NULL ? 0 : VERTEX_BUFFER_SIZE);
     void* pMem = Layout::AllocDeviceMemory(size, 4);
-    if (pBuffer != nullptr) {
+    if (pBuffer != NULL) {
         RectDrawer::Initialize(pBuffer, pMem, graphicsResource.m_pRectDrawerShader, graphicsResource.m_RectDrawerShaderSize);
     } else {
         RectDrawer::Initialize(pMem, graphicsResource.m_pRectDrawerShader, graphicsResource.m_RectDrawerShaderSize);
@@ -249,7 +243,7 @@ void nw::lyt::Drawer::DrawBegin(const DrawInfo& drawInfo, u32 flags)
 void nw::lyt::Drawer::Draw(Layout* pLayout, DrawInfo& drawInfo)
 {
     u32* pCommand = GetCommandBufferCurrent();
-    if (pLayout != nullptr && pLayout->m_pRootPane != nullptr && pLayout->m_pRootPane->IsVisible()) {
+    if (pLayout != NULL && pLayout->m_pRootPane != NULL && pLayout->m_pRootPane->IsVisible()) {
         pCommand = pLayout->m_pRootPane->MakeUniformData(pCommand, drawInfo, *this);
     }
     SetCommandBufferCurrent(pCommand);
@@ -274,23 +268,23 @@ u32* nw::lyt::Drawer::SetUpTexEnv(u32* pCommand, const Material* pMaterial)
         }
         m_IsAlphaTestDefault = false;
         *pCommand++ = 1;
-        *pCommand++ = Header(REG_FRAMEBUFFER_FLUSH);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH);
         isFlushed = true;
         // the register values of the alpha test functions (ARMCC's initializer: 0x008C2754)
         const u32 alphaTestFuncs[8] = {0, 4, 5, 2, 3, 7, 6, 1};
         const AlphaCompare* pAlphaCompare = pMaterial->GetAlphaComparePtr();
         const u32 ref = static_cast<u32>(pAlphaCompare->ref * 255.0f + 0.5f);
         *pCommand++ = 1 | (alphaTestFuncs[pAlphaCompare->func] << 4) | ((ref & 0xFF) << 8);
-        *pCommand++ = Header(REG_FRAGOP_ALPHA_TEST);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_FRAGOP_ALPHA_TEST);
     } else if (!m_IsAlphaTestDefault) {
         if (m_VertexIndexCount != 0) {
             pCommand = UniformAndDraw(pCommand);
         }
         m_IsAlphaTestDefault = true;
         *pCommand++ = 1;
-        *pCommand++ = Header(REG_FRAMEBUFFER_FLUSH);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH);
         *pCommand++ = 0x61;
-        *pCommand++ = Header(REG_FRAGOP_ALPHA_TEST);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_FRAGOP_ALPHA_TEST);
         isFlushed = true;
     }
 
@@ -302,7 +296,7 @@ u32* nw::lyt::Drawer::SetUpTexEnv(u32* pCommand, const Material* pMaterial)
         m_IsBlendDefault = false;
         if (!isFlushed) {
             *pCommand++ = 1;
-            *pCommand++ = Header(REG_FRAMEBUFFER_FLUSH);
+            *pCommand++ = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH);
         }
         pCommand = SetUpBlendMode(pCommand, pMaterial);
     } else if (!m_IsBlendDefault) {
@@ -312,12 +306,12 @@ u32* nw::lyt::Drawer::SetUpTexEnv(u32* pCommand, const Material* pMaterial)
         m_IsBlendDefault = true;
         if (!isFlushed) {
             *pCommand++ = 1;
-            *pCommand++ = Header(REG_FRAMEBUFFER_FLUSH);
+            *pCommand++ = PICA_COMMAND_HEADER(REG_FRAMEBUFFER_FLUSH);
         }
         // the default blending: source alpha (ARMCC's initializer: 0x008C25B4)
         const u32 blendDefaultCommands[] = {
-            0x00E40100, Header(REG_COLOR_OPERATION),
-            0x76760000, Header(REG_BLEND_FUNC),
+            0x00E40100, PICA_COMMAND_HEADER(REG_COLOR_OPERATION),
+            0x76760000, PICA_COMMAND_HEADER(REG_BLEND_FUNC),
         };
         std::memcpy(pCommand, blendDefaultCommands, sizeof(blendDefaultCommands));
         pCommand += sizeof(blendDefaultCommands) / sizeof(u32);
@@ -350,7 +344,7 @@ u32* nw::lyt::Drawer::SetUpTexEnv(u32* pCommand, const Material* pMaterial)
             }
             s_TexEnvNoTexture.stage5.color = white;
             *pCommand++ = ColorToU32Raw(white);
-            *pCommand++ = Header(REG_TEXENV5_COLOR);
+            *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV5_COLOR);
         }
         break;
     }
@@ -373,9 +367,9 @@ u32* nw::lyt::Drawer::SetUpTexEnv(u32* pCommand, const Material* pMaterial)
             s_TexEnvOneTexture.stage3.color = black;
             s_TexEnvOneTexture.stage4.color = white;
             *pCommand++ = ColorToU32Raw(black);
-            *pCommand++ = Header(REG_TEXENV3_COLOR);
+            *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV3_COLOR);
             *pCommand++ = ColorToU32Raw(s_TexEnvOneTexture.stage4.color);
-            *pCommand++ = Header(REG_TEXENV4_COLOR);
+            *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV4_COLOR);
         }
         break;
     }
@@ -425,14 +419,14 @@ u32* nw::lyt::Drawer::SetUpTextBox(u32* pCommand, const TextBox* pTextBox, const
     writer.m_ColorMappingMax = pMaterial->m_Colors[Material::MATCOLOR_WHITE];
     writer.m_Alpha = pTextBox->m_GlbAlpha;
     pCommand = writer.UseCommandBuffer(pCommand, this);
-    writer.m_pDispStringBuffer = nullptr;
-    return SetUpTextures(pCommand, nullptr, true);
+    writer.m_pDispStringBuffer = NULL;
+    return SetUpTextures(pCommand, NULL, true);
 }
 
 // 0x004B910C | nintendogs:callseq-callee [tier A]
-DECOMP_NOINLINE u32* nw::lyt::Drawer::SetUpTextures(u32* pCommand, const Material* pMaterial, bool isForce)
+u32* nw::lyt::Drawer::SetUpTextures(u32* pCommand, const Material* pMaterial, bool isForce)
 {
-    if (pMaterial == nullptr) {
+    if (pMaterial == NULL) {
         // the textures as set are forgotten
         s_TexUnitCommands[0].addr = 0;
         s_TexUnitCommands[1].addr = 0;
@@ -469,20 +463,20 @@ DECOMP_NOINLINE u32* nw::lyt::Drawer::SetUpTextures(u32* pCommand, const Materia
             pCommand = UniformAndDraw(pCommand);
         }
         // the texture unit config written with mask 0 (ARMCC's initializer: 0x008C25C4)
-        const u32 textureUnitResetCommand[] = {0x00000000, Header(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000};
+        const u32 textureUnitResetCommand[] = {0x00000000, PICA_COMMAND_HEADER_BURST(REG_TEXUNIT_CONFIG, 0x0, 2), 0x00000000, 0x00000000};
         std::memcpy(pCommand, textureUnitResetCommand, sizeof(textureUnitResetCommand));
         pCommand += sizeof(textureUnitResetCommand) / sizeof(u32);
     }
     const u32 texUnitConfig = texEnable | 0x11000;
     if (isNoQuad) {
         *pCommand++ = texEnable << 8;
-        *pCommand++ = Header(REG_SH_OUTATTR_CLOCK, 0x2);
+        *pCommand++ = PICA_COMMAND_HEADER_MASK(REG_SH_OUTATTR_CLOCK, 0x2);
         *pCommand++ = texUnitConfig;
-        *pCommand++ = Header(REG_TEXUNIT_CONFIG, 0xB);
+        *pCommand++ = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0xB);
     }
     if (isUpdate) {
         *pCommand++ = texUnitConfig;
-        *pCommand++ = Header(REG_TEXUNIT_CONFIG, 0x4);
+        *pCommand++ = PICA_COMMAND_HEADER_MASK(REG_TEXUNIT_CONFIG, 0x4);
     }
     if (isTexChanged) {
         std::memcpy(pCommand, s_TexUnitCommands, texNum * sizeof(TexUnitCommand));
@@ -497,8 +491,8 @@ u32* nw::lyt::Drawer::SetUpBlendMode(u32* pCommand, const Material* pMaterial)
     // ARMCC's initializers of the tables: 0x008C2690 - 0x008C2753
     // no blending
     const u32 blendNoneCommands[] = {
-        0x00E40100, Header(REG_COLOR_OPERATION),
-        0x01010000, Header(REG_BLEND_FUNC),
+        0x00E40100, PICA_COMMAND_HEADER(REG_COLOR_OPERATION),
+        0x01010000, PICA_COMMAND_HEADER(REG_BLEND_FUNC),
     };
     // the register values of the indices of BlendMode
     const u32 blendOps[4] = {0, 0, 1, 2};
@@ -506,14 +500,14 @@ u32* nw::lyt::Drawer::SetUpBlendMode(u32* pCommand, const Material* pMaterial)
     const u32 blendDstFactors[8] = {0, 1, 2, 3, 6, 7, 8, 9};
     // the blend commands (the value of the blend function is set)
     const u32 blendCommands[] = {
-        0x00E40100, Header(REG_COLOR_OPERATION),
-        0x00000000, Header(REG_BLEND_FUNC),
+        0x00E40100, PICA_COMMAND_HEADER(REG_COLOR_OPERATION),
+        0x00000000, PICA_COMMAND_HEADER(REG_BLEND_FUNC),
     };
     const u32 logicOps[17] = {0, 6, 0, 4, 3, 5, 7, 1, 8, 9, 10, 11, 12, 2, 13, 14, 15};
     // the logical operation commands (the operation is set)
     const u32 logicOpCommands[] = {
-        0x00E40000, Header(REG_COLOR_OPERATION),
-        0x00000000, Header(REG_LOGIC_OP),
+        0x00E40000, PICA_COMMAND_HEADER(REG_COLOR_OPERATION),
+        0x00000000, PICA_COMMAND_HEADER(REG_LOGIC_OP),
     };
 
     const BlendMode* pBlendMode = pMaterial->GetBlendModePtr();
@@ -587,7 +581,7 @@ u32* nw::lyt::Drawer::UniformAndDraw(u32* pCommand)
     // the index vectors of the quads
     const u32 count = m_VertexIndexCount;
     m_VertexIndexUniforms.firstData = m_VertexIndexUniforms.GetWord(0);
-    m_VertexIndexUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
+    m_VertexIndexUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, count * 4 - 1));
     m_VertexIndexUniforms.SetWord(count, 0);
     const u32 size = count * 4 * sizeof(u32) + 16;
     std::memcpy(pCommand, &m_VertexIndexUniforms, size);
@@ -602,7 +596,7 @@ u32* nw::lyt::Drawer::UniformAndDraw(u32* pCommand)
     if (m_TexCoordCount != 0) {
         const u32 texCoordCount = m_TexCoordCount;
         m_TexCoordUniforms.firstData = m_TexCoordUniforms.GetWord(0);
-        m_TexCoordUniforms.SetWord(0, Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, texCoordCount * 4 - 1));
+        m_TexCoordUniforms.SetWord(0, PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, texCoordCount * 4 - 1));
         m_TexCoordUniforms.SetWord(texCoordCount, 0);
         const u32 texCoordSize = texCoordCount * 4 * sizeof(u32) + 16;
         std::memcpy(pCommand, &m_TexCoordUniforms, texCoordSize);
@@ -614,11 +608,11 @@ u32* nw::lyt::Drawer::UniformAndDraw(u32* pCommand)
     const u32 vertexCount = m_VertexIndexCount * 6;
     const u32 offset = GetVertexIndexAddressOffset(vertexCount);
     *pCommand++ = m_TexCoordNum;
-    *pCommand++ = Header(REG_VSH_INTUNIFORM_I0);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_VSH_INTUNIFORM_I0);
     *pCommand++ = 0x80000000 | offset;
-    *pCommand++ = Header(REG_INDEXBUFFER_CONFIG);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_INDEXBUFFER_CONFIG);
     *pCommand++ = vertexCount;
-    *pCommand++ = Header(REG_NUMVERTICES);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_NUMVERTICES);
     const u32 drawCommandSize = 64;
     std::memcpy(pCommand, GetDrawCommands(), drawCommandSize);
     pCommand += drawCommandSize / sizeof(u32);
@@ -644,11 +638,11 @@ u32* nw::lyt::Drawer::SetUpTexEnvType2(u32* pCommand, const Material* pMaterial)
         s_TexEnvTwoTextures.stage4.color = white;
         s_TexEnvTwoTextures.bufferColor.color = black;
         *pCommand++ = ColorToU32Raw(c4);
-        *pCommand++ = Header(REG_TEXENV3_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV3_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvTwoTextures.stage4.color);
-        *pCommand++ = Header(REG_TEXENV4_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV4_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvTwoTextures.bufferColor.color);
-        *pCommand++ = Header(REG_TEXENV_BUFFER_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV_BUFFER_COLOR);
     }
     return pCommand;
 }
@@ -675,15 +669,15 @@ u32* nw::lyt::Drawer::SetUpTexEnvType3(u32* pCommand, const Material* pMaterial)
         s_TexEnvThreeTextures.stage4.color = white;
         s_TexEnvThreeTextures.bufferColor.color = black;
         *pCommand++ = ColorToU32Raw(c4);
-        *pCommand++ = Header(REG_TEXENV1_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV1_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvThreeTextures.stage2.color);
-        *pCommand++ = Header(REG_TEXENV2_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV2_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvThreeTextures.stage3.color);
-        *pCommand++ = Header(REG_TEXENV3_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV3_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvThreeTextures.stage4.color);
-        *pCommand++ = Header(REG_TEXENV4_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV4_COLOR);
         *pCommand++ = ColorToU32Raw(s_TexEnvThreeTextures.bufferColor.color);
-        *pCommand++ = Header(REG_TEXENV_BUFFER_COLOR);
+        *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV_BUFFER_COLOR);
     }
     return pCommand;
 }
@@ -762,9 +756,9 @@ u32* nw::lyt::Drawer::SetUpGLTexEnvUser(u32* pCommand, const Material* pMaterial
     }
 
     *pCommand++ = ColorToU32Raw(pMaterial->m_Colors[Material::MATCOLOR_BLACK]);
-    *pCommand++ = Header(REG_TEXENV_BUFFER_COLOR);
+    *pCommand++ = PICA_COMMAND_HEADER(REG_TEXENV_BUFFER_COLOR);
     *pCommand++ = updateBuffer;
-    *pCommand++ = Header(REG_TEXENV_UPDATE_BUFFER, 0x2);
+    *pCommand++ = PICA_COMMAND_HEADER_MASK(REG_TEXENV_UPDATE_BUFFER, 0x2);
     return pCommand;
 }
 

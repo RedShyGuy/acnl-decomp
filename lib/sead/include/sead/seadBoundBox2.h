@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "sead/seadVector2.h"
 
-#include <cfloat>
+#include <float.h>
 
 namespace sead {
 // Instantiations found in the binary:

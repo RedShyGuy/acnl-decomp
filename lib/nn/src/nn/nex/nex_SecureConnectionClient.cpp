@@ -27,7 +27,7 @@ bool nn::nex::SecureConnectionClient::ReplaceURL(nn::nex::ProtocolCallContext* p
 // 0x0039DB7C | fefates:bytes [tier B]
 void nn::nex::SecureConnectionClient::SendReport(unsigned int reportId, const void* pData, unsigned int size)
 {
-    if (pData == nullptr || size == 0) {
+    if (pData == NULL || size == 0) {
         return;
     }
     qBuffer data(0, 0);
@@ -48,10 +48,10 @@ void nn::nex::SecureConnectionClient::SendReport(unsigned int reportId, const vo
 void nn::nex::SecureConnectionClient::PrepareURLs(nn::nex::qList<nn::nex::StationURL>& urls)
 {
     Network::GetInstance()->GetStationURLs(urls);
-    StreamManager* pStreamManager = m_pDefaultCredentials != nullptr ? m_pDefaultCredentials->m_pStreamManager : nullptr;
+    StreamManager* pStreamManager = m_pDefaultCredentials != NULL ? m_pDefaultCredentials->m_pStreamManager : NULL;
     ConnectionOrientedStream* pStream = pStreamManager->m_pConnectionManager->m_StreamTable.FindStream(const_cast<wchar_t*>(L"prudp"));
-    for (qList<StationURL>::Node* pNode = urls.GetFirst(); !urls.IsEnd(pNode); pNode = pNode->m_pNext) {
-        StationURL& url = pNode->m_Value;
+    for (qList<StationURL>::iterator it = urls.begin(); it != urls.end(); ++it) {
+        StationURL& url = *it;
         url.SetStreamID(pStream->m_Port);
         url.SetNATMapping(0);
         url.SetNATFiltering(0);

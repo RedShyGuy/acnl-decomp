@@ -7,7 +7,7 @@ namespace internal {
 const nw::snd::internal::StreamSoundFile::DspAdpcmChannelInfo* nw::snd::internal::StreamSoundFile::ChannelInfo::GetDspAdpcmChannelInfo() const
 {
     if (adpcmInfo.typeId != TYPE_DSP_ADPCM_INFO) {
-        return nullptr;
+        return NULL;
     }
     return static_cast<const DspAdpcmChannelInfo*>(GetReferedPointer(this, adpcmInfo));
 }

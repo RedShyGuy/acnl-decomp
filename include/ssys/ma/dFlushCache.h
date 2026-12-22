@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "sead/seadCriticalSection.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace sead {
 class Heap;
@@ -41,7 +41,7 @@ public:
         }
 
         // the index of the first range that range overlaps or that lies behind it
-        DECOMP_EMIT_COPY DECOMP_NOINLINE u32 FindIndex(const Range& range) const // 0x0013D7C0
+        u32 FindIndex(const Range& range) const // 0x0013D7C0
         {
             if (m_Count == 0) {
                 return 0;
@@ -67,7 +67,7 @@ public:
             }
         }
         // the index of the range that contains address, or of the first range behind it
-        DECOMP_EMIT_COPY DECOMP_NOINLINE u32 FindStartIndex(const Range& range) const // 0x0013D6D0
+        u32 FindStartIndex(const Range& range) const // 0x0013D6D0
         {
             if (m_Count == 0) {
                 return 0;
@@ -94,7 +94,7 @@ public:
             }
         }
         // the index of the range that contains the end of range, or of the last range in front of it
-        DECOMP_EMIT_COPY DECOMP_NOINLINE u32 FindEndIndex(const Range& range) const // 0x0013D740
+        u32 FindEndIndex(const Range& range) const // 0x0013D740
         {
             u32 count = m_Count;
             if (count == 0) {
@@ -121,7 +121,7 @@ public:
                 }
             }
         }
-        DECOMP_EMIT_COPY DECOMP_NOINLINE bool Intersects(const Range& range) const // 0x00748D28
+        bool Intersects(const Range& range) const // 0x00748D28
         {
             const Range& found = m_Ranges[FindIndex(range)];
             bool result = found.end >= range.start && found.start <= range.end;
@@ -130,9 +130,9 @@ public:
             }
             return result;
         }
-        DECOMP_EMIT_COPY void Add(const Range& range); // 0x00138890
+        void Add(const Range& range); // 0x00138890
         // (empty in the release build)
-        DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA void Dump() const {} // 0x0013D7BC
+        void Dump() const {} // 0x0013D7BC
 
         u32 m_Count;                  // 0x00
         bool m_IsDebug;               // 0x04
@@ -155,7 +155,7 @@ public:
     void FlushRange(uptr address, u32 size); // 0x00567010
     void FlushAll(); // 0x00567264
 
-    DECOMP_EMIT_COPY static void Add(uptr address, u32 size) // 0x0012D2A8
+    static void Add(uptr address, u32 size) // 0x0012D2A8
     {
         if (s_pInstance != NULL) {
             s_pInstance->AddRange(address, size);

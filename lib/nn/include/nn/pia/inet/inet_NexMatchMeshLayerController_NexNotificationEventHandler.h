@@ -57,7 +57,7 @@ public:
                 return &m_Entries[i];
             }
         }
-        return nullptr;
+        return NULL;
     }
     bool IsLeftSession(u32 sessionId) const
     {

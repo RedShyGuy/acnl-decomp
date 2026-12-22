@@ -69,9 +69,9 @@ public:
     // saveId: mounted with nn::fs::MountAccessibleSaveData (0x863 for 0)
     static s32 Mount(bool formatIfBroken, bool unused, u32 saveId); // 0x001B9810
     // the mount count drops; at 0 the archive is unmounted
-    DECOMP_NOINLINE static void Unmount(); // 0x001B8E7C
+    static void Unmount(); // 0x001B8E7C
     // the access of a function that mounted ends (the archive is unmounted, nothing for the SD card)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE static void EndAccess() // 0x001B9D2C
+    static void EndAccess() // 0x001B9D2C
     {
         switch (s_State.device) {
         case DEVICE_SDMC:

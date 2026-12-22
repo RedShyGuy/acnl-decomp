@@ -3,7 +3,7 @@
 #include "nn/enc/enc_Api.h"
 #include "nn/util/util_Base64.h"
 #include "sead/seadHeap.h"
-#include <cstring>
+#include <string.h>
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 

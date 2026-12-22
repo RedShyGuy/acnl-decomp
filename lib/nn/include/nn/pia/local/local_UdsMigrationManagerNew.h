@@ -2,7 +2,9 @@
 
 #include "decomp.h"
 #include "nn/pia/local/local_LocalMigrationManager.h"
-#include <cstring>
+#include "nn/uds/CTR/uds_Types.h"
+#include "nn/uds/CTR/CTR_Api.h"
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -40,9 +42,19 @@ public:
     virtual bool IsNextNetwork(const nn::pia::local::LocalNetworkDescription* pDescription); // 0x0041E51C slot 0x10
     virtual nn::pia::local::LocalCreateNetworkSetting* GetCreateNetworkSetting(); // 0x0041E6F4 slot 0x14 | fefates:bytes
     virtual nn::pia::local::LocalConnectNetworkSetting* GetConnectNetworkSetting(nn::pia::local::LocalNetworkDescription* pDescription); // 0x0041E790 slot 0x18 | fefates:bytes
-    virtual u8 GetSubId() const; // 0x0073165C slot 0x1C
+    virtual u8 GetSubId() const { return m_pNextNetworkDescription->GetSubId(); } // 0x0073165C slot 0x1C
     virtual u32 GetLocalCommunicationId() const; // 0x0073163C slot 0x20 | fefates:bytes
-    virtual u64 GetLocalNodeKey(u16 nodeId) const; // 0x007315C8 slot 0x24 | fefates:bytes
+    // 0x007315C8 slot 0x24 | fefates:bytes
+    virtual u64 GetLocalNodeKey(u16 nodeId) const
+    {
+        nn::uds::CTR::NodeInformation information;
+        if (nn::uds::CTR::GetNodeInformation(&information, nodeId).IsFailure()) {
+            return m_InvalidNodeKey;
+        }
+        // the scrambled friend code of the station
+        const u16* pCode = information.scrambledLocalFriendCode.code;
+        return static_cast<u64>(pCode[0]) | static_cast<u64>(pCode[1]) << 16 | static_cast<u64>(pCode[2]) << 32 | static_cast<u64>(pCode[3]) << 48;
+    }
     virtual void SetSystemDataToBeacon(void* pBeacon); // 0x0041E64C slot 0x28 | fefates:callseq
 };
 ASSERT_SIZE(UdsMigrationManagerNew::BeaconSystemData, 28);

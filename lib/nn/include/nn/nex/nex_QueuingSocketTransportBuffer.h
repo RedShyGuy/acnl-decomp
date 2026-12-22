@@ -18,10 +18,25 @@ public:
     // (inline in SocketTransport)
     QueuingSocketTransportBuffer(u32 context, nn::nex::RootTransport* pTransport, u32 maxPacketSize, nn::nex::TransportBuffer* pTransportBuffer, u32 bufferCount,
                                  u32 receiveCount, u32 sendCount);
-    virtual ~QueuingSocketTransportBuffer(); // 0x003BE368 slot 0x00
+    // 0x003BE368 slot 0x00
     // 0x003BE2E8 slot 0x04 (deleting dtor)
+    virtual ~QueuingSocketTransportBuffer()
+    {
+        m_ReceiveSet.ReleaseAll(&m_ReceiveSet.m_UsedEntries);
+        m_SendSet.ReleaseAll(&m_SendSet.m_UsedEntries);
+        if (m_pReceiveBuffer != NULL) {
+            delete m_pReceiveBuffer;
+        }
+    }
     // true if the input emulation is enabled or a received buffer is waiting
-    virtual bool CanReceive(); // 0x0072DE44 slot 0x18
+    // 0x0072DE44 slot 0x18
+    virtual bool CanReceive()
+    {
+        if (m_InputEmulator.m_pDevice->m_IsEnabled) {
+            return true;
+        }
+        return m_ReceiveSet.m_HasData;
+    }
     // the buffer goes into the send set
     virtual s32 SendDirect(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress); // 0x003BDF00 slot 0x1C
     // the first buffer of the receive set

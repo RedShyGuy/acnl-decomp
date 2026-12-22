@@ -20,7 +20,7 @@ public:
 
     virtual ~ObjectFruit(); // 0x00592A44 slot 0x00
     // 0x00592A14 (deleting dtor)
-    s32 Execute() override; // 0x00592860 slot 0x20
+    s32 Execute(); // 0x00592860 slot 0x20
 
     bool m_IsFallSoundRequested;    // 0x143 the sound of the fall in the next frame
 };

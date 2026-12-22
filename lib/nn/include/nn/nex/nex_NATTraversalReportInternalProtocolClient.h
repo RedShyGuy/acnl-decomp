@@ -20,11 +20,15 @@ public:
     typedef void (*ProtoReturnFunction)(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext);
 
     // id: the protocol id (0: the responder, not registered)
-    explicit DECOMP_NOINLINE NATTraversalReportInternalProtocolClient(unsigned short id); // 0x003CD0F4
-    virtual ~NATTraversalReportInternalProtocolClient(); // 0x003CD1EC slot 0x00
+    explicit NATTraversalReportInternalProtocolClient(unsigned short id); // 0x003CD0F4
+    // 0x003CD1EC slot 0x00
     // 0x003CD1DC slot 0x04 (deleting dtor)
+    virtual ~NATTraversalReportInternalProtocolClient()
+    {
+        // nothing to do
+    }
     virtual void ExtractCallSpecificResults(nn::nex::Message* pMessage, nn::nex::ProtocolCallContext* pContext); // 0x003CD070 slot 0x50
-    virtual nn::nex::ClientProtocol* CreateResponder() const; // 0x0072E084 slot 0x54
+    virtual nn::nex::ClientProtocol* CreateResponder() const { return new NATTraversalReportInternalProtocolClient(0); } // 0x0072E084 slot 0x54
 
     // the extraction of the results of the methods (by the method id - 1; set by the calls)
     static ProtoReturnFunction s_ProtoReturnFunctions[METHOD_COUNT];

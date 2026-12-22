@@ -30,8 +30,15 @@ class StationPacketHandler : public ::nn::pia::transport::PacketHandler
 {
 public:
     StationPacketHandler(); // 0x0045A0FC | fefates:bytes [tier B]
-    virtual bool isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const; // 0x007360FC slot 0x00
-    virtual const pead::RuntimeTypeInfo::Interface* getTypeInfo() const; // 0x007360B0 slot 0x04
+    // 0x007360FC slot 0x00
+    virtual bool isKindOf(const pead::RuntimeTypeInfo::Interface* typeInfo) const
+    {
+        if (typeInfo == getTypeInfoStatic()) {
+            return true;
+        }
+        return PacketHandler::isKindOf(typeInfo);
+    }
+    virtual const pead::RuntimeTypeInfo::Interface* getTypeInfo() const { return getTypeInfoStatic(); } // 0x007360B0 slot 0x04
     virtual ~StationPacketHandler(); // 0x0045A16C slot 0x08
     // 0x0045A12C slot 0x0C | fefates:bytes (deleting dtor)
     virtual ProtocolMessageWriter* AssignByStationIndex(const nn::pia::transport::ProtocolId& protocolId, nn::pia::StationIndex stationIndex, unsigned int size, bool isOwnPacket); // 0x00459974 slot 0x10 | fefates:bytes

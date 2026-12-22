@@ -27,7 +27,7 @@ public:
     public:
         AsyncAction() : m_Timer(0), m_Result(false), m_Step(0) {}
         // true: the check is done (m_Result)
-        bool invoke() override; // 0x00282F8C slot 0x00
+        bool invoke(); // 0x00282F8C slot 0x00
 
         u16 m_Timer;   // 0x4 (120 frames)
         bool m_Result; // 0x6 the retirement was requested and is locked
@@ -75,15 +75,15 @@ public:
         }
         // (the destructor is the one of NpcTalkRecept)
         // 0x00282F08 slot 0x04 (deleting dtor)
-        ~TalkRecept() override;
+        ~TalkRecept();
         // a random match: the talk ends by itself after 300 frames
-        void OnMessage(script::TalkLabel* message) override; // 0x00282ECC slot 0x98
+        void OnMessage(script::TalkLabel* message); // 0x00282ECC slot 0x98
         // the name and the flow NPC_Kappei_Wife
-        void vf_0x104() override; // 0x00282E9C slot 0x104
-        s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x002825EC slot 0x11C
-        s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x00282BB8 slot 0x120
+        void vf_0x104(); // 0x00282E9C slot 0x104
+        s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x002825EC slot 0x11C
+        s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x00282BB8 slot 0x120
         // the name of the player who chose (word 0)
-        void vf_0x134() override; // 0x00282E58 slot 0x134
+        void vf_0x134(); // 0x00282E58 slot 0x134
 
         AsyncAction m_Async;     // 0x278
         s8 m_Tour;               // 0x280 the tour picked in the menu (TourName)
@@ -139,21 +139,21 @@ public:
     AcNpcSpTourDesk(); // 0x00283444
     virtual ~AcNpcSpTourDesk(); // 0x002835EC slot 0x00
     // 0x002834F8 slot 0x04 (deleting dtor)
-    oml::framework::Result Draw() override; // 0x0057ADC8 slot 0x30
+    oml::framework::Result Draw(); // 0x0057ADC8 slot 0x30
     // only near and in front of her (s_Params), turned to her; in a random match only the talker
-    bool vf_0x4C(DemoActor* actor) override; // 0x0071B5EC slot 0x4C
-    bool StartInitialize() override; // 0x0010B195 slot 0x78
-    oml::framework::Result UpdateInitialize() override; // 0x0010B149 slot 0x7C
-    bool EndInitialize() override; // 0x0010B0D9 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x0010B1AD slot 0x88
+    bool vf_0x4C(DemoActor* actor); // 0x0071B5EC slot 0x4C
+    bool StartInitialize(); // 0x0010B195 slot 0x78
+    oml::framework::Result UpdateInitialize(); // 0x0010B149 slot 0x7C
+    bool EndInitialize(); // 0x0010B0D9 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x0010B1AD slot 0x88
     // the message 3: the talk keeps the camera (TalkRecept::m_IsMessage3)
-    void vf_0x90(u8 message) override; // 0x00282F1C slot 0x90
+    void vf_0x90(u8 message); // 0x00282F1C slot 0x90
     // the state after a talk
-    void vf_0x11C() override; // 0x00283144 slot 0x11C
-    void vf_0x12C() override; // 0x00283300 slot 0x12C
+    void vf_0x11C(); // 0x00283144 slot 0x11C
+    void vf_0x12C(); // 0x00283300 slot 0x12C
     // the update of the state
-    bool vf_0x144() override; // 0x00282F44 slot 0x144
-    bool vf_0x148() override; // 0x002832B8 slot 0x148
+    bool vf_0x144(); // 0x00282F44 slot 0x144
+    bool vf_0x148(); // 0x002832B8 slot 0x148
 
     // the begin and update function of STATE_DESK (s_States): in a random match she talks to the talker; the owner of
     // the stage picks the next one from the requests

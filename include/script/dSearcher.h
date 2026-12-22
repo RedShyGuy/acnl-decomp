@@ -10,7 +10,7 @@ namespace script {
 class Searcher : public ::script::MsgEngine
 {
 public:
-    enum Mode : u8
+    enum Mode
     {
         MODE_CHAR = 0,        // the character m_Char
         MODE_RETURN = 1,      // a new line (else the end of the text)
@@ -51,7 +51,7 @@ public:
 ASSERT_SIZE(Searcher, 0x7C);
 
 // (inline) the length in characters of the lines of text behind a tag (the tags that skip lines; name is ours)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline s32 GetLinesLength(const Tag* tag, s32 lines) // 0x0075B2B8
+inline s32 GetLinesLength(const Tag* tag, s32 lines) // 0x0075B2B8
 {
     Searcher searcher;
     const char16* begin = tag->data + tag->length / sizeof(char16);
@@ -80,7 +80,7 @@ DECOMP_EMIT_COPY DECOMP_NOINLINE inline s32 GetLinesLength(const Tag* tag, s32 l
 }
 
 // (inline) the length of the two lines behind a tag (a copy of GetLinesLength for two lines; name is ours)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline s32 GetLineLength(const Tag* tag) // 0x0075B834
+inline s32 GetLineLength(const Tag* tag) // 0x0075B834
 {
     return GetLinesLength(tag, 2);
 }

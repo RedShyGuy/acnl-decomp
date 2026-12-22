@@ -18,12 +18,12 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvProc.h"
 #include "Sv/dSvSaveMemory.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 
 // the steps of STATE_LOAD
-enum SaveStep : u8
+enum SaveStep
 {
     SAVE_STEP_LOAD = 0,
     SAVE_STEP_LOAD_WAIT = 1,
@@ -35,7 +35,7 @@ enum SaveStep : u8
 };
 
 // the steps of STATE_DATA_STORE (the end of the data store)
-enum DataStoreStep : u8
+enum DataStoreStep
 {
     DATA_STORE_STEP_1 = 0,
     DATA_STORE_STEP_1_WAIT = 1,
@@ -52,13 +52,13 @@ const s32 DATA_STORE_FAILED = -1;
 const u32 UNKNOWN_94F4C8_FLAG = 0xA10;
 
 // the kept part of the storage data
-DECOMP_ALWAYS_INLINE SvStorageDataUnk14CB4* GetStorage(SvSharedData* shared)
+inline SvStorageDataUnk14CB4* GetStorage(SvSharedData* shared)
 {
     return &shared->storageBox.unk_0x14CB4;
 }
 
 // the message of a failed request
-DECOMP_ALWAYS_INLINE void StartError(BsReturnSaveMgr* mgr)
+inline void StartError(BsReturnSaveMgr* mgr)
 {
     g_pUnknown94F4C8[UNKNOWN_94F4C8_FLAG] = 0;
     mgr->SetFile("SYS_Save");

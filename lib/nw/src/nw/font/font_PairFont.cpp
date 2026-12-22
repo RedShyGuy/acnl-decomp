@@ -15,7 +15,7 @@ nw::font::PairFont::~PairFont()
 }
 
 // (inline)
-DECOMP_ALWAYS_INLINE const nw::font::Font* nw::font::PairFont::GetFontFor(u16 c) const
+inline const nw::font::Font* nw::font::PairFont::GetFontFor(u16 c) const
 {
     if (m_pFirst->HasGlyph(c)) {
         return m_pFirst;

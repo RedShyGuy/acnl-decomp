@@ -13,7 +13,7 @@ class CheckEnterStrc : public ::BsNpcMgr::NpcForeachFunction
 public:
     explicit CheckEnterStrc(const nn::math::VEC3& position) : m_Position(position), m_IsFree(true) {}
     // m_IsFree = false if the NPC is closer than half a unit to m_Position
-    void Invoke(AcNpc* npc) override; // 0x00268C20 slot 0x00
+    void Invoke(AcNpc* npc); // 0x00268C20 slot 0x00
 
     nn::math::VEC3 m_Position; // 0x04
     bool m_IsFree;             // 0x10

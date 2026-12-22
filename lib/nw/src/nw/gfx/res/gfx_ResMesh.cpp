@@ -1,6 +1,7 @@
-#include <cstring>
+#include <string.h>
 
 #include "nn/gr/CTR/gr_Registers.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nw/gfx/internal/internal_Api.h"
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
 #include "nw/gfx/res/gfx_ResMaterial.h"
@@ -14,13 +15,6 @@ namespace nw {
 namespace gfx {
 namespace res {
 namespace {
-// a PICA command header (3dbrew "GPU/Internal Registers"): register, byte mask, extra parameters
-// (name is ours)
-constexpr u32 Header(u32 reg, u32 mask = 0xF, u32 extraCount = 0)
-{
-    return reg | (mask << 16) | (extraCount << 20);
-}
-
 // the float uniform of the scales: c7 (and c8), 32-bit floats
 const u32 SCALE_UNIFORM_INDEX = 0x80000000 | 7;
 
@@ -58,13 +52,13 @@ inline int GetScaleCommandIndex(u8 usage)
 void nw::gfx::res::ResMesh::Cleanup()
 {
     ptr()->flags &= ~ResMeshData::FLAG_SETUP_DONE;
-    if (ptr()->pCommand != nullptr) {
+    if (ptr()->pCommand != NULL) {
         ptr()->pAllocator->Free(ptr()->pCommand);
-        ptr()->pCommand = nullptr;
+        ptr()->pCommand = NULL;
         ptr()->commandSize = 0;
         // the deactivate commands were in the same memory
-        if (ptr()->pDeactivateCommand != nullptr) {
-            ptr()->pDeactivateCommand = nullptr;
+        if (ptr()->pDeactivateCommand != NULL) {
+            ptr()->pDeactivateCommand = NULL;
             ptr()->deactivateCommandSize = 0;
         }
     }
@@ -99,9 +93,9 @@ u32 nw::gfx::res::ResMesh::Setup(ResModel model, os::IAllocator* pAllocator, Res
     pMesh->flags &= ~(ResMeshData::FLAG_USAGE3_HAS_4_COMPONENTS | ResMeshData::FLAG_USAGE8_HAS_4_COMPONENTS);
     u32* pCommand = pMesh->scaleCommand;
     pCommand[0] = SCALE_UNIFORM_INDEX;
-    pCommand[1] = Header(REG_VSH_FLOATUNIFORM_INDEX);
+    pCommand[1] = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
     pCommand[2] = 0;
-    pCommand[3] = Header(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7);
+    pCommand[3] = PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 7);
     for (int i = 4; i < ResMeshData::SCALE_COMMAND_WORDS; ++i) {
         pCommand[i] = 0;
     }

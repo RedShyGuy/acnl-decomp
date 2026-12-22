@@ -4,7 +4,8 @@
 #include "nn/nex/nex_RefCountedObject.h"
 #include "nn/nex/nex_String.h"
 #include "nn/nex/nex_SystemError.h"
-#include <cstring>
+#include "nn/nex/nex_SourceFile.h"
+#include <string.h>
 
 namespace nn {
 namespace nex {
@@ -48,7 +49,7 @@ public:
     void CopyContent(void* pDestination, u32 offset, u32 size) const
     {
         if (offset + size > m_ContentSize) {
-            SystemError::SignalError(const_cast<wchar_t*>(L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/Buffer.cpp"), 198,
+            SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/Buffer.cpp")), 198,
                                      SystemError::ERROR_BUFFER_OVERRUN, 0);
             return;
         }

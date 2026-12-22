@@ -31,7 +31,7 @@ class ResIndexStream
 {
 public:
     // (inline)
-    explicit ResIndexStream(const void* pData = nullptr) : m_pData(static_cast<const ResIndexStreamData*>(pData)) {}
+    explicit ResIndexStream(const void* pData = NULL) : m_pData(static_cast<const ResIndexStreamData*>(pData)) {}
     const ResIndexStreamData* ptr() const { return m_pData; }
     ResIndexStreamData* ptr() { return const_cast<ResIndexStreamData*>(m_pData); }
 
@@ -63,7 +63,7 @@ public:
     static const u32 DRAW_COMMAND_SIZE = 112;
 
     // (inline)
-    explicit ResPrimitive(const void* pData = nullptr) : m_pData(static_cast<const ResPrimitiveData*>(pData)) {}
+    explicit ResPrimitive(const void* pData = NULL) : m_pData(static_cast<const ResPrimitiveData*>(pData)) {}
     const ResPrimitiveData* ptr() const { return m_pData; }
     ResPrimitiveData* ptr() { return const_cast<ResPrimitiveData*>(m_pData); }
 

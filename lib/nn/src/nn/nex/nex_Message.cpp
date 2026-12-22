@@ -1,13 +1,10 @@
 #include "nn/nex/nex_Message.h"
 #include "nn/nex/nex_ConnectionOrientedStream.h"
 #include "nn/nex/nex_EndPoint.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-} // namespace
-
 // 0x003D2324 | fefates:bytes [tier B]
 void nn::nex::Message::AddDataFromMessage(const nn::nex::Message& other)
 {
@@ -41,7 +38,7 @@ nn::nex::Buffer* nn::nex::Message::GetBuffer()
 
 // 0x003D23CC | fefates:bytes-fuzzy [tier B]
 nn::nex::Message::Message(nn::nex::Buffer* pBuffer)
-    : ByteStream(pBuffer), m_Unknown0x20(0), m_Unknown0x28(0), m_Unknown0x2C(0), m_Unknown0x30(0), m_pEndPoint(nullptr), m_Unknown0x38(0),
+    : ByteStream(pBuffer), m_Unknown0x20(0), m_Unknown0x28(0), m_Unknown0x2C(0), m_Unknown0x30(0), m_pEndPoint(NULL), m_Unknown0x38(0),
       m_Unknown0x39(0), m_Unknown0x3A(0), m_IsWithoutStructureHeader(0)
 {
     m_Result = qResult(RESULT_SUCCESS);
@@ -50,7 +47,7 @@ nn::nex::Message::Message(nn::nex::Buffer* pBuffer)
 
 // 0x003D2490 (name from the reference symbols)
 nn::nex::Message::Message()
-    : m_Unknown0x20(0), m_Unknown0x28(0), m_Unknown0x2C(0), m_Unknown0x30(0), m_pEndPoint(nullptr), m_Unknown0x38(0), m_Unknown0x39(0),
+    : m_Unknown0x20(0), m_Unknown0x28(0), m_Unknown0x2C(0), m_Unknown0x30(0), m_pEndPoint(NULL), m_Unknown0x38(0), m_Unknown0x39(0),
       m_Unknown0x3A(0), m_IsWithoutStructureHeader(0)
 {
     m_pBuffer->m_ContentSize = 0;
@@ -70,7 +67,7 @@ nn::nex::Message::Message()
 // 0x003D25AC (deleting dtor)
 nn::nex::Message::~Message()
 {
-    if (m_pEndPoint != nullptr) {
+    if (m_pEndPoint != NULL) {
         m_pEndPoint->Close();
     }
 }

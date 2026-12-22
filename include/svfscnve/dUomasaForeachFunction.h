@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstring>
+#include <string.h>
 
 #include "decomp.h"
 #include "Bs/dBsNpcMgr.h"
@@ -20,7 +20,7 @@ public:
         std::memset(m_IsMarked, 0, sizeof(m_IsMarked));
     }
 
-    void Invoke(AcNpc* npc) override; // 0x006CD70C slot 0x00
+    void Invoke(AcNpc* npc); // 0x006CD70C slot 0x00
 
     bool m_IsMarked[10]; // 0x04
     s32 m_Num;           // 0x10 the number of NPCs handed in

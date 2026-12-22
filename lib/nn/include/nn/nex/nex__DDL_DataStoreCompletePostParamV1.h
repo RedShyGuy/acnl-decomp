@@ -17,7 +17,7 @@ public:
     virtual ~_DDL_DataStoreCompletePostParamV1() {}
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreCompletePostParamV1& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreCompletePostParamV1& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -31,7 +31,7 @@ public:
         }
     }
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreCompletePostParamV1* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreCompletePostParamV1* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;

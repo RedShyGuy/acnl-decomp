@@ -6,16 +6,14 @@
 #include "nn/nex/nex_Network.h"
 #include "nn/nex/nex_RootTransport.h"
 #include "nn/nex/nex_StringStream.h"
+#include "nn/nex/nex_ResultCodes.h"
 #include "nn/socket/socket_Api.h"
 
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results of the detection (the names are ours)
-const int RESULT_DETECTION_SUCCESS = 0x10001;
-const int RESULT_FAILURE = static_cast<int>(0x80010001);
 // the types of the requests (the replies come back with the same type)
 const u32 TYPE_ADDRESS = 0;
 const u32 TYPE_MAPPING = 101;
@@ -69,18 +67,6 @@ inline bool IsDependentType(const wchar_t* pName)
     return wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_DEPENDENT]) == 0 || wcscmp(pName, g_NATTypeNames[NAME_ADDRESS_AND_PORT_DEPENDENT]) == 0;
 }
 
-// (inline) the root transport of the network (null if there is none)
-inline RootTransport* GetRootTransport()
-{
-    Network* pNetwork = Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
-}
-
-// (inline) the call of the caller (null if it was cancelled)
-inline CallContext* GetCallContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 } // namespace
 
 // the public port of the last port prediction (name is ours)
@@ -93,25 +79,25 @@ const wchar_t* g_NATTypeNames[4] = {L"Unknown (u)", L"Endpoint-Independent (ei)"
 // 0x00389C54 (name is ours)
 void nn::nex::JobDetectNATType::Start()
 {
-    CallContext* pContext = GetCallContext(m_CallContextId);
-    if (pContext == nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
         SetToComplete();
         return;
     }
-    if (GetRootTransport() != nullptr && GetRootTransport()->m_AreNATCheckURLsReady) {
+    if (RootTransport::GetInstance() != NULL && RootTransport::GetInstance()->m_AreNATCheckURLsReady) {
         u8 address[4];
         u8 netmask[4];
         nn::socket::GetPrimaryAddress(address, netmask);
         if ((address[0] | address[1] | address[2] | address[3]) != 0 && m_Mode != 0) {
-            qVector<StringStream*>& urls = GetRootTransport()->m_NATCheckURLs;
-            for (StringStream** ppURL = urls.m_pBegin; ppURL < urls.m_pEnd; ppURL++) {
+            qVector<StringStream*>& urls = RootTransport::GetInstance()->m_NATCheckURLs;
+            for (StringStream** ppURL = urls.begin(); ppURL < urls.end(); ppURL++) {
                 if ((*ppURL)->GetLength() == 0) {
                     continue;
                 }
                 StationURL url((*ppURL)->CStr());
-                m_Servers.PushBackInline(*url.GetInetAddress());
+                m_Servers.push_back(*url.GetInetAddress());
             }
-            if (m_Servers.GetSize() != 0) {
+            if (m_Servers.size() != 0) {
                 m_Socket.Open(true);
                 bool isBound = m_LocalAddress.GetPortNumber() != 0 && m_Socket.Bind(&m_LocalAddress, false);
                 for (u32 i = 0; !isBound && i < BIND_ATTEMPTS; i++) {
@@ -137,9 +123,9 @@ void nn::nex::JobDetectNATType::Start()
 // 0x0038B16C (name is ours)
 void nn::nex::JobDetectNATType::SendRequests()
 {
-    if (GetRootTransport() == nullptr) {
-        CallContext* pContext = GetCallContext(m_CallContextId);
-        if (pContext != nullptr) {
+    if (RootTransport::GetInstance() == NULL) {
+        CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+        if (pContext != NULL) {
             pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
         }
         SetToComplete();
@@ -154,12 +140,12 @@ void nn::nex::JobDetectNATType::SendRequests()
         m_Requests.push_back(Request(server, TYPE_ADDRESS));
     }
     // a NAT that maps per destination is asked through the second server
-    qList<InetAddress>::Node* pSecond = m_Servers.GetFirst();
-    bool usesSecond = !m_Servers.IsEnd(pSecond) && !m_Servers.IsEnd(pSecond = pSecond->m_pNext) && m_Mode == MODE_PORT_PREDICTION &&
-                      GetRootTransport()->GetNATProperties().GetNATMapping() == NAT_MAPPING_DEPENDENT;
+    qList<InetAddress>::iterator itSecond = m_Servers.begin();
+    bool usesSecond = itSecond != m_Servers.end() && ++itSecond != m_Servers.end() && m_Mode == MODE_PORT_PREDICTION &&
+                      RootTransport::GetInstance()->GetNATProperties().GetNATMapping() == NAT_MAPPING_DEPENDENT;
     if (usesSecond) {
         for (int i = 0; i < REQUEST_COUNT; i++) {
-            m_Requests.push_back(Request(pSecond->m_Value, TYPE_MAPPING));
+            m_Requests.push_back(Request(*itSecond, TYPE_MAPPING));
         }
     } else {
         for (int i = 0; i < REQUEST_COUNT; i++) {
@@ -167,15 +153,15 @@ void nn::nex::JobDetectNATType::SendRequests()
         }
     }
     if (m_Mode == MODE_PROPERTIES) {
-        qList<InetAddress>::Node* pFirst = m_Servers.GetFirst();
+        qList<InetAddress>::iterator itFirst = m_Servers.begin();
         for (int i = 0; i < REQUEST_COUNT; i++) {
-            m_Requests.push_back(Request(pFirst->m_Value, TYPE_MAPPING_PORT));
+            m_Requests.push_back(Request(*itFirst, TYPE_MAPPING_PORT));
         }
         // the filtering: a server with another address and the same port
-        for (qList<InetAddress>::Node* pNode = pFirst->m_pNext; !m_Servers.IsEnd(pNode); pNode = pNode->m_pNext) {
-            if (pNode->m_Value.GetAddress() != m_Servers.front().GetAddress() && pNode->m_Value.GetPortNumber() == m_Servers.front().GetPortNumber()) {
+        for (qList<InetAddress>::iterator it = ++itFirst; it != m_Servers.end(); ++it) {
+            if (it->GetAddress() != m_Servers.front().GetAddress() && it->GetPortNumber() == m_Servers.front().GetPortNumber()) {
                 for (int i = 0; i < REQUEST_COUNT; i++) {
-                    m_Requests.push_back(Request(pNode->m_Value, TYPE_FILTERING));
+                    m_Requests.push_back(Request(*it, TYPE_FILTERING));
                 }
                 break;
             }
@@ -189,10 +175,10 @@ void nn::nex::JobDetectNATType::ReceiveReplies()
 {
     if (Time::GetTime() < m_ReplyDeadline && !m_HasReplies) {
         // the requests are sent until one fails
-        while (m_Requests.GetSize() != 0) {
+        while (m_Requests.size() != 0) {
             Request& request = m_Requests.front();
             bool isSent = m_Socket.SendTo(reinterpret_cast<u8*>(&request.m_Message), sizeof(NATCheckMessage), &request.m_Address) == Socket::RESULT_SUCCESS;
-            m_Requests.erase(m_Requests.GetFirst());
+            m_Requests.erase(m_Requests.begin());
             if (!isSent) {
                 break;
             }
@@ -263,7 +249,7 @@ void nn::nex::JobDetectNATType::PredictPort()
 {
     InetAddress address(m_Replies[0].m_Message.m_Address, static_cast<u16>(m_Replies[0].m_Message.m_Port));
     m_PredictedURL.SetInetAddress(&address);
-    u32 increment = GetRootTransport()->GetNATProperties().m_PortIncrement;
+    u32 increment = RootTransport::GetInstance()->GetNATProperties().m_PortIncrement;
     u16 port = m_PredictedURL.GetPortNumber() + increment;
     if (port >= MAX_PORT) {
         port = MAX_PORT;
@@ -271,7 +257,7 @@ void nn::nex::JobDetectNATType::PredictPort()
     m_PredictedURL.SetPortNumber(port);
     if (m_RequestsRelayProbe) {
         qList<StationURL> targets;
-        targets.PushBackInline(m_TargetURL);
+        targets.push_back(m_TargetURL);
         m_pRelayInterface->RelayProbeRequest(targets, m_PredictedURL);
     }
     SetStep(Step(&JobDetectNATType::Finish, ""));
@@ -280,7 +266,7 @@ void nn::nex::JobDetectNATType::PredictPort()
 // 0x0038A7AC (name is ours)
 bool nn::nex::JobDetectNATType::UpdateNATProperties()
 {
-    if (GetRootTransport() == nullptr) {
+    if (RootTransport::GetInstance() == NULL) {
         return false;
     }
     u32 port = m_Replies[0].m_Message.m_Port;
@@ -306,19 +292,19 @@ bool nn::nex::JobDetectNATType::UpdateNATProperties()
             m_Properties.m_PortIncrement = 1;
         }
     }
-    GetRootTransport()->SetNATProperties(m_Properties);
+    RootTransport::GetInstance()->SetNATProperties(m_Properties);
     return true;
 }
 
 // 0x0038A95C (name is ours)
 void nn::nex::JobDetectNATType::Finish()
 {
-    CallContext* pContext = GetCallContext(m_CallContextId);
-    if (pContext == nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext == NULL) {
         SetToComplete();
         return;
     }
-    if (GetRootTransport() == nullptr) {
+    if (RootTransport::GetInstance() == NULL) {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
         SetToComplete();
         return;
@@ -332,7 +318,7 @@ void nn::nex::JobDetectNATType::Finish()
     case MODE_TESTS:
         if (m_RunsTwice) {
             // the tests run a second time
-            m_Servers.ClearInline();
+            m_Servers.clear();
             m_LocalAddress.SetAddress(L"");
             m_LocalAddress.SetPortNumber(0);
             m_TestRetryCount = 0;
@@ -354,10 +340,10 @@ void nn::nex::JobDetectNATType::Finish()
         break;
     case MODE_PORT_PREDICTION:
         if (!m_RequestsRelayProbe) {
-            NATProperties properties = GetRootTransport()->GetNATProperties();
+            NATProperties properties = RootTransport::GetInstance()->GetNATProperties();
             properties.m_PublicPort = m_Replies[0].m_Message.m_Port;
             properties.m_PrivatePort = m_LocalAddress.GetPortNumber();
-            GetRootTransport()->SetNATProperties(properties);
+            RootTransport::GetInstance()->SetNATProperties(properties);
         }
         isSuccess = true;
         break;
@@ -366,7 +352,7 @@ void nn::nex::JobDetectNATType::Finish()
         break;
     }
     if (isSuccess) {
-        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_DETECTION_SUCCESS), true);
+        pContext->SetStateImpl(CallContext::STATE_SUCCESS, qResult(RESULT_SUCCESS), true);
     } else {
         pContext->SetStateImpl(CallContext::STATE_FAILURE, qResult(RESULT_FAILURE), false);
     }
@@ -376,7 +362,7 @@ void nn::nex::JobDetectNATType::Finish()
 // 0x0038B62C (name is ours)
 void nn::nex::JobDetectNATType::StartTests()
 {
-    if (m_Servers.GetSize() == 0) {
+    if (m_Servers.size() == 0) {
         SetStep(Step(&JobDetectNATType::Finish, ""));
         return;
     }
@@ -496,9 +482,9 @@ void nn::nex::JobDetectNATType::ProcessTestTimeout()
         break;
     case TEST_MAPPING:
         // the server does not reply: the next one with the port of the target
-        m_Servers.erase(m_Servers.GetFirst());
-        while (!m_Servers.IsEnd(m_Servers.GetFirst()) && m_Servers.front().GetPortNumber() != m_Target.GetPortNumber()) {
-            m_Servers.erase(m_Servers.GetFirst());
+        m_Servers.erase(m_Servers.begin());
+        while (m_Servers.begin() != m_Servers.end() && m_Servers.front().GetPortNumber() != m_Target.GetPortNumber()) {
+            m_Servers.erase(m_Servers.begin());
         }
         m_TestRetryCount = 0;
         SetStep(Step(&JobDetectNATType::StartTests, ""));
@@ -558,9 +544,9 @@ void nn::nex::JobDetectNATType::StartMappingTestAddress()
 {
     m_Servers.remove(m_Target);
     bool isFound = false;
-    for (qList<InetAddress>::Node* pNode = m_Servers.GetFirst(); !m_Servers.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetAddress() != m_Target.GetAddress() && pNode->m_Value.GetPortNumber() == m_Target.GetPortNumber()) {
-            m_Target = pNode->m_Value;
+    for (qList<InetAddress>::iterator it = m_Servers.begin(); it != m_Servers.end(); ++it) {
+        if (it->GetAddress() != m_Target.GetAddress() && it->GetPortNumber() == m_Target.GetPortNumber()) {
+            m_Target = *it;
             isFound = true;
             break;
         }
@@ -578,9 +564,9 @@ void nn::nex::JobDetectNATType::StartMappingTestPort()
 {
     m_Servers.remove(m_Target);
     bool isFound = false;
-    for (qList<InetAddress>::Node* pNode = m_Servers.GetFirst(); !m_Servers.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (pNode->m_Value.GetAddress() == m_Target.GetAddress() && pNode->m_Value.GetPortNumber() != m_Target.GetPortNumber()) {
-            m_Target = pNode->m_Value;
+    for (qList<InetAddress>::iterator it = m_Servers.begin(); it != m_Servers.end(); ++it) {
+        if (it->GetAddress() == m_Target.GetAddress() && it->GetPortNumber() != m_Target.GetPortNumber()) {
+            m_Target = *it;
             isFound = true;
             break;
         }
@@ -596,25 +582,3 @@ void nn::nex::JobDetectNATType::StartMappingTestPort()
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x0082FC58
-template <>
-DECOMP_NOINLINE void list<nn::nex::JobDetectNATType::Request, nn::nex::MemAllocator<nn::nex::JobDetectNATType::Request> >::push_back(const nn::nex::JobDetectNATType::Request& value)
-{
-    PushBackInline(value);
-}
-
-// 0x0082F21C | std::list::remove
-template <>
-DECOMP_NOINLINE void list<nn::nex::InetAddress, nn::nex::MemAllocator<nn::nex::InetAddress> >::remove(const nn::nex::InetAddress& value)
-{
-    Node* pHead = m_pHead;
-    for (Node* pNode = pHead->m_pNext; pNode != pHead;) {
-        Node* pNext = pNode->m_pNext;
-        if (pNode->m_Value == value) {
-            erase(pNode);
-        }
-        pNode = pNext;
-    }
-}
-} // namespace std

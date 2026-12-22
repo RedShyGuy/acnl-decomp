@@ -3,8 +3,8 @@
 #include "event/dEventBase.h"
 #include "Other/dPaneVisible.h"
 
-#include <cmath>
-#include <cstdio>
+#include <math.h>
+#include <stdio.h>
 #include <new>
 
 #include "Other/dFormatBuffer.h"

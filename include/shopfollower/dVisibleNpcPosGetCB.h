@@ -19,7 +19,7 @@ public:
     // (inline)
     VisibleNpcPosGetCB(AcNpc* self) : m_pSelf(self), m_Num(0) {}
 
-    void Invoke(AcNpc* npc) override; // 0x0020E734 slot 0x00
+    void Invoke(AcNpc* npc); // 0x0020E734 slot 0x00
 
     // (inline) the position i (VEC3_ZERO: none)
     const nn::math::VEC3& GetPosition(s32 i) const

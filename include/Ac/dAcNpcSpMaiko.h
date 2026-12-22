@@ -27,15 +27,15 @@ public:
         explicit TalkRecept(AcNpc* npc) : NpcSpTalkRecept(npc, STR_SPNPC_NAME_KATIE), m_Unknown275(0) {}
         // (the destructor is the one of NpcTalkRecept: the vtable has 0x0023B2D4)
         // 0x001F24F4 slot 0x04 (deleting dtor)
-        ~TalkRecept() override;
+        ~TalkRecept();
         // the name, then the start of the flow NPC_Maiko
-        void vf_0x104() override; // 0x001F21C0 slot 0x104
+        void vf_0x104(); // 0x001F21C0 slot 0x104
         // the event 7: 0 sets AcNpcSpMaiko::m_Unknown2520, 1 clears it and ends the guard of BsNpcMgr
-        s32 vf_0x140(u16 param0, u16 param1) override; // 0x001F21EC slot 0x140
+        s32 vf_0x140(u16 param0, u16 param1); // 0x001F21EC slot 0x140
         // the branch 96 with the parameter 0..10
-        s32 vf_0x144(u32* index, u32 param) override; // 0x001F2274 slot 0x144
+        s32 vf_0x144(u32* index, u32 param); // 0x001F2274 slot 0x144
         // the branch 98 (parameter 0): 0 with m_Unknown275 == 1, else 3
-        s32 vf_0x14C(u32* index, u32 param) override; // 0x001F24CC slot 0x14C
+        s32 vf_0x14C(u32* index, u32 param); // 0x001F24CC slot 0x14C
 
         AcNpcSpMaiko* GetMaiko() const { return static_cast<AcNpcSpMaiko*>(m_pNpc); }
 
@@ -81,31 +81,31 @@ public:
     virtual ~AcNpcSpMaiko(); // 0x001F3D58 slot 0x00
     // 0x001F3C64 slot 0x04 (deleting dtor)
     // in the club (stage kind 0x400000) the light of the model follows the position
-    oml::framework::Result Calc() override; // 0x001F3870 slot 0x24
+    oml::framework::Result Calc(); // 0x001F3870 slot 0x24
     // (not while BsNpcMgr has a player in its rectangles or Func69BA70 holds)
-    bool vf_0x4C(DemoActor* actor) override; // 0x007126D8 slot 0x4C
+    bool vf_0x4C(DemoActor* actor); // 0x007126D8 slot 0x4C
     // the actor id: only while she is the guard owner of BsNpcMgr; not a post, not a structure of 84..87 or none, not a
     // structure whose inside is the stage 165
-    bool vf_0x64(u32 id) override; // 0x001F38B0 slot 0x64
-    bool StartInitialize() override; // 0x001098AD slot 0x78
+    bool vf_0x64(u32 id); // 0x001F38B0 slot 0x64
+    bool StartInitialize(); // 0x001098AD slot 0x78
     // the model, then the ticket
-    oml::framework::Result UpdateInitialize() override; // 0x00109825 slot 0x7C
+    oml::framework::Result UpdateInitialize(); // 0x00109825 slot 0x7C
     // the first state: the station (7), following again after a load (5) or wandering (1)
-    bool EndInitialize() override; // 0x00109791 slot 0x80
-    oml::framework::Result UpdateFinalize() override; // 0x001098BD slot 0x88
+    bool EndInitialize(); // 0x00109791 slot 0x80
+    oml::framework::Result UpdateFinalize(); // 0x001098BD slot 0x88
     // the messages 3 and 5: the talk ends (after STATE_TALK with SequenceAfterTalk)
-    void vf_0x90(u8 message) override; // 0x001F250C slot 0x90
-    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind) override; // 0x001F2C28 slot 0xC8
-    void vf_0x114() override; // 0x001F3830 slot 0x114
+    void vf_0x90(u8 message); // 0x001F250C slot 0x90
+    s32 SetFollowGoal(const nn::math::VEC3* goal, u32 doorKind); // 0x001F2C28 slot 0xC8
+    void vf_0x114(); // 0x001F3830 slot 0x114
     // the state after a talk
-    void vf_0x11C() override; // 0x001F28C8 slot 0x11C
+    void vf_0x11C(); // 0x001F28C8 slot 0x11C
     // (a nop that falls into AcNpc::vf_0x120)
-    void vf_0x120() override; // 0x00578488 slot 0x120
+    void vf_0x120(); // 0x00578488 slot 0x120
     // the update of the state, then the ticket
-    bool vf_0x144() override; // 0x001F255C slot 0x144
+    bool vf_0x144(); // 0x001F255C slot 0x144
 
     // the state: its begin function (an inline function of the original; its copy lies in the shared code)
-    DECOMP_NOINLINE void ChangeState(u32 state); // 0x0030427C
+    void ChangeState(u32 state); // 0x0030427C
 
     // the begin and update functions of the states (s_States)
     void BeginStateTalk(); // 0x001F2504

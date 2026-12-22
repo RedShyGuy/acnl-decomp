@@ -1,6 +1,5 @@
 // The Thumb part of the game helpers of the area 0x2F.. (Other/dHelpers2F.h; built with -mthumb -mfloat-abi=softfp, see
 // CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Other/dHelpers2F.h"
 #include "Other/dRandomPlacer.h"
@@ -26,7 +25,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 namespace {
 // (inline) the rank 0..3 of a score: from best (at least best) to worst (below low)
-DECOMP_ALWAYS_INLINE u8 GetRank(s32 score, s32 best)
+inline u8 GetRank(s32 score, s32 best)
 {
     if (score >= best) {
         return 0;

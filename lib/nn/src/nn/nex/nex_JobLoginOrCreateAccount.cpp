@@ -1,18 +1,10 @@
 #include "nn/nex/nex_JobLoginOrCreateAccount.h"
 #include "nn/nex/nex_BackEndServices.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the call could not be sent
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-// the time of the job is over
-const int RESULT_TIMEOUT = static_cast<int>(0x8001000B);
-// the account of the login does not exist
-const int RESULT_INVALID_USERNAME = static_cast<int>(0x80030064);
-} // namespace
-
 // 0x003B0D74 | fefates:bytes [tier B]
 void nn::nex::JobLoginOrCreateAccount::CreateAccount()
 {
@@ -61,9 +53,9 @@ void nn::nex::JobLoginOrCreateAccount::LoginRV()
         }
         m_pBackEndServices->m_LoginJobTimeout = remaining;
     }
-    char* pPassword = nullptr;
+    char* pPassword = NULL;
     m_Password.CreateCopy(&pPassword);
-    if (!m_pBackEndServices->LoginImpl(&m_LoginContext, nullptr, m_pName, pPassword, m_pAddress, m_Port, m_ppCredentials, m_pServerName, m_pData)) {
+    if (!m_pBackEndServices->LoginImpl(&m_LoginContext, NULL, m_pName, pPassword, m_pAddress, m_Port, m_ppCredentials, m_pServerName, m_pData)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
     } else {
         SetToSuspended();

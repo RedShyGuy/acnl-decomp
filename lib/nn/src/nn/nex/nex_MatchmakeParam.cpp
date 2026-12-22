@@ -22,6 +22,17 @@ void nn::nex::MatchmakeParam::SetParam(const String& key, const Variant& value)
     m_Params[key] = value;
 }
 
+// 0x0072B124 (name is ours)
+bool nn::nex::MatchmakeParam::GetParamLGFPC(u32* pValue) const
+{
+    Variant value;
+    bool isFound = GetParam(String(g_MatchmakeParamKeyLGFPC), &value);
+    if (isFound && pValue != NULL) {
+        *pValue = value.GetUInt32Value();
+    }
+    return isFound;
+}
+
 // 0x0096B104
 const wchar_t* g_MatchmakeParamKeySI = L"@SI";
 // 0x0096B108
@@ -40,17 +51,6 @@ const wchar_t* g_MatchmakeParamKeyVR = L"@VR";
 const wchar_t* g_MatchmakeParamKeyUpGI = L"@UpGI";
 // 0x0096B124
 const wchar_t* g_MatchmakeParamKeyLGFPC = L"@LGFPC";
-
-// 0x0072B124 (name is ours)
-bool nn::nex::MatchmakeParam::GetParamLGFPC(u32* pValue) const
-{
-    Variant value;
-    bool isFound = GetParam(String(g_MatchmakeParamKeyLGFPC), &value);
-    if (isFound && pValue != nullptr) {
-        *pValue = value.GetUInt32Value();
-    }
-    return isFound;
-}
 
 } // namespace nex
 } // namespace nn

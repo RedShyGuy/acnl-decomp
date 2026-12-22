@@ -1,6 +1,6 @@
 #include "nw/gfx/gfx_TransformAnimBlendOp.h"
 
-#include <cmath>
+#include <math.h>
 
 #include "nn/math/math_Quaternion.h"
 

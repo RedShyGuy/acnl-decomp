@@ -10,7 +10,7 @@
 #include "netgame/dNetGameMgr.h"
 #include "net/dNet.h"
 #include "nn/nstd/nstd_String.h"
-#include <cstring>
+#include <string.h>
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 #include "Npc/dNpcNetPacketMgr.h"
@@ -96,7 +96,7 @@ void SendMannequinOutfit(const void* packet)
 }
 
 // 0x00625488 | libgarden
-DECOMP_NOINLINE void EnqueuePacket(u8 type, PlayerNo target, const void* data, size_t size)
+void EnqueuePacket(u8 type, PlayerNo target, const void* data, size_t size)
 {
     PacketQueue& queue = NetGameMgr::s_pInstance->m_PacketQueue;
     queue.BeginPacket();

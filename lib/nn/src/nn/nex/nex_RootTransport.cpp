@@ -1,4 +1,5 @@
 #include "nn/nex/nex_RootTransport.h"
+#include "byteswap.h"
 #include "nn/nex/nex_Core.h"
 #include "nn/nex/nex_InstanceTable.h"
 #include "nn/nex/nex_Network.h"
@@ -10,26 +11,16 @@
 #include "nn/nex/nex_StringConversion.h"
 #include "nn/nex/nex_StringStream.h"
 #include "nn/nex/nex_VirtualFilterDevice.h"
+#include "nn/nex/nex_ResultCodes.h"
+#include "nn/nex/nex_InetAddress.h"
 #include "nn/socket/socket_Api.h"
 #include "nn/socket/socket_Types.h"
 
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
 namespace {
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_NOT_IMPLEMENTED = static_cast<int>(0x80010002);
-// the sizes of the texts of an address
-const u32 ADDRESS_LENGTH = 20;
-const u32 ADDRESS_WIDE_LENGTH = 128;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
 
 // slot 0x08 of a data handler: true if it took the data
 typedef bool (*HandleDataFunction)(void* pHandler, Buffer* pData, StationURL* pURL);
@@ -41,10 +32,10 @@ inline HandleDataFunction GetHandleDataFunction(void* pHandler)
 // (inline) the dotted text of the address
 inline void ToAddressText(const InetAddress& address, wchar_t* pText)
 {
-    char text[ADDRESS_LENGTH];
+    char text[InetAddress::ADDRESS_LENGTH];
     pText[0] = L'\0';
-    nn::socket::InetNtoP(nn::socket::AF_INET, &address.m_SockAddr.m_Address, text, ADDRESS_LENGTH);
-    StringConversion::Char8_2T(text, pText, ADDRESS_WIDE_LENGTH * sizeof(wchar_t));
+    nn::socket::InetNtoP(nn::socket::AF_INET, &address.m_SockAddr.m_Address, text, InetAddress::ADDRESS_LENGTH);
+    StringConversion::Char8_2T(text, pText, InetAddress::ADDRESS_WIDE_LENGTH * sizeof(wchar_t));
 }
 
 // (inline) the URL of the address and port for a NAT check
@@ -70,23 +61,16 @@ nn::nex::qResult nn::nex::RootTransport::Start()
     return qResult(RESULT_SUCCESS);
 }
 
-// 0x0036AEF0 | fefates:callgraph [tier C]
-nn::nex::RootTransport* nn::nex::RootTransport::GetInstance()
-{
-    Network* pNetwork = Network::GetInstance();
-    return pNetwork != nullptr ? pNetwork->m_pRootTransport : nullptr;
-}
-
 // 0x0036B04C (name is ours)
 bool nn::nex::RootTransport::ReceiveUnhandled(nn::nex::Buffer* pData, const nn::nex::InetAddress* pAddress)
 {
-    ScopedCS lock(GetSchedulerLock());
-    for (qList<void*>::Node* pNode = m_DataHandlers.GetFirst(); !m_DataHandlers.IsEnd(pNode); pNode = pNode->m_pNext) {
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
+    for (qList<void*>::iterator it = m_DataHandlers.begin(); it != m_DataHandlers.end(); ++it) {
         StationURL url;
         url.ValidateData();
         url.m_pAddress->m_SockAddr = pAddress->m_SockAddr;
         url.m_IsFormatted = false;
-        if (GetHandleDataFunction(pNode->m_Value)(pNode->m_Value, pData, &url)) {
+        if (GetHandleDataFunction(*it)(*it, pData, &url)) {
             return false;
         }
     }
@@ -112,16 +96,16 @@ bool nn::nex::RootTransport::ResolveRelayAddress()
     if (!GetRelay()->m_IsEnabled || m_IsRelayAddressResolved) {
         return true;
     }
-    if (m_RelayServerName.m_pString != nullptr && wcslen(m_RelayServerName.m_pString) != 0) {
+    if (m_RelayServerName.m_pString != NULL && wcslen(m_RelayServerName.m_pString) != 0) {
         *reinterpret_cast<u32*>(&m_RelayAddress.m_SockAddr) = 0;
         m_RelayAddress.m_SockAddr.m_Address = 0;
         m_RelayAddress.m_SockAddr.m_Family = nn::socket::AF_INET;
-        m_RelayAddress.m_SockAddr.m_Port = __builtin_bswap16(RELAY_PORT);
+        m_RelayAddress.m_SockAddr.m_Port = ByteSwap16(RELAY_PORT);
         if (!m_RelayAddress.SetAddress(m_RelayServerName.m_pString)) {
             return false;
         }
     }
-    m_IsRelayAddressResolved = __builtin_bswap32(m_RelayAddress.m_SockAddr.m_Address) != 0;
+    m_IsRelayAddressResolved = ByteSwap32(m_RelayAddress.m_SockAddr.m_Address) != 0;
     return true;
 }
 
@@ -159,12 +143,12 @@ bool nn::nex::RootTransport::SetNATCheckServer1(const wchar_t* pServerName, unsi
     if (address.GetAddress() == 0) {
         return false;
     }
-    wchar_t text[ADDRESS_WIDE_LENGTH];
+    wchar_t text[InetAddress::ADDRESS_WIDE_LENGTH];
     ToAddressText(address, text);
-    SetNATCheckURL(m_NATCheckURLs.m_pBegin[0], text, port1);
-    address.m_SockAddr.m_Port = __builtin_bswap16(port2);
+    SetNATCheckURL(m_NATCheckURLs[0], text, port1);
+    address.m_SockAddr.m_Port = ByteSwap16(port2);
     ToAddressText(address, text);
-    SetNATCheckURL(m_NATCheckURLs.m_pBegin[1], text, port2);
+    SetNATCheckURL(m_NATCheckURLs[1], text, port2);
     return true;
 }
 
@@ -178,12 +162,12 @@ bool nn::nex::RootTransport::SetNATCheckServer2(const wchar_t* pServerName, unsi
     if (address.GetAddress() == 0) {
         return false;
     }
-    wchar_t text[ADDRESS_WIDE_LENGTH];
+    wchar_t text[InetAddress::ADDRESS_WIDE_LENGTH];
     ToAddressText(address, text);
-    SetNATCheckURL(m_NATCheckURLs.m_pBegin[2], text, port1);
-    address.m_SockAddr.m_Port = __builtin_bswap16(port2);
+    SetNATCheckURL(m_NATCheckURLs[2], text, port1);
+    address.m_SockAddr.m_Port = ByteSwap16(port2);
     ToAddressText(address, text);
-    SetNATCheckURL(m_NATCheckURLs.m_pBegin[3], text, port2);
+    SetNATCheckURL(m_NATCheckURLs[3], text, port2);
     return true;
 }
 
@@ -205,7 +189,7 @@ bool nn::nex::RootTransport::InitializeNATCheckURLs()
     if (!SetNATCheckServer2(s_pNATCheckServerName2, NAT_CHECK_PORT_1, NAT_CHECK_PORT_2)) {
         return false;
     }
-    StringStream** ppURLs = m_NATCheckURLs.m_pBegin;
+    StringStream** ppURLs = m_NATCheckURLs.begin();
     m_AreNATCheckURLsReady =
         ppURLs[0]->GetLength() != 0 && ppURLs[1]->GetLength() != 0 && ppURLs[2]->GetLength() != 0 && ppURLs[3]->GetLength() != 0;
     return true;
@@ -220,24 +204,24 @@ nn::nex::qResult nn::nex::RootTransport::SendRaw(nn::nex::StationURL* pURL, nn::
 // 0x0036B694 slot 0x2C
 nn::nex::Relay* nn::nex::RootTransport::GetRelay()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0036B69C slot 0x28
 nn::nex::Router* nn::nex::RootTransport::GetRouter()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0036B6A4
 nn::nex::RootTransport::RootTransport()
-    : m_Unknown0x04(LOCK_LEVEL), m_Unknown0x2C(LOCK_LEVEL), m_MaxPacketSize(DEFAULT_MAX_PACKET_SIZE), m_Unknown0x58(0), m_pUnknown0xAC(nullptr), m_PortNumber(0),
+    : m_Unknown0x04(LOCK_LEVEL), m_Unknown0x2C(LOCK_LEVEL), m_MaxPacketSize(DEFAULT_MAX_PACKET_SIZE), m_Unknown0x58(0), m_pUnknown0xAC(NULL), m_PortNumber(0),
       m_AreNATCheckURLsReady(false), m_IsRelayAddressResolved(false), m_Unknown0xFE(false), m_RelayServerName(L"")
 {
     m_StreamManager.m_pTransport = this;
-    m_NATCheckURLs.ResizeInline(NAT_CHECK_URL_COUNT, nullptr);
+    m_NATCheckURLs.resize(NAT_CHECK_URL_COUNT, NULL);
     for (int i = 0; i < static_cast<int>(NAT_CHECK_URL_COUNT); i++) {
-        m_NATCheckURLs.m_pBegin[i] = new StringStream();
+        m_NATCheckURLs[i] = new StringStream();
     }
     m_pFilterDevice = new (MemoryManager::Allocate(sizeof(VirtualFilterDevice))) VirtualFilterDevice();
 }
@@ -247,13 +231,13 @@ nn::nex::RootTransport::RootTransport()
 nn::nex::RootTransport::~RootTransport()
 {
     for (int i = 0; i < static_cast<int>(NAT_CHECK_URL_COUNT); i++) {
-        if (m_NATCheckURLs.m_pBegin[i] != nullptr) {
-            delete m_NATCheckURLs.m_pBegin[i];
+        if (m_NATCheckURLs[i] != NULL) {
+            delete m_NATCheckURLs[i];
         }
     }
-    if (m_pFilterDevice != nullptr) {
+    if (m_pFilterDevice != NULL) {
         m_pFilterDevice->~VirtualFilterDevice();
-        MemoryManager::FreeInline(m_pFilterDevice);
+        MemoryManager::Free(m_pFilterDevice);
     }
 }
 

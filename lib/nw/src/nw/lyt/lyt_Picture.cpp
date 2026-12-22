@@ -46,9 +46,9 @@ nw::lyt::Picture::Picture(const res::Picture* pResPic, const ResBlockSet& resBlo
 // 0x004BBECC (deleting dtor)
 nw::lyt::Picture::~Picture()
 {
-    if (m_pMaterial != nullptr && !m_pMaterial->IsUserAllocated()) {
+    if (m_pMaterial != NULL && !m_pMaterial->IsUserAllocated()) {
         Layout::DeleteObj(m_pMaterial);
-        m_pMaterial = nullptr;
+        m_pMaterial = NULL;
     }
     m_TexCoordAry.Free();
 }
@@ -86,19 +86,19 @@ void nw::lyt::Picture::SetVtxColorElement(u32 idx, u8 value)
 // 0x0073E384 slot 0x24
 u8 nw::lyt::Picture::GetMaterialNum() const
 {
-    return m_pMaterial != nullptr ? 1 : 0;
+    return m_pMaterial != NULL ? 1 : 0;
 }
 
 // 0x0073E364 slot 0x28 | libgarden
 Material* nw::lyt::Picture::GetMaterial(u32 idx)
 {
-    return idx == 0 ? m_pMaterial : nullptr;
+    return idx == 0 ? m_pMaterial : NULL;
 }
 
 // 0x004BBD08 slot 0x64 (name is ours)
 void nw::lyt::Picture::DrawSelf(DrawInfo& drawInfo)
 {
-    if (m_pMaterial == nullptr) {
+    if (m_pMaterial == NULL) {
         return;
     }
     LoadMtx(drawInfo);
@@ -159,7 +159,7 @@ void nw::lyt::Picture::Append(const TextureInfo& textureInfo)
 void nw::lyt::Picture::SetTexCoord(u32 idx, const nn::math::VEC2* coords)
 {
     m_TexCoordAry.SetCoord(idx, coords);
-    if (m_pMaterial != nullptr) {
+    if (m_pMaterial != NULL) {
         m_pMaterial->SetCacheDirty();
     }
 }

@@ -24,7 +24,11 @@ public:
     LocalHostMigrationJob(); // 0x0041C284 | fefates:bytes [tier B]
     virtual ~LocalHostMigrationJob(); // 0x0041C324 slot 0x00
     // 0x0041C2E0 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007311E0 slot 0x14
+    // 0x007311E0 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     common::ExecuteResult ScanNetwork(); // 0x0041B000 | fefates:bytes [tier B]
     common::ExecuteResult CreateNetwork(); // 0x0041B1EC | fefates:bytes [tier B]

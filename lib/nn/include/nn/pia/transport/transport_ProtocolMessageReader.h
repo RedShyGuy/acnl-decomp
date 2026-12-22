@@ -1,7 +1,9 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_StationAddress.h"
+#include "nn/pia/pia_Types.h"
 #include "nn/pia/transport/transport_ProtocolId.h"
 
 namespace nn {
@@ -37,13 +39,13 @@ public:
     u16 GetProtocolIdPort() const; // 0x007361D8 | fefates:bytes [tier B]
     u32 GetSourceStationKey() const; // 0x007361F0 | fefates:bytes [tier B]
 
-    bool IsValid() const { return m_pHeader != nullptr; }
+    bool IsValid() const { return m_pHeader != NULL; }
     StationIndex GetSourceStationIndex() const { return static_cast<StationIndex>(m_pHeader[1]); }
     const u8* GetPayload() const { return m_pHeader + HEADER_SIZE; }
     ProtocolId GetProtocolId() const
     {
         ProtocolId id;
-        id.m_Id = __builtin_bswap32(*reinterpret_cast<const u32*>(m_pHeader + 12));
+        id.m_Id = common::ByteOrder::Reverse32(*reinterpret_cast<const u32*>(m_pHeader + 12));
         return id;
     }
     // the size of the message in the packet: header and payload, 4 aligned (plus 1 to 4 bytes)

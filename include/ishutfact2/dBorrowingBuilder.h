@@ -22,9 +22,9 @@ public:
             m_Entries[i] = entries[i];
         }
     }
-    ~BorrowingBuilder() override;
+    ~BorrowingBuilder();
 
-    void Setup1C() override;
+    void Setup1C();
 
     // for each hut: the villager (an index of the villager tables), at level 2 the key of the layout "FgDataTour/L0.bin"
     u32 m_Entries[ENTRY_NUM]; // 0x10

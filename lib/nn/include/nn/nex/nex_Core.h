@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_InstanceTable.h"
 #include "nn/nex/nex_CriticalSection.h"
 #include "nn/nex/nex_PseudoSingleton.h"
 #include "nn/nex/nex_RefCountedObject.h"

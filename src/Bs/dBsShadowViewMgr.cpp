@@ -7,6 +7,7 @@
 #include "graphic/dMemoryMgr.h"
 #include "nn/gr/CTR/CTR_Api.h"
 #include "nn/gr/CTR/detail/gr_Command.h"
+#include "nn/gr/CTR/detail/gr_CommandHeader.h"
 #include "nn/gr/CTR/gr_RenderState.h"
 #include "nn/gr/CTR/gr_Texture.h"
 #include "nn/gr/CTR/gr_Vertex.h"
@@ -28,10 +29,9 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 
-using nn::gr::CTR::detail::CommandHeader;
 
 // the state of the shadows (one block of globals; the light values are written by Func529694)
 // 0x009515B8 (name is ours)
@@ -168,7 +168,7 @@ u32* BsShadowViewMgr::PutShadows(u32* command)
             u32 color;
             std::memcpy(&color, &m_Combiner.m_Stages[0].m_ColorR, sizeof(color));
             *command++ = (color & 0x00FFFFFF) | (m_Combiner.m_Stages[0].m_ColorA << 24);
-            *command++ = CommandHeader(m_Combiner.m_Stages[0].m_Register + 3);
+            *command++ = PICA_COMMAND_HEADER(m_Combiner.m_Stages[0].m_Register + 3);
             if ((shadow->m_Flags & graphic::Shadow::FLAG_CACHED) && !(shadow->m_Flags & graphic::Shadow::FLAG_MOVED)) {
                 std::memcpy(command, shadow->m_UniformCommand, sizeof(shadow->m_UniformCommand));
                 command += 16;
@@ -176,9 +176,9 @@ u32* BsShadowViewMgr::PutShadows(u32* command)
                 nn::math::MTX34 matrix = shadow->m_Matrix;
                 MakeShadowMatrix(&matrix, shadow, (shadow->m_Flags & graphic::Shadow::FLAG_LIGHT) != 0);
                 *command++ = s_Shader.m_pFloatUniforms[GrShader::FLOAT_UNIFORM_UNIV_REG]->m_Start | 0x80000000;
-                *command++ = CommandHeader(REG_VSH_FLOATUNIFORM_INDEX);
+                *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);
                 nn::gr::CTR::CopyMtx34WithHeader(reinterpret_cast<f32*>(command), &matrix,
-                                                 CommandHeader(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
+                                                 PICA_COMMAND_HEADER_BURST(REG_VSH_FLOATUNIFORM_DATA, 0xF, 11));
                 command += 14;
             }
             std::memcpy(command, mesh->draw, mesh->drawWords * sizeof(u32));

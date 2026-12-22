@@ -36,7 +36,7 @@ public:
         u32 m_Reserved;       // 0x04
         u32 m_SequenceId;     // 0x08
         u32 m_AckSequenceId;  // 0x0C, the next sequence id the sender waits for
-        u32 m_AckBitmap[2];   // 0x10, the sequence ids after it that it has (64 bits)
+        u64 m_AckBitmap;      // 0x10, the sequence ids after it that it has
     };
 
     static const u16 FLAG_DATA = 1 << 0; // the message has data
@@ -67,19 +67,19 @@ public:
     class Buffer
     {
     public:
-        Buffer() : m_pBuffer(nullptr), m_Num(0) {}
+        Buffer() : m_pBuffer(NULL), m_Num(0) {}
         ~Buffer() { Finalize(); }
 
         nn::Result Initialize(u32 num)
         {
-            if (m_pBuffer != nullptr) {
+            if (m_pBuffer != NULL) {
                 return common::RESULT_ALREADY_INITIALIZED;
             }
             if (num == 0) {
                 return common::RESULT_INVALID_ARGUMENT;
             }
             T* pBuffer = static_cast<T*>(pead::AllocMemory(num * sizeof(T), common::HeapManager::GetHeap()));
-            if (pBuffer != nullptr) {
+            if (pBuffer != NULL) {
                 for (u32 i = 0; i < num; i++) {
                     ::new (&pBuffer[i]) T();
                 }
@@ -90,12 +90,12 @@ public:
         }
         void Finalize()
         {
-            if (m_pBuffer != nullptr) {
+            if (m_pBuffer != NULL) {
                 // the number of objects from the size of the memory block (their destructors are
                 // trivial)
                 pead::GetMemoryBlockInfo(m_pBuffer);
                 pead::FreeMemory(m_pBuffer);
-                m_pBuffer = nullptr;
+                m_pBuffer = NULL;
             }
             m_Num = 0;
         }
@@ -117,7 +117,11 @@ public:
     ReliableSlidingWindow(); // 0x0045B3E0 | fefates:bytes [tier B]
     virtual ~ReliableSlidingWindow(); // 0x0045B45C slot 0x00 | fefates:bytes
     // 0x0045B44C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00736224 slot 0x08
+    // 0x00736224 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     // the buffers for sendNum and receiveNum messages
     nn::Result Initialize(unsigned int sendNum, unsigned int receiveNum); // 0x0045A540 | fefates:bytes [tier B]

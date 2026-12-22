@@ -1,8 +1,8 @@
 #include "gui/dGridKeySet.h"
 
-#include <cstdio>
-#include <cstring>
-#include <cwchar>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
 #include <new>
 
 #include "gui/dInputButton.h"
@@ -118,8 +118,8 @@ bool GridKeySet::Initialize(s32 label)
     // 0x0095F278 (guard 0x0095F190)
     static const char* s_GridAnimNames[6] = {s_AnimN0S1, "", "", s_AnimT0S1, "", s_AnimI0};
     sead::Heap* heap = ssys::ma::lyt::GetAllocator()->m_pHeap;
-    s32 charIndices[LABEL_NUM] = {};
-    u32 paneAnimNums[6] = {};
+    s32 charIndices[LABEL_NUM] = {0};
+    u32 paneAnimNums[6] = {0};
     lyt::AnmObject* paneAnims[6][detail::PANE_ANIM_MAX];
     char name[64];
     nw::ut::FormatString(name, sizeof(name), "%s.bclyt", s_LayoutName);

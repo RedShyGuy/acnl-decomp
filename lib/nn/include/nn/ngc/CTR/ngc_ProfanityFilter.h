@@ -8,6 +8,22 @@
 namespace nn {
 namespace ngc {
 namespace CTR {
+namespace detail {
+// level, summary, module 58 and description after 3dbrew
+// (permanent, nothing happened, not initialized)
+const bit32 RESULT_NOT_INITIALIZED = 0xD820EBF8;
+// (usage, invalid argument, invalid pointer)
+const bit32 RESULT_INVALID_POINTER = 0xE0E0EBF6;
+// (usage, invalid argument, invalid size): more than WORD_COUNT_MAX words
+const bit32 RESULT_INVALID_SIZE = 0xE0E0EBEC;
+// (usage, invalid argument, already done): initialized already
+const bit32 RESULT_ALREADY_DONE = 0xE0E0EBEB;
+// (permanent, nothing happened, invalid size): a word list or the mount memory has the wrong size
+const bit32 RESULT_WRONG_SIZE = 0xD820EBEC;
+// (fatal, nothing happened, busy): a word list is broken (no BOM, a 0 inside)
+const bit32 RESULT_BROKEN_DATA = 0xF820EBF0;
+} // namespace detail
+
 // The profanity filter: checks words against the word lists of the shared contents
 // (ngword:/<n>.txt, a regular expression per line) and masks the words of the lists in a text.
 // The results of the checks have a bit per word list. Initialize takes a work buffer of
@@ -67,22 +83,6 @@ public:
     bool m_IsMaskEveryCharacter;        // 0x30, a * per character (else one * per word)
 };
 ASSERT_SIZE(ProfanityFilter, 0x34);
-
-namespace detail {
-// level, summary, module 58 and description after 3dbrew
-// (permanent, nothing happened, not initialized)
-const bit32 RESULT_NOT_INITIALIZED = 0xD820EBF8;
-// (usage, invalid argument, invalid pointer)
-const bit32 RESULT_INVALID_POINTER = 0xE0E0EBF6;
-// (usage, invalid argument, invalid size): more than WORD_COUNT_MAX words
-const bit32 RESULT_INVALID_SIZE = 0xE0E0EBEC;
-// (usage, invalid argument, already done): initialized already
-const bit32 RESULT_ALREADY_DONE = 0xE0E0EBEB;
-// (permanent, nothing happened, invalid size): a word list or the mount memory has the wrong size
-const bit32 RESULT_WRONG_SIZE = 0xD820EBEC;
-// (fatal, nothing happened, busy): a word list is broken (no BOM, a 0 inside)
-const bit32 RESULT_BROKEN_DATA = 0xF820EBF0;
-} // namespace detail
 
 
 // the digits in text (also the full width, enclosed, Roman, super- and subscript ones); -1 for null

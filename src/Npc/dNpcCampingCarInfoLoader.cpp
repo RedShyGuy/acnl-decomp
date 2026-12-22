@@ -1,6 +1,3 @@
-// (the one translation unit with the copies of the NpcCampingCarInfo getters)
-#define NPC_CAMPING_CAR_INFO_EMIT_COPY DECOMP_EMIT_COPY
-
 #include "Npc/dNpcCampingCarInfoLoader.h"
 #include "Npc/npc_Extern.h"
 #include "Other/dHeapInit.h"

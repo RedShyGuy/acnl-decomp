@@ -15,9 +15,9 @@ class PayloadA
 public:
     struct Header
     {
-        DECOMP_NOINLINE void Set(u8 newIndex, u32 newSize); // 0x00626234
-        DECOMP_NOINLINE void Copy(const Header& other); // 0x0062624C
-        DECOMP_NOINLINE void Reset(); // 0x00626258
+        void Set(u8 newIndex, u32 newSize); // 0x00626234
+        void Copy(const Header& other); // 0x0062624C
+        void Reset(); // 0x00626258
 
         u32 index : 8; // 0x0
         u32 size : 24;
@@ -52,9 +52,9 @@ class PayloadB
 public:
     struct Header
     {
-        DECOMP_NOINLINE void Set(u8 newIndex, u32 newSize); // 0x006263C0
-        DECOMP_NOINLINE void Copy(const Header& other); // 0x006263D8
-        DECOMP_NOINLINE void Reset(); // 0x006263E4
+        void Set(u8 newIndex, u32 newSize); // 0x006263C0
+        void Copy(const Header& other); // 0x006263D8
+        void Reset(); // 0x006263E4
 
         u32 index : 8; // 0x0
         u32 size : 24;
@@ -89,9 +89,9 @@ class PayloadC
 public:
     struct Header
     {
-        DECOMP_NOINLINE void Set(u8 newIndex, u32 newSize); // 0x00626A44
-        DECOMP_NOINLINE void Copy(const Header& other); // 0x00626A5C
-        DECOMP_NOINLINE void Reset(); // 0x00626A68
+        void Set(u8 newIndex, u32 newSize); // 0x00626A44
+        void Copy(const Header& other); // 0x00626A5C
+        void Reset(); // 0x00626A68
 
         u32 index : 8; // 0x0
         u32 size : 24;
@@ -127,9 +127,9 @@ class PayloadD
 public:
     struct Header
     {
-        DECOMP_NOINLINE void Set(u8 newIndex, u32 newSize); // 0x006263FC
-        DECOMP_NOINLINE void Copy(const Header& other); // 0x00626414
-        DECOMP_NOINLINE void Reset(); // 0x00626420
+        void Set(u8 newIndex, u32 newSize); // 0x006263FC
+        void Copy(const Header& other); // 0x00626414
+        void Reset(); // 0x00626420
 
         u32 index : 8; // 0x0
         u32 size : 24;
@@ -163,9 +163,9 @@ class PayloadE
 public:
     struct Header
     {
-        DECOMP_NOINLINE void Set(u8 newIndex, u32 newSize); // 0x00626BD8
-        DECOMP_NOINLINE void Copy(const Header& other); // 0x00626BF0
-        DECOMP_NOINLINE void Reset(); // 0x00626BFC
+        void Set(u8 newIndex, u32 newSize); // 0x00626BD8
+        void Copy(const Header& other); // 0x00626BF0
+        void Reset(); // 0x00626BFC
 
         u32 index : 8; // 0x0
         u32 size : 24;

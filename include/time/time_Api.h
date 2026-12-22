@@ -19,7 +19,7 @@ const s32 END_YEAR = 2051;
 const s32 YEAR_COUNT = END_YEAR - FIRST_YEAR;
 
 // the bits of State::flags
-enum Flag : u8
+enum Flag
 {
     FLAG_BEFORE_FIRST_DAY = 1 << 0, // the time is before 2012-01-01 06:00 or was moved back (also in the save)
     FLAG_FROZEN = 1 << 1,           // Update does nothing
@@ -61,22 +61,22 @@ extern nn::fnd::DateTimeParameters s_IslandDate;
 
 void Initialize(); // 0x0056D064
 // takes the time of the system; Update with the offset of the save, the year clamped
-DECOMP_NOINLINE void Start(); // 0x0056C1DC
-DECOMP_NOINLINE void Update(); // 0x0056D2B0
+void Start(); // 0x0056C1DC
+void Update(); // 0x0056D2B0
 void Freeze(); // 0x0056D1C0
 // whether the time is frozen / the time runs again (copies in the shared area; names are ours)
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline bool IsFrozen() // 0x0012D470
+inline bool IsFrozen() // 0x0012D470
 {
     return (s_State.flags & FLAG_FROZEN) != 0;
 }
-DECOMP_EMIT_COPY DECOMP_NOINLINE inline void Unfreeze() // 0x0012D488
+inline void Unfreeze() // 0x0012D488
 {
     s_State.flags &= ~FLAG_FROZEN;
 }
 
 // the date of the game (NOIPA: GCC would see that it returns a constant address and merge the calls; the
 // original calls it every time)
-DECOMP_EMIT_COPY DECOMP_NOINLINE DECOMP_NOIPA inline const nn::fnd::DateTimeParameters* GetCurrentDate() // 0x002FB394
+inline const nn::fnd::DateTimeParameters* GetCurrentDate() // 0x002FB394
 {
     return &s_CurrentDate;
 }
@@ -84,8 +84,8 @@ const nn::fnd::DateTimeParameters* GetRealDate(); // 0x0056C8FC
 s64 GetNow(); // 0x0056C010
 s64 GetRealNow(); // 0x0056C448
 // the time of the date since 2000-01-01
-DECOMP_NOINLINE s64 ToTime(const nn::fnd::DateTimeParameters& date); // 0x0056C908
-DECOMP_NOINLINE nn::fnd::DateTimeParameters ToParameters(s64 time); // 0x0056CD40
+s64 ToTime(const nn::fnd::DateTimeParameters& date); // 0x0056C908
+nn::fnd::DateTimeParameters ToParameters(s64 time); // 0x0056CD40
 s64 GetSpanFromRealNow(const nn::fnd::DateTimeParameters& date); // 0x0056BF9C
 // a - b; wrap: if b is later, a counts in the next round of years (only with FLAG_BEFORE_FIRST_DAY)
 s64 GetDifference(const nn::fnd::DateTimeParameters& a, const nn::fnd::DateTimeParameters& b,
@@ -94,7 +94,7 @@ s64 GetDifferenceInSeconds(const nn::fnd::DateTimeParameters& a, const nn::fnd::
                            bool wrap); // 0x0056CDA8
 
 // sets the date of the game: the offset (or the island offset) follows
-DECOMP_NOINLINE void SetCurrentDate(const nn::fnd::DateTimeParameters& date); // 0x0056DC84
+void SetCurrentDate(const nn::fnd::DateTimeParameters& date); // 0x0056DC84
 void SetOffset(const s64* offset); // 0x0056DD18
 void ResetOffset(); // 0x0056C020
 void LoadOffset(); // 0x0056C038
@@ -139,7 +139,7 @@ nn::fnd::DayOfWeek GetDayOfWeek(s32 year, s32 month, s32 day); // 0x0056D610
 nn::fnd::DateTimeParameters MakeDate(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32 second); // 0x0056D550
 s64 MakeTime(s32 year, s32 month, s32 day, s32 hour, s32 minute, s32 second); // 0x0056D594
 // moves the year into [2012, 2051) by 39 years (at most twice, else 2012)
-DECOMP_NOINLINE void WrapYear(nn::fnd::DateTimeParameters* date); // 0x0056D664
+void WrapYear(nn::fnd::DateTimeParameters* date); // 0x0056D664
 void SetHour(nn::fnd::DateTimeParameters* date, s32 hour); // 0x0056D7CC
 void SetMinute(nn::fnd::DateTimeParameters* date, s32 minute); // 0x0056D96C
 void SetSecond(nn::fnd::DateTimeParameters* date, s32 second); // 0x0056D9C4
@@ -167,7 +167,7 @@ void ToPreviousSeasonPartEnd(const u8* part, nn::fnd::DateTimeParameters* date);
 u8 Func56CF08(); // 0x0056CF08
 u8 Func56D008(); // 0x0056D008
 // the four seasons of GetSeason (names are ours, after the dates)
-enum Season : u8
+enum Season
 {
     SEASON_SPRING = 0, // from 02-25
     SEASON_SUMMER = 1, // from 06-01 (and always on the islands)
@@ -182,7 +182,7 @@ Season GetCurrentSeason(); // 0x0056DBE4
 u8 Func56D1F0(const s32* year); // 0x0056D1F0
 u8 Func56D224(s32 year); // 0x0056D224
 // the animal of the Chinese zodiac of a year (GetZodiac: 2008 is the year of the rat; names are ours)
-enum Zodiac : u8 {
+enum Zodiac {
     ZODIAC_RAT = 0,
     ZODIAC_OX = 1,
     ZODIAC_TIGER = 2,

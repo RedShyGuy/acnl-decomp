@@ -35,12 +35,12 @@ public:
 
         unsigned int GetSignatureSize() const
         {
-            return m_SendHmac.m_pHashContext != nullptr ? m_SendHmac.m_pHashContext->GetHashSize() : 0;
+            return m_SendHmac.m_pHashContext != NULL ? m_SendHmac.m_pHashContext->GetHashSize() : 0;
         }
         void Reset()
         {
-            m_SendHmac.Initialize(nullptr, nullptr, 0);
-            m_ReceiveHmac.Initialize(nullptr, nullptr, 0);
+            m_SendHmac.Initialize(NULL, NULL, 0);
+            m_ReceiveHmac.Initialize(NULL, NULL, 0);
         }
         void SetKey(const void* pKey, unsigned int keySize)
         {
@@ -104,7 +104,7 @@ public:
     ~SignatureManager() {}
 
     // m_State
-    enum State : u8
+    enum State
     {
         STATE_NONE = 0,
         STATE_NECESSITY_SET = 1,

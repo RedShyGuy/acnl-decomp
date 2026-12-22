@@ -16,9 +16,9 @@ bool pead::MessageQueue::jam(Element message, BlockType blockType)
 void pead::MessageQueue::free()
 {
     mQueue.Finalize();
-    if (mBuffer != nullptr) {
+    if (mBuffer != NULL) {
         DeleteArray(mBuffer);
-        mBuffer = nullptr;
+        mBuffer = NULL;
     }
 }
 
@@ -43,7 +43,7 @@ void pead::MessageQueue::allocate(s32 size, Heap* heap)
 }
 
 // 0x00538484 (name after sead)
-pead::MessageQueue::MessageQueue() : mBuffer(nullptr)
+pead::MessageQueue::MessageQueue() : mBuffer(NULL)
 {
 }
 

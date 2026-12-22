@@ -12,11 +12,3 @@ nn::nex::ResultRange::~ResultRange()
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x0082F2BC (name is ours)
-template <>
-DECOMP_NOINLINE void list<nn::nex::ResultRange, nn::nex::MemAllocator<nn::nex::ResultRange> >::clear()
-{
-    ClearInline();
-}
-} // namespace std

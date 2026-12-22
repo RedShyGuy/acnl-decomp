@@ -11,7 +11,7 @@ class BingoMassNormal : public ::BingoMassBase
 public:
     // (the entry 0x00283C4C loads the vptr of the base first)
     BingoMassNormal(); // 0x00283C4C (name after the RTTI)
-    ~BingoMassNormal() override; // 0x00283D24 slot 0x00
+    ~BingoMassNormal(); // 0x00283D24 slot 0x00
     // 0x00283CB8 slot 0x04 (deleting dtor)
-    void Setup(ssys::ma::lyt::ArcResAccReader* reader) override; // 0x00283B38 slot 0x08
+    void Setup(ssys::ma::lyt::ArcResAccReader* reader); // 0x00283B38 slot 0x08
 };

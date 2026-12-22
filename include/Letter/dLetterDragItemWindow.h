@@ -19,10 +19,10 @@ public:
     static const s32 BUTTON_SLOT = 19;
 
     LetterDragItemWindow(); // 0x0031FA6C
-    bool Setup(ssys::ma::lyt::ArcResAccReader* reader) override; // 0x0031F590 slot 0x04
-    void Update() override; // 0x0031F7B0 slot 0x08
+    bool Setup(ssys::ma::lyt::ArcResAccReader* reader); // 0x0031F590 slot 0x04
+    void Update(); // 0x0031F7B0 slot 0x08
     // (armlink removed the tail call: falls into LetterDragWindowBase::Finalize)
-    void Finalize() override; // 0x00320A18 slot 0x10
+    void Finalize(); // 0x00320A18 slot 0x10
     // 0x0031FB38 (deleting dtor)
     virtual ~LetterDragItemWindow(); // 0x0031FB48 slot 0x14
 

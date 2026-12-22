@@ -67,7 +67,7 @@ public:
 
     Palette(); // 0x00611804
     // 0x00611A00 (deleting dtor)
-    ~Palette() override; // 0x00611AC8 slot 0x00
+    ~Palette(); // 0x00611AC8 slot 0x00
 
     // whether a color button (or arrow) is under the cursor
     virtual bool IsColorButtonCurrent() const { return m_ColorControl.HasCurrent(); } // 0x0075E96C slot 0x0C

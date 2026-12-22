@@ -16,40 +16,15 @@
 #include "nn/nex/nex_StreamManager.h"
 #include "nn/nex/nex_StringStream.h"
 #include "nn/nex/nex_TicketManager.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
-namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_INVALID_ARGUMENT = static_cast<int>(0x8001000A);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-// RendezVous::ConnectionFailure (the secure stream has credentials already)
-const int RESULT_CONNECTION_FAILURE = static_cast<int>(0x80030001);
-// the session id of the stations of the servers
-const int SERVER_SESSION_ID = 1;
-// the type of the station URLs of the servers (public)
-const int SERVER_URL_TYPE = 2;
-
-// (inline) the secure stream of the credentials
-inline SecureStream* GetSecureStream(const Credentials* pCredentials)
-{
-    return static_cast<SecureStream*>((pCredentials != nullptr && pCredentials->m_pStreamManager != nullptr) ? pCredentials->m_pStreamManager->m_pSecureStream : nullptr);
-}
-
-// (inline) the connection manager of the credentials
-inline ConnectionManager* GetConnectionManager(const Credentials* pCredentials)
-{
-    return (pCredentials != nullptr ? pCredentials->m_pStreamManager : nullptr)->m_pConnectionManager;
-}
-} // namespace
-
 // 0x003C5C18 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::CompleteJob(nn::nex::qResult result)
 {
     m_Result = result;
-    if (!m_Result && m_pBackEndServices->m_pCredentials != nullptr) {
+    if (!m_Result && m_pBackEndServices->m_pCredentials != NULL) {
         m_CallContext.Reset();
         if (m_pBackEndServices->LogoutImpl(&m_CallContext, m_pBackEndServices->m_pCredentials)) {
             SetToSuspended();
@@ -58,8 +33,8 @@ void nn::nex::JobBackEndServicesLoginWithData::CompleteJob(nn::nex::qResult resu
         }
     }
     CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
-    if (pContext != nullptr) {
-        if (m_pResult != nullptr) {
+    if (pContext != NULL) {
+        if (m_pResult != NULL) {
             *m_pResult = m_Result;
         }
         if (m_Result) {
@@ -75,7 +50,7 @@ void nn::nex::JobBackEndServicesLoginWithData::CompleteJob(nn::nex::qResult resu
 // 0x003C5D68 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::Authenticate()
 {
-    if (GetSecureStream(m_pBackEndServices->m_pCredentials)->m_pCredentials != nullptr) {
+    if (StreamManager::GetSecureStream(m_pBackEndServices->m_pCredentials)->m_pCredentials != NULL) {
         CompleteJob(qResult(RESULT_CONNECTION_FAILURE));
         return;
     }
@@ -100,7 +75,7 @@ void nn::nex::JobBackEndServicesLoginWithData::RegisterURLs()
     {
         qList<StationURL> urls;
         pClient->PrepareURLs(urls);
-        if (g_LoginCustomData.m_pObject != nullptr) {
+        if (g_LoginCustomData.m_pObject != NULL) {
             isCalled = pClient->m_Protocol.CallRegisterEx(&m_ProtocolCallContext, &m_LoginResult, urls, &pClient->m_pDefaultCredentials->m_ConnectionId, &m_URL,
                                                           g_LoginCustomData);
         } else {
@@ -133,9 +108,9 @@ void nn::nex::JobBackEndServicesLoginWithData::ProcessRegistrationResult()
     m_URL.SetPlatformType();
     qProtectedList<StationURL>& urls = Network::GetInstance()->m_StationUrls;
     ScopedCS lock(urls.m_Lock);
-    for (qList<StationURL>::Node* pNode = urls.m_List.GetFirst(); !urls.m_List.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if ((pNode->m_Value.GetType() & 2) == 0) {
-            pNode->m_Value.SetRVConnectionID(m_URL.GetRVConnectionID());
+    for (qList<StationURL>::iterator it = urls.m_List.begin(); it != urls.m_List.end(); ++it) {
+        if ((it->GetType() & 2) == 0) {
+            it->SetRVConnectionID(m_URL.GetRVConnectionID());
         }
     }
     Network::GetInstance()->AddStationURL(m_URL);
@@ -152,7 +127,7 @@ void nn::nex::JobBackEndServicesLoginWithData::CompleteLogout()
 // 0x003C61B8 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::ValidateArguments()
 {
-    if (static_cast<AuthenticationInfo*>(m_Data.m_pObject)->m_Token.GetLength() == 0 || m_pPassword == nullptr) {
+    if (static_cast<AuthenticationInfo*>(m_Data.m_pObject)->m_Token.GetLength() == 0 || m_pPassword == NULL) {
         CompleteJob(qResult(RESULT_INVALID_ARGUMENT));
         return;
     }
@@ -162,14 +137,14 @@ void nn::nex::JobBackEndServicesLoginWithData::ValidateArguments()
 // 0x003C6248 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::ProcessAuthConnectionResult()
 {
-    if (m_pConnectJob != nullptr) {
+    if (m_pConnectJob != NULL) {
         m_pConnectJob->ReleaseRef();
-        m_pConnectJob = nullptr;
+        m_pConnectJob = NULL;
     }
     if (m_CallContext.m_State != CallContext::STATE_SUCCESS) {
-        if (m_pAuthenticationEndPoint != nullptr) {
+        if (m_pAuthenticationEndPoint != NULL) {
             m_pAuthenticationEndPoint->Close();
-            m_pAuthenticationEndPoint = nullptr;
+            m_pAuthenticationEndPoint = NULL;
         }
         CompleteJob(m_CallContext.m_Result);
         return;
@@ -193,7 +168,7 @@ void nn::nex::JobBackEndServicesLoginWithData::ProcessAuthenticationResult()
     }
     m_pBackEndServices->m_pCredentials->m_PrincipalId = m_pBackEndServices->GetAuthenticationClient()->m_PrincipalId;
     Credentials* pCredentials = m_pBackEndServices->m_pCredentials;
-    SecureStream* pStream = GetSecureStream(pCredentials);
+    SecureStream* pStream = StreamManager::GetSecureStream(pCredentials);
     pStream->m_pCredentials = pCredentials;
     pStream->m_pAuthenticationClient->SetDefaultCredentials(pCredentials);
     pStream->m_pSecureConnectionClient->SetDefaultCredentials(pStream->m_pCredentials);
@@ -208,10 +183,10 @@ void nn::nex::JobBackEndServicesLoginWithData::ConnectToAuthenticationService()
 {
     StringStream stream;
     stream << L"prudp:/address=" << m_Address << L";port=" << static_cast<int>(m_Port) << L";stream=" << static_cast<int>(SECURE_STREAM_TYPE)
-           << L";sid=" << SERVER_SESSION_ID << L";type=" << SERVER_URL_TYPE;
+           << L";sid=" << BackEndServices::SERVER_SESSION_ID << L";type=" << BackEndServices::SERVER_URL_TYPE;
     StationURL url(stream.m_pBuffer);
     u32 timeout = Time::ConvertDeadlineToTimeout(m_Deadline);
-    if (!GetConnectionManager(m_pBackEndServices->m_pCredentials)->Connect(&m_CallContext, url, &m_pAuthenticationEndPoint, timeout, &m_pConnectJob)) {
+    if (!StreamManager::GetConnectionManager(m_pBackEndServices->m_pCredentials)->Connect(&m_CallContext, url, &m_pAuthenticationEndPoint, timeout, &m_pConnectJob)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
@@ -229,14 +204,14 @@ void nn::nex::JobBackEndServicesLoginWithData::CompleteLogin()
 // 0x003C66B4 | fefates:bytes [tier B]
 void nn::nex::JobBackEndServicesLoginWithData::ProcessSecConnConnectionResult()
 {
-    if (m_pConnectJob != nullptr) {
+    if (m_pConnectJob != NULL) {
         m_pConnectJob->ReleaseRef();
-        m_pConnectJob = nullptr;
+        m_pConnectJob = NULL;
     }
     if (m_CallContext.m_State != CallContext::STATE_SUCCESS) {
-        if (m_pSecureEndPoint != nullptr) {
+        if (m_pSecureEndPoint != NULL) {
             m_pSecureEndPoint->Close();
-            m_pSecureEndPoint = nullptr;
+            m_pSecureEndPoint = NULL;
         }
         CompleteJob(m_CallContext.m_Result);
         return;
@@ -260,18 +235,18 @@ void nn::nex::JobBackEndServicesLoginWithData::ConnectToSecureConnectionService(
         url = m_ConnectionData.m_urlRegularProtocols;
     } else {
         // the secure server is on the next port of the authentication server
-        text.Format(L"prudps:/address=%s;port=%d;stream=%d;sid=%d;PID=%d;CID=1;type=%d", m_Address.m_pString, m_Port + 1, SECURE_STREAM_TYPE, SERVER_SESSION_ID,
-                    GUEST_PRINCIPAL_ID, SERVER_URL_TYPE);
+        text.Format(L"prudps:/address=%s;port=%d;stream=%d;sid=%d;PID=%d;CID=1;type=%d", m_Address.m_pString, m_Port + 1, SECURE_STREAM_TYPE, BackEndServices::SERVER_SESSION_ID,
+                    GUEST_PRINCIPAL_ID, BackEndServices::SERVER_URL_TYPE);
         url = text;
     }
     // the custom data goes to the registration
     Data* pCustomData = m_pCustomData;
-    m_pCustomData = nullptr;
+    m_pCustomData = NULL;
     g_LoginCustomData.Reset(pCustomData);
     m_CallContext.Reset();
     Time deadline = m_Deadline;
     u32 timeout = Time::ConvertDeadlineToTimeout(deadline);
-    if (!GetConnectionManager(m_pBackEndServices->m_pCredentials)->Connect(&m_CallContext, url, &m_pSecureEndPoint, timeout, &m_pConnectJob)) {
+    if (!StreamManager::GetConnectionManager(m_pBackEndServices->m_pCredentials)->Connect(&m_CallContext, url, &m_pSecureEndPoint, timeout, &m_pConnectJob)) {
         CompleteJob(qResult(RESULT_CALL_FAILED));
         return;
     }
@@ -286,10 +261,10 @@ void nn::nex::JobBackEndServicesLoginWithData::DisconnectFromAuthenticationServi
     EndPoint* pEndPoint = m_pBackEndServices->m_pCredentials->m_pSecureConnection;
     m_pBackEndServices->m_pCredentials->m_pSecureConnection = m_pSecureEndPoint;
     m_pBackEndServices->GetAuthenticationClient()->SetDefaultCredentials(m_pBackEndServices->m_pCredentials);
-    m_pAuthenticationEndPoint = nullptr;
+    m_pAuthenticationEndPoint = NULL;
     m_CallContext.Reset();
     m_CallContext.m_Deadline = m_Deadline;
-    if (!GetConnectionManager(m_pBackEndServices->m_pCredentials)->Disconnect(&m_CallContext, pEndPoint)) {
+    if (!StreamManager::GetConnectionManager(m_pBackEndServices->m_pCredentials)->Disconnect(&m_CallContext, pEndPoint)) {
         CompleteJob(qResult(RESULT_SUCCESS));
         return;
     }

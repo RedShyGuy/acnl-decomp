@@ -129,12 +129,5 @@ nn::Result nn::boss::TaskActionBase::SetRootCa(unsigned certificateId)
     return nn::Result();
 }
 
-// 0x0046B760
-// 0x0046B75C (deleting dtor)
-nn::boss::TaskActionBase::~TaskActionBase()
-{
-    // nothing to do: the members and bases are destroyed by the compiler
-}
-
 } // namespace boss
 } // namespace nn

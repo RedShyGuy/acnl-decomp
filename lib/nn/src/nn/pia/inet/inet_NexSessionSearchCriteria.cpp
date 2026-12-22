@@ -1,5 +1,5 @@
 #include "nn/pia/inet/inet_NexSessionSearchCriteria.h"
-#include <cstring>
+#include <string.h>
 #include "nn/nex/nex_MatchmakeParam.h"
 #include "nn/nex/nex_MatchmakeSessionSearchCriteria.h"
 #include "nn/nex/nex_ResultRange.h"
@@ -233,12 +233,6 @@ nn::pia::inet::NexSessionSearchCriteria::NexSessionSearchCriteria()
 // 0x0040BCF8
 // 0x0040BCF0 (deleting dtor)
 nn::pia::inet::NexSessionSearchCriteria::~NexSessionSearchCriteria()
-{
-    // empty (in the original too)
-}
-
-// 0x0072F84C
-void nn::pia::inet::NexSessionSearchCriteria::Trace(u64) const
 {
     // empty (in the original too)
 }

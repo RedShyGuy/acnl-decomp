@@ -41,7 +41,7 @@ public:
     // a petal
     struct Petal
     {
-        DECOMP_EMIT_COPY Petal() // 0x00297768
+        Petal() // 0x00297768
             : m_SwingAngle(0), m_SwingSpeed(0)
         {
             m_Rotation[0] = 0;
@@ -75,14 +75,14 @@ public:
     BsWeatherSakura(); // 0x00297790
     virtual ~BsWeatherSakura(); // 0x002979BC slot 0x00
     // 0x00297988 (deleting dtor)
-    oml::framework::Result Calc() override; // 0x00296A48 slot 0x24
-    oml::framework::Result Draw() override; // 0x00296A1C slot 0x30
-    bool StartInitialize() override; // 0x00296688 slot 0x40
-    oml::framework::Result UpdateInitialize() override; // 0x00296624 slot 0x44
-    bool EndInitialize() override; // 0x00295F84 slot 0x48
-    bool StartFinalize() override; // 0x00296A14 slot 0x4C
-    oml::framework::Result UpdateFinalize() override; // 0x002969DC slot 0x50
-    bool EndFinalize() override; // 0x002969B0 slot 0x54
+    oml::framework::Result Calc(); // 0x00296A48 slot 0x24
+    oml::framework::Result Draw(); // 0x00296A1C slot 0x30
+    bool StartInitialize(); // 0x00296688 slot 0x40
+    oml::framework::Result UpdateInitialize(); // 0x00296624 slot 0x44
+    bool EndInitialize(); // 0x00295F84 slot 0x48
+    bool StartFinalize(); // 0x00296A14 slot 0x4C
+    oml::framework::Result UpdateFinalize(); // 0x002969DC slot 0x50
+    bool EndFinalize(); // 0x002969B0 slot 0x54
 
     // loads the shader into s_ShaderFile (at the start of the game)
     static void LoadShader(); // 0x00295F48

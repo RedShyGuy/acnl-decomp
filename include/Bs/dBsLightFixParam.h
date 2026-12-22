@@ -13,7 +13,7 @@ public:
     virtual ~BsLightFixParam(); // 0x00285A40 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00285A1C slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x00285740 slot 0x0C | slot vf_0x0C of oml::framework::Process
-    const char* GetName() override; // 0x00285A0C slot 0x48
+    const char* GetName(); // 0x00285A0C slot 0x48
 
     static const char* s_Name;
 };

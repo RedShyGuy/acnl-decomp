@@ -8,7 +8,7 @@
 namespace sead {
 // (out of line: the derived constructors call it)
 // 0x0012CDD8 | nintendogs:bytes
-DECOMP_NOINLINE sead::TaskBase::TaskBase(const TaskConstructArg& arg, const char* name)
+sead::TaskBase::TaskBase(const TaskConstructArg& arg, const char* name)
     : TTreeNode<TaskBase*>(this), IDisposer(), INamable(""), mParameter(arg.parameter), mInternalFlag(0),
       mTaskListNode(this), mHeapArray(*arg.heapArray), mTaskMgr(arg.taskMgr), mState(STATE_CREATED), mTag(TAG_APP),
       mClassID()
@@ -45,7 +45,7 @@ void sead::TaskBase::adjustHeapAll()
     criticalSection->lock();
     for (s32 i = 0; i < HeapMgr::s_RootHeaps.size(); i++) {
         Heap* heap = mHeapArray.getHeap(i);
-        if (heap != nullptr && !mHeapArray.mAdjusted[i]) {
+        if (heap != NULL && !mHeapArray.mAdjusted[i]) {
             mHeapArray.mAdjusted[i] = true;
             heap->adjust();
         }
@@ -82,17 +82,17 @@ void sead::TaskBase::attachMethodWithCheck(s32 methodType, MethodTreeNode* node)
 void sead::TaskBase::adjustHeapWithSlackWithoutLock_(s32 index, u32 slackSize)
 {
     Heap* heap = mHeapArray.getHeap(index);
-    if (heap == nullptr || mHeapArray.mAdjusted[index]) {
+    if (heap == NULL || mHeapArray.mAdjusted[index]) {
         return;
     }
     mHeapArray.mAdjusted[index] = true;
     // the slack stays free: it is allocated while the heap is adjusted
-    void* slack = nullptr;
+    void* slack = NULL;
     if (slackSize != 0) {
         slack = heap->tryAlloc(slackSize, 4);
     }
     heap->adjust();
-    if (slack != nullptr) {
+    if (slack != NULL) {
         heap->free(slack);
     }
 }
@@ -123,16 +123,16 @@ void sead::TaskBase::prepare()
 
 // 0x00561418 | nintendogs:callseq-callee [tier A]
 sead::TaskBase::CreateArg::CreateArg()
-    : factory(), parent(nullptr), parameter(nullptr), fader(nullptr), field_0x68(0), createdTask(nullptr),
-      createdSlot(nullptr), field_0x74(-1), tag(TAG_APP), instanceCallback(nullptr)
+    : factory(), parent(NULL), parameter(NULL), fader(NULL), field_0x68(0), createdTask(NULL),
+      createdSlot(NULL), field_0x74(-1), tag(TAG_APP), instanceCallback(NULL)
 {
     heapPolicies.primaryIndex = 0;
 }
 
 // 0x0011D89C (name is ours)
 sead::TaskBase::CreateArg::CreateArg(const TaskClassID& classID)
-    : factory(classID), parent(nullptr), parameter(nullptr), fader(nullptr), field_0x68(0), createdTask(nullptr),
-      createdSlot(nullptr), field_0x74(-1), tag(TAG_APP), instanceCallback(nullptr)
+    : factory(classID), parent(NULL), parameter(NULL), fader(NULL), field_0x68(0), createdTask(NULL),
+      createdSlot(NULL), field_0x74(-1), tag(TAG_APP), instanceCallback(NULL)
 {
     heapPolicies.primaryIndex = 0;
 }
@@ -151,20 +151,20 @@ sead::SystemTaskCreateArg::SystemTaskCreateArg(const TaskClassID& classID) : Cre
 // 0x00561478 (deleting dtor)
 sead::TaskBase::~TaskBase()
 {
-    if (mTaskMgr != nullptr) {
-        while (child() != nullptr) {
+    if (mTaskMgr != NULL) {
+        while (child() != NULL) {
             mTaskMgr->destroyTaskSync(child()->val());
         }
     }
     mState = STATE_DEAD;
     TTreeNode<TaskBase*>::detachAll();
-    if (mTaskListNode.mList != nullptr) {
+    if (mTaskListNode.mList != NULL) {
         mTaskListNode.mList->erase(&mTaskListNode);
     }
 }
 
 // 0x0074F97C (name is ours)
-DECOMP_NOINLINE sead::MethodTreeMgr* sead::TaskBase::getMethodTreeMgr() const
+sead::MethodTreeMgr* sead::TaskBase::getMethodTreeMgr() const
 {
     return mTaskMgr->mParentFramework->mMethodTreeMgr;
 }

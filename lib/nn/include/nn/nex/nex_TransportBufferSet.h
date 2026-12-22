@@ -44,7 +44,7 @@ public:
     // (inline) the first entry in use, which is removed (null if there is none)
     Entry* PopUsed()
     {
-        Entry* pEntry = nullptr;
+        Entry* pEntry = NULL;
         bool isEmpty;
         if (m_UsedEntries.m_Count != 0) {
             pEntry = m_UsedEntries.PopFront();

@@ -19,10 +19,10 @@ public:
     // 0x00777CEC (thunk)
     // 0x00777CC0 (deleting thunk)
     virtual ~BsMenuPassportForPhoto(); // 0x0032F6DC slot 0x00
-    oml::framework::Result Initialize() override; // 0x0032F3E0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0032F640 slot 0x18
-    oml::framework::Result Calc() override; // 0x0032F5A0 slot 0x24
-    oml::framework::Result Draw() override; // 0x0032F3CC slot 0x30
+    oml::framework::Result Initialize(); // 0x0032F3E0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0032F640 slot 0x18
+    oml::framework::Result Calc(); // 0x0032F5A0 slot 0x24
+    oml::framework::Result Draw(); // 0x0032F3CC slot 0x30
 
     // the states (names from the table)
     void State_In(); // 0x0032EDD0 In

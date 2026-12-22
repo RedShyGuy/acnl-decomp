@@ -7,6069 +7,5856 @@
 #include "nn/jpeg/CTR/detail/detail_Api.h"
 
 // 0x00148F30 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmConvertWorkToAsm(nn::jpeg::CTR::JpegMpDecoderContext*)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmConvertWorkToAsm(nn::jpeg::CTR::JpegMpDecoderContext*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldrsb ip, [r0, #42]\n"
-        "ldr r1, [r0, #80]\n"
-        "ldr r2, [r0]\n"
-        "ldr r3, [r0, #84]\n"
-        "orr r1, r1, #-2147483648\n"
-        "ror r1, r1, ip\n"
-        "rsb ip, ip, #31\n"
-        "lsr r1, r1, ip\n"
-        "lsl r1, r1, ip\n"
-        "ldr ip, [r0, #56]\n"
-        "str r1, [r0, #112]\n"
-        "add r2, r2, r3\n"
-        "str r2, [r0, #108]\n"
-        "lsl r1, ip, #1\n"
-        "str r1, [r0, #116]\n"
-        "add r2, r1, ip\n"
-        "str r2, [r0, #120]\n"
-        "lsl r2, ip, #2\n"
-        "str r2, [r0, #124]\n"
-        "bx lr\n"
-    );
+    ldrsb ip, [r0, #42]
+    ldr r1, [r0, #80]
+    ldr r2, [r0]
+    ldr r3, [r0, #84]
+    orr r1, r1, #-2147483648
+    ror r1, r1, ip
+    rsb ip, ip, #31
+    lsr r1, r1, ip
+    lsl r1, r1, ip
+    ldr ip, [r0, #56]
+    str r1, [r0, #112]
+    add r2, r2, r3
+    str r2, [r0, #108]
+    lsl r1, ip, #1
+    str r1, [r0, #116]
+    add r2, r1, ip
+    str r2, [r0, #120]
+    lsl r2, ip, #2
+    str r2, [r0, #124]
+    bx lr
 }
 
 // 0x00148F80 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmConvertWorkToC(nn::jpeg::CTR::JpegMpDecoderContext*)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmConvertWorkToC(nn::jpeg::CTR::JpegMpDecoderContext*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r1, [r0, #112]\n"
-        "ldr r2, [r0, #108]\n"
-        "ldr r3, [r0]\n"
-        "rsb ip, r1, #0\n"
-        "and ip, r1, ip\n"
-        "clz ip, ip\n"
-        "strb ip, [r0, #42]\n"
-        "rsb ip, ip, #32\n"
-        "lsr ip, r1, ip\n"
-        "str ip, [r0, #80]\n"
-        "sub r2, r2, r3\n"
-        "str r2, [r0, #84]\n"
-        "bx lr\n"
-    );
+    ldr r1, [r0, #112]
+    ldr r2, [r0, #108]
+    ldr r3, [r0]
+    rsb ip, r1, #0
+    and ip, r1, ip
+    clz ip, ip
+    strb ip, [r0, #42]
+    rsb ip, ip, #32
+    lsr ip, r1, ip
+    str ip, [r0, #80]
+    sub r2, r2, r3
+    str r2, [r0, #84]
+    bx lr
 }
 
 // 0x00148FB4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmGetMatrix(nn::jpeg::CTR::JpegMpDecoderContext*, int, short*)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmGetMatrix(nn::jpeg::CTR::JpegMpDecoderContext*, int, short*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "mov ip, r2\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "cmp r1, #0\n"
-        "moveq lr, #624\n"
-        "movne lr, #2000\n"
-        "add r8, r0, #512\n"
-        "ldr sl, .L149410\n"
-        "ldr r5, [r0, #88]\n"
-        "ldr r4, [r0, #108]\n"
-        "ldr r6, [r0, #112]\n"
-        "ldrb r7, [r0, #43]\n"
-        "add ip, r0, sl\n"
-        "lsls sl, r6, #8\n"
-        "bne .L14901c\n"
-        "cmp r4, r5\n"
-        "bcs .L1493b8\n"
-        "ldrb r7, [r4], #1\n"
-        "rsb sl, r6, #0\n"
-        "and sl, r6, sl\n"
-        "bic r6, r6, sl\n"
-        "clz sl, sl\n"
-        "add sl, sl, #8\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orr fp, r7, #-2147483648\n"
-        "orr r6, r6, fp, ror sl\n"
-        ".L14901c:\n"
-        "add sl, ip, lr\n"
-        "add sl, sl, r6, lsr #24\n"
-        "ldrb fp, [sl, #174]\n"
-        "ldrb r9, [sl, #430]\n"
-        "cmp fp, #0\n"
-        "beq .L1490e4\n"
-        "lsls r6, r6, fp\n"
-        "beq .L1493f0\n"
-        ".L14903c:\n"
-        "movs r0, r9\n"
-        "ldr r3, [sp, #32]\n"
-        "beq .L149190\n"
-        "mov r0, #1\n"
-        "lsls r6, r6, #1\n"
-        "bne .L149070\n"
-        "cmp r4, r5\n"
-        "bcs .L1493d0\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        ".L149070:\n"
-        "rsbcc r1, r0, r0, lsl r9\n"
-        "movcs r1, #0\n"
-        "sbc r0, r0, #0\n"
-        ".L14907c:\n"
-        "subs r9, r9, #1\n"
-        "ble .L14918c\n"
-        "lsls r6, r6, #1\n"
-        "adcne r0, r0, r0\n"
-        "bne .L14907c\n"
-        "cmp r4, r5\n"
-        "bcs .L1493d0\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        "adc r0, r0, r0\n"
-        "b .L14907c\n"
-        ".L1490b4:\n"
-        "cmp r4, r5\n"
-        "bcs .L1493c0\n"
-        "ldrb r7, [r4], #1\n"
-        "rsb sl, r6, #0\n"
-        "and sl, r6, sl\n"
-        "bic r6, r6, sl\n"
-        "clz sl, sl\n"
-        "add sl, sl, #8\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orr fp, r7, #-2147483648\n"
-        "orr r6, r6, fp, ror sl\n"
-        ".L1490e4:\n"
-        "lsls sl, r6, #9\n"
-        "beq .L1490b4\n"
-        "add r2, ip, lr\n"
-        "lsr fp, r6, #23\n"
-        "ldr sl, [r2, #104]!\n"
-        "lsl r6, r6, #9\n"
-        "cmp fp, sl\n"
-        "ble .L14914c\n"
-        ".L149104:\n"
-        "lsls r6, r6, #1\n"
-        "bne .L149128\n"
-        "cmp r4, r5\n"
-        "bcs .L1493c8\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        ".L149128:\n"
-        "ldr sl, [r2, #4]!\n"
-        "adc fp, fp, fp\n"
-        "cmp fp, sl\n"
-        "ble .L14914c\n"
-        "add sl, ip, lr\n"
-        "sub sl, r2, sl\n"
-        "cmp sl, #136\n"
-        "blt .L149104\n"
-        "b .L1493d8\n"
-        ".L14914c:\n"
-        "ldr sl, [r2, #-68]!\n"
-        "add r9, ip, lr\n"
-        "sub r2, r2, r9\n"
-        "cmp r2, #64\n"
-        "add r9, r9, r2, lsr #1\n"
-        "bgt .L1493e0\n"
-        "ldrshle r9, [r9, #140]\n"
-        "cmp lr, #624\n"
-        "addeq fp, fp, #20\n"
-        "addne fp, fp, #332\n"
-        "sub fp, fp, sl\n"
-        "add fp, fp, r9\n"
-        "cmp fp, #6144\n"
-        "ldrbcc r9, [ip, fp]\n"
-        "bcc .L14903c\n"
-        "b .L1493e0\n"
-        ".L14918c:\n"
-        "sub r0, r0, r1\n"
-        ".L149190:\n"
-        "ldrsh r2, [r3]\n"
-        "add lr, lr, #688\n"
-        "add r2, r2, r0\n"
-        "strh r2, [r3]\n"
-        "strh r2, [r8], #2\n"
-        "add r3, r8, #126\n"
-        ".L1491a8:\n"
-        "lsls sl, r6, #8\n"
-        "bne .L1491e0\n"
-        "cmp r4, r5\n"
-        "bcs .L1493b8\n"
-        "ldrb r7, [r4], #1\n"
-        "rsb sl, r6, #0\n"
-        "and sl, r6, sl\n"
-        "bic r6, r6, sl\n"
-        "clz sl, sl\n"
-        "add sl, sl, #8\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orr fp, r7, #-2147483648\n"
-        "orr r6, r6, fp, ror sl\n"
-        ".L1491e0:\n"
-        "add sl, ip, lr\n"
-        "add sl, sl, r6, lsr #24\n"
-        "ldrb fp, [sl, #174]\n"
-        "ldrb r9, [sl, #430]\n"
-        "cmp fp, #0\n"
-        "beq .L1492e8\n"
-        "lsls r6, r6, fp\n"
-        "beq .L1493f0\n"
-        ".L149200:\n"
-        "cmp r9, #0\n"
-        "beq .L1492a0\n"
-        "add r2, r8, r9, lsr #4\n"
-        "add r2, r2, r9, lsr #4\n"
-        "cmp r2, r3\n"
-        "bcs .L1493e8\n"
-        "mov sl, #0\n"
-        ".L14921c:\n"
-        "cmp r8, r2\n"
-        "strhcc sl, [r8], #2\n"
-        "bcc .L14921c\n"
-        "ands r9, r9, #15\n"
-        "mov r0, r9\n"
-        "beq .L149394\n"
-        "mov r0, #1\n"
-        "lsls r6, r6, #1\n"
-        "bne .L14925c\n"
-        "cmp r4, r5\n"
-        "bcs .L1493d0\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        ".L14925c:\n"
-        "rsbcc r1, r0, r0, lsl r9\n"
-        "movcs r1, #0\n"
-        "sbc r0, r0, #0\n"
-        ".L149268:\n"
-        "subs r9, r9, #1\n"
-        "ble .L149390\n"
-        "lsls r6, r6, #1\n"
-        "adcne r0, r0, r0\n"
-        "bne .L149268\n"
-        "cmp r4, r5\n"
-        "bcs .L1493d0\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        "adc r0, r0, r0\n"
-        "b .L149268\n"
-        ".L1492a0:\n"
-        "tst r8, #2\n"
-        "strhne r9, [r8], #2\n"
-        ".L1492a8:\n"
-        "cmp r8, r3\n"
-        "strcc r9, [r8], #4\n"
-        "bcc .L1492a8\n"
-        "b .L1493a0\n"
-        ".L1492b8:\n"
-        "cmp r4, r5\n"
-        "bcs .L1493c0\n"
-        "ldrb r7, [r4], #1\n"
-        "rsb sl, r6, #0\n"
-        "and sl, r6, sl\n"
-        "bic r6, r6, sl\n"
-        "clz sl, sl\n"
-        "add sl, sl, #8\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orr fp, r7, #-2147483648\n"
-        "orr r6, r6, fp, ror sl\n"
-        ".L1492e8:\n"
-        "lsls sl, r6, #9\n"
-        "beq .L1492b8\n"
-        "add r2, ip, lr\n"
-        "lsr fp, r6, #23\n"
-        "ldr sl, [r2, #104]!\n"
-        "lsl r6, r6, #9\n"
-        "cmp fp, sl\n"
-        "ble .L149350\n"
-        ".L149308:\n"
-        "lsls r6, r6, #1\n"
-        "bne .L14932c\n"
-        "cmp r4, r5\n"
-        "bcs .L1493c8\n"
-        "ldrb r7, [r4], #1\n"
-        "mov sl, #16777216\n"
-        "cmp r7, #255\n"
-        "addeq r4, r4, #1\n"
-        "orrs r6, sl, r7, lsl #25\n"
-        ".L14932c:\n"
-        "ldr sl, [r2, #4]!\n"
-        "adc fp, fp, fp\n"
-        "cmp fp, sl\n"
-        "ble .L149350\n"
-        "add sl, ip, lr\n"
-        "sub sl, r2, sl\n"
-        "cmp sl, #136\n"
-        "blt .L149308\n"
-        "b .L1493d8\n"
-        ".L149350:\n"
-        "ldr sl, [r2, #-68]!\n"
-        "add r9, ip, lr\n"
-        "sub r2, r2, r9\n"
-        "cmp r2, #64\n"
-        "add r9, r9, r2, lsr #1\n"
-        "bgt .L1493e0\n"
-        "ldrshle r9, [r9, #140]\n"
-        "cmp lr, #1312\n"
-        "addeq fp, fp, #56\n"
-        "addne fp, fp, #368\n"
-        "sub fp, fp, sl\n"
-        "add fp, fp, r9\n"
-        "cmp fp, #6144\n"
-        "ldrbcc r9, [ip, fp]\n"
-        "bcc .L149200\n"
-        "b .L1493e0\n"
-        ".L149390:\n"
-        "sub r0, r0, r1\n"
-        ".L149394:\n"
-        "strh r0, [r8], #2\n"
-        "cmp r8, r3\n"
-        "bcc .L1491a8\n"
-        ".L1493a0:\n"
-        "ldr sl, .L149410\n"
-        "sub r0, ip, sl\n"
-        "str r4, [r0, #108]\n"
-        "str r6, [r0, #112]\n"
-        "strb r7, [r0, #43]\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L1493b8:\n"
-        "mvn sl, #91\n"
-        "b .L1493f8\n"
-        ".L1493c0:\n"
-        "mvn sl, #92\n"
-        "b .L1493f8\n"
-        ".L1493c8:\n"
-        "mvn sl, #93\n"
-        "b .L1493f8\n"
-        ".L1493d0:\n"
-        "mvn sl, #94\n"
-        "b .L1493f8\n"
-        ".L1493d8:\n"
-        "mvn sl, #112\n"
-        "b .L1493f8\n"
-        ".L1493e0:\n"
-        "mvn sl, #113\n"
-        "b .L1493f8\n"
-        ".L1493e8:\n"
-        "mvn sl, #114\n"
-        "b .L1493f8\n"
-        ".L1493f0:\n"
-        "mvn sl, #119\n"
-        "b .L1493f8\n"
-        ".L1493f8:\n"
-        "ldr fp, .L149410\n"
-        "sub fp, ip, fp\n"
-        "ldrsb r0, [fp, #68]\n"
-        "cmp r0, #0\n"
-        "strbeq sl, [fp, #68]\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L149410:\n"
-        ".word 0x00000500\n"
-    );
+    mov ip, r2
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    cmp r1, #0
+    moveq lr, #624
+    movne lr, #2000
+    add r8, r0, #512
+    ldr sl, L_149410
+    ldr r5, [r0, #88]
+    ldr r4, [r0, #108]
+    ldr r6, [r0, #112]
+    ldrb r7, [r0, #43]
+    add ip, r0, sl
+    lsls sl, r6, #8
+    bne L_14901c
+    cmp r4, r5
+    bcs L_1493b8
+    ldrb r7, [r4], #1
+    rsb sl, r6, #0
+    and sl, r6, sl
+    bic r6, r6, sl
+    clz sl, sl
+    add sl, sl, #8
+    cmp r7, #255
+    addeq r4, r4, #1
+    orr fp, r7, #-2147483648
+    orr r6, r6, fp, ror sl
+L_14901c
+    add sl, ip, lr
+    add sl, sl, r6, lsr #24
+    ldrb fp, [sl, #174]
+    ldrb r9, [sl, #430]
+    cmp fp, #0
+    beq L_1490e4
+    lsls r6, r6, fp
+    beq L_1493f0
+L_14903c
+    movs r0, r9
+    ldr r3, [sp, #32]
+    beq L_149190
+    mov r0, #1
+    lsls r6, r6, #1
+    bne L_149070
+    cmp r4, r5
+    bcs L_1493d0
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+L_149070
+    rsbcc r1, r0, r0, lsl r9
+    movcs r1, #0
+    sbc r0, r0, #0
+L_14907c
+    subs r9, r9, #1
+    ble L_14918c
+    lsls r6, r6, #1
+    adcne r0, r0, r0
+    bne L_14907c
+    cmp r4, r5
+    bcs L_1493d0
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+    adc r0, r0, r0
+    b L_14907c
+L_1490b4
+    cmp r4, r5
+    bcs L_1493c0
+    ldrb r7, [r4], #1
+    rsb sl, r6, #0
+    and sl, r6, sl
+    bic r6, r6, sl
+    clz sl, sl
+    add sl, sl, #8
+    cmp r7, #255
+    addeq r4, r4, #1
+    orr fp, r7, #-2147483648
+    orr r6, r6, fp, ror sl
+L_1490e4
+    lsls sl, r6, #9
+    beq L_1490b4
+    add r2, ip, lr
+    lsr fp, r6, #23
+    ldr sl, [r2, #104]!
+    lsl r6, r6, #9
+    cmp fp, sl
+    ble L_14914c
+L_149104
+    lsls r6, r6, #1
+    bne L_149128
+    cmp r4, r5
+    bcs L_1493c8
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+L_149128
+    ldr sl, [r2, #4]!
+    adc fp, fp, fp
+    cmp fp, sl
+    ble L_14914c
+    add sl, ip, lr
+    sub sl, r2, sl
+    cmp sl, #136
+    blt L_149104
+    b L_1493d8
+L_14914c
+    ldr sl, [r2, #-68]!
+    add r9, ip, lr
+    sub r2, r2, r9
+    cmp r2, #64
+    add r9, r9, r2, lsr #1
+    bgt L_1493e0
+    ldrshle r9, [r9, #140]
+    cmp lr, #624
+    addeq fp, fp, #20
+    addne fp, fp, #332
+    sub fp, fp, sl
+    add fp, fp, r9
+    cmp fp, #6144
+    ldrbcc r9, [ip, fp]
+    bcc L_14903c
+    b L_1493e0
+L_14918c
+    sub r0, r0, r1
+L_149190
+    ldrsh r2, [r3]
+    add lr, lr, #688
+    add r2, r2, r0
+    strh r2, [r3]
+    strh r2, [r8], #2
+    add r3, r8, #126
+L_1491a8
+    lsls sl, r6, #8
+    bne L_1491e0
+    cmp r4, r5
+    bcs L_1493b8
+    ldrb r7, [r4], #1
+    rsb sl, r6, #0
+    and sl, r6, sl
+    bic r6, r6, sl
+    clz sl, sl
+    add sl, sl, #8
+    cmp r7, #255
+    addeq r4, r4, #1
+    orr fp, r7, #-2147483648
+    orr r6, r6, fp, ror sl
+L_1491e0
+    add sl, ip, lr
+    add sl, sl, r6, lsr #24
+    ldrb fp, [sl, #174]
+    ldrb r9, [sl, #430]
+    cmp fp, #0
+    beq L_1492e8
+    lsls r6, r6, fp
+    beq L_1493f0
+L_149200
+    cmp r9, #0
+    beq L_1492a0
+    add r2, r8, r9, lsr #4
+    add r2, r2, r9, lsr #4
+    cmp r2, r3
+    bcs L_1493e8
+    mov sl, #0
+L_14921c
+    cmp r8, r2
+    strhcc sl, [r8], #2
+    bcc L_14921c
+    ands r9, r9, #15
+    mov r0, r9
+    beq L_149394
+    mov r0, #1
+    lsls r6, r6, #1
+    bne L_14925c
+    cmp r4, r5
+    bcs L_1493d0
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+L_14925c
+    rsbcc r1, r0, r0, lsl r9
+    movcs r1, #0
+    sbc r0, r0, #0
+L_149268
+    subs r9, r9, #1
+    ble L_149390
+    lsls r6, r6, #1
+    adcne r0, r0, r0
+    bne L_149268
+    cmp r4, r5
+    bcs L_1493d0
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+    adc r0, r0, r0
+    b L_149268
+L_1492a0
+    tst r8, #2
+    strhne r9, [r8], #2
+L_1492a8
+    cmp r8, r3
+    strcc r9, [r8], #4
+    bcc L_1492a8
+    b L_1493a0
+L_1492b8
+    cmp r4, r5
+    bcs L_1493c0
+    ldrb r7, [r4], #1
+    rsb sl, r6, #0
+    and sl, r6, sl
+    bic r6, r6, sl
+    clz sl, sl
+    add sl, sl, #8
+    cmp r7, #255
+    addeq r4, r4, #1
+    orr fp, r7, #-2147483648
+    orr r6, r6, fp, ror sl
+L_1492e8
+    lsls sl, r6, #9
+    beq L_1492b8
+    add r2, ip, lr
+    lsr fp, r6, #23
+    ldr sl, [r2, #104]!
+    lsl r6, r6, #9
+    cmp fp, sl
+    ble L_149350
+L_149308
+    lsls r6, r6, #1
+    bne L_14932c
+    cmp r4, r5
+    bcs L_1493c8
+    ldrb r7, [r4], #1
+    mov sl, #16777216
+    cmp r7, #255
+    addeq r4, r4, #1
+    orrs r6, sl, r7, lsl #25
+L_14932c
+    ldr sl, [r2, #4]!
+    adc fp, fp, fp
+    cmp fp, sl
+    ble L_149350
+    add sl, ip, lr
+    sub sl, r2, sl
+    cmp sl, #136
+    blt L_149308
+    b L_1493d8
+L_149350
+    ldr sl, [r2, #-68]!
+    add r9, ip, lr
+    sub r2, r2, r9
+    cmp r2, #64
+    add r9, r9, r2, lsr #1
+    bgt L_1493e0
+    ldrshle r9, [r9, #140]
+    cmp lr, #1312
+    addeq fp, fp, #56
+    addne fp, fp, #368
+    sub fp, fp, sl
+    add fp, fp, r9
+    cmp fp, #6144
+    ldrbcc r9, [ip, fp]
+    bcc L_149200
+    b L_1493e0
+L_149390
+    sub r0, r0, r1
+L_149394
+    strh r0, [r8], #2
+    cmp r8, r3
+    bcc L_1491a8
+L_1493a0
+    ldr sl, L_149410
+    sub r0, ip, sl
+    str r4, [r0, #108]
+    str r6, [r0, #112]
+    strb r7, [r0, #43]
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_1493b8
+    mvn sl, #91
+    b L_1493f8
+L_1493c0
+    mvn sl, #92
+    b L_1493f8
+L_1493c8
+    mvn sl, #93
+    b L_1493f8
+L_1493d0
+    mvn sl, #94
+    b L_1493f8
+L_1493d8
+    mvn sl, #112
+    b L_1493f8
+L_1493e0
+    mvn sl, #113
+    b L_1493f8
+L_1493e8
+    mvn sl, #114
+    b L_1493f8
+L_1493f0
+    mvn sl, #119
+    b L_1493f8
+L_1493f8
+    ldr fp, L_149410
+    sub fp, ip, fp
+    ldrsb r0, [fp, #68]
+    cmp r0, #0
+    strbeq sl, [fp, #68]
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_149410
+    DCD 0x00000500
 }
 
 // 0x00149414 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmDecodeBlock(nn::jpeg::CTR::JpegMpDecoderContext*, unsigned char*, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmDecodeBlock(nn::jpeg::CTR::JpegMpDecoderContext*, unsigned char*, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "add r3, r0, #128\n"
-        "add r3, r3, r2, lsl #7\n"
-        "add ip, r0, #896\n"
-        "push {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r1, r0, #512\n"
-        "add r0, r0, #640\n"
-        "ldr lr, [r1, #40]\n"
-        "ldr r7, [r1, #16]\n"
-        "ldr r9, [r1, #4]\n"
-        "ldr ip, [r1, #68]\n"
-        "ldr r6, [r1, #20]\n"
-        "ldr r8, [r1]\n"
-        "ldr fp, [r1, #44]\n"
-        "ldr sl, [r1, #8]\n"
-        "pkhbt r2, lr, r7\n"
-        "pkhbt r3, r9, ip\n"
-        "pkhbt r4, r8, r6, lsl #16\n"
-        "pkhtb r5, lr, r9, asr #16\n"
-        "ldr lr, [r1, #72]\n"
-        "ldr r9, [r1, #36]\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, fp, r6\n"
-        "pkhbt r3, sl, lr, lsl #16\n"
-        "pkhtb r4, r9, r8, asr #16\n"
-        "pkhbt r5, r7, ip, lsl #16\n"
-        "ldr r6, [r1, #64]\n"
-        "ldr r8, [r1, #12]\n"
-        "ldr ip, [r1, #96]\n"
-        "ldr r7, [r1, #24]\n"
-        "ror r6, r6, #16\n"
-        "ror r8, r8, #16\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, r6, r9, lsl #16\n"
-        "pkhbt r3, r8, ip, lsl #16\n"
-        "pkhtb r4, fp, sl, asr #16\n"
-        "pkhbt r5, r7, lr\n"
-        "ldr lr, [r1, #48]\n"
-        "ldr r9, [r1, #76]\n"
-        "ldr sl, [r1, #32]\n"
-        "ldr fp, [r1, #92]\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, r9, lr, lsl #16\n"
-        "pkhtb r3, ip, r7, asr #16\n"
-        "pkhtb r4, r6, r8, asr #16\n"
-        "pkhtb r5, fp, sl, asr #16\n"
-        "ldr r6, [r1, #100]\n"
-        "ldr r8, [r1, #60]\n"
-        "ldr ip, [r1, #112]\n"
-        "ldr r7, [r1, #28]\n"
-        "ror r6, r6, #16\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, fp, r8\n"
-        "pkhbt r3, sl, ip\n"
-        "pkhbt r4, r7, r9\n"
-        "pkhtb r5, r6, lr, asr #16\n"
-        "ldr r9, [r1, #80]\n"
-        "ldr lr, [r1, #52]\n"
-        "ldr sl, [r1, #116]\n"
-        "ldr fp, [r1, #88]\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, r6, r9, lsl #16\n"
-        "pkhbt r3, lr, sl, lsl #16\n"
-        "pkhtb r4, fp, r7, asr #16\n"
-        "pkhbt r5, r8, ip, lsl #16\n"
-        "ldr r8, [r1, #108]\n"
-        "ldr r7, [r1, #124]\n"
-        "ldr r6, [r1, #104]\n"
-        "ldr ip, [r1, #56]\n"
-        "ror r8, r8, #16\n"
-        "ror r7, r7, #16\n"
-        "ror r6, r6, #16\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, r8, fp, lsl #16\n"
-        "pkhtb r3, r7, ip, asr #16\n"
-        "pkhtb r4, r6, lr, asr #16\n"
-        "pkhtb r5, sl, r9, asr #16\n"
-        "ldr r9, [r1, #120]\n"
-        "ldr lr, [r1, #84]\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "pkhbt r2, r9, r6, lsl #16\n"
-        "pkhbt r3, lr, r7, lsl #16\n"
-        "pkhbt r4, ip, r8\n"
-        "pkhtb r5, r9, lr, asr #16\n"
-        "stmia r0!, {r2, r3, r4, r5}\n"
-        "sub lr, r0, #128\n"
-        "ldr r1, [sp, #4]\n"
-        "ldr sl, .L14993c\n"
-        "ldr fp, .L149940\n"
-        ".L149574:\n"
-        "ldm lr!, {r2, r3, r4, r5}\n"
-        "ldm r1!, {r6, r7, r8, r9}\n"
-        "orr ip, r2, r3\n"
-        "orr ip, ip, r5\n"
-        "orrs ip, ip, r4, lsr #16\n"
-        "beq .L149914\n"
-        "smuad ip, r2, r6\n"
-        "smusd r6, r2, r6\n"
-        "smusd r2, r5, r9\n"
-        "smuad r9, r5, r9\n"
-        "smusd r5, r4, r8\n"
-        "smuad r4, r4, r8\n"
-        "smulbb r2, r2, sl\n"
-        "smusd r8, r3, r7\n"
-        "smuad r3, r3, r7\n"
-        "sub r7, r4, r9\n"
-        "add r4, r4, r9\n"
-        "rsb r2, r9, r2, asr #8\n"
-        "add r9, r5, r2\n"
-        "sub r5, r5, r2\n"
-        "sub r2, r3, ip\n"
-        "add r3, r3, ip\n"
-        "add ip, r6, r8\n"
-        "smulbb r6, r6, fp\n"
-        "smulbt ip, ip, fp\n"
-        "smulbb r2, r2, sl\n"
-        "smulbt r8, r8, sl\n"
-        "rsb r6, r3, r6, asr #8\n"
-        "add r6, r6, ip, asr #8\n"
-        "rsb r2, r6, r2, asr #8\n"
-        "add r8, r2, r8, asr #8\n"
-        "sub r8, r8, ip, asr #8\n"
-        "pkhbt ip, r4, r9, lsl #16\n"
-        "pkhbt r4, r3, r6, lsl #16\n"
-        "ssub16 r9, ip, r4\n"
-        "sadd16 r3, ip, r4\n"
-        "ror r9, r9, #16\n"
-        "ldr ip, [sp, #40]\n"
-        "pkhbt r6, r8, r5, lsl #16\n"
-        "pkhbt r5, r2, r7, lsl #16\n"
-        "ssax r7, r5, r6\n"
-        "ssax r8, r6, r5\n"
-        "stmia r0!, {r3, r7, r8, r9}\n"
-        "cmp r0, ip\n"
-        "bcc .L149574\n"
-        ".L149628:\n"
-        "sub lr, r0, #112\n"
-        "str lr, [sp, #40]\n"
-        "sub r0, r0, #128\n"
-        "ldr r1, [sp]\n"
-        ".L149638:\n"
-        "ldr r3, [r0, #16]\n"
-        "ldr r4, [r0, #32]\n"
-        "ldr r5, [r0, #48]\n"
-        "ldr r6, [r0, #64]\n"
-        "ldr r7, [r0, #80]\n"
-        "ldr r8, [r0, #96]\n"
-        "ldr r9, [r0, #112]\n"
-        "orr r2, r3, r4\n"
-        "orr r2, r2, r5\n"
-        "orr r2, r2, r6\n"
-        "orr r2, r2, r7\n"
-        "orr r2, r2, r8\n"
-        "orrs r2, r2, r9\n"
-        "beq .L149784\n"
-        "lsls ip, r2, #16\n"
-        "lsrsne r2, r2, #16\n"
-        "ldr r2, [r0], #4\n"
-        "bne .L1497c0\n"
-        "cmp ip, #0\n"
-        "pkhtbeq r4, r4, r8, asr #16\n"
-        "pkhbtne r4, r8, r4, lsl #16\n"
-        "pkhtbeq r8, r2, r6, asr #16\n"
-        "pkhbtne r8, r6, r2, lsl #16\n"
-        "lsleq r2, r2, #16\n"
-        "add r2, r2, #536870912\n"
-        "qsax r4, r4, r4\n"
-        "qsax r8, r8, r8\n"
-        "usat r2, #8, r2, asr #22\n"
-        "pkhtbeq r7, r7, r5, asr #16\n"
-        "pkhbtne r7, r5, r7, lsl #16\n"
-        "smultb r6, r4, sl\n"
-        "pkhtbeq r3, r3, r9, asr #16\n"
-        "pkhbtne r3, r9, r3, lsl #16\n"
-        "orr r2, r2, r2, lsl #8\n"
-        "ssat r6, #16, r6, asr #8\n"
-        "orr r2, r2, r2, lsl #16\n"
-        "qsub16 r6, r6, r4\n"
-        "mov ip, r2\n"
-        "stmiaeq r1!, {r2, ip}\n"
-        "pkhbt r6, r6, r4, lsl #16\n"
-        "qsax r7, r7, r7\n"
-        "qsax r3, r3, r3\n"
-        "qasx r5, r8, r6\n"
-        "qsax r6, r8, r6\n"
-        "qadd16 r9, r3, r7\n"
-        "qsub16 r8, r3, r7\n"
-        "smultb r7, r7, fp\n"
-        "smultt r4, r9, fp\n"
-        "smulbb r8, r8, sl\n"
-        "smultt r3, r3, sl\n"
-        "asr r7, r7, #8\n"
-        "add r7, r7, r4, asr #8\n"
-        "qsub16 r7, r7, r9\n"
-        "asr r8, r8, #8\n"
-        "qsub16 r8, r8, r7\n"
-        "asr r3, r3, #8\n"
-        "sub r3, r3, r4, asr #8\n"
-        "qadd16 r3, r3, r8\n"
-        "pkhbt r9, r9, r8, lsl #16\n"
-        "qadd16 r8, r6, r9\n"
-        "pkhbt r4, r7, r3, lsl #16\n"
-        "qsub16 r6, r6, r9\n"
-        "qasx r9, r5, r4\n"
-        "qsax r7, r5, r4\n"
-        "ldr r3, .L149938\n"
-        "ssat16 r8, #14, r8\n"
-        "ssat16 r6, #14, r6\n"
-        "ssat16 r9, #14, r9\n"
-        "ssat16 r7, #14, r7\n"
-        "and r8, r3, r8, lsr #6\n"
-        "and r6, r3, r6, lsr #6\n"
-        "and r9, r3, r9, lsr #6\n"
-        "and r7, r3, r7, lsr #6\n"
-        "eor r3, r3, r3, ror #1\n"
-        "orr r7, r7, r6, ror #8\n"
-        "orr r4, r8, r9, ror #8\n"
-        "eor r7, r7, r3\n"
-        "eor r4, r4, r3\n"
-        "stmia r1!, {r4, r7}\n"
-        "stmiane r1!, {r2, ip}\n"
-        "cmp r0, lr\n"
-        "bcc .L149638\n"
-        "pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L149784:\n"
-        "ldr r2, [r0], #4\n"
-        "ldr r6, .L149938\n"
-        "ssat16 r2, #14, r2\n"
-        "eor r5, r6, r6, ror #1\n"
-        "and r2, r6, r2, lsr #6\n"
-        "eor r3, r2, r5\n"
-        "eor r2, r3, r2, lsl #8\n"
-        "cmp r0, lr\n"
-        "pkhtb r4, r2, r2, asr #16\n"
-        "pkhbt r2, r2, r2, lsl #16\n"
-        "mov r5, r4\n"
-        "mov r3, r2\n"
-        "stmia r1!, {r2, r3, r4, r5}\n"
-        "bcc .L149638\n"
-        "pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L1497c0:\n"
-        "qadd16 lr, r7, r5\n"
-        "qadd16 ip, r3, r9\n"
-        "qsub16 r5, r7, r5\n"
-        "qsub16 r3, r3, r9\n"
-        "qadd16 r9, ip, lr\n"
-        "qsub16 r7, ip, lr\n"
-        "qsub16 ip, r4, r8\n"
-        "qadd16 r4, r4, r8\n"
-        "qadd16 r8, r2, r6\n"
-        "smulbb lr, ip, sl\n"
-        "smultb ip, ip, sl\n"
-        "qsub16 r6, r2, r6\n"
-        "qadd16 r2, r5, r3\n"
-        "asr lr, lr, #8\n"
-        "pkhbt lr, lr, ip, lsl #8\n"
-        "smulbt ip, r2, fp\n"
-        "smultt r2, r2, fp\n"
-        "qsub16 lr, lr, r4\n"
-        "asr ip, ip, #8\n"
-        "pkhbt ip, ip, r2, lsl #8\n"
-        "smulbb r2, r5, fp\n"
-        "smultb r5, r5, fp\n"
-        "smulbt fp, r3, sl\n"
-        "smultt r3, r3, sl\n"
-        "asr r2, r2, #8\n"
-        "pkhbt r2, r2, r5, lsl #8\n"
-        "smulbb r5, r7, sl\n"
-        "smultb r7, r7, sl\n"
-        "asr fp, fp, #8\n"
-        "pkhbt r3, fp, r3, lsl #8\n"
-        "ldr fp, .L149940\n"
-        "asr r5, r5, #8\n"
-        "pkhbt r5, r5, r7, lsl #8\n"
-        "qadd16 r2, r2, ip\n"
-        "qsub16 r3, r3, ip\n"
-        "qsub16 r2, r2, r9\n"
-        "qadd16 ip, r8, r4\n"
-        "qsub16 r8, r8, r4\n"
-        "qsub16 r5, r5, r2\n"
-        "qadd16 r4, r6, lr\n"
-        "qsub16 r6, r6, lr\n"
-        "qadd16 r3, r3, r5\n"
-        "qadd16 lr, ip, r9\n"
-        "qsub16 ip, ip, r9\n"
-        "qadd16 r9, r4, r2\n"
-        "qsub16 r4, r4, r2\n"
-        "qadd16 r2, r6, r5\n"
-        "qsub16 r6, r6, r5\n"
-        "qadd16 r5, r8, r3\n"
-        "qsub16 r8, r8, r3\n"
-        "ldr r3, .L149938\n"
-        "ssat16 lr, #14, lr\n"
-        "ssat16 ip, #14, ip\n"
-        "ssat16 r9, #14, r9\n"
-        "ssat16 r4, #14, r4\n"
-        "ssat16 r2, #14, r2\n"
-        "ssat16 r6, #14, r6\n"
-        "ssat16 r5, #14, r5\n"
-        "ssat16 r8, #14, r8\n"
-        "and lr, r3, lr, lsr #6\n"
-        "and ip, r3, ip, lsr #6\n"
-        "and r9, r3, r9, lsr #6\n"
-        "and r4, r3, r4, lsr #6\n"
-        "and r2, r3, r2, lsr #6\n"
-        "and r6, r3, r6, lsr #6\n"
-        "and r5, r3, r5, lsr #6\n"
-        "and r8, r3, r8, lsr #6\n"
-        "eor r3, r3, r3, ror #1\n"
-        "orr lr, lr, r9, lsl #8\n"
-        "orr r8, r2, r8, lsl #8\n"
-        "orr r6, r5, r6, lsl #8\n"
-        "orr ip, r4, ip, lsl #8\n"
-        "pkhbt r2, lr, r8, lsl #16\n"
-        "pkhbt r4, r6, ip, lsl #16\n"
-        "pkhtb r5, r8, lr, asr #16\n"
-        "pkhtb r7, ip, r6, asr #16\n"
-        "ldr lr, [sp, #40]\n"
-        "eor r2, r2, r3\n"
-        "eor r4, r4, r3\n"
-        "eor r5, r5, r3\n"
-        "eor r7, r7, r3\n"
-        "cmp r0, lr\n"
-        "stmia r1!, {r2, r4, r5, r7}\n"
-        "bcc .L149638\n"
-        "pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L149914:\n"
-        "smulbb r2, r4, r8\n"
-        "ldr ip, [sp, #40]\n"
-        "pkhbt r2, r2, r2, lsl #16\n"
-        "mov r3, r2\n"
-        "stmia r0!, {r2, r3}\n"
-        "stmia r0!, {r2, r3}\n"
-        "cmp r0, ip\n"
-        "bcc .L149574\n"
-        "b .L149628\n"
-        ".L149938:\n"
-        ".word 0x00ff00ff\n"
-        ".L14993c:\n"
-        ".word 0x0115016a\n"
-        ".L149940:\n"
-        ".word 0x01d9fd63\n"
-    );
+    add r3, r0, #128
+    add r3, r3, r2, lsl #7
+    add ip, r0, #896
+    push {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r1, r0, #512
+    add r0, r0, #640
+    ldr lr, [r1, #40]
+    ldr r7, [r1, #16]
+    ldr r9, [r1, #4]
+    ldr ip, [r1, #68]
+    ldr r6, [r1, #20]
+    ldr r8, [r1]
+    ldr fp, [r1, #44]
+    ldr sl, [r1, #8]
+    pkhbt r2, lr, r7
+    pkhbt r3, r9, ip
+    pkhbt r4, r8, r6, lsl #16
+    pkhtb r5, lr, r9, asr #16
+    ldr lr, [r1, #72]
+    ldr r9, [r1, #36]
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, fp, r6
+    pkhbt r3, sl, lr, lsl #16
+    pkhtb r4, r9, r8, asr #16
+    pkhbt r5, r7, ip, lsl #16
+    ldr r6, [r1, #64]
+    ldr r8, [r1, #12]
+    ldr ip, [r1, #96]
+    ldr r7, [r1, #24]
+    ror r6, r6, #16
+    ror r8, r8, #16
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, r6, r9, lsl #16
+    pkhbt r3, r8, ip, lsl #16
+    pkhtb r4, fp, sl, asr #16
+    pkhbt r5, r7, lr
+    ldr lr, [r1, #48]
+    ldr r9, [r1, #76]
+    ldr sl, [r1, #32]
+    ldr fp, [r1, #92]
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, r9, lr, lsl #16
+    pkhtb r3, ip, r7, asr #16
+    pkhtb r4, r6, r8, asr #16
+    pkhtb r5, fp, sl, asr #16
+    ldr r6, [r1, #100]
+    ldr r8, [r1, #60]
+    ldr ip, [r1, #112]
+    ldr r7, [r1, #28]
+    ror r6, r6, #16
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, fp, r8
+    pkhbt r3, sl, ip
+    pkhbt r4, r7, r9
+    pkhtb r5, r6, lr, asr #16
+    ldr r9, [r1, #80]
+    ldr lr, [r1, #52]
+    ldr sl, [r1, #116]
+    ldr fp, [r1, #88]
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, r6, r9, lsl #16
+    pkhbt r3, lr, sl, lsl #16
+    pkhtb r4, fp, r7, asr #16
+    pkhbt r5, r8, ip, lsl #16
+    ldr r8, [r1, #108]
+    ldr r7, [r1, #124]
+    ldr r6, [r1, #104]
+    ldr ip, [r1, #56]
+    ror r8, r8, #16
+    ror r7, r7, #16
+    ror r6, r6, #16
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, r8, fp, lsl #16
+    pkhtb r3, r7, ip, asr #16
+    pkhtb r4, r6, lr, asr #16
+    pkhtb r5, sl, r9, asr #16
+    ldr r9, [r1, #120]
+    ldr lr, [r1, #84]
+    stmia r0!, {r2, r3, r4, r5}
+    pkhbt r2, r9, r6, lsl #16
+    pkhbt r3, lr, r7, lsl #16
+    pkhbt r4, ip, r8
+    pkhtb r5, r9, lr, asr #16
+    stmia r0!, {r2, r3, r4, r5}
+    sub lr, r0, #128
+    ldr r1, [sp, #4]
+    ldr sl, L_14993c
+    ldr fp, L_149940
+L_149574
+    ldm lr!, {r2, r3, r4, r5}
+    ldm r1!, {r6, r7, r8, r9}
+    orr ip, r2, r3
+    orr ip, ip, r5
+    orrs ip, ip, r4, lsr #16
+    beq L_149914
+    smuad ip, r2, r6
+    smusd r6, r2, r6
+    smusd r2, r5, r9
+    smuad r9, r5, r9
+    smusd r5, r4, r8
+    smuad r4, r4, r8
+    smulbb r2, r2, sl
+    smusd r8, r3, r7
+    smuad r3, r3, r7
+    sub r7, r4, r9
+    add r4, r4, r9
+    rsb r2, r9, r2, asr #8
+    add r9, r5, r2
+    sub r5, r5, r2
+    sub r2, r3, ip
+    add r3, r3, ip
+    add ip, r6, r8
+    smulbb r6, r6, fp
+    smulbt ip, ip, fp
+    smulbb r2, r2, sl
+    smulbt r8, r8, sl
+    rsb r6, r3, r6, asr #8
+    add r6, r6, ip, asr #8
+    rsb r2, r6, r2, asr #8
+    add r8, r2, r8, asr #8
+    sub r8, r8, ip, asr #8
+    pkhbt ip, r4, r9, lsl #16
+    pkhbt r4, r3, r6, lsl #16
+    ssub16 r9, ip, r4
+    sadd16 r3, ip, r4
+    ror r9, r9, #16
+    ldr ip, [sp, #40]
+    pkhbt r6, r8, r5, lsl #16
+    pkhbt r5, r2, r7, lsl #16
+    ssax r7, r5, r6
+    ssax r8, r6, r5
+    stmia r0!, {r3, r7, r8, r9}
+    cmp r0, ip
+    bcc L_149574
+L_149628
+    sub lr, r0, #112
+    str lr, [sp, #40]
+    sub r0, r0, #128
+    ldr r1, [sp]
+L_149638
+    ldr r3, [r0, #16]
+    ldr r4, [r0, #32]
+    ldr r5, [r0, #48]
+    ldr r6, [r0, #64]
+    ldr r7, [r0, #80]
+    ldr r8, [r0, #96]
+    ldr r9, [r0, #112]
+    orr r2, r3, r4
+    orr r2, r2, r5
+    orr r2, r2, r6
+    orr r2, r2, r7
+    orr r2, r2, r8
+    orrs r2, r2, r9
+    beq L_149784
+    lsls ip, r2, #16
+    lsrsne r2, r2, #16
+    ldr r2, [r0], #4
+    bne L_1497c0
+    cmp ip, #0
+    pkhtbeq r4, r4, r8, asr #16
+    pkhbtne r4, r8, r4, lsl #16
+    pkhtbeq r8, r2, r6, asr #16
+    pkhbtne r8, r6, r2, lsl #16
+    lsleq r2, r2, #16
+    add r2, r2, #536870912
+    qsax r4, r4, r4
+    qsax r8, r8, r8
+    usat r2, #8, r2, asr #22
+    pkhtbeq r7, r7, r5, asr #16
+    pkhbtne r7, r5, r7, lsl #16
+    smultb r6, r4, sl
+    pkhtbeq r3, r3, r9, asr #16
+    pkhbtne r3, r9, r3, lsl #16
+    orr r2, r2, r2, lsl #8
+    ssat r6, #16, r6, asr #8
+    orr r2, r2, r2, lsl #16
+    qsub16 r6, r6, r4
+    mov ip, r2
+    stmiaeq r1!, {r2, ip}
+    pkhbt r6, r6, r4, lsl #16
+    qsax r7, r7, r7
+    qsax r3, r3, r3
+    qasx r5, r8, r6
+    qsax r6, r8, r6
+    qadd16 r9, r3, r7
+    qsub16 r8, r3, r7
+    smultb r7, r7, fp
+    smultt r4, r9, fp
+    smulbb r8, r8, sl
+    smultt r3, r3, sl
+    asr r7, r7, #8
+    add r7, r7, r4, asr #8
+    qsub16 r7, r7, r9
+    asr r8, r8, #8
+    qsub16 r8, r8, r7
+    asr r3, r3, #8
+    sub r3, r3, r4, asr #8
+    qadd16 r3, r3, r8
+    pkhbt r9, r9, r8, lsl #16
+    qadd16 r8, r6, r9
+    pkhbt r4, r7, r3, lsl #16
+    qsub16 r6, r6, r9
+    qasx r9, r5, r4
+    qsax r7, r5, r4
+    ldr r3, L_149938
+    ssat16 r8, #14, r8
+    ssat16 r6, #14, r6
+    ssat16 r9, #14, r9
+    ssat16 r7, #14, r7
+    and r8, r3, r8, lsr #6
+    and r6, r3, r6, lsr #6
+    and r9, r3, r9, lsr #6
+    and r7, r3, r7, lsr #6
+    eor r3, r3, r3, ror #1
+    orr r7, r7, r6, ror #8
+    orr r4, r8, r9, ror #8
+    eor r7, r7, r3
+    eor r4, r4, r3
+    stmia r1!, {r4, r7}
+    stmiane r1!, {r2, ip}
+    cmp r0, lr
+    bcc L_149638
+    pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_149784
+    ldr r2, [r0], #4
+    ldr r6, L_149938
+    ssat16 r2, #14, r2
+    eor r5, r6, r6, ror #1
+    and r2, r6, r2, lsr #6
+    eor r3, r2, r5
+    eor r2, r3, r2, lsl #8
+    cmp r0, lr
+    pkhtb r4, r2, r2, asr #16
+    pkhbt r2, r2, r2, lsl #16
+    mov r5, r4
+    mov r3, r2
+    stmia r1!, {r2, r3, r4, r5}
+    bcc L_149638
+    pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_1497c0
+    qadd16 lr, r7, r5
+    qadd16 ip, r3, r9
+    qsub16 r5, r7, r5
+    qsub16 r3, r3, r9
+    qadd16 r9, ip, lr
+    qsub16 r7, ip, lr
+    qsub16 ip, r4, r8
+    qadd16 r4, r4, r8
+    qadd16 r8, r2, r6
+    smulbb lr, ip, sl
+    smultb ip, ip, sl
+    qsub16 r6, r2, r6
+    qadd16 r2, r5, r3
+    asr lr, lr, #8
+    pkhbt lr, lr, ip, lsl #8
+    smulbt ip, r2, fp
+    smultt r2, r2, fp
+    qsub16 lr, lr, r4
+    asr ip, ip, #8
+    pkhbt ip, ip, r2, lsl #8
+    smulbb r2, r5, fp
+    smultb r5, r5, fp
+    smulbt fp, r3, sl
+    smultt r3, r3, sl
+    asr r2, r2, #8
+    pkhbt r2, r2, r5, lsl #8
+    smulbb r5, r7, sl
+    smultb r7, r7, sl
+    asr fp, fp, #8
+    pkhbt r3, fp, r3, lsl #8
+    ldr fp, L_149940
+    asr r5, r5, #8
+    pkhbt r5, r5, r7, lsl #8
+    qadd16 r2, r2, ip
+    qsub16 r3, r3, ip
+    qsub16 r2, r2, r9
+    qadd16 ip, r8, r4
+    qsub16 r8, r8, r4
+    qsub16 r5, r5, r2
+    qadd16 r4, r6, lr
+    qsub16 r6, r6, lr
+    qadd16 r3, r3, r5
+    qadd16 lr, ip, r9
+    qsub16 ip, ip, r9
+    qadd16 r9, r4, r2
+    qsub16 r4, r4, r2
+    qadd16 r2, r6, r5
+    qsub16 r6, r6, r5
+    qadd16 r5, r8, r3
+    qsub16 r8, r8, r3
+    ldr r3, L_149938
+    ssat16 lr, #14, lr
+    ssat16 ip, #14, ip
+    ssat16 r9, #14, r9
+    ssat16 r4, #14, r4
+    ssat16 r2, #14, r2
+    ssat16 r6, #14, r6
+    ssat16 r5, #14, r5
+    ssat16 r8, #14, r8
+    and lr, r3, lr, lsr #6
+    and ip, r3, ip, lsr #6
+    and r9, r3, r9, lsr #6
+    and r4, r3, r4, lsr #6
+    and r2, r3, r2, lsr #6
+    and r6, r3, r6, lsr #6
+    and r5, r3, r5, lsr #6
+    and r8, r3, r8, lsr #6
+    eor r3, r3, r3, ror #1
+    orr lr, lr, r9, lsl #8
+    orr r8, r2, r8, lsl #8
+    orr r6, r5, r6, lsl #8
+    orr ip, r4, ip, lsl #8
+    pkhbt r2, lr, r8, lsl #16
+    pkhbt r4, r6, ip, lsl #16
+    pkhtb r5, r8, lr, asr #16
+    pkhtb r7, ip, r6, asr #16
+    ldr lr, [sp, #40]
+    eor r2, r2, r3
+    eor r4, r4, r3
+    eor r5, r5, r3
+    eor r7, r7, r3
+    cmp r0, lr
+    stmia r1!, {r2, r4, r5, r7}
+    bcc L_149638
+    pop {r1, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_149914
+    smulbb r2, r4, r8
+    ldr ip, [sp, #40]
+    pkhbt r2, r2, r2, lsl #16
+    mov r3, r2
+    stmia r0!, {r2, r3}
+    stmia r0!, {r2, r3}
+    cmp r0, ip
+    bcc L_149574
+    b L_149628
+L_149938
+    DCD 0x00ff00ff
+L_14993c
+    DCD 0x0115016a
+L_149940
+    DCD 0x01d9fd63
 }
 
 // 0x00149944 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r4, r5, r6, r7}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #16\n"
-        "add r4, r0, #896\n"
-        "mov r2, #128\n"
-        ".L149964:\n"
-        "ldrb r5, [r4, #64]\n"
-        "ldrb r6, [r4], #2\n"
-        "ldrb ip, [r4, #127]\n"
-        "ldrb r0, [r4, #126]\n"
-        "pkhbt r6, r6, r5, lsl #16\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r6, r0, r6, lsl #8\n"
-        "orr r6, r6, ip, lsl #16\n"
-        "str r6, [r1], #4\n"
-        "bcc .L149964\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r3\n"
-        "bne .L149964\n"
-        "pop {r4, r5, r6, r7}\n"
-        "bx lr\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r4, r5, r6, r7}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    sub r3, r3, #16
+    add r4, r0, #896
+    mov r2, #128
+L_149964
+    ldrb r5, [r4, #64]
+    ldrb r6, [r4], #2
+    ldrb ip, [r4, #127]
+    ldrb r0, [r4, #126]
+    pkhbt r6, r6, r5, lsl #16
+    adds r2, r2, #1073741824
+    orr r6, r0, r6, lsl #8
+    orr r6, r6, ip, lsl #16
+    str r6, [r1], #4
+    bcc L_149964
+    lsrs r2, r2, #1
+    addne r1, r1, r3
+    bne L_149964
+    pop {r4, r5, r6, r7}
+    bx lr
 }
 
 // 0x001499A0 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r4, r5, r6, r7}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #32\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "ldr r2, .L149a0c\n"
-        ".L1499c4:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r0, [r5], #2\n"
-        "ldrb r7, [r4], #1\n"
-        "ldrb ip, [r5, #-1]\n"
-        "lsls r2, r2, #2\n"
-        "addmi r5, r5, #56\n"
-        "orr r0, r0, r6, lsl #24\n"
-        "orr r0, r0, r7, lsl #8\n"
-        "orr r0, r0, ip, lsl #16\n"
-        "str r0, [r1], #4\n"
-        "bcc .L1499c4\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #8454144\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L1499c4\n"
-        "pop {r4, r5, r6, r7}\n"
-        "bx lr\n"
-        ".L149a0c:\n"
-        ".word 0x00810080\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r4, r5, r6, r7}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    sub r3, r3, #32
+    add r4, r0, #896
+    add r5, r0, #1024
+    ldr r2, L_149a0c
+L_1499c4
+    ldrb r6, [r4, #64]
+    ldrb r0, [r5], #2
+    ldrb r7, [r4], #1
+    ldrb ip, [r5, #-1]
+    lsls r2, r2, #2
+    addmi r5, r5, #56
+    orr r0, r0, r6, lsl #24
+    orr r0, r0, r7, lsl #8
+    orr r0, r0, ip, lsl #16
+    str r0, [r1], #4
+    bcc L_1499c4
+    lsrs r2, r2, #17
+    orr r2, r2, #8454144
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_1499c4
+    pop {r4, r5, r6, r7}
+    bx lr
+L_149a0c
+    DCD 0x00810080
 }
 
 // 0x00149A10 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r4, r5, r6, r7}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "mov r2, #128\n"
-        ".L149a30:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #2\n"
-        "ldrh ip, [r5, #8]\n"
-        "ldrh r0, [r5], #2\n"
-        "adds r2, r2, #1073741824\n"
-        "lsl r6, r6, #24\n"
-        "orr r6, r6, r7, lsl #8\n"
-        "orr ip, ip, ip, lsl #8\n"
-        "orr r0, r0, r0, lsl #8\n"
-        "uxtab16 ip, r6, ip\n"
-        "str ip, [r1, r3]\n"
-        "uxtab16 r0, r6, r0\n"
-        "str r0, [r1], #4\n"
-        "bcc .L149a30\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #16\n"
-        "bne .L149a30\n"
-        "pop {r4, r5, r6, r7}\n"
-        "bx lr\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r4, r5, r6, r7}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    mov r2, #128
+L_149a30
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #2
+    ldrh ip, [r5, #8]
+    ldrh r0, [r5], #2
+    adds r2, r2, #1073741824
+    lsl r6, r6, #24
+    orr r6, r6, r7, lsl #8
+    orr ip, ip, ip, lsl #8
+    orr r0, r0, r0, lsl #8
+    uxtab16 ip, r6, ip
+    str ip, [r1, r3]
+    uxtab16 r0, r6, r0
+    str r0, [r1], #4
+    bcc L_149a30
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #16
+    bne L_149a30
+    pop {r4, r5, r6, r7}
+    bx lr
 }
 
 // 0x00149A84 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Yuyv8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r4, r5, r6, r7, r8, r9}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "ldr r2, .L149b08\n"
-        "sub ip, r3, #16\n"
-        ".L149aa8:\n"
-        "ldrb r7, [r4, #64]\n"
-        "ldrb r0, [r4], #1\n"
-        "lsls r2, r2, #2\n"
-        "addmi r5, r5, #56\n"
-        "pkhbt r9, r0, r7, lsl #16\n"
-        "ldrb r8, [r5, #9]\n"
-        "ldrb r6, [r5, #1]\n"
-        "ldrb r7, [r5, #8]\n"
-        "ldrb r0, [r5], #2\n"
-        "orr r8, r9, r8, lsl #8\n"
-        "orr r6, r9, r6, lsl #8\n"
-        "orr r8, r7, r8, lsl #8\n"
-        "str r8, [r1, r3]\n"
-        "orr r6, r0, r6, lsl #8\n"
-        "str r6, [r1], #4\n"
-        "bcc .L149aa8\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, ip, lsl #1\n"
-        "bne .L149aa8\n"
-        "pop {r4, r5, r6, r7, r8, r9}\n"
-        "bx lr\n"
-        ".L149b08:\n"
-        ".word 0x00210088\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r4, r5, r6, r7, r8, r9}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    ldr r2, L_149b08
+    sub ip, r3, #16
+L_149aa8
+    ldrb r7, [r4, #64]
+    ldrb r0, [r4], #1
+    lsls r2, r2, #2
+    addmi r5, r5, #56
+    pkhbt r9, r0, r7, lsl #16
+    ldrb r8, [r5, #9]
+    ldrb r6, [r5, #1]
+    ldrb r7, [r5, #8]
+    ldrb r0, [r5], #2
+    orr r8, r9, r8, lsl #8
+    orr r6, r9, r6, lsl #8
+    orr r8, r7, r8, lsl #8
+    str r8, [r1, r3]
+    orr r6, r0, r6, lsl #8
+    str r6, [r1], #4
+    bcc L_149aa8
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, ip, lsl #1
+    bne L_149aa8
+    pop {r4, r5, r6, r7, r8, r9}
+    bx lr
+L_149b08
+    DCD 0x00210088
 }
 
 // 0x00149B0C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L149bd4\n"
-        "sub r3, r3, #16\n"
-        "str r3, [sp]\n"
-        "mov r2, #128\n"
-        ".L149b34:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r5, r7, r6, lsl #16\n"
-        "ldrh r6, [r4, #126]\n"
-        "uxtb16 r7, r5\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "smlad r3, r7, r8, r9\n"
-        "smlad r9, r5, r8, r9\n"
-        "smlatt r8, r7, sl, fp\n"
-        "smlatt fp, r5, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r5, r5, sl, ip\n"
-        "orr r6, r6, r6, lsl #8\n"
-        "asr r3, r3, #15\n"
-        "asr r8, r8, #14\n"
-        "asr r7, r7, #14\n"
-        "uxtb16 r6, r6\n"
-        "pkhbt r3, r3, r9, lsl #1\n"
-        "pkhbt r8, r8, fp, lsl #2\n"
-        "pkhbt r7, r7, r5, lsl #2\n"
-        "qadd16 r3, r3, r6\n"
-        "qadd16 r8, r8, r6\n"
-        "qadd16 r7, r7, r6\n"
-        "usat16 r3, #8, r3\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r7, #8, r7\n"
-        "and r3, lr, r3, lsr #2\n"
-        "and r8, lr, r8, lsr #3\n"
-        "and r7, lr, r7, lsr #3\n"
-        "orr r7, r7, r3, lsl #5\n"
-        "orr r7, r7, r8, lsl #11\n"
-        "str r7, [r1], #4\n"
-        "bcc .L149b34\n"
-        "ldr r7, [sp]\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r7\n"
-        "bne .L149b34\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L149bd4:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_149bd4
+    sub r3, r3, #16
+    str r3, [sp]
+    mov r2, #128
+L_149b34
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #1073741824
+    orr r5, r7, r6, lsl #16
+    ldrh r6, [r4, #126]
+    uxtb16 r7, r5
+    uxtb16 r5, r5, ror #8
+    smlad r3, r7, r8, r9
+    smlad r9, r5, r8, r9
+    smlatt r8, r7, sl, fp
+    smlatt fp, r5, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r5, r5, sl, ip
+    orr r6, r6, r6, lsl #8
+    asr r3, r3, #15
+    asr r8, r8, #14
+    asr r7, r7, #14
+    uxtb16 r6, r6
+    pkhbt r3, r3, r9, lsl #1
+    pkhbt r8, r8, fp, lsl #2
+    pkhbt r7, r7, r5, lsl #2
+    qadd16 r3, r3, r6
+    qadd16 r8, r8, r6
+    qadd16 r7, r7, r6
+    usat16 r3, #8, r3
+    usat16 r8, #8, r8
+    usat16 r7, #8, r7
+    and r3, lr, r3, lsr #2
+    and r8, lr, r8, lsr #3
+    and r7, lr, r7, lsr #3
+    orr r7, r7, r3, lsl #5
+    orr r7, r7, r8, lsl #11
+    str r7, [r1], #4
+    bcc L_149b34
+    ldr r7, [sp]
+    lsrs r2, r2, #1
+    addne r1, r1, r7
+    bne L_149b34
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_149bd4
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
 }
 
 // 0x00149BEC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #32\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L149ca8\n"
-        "ldr r2, .L149cc0\n"
-        ".L149c14:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r7, [r5, #1]\n"
-        "ldrb r9, [r5], #2\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr sl, sl, #14\n"
-        "pkhbt r9, r9, r7, lsl #16\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "pkhbt fp, fp, fp, lsl #16\n"
-        "pkhbt sl, sl, sl, lsl #16\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 fp, fp, r9\n"
-        "qadd16 sl, sl, r9\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 sl, #8, sl\n"
-        "and r6, lr, r6, lsr #2\n"
-        "and fp, lr, fp, lsr #3\n"
-        "and sl, lr, sl, lsr #3\n"
-        "orr r9, sl, r6, lsl #5\n"
-        "orr r9, r9, fp, lsl #11\n"
-        "str r9, [r1], #4\n"
-        "bcc .L149c14\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L149c14\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L149ca8:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-        ".L149cc0:\n"
-        ".word 0x00210080\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    sub r3, r3, #32
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_149ca8
+    ldr r2, L_149cc0
+L_149c14
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r7, [r5, #1]
+    ldrb r9, [r5], #2
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr sl, sl, #14
+    pkhbt r9, r9, r7, lsl #16
+    pkhbt r6, r6, r6, lsl #16
+    pkhbt fp, fp, fp, lsl #16
+    pkhbt sl, sl, sl, lsl #16
+    qadd16 r6, r6, r9
+    qadd16 fp, fp, r9
+    qadd16 sl, sl, r9
+    usat16 r6, #8, r6
+    usat16 fp, #8, fp
+    usat16 sl, #8, sl
+    and r6, lr, r6, lsr #2
+    and fp, lr, fp, lsr #3
+    and sl, lr, sl, lsr #3
+    orr r9, sl, r6, lsl #5
+    orr r9, r9, fp, lsl #11
+    str r9, [r1], #4
+    bcc L_149c14
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_149c14
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_149ca8
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
+L_149cc0
+    DCD 0x00210080
 }
 
 // 0x00149CC4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L149d80\n"
-        "mov r2, #128\n"
-        ".L149ce8:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5, #7]\n"
-        "asr r9, r9, #14\n"
-        "asr r8, r8, #14\n"
-        "asr r6, r6, #15\n"
-        "pkhbt ip, ip, r7, lsl #16\n"
-        "pkhbt r9, r9, r9, lsl #16\n"
-        "pkhbt r8, r8, r8, lsl #16\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "qadd16 r9, r9, ip\n"
-        "qadd16 r8, r8, ip\n"
-        "qadd16 r6, r6, ip\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r6, #8, r6\n"
-        "and r9, lr, r9, lsr #3\n"
-        "and r8, lr, r8, lsr #3\n"
-        "and r6, lr, r6, lsr #2\n"
-        "orr r8, r8, r9, lsl #11\n"
-        "orr r8, r8, r6, lsl #5\n"
-        "strh r8, [r1, r3]\n"
-        "lsr r8, r8, #16\n"
-        "strh r8, [r1], #2\n"
-        "bcc .L149ce8\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #16\n"
-        "bne .L149ce8\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L149d80:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x003f003f\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_149d80
+    mov r2, #128
+L_149ce8
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5, #7]
+    asr r9, r9, #14
+    asr r8, r8, #14
+    asr r6, r6, #15
+    pkhbt ip, ip, r7, lsl #16
+    pkhbt r9, r9, r9, lsl #16
+    pkhbt r8, r8, r8, lsl #16
+    pkhbt r6, r6, r6, lsl #16
+    qadd16 r9, r9, ip
+    qadd16 r8, r8, ip
+    qadd16 r6, r6, ip
+    usat16 r9, #8, r9
+    usat16 r8, #8, r8
+    usat16 r6, #8, r6
+    and r9, lr, r9, lsr #3
+    and r8, lr, r8, lsr #3
+    and r6, lr, r6, lsr #2
+    orr r8, r8, r9, lsl #11
+    orr r8, r8, r6, lsl #5
+    strh r8, [r1, r3]
+    lsr r8, r8, #16
+    strh r8, [r1], #2
+    bcc L_149ce8
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #16
+    bne L_149ce8
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_149d80
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x003f003f
 }
 
 // 0x00149D98 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb565(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L149e94\n"
-        "ldr r2, =0x00210088\n"
-        ".L149dbc:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r8, [r5, #9]\n"
-        "ldrb r9, [r5, #8]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "pkhbt r9, r9, r8, lsl #16\n"
-        "ldrb r7, [r5, #1]\n"
-        "ldrb r8, [r5], #2\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr ip, ip, #14\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "pkhbt fp, fp, fp, lsl #16\n"
-        "pkhbt ip, ip, ip, lsl #16\n"
-        "pkhbt r8, r8, r7, lsl #16\n"
-        "qadd16 sl, fp, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "qadd16 fp, fp, r8\n"
-        "qadd16 r6, r6, r8\n"
-        "and sl, lr, sl, lsr #3\n"
-        "and r7, lr, r7, lsr #2\n"
-        "orr sl, r7, sl, lsl #6\n"
-        "qadd16 r7, ip, r9\n"
-        "qadd16 ip, ip, r8\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 r8, #8, r7\n"
-        "usat16 ip, #8, ip\n"
-        "and fp, lr, fp, lsr #3\n"
-        "and r6, lr, r6, lsr #2\n"
-        "orr fp, r6, fp, lsl #6\n"
-        "and r8, lr, r8, lsr #3\n"
-        "and ip, lr, ip, lsr #3\n"
-        "orr sl, r8, sl, lsl #5\n"
-        "str sl, [r1, r3]\n"
-        "orr fp, ip, fp, lsl #5\n"
-        "str fp, [r1], #4\n"
-        "bcc .L149dbc\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #32\n"
-        "bne .L149dbc\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L149e94:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_149e94
+    ldr r2, =0x00210088
+L_149dbc
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r8, [r5, #9]
+    ldrb r9, [r5, #8]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    pkhbt r9, r9, r8, lsl #16
+    ldrb r7, [r5, #1]
+    ldrb r8, [r5], #2
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr ip, ip, #14
+    pkhbt r6, r6, r6, lsl #16
+    pkhbt fp, fp, fp, lsl #16
+    pkhbt ip, ip, ip, lsl #16
+    pkhbt r8, r8, r7, lsl #16
+    qadd16 sl, fp, r9
+    qadd16 r7, r6, r9
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    qadd16 fp, fp, r8
+    qadd16 r6, r6, r8
+    and sl, lr, sl, lsr #3
+    and r7, lr, r7, lsr #2
+    orr sl, r7, sl, lsl #6
+    qadd16 r7, ip, r9
+    qadd16 ip, ip, r8
+    usat16 fp, #8, fp
+    usat16 r6, #8, r6
+    usat16 r8, #8, r7
+    usat16 ip, #8, ip
+    and fp, lr, fp, lsr #3
+    and r6, lr, r6, lsr #2
+    orr fp, r6, fp, lsl #6
+    and r8, lr, r8, lsr #3
+    and ip, lr, ip, lsr #3
+    orr sl, r8, sl, lsl #5
+    str sl, [r1, r3]
+    orr fp, ip, fp, lsl #5
+    str fp, [r1], #4
+    bcc L_149dbc
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #32
+    bne L_149dbc
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_149e94
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
+    LTORG
 }
 
 // 0x00149EAC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L149f6c\n"
-        "adr r3, .L149f84\n"
-        "mov r2, #128\n"
-        ".L149ed0:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r6, r7, r6, lsl #16\n"
-        "uxtb16 r7, r6\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "smlad r5, r7, r8, r9\n"
-        "smlad r8, r6, r8, r9\n"
-        "smlatt r9, r7, sl, fp\n"
-        "smlatt fp, r6, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r6, r6, sl, ip\n"
-        "ldrh sl, [r4, #126]\n"
-        "asr r5, r5, #15\n"
-        "asr r9, r9, #14\n"
-        "asr r7, r7, #14\n"
-        "orr sl, sl, sl, lsl #8\n"
-        "pkhbt r5, r5, r8, lsl #1\n"
-        "uxtb16 sl, sl\n"
-        "pkhbt r9, r9, fp, lsl #2\n"
-        "pkhbt r7, r7, r6, lsl #2\n"
-        "qadd16 r5, r5, sl\n"
-        "qadd16 r9, r9, sl\n"
-        "qadd16 r7, r7, sl\n"
-        "ldrb sl, [r3], #1\n"
-        "usat16 r5, #8, r5\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r7, #8, r7\n"
-        "and r5, lr, r5, lsr #2\n"
-        "and r9, lr, r9, lsr #3\n"
-        "and r7, lr, r7, lsr #3\n"
-        "orr r7, r7, r5, lsl #5\n"
-        "orr r7, r7, r9, lsl #11\n"
-        "str r7, [r1, sl]\n"
-        "bcc .L149ed0\n"
-        "lsrs r2, r2, #1\n"
-        "bne .L149ed0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L149f6c:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-        ".L149f84:\n"
-        ".word 0x28200800\n"
-        ".word 0x2c240c04\n"
-        ".word 0x38301810\n"
-        ".word 0x3c341c14\n"
-        ".word 0x68604840\n"
-        ".word 0x6c644c44\n"
-        ".word 0x78705850\n"
-        ".word 0x7c745c54\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_149f6c
+    adr r3, L_149f84
+    mov r2, #128
+L_149ed0
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #1073741824
+    orr r6, r7, r6, lsl #16
+    uxtb16 r7, r6
+    uxtb16 r6, r6, ror #8
+    smlad r5, r7, r8, r9
+    smlad r8, r6, r8, r9
+    smlatt r9, r7, sl, fp
+    smlatt fp, r6, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r6, r6, sl, ip
+    ldrh sl, [r4, #126]
+    asr r5, r5, #15
+    asr r9, r9, #14
+    asr r7, r7, #14
+    orr sl, sl, sl, lsl #8
+    pkhbt r5, r5, r8, lsl #1
+    uxtb16 sl, sl
+    pkhbt r9, r9, fp, lsl #2
+    pkhbt r7, r7, r6, lsl #2
+    qadd16 r5, r5, sl
+    qadd16 r9, r9, sl
+    qadd16 r7, r7, sl
+    ldrb sl, [r3], #1
+    usat16 r5, #8, r5
+    usat16 r9, #8, r9
+    usat16 r7, #8, r7
+    and r5, lr, r5, lsr #2
+    and r9, lr, r9, lsr #3
+    and r7, lr, r7, lsr #3
+    orr r7, r7, r5, lsl #5
+    orr r7, r7, r9, lsl #11
+    str r7, [r1, sl]
+    bcc L_149ed0
+    lsrs r2, r2, #1
+    bne L_149ed0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_149f6c
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
+L_149f84
+    DCD 0x28200800
+    DCD 0x2c240c04
+    DCD 0x38301810
+    DCD 0x3c341c14
+    DCD 0x68604840
+    DCD 0x6c644c44
+    DCD 0x78705850
+    DCD 0x7c745c54
 }
 
 // 0x00149FA4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a060\n"
-        "adr r3, .L14a078\n"
-        "ldr r2, =0x00210080\n"
-        ".L149fcc:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r7, [r5, #1]\n"
-        "ldrb r9, [r5], #2\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr sl, sl, #14\n"
-        "pkhbt r9, r9, r7, lsl #16\n"
-        "ldrb r7, [r3], #1\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "pkhbt fp, fp, fp, lsl #16\n"
-        "pkhbt sl, sl, sl, lsl #16\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 fp, fp, r9\n"
-        "qadd16 sl, sl, r9\n"
-        "usat16 r9, #8, r6\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 sl, #8, sl\n"
-        "and r9, lr, r9, lsr #2\n"
-        "and fp, lr, fp, lsr #3\n"
-        "and sl, lr, sl, lsr #3\n"
-        "orr r9, sl, r9, lsl #5\n"
-        "orr r9, r9, fp, lsl #11\n"
-        "str r9, [r1, r7]\n"
-        "bcc .L149fcc\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "bne .L149fcc\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a060:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-        ".L14a078:\n"
-        ".word 0x28200800\n"
-        ".word 0xa8a08880\n"
-        ".word 0x2c240c04\n"
-        ".word 0xaca48c84\n"
-        ".word 0x38301810\n"
-        ".word 0xb8b09890\n"
-        ".word 0x3c341c14\n"
-        ".word 0xbcb49c94\n"
-        ".word 0x68604840\n"
-        ".word 0xe8e0c8c0\n"
-        ".word 0x6c644c44\n"
-        ".word 0xece4ccc4\n"
-        ".word 0x78705850\n"
-        ".word 0xf8f0d8d0\n"
-        ".word 0x7c745c54\n"
-        ".word 0xfcf4dcd4\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a060
+    adr r3, L_14a078
+    ldr r2, =0x00210080
+L_149fcc
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r7, [r5, #1]
+    ldrb r9, [r5], #2
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr sl, sl, #14
+    pkhbt r9, r9, r7, lsl #16
+    ldrb r7, [r3], #1
+    pkhbt r6, r6, r6, lsl #16
+    pkhbt fp, fp, fp, lsl #16
+    pkhbt sl, sl, sl, lsl #16
+    qadd16 r6, r6, r9
+    qadd16 fp, fp, r9
+    qadd16 sl, sl, r9
+    usat16 r9, #8, r6
+    usat16 fp, #8, fp
+    usat16 sl, #8, sl
+    and r9, lr, r9, lsr #2
+    and fp, lr, fp, lsr #3
+    and sl, lr, sl, lsr #3
+    orr r9, sl, r9, lsl #5
+    orr r9, r9, fp, lsl #11
+    str r9, [r1, r7]
+    bcc L_149fcc
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    bne L_149fcc
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a060
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
+L_14a078
+    DCD 0x28200800
+    DCD 0xa8a08880
+    DCD 0x2c240c04
+    DCD 0xaca48c84
+    DCD 0x38301810
+    DCD 0xb8b09890
+    DCD 0x3c341c14
+    DCD 0xbcb49c94
+    DCD 0x68604840
+    DCD 0xe8e0c8c0
+    DCD 0x6c644c44
+    DCD 0xece4ccc4
+    DCD 0x78705850
+    DCD 0xf8f0d8d0
+    DCD 0x7c745c54
+    DCD 0xfcf4dcd4
+    LTORG
 }
 
 // 0x0014A0B8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a184\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14a19c\n"
-        "mov r2, #136\n"
-        ".L14a0e8:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5, #8]\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5], #1\n"
-        "asr r9, r9, #14\n"
-        "asr r8, r8, #14\n"
-        "asr r6, r6, #15\n"
-        "pkhbt ip, ip, r7, lsl #16\n"
-        "pkhbt r9, r9, r9, lsl #16\n"
-        "pkhbt r8, r8, r8, lsl #16\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "qadd16 r9, r9, ip\n"
-        "qadd16 r8, r8, ip\n"
-        "qadd16 r6, r6, ip\n"
-        "ldrb ip, [r3], #1\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r6, #8, r6\n"
-        "and r9, lr, r9, lsr #3\n"
-        "and r8, lr, r8, lsr #3\n"
-        "and r6, lr, r6, lsr #2\n"
-        "orr r8, r8, r9, lsl #11\n"
-        "orr r8, r8, r6, lsl #5\n"
-        "strh r8, [ip, r1]!\n"
-        "lsr r8, r8, #16\n"
-        "strh r8, [ip, #4]\n"
-        "bcc .L14a0e8\n"
-        "lsrs r2, r2, #1\n"
-        "ldrcs r1, [sp]\n"
-        "add r5, r5, #8\n"
-        "adrcs r3, .L14a19c\n"
-        "bne .L14a0e8\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a184:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x003f003f\n"
-        ".L14a19c:\n"
-        ".word 0x0a080200\n"
-        ".word 0x2a282220\n"
-        ".word 0x1a181210\n"
-        ".word 0x3a383230\n"
-        ".word 0x4a484240\n"
-        ".word 0x6a686260\n"
-        ".word 0x5a585250\n"
-        ".word 0x7a787270\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a184
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14a19c
+    mov r2, #136
+L_14a0e8
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5, #8]
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5], #1
+    asr r9, r9, #14
+    asr r8, r8, #14
+    asr r6, r6, #15
+    pkhbt ip, ip, r7, lsl #16
+    pkhbt r9, r9, r9, lsl #16
+    pkhbt r8, r8, r8, lsl #16
+    pkhbt r6, r6, r6, lsl #16
+    qadd16 r9, r9, ip
+    qadd16 r8, r8, ip
+    qadd16 r6, r6, ip
+    ldrb ip, [r3], #1
+    usat16 r9, #8, r9
+    usat16 r8, #8, r8
+    usat16 r6, #8, r6
+    and r9, lr, r9, lsr #3
+    and r8, lr, r8, lsr #3
+    and r6, lr, r6, lsr #2
+    orr r8, r8, r9, lsl #11
+    orr r8, r8, r6, lsl #5
+    strh r8, [ip, r1]!
+    lsr r8, r8, #16
+    strh r8, [ip, #4]
+    bcc L_14a0e8
+    lsrs r2, r2, #1
+    ldrcs r1, [sp]
+    add r5, r5, #8
+    adrcs r3, L_14a19c
+    bne L_14a0e8
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a184
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x003f003f
+L_14a19c
+    DCD 0x0a080200
+    DCD 0x2a282220
+    DCD 0x1a181210
+    DCD 0x3a383230
+    DCD 0x4a484240
+    DCD 0x6a686260
+    DCD 0x5a585250
+    DCD 0x7a787270
 }
 
 // 0x0014A1BC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb565Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #116]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a2c4\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14a2dc\n"
-        "ldr r2, =0x00210088\n"
-        ".L14a1ec:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r8, [r5, #9]\n"
-        "ldrb r9, [r5, #8]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "pkhbt r9, r9, r8, lsl #16\n"
-        "ldrb r7, [r5, #1]\n"
-        "ldrb r8, [r5], #2\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr ip, ip, #14\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "pkhbt fp, fp, fp, lsl #16\n"
-        "pkhbt ip, ip, ip, lsl #16\n"
-        "pkhbt r8, r8, r7, lsl #16\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 sl, fp, r9\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 sl, #8, sl\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 fp, fp, r8\n"
-        "and sl, lr, sl, lsr #3\n"
-        "and r7, lr, r7, lsr #2\n"
-        "orr sl, r7, sl, lsl #6\n"
-        "qadd16 r7, ip, r9\n"
-        "qadd16 ip, ip, r8\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r8, #8, r7\n"
-        "usat16 ip, #8, ip\n"
-        "ldrb r7, [r3], #1\n"
-        "and fp, lr, fp, lsr #3\n"
-        "and r6, lr, r6, lsr #2\n"
-        "orr fp, r6, fp, lsl #6\n"
-        "and r8, lr, r8, lsr #3\n"
-        "and ip, lr, ip, lsr #3\n"
-        "orr r9, r8, sl, lsl #5\n"
-        "orr r8, ip, fp, lsl #5\n"
-        "strd r8, [r1, r7]\n"
-        "bcc .L14a1ec\n"
-        "lsrs r2, r2, #17\n"
-        "ldrcs r1, [sp]\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "adrcs r3, .L14a2dc\n"
-        "bne .L14a1ec\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a2c4:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x003f003f\n"
-        ".L14a2dc:\n"
-        ".word 0x28200800\n"
-        ".word 0xa8a08880\n"
-        ".word 0x38301810\n"
-        ".word 0xb8b09890\n"
-        ".word 0x68604840\n"
-        ".word 0xe8e0c8c0\n"
-        ".word 0x78705850\n"
-        ".word 0xf8f0d8d0\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #116]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a2c4
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14a2dc
+    ldr r2, =0x00210088
+L_14a1ec
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r8, [r5, #9]
+    ldrb r9, [r5, #8]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    pkhbt r9, r9, r8, lsl #16
+    ldrb r7, [r5, #1]
+    ldrb r8, [r5], #2
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr ip, ip, #14
+    pkhbt r6, r6, r6, lsl #16
+    pkhbt fp, fp, fp, lsl #16
+    pkhbt ip, ip, ip, lsl #16
+    pkhbt r8, r8, r7, lsl #16
+    qadd16 r7, r6, r9
+    qadd16 sl, fp, r9
+    usat16 r7, #8, r7
+    usat16 sl, #8, sl
+    qadd16 r6, r6, r8
+    qadd16 fp, fp, r8
+    and sl, lr, sl, lsr #3
+    and r7, lr, r7, lsr #2
+    orr sl, r7, sl, lsl #6
+    qadd16 r7, ip, r9
+    qadd16 ip, ip, r8
+    usat16 r6, #8, r6
+    usat16 fp, #8, fp
+    usat16 r8, #8, r7
+    usat16 ip, #8, ip
+    ldrb r7, [r3], #1
+    and fp, lr, fp, lsr #3
+    and r6, lr, r6, lsr #2
+    orr fp, r6, fp, lsl #6
+    and r8, lr, r8, lsr #3
+    and ip, lr, ip, lsr #3
+    orr r9, r8, sl, lsl #5
+    orr r8, ip, fp, lsl #5
+    strd r8, [r1, r7]
+    bcc L_14a1ec
+    lsrs r2, r2, #17
+    ldrcs r1, [sp]
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    adrcs r3, L_14a2dc
+    bne L_14a1ec
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a2c4
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x003f003f
+L_14a2dc
+    DCD 0x28200800
+    DCD 0xa8a08880
+    DCD 0x38301810
+    DCD 0xb8b09890
+    DCD 0x68604840
+    DCD 0xe8e0c8c0
+    DCD 0x78705850
+    DCD 0xf8f0d8d0
+    LTORG
 }
 
 // 0x0014A2FC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14a3c4\n"
-        "sub r3, r3, #24\n"
-        "str r3, [sp]\n"
-        "mov r2, #128\n"
-        ".L14a328:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r5, r7, r6, lsl #16\n"
-        "ldrh r6, [r4, #126]\n"
-        "uxtb16 r7, r5\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "smlad r3, r7, r8, r9\n"
-        "smlad r9, r5, r8, r9\n"
-        "smlatt r8, r7, sl, fp\n"
-        "smlatt fp, r5, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r5, r5, sl, ip\n"
-        "orr r6, r6, r6, lsl #8\n"
-        "lsl r3, r3, #1\n"
-        "lsl r8, r8, #2\n"
-        "lsl r7, r7, #2\n"
-        "uxtb16 r6, r6, ror #16\n"
-        "pkhtb r3, r3, r5, asr #14\n"
-        "pkhtb r8, r8, r9, asr #15\n"
-        "pkhtb r7, r7, fp, asr #14\n"
-        "qadd16 r3, r3, r6\n"
-        "qadd16 r8, r8, r6\n"
-        "qadd16 r7, r7, r6\n"
-        "usat16 r3, #8, r3\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r7, #8, r7\n"
-        "orr r3, r8, r3, lsl #8\n"
-        "strh r3, [r1, #4]\n"
-        "orr r7, r7, r7, lsl #24\n"
-        "pkhtb r7, r7, r3, asr #16\n"
-        "str r7, [r1], #6\n"
-        "bcc .L14a328\n"
-        "ldr r7, [sp]\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r7\n"
-        "bne .L14a328\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a3c4:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14a3c4
+    sub r3, r3, #24
+    str r3, [sp]
+    mov r2, #128
+L_14a328
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #1073741824
+    orr r5, r7, r6, lsl #16
+    ldrh r6, [r4, #126]
+    uxtb16 r7, r5
+    uxtb16 r5, r5, ror #8
+    smlad r3, r7, r8, r9
+    smlad r9, r5, r8, r9
+    smlatt r8, r7, sl, fp
+    smlatt fp, r5, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r5, r5, sl, ip
+    orr r6, r6, r6, lsl #8
+    lsl r3, r3, #1
+    lsl r8, r8, #2
+    lsl r7, r7, #2
+    uxtb16 r6, r6, ror #16
+    pkhtb r3, r3, r5, asr #14
+    pkhtb r8, r8, r9, asr #15
+    pkhtb r7, r7, fp, asr #14
+    qadd16 r3, r3, r6
+    qadd16 r8, r8, r6
+    qadd16 r7, r7, r6
+    usat16 r3, #8, r3
+    usat16 r8, #8, r8
+    usat16 r7, #8, r7
+    orr r3, r8, r3, lsl #8
+    strh r3, [r1, #4]
+    orr r7, r7, r7, lsl #24
+    pkhtb r7, r7, r3, asr #16
+    str r7, [r1], #6
+    bcc L_14a328
+    ldr r7, [sp]
+    lsrs r2, r2, #1
+    addne r1, r1, r7
+    bne L_14a328
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a3c4
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
 }
 
 // 0x0014A3D8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #48\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a494\n"
-        "ldr r2, =0x00210080\n"
-        ".L14a404:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr sl, sl, #14\n"
-        "pkhbt r9, r7, r9, lsl #16\n"
-        "pkhbt r7, sl, r6, lsl #16\n"
-        "pkhbt r6, r6, fp, lsl #16\n"
-        "pkhbt fp, fp, sl, lsl #16\n"
-        "qadd16 r7, r7, r9\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 fp, fp, r9\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 fp, #8, fp\n"
-        "orr lr, r6, r7, lsl #8\n"
-        "strh lr, [r1, #4]\n"
-        "orr fp, fp, fp, lsl #24\n"
-        "pkhtb fp, fp, lr, asr #16\n"
-        "str fp, [r1], #6\n"
-        "bcc .L14a404\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L14a404\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a494:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    sub r3, r3, #48
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a494
+    ldr r2, =0x00210080
+L_14a404
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r9, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr sl, sl, #14
+    pkhbt r9, r7, r9, lsl #16
+    pkhbt r7, sl, r6, lsl #16
+    pkhbt r6, r6, fp, lsl #16
+    pkhbt fp, fp, sl, lsl #16
+    qadd16 r7, r7, r9
+    qadd16 r6, r6, r9
+    qadd16 fp, fp, r9
+    usat16 r7, #8, r7
+    usat16 r6, #8, r6
+    usat16 fp, #8, fp
+    orr lr, r6, r7, lsl #8
+    strh lr, [r1, #4]
+    orr fp, fp, fp, lsl #24
+    pkhtb fp, fp, lr, asr #16
+    str fp, [r1], #6
+    bcc L_14a404
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_14a404
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a494
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    LTORG
 }
 
 // 0x0014A4A8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a56c\n"
-        "mov r2, #128\n"
-        ".L14a4d0:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5, #7]\n"
-        "asr r9, r9, #14\n"
-        "asr r8, r8, #14\n"
-        "asr r6, r6, #15\n"
-        "pkhbt r7, r7, r7, lsl #16\n"
-        "pkhbt ip, ip, ip, lsl #16\n"
-        "pkhbt r9, r9, r8, lsl #16\n"
-        "pkhbt r8, r7, ip\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 ip, r9, ip\n"
-        "qadd16 r7, r9, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 r7, #8, r7\n"
-        "orr ip, ip, r6, lsr #8\n"
-        "strh ip, [r1, r3]\n"
-        "orr r7, r7, r6, lsl #8\n"
-        "strh r7, [r1], #2\n"
-        "lsr ip, ip, #16\n"
-        "strb ip, [r1, r3]\n"
-        "lsr r7, r7, #16\n"
-        "strb r7, [r1], #1\n"
-        "bcc .L14a4d0\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #24\n"
-        "bne .L14a4d0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a56c:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a56c
+    mov r2, #128
+L_14a4d0
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5, #7]
+    asr r9, r9, #14
+    asr r8, r8, #14
+    asr r6, r6, #15
+    pkhbt r7, r7, r7, lsl #16
+    pkhbt ip, ip, ip, lsl #16
+    pkhbt r9, r9, r8, lsl #16
+    pkhbt r8, r7, ip
+    pkhbt r6, r6, r6, lsl #16
+    qadd16 r6, r6, r8
+    qadd16 ip, r9, ip
+    qadd16 r7, r9, r7
+    usat16 r6, #8, r6
+    usat16 ip, #8, ip
+    usat16 r7, #8, r7
+    orr ip, ip, r6, lsr #8
+    strh ip, [r1, r3]
+    orr r7, r7, r6, lsl #8
+    strh r7, [r1], #2
+    lsr ip, ip, #16
+    strb ip, [r1, r3]
+    lsr r7, r7, #16
+    strb r7, [r1], #1
+    bcc L_14a4d0
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #24
+    bne L_14a4d0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a56c
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
 }
 
 // 0x0014A580 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Rgb8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a67c\n"
-        "ldr r2, =0x00210088\n"
-        ".L14a5a8:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5, #8]\n"
-        "ldrb r8, [r5, #9]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "pkhbt r9, r8, r9, lsl #16\n"
-        "ldrb r8, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr ip, ip, #14\n"
-        "pkhbt r8, r7, r8, lsl #16\n"
-        "pkhbt lr, ip, r6, lsl #16\n"
-        "pkhbt r6, r6, fp, lsl #16\n"
-        "pkhbt fp, fp, ip, lsl #16\n"
-        "qadd16 sl, lr, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 ip, fp, r9\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 ip, #8, ip\n"
-        "qadd16 lr, lr, r8\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 fp, fp, r8\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 fp, #8, fp\n"
-        "orr r8, r7, sl, lsl #8\n"
-        "add r7, r1, r3\n"
-        "orr ip, ip, ip, lsl #24\n"
-        "strh r8, [r7, #4]\n"
-        "pkhtb ip, ip, r8, asr #16\n"
-        "str ip, [r7]\n"
-        "orr r8, r6, lr, lsl #8\n"
-        "strh r8, [r1, #4]\n"
-        "orr fp, fp, fp, lsl #24\n"
-        "pkhtb fp, fp, r8, asr #16\n"
-        "str fp, [r1], #6\n"
-        "bcc .L14a5a8\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #48\n"
-        "bne .L14a5a8\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a67c:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a67c
+    ldr r2, =0x00210088
+L_14a5a8
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5, #8]
+    ldrb r8, [r5, #9]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    pkhbt r9, r8, r9, lsl #16
+    ldrb r8, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr ip, ip, #14
+    pkhbt r8, r7, r8, lsl #16
+    pkhbt lr, ip, r6, lsl #16
+    pkhbt r6, r6, fp, lsl #16
+    pkhbt fp, fp, ip, lsl #16
+    qadd16 sl, lr, r9
+    qadd16 r7, r6, r9
+    qadd16 ip, fp, r9
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 ip, #8, ip
+    qadd16 lr, lr, r8
+    qadd16 r6, r6, r8
+    qadd16 fp, fp, r8
+    usat16 lr, #8, lr
+    usat16 r6, #8, r6
+    usat16 fp, #8, fp
+    orr r8, r7, sl, lsl #8
+    add r7, r1, r3
+    orr ip, ip, ip, lsl #24
+    strh r8, [r7, #4]
+    pkhtb ip, ip, r8, asr #16
+    str ip, [r7]
+    orr r8, r6, lr, lsl #8
+    strh r8, [r1, #4]
+    orr fp, fp, fp, lsl #24
+    pkhtb fp, fp, r8, asr #16
+    str fp, [r1], #6
+    bcc L_14a5a8
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #48
+    bne L_14a5a8
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a67c
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    LTORG
 }
 
 // 0x0014A690 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "add ip, ip, r1, lsl #3\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14a750\n"
-        "adr r3, .L14a764\n"
-        "mov r2, #128\n"
-        ".L14a6b8:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r6, r7, r6, lsl #16\n"
-        "uxtb16 r7, r6\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "smlad r5, r7, r8, r9\n"
-        "smlad r8, r6, r8, r9\n"
-        "smlatt r9, r7, sl, fp\n"
-        "smlatt fp, r6, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r6, r6, sl, ip\n"
-        "ldrh sl, [r4, #126]\n"
-        "lsl r5, r5, #1\n"
-        "lsl r9, r9, #2\n"
-        "lsl r7, r7, #2\n"
-        "orr sl, sl, sl, lsl #8\n"
-        "pkhtb r5, r5, fp, asr #14\n"
-        "uxtb16 sl, sl, ror #16\n"
-        "pkhtb r7, r7, r8, asr #15\n"
-        "pkhtb r9, r9, r6, asr #14\n"
-        "qadd16 r5, r5, sl\n"
-        "qadd16 r7, r7, sl\n"
-        "qadd16 r9, r9, sl\n"
-        "ldrb sl, [r3], #1\n"
-        "usat16 r5, #8, r5\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r9, #8, r9\n"
-        "orr r5, r7, r5, lsl #8\n"
-        "strh r5, [sl, r1]!\n"
-        "orr r9, r9, r9, lsl #24\n"
-        "pkhtb r9, r9, r5, asr #16\n"
-        "str r9, [sl, #-4]\n"
-        "bcc .L14a6b8\n"
-        "lsrs r2, r2, #1\n"
-        "bne .L14a6b8\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a750:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".L14a764:\n"
-        ".word 0x40341004\n"
-        ".word 0x463a160a\n"
-        ".word 0x584c281c\n"
-        ".word 0x5e522e22\n"
-        ".word 0xa0947064\n"
-        ".word 0xa69a766a\n"
-        ".word 0xb8ac887c\n"
-        ".word 0xbeb28e82\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    add ip, ip, r1, lsl #3
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14a750
+    adr r3, L_14a764
+    mov r2, #128
+L_14a6b8
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #1073741824
+    orr r6, r7, r6, lsl #16
+    uxtb16 r7, r6
+    uxtb16 r6, r6, ror #8
+    smlad r5, r7, r8, r9
+    smlad r8, r6, r8, r9
+    smlatt r9, r7, sl, fp
+    smlatt fp, r6, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r6, r6, sl, ip
+    ldrh sl, [r4, #126]
+    lsl r5, r5, #1
+    lsl r9, r9, #2
+    lsl r7, r7, #2
+    orr sl, sl, sl, lsl #8
+    pkhtb r5, r5, fp, asr #14
+    uxtb16 sl, sl, ror #16
+    pkhtb r7, r7, r8, asr #15
+    pkhtb r9, r9, r6, asr #14
+    qadd16 r5, r5, sl
+    qadd16 r7, r7, sl
+    qadd16 r9, r9, sl
+    ldrb sl, [r3], #1
+    usat16 r5, #8, r5
+    usat16 r7, #8, r7
+    usat16 r9, #8, r9
+    orr r5, r7, r5, lsl #8
+    strh r5, [sl, r1]!
+    orr r9, r9, r9, lsl #24
+    pkhtb r9, r9, r5, asr #16
+    str r9, [sl, #-4]
+    bcc L_14a6b8
+    lsrs r2, r2, #1
+    bne L_14a6b8
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a750
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+L_14a764
+    DCD 0x40341004
+    DCD 0x463a160a
+    DCD 0x584c281c
+    DCD 0x5e522e22
+    DCD 0xa0947064
+    DCD 0xa69a766a
+    DCD 0xb8ac887c
+    DCD 0xbeb28e82
 }
 
 // 0x0014A784 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "add ip, ip, r1, lsl #3\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a840\n"
-        "adr r3, .L14a854\n"
-        "ldr r2, =0x00210080\n"
-        ".L14a7b0:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr sl, sl, #14\n"
-        "pkhbt r9, r7, r9, lsl #16\n"
-        "ldrh r7, [r3], #2\n"
-        "pkhbt lr, fp, r6, lsl #16\n"
-        "pkhbt r6, r6, sl, lsl #16\n"
-        "pkhbt sl, sl, fp, lsl #16\n"
-        "qadd16 lr, lr, r9\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 sl, sl, r9\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 sl, #8, sl\n"
-        "orr r6, r6, lr, lsl #8\n"
-        "strh r6, [r7, r1]!\n"
-        "orr sl, sl, sl, lsl #24\n"
-        "pkhtb sl, sl, r6, asr #16\n"
-        "str sl, [r7, #-4]\n"
-        "bcc .L14a7b0\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "bne .L14a7b0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a840:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".L14a854:\n"
-        ".word 0x00100004\n"
-        ".word 0x00400034\n"
-        ".word 0x00d000c4\n"
-        ".word 0x010000f4\n"
-        ".word 0x0016000a\n"
-        ".word 0x0046003a\n"
-        ".word 0x00d600ca\n"
-        ".word 0x010600fa\n"
-        ".word 0x0028001c\n"
-        ".word 0x0058004c\n"
-        ".word 0x00e800dc\n"
-        ".word 0x0118010c\n"
-        ".word 0x002e0022\n"
-        ".word 0x005e0052\n"
-        ".word 0x00ee00e2\n"
-        ".word 0x011e0112\n"
-        ".word 0x00700064\n"
-        ".word 0x00a00094\n"
-        ".word 0x01300124\n"
-        ".word 0x01600154\n"
-        ".word 0x0076006a\n"
-        ".word 0x00a6009a\n"
-        ".word 0x0136012a\n"
-        ".word 0x0166015a\n"
-        ".word 0x0088007c\n"
-        ".word 0x00b800ac\n"
-        ".word 0x0148013c\n"
-        ".word 0x0178016c\n"
-        ".word 0x008e0082\n"
-        ".word 0x00be00b2\n"
-        ".word 0x014e0142\n"
-        ".word 0x017e0172\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    add ip, ip, r1, lsl #3
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a840
+    adr r3, L_14a854
+    ldr r2, =0x00210080
+L_14a7b0
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r9, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr sl, sl, #14
+    pkhbt r9, r7, r9, lsl #16
+    ldrh r7, [r3], #2
+    pkhbt lr, fp, r6, lsl #16
+    pkhbt r6, r6, sl, lsl #16
+    pkhbt sl, sl, fp, lsl #16
+    qadd16 lr, lr, r9
+    qadd16 r6, r6, r9
+    qadd16 sl, sl, r9
+    usat16 lr, #8, lr
+    usat16 r6, #8, r6
+    usat16 sl, #8, sl
+    orr r6, r6, lr, lsl #8
+    strh r6, [r7, r1]!
+    orr sl, sl, sl, lsl #24
+    pkhtb sl, sl, r6, asr #16
+    str sl, [r7, #-4]
+    bcc L_14a7b0
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    bne L_14a7b0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a840
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+L_14a854
+    DCD 0x00100004
+    DCD 0x00400034
+    DCD 0x00d000c4
+    DCD 0x010000f4
+    DCD 0x0016000a
+    DCD 0x0046003a
+    DCD 0x00d600ca
+    DCD 0x010600fa
+    DCD 0x0028001c
+    DCD 0x0058004c
+    DCD 0x00e800dc
+    DCD 0x0118010c
+    DCD 0x002e0022
+    DCD 0x005e0052
+    DCD 0x00ee00e2
+    DCD 0x011e0112
+    DCD 0x00700064
+    DCD 0x00a00094
+    DCD 0x01300124
+    DCD 0x01600154
+    DCD 0x0076006a
+    DCD 0x00a6009a
+    DCD 0x0136012a
+    DCD 0x0166015a
+    DCD 0x0088007c
+    DCD 0x00b800ac
+    DCD 0x0148013c
+    DCD 0x0178016c
+    DCD 0x008e0082
+    DCD 0x00be00b2
+    DCD 0x014e0142
+    DCD 0x017e0172
+    LTORG
 }
 
 // 0x0014A8D4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "add ip, ip, r1, lsl #3\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14a9a8\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14a9bc\n"
-        "mov r2, #136\n"
-        ".L14a908:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5, #7]\n"
-        "asr r9, r9, #14\n"
-        "asr r8, r8, #14\n"
-        "asr r6, r6, #15\n"
-        "pkhbt r7, r7, r7, lsl #16\n"
-        "pkhbt ip, ip, ip, lsl #16\n"
-        "pkhbt r9, r8, r9, lsl #16\n"
-        "pkhbt r8, r7, ip\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "ldrb sl, [r3], #1\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 ip, r9, ip\n"
-        "qadd16 r7, r9, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 r7, #8, r7\n"
-        "orr ip, ip, r6, lsr #8\n"
-        "strh ip, [sl, r1]!\n"
-        "lsr ip, ip, #16\n"
-        "strb ip, [sl, #2]\n"
-        "orr r7, r7, r6, lsl #8\n"
-        "strh r7, [sl, #-6]\n"
-        "lsr r7, r7, #16\n"
-        "strb r7, [sl, #-4]\n"
-        "bcc .L14a908\n"
-        "lsrs r2, r2, #1\n"
-        "ldrcs r1, [sp]\n"
-        "add r5, r5, #8\n"
-        "adrcs r3, .L14a9bc\n"
-        "bne .L14a908\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14a9a8:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".L14a9bc:\n"
-        ".word 0x15120906\n"
-        ".word 0x45423936\n"
-        ".word 0x2d2a211e\n"
-        ".word 0x5d5a514e\n"
-        ".word 0x75726966\n"
-        ".word 0xa5a29996\n"
-        ".word 0x8d8a817e\n"
-        ".word 0xbdbab1ae\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    add ip, ip, r1, lsl #3
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14a9a8
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14a9bc
+    mov r2, #136
+L_14a908
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5, #7]
+    asr r9, r9, #14
+    asr r8, r8, #14
+    asr r6, r6, #15
+    pkhbt r7, r7, r7, lsl #16
+    pkhbt ip, ip, ip, lsl #16
+    pkhbt r9, r8, r9, lsl #16
+    pkhbt r8, r7, ip
+    pkhbt r6, r6, r6, lsl #16
+    ldrb sl, [r3], #1
+    qadd16 r6, r6, r8
+    qadd16 ip, r9, ip
+    qadd16 r7, r9, r7
+    usat16 r6, #8, r6
+    usat16 ip, #8, ip
+    usat16 r7, #8, r7
+    orr ip, ip, r6, lsr #8
+    strh ip, [sl, r1]!
+    lsr ip, ip, #16
+    strb ip, [sl, #2]
+    orr r7, r7, r6, lsl #8
+    strh r7, [sl, #-6]
+    lsr r7, r7, #16
+    strb r7, [sl, #-4]
+    bcc L_14a908
+    lsrs r2, r2, #1
+    ldrcs r1, [sp]
+    add r5, r5, #8
+    adrcs r3, L_14a9bc
+    bne L_14a908
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14a9a8
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+L_14a9bc
+    DCD 0x15120906
+    DCD 0x45423936
+    DCD 0x2d2a211e
+    DCD 0x5d5a514e
+    DCD 0x75726966
+    DCD 0xa5a29996
+    DCD 0x8d8a817e
+    DCD 0xbdbab1ae
 }
 
 // 0x0014A9DC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgb8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #4\n"
-        "add ip, ip, r1, lsl #3\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14aae4\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14aaf8\n"
-        "ldr r2, =0x00210088\n"
-        ".L14aa10:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5, #8]\n"
-        "ldrb r8, [r5, #9]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "pkhbt r9, r8, r9, lsl #16\n"
-        "ldrb r8, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr ip, ip, #14\n"
-        "pkhbt r8, r7, r8, lsl #16\n"
-        "pkhbt lr, fp, r6, lsl #16\n"
-        "pkhbt r6, r6, ip, lsl #16\n"
-        "pkhbt ip, ip, fp, lsl #16\n"
-        "qadd16 sl, lr, r8\n"
-        "qadd16 r7, r6, r8\n"
-        "qadd16 fp, ip, r8\n"
-        "ldrh r8, [r3], #2\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 fp, #8, fp\n"
-        "qadd16 lr, lr, r9\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 ip, ip, r9\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 ip, #8, ip\n"
-        "orr r7, r7, sl, lsl #8\n"
-        "orr fp, fp, fp, lsl #24\n"
-        "pkhtb r9, fp, r7, asr #16\n"
-        "str r9, [r8, r1]!\n"
-        "orr ip, ip, ip, lsl #24\n"
-        "orr r6, r6, lr, lsl #8\n"
-        "lsr ip, ip, #16\n"
-        "pkhbt r9, r7, r6\n"
-        "pkhbt lr, ip, r6, lsl #16\n"
-        "stmib r8, {r9, lr}\n"
-        "bcc .L14aa10\n"
-        "lsrs r2, r2, #17\n"
-        "ldrcs r1, [sp]\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "adrcs r3, .L14aaf8\n"
-        "bne .L14aa10\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14aae4:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".L14aaf8:\n"
-        ".word 0x000c0000\n"
-        ".word 0x003c0030\n"
-        ".word 0x00cc00c0\n"
-        ".word 0x00fc00f0\n"
-        ".word 0x00240018\n"
-        ".word 0x00540048\n"
-        ".word 0x00e400d8\n"
-        ".word 0x01140108\n"
-        ".word 0x006c0060\n"
-        ".word 0x009c0090\n"
-        ".word 0x012c0120\n"
-        ".word 0x015c0150\n"
-        ".word 0x00840078\n"
-        ".word 0x00b400a8\n"
-        ".word 0x01440138\n"
-        ".word 0x01740168\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #4
+    add ip, ip, r1, lsl #3
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14aae4
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14aaf8
+    ldr r2, =0x00210088
+L_14aa10
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5, #8]
+    ldrb r8, [r5, #9]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    pkhbt r9, r8, r9, lsl #16
+    ldrb r8, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr ip, ip, #14
+    pkhbt r8, r7, r8, lsl #16
+    pkhbt lr, fp, r6, lsl #16
+    pkhbt r6, r6, ip, lsl #16
+    pkhbt ip, ip, fp, lsl #16
+    qadd16 sl, lr, r8
+    qadd16 r7, r6, r8
+    qadd16 fp, ip, r8
+    ldrh r8, [r3], #2
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 fp, #8, fp
+    qadd16 lr, lr, r9
+    qadd16 r6, r6, r9
+    qadd16 ip, ip, r9
+    usat16 lr, #8, lr
+    usat16 r6, #8, r6
+    usat16 ip, #8, ip
+    orr r7, r7, sl, lsl #8
+    orr fp, fp, fp, lsl #24
+    pkhtb r9, fp, r7, asr #16
+    str r9, [r8, r1]!
+    orr ip, ip, ip, lsl #24
+    orr r6, r6, lr, lsl #8
+    lsr ip, ip, #16
+    pkhbt r9, r7, r6
+    pkhbt lr, ip, r6, lsl #16
+    stmib r8, {r9, lr}
+    bcc L_14aa10
+    lsrs r2, r2, #17
+    ldrcs r1, [sp]
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    adrcs r3, L_14aaf8
+    bne L_14aa10
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14aae4
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+L_14aaf8
+    DCD 0x000c0000
+    DCD 0x003c0030
+    DCD 0x00cc00c0
+    DCD 0x00fc00f0
+    DCD 0x00240018
+    DCD 0x00540048
+    DCD 0x00e400d8
+    DCD 0x01140108
+    DCD 0x006c0060
+    DCD 0x009c0090
+    DCD 0x012c0120
+    DCD 0x015c0150
+    DCD 0x00840078
+    DCD 0x00b400a8
+    DCD 0x01440138
+    DCD 0x01740168
+    LTORG
 }
 
 // 0x0014AB38 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14abf8\n"
-        "sub r3, r3, #32\n"
-        "str r3, [sp]\n"
-        "mov r2, #128\n"
-        ".L14ab60:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r5, r7, r6, lsl #16\n"
-        "ldrb r6, [r4, #126]\n"
-        "uxtb16 r7, r5\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "smlad r3, r7, r8, r9\n"
-        "smlad r9, r5, r8, r9\n"
-        "smlatt r8, r7, sl, fp\n"
-        "smlatt fp, r5, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r5, r5, sl, ip\n"
-        "add r3, r6, r3, asr #15\n"
-        "add r8, r6, r8, asr #14\n"
-        "add r7, r6, r7, asr #14\n"
-        "ldrb r6, [r4, #127]\n"
-        "pkhbt r3, r3, lr\n"
-        "pkhbt r8, r8, r7, lsl #16\n"
-        "add r9, r6, r9, asr #15\n"
-        "add fp, r6, fp, asr #14\n"
-        "add r5, r6, r5, asr #14\n"
-        "pkhbt r9, r9, lr\n"
-        "pkhbt fp, fp, r5, lsl #16\n"
-        "usat16 r3, #8, r3\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 fp, #8, fp\n"
-        "orr r5, r8, r3, lsl #8\n"
-        "orr r6, fp, r9, lsl #8\n"
-        "stmia r1!, {r5, r6}\n"
-        "bcc .L14ab60\n"
-        "ldr r7, [sp]\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r7\n"
-        "bne .L14ab60\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14abf8:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x00ff0000\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14abf8
+    sub r3, r3, #32
+    str r3, [sp]
+    mov r2, #128
+L_14ab60
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #1073741824
+    orr r5, r7, r6, lsl #16
+    ldrb r6, [r4, #126]
+    uxtb16 r7, r5
+    uxtb16 r5, r5, ror #8
+    smlad r3, r7, r8, r9
+    smlad r9, r5, r8, r9
+    smlatt r8, r7, sl, fp
+    smlatt fp, r5, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r5, r5, sl, ip
+    add r3, r6, r3, asr #15
+    add r8, r6, r8, asr #14
+    add r7, r6, r7, asr #14
+    ldrb r6, [r4, #127]
+    pkhbt r3, r3, lr
+    pkhbt r8, r8, r7, lsl #16
+    add r9, r6, r9, asr #15
+    add fp, r6, fp, asr #14
+    add r5, r6, r5, asr #14
+    pkhbt r9, r9, lr
+    pkhbt fp, fp, r5, lsl #16
+    usat16 r3, #8, r3
+    usat16 r8, #8, r8
+    usat16 r9, #8, r9
+    usat16 fp, #8, fp
+    orr r5, r8, r3, lsl #8
+    orr r6, fp, r9, lsl #8
+    stmia r1!, {r5, r6}
+    bcc L_14ab60
+    ldr r7, [sp]
+    lsrs r2, r2, #1
+    addne r1, r1, r7
+    bne L_14ab60
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14abf8
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x00ff0000
 }
 
 // 0x0014AC10 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #64\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14acc0\n"
-        "ldr r2, =0x00210080\n"
-        ".L14ac38:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5], #2\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r7, [r5, #-1]\n"
-        "pkhtb lr, lr, r6, asr #15\n"
-        "asr fp, fp, #14\n"
-        "pkhbt sl, fp, sl, lsl #2\n"
-        "qadd16 ip, lr, r9\n"
-        "qadd16 lr, lr, r7\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "qadd16 r9, sl, r9\n"
-        "qadd16 fp, sl, r7\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 fp, #8, fp\n"
-        "orr r9, r9, ip, lsl #8\n"
-        "orr fp, fp, lr, lsl #8\n"
-        "stmia r1!, {r9, fp}\n"
-        "bcc .L14ac38\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L14ac38\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14acc0:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x00ff0000\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    sub r3, r3, #64
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14acc0
+    ldr r2, =0x00210080
+L_14ac38
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5], #2
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r7, [r5, #-1]
+    pkhtb lr, lr, r6, asr #15
+    asr fp, fp, #14
+    pkhbt sl, fp, sl, lsl #2
+    qadd16 ip, lr, r9
+    qadd16 lr, lr, r7
+    orr r9, r9, r9, lsl #16
+    orr r7, r7, r7, lsl #16
+    qadd16 r9, sl, r9
+    qadd16 fp, sl, r7
+    usat16 ip, #8, ip
+    usat16 lr, #8, lr
+    usat16 r9, #8, r9
+    usat16 fp, #8, fp
+    orr r9, r9, ip, lsl #8
+    orr fp, fp, lr, lsl #8
+    stmia r1!, {r9, fp}
+    bcc L_14ac38
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_14ac38
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14acc0
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x00ff0000
+    LTORG
 }
 
 // 0x0014ACD8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14ad84\n"
-        "mov r2, #128\n"
-        ".L14acfc:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb sl, [r5, #7]\n"
-        "asr r9, r9, #14\n"
-        "pkhbt r8, r9, r8, lsl #2\n"
-        "pkhtb lr, lr, r6, asr #15\n"
-        "qadd16 ip, lr, r7\n"
-        "qadd16 lr, lr, sl\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "orr sl, sl, sl, lsl #16\n"
-        "qadd16 r7, r8, r7\n"
-        "qadd16 r8, r8, sl\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r8, #8, r8\n"
-        "orr r7, r7, ip, lsl #8\n"
-        "orr r6, r8, lr, lsl #8\n"
-        "str r6, [r1, r3]\n"
-        "str r7, [r1], #4\n"
-        "bcc .L14acfc\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #32\n"
-        "bne .L14acfc\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14ad84:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x00ff0000\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14ad84
+    mov r2, #128
+L_14acfc
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb sl, [r5, #7]
+    asr r9, r9, #14
+    pkhbt r8, r9, r8, lsl #2
+    pkhtb lr, lr, r6, asr #15
+    qadd16 ip, lr, r7
+    qadd16 lr, lr, sl
+    orr r7, r7, r7, lsl #16
+    orr sl, sl, sl, lsl #16
+    qadd16 r7, r8, r7
+    qadd16 r8, r8, sl
+    usat16 ip, #8, ip
+    usat16 lr, #8, lr
+    usat16 r7, #8, r7
+    usat16 r8, #8, r8
+    orr r7, r7, ip, lsl #8
+    orr r6, r8, lr, lsl #8
+    str r6, [r1, r3]
+    str r7, [r1], #4
+    bcc L_14acfc
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #32
+    bne L_14acfc
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14ad84
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x00ff0000
 }
 
 // 0x0014AD9C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Rgba8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14ae90\n"
-        "ldr r2, .L14aea8\n"
-        ".L14adc0:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "ldrb r9, [r5, #8]\n"
-        "ldrb r8, [r5, #9]\n"
-        "pkhtb lr, lr, r6, asr #15\n"
-        "asr fp, fp, #14\n"
-        "pkhbt ip, fp, ip, lsl #2\n"
-        "qadd16 r7, lr, r9\n"
-        "qadd16 r6, lr, r8\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "qadd16 sl, ip, r9\n"
-        "qadd16 fp, ip, r8\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 fp, #8, fp\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r8, [r5, #-1]\n"
-        "orr sl, sl, r7, lsl #8\n"
-        "add r7, r1, r3\n"
-        "orr fp, fp, r6, lsl #8\n"
-        "stm r7, {sl, fp}\n"
-        "qadd16 r7, lr, r9\n"
-        "qadd16 r6, lr, r8\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "qadd16 sl, ip, r9\n"
-        "qadd16 fp, ip, r8\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 fp, #8, fp\n"
-        "orr sl, sl, r7, lsl #8\n"
-        "orr fp, fp, r6, lsl #8\n"
-        "stmia r1!, {sl, fp}\n"
-        "bcc .L14adc0\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #64\n"
-        "bne .L14adc0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14ae90:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x00ff0000\n"
-        ".L14aea8:\n"
-        ".word 0x00210088\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14ae90
+    ldr r2, L_14aea8
+L_14adc0
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    ldrb r9, [r5, #8]
+    ldrb r8, [r5, #9]
+    pkhtb lr, lr, r6, asr #15
+    asr fp, fp, #14
+    pkhbt ip, fp, ip, lsl #2
+    qadd16 r7, lr, r9
+    qadd16 r6, lr, r8
+    orr r9, r9, r9, lsl #16
+    orr r8, r8, r8, lsl #16
+    qadd16 sl, ip, r9
+    qadd16 fp, ip, r8
+    usat16 r7, #8, r7
+    usat16 r6, #8, r6
+    usat16 sl, #8, sl
+    usat16 fp, #8, fp
+    ldrb r9, [r5], #2
+    ldrb r8, [r5, #-1]
+    orr sl, sl, r7, lsl #8
+    add r7, r1, r3
+    orr fp, fp, r6, lsl #8
+    stm r7, {sl, fp}
+    qadd16 r7, lr, r9
+    qadd16 r6, lr, r8
+    orr r9, r9, r9, lsl #16
+    orr r8, r8, r8, lsl #16
+    qadd16 sl, ip, r9
+    qadd16 fp, ip, r8
+    usat16 r7, #8, r7
+    usat16 r6, #8, r6
+    usat16 sl, #8, sl
+    usat16 fp, #8, fp
+    orr sl, sl, r7, lsl #8
+    orr fp, fp, r6, lsl #8
+    stmia r1!, {sl, fp}
+    bcc L_14adc0
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #64
+    bne L_14adc0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14ae90
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x00ff0000
+L_14aea8
+    DCD 0x00210088
 }
 
 // 0x0014AEAC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #5\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14af70\n"
-        "adr r3, .L14af88\n"
-        "mov r2, #128\n"
-        ".L14aed0:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r6, r7, r6, lsl #16\n"
-        "uxtb16 r7, r6\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "smlad r5, r7, r8, r9\n"
-        "smlad r8, r6, r8, r9\n"
-        "smlatt r9, r7, sl, fp\n"
-        "smlatt fp, r6, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r6, r6, sl, ip\n"
-        "ldrb sl, [r4, #126]\n"
-        "ldrb ip, [r4, #127]\n"
-        "pkhbt r5, lr, r5, lsl #1\n"
-        "pkhbt r8, lr, r8, lsl #1\n"
-        "asr r7, r7, #14\n"
-        "asr r6, r6, #14\n"
-        "pkhbt r9, r7, r9, lsl #2\n"
-        "pkhbt fp, r6, fp, lsl #2\n"
-        "orr sl, sl, sl, lsl #16\n"
-        "orr ip, ip, ip, lsl #16\n"
-        "qadd16 r9, r9, sl\n"
-        "qadd16 r5, r5, sl\n"
-        "qadd16 fp, fp, ip\n"
-        "qadd16 r8, r8, ip\n"
-        "ldrb sl, [r3], #1\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r5, #8, r5\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r8, #8, r8\n"
-        "orr r9, r5, r9, lsl #8\n"
-        "str r9, [sl, r1]!\n"
-        "orr fp, r8, fp, lsl #8\n"
-        "str fp, [sl, #4]\n"
-        "bcc .L14aed0\n"
-        "lsrs r2, r2, #1\n"
-        "bne .L14aed0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14af70:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-        ".L14af88:\n"
-        ".word 0x50401000\n"
-        ".word 0x58481808\n"
-        ".word 0x70603020\n"
-        ".word 0x78683828\n"
-        ".word 0xd0c09080\n"
-        ".word 0xd8c89888\n"
-        ".word 0xf0e0b0a0\n"
-        ".word 0xf8e8b8a8\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #5
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14af70
+    adr r3, L_14af88
+    mov r2, #128
+L_14aed0
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #1073741824
+    orr r6, r7, r6, lsl #16
+    uxtb16 r7, r6
+    uxtb16 r6, r6, ror #8
+    smlad r5, r7, r8, r9
+    smlad r8, r6, r8, r9
+    smlatt r9, r7, sl, fp
+    smlatt fp, r6, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r6, r6, sl, ip
+    ldrb sl, [r4, #126]
+    ldrb ip, [r4, #127]
+    pkhbt r5, lr, r5, lsl #1
+    pkhbt r8, lr, r8, lsl #1
+    asr r7, r7, #14
+    asr r6, r6, #14
+    pkhbt r9, r7, r9, lsl #2
+    pkhbt fp, r6, fp, lsl #2
+    orr sl, sl, sl, lsl #16
+    orr ip, ip, ip, lsl #16
+    qadd16 r9, r9, sl
+    qadd16 r5, r5, sl
+    qadd16 fp, fp, ip
+    qadd16 r8, r8, ip
+    ldrb sl, [r3], #1
+    usat16 r9, #8, r9
+    usat16 r5, #8, r5
+    usat16 fp, #8, fp
+    usat16 r8, #8, r8
+    orr r9, r5, r9, lsl #8
+    str r9, [sl, r1]!
+    orr fp, r8, fp, lsl #8
+    str fp, [sl, #4]
+    bcc L_14aed0
+    lsrs r2, r2, #1
+    bne L_14aed0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14af70
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
+L_14af88
+    DCD 0x50401000
+    DCD 0x58481808
+    DCD 0x70603020
+    DCD 0x78683828
+    DCD 0xd0c09080
+    DCD 0xd8c89888
+    DCD 0xf0e0b0a0
+    DCD 0xf8e8b8a8
 }
 
 // 0x0014AFA8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #5\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b05c\n"
-        "adr r3, .L14b074\n"
-        "ldr r2, .L14b0b4\n"
-        ".L14afd0:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r8, [r5, #-1]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r7, r8, r8, lsl #16\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "asr sl, sl, #14\n"
-        "pkhbt fp, sl, fp, lsl #2\n"
-        "qadd16 r8, fp, r9\n"
-        "qadd16 ip, r6, r9\n"
-        "qadd16 fp, fp, r7\n"
-        "qadd16 r6, r6, r7\n"
-        "ldrb sl, [r3], #1\n"
-        "usat16 r9, #8, r8\n"
-        "usat16 r7, #8, ip\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r6, #8, r6\n"
-        "add sl, r1, sl, lsl #2\n"
-        "orr r9, r7, r9, lsl #8\n"
-        "orr fp, r6, fp, lsl #8\n"
-        "stm sl, {r9, fp}\n"
-        "bcc .L14afd0\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "bne .L14afd0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b05c:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-        ".L14b074:\n"
-        ".word 0x14100400\n"
-        ".word 0x54504440\n"
-        ".word 0x16120602\n"
-        ".word 0x56524642\n"
-        ".word 0x1c180c08\n"
-        ".word 0x5c584c48\n"
-        ".word 0x1e1a0e0a\n"
-        ".word 0x5e5a4e4a\n"
-        ".word 0x34302420\n"
-        ".word 0x74706460\n"
-        ".word 0x36322622\n"
-        ".word 0x76726662\n"
-        ".word 0x3c382c28\n"
-        ".word 0x7c786c68\n"
-        ".word 0x3e3a2e2a\n"
-        ".word 0x7e7a6e6a\n"
-        ".L14b0b4:\n"
-        ".word 0x00210080\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #5
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b05c
+    adr r3, L_14b074
+    ldr r2, L_14b0b4
+L_14afd0
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5], #2
+    ldrb r8, [r5, #-1]
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    orr r9, r9, r9, lsl #16
+    orr r7, r8, r8, lsl #16
+    pkhbt r6, lr, r6, lsl #1
+    asr sl, sl, #14
+    pkhbt fp, sl, fp, lsl #2
+    qadd16 r8, fp, r9
+    qadd16 ip, r6, r9
+    qadd16 fp, fp, r7
+    qadd16 r6, r6, r7
+    ldrb sl, [r3], #1
+    usat16 r9, #8, r8
+    usat16 r7, #8, ip
+    usat16 fp, #8, fp
+    usat16 r6, #8, r6
+    add sl, r1, sl, lsl #2
+    orr r9, r7, r9, lsl #8
+    orr fp, r6, fp, lsl #8
+    stm sl, {r9, fp}
+    bcc L_14afd0
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    bne L_14afd0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b05c
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
+L_14b074
+    DCD 0x14100400
+    DCD 0x54504440
+    DCD 0x16120602
+    DCD 0x56524642
+    DCD 0x1c180c08
+    DCD 0x5c584c48
+    DCD 0x1e1a0e0a
+    DCD 0x5e5a4e4a
+    DCD 0x34302420
+    DCD 0x74706460
+    DCD 0x36322622
+    DCD 0x76726662
+    DCD 0x3c382c28
+    DCD 0x7c786c68
+    DCD 0x3e3a2e2a
+    DCD 0x7e7a6e6a
+L_14b0b4
+    DCD 0x00210080
 }
 
 // 0x0014B0B8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #5\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b174\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14b18c\n"
-        "mov r2, #136\n"
-        ".L14b0e8:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5, #7]\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "asr r8, r8, #14\n"
-        "pkhbt r9, r8, r9, lsl #2\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "orr ip, ip, ip, lsl #16\n"
-        "qadd16 fp, r9, r7\n"
-        "qadd16 sl, r6, r7\n"
-        "qadd16 r9, r9, ip\n"
-        "qadd16 r6, r6, ip\n"
-        "ldrb r8, [r3], #1\n"
-        "usat16 ip, #8, fp\n"
-        "usat16 r7, #8, sl\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r6, #8, r6\n"
-        "orr ip, r7, ip, lsl #8\n"
-        "str ip, [r8, r1]!\n"
-        "orr r9, r6, r9, lsl #8\n"
-        "str r9, [r8, #8]\n"
-        "bcc .L14b0e8\n"
-        "lsrs r2, r2, #1\n"
-        "ldrcs r1, [sp]\n"
-        "add r5, r5, #8\n"
-        "adrcs r3, .L14b18c\n"
-        "bne .L14b0e8\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b174:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x000000ff\n"
-        ".L14b18c:\n"
-        ".word 0x14100400\n"
-        ".word 0x54504440\n"
-        ".word 0x34302420\n"
-        ".word 0x74706460\n"
-        ".word 0x94908480\n"
-        ".word 0xd4d0c4c0\n"
-        ".word 0xb4b0a4a0\n"
-        ".word 0xf4f0e4e0\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #5
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b174
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14b18c
+    mov r2, #136
+L_14b0e8
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5, #7]
+    orr r7, r7, r7, lsl #16
+    asr r8, r8, #14
+    pkhbt r9, r8, r9, lsl #2
+    pkhbt r6, lr, r6, lsl #1
+    orr ip, ip, ip, lsl #16
+    qadd16 fp, r9, r7
+    qadd16 sl, r6, r7
+    qadd16 r9, r9, ip
+    qadd16 r6, r6, ip
+    ldrb r8, [r3], #1
+    usat16 ip, #8, fp
+    usat16 r7, #8, sl
+    usat16 r9, #8, r9
+    usat16 r6, #8, r6
+    orr ip, r7, ip, lsl #8
+    str ip, [r8, r1]!
+    orr r9, r6, r9, lsl #8
+    str r9, [r8, #8]
+    bcc L_14b0e8
+    lsrs r2, r2, #1
+    ldrcs r1, [sp]
+    add r5, r5, #8
+    adrcs r3, L_14b18c
+    bne L_14b0e8
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b174
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x000000ff
+L_14b18c
+    DCD 0x14100400
+    DCD 0x54504440
+    DCD 0x34302420
+    DCD 0x74706460
+    DCD 0x94908480
+    DCD 0xd4d0c4c0
+    DCD 0xb4b0a4a0
+    DCD 0xf4f0e4e0
 }
 
 // 0x0014B1AC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22CtrRgba8Block8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #5\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b2b0\n"
-        "add r3, r1, r3, lsl #3\n"
-        "str r3, [sp]\n"
-        "adr r3, .L14b2c8\n"
-        "ldr r2, =0x00210088\n"
-        ".L14b1dc:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r8, [r5, #-1]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "asr ip, ip, #14\n"
-        "pkhbt fp, ip, fp, lsl #2\n"
-        "qadd16 sl, fp, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 r9, fp, r8\n"
-        "qadd16 r8, r6, r8\n"
-        "ldrb lr, [r3], #1\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r8, #8, r8\n"
-        "orr sl, r7, sl, lsl #8\n"
-        "ldrb r7, [r5, #6]\n"
-        "orr ip, r8, r9, lsl #8\n"
-        "add lr, r1, lr, lsl #2\n"
-        "ldrb r8, [r5, #7]\n"
-        "stmia lr!, {sl, ip}\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "qadd16 sl, fp, r7\n"
-        "qadd16 r7, r6, r7\n"
-        "qadd16 fp, fp, r8\n"
-        "qadd16 r6, r6, r8\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r6, #8, r6\n"
-        "orr sl, r7, sl, lsl #8\n"
-        "orr fp, r6, fp, lsl #8\n"
-        "stm lr, {sl, fp}\n"
-        "bcc .L14b1dc\n"
-        "lsrs r2, r2, #17\n"
-        "ldrcs r1, [sp]\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "adrcs r3, .L14b2c8\n"
-        "bne .L14b1dc\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b2b0:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-        ".L14b2c8:\n"
-        ".word 0x14100400\n"
-        ".word 0x54504440\n"
-        ".word 0x1c180c08\n"
-        ".word 0x5c584c48\n"
-        ".word 0x34302420\n"
-        ".word 0x74706460\n"
-        ".word 0x3c382c28\n"
-        ".word 0x7c786c68\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #5
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b2b0
+    add r3, r1, r3, lsl #3
+    str r3, [sp]
+    adr r3, L_14b2c8
+    ldr r2, =0x00210088
+L_14b1dc
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5], #2
+    ldrb r8, [r5, #-1]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    orr r9, r9, r9, lsl #16
+    orr r8, r8, r8, lsl #16
+    pkhbt r6, lr, r6, lsl #1
+    asr ip, ip, #14
+    pkhbt fp, ip, fp, lsl #2
+    qadd16 sl, fp, r9
+    qadd16 r7, r6, r9
+    qadd16 r9, fp, r8
+    qadd16 r8, r6, r8
+    ldrb lr, [r3], #1
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 r9, #8, r9
+    usat16 r8, #8, r8
+    orr sl, r7, sl, lsl #8
+    ldrb r7, [r5, #6]
+    orr ip, r8, r9, lsl #8
+    add lr, r1, lr, lsl #2
+    ldrb r8, [r5, #7]
+    stmia lr!, {sl, ip}
+    orr r7, r7, r7, lsl #16
+    orr r8, r8, r8, lsl #16
+    qadd16 sl, fp, r7
+    qadd16 r7, r6, r7
+    qadd16 fp, fp, r8
+    qadd16 r6, r6, r8
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 fp, #8, fp
+    usat16 r6, #8, r6
+    orr sl, r7, sl, lsl #8
+    orr fp, r6, fp, lsl #8
+    stm lr, {sl, fp}
+    bcc L_14b1dc
+    lsrs r2, r2, #17
+    ldrcs r1, [sp]
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    adrcs r3, L_14b2c8
+    bne L_14b1dc
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b2b0
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
+L_14b2c8
+    DCD 0x14100400
+    DCD 0x54504440
+    DCD 0x1c180c08
+    DCD 0x5c584c48
+    DCD 0x34302420
+    DCD 0x74706460
+    DCD 0x3c382c28
+    DCD 0x7c786c68
+    LTORG
 }
 
 // 0x0014B2E8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14b3b0\n"
-        "sub r3, r3, #24\n"
-        "str r3, [sp]\n"
-        "mov r2, #128\n"
-        ".L14b314:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r5, r7, r6, lsl #16\n"
-        "ldrh r6, [r4, #126]\n"
-        "uxtb16 r7, r5\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "smlad r3, r7, r8, r9\n"
-        "smlad r9, r5, r8, r9\n"
-        "smlatt r8, r7, sl, fp\n"
-        "smlatt fp, r5, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r5, r5, sl, ip\n"
-        "orr r6, r6, r6, lsl #8\n"
-        "lsl r3, r3, #1\n"
-        "lsl r8, r8, #2\n"
-        "lsl r7, r7, #2\n"
-        "uxtb16 r6, r6, ror #16\n"
-        "pkhtb r3, r3, fp, asr #14\n"
-        "pkhtb r7, r7, r9, asr #15\n"
-        "pkhtb r8, r8, r5, asr #14\n"
-        "qadd16 r3, r3, r6\n"
-        "qadd16 r7, r7, r6\n"
-        "qadd16 r8, r8, r6\n"
-        "usat16 r3, #8, r3\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r8, #8, r8\n"
-        "orr r3, r7, r3, lsl #8\n"
-        "strh r3, [r1, #4]\n"
-        "orr r8, r8, r8, lsl #24\n"
-        "pkhtb r8, r8, r3, asr #16\n"
-        "str r8, [r1], #6\n"
-        "bcc .L14b314\n"
-        "ldr r7, [sp]\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r7\n"
-        "bne .L14b314\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b3b0:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14b3b0
+    sub r3, r3, #24
+    str r3, [sp]
+    mov r2, #128
+L_14b314
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #1073741824
+    orr r5, r7, r6, lsl #16
+    ldrh r6, [r4, #126]
+    uxtb16 r7, r5
+    uxtb16 r5, r5, ror #8
+    smlad r3, r7, r8, r9
+    smlad r9, r5, r8, r9
+    smlatt r8, r7, sl, fp
+    smlatt fp, r5, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r5, r5, sl, ip
+    orr r6, r6, r6, lsl #8
+    lsl r3, r3, #1
+    lsl r8, r8, #2
+    lsl r7, r7, #2
+    uxtb16 r6, r6, ror #16
+    pkhtb r3, r3, fp, asr #14
+    pkhtb r7, r7, r9, asr #15
+    pkhtb r8, r8, r5, asr #14
+    qadd16 r3, r3, r6
+    qadd16 r7, r7, r6
+    qadd16 r8, r8, r6
+    usat16 r3, #8, r3
+    usat16 r7, #8, r7
+    usat16 r8, #8, r8
+    orr r3, r7, r3, lsl #8
+    strh r3, [r1, #4]
+    orr r8, r8, r8, lsl #24
+    pkhtb r8, r8, r3, asr #16
+    str r8, [r1], #6
+    bcc L_14b314
+    ldr r7, [sp]
+    lsrs r2, r2, #1
+    addne r1, r1, r7
+    bne L_14b314
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b3b0
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
 }
 
 // 0x0014B3C4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #48\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b480\n"
-        "ldr r2, =0x00210080\n"
-        ".L14b3f0:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r9, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr sl, sl, #14\n"
-        "pkhbt r9, r7, r9, lsl #16\n"
-        "pkhbt lr, fp, r6, lsl #16\n"
-        "pkhbt r6, r6, sl, lsl #16\n"
-        "pkhbt sl, sl, fp, lsl #16\n"
-        "qadd16 lr, lr, r9\n"
-        "qadd16 r6, r6, r9\n"
-        "qadd16 sl, sl, r9\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 sl, #8, sl\n"
-        "orr r6, r6, lr, lsl #8\n"
-        "strh r6, [r1, #4]\n"
-        "orr sl, sl, sl, lsl #24\n"
-        "pkhtb sl, sl, r6, asr #16\n"
-        "str sl, [r1], #6\n"
-        "bcc .L14b3f0\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L14b3f0\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b480:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    sub r3, r3, #48
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b480
+    ldr r2, =0x00210080
+L_14b3f0
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r9, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr sl, sl, #14
+    pkhbt r9, r7, r9, lsl #16
+    pkhbt lr, fp, r6, lsl #16
+    pkhbt r6, r6, sl, lsl #16
+    pkhbt sl, sl, fp, lsl #16
+    qadd16 lr, lr, r9
+    qadd16 r6, r6, r9
+    qadd16 sl, sl, r9
+    usat16 lr, #8, lr
+    usat16 r6, #8, r6
+    usat16 sl, #8, sl
+    orr r6, r6, lr, lsl #8
+    strh r6, [r1, #4]
+    orr sl, sl, sl, lsl #24
+    pkhtb sl, sl, r6, asr #16
+    str sl, [r1], #6
+    bcc L_14b3f0
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_14b3f0
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b480
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    LTORG
 }
 
 // 0x0014B494 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b558\n"
-        "mov r2, #128\n"
-        ".L14b4bc:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb ip, [r5, #7]\n"
-        "asr r9, r9, #14\n"
-        "asr r8, r8, #14\n"
-        "asr r6, r6, #15\n"
-        "pkhbt r7, r7, r7, lsl #16\n"
-        "pkhbt ip, ip, ip, lsl #16\n"
-        "pkhbt r9, r8, r9, lsl #16\n"
-        "pkhbt r8, r7, ip\n"
-        "pkhbt r6, r6, r6, lsl #16\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 ip, r9, ip\n"
-        "qadd16 r7, r9, r7\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 r7, #8, r7\n"
-        "orr ip, ip, r6, lsr #8\n"
-        "strh ip, [r1, r3]\n"
-        "orr r7, r7, r6, lsl #8\n"
-        "strh r7, [r1], #2\n"
-        "lsr ip, ip, #16\n"
-        "strb ip, [r1, r3]\n"
-        "lsr r7, r7, #16\n"
-        "strb r7, [r1], #1\n"
-        "bcc .L14b4bc\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #24\n"
-        "bne .L14b4bc\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b558:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b558
+    mov r2, #128
+L_14b4bc
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb ip, [r5, #7]
+    asr r9, r9, #14
+    asr r8, r8, #14
+    asr r6, r6, #15
+    pkhbt r7, r7, r7, lsl #16
+    pkhbt ip, ip, ip, lsl #16
+    pkhbt r9, r8, r9, lsl #16
+    pkhbt r8, r7, ip
+    pkhbt r6, r6, r6, lsl #16
+    qadd16 r6, r6, r8
+    qadd16 ip, r9, ip
+    qadd16 r7, r9, r7
+    usat16 r6, #8, r6
+    usat16 ip, #8, ip
+    usat16 r7, #8, r7
+    orr ip, ip, r6, lsr #8
+    strh ip, [r1, r3]
+    orr r7, r7, r6, lsl #8
+    strh r7, [r1], #2
+    lsr ip, ip, #16
+    strb ip, [r1, r3]
+    lsr r7, r7, #16
+    strb r7, [r1], #1
+    bcc L_14b4bc
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #24
+    bne L_14b4bc
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b558
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
 }
 
 // 0x0014B56C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Bgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #120]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add ip, ip, r1\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b668\n"
-        "ldr r2, =0x00210088\n"
-        ".L14b594:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5, #8]\n"
-        "ldrb r8, [r5, #9]\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "pkhbt r9, r8, r9, lsl #16\n"
-        "ldrb r8, [r5], #2\n"
-        "ldrb r7, [r5, #-1]\n"
-        "asr r6, r6, #15\n"
-        "asr fp, fp, #14\n"
-        "asr ip, ip, #14\n"
-        "pkhbt r8, r7, r8, lsl #16\n"
-        "pkhbt lr, fp, r6, lsl #16\n"
-        "pkhbt r6, r6, ip, lsl #16\n"
-        "pkhbt ip, ip, fp, lsl #16\n"
-        "qadd16 sl, lr, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 fp, ip, r9\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 fp, #8, fp\n"
-        "qadd16 lr, lr, r8\n"
-        "qadd16 r6, r6, r8\n"
-        "qadd16 ip, ip, r8\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 r6, #8, r6\n"
-        "usat16 ip, #8, ip\n"
-        "orr r7, r7, sl, lsl #8\n"
-        "add sl, r1, r3\n"
-        "orr fp, fp, fp, lsl #24\n"
-        "strh r7, [sl, #4]\n"
-        "pkhtb r9, fp, r7, asr #16\n"
-        "str r9, [sl]\n"
-        "orr r8, r6, lr, lsl #8\n"
-        "strh r8, [r1, #4]\n"
-        "orr ip, ip, ip, lsl #24\n"
-        "pkhtb ip, ip, r8, asr #16\n"
-        "str ip, [r1], #6\n"
-        "bcc .L14b594\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #48\n"
-        "bne .L14b594\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b668:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #120]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r1, r1, r1, lsl #1
+    add ip, ip, r1
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b668
+    ldr r2, =0x00210088
+L_14b594
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5, #8]
+    ldrb r8, [r5, #9]
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    pkhbt r9, r8, r9, lsl #16
+    ldrb r8, [r5], #2
+    ldrb r7, [r5, #-1]
+    asr r6, r6, #15
+    asr fp, fp, #14
+    asr ip, ip, #14
+    pkhbt r8, r7, r8, lsl #16
+    pkhbt lr, fp, r6, lsl #16
+    pkhbt r6, r6, ip, lsl #16
+    pkhbt ip, ip, fp, lsl #16
+    qadd16 sl, lr, r9
+    qadd16 r7, r6, r9
+    qadd16 fp, ip, r9
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 fp, #8, fp
+    qadd16 lr, lr, r8
+    qadd16 r6, r6, r8
+    qadd16 ip, ip, r8
+    usat16 lr, #8, lr
+    usat16 r6, #8, r6
+    usat16 ip, #8, ip
+    orr r7, r7, sl, lsl #8
+    add sl, r1, r3
+    orr fp, fp, fp, lsl #24
+    strh r7, [sl, #4]
+    pkhtb r9, fp, r7, asr #16
+    str r9, [sl]
+    orr r8, r6, lr, lsl #8
+    strh r8, [r1, #4]
+    orr ip, ip, ip, lsl #24
+    pkhtb ip, ip, r8, asr #16
+    str ip, [r1], #6
+    bcc L_14b594
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #48
+    bne L_14b594
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b668
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    LTORG
 }
 
 // 0x0014B67C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite11Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "adr r0, .L14b744\n"
-        "sub r3, r3, #32\n"
-        "str r3, [sp]\n"
-        "mov r2, #128\n"
-        ".L14b6a4:\n"
-        "ldrh r6, [r4, #64]\n"
-        "ldrh r7, [r4], #2\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #1073741824\n"
-        "orr r5, r7, r6, lsl #16\n"
-        "ldrb r6, [r4, #126]\n"
-        "uxtb16 r7, r5\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "smlad r3, r7, r8, r9\n"
-        "smlad r9, r5, r8, r9\n"
-        "smlatt r8, r7, sl, fp\n"
-        "smlatt fp, r5, sl, fp\n"
-        "smlabb r7, r7, sl, ip\n"
-        "smlabb r5, r5, sl, ip\n"
-        "pkhbt r3, lr, r3, lsl #1\n"
-        "pkhbt r9, lr, r9, lsl #1\n"
-        "ldrb lr, [r4, #127]\n"
-        "asr r7, r7, #14\n"
-        "asr r5, r5, #14\n"
-        "pkhbt r8, r7, r8, lsl #2\n"
-        "pkhbt fp, r5, fp, lsl #2\n"
-        "orr r6, r6, r6, lsl #16\n"
-        "orr lr, lr, lr, lsl #16\n"
-        "qadd16 r8, r8, r6\n"
-        "qadd16 r3, r3, r6\n"
-        "qadd16 fp, fp, lr\n"
-        "qadd16 r9, r9, lr\n"
-        "usat16 r8, #8, r8\n"
-        "usat16 r3, #8, r3\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r9, #8, r9\n"
-        "orr r5, r3, r8, lsl #8\n"
-        "orr r6, r9, fp, lsl #8\n"
-        "stmia r1!, {r5, r6}\n"
-        "bcc .L14b6a4\n"
-        "ldr r7, [sp]\n"
-        "lsrs r2, r2, #1\n"
-        "addne r1, r1, r7\n"
-        "bne .L14b6a4\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b744:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    adr r0, L_14b744
+    sub r3, r3, #32
+    str r3, [sp]
+    mov r2, #128
+L_14b6a4
+    ldrh r6, [r4, #64]
+    ldrh r7, [r4], #2
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #1073741824
+    orr r5, r7, r6, lsl #16
+    ldrb r6, [r4, #126]
+    uxtb16 r7, r5
+    uxtb16 r5, r5, ror #8
+    smlad r3, r7, r8, r9
+    smlad r9, r5, r8, r9
+    smlatt r8, r7, sl, fp
+    smlatt fp, r5, sl, fp
+    smlabb r7, r7, sl, ip
+    smlabb r5, r5, sl, ip
+    pkhbt r3, lr, r3, lsl #1
+    pkhbt r9, lr, r9, lsl #1
+    ldrb lr, [r4, #127]
+    asr r7, r7, #14
+    asr r5, r5, #14
+    pkhbt r8, r7, r8, lsl #2
+    pkhbt fp, r5, fp, lsl #2
+    orr r6, r6, r6, lsl #16
+    orr lr, lr, lr, lsl #16
+    qadd16 r8, r8, r6
+    qadd16 r3, r3, r6
+    qadd16 fp, fp, lr
+    qadd16 r9, r9, lr
+    usat16 r8, #8, r8
+    usat16 r3, #8, r3
+    usat16 fp, #8, fp
+    usat16 r9, #8, r9
+    orr r5, r3, r8, lsl #8
+    orr r6, r9, fp, lsl #8
+    stmia r1!, {r5, r6}
+    bcc L_14b6a4
+    ldr r7, [sp]
+    lsrs r2, r2, #1
+    addne r1, r1, r7
+    bne L_14b6a4
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b744
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
 }
 
 // 0x0014B75C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite21Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "sub r3, r3, #64\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b80c\n"
-        "ldr r2, =0x00210080\n"
-        ".L14b784:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "ldrb r9, [r5], #2\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb sl, r7, sl, ip\n"
-        "ldrb r7, [r5, #-1]\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "asr sl, sl, #14\n"
-        "pkhbt fp, sl, fp, lsl #2\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "qadd16 ip, fp, r9\n"
-        "qadd16 lr, r6, r9\n"
-        "qadd16 fp, fp, r7\n"
-        "qadd16 r6, r6, r7\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 lr, #8, lr\n"
-        "usat16 fp, #8, fp\n"
-        "usat16 r6, #8, r6\n"
-        "orr r9, lr, ip, lsl #8\n"
-        "orr fp, r6, fp, lsl #8\n"
-        "stmia r1!, {r9, fp}\n"
-        "bcc .L14b784\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #64\n"
-        "add r1, r1, r3\n"
-        "bne .L14b784\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b80c:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    sub r3, r3, #64
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b80c
+    ldr r2, =0x00210080
+L_14b784
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    ldrb r9, [r5], #2
+    smlatt fp, r7, sl, fp
+    smlabb sl, r7, sl, ip
+    ldrb r7, [r5, #-1]
+    pkhbt r6, lr, r6, lsl #1
+    asr sl, sl, #14
+    pkhbt fp, sl, fp, lsl #2
+    orr r9, r9, r9, lsl #16
+    orr r7, r7, r7, lsl #16
+    qadd16 ip, fp, r9
+    qadd16 lr, r6, r9
+    qadd16 fp, fp, r7
+    qadd16 r6, r6, r7
+    usat16 ip, #8, ip
+    usat16 lr, #8, lr
+    usat16 fp, #8, fp
+    usat16 r6, #8, r6
+    orr r9, lr, ip, lsl #8
+    orr fp, r6, fp, lsl #8
+    stmia r1!, {r9, fp}
+    bcc L_14b784
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #64
+    add r1, r1, r3
+    bne L_14b784
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b80c
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
+    LTORG
 }
 
 // 0x0014B824 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite12Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b8d0\n"
-        "mov r2, #128\n"
-        ".L14b848:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "adds r2, r2, #536870912\n"
-        "pkhbt r6, r7, r6, lsl #16\n"
-        "ldrb r7, [r5], #1\n"
-        "smlatt r9, r6, r8, r9\n"
-        "smlabb r8, r6, r8, sl\n"
-        "smlad r6, r6, fp, ip\n"
-        "ldrb sl, [r5, #7]\n"
-        "orr r7, r7, r7, lsl #16\n"
-        "asr r8, r8, #14\n"
-        "pkhbt r9, r8, r9, lsl #2\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "orr sl, sl, sl, lsl #16\n"
-        "qadd16 ip, r9, r7\n"
-        "qadd16 r7, r6, r7\n"
-        "qadd16 r9, r9, sl\n"
-        "qadd16 r6, r6, sl\n"
-        "usat16 ip, #8, ip\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r6, #8, r6\n"
-        "orr r7, r7, ip, lsl #8\n"
-        "orr r6, r6, r9, lsl #8\n"
-        "str r6, [r1, r3]\n"
-        "str r7, [r1], #4\n"
-        "bcc .L14b848\n"
-        "lsrs r2, r2, #1\n"
-        "add r5, r5, #8\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #32\n"
-        "bne .L14b848\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b8d0:\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x000000ff\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b8d0
+    mov r2, #128
+L_14b848
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    adds r2, r2, #536870912
+    pkhbt r6, r7, r6, lsl #16
+    ldrb r7, [r5], #1
+    smlatt r9, r6, r8, r9
+    smlabb r8, r6, r8, sl
+    smlad r6, r6, fp, ip
+    ldrb sl, [r5, #7]
+    orr r7, r7, r7, lsl #16
+    asr r8, r8, #14
+    pkhbt r9, r8, r9, lsl #2
+    pkhbt r6, lr, r6, lsl #1
+    orr sl, sl, sl, lsl #16
+    qadd16 ip, r9, r7
+    qadd16 r7, r6, r7
+    qadd16 r9, r9, sl
+    qadd16 r6, r6, sl
+    usat16 ip, #8, ip
+    usat16 r7, #8, r7
+    usat16 r9, #8, r9
+    usat16 r6, #8, r6
+    orr r7, r7, ip, lsl #8
+    orr r6, r6, r9, lsl #8
+    str r6, [r1, r3]
+    str r7, [r1], #4
+    bcc L_14b848
+    lsrs r2, r2, #1
+    add r5, r5, #8
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #32
+    bne L_14b848
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b8d0
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x000000ff
 }
 
 // 0x0014B8E8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
+__asm void nn::jpeg::CTR::detail::JpegMpDecoderAsmWrite22Abgr8(nn::jpeg::CTR::JpegMpDecoderContext*, int, int)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #20]\n"
-        "ldr r3, [r0, #124]\n"
-        "push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add ip, ip, r1, lsl #2\n"
-        "mla r1, r3, r2, ip\n"
-        "add r4, r0, #896\n"
-        "add r5, r0, #1024\n"
-        "adr r0, .L14b9dc\n"
-        "ldr r2, =0x00210088\n"
-        ".L14b90c:\n"
-        "ldrb r6, [r4, #64]\n"
-        "ldrb r7, [r4], #1\n"
-        "ldm r0, {r8, r9, sl, fp, ip, lr}\n"
-        "lsls r2, r2, #2\n"
-        "pkhbt r7, r7, r6, lsl #16\n"
-        "addmi r5, r5, #56\n"
-        "smlad r6, r7, r8, r9\n"
-        "smlatt fp, r7, sl, fp\n"
-        "smlabb ip, r7, sl, ip\n"
-        "ldrb r9, [r5, #8]\n"
-        "ldrb r8, [r5, #9]\n"
-        "pkhbt r6, lr, r6, lsl #1\n"
-        "asr ip, ip, #14\n"
-        "pkhbt lr, ip, fp, lsl #2\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "qadd16 sl, lr, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 r9, lr, r8\n"
-        "qadd16 r8, r6, r8\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r8, #8, r8\n"
-        "orr sl, r7, sl, lsl #8\n"
-        "orr fp, r8, r9, lsl #8\n"
-        "ldrb r9, [r5], #2\n"
-        "add r7, r1, r3\n"
-        "ldrb r8, [r5, #-1]\n"
-        "stm r7, {sl, fp}\n"
-        "orr r9, r9, r9, lsl #16\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "qadd16 sl, lr, r9\n"
-        "qadd16 r7, r6, r9\n"
-        "qadd16 r9, lr, r8\n"
-        "qadd16 r8, r6, r8\n"
-        "usat16 sl, #8, sl\n"
-        "usat16 r7, #8, r7\n"
-        "usat16 r9, #8, r9\n"
-        "usat16 r8, #8, r8\n"
-        "orr sl, r7, sl, lsl #8\n"
-        "orr fp, r8, r9, lsl #8\n"
-        "stmia r1!, {sl, fp}\n"
-        "bcc .L14b90c\n"
-        "lsrs r2, r2, #17\n"
-        "orr r2, r2, #2162688\n"
-        "sub r5, r5, #56\n"
-        "addcs r5, r5, #64\n"
-        "add r1, r1, r3, lsl #1\n"
-        "sub r1, r1, #64\n"
-        "bne .L14b90c\n"
-        "pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".L14b9dc:\n"
-        ".word 0xa497d3f3\n"
-        ".word 0x0043fb00\n"
-        ".word 0x59bb7169\n"
-        ".word 0xffd34280\n"
-        ".word 0xffc76b80\n"
-        ".word 0x000000ff\n"
-        ".ltorg\n"
-    );
+    ldr ip, [r0, #20]
+    ldr r3, [r0, #124]
+    push {r0, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add ip, ip, r1, lsl #2
+    mla r1, r3, r2, ip
+    add r4, r0, #896
+    add r5, r0, #1024
+    adr r0, L_14b9dc
+    ldr r2, =0x00210088
+L_14b90c
+    ldrb r6, [r4, #64]
+    ldrb r7, [r4], #1
+    ldm r0, {r8, r9, sl, fp, ip, lr}
+    lsls r2, r2, #2
+    pkhbt r7, r7, r6, lsl #16
+    addmi r5, r5, #56
+    smlad r6, r7, r8, r9
+    smlatt fp, r7, sl, fp
+    smlabb ip, r7, sl, ip
+    ldrb r9, [r5, #8]
+    ldrb r8, [r5, #9]
+    pkhbt r6, lr, r6, lsl #1
+    asr ip, ip, #14
+    pkhbt lr, ip, fp, lsl #2
+    orr r9, r9, r9, lsl #16
+    orr r8, r8, r8, lsl #16
+    qadd16 sl, lr, r9
+    qadd16 r7, r6, r9
+    qadd16 r9, lr, r8
+    qadd16 r8, r6, r8
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 r9, #8, r9
+    usat16 r8, #8, r8
+    orr sl, r7, sl, lsl #8
+    orr fp, r8, r9, lsl #8
+    ldrb r9, [r5], #2
+    add r7, r1, r3
+    ldrb r8, [r5, #-1]
+    stm r7, {sl, fp}
+    orr r9, r9, r9, lsl #16
+    orr r8, r8, r8, lsl #16
+    qadd16 sl, lr, r9
+    qadd16 r7, r6, r9
+    qadd16 r9, lr, r8
+    qadd16 r8, r6, r8
+    usat16 sl, #8, sl
+    usat16 r7, #8, r7
+    usat16 r9, #8, r9
+    usat16 r8, #8, r8
+    orr sl, r7, sl, lsl #8
+    orr fp, r8, r9, lsl #8
+    stmia r1!, {sl, fp}
+    bcc L_14b90c
+    lsrs r2, r2, #17
+    orr r2, r2, #2162688
+    sub r5, r5, #56
+    addcs r5, r5, #64
+    add r1, r1, r3, lsl #1
+    sub r1, r1, #64
+    bne L_14b90c
+    pop {r0, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+L_14b9dc
+    DCD 0xa497d3f3
+    DCD 0x0043fb00
+    DCD 0x59bb7169
+    DCD 0xffd34280
+    DCD 0xffc76b80
+    DCD 0x000000ff
+    LTORG
 }
 
 // 0x0014B9F4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_ConvertWorkToAsm(nn::jpeg::CTR::JpegMpEncoderContext*)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_ConvertWorkToAsm(nn::jpeg::CTR::JpegMpEncoderContext*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #784]\n"
-        "ldr r1, [r0, #788]\n"
-        "ldr r2, [r0, #792]\n"
-        "ldr r3, [r0, #796]\n"
-        "add r1, ip, r1\n"
-        "add r2, ip, r2\n"
-        "ldrb ip, [r0, #800]\n"
-        "sub r2, r2, #1\n"
-        "str r1, [r0, #852]\n"
-        "str r2, [r0, #856]\n"
-        "lsl r3, r3, #24\n"
-        "str r3, [r0, #848]\n"
-        "add ip, ip, #24\n"
-        "str ip, [r0, #844]\n"
-        "bx lr\n"
-    );
+    ldr ip, [r0, #784]
+    ldr r1, [r0, #788]
+    ldr r2, [r0, #792]
+    ldr r3, [r0, #796]
+    add r1, ip, r1
+    add r2, ip, r2
+    ldrb ip, [r0, #800]
+    sub r2, r2, #1
+    str r1, [r0, #852]
+    str r2, [r0, #856]
+    lsl r3, r3, #24
+    str r3, [r0, #848]
+    add ip, ip, #24
+    str ip, [r0, #844]
+    bx lr
 }
 
 // 0x0014BA30 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_ConvertWorkToC(nn::jpeg::CTR::JpegMpEncoderContext*)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_ConvertWorkToC(nn::jpeg::CTR::JpegMpEncoderContext*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #784]\n"
-        "ldr r1, [r0, #852]\n"
-        "ldr r2, [r0, #848]\n"
-        "ldr r3, [r0, #844]\n"
-        "sub ip, r1, ip\n"
-        "str ip, [r0, #788]\n"
-        "lsr r2, r2, #24\n"
-        "str r2, [r0, #796]\n"
-        "sub r3, r3, #24\n"
-        "strb r3, [r0, #800]\n"
-        "bx lr\n"
-    );
+    ldr ip, [r0, #784]
+    ldr r1, [r0, #852]
+    ldr r2, [r0, #848]
+    ldr r3, [r0, #844]
+    sub ip, r1, ip
+    str ip, [r0, #788]
+    lsr r2, r2, #24
+    str r2, [r0, #796]
+    sub r3, r3, #24
+    strb r3, [r0, #800]
+    bx lr
 }
 
 // 0x0014BA5C | nintendogs:bytes [tier B]
-bool nn::jpeg::CTR::JpegMpEncoderAsm_ComponentSequential(nn::jpeg::CTR::JpegMpEncoderContext*, nn::jpeg::CTR::JpegMpEncoderComponentStructure*)
+__asm bool nn::jpeg::CTR::JpegMpEncoderAsm_ComponentSequential(nn::jpeg::CTR::JpegMpEncoderContext*, nn::jpeg::CTR::JpegMpEncoderComponentStructure*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r1, #132]\n"
-        "push {r1, r4, r5, r6, r7, r8, r9, sl, fp, lr}\n"
-        "add r2, r0, #844\n"
-        "add r3, r1, #0\n"
-        "add r4, ip, #0\n"
-        "add r5, ip, #260\n"
-        "ldr r8, [r1, #128]\n"
-        "ldrsh r7, [r3]\n"
-        "subs r8, r7, r8\n"
-        "str r7, [r1, #128]\n"
-        "rsbmi r8, r8, #0\n"
-        "clz r9, r8\n"
-        "rsb r9, r9, #32\n"
-        "mvnmi r8, r8\n"
-        "ldr r1, [r1, #136]\n"
-        "ldrb r7, [r4, r9]\n"
-        "ldr r6, [r5, r9, lsl #2]\n"
-        "add r4, r1, #0\n"
-        "add r5, r1, #260\n"
-        "stmdb r2, {r3, r4, r5}\n"
-        "mvn r1, #0\n"
-        "bic r6, r6, r1, lsl r7\n"
-        "ldm r2, {r3, r4, r5}\n"
-        "bic r8, r8, r1, lsl r9\n"
-        "bl .L14bbf4\n"
-        "ldrsh sl, [r3, #2]\n"
-        "adr fp, .L14bbac\n"
-        "mov ip, #0\n"
-        "cmp sl, #0\n"
-        "bne .L14bb08\n"
-        "b .L14bb58\n"
-        ".word 0xe35c0010\n"
-        ".word 0xba000009\n"
-        ".L14bae0:\n"
-        "ldrb r7, [r4, #240]\n"
-        "ldr r6, [r5, #960]\n"
-        "ldm r2, {r3, r4, r5}\n"
-        "mvn r1, #0\n"
-        "mov r9, #0\n"
-        "bic r6, r6, r1, lsl r7\n"
-        "bl .L14bbf4\n"
-        "cmp ip, #32\n"
-        "sub ip, ip, #16\n"
-        "bge .L14bae0\n"
-        ".L14bb08:\n"
-        "movs r8, sl\n"
-        "rsbmi r8, r8, #0\n"
-        "clz r9, r8\n"
-        "rsb r9, r9, #32\n"
-        "orr lr, r9, ip, lsl #4\n"
-        "mvnmi r8, r8\n"
-        "ldrb r7, [r4, lr]\n"
-        "ldr r6, [r5, lr, lsl #2]\n"
-        "mvn r1, #0\n"
-        "ldm r2, {r3, r4, r5}\n"
-        "bic r6, r6, r1, lsl r7\n"
-        "bic r8, r8, r1, lsl r9\n"
-        "ldrb r1, [fp, #1]!\n"
-        "bl .L14bbf4\n"
-        "ldrsh sl, [r3, r1]\n"
-        "cmp r1, #0\n"
-        "beq .L14bb9c\n"
-        "cmp sl, #0\n"
-        "mov ip, #0\n"
-        "bne .L14bb08\n"
-        ".L14bb58:\n"
-        "ldrb r1, [fp, #1]!\n"
-        "add ip, ip, #1\n"
-        "cmp r1, #0\n"
-        "beq .L14bb80\n"
-        "ldrsh sl, [r3, r1]\n"
-        "cmp sl, #0\n"
-        "beq .L14bb58\n"
-        "cmp ip, #16\n"
-        "blt .L14bb08\n"
-        "b .L14bae0\n"
-        ".L14bb80:\n"
-        "ldrb r7, [r4]\n"
-        "ldr r6, [r5]\n"
-        "mvn r1, #0\n"
-        "ldm r2, {r3, r4, r5}\n"
-        "bic r6, r6, r1, lsl r7\n"
-        "mov r9, #0\n"
-        "bl .L14bbf4\n"
-        ".L14bb9c:\n"
-        "mov r0, #1\n"
-        "pop {r1, r4, r5, r6, r7, r8, r9, sl, fp, pc}\n"
-        ".word 0xe3a00000\n"
-        ".word 0xe8bd8ff2\n"
-        ".L14bbac:\n"
-        ".word 0x12201002\n"
-        ".word 0x22140604\n"
-        ".word 0x24324030\n"
-        ".word 0x180a0816\n"
-        ".word 0x50423426\n"
-        ".word 0x36445260\n"
-        ".word 0x0e0c1a28\n"
-        ".word 0x46382a1c\n"
-        ".word 0x72706254\n"
-        ".word 0x3a485664\n"
-        ".word 0x3c2e1e2c\n"
-        ".word 0x7466584a\n"
-        ".word 0x4c5a6876\n"
-        ".word 0x6a5c4e3e\n"
-        ".word 0x5e6c7a78\n"
-        ".word 0x007e7c6e\n"
-        ".word 0xe1a06008\n"
-        ".word 0xe3a09000\n"
-        ".L14bbf4:\n"
-        ".word 0xe0433007\n"
-        ".word 0xe3530018\n"
-        ".word 0xe1844316\n"
-        ".word 0xca000014\n"
-        ".word 0xe592700c\n"
-        ".word 0xe1a06c24\n"
-        ".word 0xe1a04404\n"
-        ".word 0xe4c56001\n"
-        ".word 0xe1550007\n"
-        ".word 0xe2833008\n"
-        ".word 0x3a000000\n"
-        ".word 0xeaffffdf\n"
-        ".word 0xe35600ff\n"
-        ".word 0x04c54001\n"
-        ".word 0xe3530018\n"
-        ".word 0xca000008\n"
-        ".word 0xe1a06c24\n"
-        ".word 0xe1a04404\n"
-        ".word 0xe4c56001\n"
-        ".word 0xe1550007\n"
-        ".word 0xe2833008\n"
-        ".word 0x3a000000\n"
-        ".word 0xeaffffd4\n"
-        ".word 0xe35600ff\n"
-        ".word 0x04c54001\n"
-        ".word 0xe1b07009\n"
-        ".word 0xe8820038\n"
-        ".word 0x1affffe1\n"
-        ".word 0xe9120038\n"
-        ".word 0xe12fff1e\n"
-    );
+    ldr ip, [r1, #132]
+    push {r1, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+    add r2, r0, #844
+    add r3, r1, #0
+    add r4, ip, #0
+    add r5, ip, #260
+    ldr r8, [r1, #128]
+    ldrsh r7, [r3]
+    subs r8, r7, r8
+    str r7, [r1, #128]
+    rsbmi r8, r8, #0
+    clz r9, r8
+    rsb r9, r9, #32
+    mvnmi r8, r8
+    ldr r1, [r1, #136]
+    ldrb r7, [r4, r9]
+    ldr r6, [r5, r9, lsl #2]
+    add r4, r1, #0
+    add r5, r1, #260
+    stmdb r2, {r3, r4, r5}
+    mvn r1, #0
+    bic r6, r6, r1, lsl r7
+    ldm r2, {r3, r4, r5}
+    bic r8, r8, r1, lsl r9
+    bl L_14bbf4
+    ldrsh sl, [r3, #2]
+    adr fp, L_14bbac
+    mov ip, #0
+    cmp sl, #0
+    bne L_14bb08
+    b L_14bb58
+    DCD 0xe35c0010
+    DCD 0xba000009
+L_14bae0
+    ldrb r7, [r4, #240]
+    ldr r6, [r5, #960]
+    ldm r2, {r3, r4, r5}
+    mvn r1, #0
+    mov r9, #0
+    bic r6, r6, r1, lsl r7
+    bl L_14bbf4
+    cmp ip, #32
+    sub ip, ip, #16
+    bge L_14bae0
+L_14bb08
+    movs r8, sl
+    rsbmi r8, r8, #0
+    clz r9, r8
+    rsb r9, r9, #32
+    orr lr, r9, ip, lsl #4
+    mvnmi r8, r8
+    ldrb r7, [r4, lr]
+    ldr r6, [r5, lr, lsl #2]
+    mvn r1, #0
+    ldm r2, {r3, r4, r5}
+    bic r6, r6, r1, lsl r7
+    bic r8, r8, r1, lsl r9
+    ldrb r1, [fp, #1]!
+    bl L_14bbf4
+    ldrsh sl, [r3, r1]
+    cmp r1, #0
+    beq L_14bb9c
+    cmp sl, #0
+    mov ip, #0
+    bne L_14bb08
+L_14bb58
+    ldrb r1, [fp, #1]!
+    add ip, ip, #1
+    cmp r1, #0
+    beq L_14bb80
+    ldrsh sl, [r3, r1]
+    cmp sl, #0
+    beq L_14bb58
+    cmp ip, #16
+    blt L_14bb08
+    b L_14bae0
+L_14bb80
+    ldrb r7, [r4]
+    ldr r6, [r5]
+    mvn r1, #0
+    ldm r2, {r3, r4, r5}
+    bic r6, r6, r1, lsl r7
+    mov r9, #0
+    bl L_14bbf4
+L_14bb9c
+    mov r0, #1
+    pop {r1, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+    DCD 0xe3a00000
+    DCD 0xe8bd8ff2
+L_14bbac
+    DCD 0x12201002
+    DCD 0x22140604
+    DCD 0x24324030
+    DCD 0x180a0816
+    DCD 0x50423426
+    DCD 0x36445260
+    DCD 0x0e0c1a28
+    DCD 0x46382a1c
+    DCD 0x72706254
+    DCD 0x3a485664
+    DCD 0x3c2e1e2c
+    DCD 0x7466584a
+    DCD 0x4c5a6876
+    DCD 0x6a5c4e3e
+    DCD 0x5e6c7a78
+    DCD 0x007e7c6e
+    DCD 0xe1a06008
+    DCD 0xe3a09000
+L_14bbf4
+    DCD 0xe0433007
+    DCD 0xe3530018
+    DCD 0xe1844316
+    DCD 0xca000014
+    DCD 0xe592700c
+    DCD 0xe1a06c24
+    DCD 0xe1a04404
+    DCD 0xe4c56001
+    DCD 0xe1550007
+    DCD 0xe2833008
+    DCD 0x3a000000
+    DCD 0xeaffffdf
+    DCD 0xe35600ff
+    DCD 0x04c54001
+    DCD 0xe3530018
+    DCD 0xca000008
+    DCD 0xe1a06c24
+    DCD 0xe1a04404
+    DCD 0xe4c56001
+    DCD 0xe1550007
+    DCD 0xe2833008
+    DCD 0x3a000000
+    DCD 0xeaffffd4
+    DCD 0xe35600ff
+    DCD 0x04c54001
+    DCD 0xe1b07009
+    DCD 0xe8820038
+    DCD 0x1affffe1
+    DCD 0xe9120038
+    DCD 0xe12fff1e
 }
 
 // 0x0014BC6C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #808]\n"
-        "ldr r3, [r0, #776]\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "lsl r2, r2, #4\n"
-        "add r3, r3, r1, lsl #4\n"
-        "mla r3, r2, ip, r3\n"
-        "lsl ip, ip, #1\n"
-        "add r4, r0, #128\n"
-        "str r4, [sp, #32]\n"
-        "add r1, r0, #512\n"
-        ".L14bc98:\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "ldr fp, [r3], ip\n"
-        "ldr sl, [r3], ip\n"
-        "ldr r6, [r3], ip\n"
-        "ldr r4, [r3], ip\n"
-        "pkhbt r7, sl, fp, lsl #16\n"
-        "pkhtb fp, fp, sl, asr #16\n"
-        "pkhtb sl, r4, r6, asr #16\n"
-        "pkhbt r6, r6, r4, lsl #16\n"
-        "uxtb16 r4, sl, ror #8\n"
-        "uxtb16 r5, fp, ror #8\n"
-        "strd r4, [r1, #136]\n"
-        "strd r4, [r1, #152]\n"
-        "uxtb16 r4, r6, ror #8\n"
-        "uxtb16 r5, r7, ror #8\n"
-        "strd r4, [r1, #8]\n"
-        "strd r4, [r1, #24]\n"
-        "pkhtb r4, r9, r8, asr #16\n"
-        "pkhbt r5, r8, r9, lsl #16\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "uxtb16 r6, r6\n"
-        "uxtb16 r7, r7\n"
-        "pkhbt lr, r9, r8, lsl #16\n"
-        "pkhtb r2, r8, r9, asr #16\n"
-        "uxtb16 r8, r4, ror #8\n"
-        "uxtb16 r9, r2, ror #8\n"
-        "strd r8, [r1, #128]\n"
-        "strd r8, [r1, #144]\n"
-        "uxtb16 r8, r5, ror #8\n"
-        "uxtb16 r9, lr, ror #8\n"
-        "strd r8, [r1], #16\n"
-        "strd r8, [r1], #16\n"
-        "uxtb16 r8, r4\n"
-        "uxtb16 r4, r5\n"
-        "uxtb16 r5, lr\n"
-        "ldr lr, [sp, #32]\n"
-        "uxtb16 r9, r2\n"
-        "uxtb16 sl, sl\n"
-        "uxtb16 fp, fp\n"
-        "stmia r0!, {r4, r5, r6, r7, r8, r9, sl, fp}\n"
-        "add r3, r3, #4\n"
-        "sub r3, r3, ip, lsl #3\n"
-        "cmp r0, lr\n"
-        "pld [r3, #32]\n"
-        "bne .L14bc98\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-    );
+    ldr ip, [r0, #808]
+    ldr r3, [r0, #776]
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    lsl r2, r2, #4
+    add r3, r3, r1, lsl #4
+    mla r3, r2, ip, r3
+    lsl ip, ip, #1
+    add r4, r0, #128
+    str r4, [sp, #32]
+    add r1, r0, #512
+L_14bc98
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    ldr fp, [r3], ip
+    ldr sl, [r3], ip
+    ldr r6, [r3], ip
+    ldr r4, [r3], ip
+    pkhbt r7, sl, fp, lsl #16
+    pkhtb fp, fp, sl, asr #16
+    pkhtb sl, r4, r6, asr #16
+    pkhbt r6, r6, r4, lsl #16
+    uxtb16 r4, sl, ror #8
+    uxtb16 r5, fp, ror #8
+    strd r4, [r1, #136]
+    strd r4, [r1, #152]
+    uxtb16 r4, r6, ror #8
+    uxtb16 r5, r7, ror #8
+    strd r4, [r1, #8]
+    strd r4, [r1, #24]
+    pkhtb r4, r9, r8, asr #16
+    pkhbt r5, r8, r9, lsl #16
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    uxtb16 r6, r6
+    uxtb16 r7, r7
+    pkhbt lr, r9, r8, lsl #16
+    pkhtb r2, r8, r9, asr #16
+    uxtb16 r8, r4, ror #8
+    uxtb16 r9, r2, ror #8
+    strd r8, [r1, #128]
+    strd r8, [r1, #144]
+    uxtb16 r8, r5, ror #8
+    uxtb16 r9, lr, ror #8
+    strd r8, [r1], #16
+    strd r8, [r1], #16
+    uxtb16 r8, r4
+    uxtb16 r4, r5
+    uxtb16 r5, lr
+    ldr lr, [sp, #32]
+    uxtb16 r9, r2
+    uxtb16 sl, sl
+    uxtb16 fp, fp
+    stmia r0!, {r4, r5, r6, r7, r8, r9, sl, fp}
+    add r3, r3, #4
+    sub r3, r3, ip, lsl #3
+    cmp r0, lr
+    pld [r3, #32]
+    bne L_14bc98
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
 }
 
 // 0x0014BD58 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #808]\n"
-        "ldr r3, [r0, #776]\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "lsl r2, r2, #5\n"
-        "add r3, r3, r1, lsl #5\n"
-        "mla r3, r2, ip, r3\n"
-        "lsl ip, ip, #1\n"
-        "add r1, r0, #512\n"
-        ".L14bd7c:\n"
-        "ldr r6, [r3], ip\n"
-        "ldr r7, [r3], ip\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "ldr sl, [r3], ip\n"
-        "ldr fp, [r3], ip\n"
-        "ldr lr, [r3], ip\n"
-        "ldr r2, [r3], ip\n"
-        "pkhbt r4, r6, r7, lsl #16\n"
-        "pkhtb r5, r7, r6, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0], #16\n"
-        "str r5, [r0], #16\n"
-        "pkhbt r4, r2, lr, lsl #16\n"
-        "pkhtb r5, lr, r2, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #-28]\n"
-        "str r5, [r0, #-12]\n"
-        "pkhbt r4, sl, fp, lsl #16\n"
-        "pkhtb r5, fp, sl, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #-24]\n"
-        "str r5, [r0, #-8]\n"
-        "pkhbt r4, r9, r8, lsl #16\n"
-        "pkhtb r5, r8, r9, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #-20]\n"
-        "str r5, [r0, #-4]\n"
-        "pkhbt r4, r6, r8, lsl #16\n"
-        "pkhtb r5, r8, r6, asr #16\n"
-        "pkhbt r6, r7, r9, lsl #16\n"
-        "pkhtb r7, r9, r7, asr #16\n"
-        "pkhbt r8, lr, sl, lsl #16\n"
-        "pkhtb r9, sl, lr, asr #16\n"
-        "pkhbt sl, r2, fp, lsl #16\n"
-        "pkhtb fp, fp, r2, asr #16\n"
-        "uhadd8 lr, r8, sl\n"
-        "uhadd8 r2, r9, fp\n"
-        "uhadd8 sl, r4, r6\n"
-        "uhadd8 fp, r5, r7\n"
-        "uxtb16 lr, lr, ror #8\n"
-        "str lr, [r1, #12]\n"
-        "uxtb16 r2, r2, ror #8\n"
-        "str r2, [r1, #140]\n"
-        "uxtb16 fp, fp, ror #8\n"
-        "str fp, [r1, #128]\n"
-        "uxtb16 r5, sl, ror #8\n"
-        "ldr r6, [r3], ip\n"
-        "ldr r7, [r3], ip\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "ldr sl, [r3], ip\n"
-        "ldr fp, [r3], ip\n"
-        "ldr lr, [r3], ip\n"
-        "ldr r2, [r3], ip\n"
-        "str r5, [r1], #16\n"
-        "pkhbt r4, r6, r7, lsl #16\n"
-        "pkhtb r5, r7, r6, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #224]\n"
-        "str r5, [r0, #240]\n"
-        "pkhbt r4, r2, lr, lsl #16\n"
-        "pkhtb r5, lr, r2, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #228]\n"
-        "str r5, [r0, #244]\n"
-        "pkhbt r4, sl, fp, lsl #16\n"
-        "pkhtb r5, fp, sl, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #232]\n"
-        "str r5, [r0, #248]\n"
-        "pkhbt r4, r9, r8, lsl #16\n"
-        "pkhtb r5, r8, r9, asr #16\n"
-        "uxtb16 r4, r4\n"
-        "uxtb16 r5, r5\n"
-        "str r4, [r0, #236]\n"
-        "str r5, [r0, #252]\n"
-        "pkhbt r4, r6, r8, lsl #16\n"
-        "pkhtb r5, r8, r6, asr #16\n"
-        "pkhbt r6, r7, r9, lsl #16\n"
-        "pkhtb r7, r9, r7, asr #16\n"
-        "pkhbt r8, lr, sl, lsl #16\n"
-        "pkhtb r9, sl, lr, asr #16\n"
-        "pkhbt sl, r2, fp, lsl #16\n"
-        "pkhtb fp, fp, r2, asr #16\n"
-        "uhadd8 lr, r8, sl\n"
-        "uhadd8 r2, r9, fp\n"
-        "uhadd8 sl, r4, r6\n"
-        "uhadd8 fp, r5, r7\n"
-        "uxtb16 lr, lr, ror #8\n"
-        "str lr, [r1, #-12]\n"
-        "uxtb16 r2, r2, ror #8\n"
-        "str r2, [r1, #116]\n"
-        "uxtb16 fp, fp, ror #8\n"
-        "str fp, [r1, #120]\n"
-        "uxtb16 sl, sl, ror #8\n"
-        "str sl, [r1, #-8]\n"
-        "sub r4, r1, r0\n"
-        "add r3, r3, #4\n"
-        "sub r3, r3, ip, lsl #4\n"
-        "cmp r4, #384\n"
-        "pld [r3, #32]\n"
-        "bne .L14bd7c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-    );
+    ldr ip, [r0, #808]
+    ldr r3, [r0, #776]
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    lsl r2, r2, #5
+    add r3, r3, r1, lsl #5
+    mla r3, r2, ip, r3
+    lsl ip, ip, #1
+    add r1, r0, #512
+L_14bd7c
+    ldr r6, [r3], ip
+    ldr r7, [r3], ip
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    ldr sl, [r3], ip
+    ldr fp, [r3], ip
+    ldr lr, [r3], ip
+    ldr r2, [r3], ip
+    pkhbt r4, r6, r7, lsl #16
+    pkhtb r5, r7, r6, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0], #16
+    str r5, [r0], #16
+    pkhbt r4, r2, lr, lsl #16
+    pkhtb r5, lr, r2, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #-28]
+    str r5, [r0, #-12]
+    pkhbt r4, sl, fp, lsl #16
+    pkhtb r5, fp, sl, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #-24]
+    str r5, [r0, #-8]
+    pkhbt r4, r9, r8, lsl #16
+    pkhtb r5, r8, r9, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #-20]
+    str r5, [r0, #-4]
+    pkhbt r4, r6, r8, lsl #16
+    pkhtb r5, r8, r6, asr #16
+    pkhbt r6, r7, r9, lsl #16
+    pkhtb r7, r9, r7, asr #16
+    pkhbt r8, lr, sl, lsl #16
+    pkhtb r9, sl, lr, asr #16
+    pkhbt sl, r2, fp, lsl #16
+    pkhtb fp, fp, r2, asr #16
+    uhadd8 lr, r8, sl
+    uhadd8 r2, r9, fp
+    uhadd8 sl, r4, r6
+    uhadd8 fp, r5, r7
+    uxtb16 lr, lr, ror #8
+    str lr, [r1, #12]
+    uxtb16 r2, r2, ror #8
+    str r2, [r1, #140]
+    uxtb16 fp, fp, ror #8
+    str fp, [r1, #128]
+    uxtb16 r5, sl, ror #8
+    ldr r6, [r3], ip
+    ldr r7, [r3], ip
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    ldr sl, [r3], ip
+    ldr fp, [r3], ip
+    ldr lr, [r3], ip
+    ldr r2, [r3], ip
+    str r5, [r1], #16
+    pkhbt r4, r6, r7, lsl #16
+    pkhtb r5, r7, r6, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #224]
+    str r5, [r0, #240]
+    pkhbt r4, r2, lr, lsl #16
+    pkhtb r5, lr, r2, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #228]
+    str r5, [r0, #244]
+    pkhbt r4, sl, fp, lsl #16
+    pkhtb r5, fp, sl, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #232]
+    str r5, [r0, #248]
+    pkhbt r4, r9, r8, lsl #16
+    pkhtb r5, r8, r9, asr #16
+    uxtb16 r4, r4
+    uxtb16 r5, r5
+    str r4, [r0, #236]
+    str r5, [r0, #252]
+    pkhbt r4, r6, r8, lsl #16
+    pkhtb r5, r8, r6, asr #16
+    pkhbt r6, r7, r9, lsl #16
+    pkhtb r7, r9, r7, asr #16
+    pkhbt r8, lr, sl, lsl #16
+    pkhtb r9, sl, lr, asr #16
+    pkhbt sl, r2, fp, lsl #16
+    pkhtb fp, fp, r2, asr #16
+    uhadd8 lr, r8, sl
+    uhadd8 r2, r9, fp
+    uhadd8 sl, r4, r6
+    uhadd8 fp, r5, r7
+    uxtb16 lr, lr, ror #8
+    str lr, [r1, #-12]
+    uxtb16 r2, r2, ror #8
+    str r2, [r1, #116]
+    uxtb16 fp, fp, ror #8
+    str fp, [r1, #120]
+    uxtb16 sl, sl, ror #8
+    str sl, [r1, #-8]
+    sub r4, r1, r0
+    add r3, r3, #4
+    sub r3, r3, ip, lsl #4
+    cmp r4, #384
+    pld [r3, #32]
+    bne L_14bd7c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
 }
 
 // 0x0014BF38 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Yuyv8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #808]\n"
-        "ldr r3, [r0, #776]\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "lsl r2, r2, #4\n"
-        "add r3, r3, r1, lsl #5\n"
-        "mla r3, r2, ip, r3\n"
-        "lsl ip, ip, #1\n"
-        "add r1, r0, #512\n"
-        ".L14bf5c:\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "ldr fp, [r3], ip\n"
-        "ldr sl, [r3], ip\n"
-        "ldr r6, [r3], ip\n"
-        "ldr r4, [r3], ip\n"
-        "pkhbt r7, sl, fp, lsl #16\n"
-        "pkhtb fp, fp, sl, asr #16\n"
-        "pkhtb sl, r4, r6, asr #16\n"
-        "pkhbt r6, r6, r4, lsl #16\n"
-        "uxtb16 r4, sl, ror #8\n"
-        "uxtb16 r5, fp, ror #8\n"
-        "strd r4, [r1, #136]\n"
-        "uxtb16 r4, r6, ror #8\n"
-        "uxtb16 r5, r7, ror #8\n"
-        "strd r4, [r1, #8]\n"
-        "pkhtb r4, r9, r8, asr #16\n"
-        "pkhbt r5, r8, r9, lsl #16\n"
-        "ldr r8, [r3], ip\n"
-        "ldr r9, [r3], ip\n"
-        "uxtb16 r6, r6\n"
-        "uxtb16 r7, r7\n"
-        "pkhbt lr, r9, r8, lsl #16\n"
-        "pkhtb r2, r8, r9, asr #16\n"
-        "uxtb16 r8, r4, ror #8\n"
-        "uxtb16 r9, r2, ror #8\n"
-        "strd r8, [r1, #128]\n"
-        "uxtb16 r8, r5, ror #8\n"
-        "uxtb16 r9, lr, ror #8\n"
-        "strd r8, [r1], #16\n"
-        "uxtb16 r8, r4\n"
-        "uxtb16 r4, r5\n"
-        "uxtb16 r5, lr\n"
-        "uxtb16 r9, r2\n"
-        "uxtb16 sl, sl\n"
-        "uxtb16 fp, fp\n"
-        "stmia r0!, {r4, r5, r6, r7, r8, r9, sl, fp}\n"
-        "sub r4, r1, r0\n"
-        "add r3, r3, #4\n"
-        "sub r3, r3, ip, lsl #3\n"
-        "cmp r4, #384\n"
-        "pld [r3, #32]\n"
-        "bne .L14bf5c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-    );
+    ldr ip, [r0, #808]
+    ldr r3, [r0, #776]
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    lsl r2, r2, #4
+    add r3, r3, r1, lsl #5
+    mla r3, r2, ip, r3
+    lsl ip, ip, #1
+    add r1, r0, #512
+L_14bf5c
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    ldr fp, [r3], ip
+    ldr sl, [r3], ip
+    ldr r6, [r3], ip
+    ldr r4, [r3], ip
+    pkhbt r7, sl, fp, lsl #16
+    pkhtb fp, fp, sl, asr #16
+    pkhtb sl, r4, r6, asr #16
+    pkhbt r6, r6, r4, lsl #16
+    uxtb16 r4, sl, ror #8
+    uxtb16 r5, fp, ror #8
+    strd r4, [r1, #136]
+    uxtb16 r4, r6, ror #8
+    uxtb16 r5, r7, ror #8
+    strd r4, [r1, #8]
+    pkhtb r4, r9, r8, asr #16
+    pkhbt r5, r8, r9, lsl #16
+    ldr r8, [r3], ip
+    ldr r9, [r3], ip
+    uxtb16 r6, r6
+    uxtb16 r7, r7
+    pkhbt lr, r9, r8, lsl #16
+    pkhtb r2, r8, r9, asr #16
+    uxtb16 r8, r4, ror #8
+    uxtb16 r9, r2, ror #8
+    strd r8, [r1, #128]
+    uxtb16 r8, r5, ror #8
+    uxtb16 r9, lr, ror #8
+    strd r8, [r1], #16
+    uxtb16 r8, r4
+    uxtb16 r4, r5
+    uxtb16 r5, lr
+    uxtb16 r9, r2
+    uxtb16 sl, sl
+    uxtb16 fp, fp
+    stmia r0!, {r4, r5, r6, r7, r8, r9, sl, fp}
+    sub r4, r1, r0
+    add r3, r3, #4
+    sub r3, r3, ip, lsl #3
+    cmp r4, #384
+    pld [r3, #32]
+    bne L_14bf5c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
 }
 
 // 0x0014C00C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #860]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r1, ip, #16\n"
-        "mov r4, #16\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14c10c\n"
-        "add r0, r0, #0\n"
-        "ldr r1, [r3], #4\n"
-        "ldmib r5, {sl, fp, ip, lr}\n"
-        ".L14c03c:\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r9, sl, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, sl, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "ldm r5, {r2, sl, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "ldrcc r1, [r3], #4\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14c03c\n"
-        "ldr r1, [sp, #32]\n"
-        "sub r2, r4, #30\n"
-        "subs r4, r4, #2\n"
-        "ldrshne r6, [r5, r2]\n"
-        "ldrne r1, [r3, r1]!\n"
-        "addne r3, r3, #4\n"
-        "addne r0, r0, r6\n"
-        "bne .L14c03c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00080000\n"
-        ".word 0xf939083a\n"
-        ".L14c10c:\n"
-        ".word 0x000001e0\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".word 0x00000800\n"
-        ".word 0xfeaa01e0\n"
-    );
+    ldr ip, [r0, #860]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #4
+    add r1, ip, #16
+    mov r4, #16
+    mla r3, r2, r1, r3
+    adr r5, L_14c10c
+    add r0, r0, #0
+    ldr r1, [r3], #4
+    ldmib r5, {sl, fp, ip, lr}
+L_14c03c
+    and r8, sl, r1, lsr #3
+    and sl, sl, sl, lsl #1
+    and r9, sl, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, sl, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    ldm r5, {r2, sl, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    ldrcc r1, [r3], #4
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14c03c
+    ldr r1, [sp, #32]
+    sub r2, r4, #30
+    subs r4, r4, #2
+    ldrshne r6, [r5, r2]
+    ldrne r1, [r3, r1]!
+    addne r3, r3, #4
+    addne r0, r0, r6
+    bne L_14c03c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfaa3fd3a
+    DCD 0x00080000
+    DCD 0xf939083a
+L_14c10c
+    DCD 0x000001e0
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+    DCD 0x00000800
+    DCD 0xfeaa01e0
 }
 
 // 0x0014C120 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #860]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #4\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r1, ip, #16\n"
-        "mov r4, #32\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14c29c\n"
-        "add r2, r0, #0\n"
-        "add r6, r2, #2\n"
-        "ldr r7, [r3, r1]\n"
-        "ldm r5, {sl, fp, ip, lr}\n"
-        "add r0, r2, #512\n"
-        "push {r0, r1, r2, r6}\n"
-        "mov r1, r7\n"
-        ".L14c160:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and r2, sl, sl, lsl #1\n"
-        "and r9, r2, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, r2, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldr r6, [r3], #4\n"
-        "add r7, r7, r8\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "and r8, sl, r6, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r2, sl, r6, lsr #8\n"
-        "and sl, sl, r6, lsl #3\n"
-        "pkhbt r6, r2, r8, lsl #16\n"
-        "pkhtb r8, r8, r2, asr #16\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {sl, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "usat r2, #8, r2, asr #14\n"
-        "ldrcc r1, [r3, r1]\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14c160\n"
-        "ldr r6, [sp, #48]\n"
-        "subs r4, r4, #4\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "sub r2, r4, #44\n"
-        "add r3, r3, r6, lsl #1\n"
-        "ldr r2, [r5, r2]\n"
-        "ldr r6, [sp, #8]\n"
-        "ldr r1, [r3, r1]\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "b .L14c160\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00200000\n"
-        ".word 0xf939083a\n"
-        ".L14c29c:\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".word 0x00000800\n"
-        ".word 0xfeaa01e0\n"
-    );
+    ldr ip, [r0, #860]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #4
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r1, ip, #16
+    mov r4, #32
+    mla r3, r2, r1, r3
+    adr r5, L_14c29c
+    add r2, r0, #0
+    add r6, r2, #2
+    ldr r7, [r3, r1]
+    ldm r5, {sl, fp, ip, lr}
+    add r0, r2, #512
+    push {r0, r1, r2, r6}
+    mov r1, r7
+L_14c160
+    str r0, [sp]
+    pld [r3]
+    and r8, sl, r1, lsr #3
+    and r2, sl, sl, lsl #1
+    and r9, r2, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, r2, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldr r6, [r3], #4
+    add r7, r7, r8
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    and r8, sl, r6, lsr #3
+    and sl, sl, sl, lsl #1
+    and r2, sl, r6, lsr #8
+    and sl, sl, r6, lsl #3
+    pkhbt r6, r2, r8, lsl #16
+    pkhtb r8, r8, r2, asr #16
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {sl, fp, ip}
+    adds r4, r4, #536870912
+    usat r2, #8, r2, asr #14
+    ldrcc r1, [r3, r1]
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14c160
+    ldr r6, [sp, #48]
+    subs r4, r4, #4
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    sub r2, r4, #44
+    add r3, r3, r6, lsl #1
+    ldr r2, [r5, r2]
+    ldr r6, [sp, #8]
+    ldr r1, [r3, r1]
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    b L_14c160
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfaa3fd3a
+    DCD 0x00200000
+    DCD 0xf939083a
+L_14c29c
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+    DCD 0x00000800
+    DCD 0xfeaa01e0
 }
 
 // 0x0014C2AC (name is ours, after the converter table)
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #864]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r1, ip, #32\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14c39c\n"
-        "mov r4, #16\n"
-        "add r6, r0, #512\n"
-        "ldr r1, [r3], #4\n"
-        "ldmib r5, {sl, fp, ip, lr}\n"
-        ".L14c2e0:\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r9, sl, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, sl, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {r2, sl, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "ldrcc r1, [r3], #4\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "pld [r3, #32]\n"
-        "bcc .L14c2e0\n"
-        "ldr r1, [sp, #32]\n"
-        "ldrsh r6, [r2, r4]\n"
-        "subs r4, r4, #2\n"
-        "ldrne r1, [r3, r1]!\n"
-        "addne r3, r3, #4\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14c2e0\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefc0000\n"
-        ".word 0xfefcfefe\n"
-        ".word 0xfefcff02\n"
-        ".word 0xff0cfefe\n"
-        ".word 0x0000ff02\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00100000\n"
-        ".word 0xf939083a\n"
-        ".L14c39c:\n"
-        ".word 0x0014c37c\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".word 0x00000800\n"
-        ".word 0xfeaa01e0\n"
-    );
+    ldr ip, [r0, #864]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r1, ip, #32
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14c39c
+    mov r4, #16
+    add r6, r0, #512
+    ldr r1, [r3], #4
+    ldmib r5, {sl, fp, ip, lr}
+L_14c2e0
+    and r8, sl, r1, lsr #3
+    and sl, sl, sl, lsl #1
+    and r9, sl, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, sl, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {r2, sl, fp, ip}
+    adds r4, r4, #536870912
+    ldrcc r1, [r3], #4
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    pld [r3, #32]
+    bcc L_14c2e0
+    ldr r1, [sp, #32]
+    ldrsh r6, [r2, r4]
+    subs r4, r4, #2
+    ldrne r1, [r3, r1]!
+    addne r3, r3, #4
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14c2e0
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefc0000
+    DCD 0xfefcfefe
+    DCD 0xfefcff02
+    DCD 0xff0cfefe
+    DCD 0x0000ff02
+    DCD 0xfaa3fd3a
+    DCD 0x00100000
+    DCD 0xf939083a
+L_14c39c
+    DCD 0x0014c37c
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+    DCD 0x00000800
+    DCD 0xfeaa01e0
 }
 
 // 0x0014C3B0 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #4\n"
-        "add r3, r3, r1, lsl #7\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14c4ac\n"
-        "mov r4, #8\n"
-        "ldr r1, [r3]\n"
-        "ldmib r5, {sl, fp, ip, lr}\n"
-        ".L14c3dc:\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r9, sl, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, sl, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "adr r1, .L14c4bc\n"
-        "ldm r5, {r2, sl, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "ldrb r1, [r1, r4, ror #30]\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "teq r1, #0\n"
-        "ldrne r1, [r3, r1]\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14c3dc\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrshne r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "bne .L14c3dc\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00080000\n"
-        ".word 0xf939083a\n"
-        ".L14c4ac:\n"
-        ".word 0x000001e0\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".word 0x00000800\n"
-        ".L14c4bc:\n"
-        ".word 0xfeaa01e0\n"
-        ".word 0x007c745c\n"
-        ".word 0x54787058\n"
-        ".word 0x506c644c\n"
-        ".word 0x44686048\n"
-        ".word 0x403c341c\n"
-        ".word 0x14383018\n"
-        ".word 0x102c240c\n"
-        ".word 0x04282008\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #4
+    add r3, r3, r1, lsl #7
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14c4ac
+    mov r4, #8
+    ldr r1, [r3]
+    ldmib r5, {sl, fp, ip, lr}
+L_14c3dc
+    and r8, sl, r1, lsr #3
+    and sl, sl, sl, lsl #1
+    and r9, sl, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, sl, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    adr r1, L_14c4bc
+    ldm r5, {r2, sl, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    ldrb r1, [r1, r4, ror #30]
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    teq r1, #0
+    ldrne r1, [r3, r1]
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14c3dc
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrshne r6, [r2, #-30]
+    addne r0, r0, r6
+    bne L_14c3dc
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfaa3fd3a
+    DCD 0x00080000
+    DCD 0xf939083a
+L_14c4ac
+    DCD 0x000001e0
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+    DCD 0x00000800
+L_14c4bc
+    DCD 0xfeaa01e0
+    DCD 0x007c745c
+    DCD 0x54787058
+    DCD 0x506c644c
+    DCD 0x44686048
+    DCD 0x403c341c
+    DCD 0x14383018
+    DCD 0x102c240c
+    DCD 0x04282008
 }
 
 // 0x0014C4E0 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #5\n"
-        "add r3, r3, r1, lsl #8\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "mov r4, #8\n"
-        "adr r5, .L14c678\n"
-        "add ip, r3, ip, lsl #4\n"
-        "str ip, [sp, #32]\n"
-        "add r2, r0, #0\n"
-        "ldr r7, [r3, #4]!\n"
-        "ldm r5, {sl, fp, ip, lr}\n"
-        "sub r1, r3, #4\n"
-        "add r6, r2, #2\n"
-        "push {r0, r1, r2, r6}\n"
-        "add r0, r2, #512\n"
-        "mov r1, r7\n"
-        ".L14c528:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and r2, sl, sl, lsl #1\n"
-        "and r9, r2, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, r2, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldr r6, [r3, #-4]\n"
-        "adr r3, .L14c680\n"
-        "add r7, r7, r8\n"
-        "ldrb r3, [r3, r4, ror #29]\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "and r8, sl, r6, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r2, sl, r6, lsr #8\n"
-        "and sl, sl, r6, lsl #3\n"
-        "pkhbt r6, r2, r8, lsl #16\n"
-        "pkhtb r8, r8, r2, asr #16\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {sl, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "teq r3, #0\n"
-        "ldrne r1, [r3, r1]!\n"
-        "usat r2, #8, r2, asr #14\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14c528\n"
-        "subs r4, r4, #1\n"
-        "addne r2, r5, r4, lsl #2\n"
-        "ldrne r6, [sp, #8]\n"
-        "ldrne r2, [r2, #-44]\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "cmp r4, #4\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "bne .L14c528\n"
-        "ldr r3, [sp, #48]\n"
-        "str r3, [sp, #4]\n"
-        "ldr r1, [r3, #4]!\n"
-        "b .L14c528\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00200000\n"
-        ".word 0xf939083a\n"
-        ".L14c678:\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".L14c680:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeaa01e0\n"
-        ".word 0xd47c745c\n"
-        ".word 0x00fcf4dc\n"
-        ".word 0xc46c644c\n"
-        ".word 0x54ece4cc\n"
-        ".word 0x943c341c\n"
-        ".word 0x44bcb49c\n"
-        ".word 0x842c240c\n"
-        ".word 0x14aca48c\n"
-        ".word 0xd47c745c\n"
-        ".word 0x00fcf4dc\n"
-        ".word 0xc46c644c\n"
-        ".word 0x54ece4cc\n"
-        ".word 0x943c341c\n"
-        ".word 0x44bcb49c\n"
-        ".word 0x842c240c\n"
-        ".word 0x14aca48c\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #5
+    add r3, r3, r1, lsl #8
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    mov r4, #8
+    adr r5, L_14c678
+    add ip, r3, ip, lsl #4
+    str ip, [sp, #32]
+    add r2, r0, #0
+    ldr r7, [r3, #4]!
+    ldm r5, {sl, fp, ip, lr}
+    sub r1, r3, #4
+    add r6, r2, #2
+    push {r0, r1, r2, r6}
+    add r0, r2, #512
+    mov r1, r7
+L_14c528
+    str r0, [sp]
+    pld [r3]
+    and r8, sl, r1, lsr #3
+    and r2, sl, sl, lsl #1
+    and r9, r2, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, r2, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldr r6, [r3, #-4]
+    adr r3, L_14c680
+    add r7, r7, r8
+    ldrb r3, [r3, r4, ror #29]
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    and r8, sl, r6, lsr #3
+    and sl, sl, sl, lsl #1
+    and r2, sl, r6, lsr #8
+    and sl, sl, r6, lsl #3
+    pkhbt r6, r2, r8, lsl #16
+    pkhtb r8, r8, r2, asr #16
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {sl, fp, ip}
+    adds r4, r4, #536870912
+    teq r3, #0
+    ldrne r1, [r3, r1]!
+    usat r2, #8, r2, asr #14
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14c528
+    subs r4, r4, #1
+    addne r2, r5, r4, lsl #2
+    ldrne r6, [sp, #8]
+    ldrne r2, [r2, #-44]
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    cmp r4, #4
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    bne L_14c528
+    ldr r3, [sp, #48]
+    str r3, [sp, #4]
+    ldr r1, [r3, #4]!
+    b L_14c528
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfaa3fd3a
+    DCD 0x00200000
+    DCD 0xf939083a
+L_14c678
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+L_14c680
+    DCD 0x00000800
+    DCD 0xfeaa01e0
+    DCD 0xd47c745c
+    DCD 0x00fcf4dc
+    DCD 0xc46c644c
+    DCD 0x54ece4cc
+    DCD 0x943c341c
+    DCD 0x44bcb49c
+    DCD 0x842c240c
+    DCD 0x14aca48c
+    DCD 0xd47c745c
+    DCD 0x00fcf4dc
+    DCD 0xc46c644c
+    DCD 0x54ece4cc
+    DCD 0x943c341c
+    DCD 0x44bcb49c
+    DCD 0x842c240c
+    DCD 0x14aca48c
 }
 
 // 0x0014C6C8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb565Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #4\n"
-        "add r3, r3, r1, lsl #8\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14c7b0\n"
-        "mov r4, #8\n"
-        "add r6, r0, #512\n"
-        "ldr r1, [r3]\n"
-        "ldm r5, {sl, fp, ip, lr}\n"
-        ".L14c6f8:\n"
-        "and r8, sl, r1, lsr #3\n"
-        "and sl, sl, sl, lsl #1\n"
-        "and r9, sl, r1, lsr #8\n"
-        "pkhbt r7, r9, r8, lsl #16\n"
-        "pkhtb r8, r8, r9, asr #16\n"
-        "and r9, sl, r1, lsl #3\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "adr r1, .L14c7b8\n"
-        "strh r2, [r0], #16\n"
-        "ldrb r1, [r1, r4, ror #29]\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {sl, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "teq r1, #0\n"
-        "ldrne r1, [r3, r1]\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "bcc .L14c6f8\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrsh r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14c6f8\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02fefc\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02ff0c\n"
-        ".word 0xfaa3fd3a\n"
-        ".word 0x00100000\n"
-        ".word 0xf939083a\n"
-        ".L14c7b0:\n"
-        ".word 0x00fc00fc\n"
-        ".word 0x098104eb\n"
-        ".L14c7b8:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeaa01e0\n"
-        ".word 0xd47c745c\n"
-        ".word 0x00fcf4dc\n"
-        ".word 0xd0787058\n"
-        ".word 0x54f8f0d8\n"
-        ".word 0xc46c644c\n"
-        ".word 0x50ece4cc\n"
-        ".word 0xc0686048\n"
-        ".word 0x44e8e0c8\n"
-        ".word 0x943c341c\n"
-        ".word 0x40bcb49c\n"
-        ".word 0x90383018\n"
-        ".word 0x14b8b098\n"
-        ".word 0x842c240c\n"
-        ".word 0x10aca48c\n"
-        ".word 0x80282008\n"
-        ".word 0x04a8a088\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #4
+    add r3, r3, r1, lsl #8
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14c7b0
+    mov r4, #8
+    add r6, r0, #512
+    ldr r1, [r3]
+    ldm r5, {sl, fp, ip, lr}
+L_14c6f8
+    and r8, sl, r1, lsr #3
+    and sl, sl, sl, lsl #1
+    and r9, sl, r1, lsr #8
+    pkhbt r7, r9, r8, lsl #16
+    pkhtb r8, r8, r9, asr #16
+    and r9, sl, r1, lsl #3
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    adr r1, L_14c7b8
+    strh r2, [r0], #16
+    ldrb r1, [r1, r4, ror #29]
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {sl, fp, ip}
+    adds r4, r4, #536870912
+    teq r1, #0
+    ldrne r1, [r3, r1]
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    bcc L_14c6f8
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrsh r6, [r2, #-30]
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14c6f8
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefefefc
+    DCD 0xff02fefc
+    DCD 0xfefefefc
+    DCD 0xff02ff0c
+    DCD 0xfaa3fd3a
+    DCD 0x00100000
+    DCD 0xf939083a
+L_14c7b0
+    DCD 0x00fc00fc
+    DCD 0x098104eb
+L_14c7b8
+    DCD 0x00000800
+    DCD 0xfeaa01e0
+    DCD 0xd47c745c
+    DCD 0x00fcf4dc
+    DCD 0xd0787058
+    DCD 0x54f8f0d8
+    DCD 0xc46c644c
+    DCD 0x50ece4cc
+    DCD 0xc0686048
+    DCD 0x44e8e0c8
+    DCD 0x943c341c
+    DCD 0x40bcb49c
+    DCD 0x90383018
+    DCD 0x14b8b098
+    DCD 0x842c240c
+    DCD 0x10aca48c
+    DCD 0x80282008
+    DCD 0x04a8a088
 }
 
 // 0x0014C800 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #868]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r3, r3, r1, lsl #3\n"
-        "add r1, ip, #24\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14c910\n"
-        "mov r4, #16\n"
-        "ldr r1, [r3], #2\n"
-        "ldr sl, [r3], #4\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14c838:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "pkhtb r9, r1, sl, asr #24\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8, ror #8\n"
-        "uxtb16 r9, r9, ror #16\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "ldrcc r1, [r3], #2\n"
-        "ldrcc sl, [r3], #4\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14c838\n"
-        "ldr r1, [sp, #32]\n"
-        "sub r2, r4, #30\n"
-        "subs r4, r4, #2\n"
-        "ldrshne r6, [r5, r2]\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #2]\n"
-        "addne r3, r3, #6\n"
-        "addne r0, r0, r6\n"
-        "bne .L14c838\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14c910:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #868]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #4
+    add r3, r3, r1, lsl #3
+    add r1, ip, #24
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14c910
+    mov r4, #16
+    ldr r1, [r3], #2
+    ldr sl, [r3], #4
+    ldmib r5, {fp, ip, lr}
+L_14c838
+    pkhbt r7, r1, r1, lsl #8
+    pkhbt r8, sl, sl, lsl #8
+    pkhtb r9, r1, sl, asr #24
+    uxtb16 r7, r7
+    uxtb16 r8, r8, ror #8
+    uxtb16 r9, r9, ror #16
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    ldrcc r1, [r3], #2
+    ldrcc sl, [r3], #4
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14c838
+    ldr r1, [sp, #32]
+    sub r2, r4, #30
+    subs r4, r4, #2
+    ldrshne r6, [r5, r2]
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #2]
+    addne r3, r3, #6
+    addne r0, r0, r6
+    bne L_14c838
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14c910
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014C920 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #868]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #4\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r1, ip, #24\n"
-        "adr r5, .L14cab0\n"
-        "mla r3, r2, r1, r3\n"
-        "add r2, r0, #0\n"
-        "mov r4, #32\n"
-        "add r8, r3, r1\n"
-        "add r6, r2, #2\n"
-        "ldr sl, [r8]\n"
-        "ldr r8, [r8, #2]\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "add r0, r2, #512\n"
-        "push {r0, r1, r2, r6}\n"
-        ".L14c968:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "pkhbt r7, sl, sl, lsl #8\n"
-        "pkhtb r9, sl, r8, asr #24\n"
-        "pkhbt r8, r8, r8, lsl #8\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8, ror #8\n"
-        "uxtb16 r9, r9, ror #16\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldr sl, [r3], #2\n"
-        "add r7, r7, r8\n"
-        "ldr r8, [r3], #4\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhbt r6, sl, sl, lsl #8\n"
-        "pkhtb sl, sl, r8, asr #24\n"
-        "pkhbt r8, r8, r8, lsl #8\n"
-        "uxtb16 r6, r6\n"
-        "uxtb16 r8, r8, ror #8\n"
-        "uxtb16 sl, sl, ror #16\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "usat r2, #8, r2, asr #14\n"
-        "ldrcc sl, [r1, r3]!\n"
-        "usat r6, #8, r6, asr #14\n"
-        "ldrcc r8, [r1, #2]\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14c968\n"
-        "ldr r6, [sp, #48]\n"
-        "subs r4, r4, #4\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "sub r2, r4, #44\n"
-        "add r3, r3, r6, lsl #1\n"
-        "ldr r2, [r5, r2]\n"
-        "ldr r6, [sp, #8]\n"
-        "ldr sl, [r1, r3]!\n"
-        "and r7, r2, #255\n"
-        "ldr r8, [r1, #2]\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "b .L14c968\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14cab0:\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #868]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #4
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r3, r3, r1, lsl #4
+    add r1, ip, #24
+    adr r5, L_14cab0
+    mla r3, r2, r1, r3
+    add r2, r0, #0
+    mov r4, #32
+    add r8, r3, r1
+    add r6, r2, #2
+    ldr sl, [r8]
+    ldr r8, [r8, #2]
+    ldm r5, {fp, ip, lr}
+    add r0, r2, #512
+    push {r0, r1, r2, r6}
+L_14c968
+    str r0, [sp]
+    pld [r3]
+    pkhbt r7, sl, sl, lsl #8
+    pkhtb r9, sl, r8, asr #24
+    pkhbt r8, r8, r8, lsl #8
+    uxtb16 r7, r7
+    uxtb16 r8, r8, ror #8
+    uxtb16 r9, r9, ror #16
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldr sl, [r3], #2
+    add r7, r7, r8
+    ldr r8, [r3], #4
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhbt r6, sl, sl, lsl #8
+    pkhtb sl, sl, r8, asr #24
+    pkhbt r8, r8, r8, lsl #8
+    uxtb16 r6, r6
+    uxtb16 r8, r8, ror #8
+    uxtb16 sl, sl, ror #16
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    usat r2, #8, r2, asr #14
+    ldrcc sl, [r1, r3]!
+    usat r6, #8, r6, asr #14
+    ldrcc r8, [r1, #2]
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14c968
+    ldr r6, [sp, #48]
+    subs r4, r4, #4
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    sub r2, r4, #44
+    add r3, r3, r6, lsl #1
+    ldr r2, [r5, r2]
+    ldr r6, [sp, #8]
+    ldr sl, [r1, r3]!
+    and r7, r2, #255
+    ldr r8, [r1, #2]
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    b L_14c968
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14cab0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014CABC (name is ours, after the converter table)
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgb8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #872]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r1, ip, #48\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14cbbc\n"
-        "mov r4, #16\n"
-        "add r6, r0, #512\n"
-        "ldr r1, [r3], #2\n"
-        "ldr sl, [r3], #4\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14caf8:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "pkhtb r9, r1, sl, asr #24\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8, ror #8\n"
-        "uxtb16 r9, r9, ror #16\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "ldrcc r1, [r3], #2\n"
-        "ldrcc sl, [r3], #4\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "pld [r3, #32]\n"
-        "bcc .L14caf8\n"
-        "ldr r1, [sp, #32]\n"
-        "ldrsh r6, [r2, r4]\n"
-        "subs r4, r4, #2\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #2]\n"
-        "addne r3, r3, #6\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14caf8\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefc0000\n"
-        ".word 0xfefcfefe\n"
-        ".word 0xfefcff02\n"
-        ".word 0xff0cfefe\n"
-        ".word 0x0000ff02\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14cbbc:\n"
-        ".word 0x0014cb9c\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #872]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r3, r3, r1, lsl #4
+    add r1, ip, #48
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14cbbc
+    mov r4, #16
+    add r6, r0, #512
+    ldr r1, [r3], #2
+    ldr sl, [r3], #4
+    ldmib r5, {fp, ip, lr}
+L_14caf8
+    pkhbt r7, r1, r1, lsl #8
+    pkhbt r8, sl, sl, lsl #8
+    pkhtb r9, r1, sl, asr #24
+    uxtb16 r7, r7
+    uxtb16 r8, r8, ror #8
+    uxtb16 r9, r9, ror #16
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {r2, fp, ip}
+    adds r4, r4, #536870912
+    ldrcc r1, [r3], #2
+    ldrcc sl, [r3], #4
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    pld [r3, #32]
+    bcc L_14caf8
+    ldr r1, [sp, #32]
+    ldrsh r6, [r2, r4]
+    subs r4, r4, #2
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #2]
+    addne r3, r3, #6
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14caf8
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefc0000
+    DCD 0xfefcfefe
+    DCD 0xfefcff02
+    DCD 0xff0cfefe
+    DCD 0x0000ff02
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14cbbc
+    DCD 0x0014cb9c
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014CBCC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #884]\n"
-        "lsl r2, r2, #3\n"
-        "add r3, r3, r1, lsl #7\n"
-        "add r3, r3, r1, lsl #6\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14ccd0\n"
-        "mov r4, #8\n"
-        "ldr sl, [r3]\n"
-        "ldr r1, [r3, #2]\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14cc00:\n"
-        "pkhbt r7, sl, sl, lsl #8\n"
-        "pkhtb r8, r1, r1, asr #8\n"
-        "pkhbt r9, sl, r1, lsl #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "adr r1, .L14ccdc\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "ldrb r1, [r1, r4, ror #30]\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "teq r1, #0\n"
-        "ldrne sl, [r1, r3]!\n"
-        "ldrne r1, [r1, #2]\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "bcc .L14cc00\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrshne r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "bne .L14cc00\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14ccd0:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".L14ccdc:\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x00baae8a\n"
-        ".word 0x7eb4a884\n"
-        ".word 0x78a29672\n"
-        ".word 0x669c906c\n"
-        ".word 0x605a4e2a\n"
-        ".word 0x1e544824\n"
-        ".word 0x18423612\n"
-        ".word 0x063c300c\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #884]
+    lsl r2, r2, #3
+    add r3, r3, r1, lsl #7
+    add r3, r3, r1, lsl #6
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14ccd0
+    mov r4, #8
+    ldr sl, [r3]
+    ldr r1, [r3, #2]
+    ldmib r5, {fp, ip, lr}
+L_14cc00
+    pkhbt r7, sl, sl, lsl #8
+    pkhtb r8, r1, r1, asr #8
+    pkhbt r9, sl, r1, lsl #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    adr r1, L_14ccdc
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    ldrb r1, [r1, r4, ror #30]
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    teq r1, #0
+    ldrne sl, [r1, r3]!
+    ldrne r1, [r1, #2]
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    bcc L_14cc00
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrshne r6, [r2, #-30]
+    addne r0, r0, r6
+    bne L_14cc00
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14ccd0
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+L_14ccdc
+    DCD 0xfeb301d3
+    DCD 0x00baae8a
+    DCD 0x7eb4a884
+    DCD 0x78a29672
+    DCD 0x669c906c
+    DCD 0x605a4e2a
+    DCD 0x1e544824
+    DCD 0x18423612
+    DCD 0x063c300c
 }
 
 // 0x0014CD00 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #884]\n"
-        "lsl r2, r2, #4\n"
-        "add r3, r3, r1, lsl #8\n"
-        "add r3, r3, r1, lsl #7\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "mov r4, #8\n"
-        "adr r5, .L14ceac\n"
-        "add ip, r3, ip, lsl #3\n"
-        "str ip, [sp, #32]\n"
-        "add r2, r0, #0\n"
-        "ldr r7, [r3, #8]!\n"
-        "ldr sl, [r3, #-2]!\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "sub r1, r3, #6\n"
-        "add r6, r2, #2\n"
-        "push {r0, r1, r2, r6}\n"
-        "add r0, r2, #512\n"
-        "mov r1, r7\n"
-        ".L14cd50:\n"
-        "str r0, [sp]\n"
-        "pkhbt r7, sl, sl, lsl #8\n"
-        "pkhtb r8, r1, r1, asr #8\n"
-        "pkhbt r9, sl, r1, lsl #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldr sl, [r3, #-6]\n"
-        "ldr r6, [r3, #-4]\n"
-        "adr r3, .L14ceb0\n"
-        "add r7, r7, r8\n"
-        "ldrb r3, [r3, r4, ror #29]\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhbt r2, sl, sl, lsl #8\n"
-        "pkhtb r8, r6, r6, asr #8\n"
-        "pkhbt sl, sl, r6, lsl #8\n"
-        "uxtb16 r6, r2, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 sl, sl\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "add r1, r1, r3, lsl #1\n"
-        "teq r3, #0\n"
-        "ldrne sl, [r3, r1]!\n"
-        "ldrne r1, [r3, #2]\n"
-        "usat r2, #8, r2, asr #14\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14cd50\n"
-        "subs r4, r4, #1\n"
-        "addne r2, r5, r4, lsl #2\n"
-        "ldrne r6, [sp, #8]\n"
-        "ldrne r2, [r2, #-44]\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "cmp r4, #4\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "bne .L14cd50\n"
-        "ldr r3, [sp, #48]\n"
-        "str r3, [sp, #4]\n"
-        "ldr sl, [r3, #6]!\n"
-        "ldr r1, [r3, #2]\n"
-        "b .L14cd50\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14ceac:\n"
-        ".word 0x096404c9\n"
-        ".L14ceb0:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x62363226\n"
-        ".word 0x2a767266\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x225e5a4e\n"
-        ".word 0x42161206\n"
-        ".word 0x0a565246\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x62363226\n"
-        ".word 0x2a767266\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x225e5a4e\n"
-        ".word 0x42161206\n"
-        ".word 0x0a565246\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #884]
+    lsl r2, r2, #4
+    add r3, r3, r1, lsl #8
+    add r3, r3, r1, lsl #7
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    mov r4, #8
+    adr r5, L_14ceac
+    add ip, r3, ip, lsl #3
+    str ip, [sp, #32]
+    add r2, r0, #0
+    ldr r7, [r3, #8]!
+    ldr sl, [r3, #-2]!
+    ldm r5, {fp, ip, lr}
+    sub r1, r3, #6
+    add r6, r2, #2
+    push {r0, r1, r2, r6}
+    add r0, r2, #512
+    mov r1, r7
+L_14cd50
+    str r0, [sp]
+    pkhbt r7, sl, sl, lsl #8
+    pkhtb r8, r1, r1, asr #8
+    pkhbt r9, sl, r1, lsl #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldr sl, [r3, #-6]
+    ldr r6, [r3, #-4]
+    adr r3, L_14ceb0
+    add r7, r7, r8
+    ldrb r3, [r3, r4, ror #29]
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhbt r2, sl, sl, lsl #8
+    pkhtb r8, r6, r6, asr #8
+    pkhbt sl, sl, r6, lsl #8
+    uxtb16 r6, r2, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 sl, sl
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    add r1, r1, r3, lsl #1
+    teq r3, #0
+    ldrne sl, [r3, r1]!
+    ldrne r1, [r3, #2]
+    usat r2, #8, r2, asr #14
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14cd50
+    subs r4, r4, #1
+    addne r2, r5, r4, lsl #2
+    ldrne r6, [sp, #8]
+    ldrne r2, [r2, #-44]
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    cmp r4, #4
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    bne L_14cd50
+    ldr r3, [sp, #48]
+    str r3, [sp, #4]
+    ldr sl, [r3, #6]!
+    ldr r1, [r3, #2]
+    b L_14cd50
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14ceac
+    DCD 0x096404c9
+L_14ceb0
+    DCD 0x00000800
+    DCD 0xfeb301d3
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x62363226
+    DCD 0x2a767266
+    DCD 0x4a1e1a0e
+    DCD 0x225e5a4e
+    DCD 0x42161206
+    DCD 0x0a565246
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x62363226
+    DCD 0x2a767266
+    DCD 0x4a1e1a0e
+    DCD 0x225e5a4e
+    DCD 0x42161206
+    DCD 0x0a565246
 }
 
 // 0x0014CEF8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgb8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #884]\n"
-        "lsl r2, r2, #3\n"
-        "add r3, r3, r1, lsl #8\n"
-        "add r3, r3, r1, lsl #7\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14cff0\n"
-        "mov r4, #8\n"
-        "add r6, r0, #512\n"
-        "ldr sl, [r3]\n"
-        "ldr r1, [r3, #2]\n"
-        "ldm r5, {fp, ip, lr}\n"
-        ".L14cf30:\n"
-        "pkhbt r7, sl, sl, lsl #8\n"
-        "pkhtb r8, r1, r1, asr #8\n"
-        "pkhbt r9, sl, r1, lsl #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "adr r1, .L14cff4\n"
-        "strh r2, [r0], #16\n"
-        "ldrb r1, [r1, r4, ror #29]\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "add r1, r1, r1, lsl #1\n"
-        "teq r1, #0\n"
-        "ldrne sl, [r1, r3]!\n"
-        "ldrne r1, [r1, #2]\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "bcc .L14cf30\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrsh r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14cf30\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02fefc\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02ff0c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14cff0:\n"
-        ".word 0x096404c9\n"
-        ".L14cff4:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x683c382c\n"
-        ".word 0x2a7c786c\n"
-        ".word 0x62363226\n"
-        ".word 0x28767266\n"
-        ".word 0x60343024\n"
-        ".word 0x22747064\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x205e5a4e\n"
-        ".word 0x481c180c\n"
-        ".word 0x0a5c584c\n"
-        ".word 0x42161206\n"
-        ".word 0x08565246\n"
-        ".word 0x40141004\n"
-        ".word 0x02545044\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #884]
+    lsl r2, r2, #3
+    add r3, r3, r1, lsl #8
+    add r3, r3, r1, lsl #7
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14cff0
+    mov r4, #8
+    add r6, r0, #512
+    ldr sl, [r3]
+    ldr r1, [r3, #2]
+    ldm r5, {fp, ip, lr}
+L_14cf30
+    pkhbt r7, sl, sl, lsl #8
+    pkhtb r8, r1, r1, asr #8
+    pkhbt r9, sl, r1, lsl #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    adr r1, L_14cff4
+    strh r2, [r0], #16
+    ldrb r1, [r1, r4, ror #29]
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    add r1, r1, r1, lsl #1
+    teq r1, #0
+    ldrne sl, [r1, r3]!
+    ldrne r1, [r1, #2]
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    bcc L_14cf30
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrsh r6, [r2, #-30]
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14cf30
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefefefc
+    DCD 0xff02fefc
+    DCD 0xfefefefc
+    DCD 0xff02ff0c
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14cff0
+    DCD 0x096404c9
+L_14cff4
+    DCD 0x00000800
+    DCD 0xfeb301d3
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x683c382c
+    DCD 0x2a7c786c
+    DCD 0x62363226
+    DCD 0x28767266
+    DCD 0x60343024
+    DCD 0x22747064
+    DCD 0x4a1e1a0e
+    DCD 0x205e5a4e
+    DCD 0x481c180c
+    DCD 0x0a5c584c
+    DCD 0x42161206
+    DCD 0x08565246
+    DCD 0x40141004
+    DCD 0x02545044
 }
 
 // 0x0014D03C | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #876]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r1, ip, #32\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14d140\n"
-        "mov r4, #16\n"
-        "ldm r3!, {r1, sl}\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14d06c:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "pkhtb r9, sl, r1, asr #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "ldmcc r3!, {r1, sl}\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14d06c\n"
-        "ldr r1, [sp, #32]\n"
-        "sub r2, r4, #30\n"
-        "subs r4, r4, #2\n"
-        "ldrshne r6, [r5, r2]\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #4]\n"
-        "addne r3, r3, #8\n"
-        "addne r0, r0, r6\n"
-        "bne .L14d06c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14d140:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #876]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r1, ip, #32
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14d140
+    mov r4, #16
+    ldm r3!, {r1, sl}
+    ldmib r5, {fp, ip, lr}
+L_14d06c
+    pkhbt r7, r1, r1, lsl #8
+    pkhbt r8, sl, sl, lsl #8
+    pkhtb r9, sl, r1, asr #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    ldmcc r3!, {r1, sl}
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14d06c
+    ldr r1, [sp, #32]
+    sub r2, r4, #30
+    subs r4, r4, #2
+    ldrshne r6, [r5, r2]
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #4]
+    addne r3, r3, #8
+    addne r0, r0, r6
+    bne L_14d06c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14d140
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014D150 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #876]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #4\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #6\n"
-        "add r1, ip, #32\n"
-        "adr r5, .L14d2d4\n"
-        "mla r3, r2, r1, r3\n"
-        "add r2, r0, #0\n"
-        "mov r4, #32\n"
-        "add r8, r3, r1\n"
-        "add r6, r2, #2\n"
-        "ldm r8, {r8, sl}\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "add r0, r2, #512\n"
-        "push {r0, r1, r2, r6}\n"
-        ".L14d190:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "pkhbt r7, r8, r8, lsl #8\n"
-        "pkhtb r9, sl, r8, asr #16\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "add r7, r7, r8\n"
-        "ldm r3!, {r8, sl}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhbt r6, r8, r8, lsl #8\n"
-        "pkhtb r0, sl, r8, asr #16\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "uxtb16 r6, r6\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 sl, r0\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "addcc r8, r3, r1\n"
-        "usat r2, #8, r2, asr #14\n"
-        "ldmcc r8, {r8, sl}\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14d190\n"
-        "ldr r6, [sp, #48]\n"
-        "subs r4, r4, #4\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "sub r2, r4, #44\n"
-        "add r3, r3, r6, lsl #1\n"
-        "ldr r2, [r5, r2]\n"
-        "add r8, r3, r1\n"
-        "ldr r6, [sp, #8]\n"
-        "ldm r8, {r8, sl}\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "b .L14d190\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14d2d4:\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #876]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #4
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #6
+    add r1, ip, #32
+    adr r5, L_14d2d4
+    mla r3, r2, r1, r3
+    add r2, r0, #0
+    mov r4, #32
+    add r8, r3, r1
+    add r6, r2, #2
+    ldm r8, {r8, sl}
+    ldm r5, {fp, ip, lr}
+    add r0, r2, #512
+    push {r0, r1, r2, r6}
+L_14d190
+    str r0, [sp]
+    pld [r3]
+    pkhbt r7, r8, r8, lsl #8
+    pkhtb r9, sl, r8, asr #16
+    pkhbt r8, sl, sl, lsl #8
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    add r7, r7, r8
+    ldm r3!, {r8, sl}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhbt r6, r8, r8, lsl #8
+    pkhtb r0, sl, r8, asr #16
+    pkhbt r8, sl, sl, lsl #8
+    uxtb16 r6, r6
+    uxtb16 r8, r8
+    uxtb16 sl, r0
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    addcc r8, r3, r1
+    usat r2, #8, r2, asr #14
+    ldmcc r8, {r8, sl}
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14d190
+    ldr r6, [sp, #48]
+    subs r4, r4, #4
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    sub r2, r4, #44
+    add r3, r3, r6, lsl #1
+    ldr r2, [r5, r2]
+    add r8, r3, r1
+    ldr r6, [sp, #8]
+    ldm r8, {r8, sl}
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    b L_14d190
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14d2d4
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014D2E0 (name is ours, after the converter table)
-void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Rgba8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #880]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #6\n"
-        "add r1, ip, #64\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14d3d4\n"
-        "mov r4, #16\n"
-        "add r6, r0, #512\n"
-        "ldm r3!, {r1, sl}\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14d314:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhbt r8, sl, sl, lsl #8\n"
-        "pkhtb r9, sl, r1, asr #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "ldmcc r3!, {r1, sl}\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "pld [r3, #32]\n"
-        "bcc .L14d314\n"
-        "ldr r1, [sp, #32]\n"
-        "ldrsh r6, [r2, r4]\n"
-        "subs r4, r4, #2\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #4]\n"
-        "addne r3, r3, #8\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14d314\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefc0000\n"
-        ".word 0xfefcfefe\n"
-        ".word 0xfefcff02\n"
-        ".word 0xff0cfefe\n"
-        ".word 0x0000ff02\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14d3d4:\n"
-        ".word 0x0014d3b4\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #880]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #6
+    add r1, ip, #64
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14d3d4
+    mov r4, #16
+    add r6, r0, #512
+    ldm r3!, {r1, sl}
+    ldmib r5, {fp, ip, lr}
+L_14d314
+    pkhbt r7, r1, r1, lsl #8
+    pkhbt r8, sl, sl, lsl #8
+    pkhtb r9, sl, r1, asr #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {r2, fp, ip}
+    adds r4, r4, #536870912
+    ldmcc r3!, {r1, sl}
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    pld [r3, #32]
+    bcc L_14d314
+    ldr r1, [sp, #32]
+    ldrsh r6, [r2, r4]
+    subs r4, r4, #2
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #4]
+    addne r3, r3, #8
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14d314
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefc0000
+    DCD 0xfefcfefe
+    DCD 0xfefcff02
+    DCD 0xff0cfefe
+    DCD 0x0000ff02
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14d3d4
+    DCD 0x0014d3b4
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014D3E4 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #5\n"
-        "add r3, r3, r1, lsl #8\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14d4e0\n"
-        "mov r4, #8\n"
-        "ldm r3, {r1, sl}\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14d410:\n"
-        "pkhtb r7, r1, r1, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt r9, r1, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "adr r1, .L14d4ec\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "ldrb r1, [r1, r4, ror #30]\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "add sl, r3, r1, lsl #2\n"
-        "teq r1, #0\n"
-        "ldmne sl, {r1, sl}\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "bcc .L14d410\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrshne r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "bne .L14d410\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14d4e0:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".L14d4ec:\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x003e3a2e\n"
-        ".word 0x2a3c382c\n"
-        ".word 0x28363226\n"
-        ".word 0x22343024\n"
-        ".word 0x201e1a0e\n"
-        ".word 0x0a1c180c\n"
-        ".word 0x08161206\n"
-        ".word 0x02141004\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #5
+    add r3, r3, r1, lsl #8
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14d4e0
+    mov r4, #8
+    ldm r3, {r1, sl}
+    ldmib r5, {fp, ip, lr}
+L_14d410
+    pkhtb r7, r1, r1, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt r9, r1, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    adr r1, L_14d4ec
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    ldrb r1, [r1, r4, ror #30]
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    add sl, r3, r1, lsl #2
+    teq r1, #0
+    ldmne sl, {r1, sl}
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    bcc L_14d410
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrshne r6, [r2, #-30]
+    addne r0, r0, r6
+    bne L_14d410
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14d4e0
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+L_14d4ec
+    DCD 0xfeb301d3
+    DCD 0x003e3a2e
+    DCD 0x2a3c382c
+    DCD 0x28363226
+    DCD 0x22343024
+    DCD 0x201e1a0e
+    DCD 0x0a1c180c
+    DCD 0x08161206
+    DCD 0x02141004
 }
 
 // 0x0014D510 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #6\n"
-        "add r3, r3, r1, lsl #9\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "mov r4, #8\n"
-        "adr r5, .L14d6b0\n"
-        "add ip, r3, ip, lsl #5\n"
-        "str ip, [sp, #32]\n"
-        "add r2, r0, #0\n"
-        "ldr r7, [r3, #8]!\n"
-        "ldr sl, [r3, #4]\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "sub r1, r3, #8\n"
-        "add r6, r2, #2\n"
-        "push {r0, r1, r2, r6}\n"
-        "add r0, r2, #512\n"
-        "mov r1, r7\n"
-        ".L14d55c:\n"
-        "str r0, [sp]\n"
-        "pkhtb r7, r1, r1, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt r9, r1, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldmdb r3, {r6, sl}\n"
-        "adr r3, .L14d6b4\n"
-        "add r7, r7, r8\n"
-        "ldrb r3, [r3, r4, ror #29]\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhtb r2, r6, r6, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt sl, r6, sl, lsl #16\n"
-        "uxtb16 r6, r2\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 sl, sl, ror #8\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "add r3, r1, r3, lsl #2\n"
-        "teq r3, r1\n"
-        "ldmne r3, {r1, sl}\n"
-        "usat r2, #8, r2, asr #14\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14d55c\n"
-        "subs r4, r4, #1\n"
-        "addne r2, r5, r4, lsl #2\n"
-        "ldrne r6, [sp, #8]\n"
-        "ldrne r2, [r2, #-44]\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "cmp r4, #4\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "bne .L14d55c\n"
-        "ldr r1, [sp, #48]\n"
-        "add r3, r1, #8\n"
-        "str r1, [sp, #4]\n"
-        "ldm r3, {r1, sl}\n"
-        "b .L14d55c\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14d6b0:\n"
-        ".word 0x096404c9\n"
-        ".L14d6b4:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x62363226\n"
-        ".word 0x2a767266\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x225e5a4e\n"
-        ".word 0x42161206\n"
-        ".word 0x0a565246\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x62363226\n"
-        ".word 0x2a767266\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x225e5a4e\n"
-        ".word 0x42161206\n"
-        ".word 0x0a565246\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #6
+    add r3, r3, r1, lsl #9
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    mov r4, #8
+    adr r5, L_14d6b0
+    add ip, r3, ip, lsl #5
+    str ip, [sp, #32]
+    add r2, r0, #0
+    ldr r7, [r3, #8]!
+    ldr sl, [r3, #4]
+    ldm r5, {fp, ip, lr}
+    sub r1, r3, #8
+    add r6, r2, #2
+    push {r0, r1, r2, r6}
+    add r0, r2, #512
+    mov r1, r7
+L_14d55c
+    str r0, [sp]
+    pkhtb r7, r1, r1, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt r9, r1, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldmdb r3, {r6, sl}
+    adr r3, L_14d6b4
+    add r7, r7, r8
+    ldrb r3, [r3, r4, ror #29]
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhtb r2, r6, r6, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt sl, r6, sl, lsl #16
+    uxtb16 r6, r2
+    uxtb16 r8, r8
+    uxtb16 sl, sl, ror #8
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    add r3, r1, r3, lsl #2
+    teq r3, r1
+    ldmne r3, {r1, sl}
+    usat r2, #8, r2, asr #14
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14d55c
+    subs r4, r4, #1
+    addne r2, r5, r4, lsl #2
+    ldrne r6, [sp, #8]
+    ldrne r2, [r2, #-44]
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    cmp r4, #4
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    bne L_14d55c
+    ldr r1, [sp, #48]
+    add r3, r1, #8
+    str r1, [sp, #4]
+    ldm r3, {r1, sl}
+    b L_14d55c
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14d6b0
+    DCD 0x096404c9
+L_14d6b4
+    DCD 0x00000800
+    DCD 0xfeb301d3
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x62363226
+    DCD 0x2a767266
+    DCD 0x4a1e1a0e
+    DCD 0x225e5a4e
+    DCD 0x42161206
+    DCD 0x0a565246
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x62363226
+    DCD 0x2a767266
+    DCD 0x4a1e1a0e
+    DCD 0x225e5a4e
+    DCD 0x42161206
+    DCD 0x0a565246
 }
 
 // 0x0014D6FC | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_CtrRgba8Block8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr r3, [r0, #776]\n"
-        "ldr ip, [r0, #808]\n"
-        "lsl r2, r2, #5\n"
-        "add r3, r3, r1, lsl #9\n"
-        "add r0, r0, #0\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "mla r3, r2, ip, r3\n"
-        "adr r5, .L14d7e8\n"
-        "mov r4, #8\n"
-        "add r6, r0, #512\n"
-        "ldm r3, {r1, sl}\n"
-        "ldm r5, {fp, ip, lr}\n"
-        ".L14d72c:\n"
-        "pkhtb r7, r1, r1, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt r9, r1, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "adr r1, .L14d7ec\n"
-        "strh r2, [r0], #16\n"
-        "ldrb r1, [r1, r4, ror #29]\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "add r1, r3, r1, lsl #2\n"
-        "teq r1, r3\n"
-        "ldmne r1, {r1, sl}\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "bcc .L14d72c\n"
-        "add r2, r5, r4, lsl #1\n"
-        "subs r4, r4, #1\n"
-        "ldrsh r6, [r2, #-30]\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14d72c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02fefc\n"
-        ".word 0xfefefefc\n"
-        ".word 0xff02ff0c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14d7e8:\n"
-        ".word 0x096404c9\n"
-        ".L14d7ec:\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-        ".word 0x6a3e3a2e\n"
-        ".word 0x007e7a6e\n"
-        ".word 0x683c382c\n"
-        ".word 0x2a7c786c\n"
-        ".word 0x62363226\n"
-        ".word 0x28767266\n"
-        ".word 0x60343024\n"
-        ".word 0x22747064\n"
-        ".word 0x4a1e1a0e\n"
-        ".word 0x205e5a4e\n"
-        ".word 0x481c180c\n"
-        ".word 0x0a5c584c\n"
-        ".word 0x42161206\n"
-        ".word 0x08565246\n"
-        ".word 0x40141004\n"
-        ".word 0x02545044\n"
-    );
+    ldr r3, [r0, #776]
+    ldr ip, [r0, #808]
+    lsl r2, r2, #5
+    add r3, r3, r1, lsl #9
+    add r0, r0, #0
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    mla r3, r2, ip, r3
+    adr r5, L_14d7e8
+    mov r4, #8
+    add r6, r0, #512
+    ldm r3, {r1, sl}
+    ldm r5, {fp, ip, lr}
+L_14d72c
+    pkhtb r7, r1, r1, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt r9, r1, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    adr r1, L_14d7ec
+    strh r2, [r0], #16
+    ldrb r1, [r1, r4, ror #29]
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    add r1, r3, r1, lsl #2
+    teq r1, r3
+    ldmne r1, {r1, sl}
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    bcc L_14d72c
+    add r2, r5, r4, lsl #1
+    subs r4, r4, #1
+    ldrsh r6, [r2, #-30]
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14d72c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefefefc
+    DCD 0xff02fefc
+    DCD 0xfefefefc
+    DCD 0xff02ff0c
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14d7e8
+    DCD 0x096404c9
+L_14d7ec
+    DCD 0x00000800
+    DCD 0xfeb301d3
+    DCD 0x6a3e3a2e
+    DCD 0x007e7a6e
+    DCD 0x683c382c
+    DCD 0x2a7c786c
+    DCD 0x62363226
+    DCD 0x28767266
+    DCD 0x60343024
+    DCD 0x22747064
+    DCD 0x4a1e1a0e
+    DCD 0x205e5a4e
+    DCD 0x481c180c
+    DCD 0x0a5c584c
+    DCD 0x42161206
+    DCD 0x08565246
+    DCD 0x40141004
+    DCD 0x02545044
 }
 
 // 0x0014D834 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #868]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r3, r3, r1, lsl #3\n"
-        "add r1, ip, #24\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14d944\n"
-        "mov r4, #16\n"
-        "ldr r1, [r3], #2\n"
-        "ldr sl, [r3], #4\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14d86c:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhtb r8, sl, sl, asr #8\n"
-        "pkhbt r9, r1, sl, lsl #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "ldrcc r1, [r3], #2\n"
-        "ldrcc sl, [r3], #4\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14d86c\n"
-        "ldr r1, [sp, #32]\n"
-        "sub r2, r4, #30\n"
-        "subs r4, r4, #2\n"
-        "ldrshne r6, [r5, r2]\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #2]\n"
-        "addne r3, r3, #6\n"
-        "addne r0, r0, r6\n"
-        "bne .L14d86c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14d944:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #868]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #4
+    add r3, r3, r1, lsl #3
+    add r1, ip, #24
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14d944
+    mov r4, #16
+    ldr r1, [r3], #2
+    ldr sl, [r3], #4
+    ldmib r5, {fp, ip, lr}
+L_14d86c
+    pkhbt r7, r1, r1, lsl #8
+    pkhtb r8, sl, sl, asr #8
+    pkhbt r9, r1, sl, lsl #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    ldrcc r1, [r3], #2
+    ldrcc sl, [r3], #4
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14d86c
+    ldr r1, [sp, #32]
+    sub r2, r4, #30
+    subs r4, r4, #2
+    ldrshne r6, [r5, r2]
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #2]
+    addne r3, r3, #6
+    addne r0, r0, r6
+    bne L_14d86c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14d944
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014D954 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #868]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #4\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r1, ip, #24\n"
-        "adr r5, .L14dae4\n"
-        "mla r3, r2, r1, r3\n"
-        "add r2, r0, #0\n"
-        "mov r4, #32\n"
-        "add r8, r3, r1\n"
-        "add r6, r2, #2\n"
-        "ldr sl, [r8]\n"
-        "ldr r8, [r8, #2]\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "add r0, r2, #512\n"
-        "push {r0, r1, r2, r6}\n"
-        ".L14d99c:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "pkhbt r7, sl, sl, lsl #8\n"
-        "pkhbt r9, sl, r8, lsl #8\n"
-        "pkhtb r8, r8, r8, asr #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "ldr sl, [r3], #2\n"
-        "add r7, r7, r8\n"
-        "ldr r8, [r3], #4\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhbt r6, sl, sl, lsl #8\n"
-        "pkhbt sl, sl, r8, lsl #8\n"
-        "pkhtb r8, r8, r8, asr #8\n"
-        "uxtb16 r6, r6, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 sl, sl\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "usat r2, #8, r2, asr #14\n"
-        "ldrcc sl, [r1, r3]!\n"
-        "usat r6, #8, r6, asr #14\n"
-        "ldrcc r8, [r1, #2]\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14d99c\n"
-        "ldr r6, [sp, #48]\n"
-        "subs r4, r4, #4\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "sub r2, r4, #44\n"
-        "add r3, r3, r6, lsl #1\n"
-        "ldr r2, [r5, r2]\n"
-        "ldr r6, [sp, #8]\n"
-        "ldr sl, [r1, r3]!\n"
-        "and r7, r2, #255\n"
-        "ldr r8, [r1, #2]\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "b .L14d99c\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14dae4:\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #868]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #4
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r3, r3, r1, lsl #4
+    add r1, ip, #24
+    adr r5, L_14dae4
+    mla r3, r2, r1, r3
+    add r2, r0, #0
+    mov r4, #32
+    add r8, r3, r1
+    add r6, r2, #2
+    ldr sl, [r8]
+    ldr r8, [r8, #2]
+    ldm r5, {fp, ip, lr}
+    add r0, r2, #512
+    push {r0, r1, r2, r6}
+L_14d99c
+    str r0, [sp]
+    pld [r3]
+    pkhbt r7, sl, sl, lsl #8
+    pkhbt r9, sl, r8, lsl #8
+    pkhtb r8, r8, r8, asr #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    ldr sl, [r3], #2
+    add r7, r7, r8
+    ldr r8, [r3], #4
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhbt r6, sl, sl, lsl #8
+    pkhbt sl, sl, r8, lsl #8
+    pkhtb r8, r8, r8, asr #8
+    uxtb16 r6, r6, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 sl, sl
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    usat r2, #8, r2, asr #14
+    ldrcc sl, [r1, r3]!
+    usat r6, #8, r6, asr #14
+    ldrcc r8, [r1, #2]
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14d99c
+    ldr r6, [sp, #48]
+    subs r4, r4, #4
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    sub r2, r4, #44
+    add r3, r3, r6, lsl #1
+    ldr r2, [r5, r2]
+    ldr r6, [sp, #8]
+    ldr sl, [r1, r3]!
+    and r7, r2, #255
+    ldr r8, [r1, #2]
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    b L_14d99c
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14dae4
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014DAF0 (name is ours, after the converter table)
-void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Bgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #872]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r3, r3, r1, lsl #4\n"
-        "add r1, ip, #48\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14dbf0\n"
-        "mov r4, #16\n"
-        "add r6, r0, #512\n"
-        "ldr r1, [r3], #2\n"
-        "ldr sl, [r3], #4\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14db2c:\n"
-        "pkhbt r7, r1, r1, lsl #8\n"
-        "pkhtb r8, sl, sl, asr #8\n"
-        "pkhbt r9, r1, sl, lsl #8\n"
-        "uxtb16 r7, r7, ror #24\n"
-        "uxtb16 r8, r8, ror #24\n"
-        "uxtb16 r9, r9\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "ldrcc r1, [r3], #2\n"
-        "ldrcc sl, [r3], #4\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "pld [r3, #32]\n"
-        "bcc .L14db2c\n"
-        "ldr r1, [sp, #32]\n"
-        "ldrsh r6, [r2, r4]\n"
-        "subs r4, r4, #2\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #2]\n"
-        "addne r3, r3, #6\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14db2c\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefc0000\n"
-        ".word 0xfefcfefe\n"
-        ".word 0xfefcff02\n"
-        ".word 0xff0cfefe\n"
-        ".word 0x0000ff02\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14dbf0:\n"
-        ".word 0x0014dbd0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #872]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r3, r3, r1, lsl #4
+    add r1, ip, #48
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14dbf0
+    mov r4, #16
+    add r6, r0, #512
+    ldr r1, [r3], #2
+    ldr sl, [r3], #4
+    ldmib r5, {fp, ip, lr}
+L_14db2c
+    pkhbt r7, r1, r1, lsl #8
+    pkhtb r8, sl, sl, asr #8
+    pkhbt r9, r1, sl, lsl #8
+    uxtb16 r7, r7, ror #24
+    uxtb16 r8, r8, ror #24
+    uxtb16 r9, r9
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {r2, fp, ip}
+    adds r4, r4, #536870912
+    ldrcc r1, [r3], #2
+    ldrcc sl, [r3], #4
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    pld [r3, #32]
+    bcc L_14db2c
+    ldr r1, [sp, #32]
+    ldrsh r6, [r2, r4]
+    subs r4, r4, #2
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #2]
+    addne r3, r3, #6
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14db2c
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefc0000
+    DCD 0xfefcfefe
+    DCD 0xfefcff02
+    DCD 0xff0cfefe
+    DCD 0x0000ff02
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14dbf0
+    DCD 0x0014dbd0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014DC00 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv444(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #876]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #5\n"
-        "add r1, ip, #32\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14dd04\n"
-        "mov r4, #16\n"
-        "ldm r3!, {r1, sl}\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14dc30:\n"
-        "pkhtb r7, r1, r1, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt r9, r1, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "smlad r6, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlad r1, r8, ip, fp\n"
-        "smlad r8, r8, sl, fp\n"
-        "smlabb r6, r9, ip, r6\n"
-        "smlabt r7, r9, lr, r7\n"
-        "smlatb r8, r9, ip, r8\n"
-        "smlatt r9, r9, lr, r1\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "usat r6, #8, r6, asr #12\n"
-        "usat r7, #8, r7, asr #12\n"
-        "usat r8, #8, r8, asr #12\n"
-        "usat r9, #8, r9, asr #12\n"
-        "adds r4, r4, #1073741824\n"
-        "ldmcc r3!, {r1, sl}\n"
-        "strh r6, [r2, r0]!\n"
-        "strh r7, [r2, #128]\n"
-        "strh r8, [r2, #16]\n"
-        "strh r9, [r2, #144]\n"
-        "pld [r3, #32]\n"
-        "bcc .L14dc30\n"
-        "ldr r1, [sp, #32]\n"
-        "sub r2, r4, #30\n"
-        "subs r4, r4, #2\n"
-        "ldrshne r6, [r5, r2]\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #4]\n"
-        "addne r3, r3, #8\n"
-        "addne r0, r0, r6\n"
-        "bne .L14dc30\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff7c\n"
-        ".word 0xff7eff7c\n"
-        ".word 0xff82ff8c\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00080000\n"
-        ".word 0xf94d0800\n"
-        ".L14dd04:\n"
-        ".word 0x000001e0\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #876]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #5
+    add r1, ip, #32
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14dd04
+    mov r4, #16
+    ldm r3!, {r1, sl}
+    ldmib r5, {fp, ip, lr}
+L_14dc30
+    pkhtb r7, r1, r1, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt r9, r1, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    smlad r6, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlad r1, r8, ip, fp
+    smlad r8, r8, sl, fp
+    smlabb r6, r9, ip, r6
+    smlabt r7, r9, lr, r7
+    smlatb r8, r9, ip, r8
+    smlatt r9, r9, lr, r1
+    ldm r5, {r2, fp, ip}
+    usat r6, #8, r6, asr #12
+    usat r7, #8, r7, asr #12
+    usat r8, #8, r8, asr #12
+    usat r9, #8, r9, asr #12
+    adds r4, r4, #1073741824
+    ldmcc r3!, {r1, sl}
+    strh r6, [r2, r0]!
+    strh r7, [r2, #128]
+    strh r8, [r2, #16]
+    strh r9, [r2, #144]
+    pld [r3, #32]
+    bcc L_14dc30
+    ldr r1, [sp, #32]
+    sub r2, r4, #30
+    subs r4, r4, #2
+    ldrshne r6, [r5, r2]
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #4]
+    addne r3, r3, #8
+    addne r0, r0, r6
+    bne L_14dc30
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xff7eff7c
+    DCD 0xff82ff7c
+    DCD 0xff7eff7c
+    DCD 0xff82ff8c
+    DCD 0xfab3fd4d
+    DCD 0x00080000
+    DCD 0xf94d0800
+L_14dd04
+    DCD 0x000001e0
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014DD14 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv420(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #876]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #4\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #6\n"
-        "add r1, ip, #32\n"
-        "adr r5, .L14de98\n"
-        "mla r3, r2, r1, r3\n"
-        "add r2, r0, #0\n"
-        "mov r4, #32\n"
-        "add r8, r3, r1\n"
-        "add r6, r2, #2\n"
-        "ldm r8, {r8, sl}\n"
-        "ldm r5, {fp, ip, lr}\n"
-        "add r0, r2, #512\n"
-        "push {r0, r1, r2, r6}\n"
-        ".L14dd54:\n"
-        "str r0, [sp]\n"
-        "pld [r3]\n"
-        "pkhtb r7, r8, r8, asr #24\n"
-        "pkhtb r1, sl, sl, asr #24\n"
-        "pkhbt r9, r8, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r1\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "ldr r0, [sp, #12]\n"
-        "add r7, r7, r8\n"
-        "ldm r3!, {r8, sl}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #12]\n"
-        "pkhtb r6, r8, r8, asr #24\n"
-        "pkhtb r2, sl, sl, asr #24\n"
-        "pkhbt sl, r8, sl, lsl #16\n"
-        "uxtb16 r6, r6\n"
-        "uxtb16 r8, r2\n"
-        "uxtb16 sl, sl, ror #8\n"
-        "smlad r1, r6, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "smlabb r1, sl, lr, r1\n"
-        "smlatb r2, sl, lr, r2\n"
-        "add r7, r7, r6\n"
-        "ldr r0, [sp, #8]\n"
-        "ldmdb r5, {r6, fp, ip}\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "add r7, r7, r8\n"
-        "add r9, r9, sl\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "str r0, [sp, #8]\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r2, r7, ip, fp\n"
-        "smlad r1, r7, r6, fp\n"
-        "smlabt r2, r9, lr, r2\n"
-        "smlabb r6, r9, ip, r1\n"
-        "ldrd r0, [sp]\n"
-        "ldm r5, {fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "addcc r8, r3, r1\n"
-        "usat r2, #8, r2, asr #14\n"
-        "ldmcc r8, {r8, sl}\n"
-        "usat r6, #8, r6, asr #14\n"
-        "strh r2, [r0, #128]\n"
-        "strh r6, [r0], #16\n"
-        "bcc .L14dd54\n"
-        "ldr r6, [sp, #48]\n"
-        "subs r4, r4, #4\n"
-        "popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        "sub r2, r4, #44\n"
-        "add r3, r3, r6, lsl #1\n"
-        "ldr r2, [r5, r2]\n"
-        "add r8, r3, r1\n"
-        "ldr r6, [sp, #8]\n"
-        "ldm r8, {r8, sl}\n"
-        "and r7, r2, #255\n"
-        "add r6, r6, r2, asr #16\n"
-        "sub r0, r0, r7\n"
-        "sxtab r7, r6, r2, ror #8\n"
-        "strd r6, [sp, #8]\n"
-        "b .L14dd54\n"
-        ".word 0xfdfa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0284\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfffa0284\n"
-        ".word 0xfefefe82\n"
-        ".word 0xfefa0274\n"
-        ".word 0xff0efe7e\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00200000\n"
-        ".word 0xf94d0800\n"
-        ".L14de98:\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #876]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #4
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #6
+    add r1, ip, #32
+    adr r5, L_14de98
+    mla r3, r2, r1, r3
+    add r2, r0, #0
+    mov r4, #32
+    add r8, r3, r1
+    add r6, r2, #2
+    ldm r8, {r8, sl}
+    ldm r5, {fp, ip, lr}
+    add r0, r2, #512
+    push {r0, r1, r2, r6}
+L_14dd54
+    str r0, [sp]
+    pld [r3]
+    pkhtb r7, r8, r8, asr #24
+    pkhtb r1, sl, sl, asr #24
+    pkhbt r9, r8, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r1
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    ldr r0, [sp, #12]
+    add r7, r7, r8
+    ldm r3!, {r8, sl}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #12]
+    pkhtb r6, r8, r8, asr #24
+    pkhtb r2, sl, sl, asr #24
+    pkhbt sl, r8, sl, lsl #16
+    uxtb16 r6, r6
+    uxtb16 r8, r2
+    uxtb16 sl, sl, ror #8
+    smlad r1, r6, fp, ip
+    smlad r2, r8, fp, ip
+    smlabb r1, sl, lr, r1
+    smlatb r2, sl, lr, r2
+    add r7, r7, r6
+    ldr r0, [sp, #8]
+    ldmdb r5, {r6, fp, ip}
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    add r7, r7, r8
+    add r9, r9, sl
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    str r0, [sp, #8]
+    add r9, r9, r9, lsr #16
+    smlad r2, r7, ip, fp
+    smlad r1, r7, r6, fp
+    smlabt r2, r9, lr, r2
+    smlabb r6, r9, ip, r1
+    ldrd r0, [sp]
+    ldm r5, {fp, ip}
+    adds r4, r4, #536870912
+    addcc r8, r3, r1
+    usat r2, #8, r2, asr #14
+    ldmcc r8, {r8, sl}
+    usat r6, #8, r6, asr #14
+    strh r2, [r0, #128]
+    strh r6, [r0], #16
+    bcc L_14dd54
+    ldr r6, [sp, #48]
+    subs r4, r4, #4
+    popeq {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    sub r2, r4, #44
+    add r3, r3, r6, lsl #1
+    ldr r2, [r5, r2]
+    add r8, r3, r1
+    ldr r6, [sp, #8]
+    ldm r8, {r8, sl}
+    and r7, r2, #255
+    add r6, r6, r2, asr #16
+    sub r0, r0, r7
+    sxtab r7, r6, r2, ror #8
+    strd r6, [sp, #8]
+    b L_14dd54
+    DCD 0xfdfa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0284
+    DCD 0xff0efe7e
+    DCD 0xfffa0284
+    DCD 0xfefefe82
+    DCD 0xfefa0274
+    DCD 0xff0efe7e
+    DCD 0xfab3fd4d
+    DCD 0x00200000
+    DCD 0xf94d0800
+L_14de98
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014DEA4 (name is ours, after the converter table)
-void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_Abgr8ToYuv422(nn::jpeg::CTR::JpegMpEncoderContext*, unsigned, unsigned)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "ldr ip, [r0, #880]\n"
-        "ldr r3, [r0, #776]\n"
-        "lsl r2, r2, #3\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "add r3, r3, r1, lsl #6\n"
-        "add r1, ip, #64\n"
-        "add r0, r0, #0\n"
-        "mla r3, r2, r1, r3\n"
-        "adr r5, .L14df98\n"
-        "mov r4, #16\n"
-        "add r6, r0, #512\n"
-        "ldm r3!, {r1, sl}\n"
-        "ldmib r5, {fp, ip, lr}\n"
-        ".L14ded8:\n"
-        "pkhtb r7, r1, r1, asr #24\n"
-        "pkhtb r8, sl, sl, asr #24\n"
-        "pkhbt r9, r1, sl, lsl #16\n"
-        "uxtb16 r7, r7\n"
-        "uxtb16 r8, r8\n"
-        "uxtb16 r9, r9, ror #8\n"
-        "smlad r1, r7, fp, ip\n"
-        "smlad r2, r8, fp, ip\n"
-        "ldmdb r5, {sl, fp, ip}\n"
-        "add r7, r7, r8\n"
-        "smlabb r1, r9, lr, r1\n"
-        "smlatb r2, r9, lr, r2\n"
-        "add r9, r9, r9, lsr #16\n"
-        "smlad r8, r7, sl, fp\n"
-        "smlad r7, r7, ip, fp\n"
-        "usat r1, #8, r1, asr #12\n"
-        "usat r2, #8, r2, asr #12\n"
-        "strh r1, [r0], #16\n"
-        "strh r2, [r0], #16\n"
-        "smlabb r8, r9, ip, r8\n"
-        "smlabt r7, r9, lr, r7\n"
-        "ldm r5, {r2, fp, ip}\n"
-        "adds r4, r4, #536870912\n"
-        "ldmcc r3!, {r1, sl}\n"
-        "usat r7, #8, r7, asr #13\n"
-        "usat r8, #8, r8, asr #13\n"
-        "strh r7, [r6, #128]\n"
-        "strh r8, [r6], #16\n"
-        "pld [r3, #32]\n"
-        "bcc .L14ded8\n"
-        "ldr r1, [sp, #32]\n"
-        "ldrsh r6, [r2, r4]\n"
-        "subs r4, r4, #2\n"
-        "ldrne r1, [r3, r1]!\n"
-        "ldrne sl, [r3, #4]\n"
-        "addne r3, r3, #8\n"
-        "addne r0, r0, r6\n"
-        "addne r6, r0, #512\n"
-        "bne .L14ded8\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".word 0xfefc0000\n"
-        ".word 0xfefcfefe\n"
-        ".word 0xfefcff02\n"
-        ".word 0xff0cfefe\n"
-        ".word 0x0000ff02\n"
-        ".word 0xfab3fd4d\n"
-        ".word 0x00100000\n"
-        ".word 0xf94d0800\n"
-        ".L14df98:\n"
-        ".word 0x0014df78\n"
-        ".word 0x096404c9\n"
-        ".word 0x00000800\n"
-        ".word 0xfeb301d3\n"
-    );
+    ldr ip, [r0, #880]
+    ldr r3, [r0, #776]
+    lsl r2, r2, #3
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    add r3, r3, r1, lsl #6
+    add r1, ip, #64
+    add r0, r0, #0
+    mla r3, r2, r1, r3
+    adr r5, L_14df98
+    mov r4, #16
+    add r6, r0, #512
+    ldm r3!, {r1, sl}
+    ldmib r5, {fp, ip, lr}
+L_14ded8
+    pkhtb r7, r1, r1, asr #24
+    pkhtb r8, sl, sl, asr #24
+    pkhbt r9, r1, sl, lsl #16
+    uxtb16 r7, r7
+    uxtb16 r8, r8
+    uxtb16 r9, r9, ror #8
+    smlad r1, r7, fp, ip
+    smlad r2, r8, fp, ip
+    ldmdb r5, {sl, fp, ip}
+    add r7, r7, r8
+    smlabb r1, r9, lr, r1
+    smlatb r2, r9, lr, r2
+    add r9, r9, r9, lsr #16
+    smlad r8, r7, sl, fp
+    smlad r7, r7, ip, fp
+    usat r1, #8, r1, asr #12
+    usat r2, #8, r2, asr #12
+    strh r1, [r0], #16
+    strh r2, [r0], #16
+    smlabb r8, r9, ip, r8
+    smlabt r7, r9, lr, r7
+    ldm r5, {r2, fp, ip}
+    adds r4, r4, #536870912
+    ldmcc r3!, {r1, sl}
+    usat r7, #8, r7, asr #13
+    usat r8, #8, r8, asr #13
+    strh r7, [r6, #128]
+    strh r8, [r6], #16
+    pld [r3, #32]
+    bcc L_14ded8
+    ldr r1, [sp, #32]
+    ldrsh r6, [r2, r4]
+    subs r4, r4, #2
+    ldrne r1, [r3, r1]!
+    ldrne sl, [r3, #4]
+    addne r3, r3, #8
+    addne r0, r0, r6
+    addne r6, r0, #512
+    bne L_14ded8
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+    DCD 0xfefc0000
+    DCD 0xfefcfefe
+    DCD 0xfefcff02
+    DCD 0xff0cfefe
+    DCD 0x0000ff02
+    DCD 0xfab3fd4d
+    DCD 0x00100000
+    DCD 0xf94d0800
+L_14df98
+    DCD 0x0014df78
+    DCD 0x096404c9
+    DCD 0x00000800
+    DCD 0xfeb301d3
 }
 
 // 0x0014DFA8 | nintendogs:bytes [tier B]
-void nn::jpeg::CTR::JpegMpEncoderAsm_ForwardDct(short*, const short*, short*)
+__asm void nn::jpeg::CTR::JpegMpEncoderAsm_ForwardDct(short*, const short*, short*)
 {
-    asm volatile(
-        ".syntax unified\n"
-        "push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}\n"
-        "sub sp, sp, #256\n"
-        "add r3, r0, #128\n"
-        "adr r4, .L14e180\n"
-        "push {r1, r2}\n"
-        "adr r2, .L14e198\n"
-        "add r1, sp, #8\n"
-        "ldmdb r2, {r5, fp}\n"
-        ".L14dfc8:\n"
-        "ldm r0!, {r6, r7, r8, r9}\n"
-        "mov ip, #16777216\n"
-        "orr ip, ip, #256\n"
-        "sadd16 sl, r6, r7\n"
-        "ssub16 r7, r6, r7\n"
-        "sadd16 lr, r9, r8\n"
-        "ssub16 r8, r9, r8\n"
-        "ssub16 r6, sl, lr\n"
-        "sadd16 sl, sl, lr\n"
-        "add lr, r6, r6, lsl #16\n"
-        "smlad r9, sl, ip, r5\n"
-        "smusd sl, sl, ip\n"
-        "smuad ip, lr, fp\n"
-        "smusd lr, lr, fp\n"
-        "sadd16 r6, r8, r7\n"
-        "add r8, r7, r7, lsl #16\n"
-        "stmia r1!, {r9, sl, ip, lr}\n"
-        "pkhbt r7, r7, r6\n"
-        "add r6, r6, r6, asr #16\n"
-        "ldm r2, {r9, sl, ip, lr}\n"
-        "pkhbt r8, r6, r8\n"
-        "smuad r6, r7, fp\n"
-        "smusd r7, r7, fp\n"
-        "smlad r9, r8, r9, r6\n"
-        "smlad sl, r8, sl, r7\n"
-        "smlad ip, r8, ip, r7\n"
-        "smlad lr, r8, lr, r6\n"
-        "ldrb r8, [r4], #1\n"
-        "cmp r0, r3\n"
-        "stm r1, {r9, sl, ip, lr}\n"
-        "add r1, sp, r8\n"
-        "bcc .L14dfc8\n"
-        ".L14e048:\n"
-        "ldr r6, [r1]\n"
-        "ldr r7, [r1, #32]\n"
-        "ldr r8, [r1, #64]\n"
-        "ldr r9, [r1, #96]\n"
-        "ldr sl, [r1, #128]\n"
-        "ldr fp, [r1, #160]\n"
-        "ldr ip, [r1, #192]\n"
-        "ldr lr, [r1, #224]\n"
-        "adr r2, .L14e1b0\n"
-        "mov r3, #32768\n"
-        "add r5, r6, r7\n"
-        "sub r6, r6, r7\n"
-        "add r7, r8, r9\n"
-        "sub r8, r8, r9\n"
-        "add r9, sl, fp\n"
-        "sub sl, sl, fp\n"
-        "add fp, ip, lr\n"
-        "sub ip, ip, lr\n"
-        "add lr, r5, fp\n"
-        "sub fp, r5, fp\n"
-        "sub r5, r7, r9\n"
-        "add r7, r7, r9\n"
-        "add r9, r5, fp\n"
-        "add r5, lr, #128\n"
-        "add lr, r5, r7\n"
-        "sub r7, r5, r7\n"
-        "asr lr, lr, #8\n"
-        "pkhbt lr, lr, r7, lsl #8\n"
-        "ldmdb r2, {r0, r1}\n"
-        "add ip, ip, r6\n"
-        "add sl, sl, r8\n"
-        "add r8, r8, r6\n"
-        "add ip, ip, sl\n"
-        "mla r7, r0, r9, r3\n"
-        "mla r9, r1, r9, r3\n"
-        "mla r5, r0, sl, r3\n"
-        "mla sl, r1, sl, r3\n"
-        "ldm r2, {r0, r1, r2, r3}\n"
-        "add r7, r7, fp, lsl #8\n"
-        "add r9, r9, fp, lsl #8\n"
-        "add fp, r5, r6, lsl #8\n"
-        "add sl, sl, r6, lsl #8\n"
-        "mul r6, r0, ip\n"
-        "mul ip, r1, ip\n"
-        "ldrd r0, [sp]\n"
-        "mla r6, r2, r8, r6\n"
-        "mla r8, r3, r8, ip\n"
-        "ldm r0!, {r2, r3}\n"
-        "mov r5, #2048\n"
-        "add ip, fp, r6\n"
-        "sub r6, fp, r6\n"
-        "add fp, sl, r8\n"
-        "sub r8, sl, r8\n"
-        "smlatb r7, r7, r3, r5\n"
-        "smlatt fp, fp, r3, r5\n"
-        "smlabb sl, lr, r2, r5\n"
-        "smlatt ip, ip, r2, r5\n"
-        "ldm r0!, {r2, r3}\n"
-        "asr r7, r7, #12\n"
-        "asr sl, sl, #12\n"
-        "pkhbt r7, r7, fp, lsl #4\n"
-        "smlatb lr, lr, r2, r5\n"
-        "smlatt r8, r8, r2, r5\n"
-        "smlatb r9, r9, r3, r5\n"
-        "smlatt r5, r6, r3, r5\n"
-        "pkhbt r6, sl, ip, lsl #4\n"
-        "ldrb sl, [r4], #1\n"
-        "asr lr, lr, #12\n"
-        "pkhbt r8, lr, r8, lsl #4\n"
-        "asr r9, r9, #12\n"
-        "pkhbt r9, r9, r5, lsl #4\n"
-        "stmia r1!, {r6, r7, r8, r9}\n"
-        "cmp sl, #255\n"
-        "strd r0, [sp]\n"
-        "add r1, sp, sl\n"
-        "bne .L14e048\n"
-        "add sp, sp, #264\n"
-        "pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}\n"
-        ".L14e180:\n"
-        ".word 0xe8c88848\n"
-        ".word 0x082868a8\n"
-        ".word 0x0c201018\n"
-        ".word 0xff24141c\n"
-        ".word 0xfffc0000\n"
-        ".word 0x00b50100\n"
-        ".L14e198:\n"
-        ".word 0x008b0062\n"
-        ".word 0xfeb200ed\n"
-        ".word 0x014eff13\n"
-        ".word 0xff75ff9e\n"
-        ".word 0x000000b5\n"
-        ".word 0xffffff4b\n"
-        ".L14e1b0:\n"
-        ".word 0x00000062\n"
-        ".word 0xffffff13\n"
-        ".word 0x0000008b\n"
-        ".word 0x0000014e\n"
-    );
+    push {r4, r5, r6, r7, r8, r9, sl, fp, ip, lr}
+    sub sp, sp, #256
+    add r3, r0, #128
+    adr r4, L_14e180
+    push {r1, r2}
+    adr r2, L_14e198
+    add r1, sp, #8
+    ldmdb r2, {r5, fp}
+L_14dfc8
+    ldm r0!, {r6, r7, r8, r9}
+    mov ip, #16777216
+    orr ip, ip, #256
+    sadd16 sl, r6, r7
+    ssub16 r7, r6, r7
+    sadd16 lr, r9, r8
+    ssub16 r8, r9, r8
+    ssub16 r6, sl, lr
+    sadd16 sl, sl, lr
+    add lr, r6, r6, lsl #16
+    smlad r9, sl, ip, r5
+    smusd sl, sl, ip
+    smuad ip, lr, fp
+    smusd lr, lr, fp
+    sadd16 r6, r8, r7
+    add r8, r7, r7, lsl #16
+    stmia r1!, {r9, sl, ip, lr}
+    pkhbt r7, r7, r6
+    add r6, r6, r6, asr #16
+    ldm r2, {r9, sl, ip, lr}
+    pkhbt r8, r6, r8
+    smuad r6, r7, fp
+    smusd r7, r7, fp
+    smlad r9, r8, r9, r6
+    smlad sl, r8, sl, r7
+    smlad ip, r8, ip, r7
+    smlad lr, r8, lr, r6
+    ldrb r8, [r4], #1
+    cmp r0, r3
+    stm r1, {r9, sl, ip, lr}
+    add r1, sp, r8
+    bcc L_14dfc8
+L_14e048
+    ldr r6, [r1]
+    ldr r7, [r1, #32]
+    ldr r8, [r1, #64]
+    ldr r9, [r1, #96]
+    ldr sl, [r1, #128]
+    ldr fp, [r1, #160]
+    ldr ip, [r1, #192]
+    ldr lr, [r1, #224]
+    adr r2, L_14e1b0
+    mov r3, #32768
+    add r5, r6, r7
+    sub r6, r6, r7
+    add r7, r8, r9
+    sub r8, r8, r9
+    add r9, sl, fp
+    sub sl, sl, fp
+    add fp, ip, lr
+    sub ip, ip, lr
+    add lr, r5, fp
+    sub fp, r5, fp
+    sub r5, r7, r9
+    add r7, r7, r9
+    add r9, r5, fp
+    add r5, lr, #128
+    add lr, r5, r7
+    sub r7, r5, r7
+    asr lr, lr, #8
+    pkhbt lr, lr, r7, lsl #8
+    ldmdb r2, {r0, r1}
+    add ip, ip, r6
+    add sl, sl, r8
+    add r8, r8, r6
+    add ip, ip, sl
+    mla r7, r0, r9, r3
+    mla r9, r1, r9, r3
+    mla r5, r0, sl, r3
+    mla sl, r1, sl, r3
+    ldm r2, {r0, r1, r2, r3}
+    add r7, r7, fp, lsl #8
+    add r9, r9, fp, lsl #8
+    add fp, r5, r6, lsl #8
+    add sl, sl, r6, lsl #8
+    mul r6, r0, ip
+    mul ip, r1, ip
+    ldrd r0, [sp]
+    mla r6, r2, r8, r6
+    mla r8, r3, r8, ip
+    ldm r0!, {r2, r3}
+    mov r5, #2048
+    add ip, fp, r6
+    sub r6, fp, r6
+    add fp, sl, r8
+    sub r8, sl, r8
+    smlatb r7, r7, r3, r5
+    smlatt fp, fp, r3, r5
+    smlabb sl, lr, r2, r5
+    smlatt ip, ip, r2, r5
+    ldm r0!, {r2, r3}
+    asr r7, r7, #12
+    asr sl, sl, #12
+    pkhbt r7, r7, fp, lsl #4
+    smlatb lr, lr, r2, r5
+    smlatt r8, r8, r2, r5
+    smlatb r9, r9, r3, r5
+    smlatt r5, r6, r3, r5
+    pkhbt r6, sl, ip, lsl #4
+    ldrb sl, [r4], #1
+    asr lr, lr, #12
+    pkhbt r8, lr, r8, lsl #4
+    asr r9, r9, #12
+    pkhbt r9, r9, r5, lsl #4
+    stmia r1!, {r6, r7, r8, r9}
+    cmp sl, #255
+    strd r0, [sp]
+    add r1, sp, sl
+    bne L_14e048
+    add sp, sp, #264
+    pop {r4, r5, r6, r7, r8, r9, sl, fp, ip, pc}
+L_14e180
+    DCD 0xe8c88848
+    DCD 0x082868a8
+    DCD 0x0c201018
+    DCD 0xff24141c
+    DCD 0xfffc0000
+    DCD 0x00b50100
+L_14e198
+    DCD 0x008b0062
+    DCD 0xfeb200ed
+    DCD 0x014eff13
+    DCD 0xff75ff9e
+    DCD 0x000000b5
+    DCD 0xffffff4b
+L_14e1b0
+    DCD 0x00000062
+    DCD 0xffffff13
+    DCD 0x0000008b
+    DCD 0x0000014e
 }

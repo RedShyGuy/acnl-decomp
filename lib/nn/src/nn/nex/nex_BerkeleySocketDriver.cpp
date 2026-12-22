@@ -1,11 +1,12 @@
 #include "nn/nex/nex_BerkeleySocketDriver.h"
+#include "byteswap.h"
 #include "nn/nex/nex_BerkeleySocketDriver_BerkeleySocket.h"
 #include "nn/nex/nex_InetAddress.h"
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/socket/detail/detail_Api.h"
 #include "nn/socket/socket_Types.h"
 
-#include <cstring>
+#include <string.h>
 #include <new>
 
 // 0x002E6F54
@@ -50,11 +51,6 @@ void DefaultRecvFromHook(SocketDriver::_SocketResult result, unsigned char* pBuf
     // nothing to do
 }
 
-// (inline) the return value of a call, or the error number of the IPC result
-inline s32 ToReturnValue(nn::Result result, s32 value)
-{
-    return result.IsSuccess() ? value : nn::socket::detail::ConvertErrorResult(result);
-}
 } // namespace
 
 // 0x0096CA48 (name is ours)
@@ -87,8 +83,8 @@ void nn::nex::BerkeleySocketDriver::GetSendMultiAddresses(nn::nex::InetAddress* 
     ScopedCS lock(parameter.m_Lock);
     for (u32 i = 0; i < parameter.m_Count; i++) {
         const ::SendMultiParameter::Address& address = parameter.m_Addresses[i % parameter.m_Count];
-        pAddresses[i].m_SockAddr.m_Address = __builtin_bswap32(__builtin_bswap32(address.m_Address));
-        pAddresses[i].m_SockAddr.m_Port = __builtin_bswap16(__builtin_bswap16(address.m_Port));
+        pAddresses[i].m_SockAddr.m_Address = ByteSwap32(ByteSwap32(address.m_Address));
+        pAddresses[i].m_SockAddr.m_Port = ByteSwap16(ByteSwap16(address.m_Port));
     }
     *pCount = parameter.m_Count;
 }
@@ -110,7 +106,7 @@ bool nn::nex::BerkeleySocketDriver::Poll(nn::nex::SocketDriver::PollInfo* pInfos
         }
     }
     s32 value = 0;
-    if (ToReturnValue(nn::socket::detail::Poll(&value, fds, count, timeout), value) <= 0) {
+    if (nn::socket::detail::ToReturnValue(nn::socket::detail::Poll(&value, fds, count, timeout), value) <= 0) {
         return false;
     }
     for (u32 i = 0; i < count; i++) {
@@ -128,8 +124,8 @@ bool nn::nex::BerkeleySocketDriver::Poll(nn::nex::SocketDriver::PollInfo* pInfos
 nn::nex::SocketDriver::Socket* nn::nex::BerkeleySocketDriver::Create()
 {
     void* pMemory = MemoryManager::Allocate(sizeof(BerkeleySocket));
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return ::new (pMemory) BerkeleySocket(&g_SendMultiParameter.Get());
 }
@@ -137,7 +133,7 @@ nn::nex::SocketDriver::Socket* nn::nex::BerkeleySocketDriver::Create()
 // 0x003961E4 slot 0x0C | fefates:bytes
 void nn::nex::BerkeleySocketDriver::Delete(nn::nex::SocketDriver::Socket* pSocket)
 {
-    if (pSocket != nullptr) {
+    if (pSocket != NULL) {
         delete pSocket;
     }
 }

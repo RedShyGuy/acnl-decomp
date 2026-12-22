@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/gr/CTR/CTR_Api.h"
@@ -132,7 +132,7 @@ void GetVertexColors(f32 (*pVertexColors)[4], const ut::Color8* pTextColors, u8 
 
 // 0x004D6E38 | nintendogs:callgraph [tier A]
 nw::font::CharWriter::CharWriter()
-    : m_FixedWidth(0.0f), m_pFont(nullptr), m_pTextWriterResource(nullptr), m_pDispStringBuffer(nullptr), m_IsWidthFixed(false), m_Alpha(0xFF)
+    : m_FixedWidth(0.0f), m_pFont(NULL), m_pTextWriterResource(NULL), m_pDispStringBuffer(NULL), m_IsWidthFixed(false), m_Alpha(0xFF)
 {
     m_ColorMappingMin = ut::Color8(0, 0, 0, 0);
     m_ColorMappingMax = ut::Color8();
@@ -206,7 +206,7 @@ void nw::font::CharWriter::SetupGXWithColorMapping(bool isAlphaTexture)
 void nw::font::CharWriter::SetupGX()
 {
     TextWriterResource* pResource = m_pTextWriterResource;
-    pResource->m_pLastTexture = nullptr;
+    pResource->m_pLastTexture = NULL;
     glUniform1i(pResource->GetUniformLocation(TextWriterResource::UNIFORM_FRAGMENT_LIGHTING), 0);
     glUniform1i(pResource->GetUniformLocation(TextWriterResource::UNIFORM_TEXTURE0_SAMPLER_TYPE), TEXTURE_2D);
     glActiveTexture(TEXTURE0);
@@ -221,7 +221,7 @@ void nw::font::CharWriter::SetupGX()
 
     // an alpha texture (A8, A4) gives the shape, the color is the vertex color
     bool isAlphaTexture = false;
-    if (m_pFont != nullptr) {
+    if (m_pFont != NULL) {
         int format = m_pFont->GetTextureFormat();
         isAlphaTexture = format == FONT_SHEET_FORMAT_A8 || format == FONT_SHEET_FORMAT_A4;
     }
@@ -271,7 +271,7 @@ void nw::font::CharWriter::PrintGlyph(f32 x, const nw::font::Glyph& glyph)
     const f32 texBottom = static_cast<f32>(glyph.m_TexHeight - (glyph.m_CellY + glyph.m_Height)) / glyph.m_TexHeight;
     const f32 y = m_CursorY;
 
-    if (m_pDispStringBuffer != nullptr) {
+    if (m_pDispStringBuffer != NULL) {
         const f32 width = glyph.m_Widths.glyphWidth * m_ScaleH;
         const f32 height = -glyph.m_Height * m_ScaleV;
         DispStringBuffer* pBuffer = m_pDispStringBuffer;
@@ -321,7 +321,7 @@ void nw::font::CharWriter::PrintGlyph(f32 x, const nw::font::Glyph& glyph)
     GLuint textureName = 0;
     bool isLoad;
     internal::TextureObject* pObject = glyph.m_pTextureObject;
-    if (pObject != nullptr) {
+    if (pObject != NULL) {
         textureName = pObject->m_Name;
         if (textureName == 0) {
             glGenTextures(1, &textureName);
@@ -418,15 +418,15 @@ u32* nw::font::CharWriter::UseCommandBuffer(u32* pCommand, nw::font::RectDrawer*
         pCommand = nn::gr::CTR::MakeChannel0SubroutineCommand(pCommand, &sizeAddress, reinterpret_cast<uptr>(pBuffer->m_pCommandBuffer),
                                                               pBuffer->m_CommandSize * sizeof(u32));
     }
-    if (pDrawer != nullptr) {
+    if (pDrawer != NULL) {
         // the size of the way back of the last subroutine: up to here
-        if (pDrawer->m_pSubroutineSizeAddress != nullptr) {
+        if (pDrawer->m_pSubroutineSizeAddress != NULL) {
             *pDrawer->m_pSubroutineSizeAddress = (reinterpret_cast<uptr>(pCommand) - reinterpret_cast<uptr>(pDrawer->m_pLastSubroutineEnd)) >> 3;
-            pDrawer->m_pSubroutineSizeAddress = nullptr;
+            pDrawer->m_pSubroutineSizeAddress = NULL;
         }
         pDrawer->m_pLastSubroutineEnd = pCommand;
         pDrawer->m_pSubroutineSizeAddress = reinterpret_cast<u32*>(sizeAddress);
-        if (pDrawer->m_pFirstSubroutineEnd == nullptr) {
+        if (pDrawer->m_pFirstSubroutineEnd == NULL) {
             pDrawer->m_pFirstSubroutineEnd = pCommand;
         }
     }
@@ -444,8 +444,8 @@ u32 nw::font::CharWriter::GetDispStringBufferSize(u32 charCount)
 // 0x004D6790 | libgarden [tier A]
 nw::font::DispStringBuffer* nw::font::CharWriter::InitDispStringBuffer(void* pBuffer, u32 charCount)
 {
-    if (pBuffer == nullptr) {
-        return nullptr;
+    if (pBuffer == NULL) {
+        return NULL;
     }
     return ::new (pBuffer) DispStringBuffer(charCount);
 }

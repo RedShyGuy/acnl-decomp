@@ -20,8 +20,8 @@ sead::CameraProjectionUpdaterNw4c* sead::CameraProjectionUpdaterNw4c::create(nw:
                                                                            Projection* projection)
 {
     void* memory = allocator->Alloc(sizeof(CameraProjectionUpdaterNw4c), 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     return new (memory) CameraProjectionUpdaterNw4c(allocator, projection);
 }

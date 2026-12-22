@@ -40,12 +40,12 @@ public:
     u32 Register(SoundObjHaniwa* obj); // 0x00276D78
     u32 GetDancingCount() const; // 0x00719AEC
     // (copies; the defaults hold when there is no music)
-    DECOMP_EMIT_COPY s16 GetBeat(); // 0x00719AD0
-    DECOMP_EMIT_COPY u32 GetRandom(); // 0x00719B40
-    DECOMP_EMIT_COPY s32 GetTicksPerBeat(); // 0x00719B5C
-    DECOMP_EMIT_COPY s32 GetFramesPerBeat(); // 0x00719B7C
-    DECOMP_EMIT_COPY s32 GetFramesToBeat(); // 0x00719B9C
-    DECOMP_EMIT_COPY s16 GetTickInBeat(); // 0x00719BBC
+    s16 GetBeat(); // 0x00719AD0
+    u32 GetRandom(); // 0x00719B40
+    s32 GetTicksPerBeat(); // 0x00719B5C
+    s32 GetFramesPerBeat(); // 0x00719B7C
+    s32 GetFramesToBeat(); // 0x00719B9C
+    s16 GetTickInBeat(); // 0x00719BBC
 
     static void (SoundHaniwaMgr::*const s_UpdateFuncs[2])();
     static const u8 s_IsPlayerCounted[18];

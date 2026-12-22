@@ -13,7 +13,7 @@ namespace {
 // 0x0087CD9C (name is ours)
 extern const u32 s_SaveBlockSize = sizeof(SaveBlock);
 
-enum State : u8
+enum State
 {
     STATE_NONE,
     STATE_WAIT_SAVE,
@@ -32,14 +32,14 @@ enum State : u8
     STATE_DONE,
 };
 
-DECOMP_ALWAYS_INLINE MachineBitTable GetOtherPlayers(PlayerNo player)
+inline MachineBitTable GetOtherPlayers(PlayerNo player)
 {
     MachineBitTable table = NetGameMgr::s_pInstance->m_Bits[1];
     table.Remove(player);
     return table;
 }
 
-DECOMP_ALWAYS_INLINE void SendEntryFlag(NetGameMgr* mgr, PlayerNo myNo)
+inline void SendEntryFlag(NetGameMgr* mgr, PlayerNo myNo)
 {
     NetGameMgr::EntryData& entry = mgr->m_EntryData;
     entry.BuildFlag(myNo);
@@ -53,7 +53,7 @@ DECOMP_ALWAYS_INLINE void SendEntryFlag(NetGameMgr* mgr, PlayerNo myNo)
     entry.Reset();
 }
 
-DECOMP_ALWAYS_INLINE bool AreOthersInSave(NetGameMgr* mgr)
+inline bool AreOthersInSave(NetGameMgr* mgr)
 {
     return mgr->GetPlayerCount() - 1 == mgr->m_StageMgr.m_Stages.GetPlayerCount(stage::NAME_SAVE) &&
            mgr->m_StageMgr.GetTransitioningPlayer() >= PLAYER_NO_MAX;

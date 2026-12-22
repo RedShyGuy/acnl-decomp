@@ -1,5 +1,5 @@
 #include "nonameg3d/dChar.h"
-#include <cstring>
+#include <string.h>
 
 namespace nonameg3d {
 // 0x002FA8C8 slot 0x00 (name is ours)

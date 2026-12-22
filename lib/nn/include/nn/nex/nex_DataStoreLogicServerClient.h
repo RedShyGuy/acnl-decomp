@@ -1,12 +1,16 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/ac/CTR/detail/ac_Ac.h"
+#include "nn/cfg/CTR/CTR_Api.h"
+#include "nn/nex/nex_Credentials.h"
 #include "nn/nex/nex_DataStoreLogicServerClientInterface.h"
 #include "nn/nex/nex_DataStoreProtocolClient.h"
 #include "nn/nex/nex_ProtocolRegistry.h"
 #include "nn/nex/nex_ServiceClient.h"
 #include "nn/nex/nex_String.h"
-#include "nn/cfg/CTR/CTR_Api.h"
+#include "nn/nex/nex_StringStream.h"
+#include "nn/cfg/CTR/detail/detail_Api.h"
 
 namespace nn {
 namespace nex {
@@ -137,8 +141,8 @@ public:
     virtual bool GetObjectInfos(nn::nex::ProtocolCallContext* pContext, const nn::nex::qVector<u64>& dataIds, nn::nex::qVector<nn::nex::DataStoreReqGetInfo>* pInfos, nn::nex::qVector<nn::nex::qResult>* pResults); // 0x003B9074 slot 0x100
     // 0x00774F58 (thunk)
     // the principal id of the default credentials (0: none)
-    virtual u32 GetPrincipalId(); // 0x0072DDA0 slot 0x104
-    virtual bool UsesConnection(); // 0x0072DDB0 slot 0x108
+    virtual u32 GetPrincipalId() { return m_pDefaultCredentials != NULL ? m_pDefaultCredentials->m_PrincipalId : 0; } // 0x0072DDA0 slot 0x104
+    virtual bool UsesConnection() { return true; } // 0x0072DDB0 slot 0x108
 
     // the extra data of a request: the platform, region and country of the console and the
     // location of the connection (inline in the original, with a copy out of line)

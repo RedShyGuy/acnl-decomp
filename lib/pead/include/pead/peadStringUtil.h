@@ -3,8 +3,8 @@
 #include "decomp.h"
 #include "pead/peadSafeStringBase.h"
 
-#include <cctype>
-#include <climits>
+#include <ctype.h>
+#include <limits.h>
 
 namespace pead {
 // pia's copy of sead::StringUtil (the number parsers only). tryParseS32/U32 are the names of the reference
@@ -15,7 +15,7 @@ class StringUtil
 {
 public:
     // the base of a number; BASE_AUTO: from the prefix (0b binary, 0x hexadecimal, 0 octal)
-    enum CardinalNumber : s32
+    enum CardinalNumber
     {
         BASE_AUTO = -1,
         BASE_2 = 2,
@@ -48,7 +48,7 @@ public:
     // the digits of a base other than 10 at the iterator as an unsigned value (it stops at the
     // first character that is no digit); false on an overflow or without a digit
     template <typename T>
-    static DECOMP_ALWAYS_INLINE bool parseNonDecimal_(T* out, Iterator& it, s32 base)
+    static inline bool parseNonDecimal_(T* out, Iterator& it, s32 base)
     {
         const T max = static_cast<T>(-1);
         bool isParsed = false;
@@ -69,7 +69,7 @@ public:
         if (!isParsed) {
             return false;
         }
-        if (out != nullptr) {
+        if (out != NULL) {
             *out = value;
         }
         return true;
@@ -110,7 +110,7 @@ public:
         if (!isParsed) {
             return false;
         }
-        if (out != nullptr) {
+        if (out != NULL) {
             *out = value;
         }
         return true;
@@ -137,19 +137,19 @@ public:
         return parseDecimal_<T>(out, it, sign, min, max);
     }
 
-    static DECOMP_NOINLINE bool tryParseS8(s8* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080E9B0 (name after tryParseS32)
-    static DECOMP_NOINLINE bool tryParseU8(u8* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080EC5C (name after tryParseS32)
-    static DECOMP_NOINLINE bool tryParseS16(s16* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F448 (name after tryParseS32)
-    static DECOMP_NOINLINE bool tryParseU16(u16* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F700 (name after tryParseS32)
-    static DECOMP_NOINLINE bool tryParseS32(s32* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080EF04 | nintendogs:bytes-fuzzy [tier B]
-    static DECOMP_NOINLINE bool tryParseU32(u32* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F1A8 | nintendogs:bytes-fuzzy [tier B]
-    static DECOMP_NOINLINE bool tryParseS64(s64* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F9B0 (name after tryParseS32)
-    static DECOMP_NOINLINE bool tryParseU64(u64* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080FBE4 (name after tryParseS32)
+    static bool tryParseS8(s8* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080E9B0 (name after tryParseS32)
+    static bool tryParseU8(u8* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080EC5C (name after tryParseS32)
+    static bool tryParseS16(s16* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F448 (name after tryParseS32)
+    static bool tryParseU16(u16* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F700 (name after tryParseS32)
+    static bool tryParseS32(s32* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080EF04 | nintendogs:bytes-fuzzy [tier B]
+    static bool tryParseU32(u32* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F1A8 | nintendogs:bytes-fuzzy [tier B]
+    static bool tryParseS64(s64* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080F9B0 (name after tryParseS32)
+    static bool tryParseU64(u64* out, const SafeStringBase<char>& str, CardinalNumber base); // 0x0080FBE4 (name after tryParseS32)
 };
 
 // ARMCC put the u32 version into tryParseS32/U32 (as in sead)
 template <>
-DECOMP_ALWAYS_INLINE bool StringUtil::parseNonDecimal_<u32>(u32* out, Iterator& it, s32 base)
+inline bool StringUtil::parseNonDecimal_<u32>(u32* out, Iterator& it, s32 base)
 {
     const u32 max = 0xFFFFFFFF;
     bool isParsed = false;
@@ -170,7 +170,7 @@ DECOMP_ALWAYS_INLINE bool StringUtil::parseNonDecimal_<u32>(u32* out, Iterator& 
     if (!isParsed) {
         return false;
     }
-    if (out != nullptr) {
+    if (out != NULL) {
         *out = value;
     }
     return true;
@@ -178,7 +178,7 @@ DECOMP_ALWAYS_INLINE bool StringUtil::parseNonDecimal_<u32>(u32* out, Iterator& 
 
 // the only digit parser that is out of line (the 64-bit parsers call it)
 template <>
-DECOMP_NOINLINE bool StringUtil::parseNonDecimal_<u64>(u64* out, Iterator& it, s32 base); // 0x0080FE14 (name after sead)
+bool StringUtil::parseNonDecimal_<u64>(u64* out, Iterator& it, s32 base); // 0x0080FE14 (name after sead)
 
 inline bool StringUtil::tryParseS8(s8* out, const SafeStringBase<char>& str, CardinalNumber base)
 {

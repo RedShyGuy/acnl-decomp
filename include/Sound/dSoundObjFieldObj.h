@@ -14,10 +14,10 @@ public:
     // 0x002BD670
     // 0x002BD618 (deleting dtor)
     virtual ~SoundObjFieldObj();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002BD3AC slot 0x08
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x002BD3C8 slot 0x10
-    virtual sead::SoundHandle* StartSound(u32 soundId) override; // 0x002BD520 slot 0x1C
-    virtual sead::SoundHandle* StartSound(u32 soundId, s16 value) override; // 0x002BD558 slot 0x20
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002BD3AC slot 0x08
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x002BD3C8 slot 0x10
+    virtual sead::SoundHandle* StartSound(u32 soundId); // 0x002BD520 slot 0x1C
+    virtual sead::SoundHandle* StartSound(u32 soundId, s16 value); // 0x002BD558 slot 0x20
 
     bool m_IsFrozen;            // 0x5C
     nn::math::VEC3 m_FrozenPos; // 0x60

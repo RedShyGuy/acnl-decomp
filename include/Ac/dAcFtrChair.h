@@ -15,11 +15,11 @@ public:
     // the frames the player has to walk against the seat before it sits down
     static const u16 SIT_DOWN_WAIT_FRAMES = 10;
 
-    ~AcFtrChair() override; // 0x0018D160 slot 0x00
+    ~AcFtrChair(); // 0x0018D160 slot 0x00
     // 0x0018D150 slot 0x04 (deleting dtor)
-    bool OnModelBuilt() override;             // 0x0018D0C0 slot 0xB0
-    bool OnCalc() override;                   // 0x0018CF74 slot 0xB8
-    bool PlayMoveSound(bool isPush) override; // 0x0018D004 slot 0xF8
+    bool OnModelBuilt();             // 0x0018D0C0 slot 0xB0
+    bool OnCalc();                   // 0x0018CF74 slot 0xB8
+    bool PlayMoveSound(bool isPush); // 0x0018D004 slot 0xF8
 
     // the animation goes on in this frame (m_IsAnimKept; without it, OnCalc sets the animation back to its start; also
     // called from 0x004E81C0 for the chairs IsChair17Or18 at a unit)

@@ -17,10 +17,10 @@ public:
     BsMenuMain(); // 0x001A15BC (name after the RTTI)
     // 0x001A1638 (deleting dtor; the destructor of the members is the empty one of Process)
     virtual ~BsMenuMain(); // 0x00522188 slot 0x00
-    oml::framework::Result Initialize() override; // 0x001A1450 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x001A15B4 slot 0x18
-    oml::framework::Result Calc() override; // 0x001A1514 slot 0x24
-    oml::framework::Result Draw() override; // 0x001A1448 slot 0x30
+    oml::framework::Result Initialize(); // 0x001A1450 slot 0x0C
+    oml::framework::Result Finalize(); // 0x001A15B4 slot 0x18
+    oml::framework::Result Calc(); // 0x001A1514 slot 0x24
+    oml::framework::Result Draw(); // 0x001A1448 slot 0x30
 
     // the flags are cleared and the menu waits for a selection (called by BsMenuMgr::Reset)
     void Reset(); // 0x001A0E74

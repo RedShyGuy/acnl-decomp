@@ -1,6 +1,5 @@
 // The record of a player at a villager (SvNpcHomeHistory, Sv/dSvNpc.h; names are ours). The Thumb part (built with
 // -mthumb -mfloat-abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml_TalkRcpt.h"
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
@@ -27,7 +26,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "stage/stage_Api.h"
 #include "time/time_Api.h"
 #include "time/time_Extern.h"
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the villagers of a town
@@ -37,13 +36,13 @@ const u32 VILLAGER_NUM = 10;
 const u32 HOME_HISTORY_NUM = 0x10;
 
 // (inline) the villager of the index (NULL: out of range)
-DECOMP_ALWAYS_INLINE SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
+inline SvNpc* GetVillagerAt(SvNpc* npcs, u32 index)
 {
     return index < VILLAGER_NUM ? &npcs[index] : NULL;
 }
 
 // (inline) the villagers of the save data
-DECOMP_ALWAYS_INLINE SvNpc* GetTownVillagers()
+inline SvNpc* GetTownVillagers()
 {
     return GetGardenPlus()->data.npcData.villagers.npcs;
 }

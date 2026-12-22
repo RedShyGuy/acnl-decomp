@@ -6,7 +6,7 @@
 // names and the file name are ours.
 
 #include "decomp.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {
@@ -51,7 +51,7 @@ ASSERT_SIZE(LocalCreateNetworkSetting, 0x1DC);
 // a scan for networks; the found networks go to the descriptions (LocalNetwork's)
 struct LocalScanNetworkSetting
 {
-    LocalScanNetworkSetting() : m_pDescriptions(nullptr), m_pDescriptionNum(nullptr), m_SubId(0), m_LocalCommunicationId(0), m_pBuffer(nullptr), m_BufferSize(0) {}
+    LocalScanNetworkSetting() : m_pDescriptions(NULL), m_pDescriptionNum(NULL), m_SubId(0), m_LocalCommunicationId(0), m_pBuffer(NULL), m_BufferSize(0) {}
 
     LocalNetworkDescription* m_pDescriptions; // 0x00
     u32* m_pDescriptionNum;                   // 0x04
@@ -67,7 +67,7 @@ struct LocalConnectNetworkSetting
 {
     static const u32 PASSPHRASE_SIZE_MAX = 255;
 
-    LocalConnectNetworkSetting() : m_pDescription(nullptr), m_PassphraseSize(0) { std::memset(m_Passphrase, 0, sizeof(m_Passphrase)); }
+    LocalConnectNetworkSetting() : m_pDescription(NULL), m_PassphraseSize(0) { std::memset(m_Passphrase, 0, sizeof(m_Passphrase)); }
 
     const LocalNetworkDescription* m_pDescription; // 0x000
     char m_Passphrase[PASSPHRASE_SIZE_MAX];        // 0x004
@@ -78,7 +78,7 @@ ASSERT_SIZE(LocalConnectNetworkSetting, 0x104);
 // a node of the network (LocalNetwork::GetStationInfo; copied from uds::CTR::NodeInformation)
 struct LocalStationInfo
 {
-    enum Role : u8
+    enum Role
     {
         ROLE_NONE = 0,
         ROLE_HOST = 1,

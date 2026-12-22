@@ -103,7 +103,7 @@ AcNpcDemoDollBase::AcNpcDemoDollBase(HumanModel* model, NpcTalkRecept* recept)
 
 // 0x002C52D8
 // 0x002C52C8 (deleting dtor)
-DECOMP_NOINLINE DECOMP_NOIPA AcNpcDemoDollBase::~AcNpcDemoDollBase()
+AcNpcDemoDollBase::~AcNpcDemoDollBase()
 {
     if (m_HasSequence && s_Sequence.pRecept != NULL) {
         delete s_Sequence.pRecept;

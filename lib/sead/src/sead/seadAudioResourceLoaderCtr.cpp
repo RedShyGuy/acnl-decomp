@@ -25,7 +25,7 @@ void sead::AudioResourceLoaderCtr::initialize(AudioMgr* mgr)
 void sead::AudioResourceLoaderCtr::loadArchive_(Heap* heap)
 {
     AudioPlayerCtr* player = DynamicCast<AudioPlayerCtr>(mMgr->mPlayer);
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
     }
     switch (mArchiveKind) {
@@ -53,7 +53,7 @@ void sead::AudioResourceLoaderCtr::setupPlayer()
 void sead::AudioResourceLoaderCtr::setupPlayer_(Heap* heap)
 {
     AudioPlayerCtr* player = DynamicCast<AudioPlayerCtr>(mMgr->mPlayer);
-    if (heap == nullptr) {
+    if (heap == NULL) {
         heap = HeapMgr::s_pInstance->getCurrentHeap();
     }
     if (mExtraStreamBufferSize != 0) {
@@ -76,9 +76,9 @@ void sead::AudioResourceLoaderCtr::finalize()
 }
 // 0x0012CC08 (name is ours)
 sead::AudioResourceLoaderCtr::AudioResourceLoaderCtr()
-    : mArchiveKind(ARCHIVE_KIND_NONE), mHeap(nullptr), mSoundHeapSize(0), mExtraStreamBufferSize(0),
+    : mArchiveKind(ARCHIVE_KIND_NONE), mHeap(NULL), mSoundHeapSize(0), mExtraStreamBufferSize(0),
       mStreamBufferScale(1.0f), mStreamCacheSize(0), mUserParamSizePerSound(0),
-      mPath(&SafeStringBase<char>::s_NullChar), mArchiveData(nullptr), mMgr(nullptr)
+      mPath(&SafeStringBase<char>::s_NullChar), mArchiveData(NULL), mMgr(NULL)
 {
 }
 

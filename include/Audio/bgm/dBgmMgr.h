@@ -250,7 +250,7 @@ ASSERT_SIZE(StageOpusMgr, 0x10);
 class EventOpusList
 {
 public:
-    DECOMP_NOINLINE EventOpusList(); // 0x0058CB74
+    EventOpusList(); // 0x0058CB74
     ~EventOpusList();
 
     // the opus of the current event (NULL: none)
@@ -322,8 +322,8 @@ extern const u32 s_Kind5Fade;      // 5
 extern const u32 s_Kind5Fade2;     // 10
 extern const u32 s_Kind5Wait;      // 30
 
-DECOMP_NOINLINE StageOpusMgr* GetStageOpusMgr(); // 0x005870F4
-DECOMP_NOINLINE FieldMusic* GetFieldMusic(); // 0x0058CC84
+StageOpusMgr* GetStageOpusMgr(); // 0x005870F4
+FieldMusic* GetFieldMusic(); // 0x0058CC84
 
 extern BgmState s_State;
 extern TownState s_TownState;

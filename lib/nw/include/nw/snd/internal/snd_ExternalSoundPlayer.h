@@ -20,7 +20,7 @@ public:
     void RemoveSound(BasicSound* pSound); // 0x004C4F64 | fefates:bytes [tier B]
     bool detail_CanPlaySound(int priority); // 0x004C8DE8 | nintendogs:bytes-fuzzy [tier A]
     // the first sound with the lowest priority (NULL: none)
-    DECOMP_NOINLINE BasicSound* GetLowestPrioritySound(); // 0x004C8E3C | nintendogs:bytes-fuzzy [tier A]
+    BasicSound* GetLowestPrioritySound(); // 0x004C8E3C | nintendogs:bytes-fuzzy [tier A]
 
     SoundList m_SoundList; // 0x0
     int m_PlayableCount;   // 0xC

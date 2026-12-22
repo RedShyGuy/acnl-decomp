@@ -118,7 +118,7 @@ public:
         return true;
     }
     // the string from index on (the empty string if index lies outside)
-    DECOMP_NOINLINE SafeStringBase getPart(s32 index) const
+    SafeStringBase getPart(s32 index) const
     {
         s32 length = getLength();
         if (index < 0 || index > length) {
@@ -127,7 +127,7 @@ public:
         return SafeStringBase(mStringTop + index);
     }
     // the position of the first occurrence of str, -1 if there is none
-    DECOMP_NOINLINE s32 findIndex(const SafeStringBase& str) const
+    s32 findIndex(const SafeStringBase& str) const
     {
         s32 length = getLength();
         s32 strLength = str.getLength();

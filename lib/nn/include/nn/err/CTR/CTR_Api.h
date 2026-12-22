@@ -3,7 +3,7 @@
 #include "decomp.h"
 
 // how ThrowFatalErr reports (C enum, name from the binary; the values after 3dbrew "ERR:Throw")
-enum nnerrFatalErrType : s32 {
+enum nnerrFatalErrType {
     NN_ERR_FATAL_ERR_TYPE_GENERIC = 0,
     NN_ERR_FATAL_ERR_TYPE_CORRUPTED = 1,
     NN_ERR_FATAL_ERR_TYPE_CARD_REMOVED = 2,
@@ -27,16 +27,14 @@ void ThrowFatalErrLogged(nn::Result result, uptr address); // 0x00129DC4
 // (name is ours)
 inline uptr GetCurrentAddress()
 {
-    uptr address;
-    __asm__ __volatile__("mov %0, pc" : "=r"(address));
-    return address;
+    return __current_pc();
 }
 
 // stops with a fatal error when result is a failure (name is ours)
 inline void ThrowFatalErrIfFailure(nn::Result result)
 {
     uptr address = GetCurrentAddress();
-    if (result.IsFailure()) {
+    if (nn::IsFailure(result)) {
         ThrowFatalErr(result, address);
     }
 }
@@ -45,7 +43,7 @@ inline void ThrowFatalErrIfFailure(nn::Result result)
 inline void ThrowFatalErrAllIfFailure(nn::Result result)
 {
     uptr address = GetCurrentAddress();
-    if (result.IsFailure()) {
+    if (nn::IsFailure(result)) {
         ThrowFatalErrAll(result, address);
     }
 }
@@ -54,7 +52,7 @@ inline void ThrowFatalErrAllIfFailure(nn::Result result)
 inline void ThrowFatalErrLoggedIfFailure(nn::Result result)
 {
     uptr address = GetCurrentAddress();
-    if (result.IsFailure()) {
+    if (nn::IsFailure(result)) {
         ThrowFatalErrLogged(result, address);
     }
 }

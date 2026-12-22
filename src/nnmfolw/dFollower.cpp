@@ -25,7 +25,7 @@
 #include "stage/stage_Api.h"
 #include "Sv/dSvFgName.h"
 #include "Npc/npc_Extern.h"
-#include <cmath>
+#include <math.h>
 
 namespace {
 // the user data of a resource (the fields the follower reads; names are ours, as in dAcNpc.cpp)
@@ -48,7 +48,7 @@ inline const FollowerUserData* FindFollowerUserData(const nw::gfx::res::ResScene
 }
 
 // a unit on the way is blocked
-DECOMP_ALWAYS_INLINE bool IsWayUnitBlocked(Field* field, BsNpcMgr* mgr, s32 x, s32 z)
+inline bool IsWayUnitBlocked(Field* field, BsNpcMgr* mgr, s32 x, s32 z)
 {
     const SvFgName* fg = field->GetFg(x, z, 0);
     if (fg != NULL && fg->Func2FE8D8()) {

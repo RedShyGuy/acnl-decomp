@@ -1,19 +1,19 @@
 #include "nn/nex/nex_StreamTable.h"
 #include "nn/nex/nex_ConnectionOrientedStream.h"
 
-#include <cwchar>
+#include <wchar.h>
 
 namespace nn {
 namespace nex {
 // 0x0035BA80 | mk7dlp:bytes-fuzzy [tier A]
 nn::nex::ConnectionOrientedStream* nn::nex::StreamTable::FindStream(wchar_t* pType)
 {
-    for (qList<ConnectionOrientedStream*>::Node* pNode = m_Streams.GetFirst(); !m_Streams.IsEnd(pNode); pNode = pNode->m_pNext) {
-        if (wcscmp(pNode->m_Value->GetURLType(), pType) == 0) {
-            return pNode->m_Value;
+    for (qList<ConnectionOrientedStream*>::iterator it = m_Streams.begin(); it != m_Streams.end(); ++it) {
+        if (wcscmp((*it)->GetURLType(), pType) == 0) {
+            return *it;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x0035BAE0 | mk7dlp:bytes [tier A]

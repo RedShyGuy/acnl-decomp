@@ -126,7 +126,7 @@ extern const u8 s_VillagerValuesC[RACE_NUM][PERSONALITY_NUM][2] = {
 };
 
 namespace {
-DECOMP_ALWAYS_INLINE u8 GetVillagerValue(const u8 (*table)[PERSONALITY_NUM][2], u32 villager)
+inline u8 GetVillagerValue(const u8 (*table)[PERSONALITY_NUM][2], u32 villager)
 {
     const VillagerEntry* entry = event::g_UnknownA84AEC.GetEntry(villager);
     if (entry != NULL) {

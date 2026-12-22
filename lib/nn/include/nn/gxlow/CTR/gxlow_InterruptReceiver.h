@@ -26,7 +26,7 @@ public:
     static const size_t STACK_SIZE = 0x1000;
 
     // what the thread reports to WaitAnyHandlerDone (values ours)
-    enum HandlerState : u8
+    enum HandlerState
     {
         HANDLER_STATE_NONE = 0,
         HANDLER_STATE_WAITING = 1,

@@ -61,7 +61,7 @@ nn::pia::transport::PacketHandler* nn::pia::local::LocalNetworkFactory::CreatePa
 // 0x004181A4
 nn::pia::session::JointSessionJob* nn::pia::local::LocalNetworkFactory::CreateJointSessionJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x004181AC
@@ -79,7 +79,7 @@ nn::pia::transport::ConnectStationJob* nn::pia::local::LocalNetworkFactory::Crea
 // 0x004181EC
 nn::pia::session::ModifyAttributeJob* nn::pia::local::LocalNetworkFactory::CreateModifyAttributeJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x004181F4
@@ -127,7 +127,7 @@ nn::pia::session::SignatureSettingStorage* nn::pia::local::LocalNetworkFactory::
 // 0x004182E4
 nn::pia::session::UpdateSessionSettingJob* nn::pia::local::LocalNetworkFactory::CreateUpdateSessionSettingJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x004182EC
@@ -151,7 +151,7 @@ nn::pia::session::LeaveWithHostMigrationJob* nn::pia::local::LocalNetworkFactory
 // 0x00418358
 nn::pia::session::AutoMatchmakeJob* nn::pia::local::LocalNetworkFactory::CreateAutoMatchmakeJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00418360
@@ -163,19 +163,19 @@ nn::pia::session::BrowseMatchmakeJob* nn::pia::local::LocalNetworkFactory::Creat
 // 0x00418380
 u16* nn::pia::local::LocalNetworkFactory::CreateStringBuffer(u32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00418388
 nn::pia::session::ClearMatchmakeSystemPasswordJob* nn::pia::local::LocalNetworkFactory::CreateClearMatchmakeSystemPasswordJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00418390
 nn::pia::session::GenerateMatchmakeSystemPasswordJob* nn::pia::local::LocalNetworkFactory::CreateGenerateMatchmakeSystemPasswordJob()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00418398
@@ -201,73 +201,13 @@ nn::Result nn::pia::local::LocalNetworkFactory::CreateProtocols()
 // 0x0044EEFC
 nn::pia::common::MonitoringDataSender* nn::pia::local::LocalNetworkFactory::CreateMonitoringDataSender()
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x0044EF04
 nn::pia::transport::MissingStationHandler* nn::pia::local::LocalNetworkFactory::CreateMissingStationHandler()
 {
-    return nullptr;
-}
-
-// 0x00730E78
-u32 nn::pia::local::LocalNetworkFactory::GetPacketHeaderSize()
-{
-    return 10;
-}
-
-// 0x00730E80
-bool nn::pia::local::LocalNetworkFactory::vf_0x9C()
-{
-    return false;
-}
-
-// 0x00730E88
-bool nn::pia::local::LocalNetworkFactory::vf_0xA0()
-{
-    return false;
-}
-
-// 0x00730E90
-bool nn::pia::local::LocalNetworkFactory::IsSignatureNecessary()
-{
-    return false;
-}
-
-// 0x00730E98
-u8 nn::pia::local::LocalNetworkFactory::GetHostMigrationMode()
-{
-    return 1;
-}
-
-// 0x00730EA0
-u32 nn::pia::local::LocalNetworkFactory::GetStringBufferLength()
-{
-    return 0;
-}
-
-// 0x00730EA8
-void nn::pia::local::LocalNetworkFactory::vf_0xAC()
-{
-    // empty (in the original too)
-}
-
-// 0x00734E10
-bool nn::pia::local::LocalNetworkFactory::IsJointSessionSupported()
-{
-    return false;
-}
-
-// 0x00734E18
-bool nn::pia::local::LocalNetworkFactory::vf_0x40()
-{
-    return false;
-}
-
-// 0x00734E20
-bool nn::pia::local::LocalNetworkFactory::IsRelayRouteSupported()
-{
-    return false;
+    return NULL;
 }
 
 } // namespace local

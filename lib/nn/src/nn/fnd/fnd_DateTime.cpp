@@ -55,6 +55,13 @@ inline DayOfWeek GetDayOfWeekOfDays(s32 days)
 }
 } // namespace
 
+// 0x0012468C | fefates:bytes [tier B]
+DateTime nn::fnd::DateTime::FromParameters(const nn::fnd::DateTimeParameters& parameters)
+{
+    return FromParameters(parameters.year, parameters.month, parameters.day, parameters.hour, parameters.minute,
+                          parameters.second, parameters.milliSecond);
+}
+
 // (the static initializer makes MAX_DATETIME first)
 // 0x00975F00
 const nn::fnd::DateTime nn::fnd::DateTime::MAX_DATETIME(static_cast<s64>(MAX_DAYS + 1) * MILLISECONDS_PER_DAY - 1);

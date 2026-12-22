@@ -36,7 +36,7 @@ public:
     struct InsectPacket
     {
         // the steps (meanings of some unknown)
-        enum Step : u8
+        enum Step
         {
             STEP_NONE = 0,
             STEP_REQUEST = 1,         // a player asks the stage control to show the insect
@@ -49,12 +49,12 @@ public:
         };
 
         // (armlink folded the constructors of the packets of two bytes, see BsFishFieldMgr::OwnershipPacket)
-        DECOMP_NOINLINE InsectPacket();
-        DECOMP_NOINLINE void Clear(); // 0x002BBA5C
+        InsectPacket();
+        void Clear(); // 0x002BBA5C
         // the request of the own player for the insect of serial (the first argument is not used)
-        DECOMP_NOINLINE void SetRequest(u32 unused, u8 serial); // 0x002BBA20
+        void SetRequest(u32 unused, u8 serial); // 0x002BBA20
         // the request is not answered yet
-        DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsRequested() const { return step == STEP_REQUEST; } // 0x0071DF68
+        bool IsRequested() const { return step == STEP_REQUEST; } // 0x0071DF68
 
         u8 serial;      // 0x0 BsInsectFieldMgr::ListInsectEntry::serial
         u8 step : 4;    // 0x1 Step
@@ -82,10 +82,10 @@ public:
 
     BsShowMgr(); // 0x006DB2EC
     virtual ~BsShowMgr(); // slot 0x00 (deleting: slot 0x04)
-    oml::framework::Result Initialize() override; // 0x006DAFF4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x006DB268 slot 0x18
-    oml::framework::Result Calc() override; // 0x006DB260 slot 0x24
-    oml::framework::Result Draw() override; // 0x006DAFEC slot 0x30
+    oml::framework::Result Initialize(); // 0x006DAFF4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x006DB268 slot 0x18
+    oml::framework::Result Calc(); // 0x006DB260 slot 0x24
+    oml::framework::Result Draw(); // 0x006DAFEC slot 0x30
 
     static BsShowMgr* Get() { return s_pInstance; }
 

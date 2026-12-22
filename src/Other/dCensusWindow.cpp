@@ -203,14 +203,14 @@ CensusWindow::~CensusWindow()
 
 // 0x00712E74 (copy in the area of the inline functions; the original calls it)
 // 0x00776B10 (thunk)
-DECOMP_NOINLINE bool CensusWindow::IsInDone() const
+bool CensusWindow::IsInDone() const
 {
     return GetState() != &CensusWindow::State_In;
 }
 
 // 0x00712EC8 (copy in the area of the inline functions; the original calls it)
 // 0x00776B68 (thunk)
-DECOMP_NOINLINE bool CensusWindow::IsOutDone() const
+bool CensusWindow::IsOutDone() const
 {
     return GetState() != &CensusWindow::State_Out;
 }

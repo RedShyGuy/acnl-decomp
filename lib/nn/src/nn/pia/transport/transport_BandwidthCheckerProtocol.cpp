@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_BandwidthCheckerProtocol.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_NewArray.h"
 #include "nn/pia/common/common_PayloadSizeManager.h"
 #include "nn/pia/common/common_Result.h"
@@ -42,7 +43,7 @@ nn::Result nn::pia::transport::BandwidthCheckerProtocol::Initialize()
         return common::RESULT_ALREADY_INITIALIZED;
     }
     m_pBuffer = common::NewArray<u8>(BUFFER_SIZE);
-    if (m_pBuffer == nullptr) {
+    if (m_pBuffer == NULL) {
         return common::RESULT_OUT_OF_MEMORY;
     }
     m_SendState = SEND_STATE_NONE;
@@ -92,10 +93,10 @@ void nn::pia::transport::BandwidthCheckerProtocol::DispatchSend()
                 continue;
             }
             Message* pMessage = reinterpret_cast<Message*>(m_pBuffer);
-            pMessage->m_Type = __builtin_bswap32(MESSAGE_TYPE_DATA);
-            pMessage->m_Value1 = __builtin_bswap32(m_SentNum);
-            pMessage->m_Value0 = __builtin_bswap32(-1);
-            pMessage->m_Value2 = __builtin_bswap32(-1);
+            pMessage->m_Type = common::ByteOrder::Reverse32(MESSAGE_TYPE_DATA);
+            pMessage->m_Value1 = common::ByteOrder::Reverse32(m_SentNum);
+            pMessage->m_Value0 = common::ByteOrder::Reverse32(0xFFFFFFFF);
+            pMessage->m_Value2 = common::ByteOrder::Reverse32(0xFFFFFFFF);
             u32 size = m_PacketSize - common::PayloadSizeManager::s_pInstance->m_SignatureSize - PACKET_OVERHEAD;
             if (m_pPacketHandler->GetPayloadSizeLimit() < size) {
                 Trace(TRACE_FLAG);
@@ -155,10 +156,10 @@ void nn::pia::transport::BandwidthCheckerProtocol::DispatchReceive()
     do {
         const ProtocolMessageReader* pReader = pIterator->GetMessageReader();
         const Message* pMessage = reinterpret_cast<const Message*>(pReader->GetPayload());
-        s32 type = __builtin_bswap32(pMessage->m_Type);
-        s32 value0 = __builtin_bswap32(pMessage->m_Value0);
-        s32 value1 = __builtin_bswap32(pMessage->m_Value1);
-        s32 value2 = __builtin_bswap32(pMessage->m_Value2);
+        s32 type = common::ByteOrder::Reverse32(pMessage->m_Type);
+        s32 value0 = common::ByteOrder::Reverse32(pMessage->m_Value0);
+        s32 value1 = common::ByteOrder::Reverse32(pMessage->m_Value1);
+        s32 value2 = common::ByteOrder::Reverse32(pMessage->m_Value2);
         switch (type) {
         case MESSAGE_TYPE_REQUEST:
             if (m_ReceiveState == RECEIVE_STATE_NONE) {
@@ -230,7 +231,7 @@ inline nn::Result nn::pia::transport::BandwidthCheckerProtocol::Send(StationInde
     }
     nn::Result result;
     ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(m_ProtocolId, stationIndex, size, false);
-    if (pWriter != nullptr) {
+    if (pWriter != NULL) {
         pWriter->SetPayload(pData);
         result = pPacketHandler->Commit();
     }
@@ -241,10 +242,10 @@ inline nn::Result nn::pia::transport::BandwidthCheckerProtocol::Send(StationInde
 nn::Result nn::pia::transport::BandwidthCheckerProtocol::SendMessage(nn::pia::StationIndex stationIndex, int type, int value0, int value1, int value2)
 {
     Message message;
-    message.m_Type = __builtin_bswap32(type);
-    message.m_Value2 = __builtin_bswap32(value2);
-    message.m_Value1 = __builtin_bswap32(value1);
-    message.m_Value0 = __builtin_bswap32(value0);
+    message.m_Type = common::ByteOrder::Reverse32(type);
+    message.m_Value2 = common::ByteOrder::Reverse32(value2);
+    message.m_Value1 = common::ByteOrder::Reverse32(value1);
+    message.m_Value0 = common::ByteOrder::Reverse32(value0);
     return Send(stationIndex, &message, sizeof(message));
 }
 
@@ -390,10 +391,10 @@ void nn::pia::transport::BandwidthCheckerProtocol::Finalize()
     }
     m_IsInitialized = false;
     m_IsSetup = false;
-    if (m_pBuffer != nullptr) {
+    if (m_pBuffer != NULL) {
         common::DeleteArray(m_pBuffer);
     }
-    m_pBuffer = nullptr;
+    m_pBuffer = NULL;
 }
 
 // 0x0045E2C8 (name is ours)
@@ -415,31 +416,13 @@ nn::Result nn::pia::transport::BandwidthCheckerProtocol::StartCheck(nn::pia::Sta
 
 // 0x0045E360
 nn::pia::transport::BandwidthCheckerProtocol::BandwidthCheckerProtocol()
-    : m_IsInitialized(false), m_IsSetup(false), m_IsOneWay(false), m_pBuffer(nullptr), m_TimeoutMSec(0), m_DurationMSec(0)
+    : m_IsInitialized(false), m_IsSetup(false), m_IsOneWay(false), m_pBuffer(NULL), m_TimeoutMSec(0), m_DurationMSec(0)
 {
 }
 
 // 0x0045E418
 // 0x0045E3E8 (deleting dtor)
 nn::pia::transport::BandwidthCheckerProtocol::~BandwidthCheckerProtocol()
-{
-    // empty (in the original too)
-}
-
-// 0x007367A4
-u16 nn::pia::transport::BandwidthCheckerProtocol::GetProtocolType() const
-{
-    return PROTOCOL_TYPE_BANDWIDTH_CHECKER;
-}
-
-// 0x007367AC
-bool nn::pia::transport::BandwidthCheckerProtocol::IsEnableProtocolFiltering() const
-{
-    return false;
-}
-
-// 0x007367B4
-void nn::pia::transport::BandwidthCheckerProtocol::Trace(u64) const
 {
     // empty (in the original too)
 }

@@ -19,7 +19,7 @@ public:
     static const s32 POOL_NUM = 100;
 
     // the bits of m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_CACHED = 1 << 0,     // the uniform is kept in m_UniformCommand over frames (BsShadowViewMgr::UpdateInstance)
         FLAG_LIGHT = 1 << 1,      // turned with the light outdoors (BsShadowViewMgr::MakeShadowMatrix)
@@ -31,7 +31,7 @@ public:
 
     // (inline in the constructors of the owners; the copy is the constructor of the pool, which ARMCC builds with
     // __aeabi_vec_ctor; the matrix stays uninitialized)
-    DECOMP_EMIT_COPY Shadow() // 0x006EF9C0
+    Shadow() // 0x006EF9C0
         : m_ScaleX(0.0f), m_ScaleZ(0.0f), m_Length(0.0f), m_Alpha(1.0f), m_RotateY(0), m_CommandTime(0),
           m_Flags(FLAG_CACHED), m_List(LIST_NUM), m_pNext(NULL)
     {

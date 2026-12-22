@@ -13,7 +13,7 @@ namespace cfg {
 namespace CTR {
 namespace detail {
 // the port a function opened for itself (the type name is from the binary; the values are ours)
-enum _IPCPortType : u8
+enum _IPCPortType
 {
     IPC_PORT_TYPE_USER = 0, // cfg:u
     IPC_PORT_TYPE_SYS = 1,  // cfg:s
@@ -46,6 +46,9 @@ nn::Result GetCountryCodeString(char* string, u16 countryCodeId); // 0x00350FD0
 
 // the session of the commands (cfg:u, or cfg:s / cfg:i while they are open; name is ours)
 extern nn::Handle s_Session; // 0x0097E83C
+// the sessions of cfg:i and cfg:s (names are ours)
+extern nn::Handle s_InitSession; // 0x00982EB4
+extern nn::Handle s_SysSession;  // 0x00982EB8
 } // namespace detail
 } // namespace CTR
 } // namespace cfg

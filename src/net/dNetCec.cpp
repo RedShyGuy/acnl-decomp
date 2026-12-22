@@ -13,7 +13,7 @@
 #include "script/dWordPtrSv.h"
 #include "sead/seadNew.h"
 #include "sead/seadSafeStringBase.h"
-#include <cstring>
+#include <string.h>
 #include "Other/dHeapInit.h"
 #include "sead/seadExpHeap.h"
 

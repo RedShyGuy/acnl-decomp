@@ -16,7 +16,7 @@ class JmpUnit
 {
 public:
     // the triangles of m_Heights
-    enum Side : u8
+    enum Side
     {
         SIDE_NORTH = 0, // corners north-east, north-west
         SIDE_WEST = 1,  // corners north-west, south-west
@@ -25,14 +25,14 @@ public:
         SIDE_NUM = 4,
     };
     // the bits of m_Flags
-    enum Flag : u8
+    enum Flag
     {
         FLAG_KIND_MASK = 0x03,
         FLAG_FLAT = 0x40, // the height of the north center is the height of the whole unit
         FLAG_UNKNOWN_80 = 0x80,
     };
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE JmpUnit() // 0x0060DD18
+    JmpUnit() // 0x0060DD18
     {
         m_Heights[SIDE_NORTH] = 0;
         m_Heights[SIDE_WEST] = 0;
@@ -41,10 +41,10 @@ public:
         m_Attribute = FIELD_ATTRIBUTE_UNKNOWN_00;
         m_Flags = 0;
     }
-    DECOMP_EMIT_COPY ~JmpUnit() {} // 0x0060DD38
+    ~JmpUnit() {} // 0x0060DD38
 
     // 0x0060DD60 (copy)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE JmpUnit& operator=(const JmpUnit& other) // 0x0060DCE4
+    JmpUnit& operator=(const JmpUnit& other) // 0x0060DCE4
     {
         m_Heights[SIDE_NORTH] = other.m_Heights[SIDE_NORTH];
         m_Heights[SIDE_WEST] = other.m_Heights[SIDE_WEST];
@@ -56,7 +56,7 @@ public:
     }
 
     // the unit is raised by height (each corner height of the four triangles; name is ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void AddHeight(s32 height) // 0x0060DC04
+    void AddHeight(s32 height) // 0x0060DC04
     {
         m_Heights[SIDE_NORTH] = AddCornerHeights(m_Heights[SIDE_NORTH], height);
         m_Heights[SIDE_WEST] = AddCornerHeights(m_Heights[SIDE_WEST], height);
@@ -73,25 +73,25 @@ public:
     }
 
     // the height of the center (of the triangle of a side)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightNorth() const { return (m_Heights[SIDE_NORTH] & 0x1F) << 3; } // 0x0075E844
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightSouth() const { return (m_Heights[SIDE_SOUTH] & 0x1F) << 3; } // 0x0075E854
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightWest() const { return (m_Heights[SIDE_WEST] & 0x1F) << 3; }   // 0x0075E864
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHeightEast() const { return (m_Heights[SIDE_EAST] & 0x1F) << 3; }   // 0x0075E874
+    s32 GetHeightNorth() const { return (m_Heights[SIDE_NORTH] & 0x1F) << 3; } // 0x0075E844
+    s32 GetHeightSouth() const { return (m_Heights[SIDE_SOUTH] & 0x1F) << 3; } // 0x0075E854
+    s32 GetHeightWest() const { return (m_Heights[SIDE_WEST] & 0x1F) << 3; }   // 0x0075E864
+    s32 GetHeightEast() const { return (m_Heights[SIDE_EAST] & 0x1F) << 3; }   // 0x0075E874
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE FieldAttribute GetAttribute() const { return m_Attribute; } // 0x0075E644
+    FieldAttribute GetAttribute() const { return m_Attribute; } // 0x0075E644
     // the same, inline (strcbld reads the attribute directly; name is ours)
     FieldAttribute GetAttributeInline() const { return m_Attribute; }
     // (its calls were replaced by its instruction)
     void SetAttribute(FieldAttribute attribute) { m_Attribute = attribute; }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetKind() const { return m_Flags & FLAG_KIND_MASK; } // 0x0075E838
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFlat() const { return (m_Flags & FLAG_FLAT) >> 6; } // 0x0075E8A4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsUnknownFlag80() const { return (m_Flags & FLAG_UNKNOWN_80) >> 7; } // 0x0075E8D4
+    u8 GetKind() const { return m_Flags & FLAG_KIND_MASK; } // 0x0075E838
+    bool IsFlat() const { return (m_Flags & FLAG_FLAT) >> 6; } // 0x0075E8A4
+    bool IsUnknownFlag80() const { return (m_Flags & FLAG_UNKNOWN_80) >> 7; } // 0x0075E8D4
 
     // the triangle of a side relative to the unit center: the center and the two corners of the side (y = height)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetTriangleNorth(ssys::ma::Vec3i* points) const; // 0x0075E64C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetTriangleSouth(ssys::ma::Vec3i* points) const; // 0x0075E6C0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetTriangleWest(ssys::ma::Vec3i* points) const;  // 0x0075E734
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetTriangleEast(ssys::ma::Vec3i* points) const;  // 0x0075E7A4
+    inline void GetTriangleNorth(ssys::ma::Vec3i* points) const; // 0x0075E64C
+    inline void GetTriangleSouth(ssys::ma::Vec3i* points) const; // 0x0075E6C0
+    inline void GetTriangleWest(ssys::ma::Vec3i* points) const;  // 0x0075E734
+    inline void GetTriangleEast(ssys::ma::Vec3i* points) const;  // 0x0075E7A4
 
 private:
     /* 0x0 */ u16 m_Heights[SIDE_NUM];
@@ -132,19 +132,19 @@ public:
     {
         return &m_Units[unitZ & (UNIT_BASE_NUM - 1)][unitX & (UNIT_BASE_NUM - 1)];
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE FieldAttribute GetAttribute(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetAttribute(); } // 0x0075E624
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u8 GetKind(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetKind(); }           // 0x0075E818
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFlat(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsFlat(); }          // 0x0075E884
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsUnknownFlag80(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsUnknownFlag80(); } // 0x0075E8B4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute) { GetUnit(unitX, unitZ)->SetAttribute(attribute); } // 0x0060DB7C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit) { *GetUnit(unitX, unitZ) = unit; } // 0x0060DD3C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ) { *out = *GetUnit(unitX, unitZ); } // 0x007677C4
+    FieldAttribute GetAttribute(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetAttribute(); } // 0x0075E624
+    u8 GetKind(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->GetKind(); }           // 0x0075E818
+    bool IsFlat(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsFlat(); }          // 0x0075E884
+    bool IsUnknownFlag80(s32 unitX, s32 unitZ) { return GetUnit(unitX, unitZ)->IsUnknownFlag80(); } // 0x0075E8B4
+    void SetAttribute(s32 unitX, s32 unitZ, FieldAttribute attribute) { GetUnit(unitX, unitZ)->SetAttribute(attribute); } // 0x0060DB7C
+    void SetUnit(s32 unitX, s32 unitZ, const JmpUnit& unit) { *GetUnit(unitX, unitZ) = unit; } // 0x0060DD3C
+    void CopyUnit(JmpUnit* out, s32 unitX, s32 unitZ) { *out = *GetUnit(unitX, unitZ); } // 0x007677C4
     // (inline copies in the shared code; names are ours) the triangle of a side of the unit (unitX, unitZ inside the
     // block) in world units: JmpUnit::GetTriangle* moved to the center of the unit (the movement test of bgcheck)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleNorth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007677EC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleSouth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007678B8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleWest(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767984
-    DECOMP_EMIT_COPY DECOMP_NOINLINE inline void GetWorldTriangleEast(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767A50
+    inline void GetWorldTriangleNorth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007677EC
+    inline void GetWorldTriangleSouth(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ); // 0x007678B8
+    inline void GetWorldTriangleWest(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767984
+    inline void GetWorldTriangleEast(ssys::ma::Vec3i* points, s32 unitX, s32 unitZ);  // 0x00767A50
 
 private:
     // the points move to the center of the unit (inline)

@@ -29,7 +29,7 @@ public:
     const void* GetResource() const; // 0x00530BF0
     nn::math::MTX34 GetLocalMatrix() const; // 0x00530CD4
     // (inline; the modules call the copy) whether the model is built
-    DECOMP_EMIT_COPY bool IsBuilt() const { return m_Model.GetNode() != NULL; } // 0x00749088
+    bool IsBuilt() const { return m_Model.GetNode() != NULL; } // 0x00749088
 
     ssys::ma::HeapAllocator m_Allocator;                          // 0x000
     mutil::BaseResourceMgr<g3d::ResourceLoader, 2> m_ResourceMgr; // 0x008

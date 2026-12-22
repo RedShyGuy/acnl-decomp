@@ -6,12 +6,12 @@
 namespace sead {
 // (out of line: the derived constructors call it)
 // 0x00120AD0 (name is ours)
-DECOMP_NOINLINE sead::UlcdTask::UlcdTask(const TaskConstructArg& arg, const char* name)
-    : DualScreenTask(arg, name), mDrawRightNode(nullptr)
+sead::UlcdTask::UlcdTask(const TaskConstructArg& arg, const char* name)
+    : DualScreenTask(arg, name), mDrawRightNode(NULL)
 {
     mDrawRightNode.pause(true);
     mDrawRightNode.bind(this, &UlcdTask::drawTopRight);
-    if (name != nullptr) {
+    if (name != NULL) {
         mDrawRightNode.mINamableName = name;
     }
 }
@@ -46,9 +46,9 @@ void sead::UlcdTask::attachDrawImpl()
     DualScreenTask::attachDrawImpl();
     CriticalSection* criticalSection = &getMethodTreeMgr()->mCriticalSection;
     criticalSection->lock();
-    TaskBase* parentTask = parent() != nullptr ? parent()->val() : nullptr;
+    TaskBase* parentTask = parent() != NULL ? parent()->val() : NULL;
     if (mTag != TAG_SYSTEM) {
-        if (parentTask != nullptr) {
+        if (parentTask != NULL) {
             parentTask->getMethodTreeNode(UlcdMethodTreeMgr::METHOD_RIGHT_APP_DRAW)->pushFrontChild(&mDrawRightNode);
         } else {
             attachMethodWithCheck(UlcdMethodTreeMgr::METHOD_RIGHT_APP_DRAW, &mDrawRightNode);

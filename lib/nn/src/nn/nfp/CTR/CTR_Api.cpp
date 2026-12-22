@@ -50,8 +50,8 @@ nn::nfc::CTR::NfcIpcMaster s_NfcIpcMaster((nn::Handle()));
 // 0x00AE1F44
 nn::os::TransferMemoryBlock s_TransferMemory;
 
-DECOMP_NOINLINE nn::Result ConvertResult(nn::Result result);
-DECOMP_NOIPA nn::Result InitializeCommon(const char* serviceName);
+nn::Result ConvertResult(nn::Result result);
+nn::Result InitializeCommon(const char* serviceName);
 
 bool IsInitialized()
 {
@@ -90,7 +90,7 @@ nn::Result Initialize()
 }
 
 // 0x003DA758 | fefates:bytes [tier B]
-DECOMP_NOINLINE nn::nfc::CTR::NfcState GetNfpState()
+nn::nfc::CTR::NfcState GetNfpState()
 {
     if (!IsInitialized()) {
         return nn::nfc::CTR::NfcState(0);
@@ -140,7 +140,7 @@ nn::Result GetConnectResult(nn::Result* result)
         return nn::Result(RESULT_INVALID_POINTER);
     }
     nn::Result ipcResult = ConvertResult(s_NfcIpc.GetConnectResult(result));
-    if (ipcResult.IsFailure()) {
+    if (IsFailure(ipcResult)) {
         return ipcResult;
     }
     *result = ConvertResult(*result);
@@ -202,7 +202,7 @@ nn::Result GetTargetConnectionStatus(nn::nfp::TargetConnectionStatus* status)
     }
     s32 value;
     nn::Result result = ConvertResult(s_NfcIpc.GetTargetConnectionStatus(&value));
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     *status = static_cast<nn::nfp::TargetConnectionStatus>(value);

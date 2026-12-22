@@ -151,7 +151,7 @@ f32 __hardfp_acosf(f32 x)
     f32 high;
     f32 low;
     if (word << 1 > 0x7E000000) {
-        z = (1.0f - __builtin_fabsf(x)) * 0.5f;
+        z = (1.0f - __fabsf(x)) * 0.5f;
         f32 root = __softfp_sqrtf(z);
         if ((word & 0x80000000) == 0) {
             high = zero;
@@ -203,7 +203,7 @@ f32 __hardfp_asinf(f32 x)
         z = x * x;
         t = x;
     } else {
-        z = (1.0f - __builtin_fabsf(x)) * 0.5f;
+        z = (1.0f - __fabsf(x)) * 0.5f;
         f32 root = __softfp_sqrtf(z);
         if ((word & 0x80000000) != 0) {
             high = -0x1.92p+0f;
@@ -392,7 +392,7 @@ f32 __hardfp_floorf(f32 x)
 namespace {
 // x reduced to [-pi/4, pi/4] and its quadrant (sinf, cosf and tanf; inlined into each); the quadrant is -1 for
 // a tiny x (|x| < 2^-25, returned as it is), infinity and NaN
-DECOMP_ALWAYS_INLINE f32 ReduceArgument(f32 x, int* quadrant)
+inline f32 ReduceArgument(f32 x, int* quadrant)
 {
     u32 word = GetFloatWord(x);
     if (word << 1 < 0x7E921FB6) {
@@ -419,13 +419,13 @@ DECOMP_ALWAYS_INLINE f32 ReduceArgument(f32 x, int* quadrant)
 }
 
 // sin of a reduced x
-DECOMP_ALWAYS_INLINE f32 SinPolynomial(f32 x, f32 z)
+inline f32 SinPolynomial(f32 x, f32 z)
 {
     return x + x * ((-0x1.55554p-3f + z * (0x1.1105b4p-7f - z * 0x1.98da66p-13f)) * z);
 }
 
 // cos of a reduced x
-DECOMP_ALWAYS_INLINE f32 CosPolynomial(f32 z)
+inline f32 CosPolynomial(f32 z)
 {
     return 1.0f + z * (-0x1.ffffbap-2f + z * (0x1.553f94p-5f + z * -0x1.647572p-10f));
 }
@@ -818,7 +818,7 @@ f32 __hardfp_powf(f32 x, f32 y)
 
 negative:
     // a negative x: y must be an integer, the result is negative for an odd y
-    x = __builtin_fabsf(x);
+    x = __fabsf(x);
     xWord = GetFloatWord(x);
     {
         s32 exponent = static_cast<s32>((yWord << 1) >> 24);
@@ -971,12 +971,12 @@ compute: {
     f32 r = (productHigh - static_cast<f32>(k)) + productLow;
     f32 poly = (0x1.62e43p-5f + r * (0x1.ebff92p-11f + r * 0x1.c6b3f8p-17f)) * r;
     f32 result = s_Exp2SixteenthLow[fraction] + s_Exp2Sixteenth[fraction] * poly + s_Exp2SixteenthHigh[fraction];
-    if (__builtin_fabsf(kHigh) < 126.0f) {
+    if (__fabsf(kHigh) < 126.0f) {
         // 2^kHigh built through its bit pattern
         return SetFloatWord(_ffixu((kHigh + 127.0f) * 0x1p23f)) * (sign * result);
     }
     f32 huge = 0x1p97f;
-    if (__builtin_fabsf(kHigh) < 192.0f) {
+    if (__fabsf(kHigh) < 192.0f) {
         // in two steps: 2^(n / 2) and 2^(n - n / 2)
         s32 n = static_cast<s32>(kHigh);
         s32 half = n / 2;
@@ -1008,7 +1008,7 @@ overflow:
 // 0x007C30E0 (name is ours)
 __attribute__((pcs("aapcs"))) f32 __softfp_sqrtf(f32 x)
 {
-    f32 result = __builtin_sqrtf(x);
+    f32 result = __sqrtf(x);
     if (static_cast<u32>(0x7F800000 - (GetFloatWord(result) & 0x7FFFFFFF)) >> 31 != 0 &&
         static_cast<u32>(0x7F800000 - (GetFloatWord(x) & 0x7FFFFFFF)) >> 31 == 0) {
         __set_errno(ERROR_DOMAIN);
@@ -1025,7 +1025,7 @@ f64 __mathlib_dbl_underflow()
 }
 
 // 0x0077C720 | nintendogs:callgraph [tier A]
-DECOMP_NOIPA f32 __mathlib_flt_underflow()
+f32 __mathlib_flt_underflow()
 {
     f32 tiny = 0x1p-95f;
     asm("" : "+t"(tiny));                           // (computed at run time: GCC would fold it to 0)

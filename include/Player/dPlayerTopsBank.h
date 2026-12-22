@@ -22,10 +22,10 @@ public:
     PlayerTopsBank(); // 0x00273B58
     virtual ~PlayerTopsBank(); // 0x00273E0C slot 0x00
 
-    virtual bool LoadResource(const Keyword& keyword, u32 slot) override; // 0x00273304 slot 0x10
-    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot) override; // 0x00273894 slot 0x14
-    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady) override; // 0x002735D0 slot 0x18
-    virtual bool Finalize(const Keyword& keyword, u32 slot) override; // 0x00273838 slot 0x1C
+    virtual bool LoadResource(const Keyword& keyword, u32 slot); // 0x00273304 slot 0x10
+    virtual s32 LoadResourceSplit(const Keyword& keyword, u32 slot); // 0x00273894 slot 0x14
+    virtual bool Initialize(const Keyword& keyword, u32 slot, bool isReady); // 0x002735D0 slot 0x18
+    virtual bool Finalize(const Keyword& keyword, u32 slot); // 0x00273838 slot 0x1C
     // the shown model is drawn this frame (BsPlayerMgr::MODEL_LIST_TOPS)
     void RequestDraw(u32 sceneIdx); // (sceneIdx: not read, PlayerModel passes 0) 0x002731EC
     // the colors of the shown model with skinColor (false: no appearance or no model)

@@ -260,15 +260,6 @@ void nn::jpeg::CTR::JpegMpEncoder::ClearTemporarySetting()
     detail::InitializeJpegMpEncoderApp1TagWork(m_Work);
 }
 
-// 0x007374C8 | nintendogs:bytes [tier B]
-s32 nn::jpeg::CTR::JpegMpEncoder::GetLastError() const
-{
-    if (!m_IsInitialized) {
-        return -1;
-    }
-    return m_Work->m_Context.m_Error;
-}
-
 } // namespace CTR
 } // namespace jpeg
 } // namespace nn

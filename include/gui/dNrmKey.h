@@ -21,12 +21,12 @@ public:
     };
 
     explicit NrmKey(const Description& desc); // 0x004FE914
-    ~NrmKey() override; // 0x004FEA28 slot 0x00
+    ~NrmKey(); // 0x004FEA28 slot 0x00
     // 0x004FE9E4 slot 0x04 (deleting dtor)
-    void Update() override; // 0x004FE910 slot 0x08
-    u32 GetKind() const override { return 'NRMK'; } // 0x00747848 slot 0x0C
-    ButtonEx* GetButton() override; // 0x004FE908 slot 0x10
-    void UpdateLabel() override; // 0x004FE8BC slot 0x14
+    void Update(); // 0x004FE910 slot 0x08
+    u32 GetKind() const { return 'NRMK'; } // 0x00747848 slot 0x0C
+    ButtonEx* GetButton(); // 0x004FE908 slot 0x10
+    void UpdateLabel(); // 0x004FE8BC slot 0x14
 
     // (inline) the character of the key set
     u16 GetChar() const { return m_pChars[m_Label]; }

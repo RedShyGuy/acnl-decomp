@@ -13,7 +13,7 @@ public:
     // (inline in the owners)
     ComButton1Lyt() {}
     // 0x0022C2C8 (deleting dtor)
-    ~ComButton1Lyt() override; // 0x0022C33C slot 0x00
+    ~ComButton1Lyt(); // 0x0022C33C slot 0x00
 
     // the layout and the buttons on their positions
     bool Setup(s32 position); // 0x0022C23C

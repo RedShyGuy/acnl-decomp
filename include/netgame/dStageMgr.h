@@ -41,13 +41,13 @@ public:
     // the host: the next stages of the players and their place in the line of transitions (0 = now)
     struct Transitions
     {
-        DECOMP_NOINLINE Transitions(); // 0x00626754
-        DECOMP_NOINLINE void Reset(); // 0x00626718
-        DECOMP_NOINLINE void Clear(PlayerNo player); // 0x006266F8
-        DECOMP_NOINLINE void SetNextStage(PlayerNo player, stage::Name stage); // 0x0062667C
-        DECOMP_NOINLINE void SetSlot(PlayerNo player, u8 slot); // 0x006266B8
-        DECOMP_NOINLINE stage::Name GetNextStage(PlayerNo player) const; // 0x0075FA60
-        DECOMP_NOINLINE u8 GetSlot(PlayerNo player) const; // 0x0075FA98
+        Transitions(); // 0x00626754
+        void Reset(); // 0x00626718
+        void Clear(PlayerNo player); // 0x006266F8
+        void SetNextStage(PlayerNo player, stage::Name stage); // 0x0062667C
+        void SetSlot(PlayerNo player, u8 slot); // 0x006266B8
+        stage::Name GetNextStage(PlayerNo player) const; // 0x0075FA60
+        u8 GetSlot(PlayerNo player) const; // 0x0075FA98
 
         stage::Name nextStages[PLAYER_NO_MAX]; // 0x0
         u8 slots[PLAYER_NO_MAX];               // 0x4
@@ -57,10 +57,10 @@ public:
     // the guests: the transition that the host announced
     struct CurrentTransition
     {
-        DECOMP_NOINLINE CurrentTransition(); // 0x00626668
-        DECOMP_NOINLINE void Reset(); // 0x00626628
-        DECOMP_NOINLINE void Set(PlayerNo newPlayer, stage::Name newStage); // 0x0062663C
-        DECOMP_NOINLINE void Assign(const CurrentTransition& other); // 0x0062665C
+        CurrentTransition(); // 0x00626668
+        void Reset(); // 0x00626628
+        void Set(PlayerNo newPlayer, stage::Name newStage); // 0x0062663C
+        void Assign(const CurrentTransition& other); // 0x0062665C
 
         stage::Name stage; // 0x0
         PlayerNo player;   // 0x1
@@ -91,7 +91,7 @@ public:
     // the host puts the transition of the player into the line
     void RequestTransition(PlayerNo player, stage::Name stage); // 0x00622670
     void UpdateStageControl(PlayerNo player, bool control); // 0x0062287C | libgarden
-    DECOMP_NOINLINE void SetStage(PlayerNo player, stage::Name stage); // 0x006229E4 | libgarden
+    void SetStage(PlayerNo player, stage::Name stage); // 0x006229E4 | libgarden
     void SetStages(const MachineBitTable& players, stage::Name stage); // 0x00622A94
     void AddPlayer(PlayerNo player, stage::Name stage); // 0x00621F78
     void ClearCurrentTransition(); // 0x00626620

@@ -59,13 +59,13 @@ public:
     SoundVolumeMgr(); // 0x00128A5C
     virtual ~SoundVolumeMgr();
     // the faders, the ducking and the volumes of the players
-    virtual void calc() override; // 0x0027A03C slot 0x1C
+    virtual void calc(); // 0x0027A03C slot 0x1C
 
     // the players of the faders (after the sound archive player is there)
     void Initialize(); // 0x00279CAC
     void Finalize(); // 0x00279E8C
     // a ducking fader back to 1 (now: at once)
-    DECOMP_NOINLINE void EndDuck(const s32& index, bool now); // 0x00279C5C
+    void EndDuck(const s32& index, bool now); // 0x00279C5C
     void EndDuckDemo(); // 0x00279E70
     // ducking fader 6 with s_DemoDuckParam; the doubutsugo player is scaled by GROUP_ACT
     void StartDuckDemo(); // 0x00279E90
@@ -76,7 +76,7 @@ public:
     void UnpausePlayer(u32 player, s32 frames); // 0x00279FC4
     void SetPlayerVolume(u32 player, f32 volume, s32 frames); // 0x0027A328
     // the volume of the player (its volume before a pause while it is paused)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetPlayerVolume(u32 player) const // 0x0071ABA4
+    f32 GetPlayerVolume(u32 player) const // 0x0071ABA4
     {
         if (player >= PLAYER_NUM) {
             return 0.0f;

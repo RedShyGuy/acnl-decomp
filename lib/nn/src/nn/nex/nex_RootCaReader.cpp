@@ -5,7 +5,7 @@
 #include "nn/nex/nex_MemoryManager.h"
 #include "nn/nex/nex_String.h"
 
-#include <cstdio>
+#include <stdio.h>
 
 namespace nn {
 namespace nex {
@@ -84,7 +84,7 @@ bool nn::nex::RootCaReader::ReadImpl(nn::nex::qVector<unsigned char>* pCertifica
             return false;
         }
         qVector<u8>& certificate = pCertificates[i];
-        certificate.ResizeInline(static_cast<u32>(size), 0);
+        certificate.resize(static_cast<u32>(size), 0);
         s32 readSize;
         result = file.nn::fs::detail::FileBase::TryRead(&readSize, certificate.begin(), certificate.size());
         file.Finalize();
@@ -92,7 +92,7 @@ bool nn::nex::RootCaReader::ReadImpl(nn::nex::qVector<unsigned char>* pCertifica
             // (a message was logged: "Could not read shared content.")
             return false;
         }
-        certificate.ResizeInline(static_cast<u32>(readSize), 0);
+        certificate.resize(static_cast<u32>(readSize), 0);
         if (m_UsesCache) {
             GlobalVariables::s_pInstance->m_RootCaCache.insert(std::pair<const String, qVector<u8> >(String(ppNames[i]), certificate));
         }

@@ -31,8 +31,8 @@ void pead::ListImpl::clear()
     ListNode* node = mStartEnd.mNext;
     while (node != &mStartEnd) {
         ListNode* next = node->mNext;
-        node->mNext = nullptr;
-        node->mPrev = nullptr;
+        node->mNext = NULL;
+        node->mPrev = NULL;
         node = next;
     }
     mStartEnd.mNext = &mStartEnd;

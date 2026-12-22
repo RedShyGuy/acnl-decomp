@@ -42,8 +42,7 @@ nn::Result nn::fs::ipc::Directory::Read(s32* readCount, nn::fs::DirectoryEntry* 
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_READ;
     command[1] = count;
-    command[2] = WriteBufferDescriptor(count * sizeof(nn::fs::DirectoryEntry));
-    command[3] = reinterpret_cast<uptr>(entries);
+    nn::os::detail::SetIpcWriteBuffer(&command[2], entries, count * sizeof(nn::fs::DirectoryEntry));
     nn::Result result = nn::svc::SendSyncRequest(mSession);
     if (result.IsFailure()) {
         return result;

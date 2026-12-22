@@ -15,7 +15,7 @@ public:
     virtual ~PointFragmentLight(); // 0x004F0978 slot 0x00
     // 0x004F0954 (deleting dtor)
     // a point light at the origin; always true
-    bool Initialize(nw::os::IAllocator* allocator) override; // 0x004F0904 slot 0x14
+    bool Initialize(nw::os::IAllocator* allocator); // 0x004F0904 slot 0x14
 };
 ASSERT_SIZE(PointFragmentLight, 0x11C);
 } // namespace g3d

@@ -22,7 +22,7 @@ bool nw::snd::internal::ExternalSoundPlayer::AppendSound(BasicSound* pSound)
     // the sounds with a lower priority make room
     while (m_SoundList.size() >= m_PlayableCount) {
         BasicSound* pLowest = GetLowestPrioritySound();
-        if (pLowest == nullptr) {
+        if (pLowest == NULL) {
             return false;
         }
         if (priority < pLowest->CalcCurrentPlayerPriority()) {
@@ -45,7 +45,7 @@ bool nw::snd::internal::ExternalSoundPlayer::detail_CanPlaySound(int priority)
         return true;
     }
     BasicSound* pLowest = GetLowestPrioritySound();
-    if (pLowest == nullptr) {
+    if (pLowest == NULL) {
         return false;
     }
     return pLowest->CalcCurrentPlayerPriority() <= priority;
@@ -55,7 +55,7 @@ bool nw::snd::internal::ExternalSoundPlayer::detail_CanPlaySound(int priority)
 BasicSound* nw::snd::internal::ExternalSoundPlayer::GetLowestPrioritySound()
 {
     int lowest = 128;
-    BasicSound* pLowest = nullptr;
+    BasicSound* pLowest = NULL;
     for (SoundList::iterator it = m_SoundList.begin(); it != m_SoundList.end(); ++it) {
         BasicSound* pSound = SoundList::GetPointerFromNode(it.GetNode());
         const int priority = pSound->CalcCurrentPlayerPriority();

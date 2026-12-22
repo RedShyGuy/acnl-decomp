@@ -139,7 +139,7 @@ void sead::ptcl::PtclResource::unbind(ResourceBind* bind, bool reCreate, bool ki
     set->numEmitter = bind->numEmitter;
     set->name = bind->name;
     set->userData = bind->userData;
-    bind->setData = nullptr;
+    bind->setData = NULL;
     if (reCreate) {
         mSystem->reCreateEmitter(oldData, num, mResourceID, bind->emitterSetId, false);
     }
@@ -185,13 +185,13 @@ sead::ptcl::PtclResource::PtclResource(Heap* heap, void* data, s32 resId, PtclSy
         set->userData = setData->userData;
         set->field_0x24 = false;
         if (setData->emitterTblOffset == 0) {
-            set->emitterTbl = nullptr;
+            set->emitterTbl = NULL;
         } else {
             set->emitterTbl = reinterpret_cast<EmitterTblData*>(base + setData->emitterTblOffset);
             for (s32 j = 0; j < set->numEmitter; j++) {
                 EmitterTblData* emitter = &set->emitterTbl[j];
                 if (emitter->dataOffset == 0) {
-                    emitter->data = nullptr;
+                    emitter->data = NULL;
                     continue;
                 }
                 emitter->data = reinterpret_cast<SimpleEmitterData*>(base + emitter->dataOffset);

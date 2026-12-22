@@ -8,8 +8,8 @@ class Color4f
 {
 public:
     // black (from the two constants below, like the original)
-    DECOMP_EMIT_COPY Color4f() : r(cElementMin), g(cElementMin), b(cElementMin), a(cElementMax) {} // 0x0056B19C
-    constexpr Color4f(f32 r_, f32 g_, f32 b_, f32 a_) : r(r_), g(g_), b(b_), a(a_) {}
+    Color4f() : r(cElementMin), g(cElementMin), b(cElementMin), a(cElementMax) {} // 0x0056B19C
+    Color4f(f32 r_, f32 g_, f32 b_, f32 a_) : r(r_), g(g_), b(b_), a(a_) {}
 
     // clamps the components to [0, 1]
     void adjustOverflow_(); // 0x0055DFF8 | nintendogs:bytes [tier A]

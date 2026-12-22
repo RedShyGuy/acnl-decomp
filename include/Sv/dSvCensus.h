@@ -29,7 +29,7 @@ ASSERT_SIZE(SvCensusValue, 0x14);
 
 // The values of the census by their index (the order of the values in SvCensus; the census menu, its tables and the
 // event code use it)
-enum SvCensusValueId : u8 {
+enum SvCensusValueId {
     CENSUS_VALUE_BELLS_EARNED = 0,
     CENSUS_VALUE_ABD_BALANCE = 1,
     CENSUS_VALUE_BELLS_SPENT = 2,
@@ -422,118 +422,118 @@ struct SvCensus {
     // player and of all. Nothing changes in the Dream Suite (netgame::TYPE_DREAM). The values stay in [0, limit].
     // the values of a player are cleared (the player leaves the town)
     void ClearPlayer(u32 townSlot); // 0x006B59E8
-    DECOMP_NOINLINE void AddJunkCatchTotal(u32 index, s32 value); // 0x006B5BF0
-    DECOMP_NOINLINE void AddFishCatchTotal(u32 index, s32 value); // 0x006B5C4C
-    DECOMP_NOINLINE void AddInsectCatchTotal(u32 index, s32 value); // 0x006B5CA4
+    void AddJunkCatchTotal(u32 index, s32 value); // 0x006B5BF0
+    void AddFishCatchTotal(u32 index, s32 value); // 0x006B5C4C
+    void AddInsectCatchTotal(u32 index, s32 value); // 0x006B5CA4
     void ClearTotalBingoWins(); // 0x006B5CFC
     void ClearEggsGivenToZipper(); // 0x006B5D18
-    DECOMP_NOINLINE void AddSeaCreatureCatchTotal(u32 index, s32 value); // 0x006B5D34
-    DECOMP_NOINLINE void AddStreetPassVisitorsTotal(s32 value); // 0x006B5D90
-    DECOMP_NOINLINE void AddTreesCutDownTotal(s32 value); // 0x006B5DE0
+    void AddSeaCreatureCatchTotal(u32 index, s32 value); // 0x006B5D34
+    void AddStreetPassVisitorsTotal(s32 value); // 0x006B5D90
+    void AddTreesCutDownTotal(s32 value); // 0x006B5DE0
     void ClearPartyPoppersPoppedAtNewYears(); // 0x006B5E30
     void ClearHarvestFestivalCoursesDone(); // 0x006B5E4C
     void ClearSnowmenBuiltByYouInTown(); // 0x006B5E68
-    DECOMP_NOINLINE void AddJobsAtTheRoostTotal(s32 value); // 0x006B5E84
-    DECOMP_NOINLINE void AddDjkkVisitsTotal(s32 value); // 0x006B5ED4
-    DECOMP_NOINLINE void AddPlayedHideAndSeekTotal(s32 value); // 0x006B5F24
-    DECOMP_NOINLINE void AddHelpedGulliverTotal(s32 value); // 0x006B5F74
-    DECOMP_NOINLINE void AddFlowersPlantedTotal(s32 value); // 0x006B5FC4
-    DECOMP_NOINLINE void AddLettersSentTotal(s32 value); // 0x006B6014
-    DECOMP_NOINLINE void AddTourVisitsTotal(s32 value); // 0x006B6064
-    DECOMP_NOINLINE void AddWeedsPulledTotal(s32 value); // 0x006B60B4
-    DECOMP_NOINLINE void AddAmiiboScannedTotal(s32 value); // 0x006B6104
+    void AddJobsAtTheRoostTotal(s32 value); // 0x006B5E84
+    void AddDjkkVisitsTotal(s32 value); // 0x006B5ED4
+    void AddPlayedHideAndSeekTotal(s32 value); // 0x006B5F24
+    void AddHelpedGulliverTotal(s32 value); // 0x006B5F74
+    void AddFlowersPlantedTotal(s32 value); // 0x006B5FC4
+    void AddLettersSentTotal(s32 value); // 0x006B6014
+    void AddTourVisitsTotal(s32 value); // 0x006B6064
+    void AddWeedsPulledTotal(s32 value); // 0x006B60B4
+    void AddAmiiboScannedTotal(s32 value); // 0x006B6104
     void ClearFestivalFeathersCaught(); // 0x006B6154
     void ClearFireworkDesignsGivenToIsabelle(); // 0x006B6170
-    DECOMP_NOINLINE void AddEarnedBadgesTotal(s32 value); // 0x006B61A0
-    DECOMP_NOINLINE void AddTotalBingoWinsTotal(s32 value); // 0x006B61F0
-    DECOMP_NOINLINE void AddHelpedKatieTravelTotal(s32 value); // 0x006B6240
-    DECOMP_NOINLINE void AddBellsEarnedTotal(s32 value); // 0x006B6290
-    DECOMP_NOINLINE void AddTreesPlantedTotal(s32 value); // 0x006B62E0
-    DECOMP_NOINLINE void AddShampoodleVisitsTotal(s32 value); // 0x006B6330
-    DECOMP_NOINLINE void AddShrunkSketchesAttendedTotal(s32 value); // 0x006B6380
-    DECOMP_NOINLINE void AddTownsVisitedTotal(s32 value); // 0x006B63D0
+    void AddEarnedBadgesTotal(s32 value); // 0x006B61A0
+    void AddTotalBingoWinsTotal(s32 value); // 0x006B61F0
+    void AddHelpedKatieTravelTotal(s32 value); // 0x006B6240
+    void AddBellsEarnedTotal(s32 value); // 0x006B6290
+    void AddTreesPlantedTotal(s32 value); // 0x006B62E0
+    void AddShampoodleVisitsTotal(s32 value); // 0x006B6330
+    void AddShrunkSketchesAttendedTotal(s32 value); // 0x006B6380
+    void AddTownsVisitedTotal(s32 value); // 0x006B63D0
     void ClearFoundImposterBlanca(); // 0x006B6420
     void ClearGivenToyDayPresents(); // 0x006B643C
     void ClearReceivedCandyOnHalloween(); // 0x006B6458
     void AddJunkCatch(u32 index, s32 value); // 0x006B6474
     void AddFishCatch(u32 index, s32 value); // 0x006B64FC
-    DECOMP_NOINLINE void AddSeaCreaturesCaughtTotal(s32 value); // 0x006B657C
-    DECOMP_NOINLINE void AddEggsGivenToZipperTotal(s32 value); // 0x006B65CC
-    DECOMP_NOINLINE void AddMeowCouponsEarnedTotal(s32 value); // 0x006B661C
-    DECOMP_NOINLINE void AddIslandVisitsTotal(s32 value); // 0x006B666C
-    DECOMP_NOINLINE void AddShootingStarWishesTotal(s32 value); // 0x006B66BC
-    DECOMP_NOINLINE void AddSaharaRedecorationsTotal(s32 value); // 0x006B670C
-    DECOMP_NOINLINE void AddFurnitureCustomizedTotal(s32 value); // 0x006B675C
-    DECOMP_NOINLINE void AddAbdBalanceTotal(s32 value); // 0x006B67AC
-    DECOMP_NOINLINE void AddMeowCouponsSpentTotal(s32 value); // 0x006B67FC
-    DECOMP_NOINLINE void AddBalloonsPoppedTotal(s32 value); // 0x006B684C
-    DECOMP_NOINLINE void AddNpcPicturesReceivedTotal(s32 value); // 0x006B689C
+    void AddSeaCreaturesCaughtTotal(s32 value); // 0x006B657C
+    void AddEggsGivenToZipperTotal(s32 value); // 0x006B65CC
+    void AddMeowCouponsEarnedTotal(s32 value); // 0x006B661C
+    void AddIslandVisitsTotal(s32 value); // 0x006B666C
+    void AddShootingStarWishesTotal(s32 value); // 0x006B66BC
+    void AddSaharaRedecorationsTotal(s32 value); // 0x006B670C
+    void AddFurnitureCustomizedTotal(s32 value); // 0x006B675C
+    void AddAbdBalanceTotal(s32 value); // 0x006B67AC
+    void AddMeowCouponsSpentTotal(s32 value); // 0x006B67FC
+    void AddBalloonsPoppedTotal(s32 value); // 0x006B684C
+    void AddNpcPicturesReceivedTotal(s32 value); // 0x006B689C
     // (outside the census code, in the area of the fruit trees)
     void AddPerfectFruitGrownTotal(s32 value); // 0x002FE758
     void AddFruitGrownTotal(s32 value); // 0x002FE7A8
     void AddFruitsGrownOnTheBeachTotal(s32 value); // 0x002FE7F8
-    DECOMP_NOINLINE void AddPartyPoppersPoppedAtNewYearsTotal(s32 value); // 0x006B68EC
-    DECOMP_NOINLINE void AddFishCaughtTotal(s32 value); // 0x006B693C
-    DECOMP_NOINLINE void AddHarvestFestivalCoursesDoneTotal(s32 value); // 0x006B698C
-    DECOMP_NOINLINE void AddBoughtArtAtReddsTotal(s32 value); // 0x006B69DC
-    DECOMP_NOINLINE void AddPublicWorkExpensesTotal(s32 value); // 0x006B6A2C
-    DECOMP_NOINLINE void AddResetSurveillanceCenterVisitsTotal(s32 value); // 0x006B6A7C
-    DECOMP_NOINLINE void AddScallopsGivenToPascalTotal(s32 value); // 0x006B6ACC
-    DECOMP_NOINLINE void AddRecycleShopEarningsTotal(s32 value); // 0x006B6B1C
-    DECOMP_NOINLINE void AddSnowmenBuiltByYouInTownTotal(s32 value); // 0x006B6B6C
-    DECOMP_NOINLINE void AddTownVisitorsTotal(s32 value); // 0x006B6BBC
+    void AddPartyPoppersPoppedAtNewYearsTotal(s32 value); // 0x006B68EC
+    void AddFishCaughtTotal(s32 value); // 0x006B693C
+    void AddHarvestFestivalCoursesDoneTotal(s32 value); // 0x006B698C
+    void AddBoughtArtAtReddsTotal(s32 value); // 0x006B69DC
+    void AddPublicWorkExpensesTotal(s32 value); // 0x006B6A2C
+    void AddResetSurveillanceCenterVisitsTotal(s32 value); // 0x006B6A7C
+    void AddScallopsGivenToPascalTotal(s32 value); // 0x006B6ACC
+    void AddRecycleShopEarningsTotal(s32 value); // 0x006B6B1C
+    void AddSnowmenBuiltByYouInTownTotal(s32 value); // 0x006B6B6C
+    void AddTownVisitorsTotal(s32 value); // 0x006B6BBC
     void ClearTourneyFishCaught(); // 0x006B6C0C
     void AddInsectCatch(u32 index, s32 value); // 0x006B6C28
-    DECOMP_NOINLINE void AddBlueRosesCreatedTotal(s32 value); // 0x006B6CA8
-    DECOMP_NOINLINE void AddFestivalFeathersCaughtTotal(s32 value); // 0x006B6CF8
-    DECOMP_NOINLINE void AddBugsCaughtTotal(s32 value); // 0x006B6D48
-    DECOMP_NOINLINE void AddDreamTownsVisitedTotal(s32 value); // 0x006B6D98
-    DECOMP_NOINLINE void AddFireworkDesignsGivenToIsabelleTotal(s32 value); // 0x006B6DE8
-    DECOMP_NOINLINE void AddGoldenRosesCreatedTotal(s32 value); // 0x006B6E38
-    DECOMP_NOINLINE void AddUnk0x550Total(s32 value); // 0x006B6E88
-    DECOMP_NOINLINE void AddKicksExpensesTotal(s32 value); // 0x006B6ED8
-    DECOMP_NOINLINE void AddKkSliderConcertsAttendedTotal(s32 value); // 0x006B6F28
-    DECOMP_NOINLINE void AddFlowersWateredTotal(s32 value); // 0x006B6F78
+    void AddBlueRosesCreatedTotal(s32 value); // 0x006B6CA8
+    void AddFestivalFeathersCaughtTotal(s32 value); // 0x006B6CF8
+    void AddBugsCaughtTotal(s32 value); // 0x006B6D48
+    void AddDreamTownsVisitedTotal(s32 value); // 0x006B6D98
+    void AddFireworkDesignsGivenToIsabelleTotal(s32 value); // 0x006B6DE8
+    void AddGoldenRosesCreatedTotal(s32 value); // 0x006B6E38
+    void AddUnk0x550Total(s32 value); // 0x006B6E88
+    void AddKicksExpensesTotal(s32 value); // 0x006B6ED8
+    void AddKkSliderConcertsAttendedTotal(s32 value); // 0x006B6F28
+    void AddFlowersWateredTotal(s32 value); // 0x006B6F78
     void ClearTourneyInsectCaught(); // 0x006B6FC8
-    DECOMP_NOINLINE void AddFossilsAnalyzedTotal(s32 value); // 0x006B6FE4
-    DECOMP_NOINLINE void AddFoundImposterBlancaTotal(s32 value); // 0x006B7034
-    DECOMP_NOINLINE void AddGivenToyDayPresentsTotal(s32 value); // 0x006B7084
-    DECOMP_NOINLINE void AddProDesignsCreatedTotal(s32 value); // 0x006B70D4
-    DECOMP_NOINLINE void AddReceivedCandyOnHalloweenTotal(s32 value); // 0x006B7124
+    void AddFossilsAnalyzedTotal(s32 value); // 0x006B6FE4
+    void AddFoundImposterBlancaTotal(s32 value); // 0x006B7034
+    void AddGivenToyDayPresentsTotal(s32 value); // 0x006B7084
+    void AddProDesignsCreatedTotal(s32 value); // 0x006B70D4
+    void AddReceivedCandyOnHalloweenTotal(s32 value); // 0x006B7124
     void AddBellsEarnedForSlot(u32 townSlot, s32 value); // 0x006B7174
-    DECOMP_NOINLINE void AddGraciesExpensesTotal(s32 value); // 0x006B71DC
+    void AddGraciesExpensesTotal(s32 value); // 0x006B71DC
     void SetEarnedBadgesForSlot(u32 townSlot, s32 value); // 0x006B722C
     void AddSeaCreatureCatch(u32 index, s32 value); // 0x006B7280
-    DECOMP_NOINLINE void AddTurnipsBoughtTotal(s32 value); // 0x006B7308
+    void AddTurnipsBoughtTotal(s32 value); // 0x006B7308
     void AddMeowCouponsEarnedForSlot(u32 townSlot, s32 value); // 0x006B7358
     void AddTreesCutDown(s32 value); // 0x006B73C0
-    DECOMP_NOINLINE void AddUnk0x62CTotal(s32 value); // 0x006B7434
-    DECOMP_NOINLINE void AddLoanPaidTotal(s32 value); // 0x006B7484
-    DECOMP_NOINLINE void AddAbleSistersExpensesTotal(s32 value); // 0x006B74D4
+    void AddUnk0x62CTotal(s32 value); // 0x006B7434
+    void AddLoanPaidTotal(s32 value); // 0x006B7484
+    void AddAbleSistersExpensesTotal(s32 value); // 0x006B74D4
     void SetPublicWorksBuiltTotal(s32 value); // 0x006B7524
     void SetAbdBalanceForSlot(u32 townSlot, s32 value); // 0x006B7558
     void AddJobsAtTheRoost(s32 value); // 0x006B75AC
-    DECOMP_NOINLINE void AddBellsSpentTotal(s32 value); // 0x006B7620
+    void AddBellsSpentTotal(s32 value); // 0x006B7620
     void AddDjkkVisits(s32 value); // 0x006B7670
-    DECOMP_NOINLINE void AddTourneyFishCaughtTotal(s32 value); // 0x006B76E4
+    void AddTourneyFishCaughtTotal(s32 value); // 0x006B76E4
     void AddPlayedHideAndSeek(s32 value); // 0x006B7734
-    DECOMP_NOINLINE void AddTownInitiativesCompletedTotal(s32 value); // 0x006B77A8
-    DECOMP_NOINLINE void AddLostItemsGivenBackTotal(s32 value); // 0x006B77F8
+    void AddTownInitiativesCompletedTotal(s32 value); // 0x006B77A8
+    void AddLostItemsGivenBackTotal(s32 value); // 0x006B77F8
     void AddHelpedGulliver(s32 value); // 0x006B7848
     void AddFlowersPlanted(s32 value); // 0x006B78BC
-    DECOMP_NOINLINE void AddTurnipsSoldTotal(s32 value); // 0x006B7930
+    void AddTurnipsSoldTotal(s32 value); // 0x006B7930
     void AddLettersSent(s32 value); // 0x006B7980
-    DECOMP_NOINLINE void AddKatrinaVisitsTotal(s32 value); // 0x006B79F4
-    DECOMP_NOINLINE void AddSnowflakesCaughtTotal(s32 value); // 0x006B7A44
-    DECOMP_NOINLINE void AddUnk0x564Total(s32 value); // 0x006B7A94
+    void AddKatrinaVisitsTotal(s32 value); // 0x006B79F4
+    void AddSnowflakesCaughtTotal(s32 value); // 0x006B7A44
+    void AddUnk0x564Total(s32 value); // 0x006B7A94
     void AddTourVisits(s32 value); // 0x006B7AE4
-    DECOMP_NOINLINE void AddYouVisitedVillagersTotal(s32 value); // 0x006B7B58
+    void AddYouVisitedVillagersTotal(s32 value); // 0x006B7B58
     void AddWeedsPulled(s32 value); // 0x006B7BA8
     void AddAmiiboScanned(s32 value); // 0x006B7C1C
     void AddTotalBingoWins(s32 value); // 0x006B7C90
-    DECOMP_NOINLINE void AddTurnipExpensesTotal(s32 value); // 0x006B7D04
-    DECOMP_NOINLINE void AddTourneyInsectCaughtTotal(s32 value); // 0x006B7D54
-    DECOMP_NOINLINE void AddVillagersVisitedYouTotal(s32 value); // 0x006B7DA4
+    void AddTurnipExpensesTotal(s32 value); // 0x006B7D04
+    void AddTourneyInsectCaughtTotal(s32 value); // 0x006B7D54
+    void AddVillagersVisitedYouTotal(s32 value); // 0x006B7DA4
     void AddFireworkDesignsGivenToIsabelleForSlot(u32 townSlot, s32 value); // 0x006B7DF4
     void AddHelpedKatieTravel(s32 value); // 0x006B7E5C
     void AddBellsEarned(s32 value); // 0x006B7ED0
@@ -549,14 +549,14 @@ struct SvCensus {
     void AddShootingStarWishes(s32 value); // 0x006B8348
     void AddSaharaRedecorations(s32 value); // 0x006B83BC
     void AddFurnitureCustomized(s32 value); // 0x006B8430
-    DECOMP_NOINLINE void AddTurnipProfitsTotal(s32 value); // 0x006B84A4
-    DECOMP_NOINLINE void AddGardeningShopExpensesTotal(s32 value); // 0x006B84F4
-    DECOMP_NOINLINE void AddNooklingsExpensesTotal(s32 value); // 0x006B8544
+    void AddTurnipProfitsTotal(s32 value); // 0x006B84A4
+    void AddGardeningShopExpensesTotal(s32 value); // 0x006B84F4
+    void AddNooklingsExpensesTotal(s32 value); // 0x006B8544
     void AddMeowCouponsSpent(s32 value); // 0x006B8594
     void SetAbdBalance(s32 value); // 0x006B8608
     void AddBalloonsPopped(s32 value); // 0x006B866C
     void AddPartyPoppersPoppedAtNewYears(s32 value); // 0x006B86E0
-    DECOMP_NOINLINE void AddFamousMushroomsEatenTotal(s32 value); // 0x006B8754
+    void AddFamousMushroomsEatenTotal(s32 value); // 0x006B8754
     void AddFishCaught(s32 value); // 0x006B87A4
     void AddHarvestFestivalCoursesDone(s32 value); // 0x006B8818
     void AddBoughtArtAtRedds(s32 value); // 0x006B888C
@@ -605,196 +605,196 @@ struct SvCensus {
 
     // the getters of the values (copies in the shared area; names are ours): Get<Value>Total, Get<Value>ForSlot(town slot)
     // and Get<Value> (the current player, SvGetCurrentTownSlot); signed like in the original (the census menu tests > 0)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetStreetPassVisitorsTotal() const { return streetPassVisitors.totalPlayerStat; } // 0x007680D4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTreesCutDownTotal() const { return treesCutDown.totalPlayerStat; } // 0x007680DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetJobsAtTheRoostTotal() const { return jobsAtTheRoost.totalPlayerStat; } // 0x007680E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDjkkVisitsTotal() const { return djkkVisits.totalPlayerStat; } // 0x007680EC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPlayedHideAndSeekTotal() const { return playedHideAndSeek.totalPlayerStat; } // 0x007680F4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedGulliverTotal() const { return helpedGulliver.totalPlayerStat; } // 0x007680FC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFlowersPlantedTotal() const { return flowersPlanted.totalPlayerStat; } // 0x00768104
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLettersSentTotal() const { return lettersSent.totalPlayerStat; } // 0x0076810C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourVisitsTotal() const { return tourVisits.totalPlayerStat; } // 0x00768114
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetWeedsPulledTotal() const { return weedsPulled.totalPlayerStat; } // 0x0076811C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAmiiboScannedTotal() const { return amiiboScanned.totalPlayerStat; } // 0x00768124
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetEarnedBadgesTotal() const { return earnedBadges.totalPlayerStat; } // 0x0076812C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTotalBingoWinsTotal() const { return totalBingoWins.totalPlayerStat; } // 0x00768134
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedKatieTravelTotal() const { return helpedKatieTravel.totalPlayerStat; } // 0x0076813C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBellsEarnedTotal() const { return bellsEarned.totalPlayerStat; } // 0x00768144
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTreesPlantedTotal() const { return treesPlanted.totalPlayerStat; } // 0x0076814C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShampoodleVisitsTotal() const { return shampoodleVisits.totalPlayerStat; } // 0x00768154
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShrunkSketchesAttendedTotal() const { return shrunkSketchesAttended.totalPlayerStat; } // 0x0076815C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownsVisitedTotal() const { return townsVisited.totalPlayerStat; } // 0x00768164
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSeaCreaturesCaughtTotal() const { return seaCreaturesCaught.totalPlayerStat; } // 0x0076816C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetEggsGivenToZipperTotal() const { return eggsGivenToZipper.totalPlayerStat; } // 0x00768174
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMeowCouponsEarnedTotal() const { return meowCouponsEarned.totalPlayerStat; } // 0x0076817C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetIslandVisitsTotal() const { return islandVisits.totalPlayerStat; } // 0x00768184
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShootingStarWishesTotal() const { return shootingStarWishes.totalPlayerStat; } // 0x0076818C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSaharaRedecorationsTotal() const { return saharaRedecorations.totalPlayerStat; } // 0x00768194
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFurnitureCustomizedTotal() const { return furnitureCustomized.totalPlayerStat; } // 0x0076819C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAbdBalanceTotal() const { return abdBalance.totalPlayerStat; } // 0x007681A4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMeowCouponsSpentTotal() const { return meowCouponsSpent.totalPlayerStat; } // 0x007681AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBalloonsPoppedTotal() const { return balloonsPopped.totalPlayerStat; } // 0x007681B4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNpcPicturesReceivedTotal() const { return npcPicturesReceived.totalPlayerStat; } // 0x007681BC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPartyPoppersPoppedAtNewYearsTotal() const { return partyPoppersPoppedAtNewYears.totalPlayerStat; } // 0x007681C4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFishCaughtTotal() const { return fishCaught.totalPlayerStat; } // 0x007681CC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHarvestFestivalCoursesDoneTotal() const { return harvestFestivalCoursesDone.totalPlayerStat; } // 0x007681D4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTreesCutDownForSlot(u32 townSlot) const { return treesCutDown.playerStats[townSlot]; } // 0x007681DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBoughtArtAtReddsTotal() const { return boughtArtAtRedds.totalPlayerStat; } // 0x007681E8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPublicWorkExpensesTotal() const { return publicWorkExpenses.totalPlayerStat; } // 0x007681F0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetResetSurveillanceCenterVisitsTotal() const { return resetSurveillanceCenterVisits.totalPlayerStat; } // 0x007681F8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetScallopsGivenToPascalTotal() const { return scallopsGivenToPascal.totalPlayerStat; } // 0x00768200
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetRecycleShopEarningsTotal() const { return recycleShopEarnings.totalPlayerStat; } // 0x00768208
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSnowmenBuiltByYouInTownTotal() const { return snowmenBuiltByYouInTown.totalPlayerStat; } // 0x00768210
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownVisitorsTotal() const { return townVisitors.totalPlayerStat; } // 0x00768218
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBlueRosesCreatedTotal() const { return blueRosesCreated.totalPlayerStat; } // 0x00768220
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetJobsAtTheRoostForSlot(u32 townSlot) const { return jobsAtTheRoost.playerStats[townSlot]; } // 0x00768228
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFestivalFeathersCaughtTotal() const { return festivalFeathersCaught.totalPlayerStat; } // 0x00768234
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBugsCaughtTotal() const { return bugsCaught.totalPlayerStat; } // 0x0076823C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDjkkVisitsForSlot(u32 townSlot) const { return djkkVisits.playerStats[townSlot]; } // 0x00768244
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDreamTownsVisitedTotal() const { return dreamTownsVisited.totalPlayerStat; } // 0x00768250
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFireworkDesignsGivenToIsabelleTotal() const { return fireworkDesignsGivenToIsabelle.totalPlayerStat; } // 0x00768258
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGoldenRosesCreatedTotal() const { return goldenRosesCreated.totalPlayerStat; } // 0x00768260
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPlayedHideAndSeekForSlot(u32 townSlot) const { return playedHideAndSeek.playerStats[townSlot]; } // 0x00768268
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x550Total() const { return unk_0x550.totalPlayerStat; } // 0x00768274
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedGulliverForSlot(u32 townSlot) const { return helpedGulliver.playerStats[townSlot]; } // 0x0076827C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFlowersPlantedForSlot(u32 townSlot) const { return flowersPlanted.playerStats[townSlot]; } // 0x00768288
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLettersSentForSlot(u32 townSlot) const { return lettersSent.playerStats[townSlot]; } // 0x00768294
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKicksExpensesTotal() const { return kicksExpenses.totalPlayerStat; } // 0x007682A0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKkSliderConcertsAttendedTotal() const { return kkSliderConcertsAttended.totalPlayerStat; } // 0x007682A8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourVisitsForSlot(u32 townSlot) const { return tourVisits.playerStats[townSlot]; } // 0x007682B0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFlowersWateredTotal() const { return flowersWatered.totalPlayerStat; } // 0x007682BC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetWeedsPulledForSlot(u32 townSlot) const { return weedsPulled.playerStats[townSlot]; } // 0x007682C4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAmiiboScannedForSlot(u32 townSlot) const { return amiiboScanned.playerStats[townSlot]; } // 0x007682D0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFossilsAnalyzedTotal() const { return fossilsAnalyzed.totalPlayerStat; } // 0x007682DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFoundImposterBlancaTotal() const { return foundImposterBlanca.totalPlayerStat; } // 0x007682E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetEarnedBadgesForSlot(u32 townSlot) const { return earnedBadges.playerStats[townSlot]; } // 0x007682EC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTotalBingoWinsForSlot(u32 townSlot) const { return totalBingoWins.playerStats[townSlot]; } // 0x007682F8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGivenToyDayPresentsTotal() const { return givenToyDayPresents.totalPlayerStat; } // 0x00768304
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetProDesignsCreatedTotal() const { return proDesignsCreated.totalPlayerStat; } // 0x0076830C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPerfectFruitGrownTotal() const { return perfectFruitGrown.totalPlayerStat; } // 0x00768314
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetReceivedCandyOnHalloweenTotal() const { return receivedCandyOnHalloween.totalPlayerStat; } // 0x0076831C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedKatieTravelForSlot(u32 townSlot) const { return helpedKatieTravel.playerStats[townSlot]; } // 0x00768324
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBellsEarnedForSlot(u32 townSlot) const { return bellsEarned.playerStats[townSlot]; } // 0x00768330
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTreesPlantedForSlot(u32 townSlot) const { return treesPlanted.playerStats[townSlot]; } // 0x0076833C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShampoodleVisitsForSlot(u32 townSlot) const { return shampoodleVisits.playerStats[townSlot]; } // 0x00768348
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGraciesExpensesTotal() const { return graciesExpenses.totalPlayerStat; } // 0x00768354
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShrunkSketchesAttendedForSlot(u32 townSlot) const { return shrunkSketchesAttended.playerStats[townSlot]; } // 0x0076835C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownsVisitedForSlot(u32 townSlot) const { return townsVisited.playerStats[townSlot]; } // 0x00768368
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipsBoughtTotal() const { return turnipsBought.totalPlayerStat; } // 0x00768374
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSeaCreaturesCaughtForSlot(u32 townSlot) const { return seaCreaturesCaught.playerStats[townSlot]; } // 0x0076837C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetEggsGivenToZipperForSlot(u32 townSlot) const { return eggsGivenToZipper.playerStats[townSlot]; } // 0x00768388
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMeowCouponsEarnedForSlot(u32 townSlot) const { return meowCouponsEarned.playerStats[townSlot]; } // 0x00768394
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetIslandVisitsForSlot(u32 townSlot) const { return islandVisits.playerStats[townSlot]; } // 0x007683A0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShootingStarWishesForSlot(u32 townSlot) const { return shootingStarWishes.playerStats[townSlot]; } // 0x007683AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPublicWorksBuiltTotal() const { return publicWorksBuilt.totalPlayerStat; } // 0x007683B8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x62CTotal() const { return unk_0x62C.totalPlayerStat; } // 0x007683C0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLoanPaidTotal() const { return loanPaid.totalPlayerStat; } // 0x007683C8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSaharaRedecorationsForSlot(u32 townSlot) const { return saharaRedecorations.playerStats[townSlot]; } // 0x007683D0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFurnitureCustomizedForSlot(u32 townSlot) const { return furnitureCustomized.playerStats[townSlot]; } // 0x007683DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAbdBalanceForSlot(u32 townSlot) const { return abdBalance.playerStats[townSlot]; } // 0x007683E8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAbleSistersExpensesTotal() const { return ableSistersExpenses.totalPlayerStat; } // 0x007683F4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetMeowCouponsSpentForSlot(u32 townSlot) const { return meowCouponsSpent.playerStats[townSlot]; } // 0x007683FC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBalloonsPoppedForSlot(u32 townSlot) const { return balloonsPopped.playerStats[townSlot]; } // 0x00768408
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNpcPicturesReceivedForSlot(u32 townSlot) const { return npcPicturesReceived.playerStats[townSlot]; } // 0x00768414
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetJobsAtTheRoost() const { return jobsAtTheRoost.playerStats[SvGetCurrentTownSlot()]; } // 0x00768420
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBellsSpentTotal() const { return bellsSpent.totalPlayerStat; } // 0x00768438
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPartyPoppersPoppedAtNewYearsForSlot(u32 townSlot) const { return partyPoppersPoppedAtNewYears.playerStats[townSlot]; } // 0x00768440
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDjkkVisits() const { return djkkVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076844C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourneyFishCaughtTotal() const { return tourneyFishCaught.totalPlayerStat; } // 0x00768464
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFishCaughtForSlot(u32 townSlot) const { return fishCaught.playerStats[townSlot]; } // 0x0076846C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHarvestFestivalCoursesDoneForSlot(u32 townSlot) const { return harvestFestivalCoursesDone.playerStats[townSlot]; } // 0x00768478
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPlayedHideAndSeek() const { return playedHideAndSeek.playerStats[SvGetCurrentTownSlot()]; } // 0x00768484
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownInitiativesCompletedTotal() const { return townInitiativesCompleted.totalPlayerStat; } // 0x0076849C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLostItemsGivenBackTotal() const { return lostItemsGivenBack.totalPlayerStat; } // 0x007684A4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFruitsGrownOnTheBeachTotal() const { return fruitsGrownOnTheBeach.totalPlayerStat; } // 0x007684AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBoughtArtAtReddsForSlot(u32 townSlot) const { return boughtArtAtRedds.playerStats[townSlot]; } // 0x007684B4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedGulliver() const { return helpedGulliver.playerStats[SvGetCurrentTownSlot()]; } // 0x007684C0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetPublicWorkExpensesForSlot(u32 townSlot) const { return publicWorkExpenses.playerStats[townSlot]; } // 0x007684D8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetResetSurveillanceCenterVisitsForSlot(u32 townSlot) const { return resetSurveillanceCenterVisits.playerStats[townSlot]; } // 0x007684E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetScallopsGivenToPascalForSlot(u32 townSlot) const { return scallopsGivenToPascal.playerStats[townSlot]; } // 0x007684F0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipsSoldTotal() const { return turnipsSold.totalPlayerStat; } // 0x007684FC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetRecycleShopEarningsForSlot(u32 townSlot) const { return recycleShopEarnings.playerStats[townSlot]; } // 0x00768504
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLettersSent() const { return lettersSent.playerStats[SvGetCurrentTownSlot()]; } // 0x00768510
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKatrinaVisitsTotal() const { return katrinaVisits.totalPlayerStat; } // 0x00768528
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSnowflakesCaughtTotal() const { return snowflakesCaught.totalPlayerStat; } // 0x00768530
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSnowmenBuiltByYouInTownForSlot(u32 townSlot) const { return snowmenBuiltByYouInTown.playerStats[townSlot]; } // 0x00768538
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x564Total() const { return unk_0x564.totalPlayerStat; } // 0x00768544
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourVisits() const { return tourVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076854C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetYouVisitedVillagersTotal() const { return youVisitedVillagers.totalPlayerStat; } // 0x00768564
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownVisitorsForSlot(u32 townSlot) const { return townVisitors.playerStats[townSlot]; } // 0x0076856C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAmiiboScanned() const { return amiiboScanned.playerStats[SvGetCurrentTownSlot()]; } // 0x00768578
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetEarnedBadges() const { return earnedBadges.playerStats[SvGetCurrentTownSlot()]; } // 0x00768590
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTotalBingoWins() const { return totalBingoWins.playerStats[SvGetCurrentTownSlot()]; } // 0x007685A8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipExpensesTotal() const { return turnipExpenses.totalPlayerStat; } // 0x007685C0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFestivalFeathersCaughtForSlot(u32 townSlot) const { return festivalFeathersCaught.playerStats[townSlot]; } // 0x007685C8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourneyInsectCaughtTotal() const { return tourneyInsectCaught.totalPlayerStat; } // 0x007685D4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBugsCaughtForSlot(u32 townSlot) const { return bugsCaught.playerStats[townSlot]; } // 0x007685DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetVillagersVisitedYouTotal() const { return villagersVisitedYou.totalPlayerStat; } // 0x007685E8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDreamTownsVisitedForSlot(u32 townSlot) const { return dreamTownsVisited.playerStats[townSlot]; } // 0x007685F0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFireworkDesignsGivenToIsabelleForSlot(u32 townSlot) const { return fireworkDesignsGivenToIsabelle.playerStats[townSlot]; } // 0x007685FC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetHelpedKatieTravel() const { return helpedKatieTravel.playerStats[SvGetCurrentTownSlot()]; } // 0x00768608
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x550ForSlot(u32 townSlot) const { return unk_0x550.playerStats[townSlot]; } // 0x00768620
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShampoodleVisits() const { return shampoodleVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076862C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKicksExpensesForSlot(u32 townSlot) const { return kicksExpenses.playerStats[townSlot]; } // 0x00768644
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShrunkSketchesAttended() const { return shrunkSketchesAttended.playerStats[SvGetCurrentTownSlot()]; } // 0x00768650
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFruitGrownTotal() const { return fruitGrown.totalPlayerStat; } // 0x00768668
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKkSliderConcertsAttendedForSlot(u32 townSlot) const { return kkSliderConcertsAttended.playerStats[townSlot]; } // 0x00768670
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownsVisited() const { return townsVisited.playerStats[SvGetCurrentTownSlot()]; } // 0x0076867C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFlowersWateredForSlot(u32 townSlot) const { return flowersWatered.playerStats[townSlot]; } // 0x00768694
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFossilsAnalyzedForSlot(u32 townSlot) const { return fossilsAnalyzed.playerStats[townSlot]; } // 0x007686A0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFoundImposterBlancaForSlot(u32 townSlot) const { return foundImposterBlanca.playerStats[townSlot]; } // 0x007686AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGivenToyDayPresentsForSlot(u32 townSlot) const { return givenToyDayPresents.playerStats[townSlot]; } // 0x007686B8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetProDesignsCreatedForSlot(u32 townSlot) const { return proDesignsCreated.playerStats[townSlot]; } // 0x007686C4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetReceivedCandyOnHalloweenForSlot(u32 townSlot) const { return receivedCandyOnHalloween.playerStats[townSlot]; } // 0x007686D0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetIslandVisits() const { return islandVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x007686DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetShootingStarWishes() const { return shootingStarWishes.playerStats[SvGetCurrentTownSlot()]; } // 0x007686F4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSaharaRedecorations() const { return saharaRedecorations.playerStats[SvGetCurrentTownSlot()]; } // 0x0076870C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFurnitureCustomized() const { return furnitureCustomized.playerStats[SvGetCurrentTownSlot()]; } // 0x00768724
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipProfitsTotal() const { return turnipProfits.totalPlayerStat; } // 0x0076873C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGardeningShopExpensesTotal() const { return gardeningShopExpenses.totalPlayerStat; } // 0x00768744
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGraciesExpensesForSlot(u32 townSlot) const { return graciesExpenses.playerStats[townSlot]; } // 0x0076874C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNooklingsExpensesTotal() const { return nooklingsExpenses.totalPlayerStat; } // 0x00768758
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBalloonsPopped() const { return balloonsPopped.playerStats[SvGetCurrentTownSlot()]; } // 0x00768760
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNpcPicturesReceived() const { return npcPicturesReceived.playerStats[SvGetCurrentTownSlot()]; } // 0x00768778
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipsBoughtForSlot(u32 townSlot) const { return turnipsBought.playerStats[townSlot]; } // 0x00768790
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFamousMushroomsEatenTotal() const { return famousMushroomsEaten.totalPlayerStat; } // 0x0076879C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBoughtArtAtRedds() const { return boughtArtAtRedds.playerStats[SvGetCurrentTownSlot()]; } // 0x007687A4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLoanPaidForSlot(u32 townSlot) const { return loanPaid.playerStats[townSlot]; } // 0x007687BC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetResetSurveillanceCenterVisits() const { return resetSurveillanceCenterVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x007687C8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetScallopsGivenToPascal() const { return scallopsGivenToPascal.playerStats[SvGetCurrentTownSlot()]; } // 0x007687E0
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetAbleSistersExpensesForSlot(u32 townSlot) const { return ableSistersExpenses.playerStats[townSlot]; } // 0x007687F8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownVisitors() const { return townVisitors.playerStats[SvGetCurrentTownSlot()]; } // 0x00768804
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetBellsSpentForSlot(u32 townSlot) const { return bellsSpent.playerStats[townSlot]; } // 0x0076881C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetDreamTownsVisited() const { return dreamTownsVisited.playerStats[SvGetCurrentTownSlot()]; } // 0x00768828
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourneyFishCaughtForSlot(u32 townSlot) const { return tourneyFishCaught.playerStats[townSlot]; } // 0x00768840
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTownInitiativesCompletedForSlot(u32 townSlot) const { return townInitiativesCompleted.playerStats[townSlot]; } // 0x0076884C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLostItemsGivenBackForSlot(u32 townSlot) const { return lostItemsGivenBack.playerStats[townSlot]; } // 0x00768858
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x550() const { return unk_0x550.playerStats[SvGetCurrentTownSlot()]; } // 0x00768864
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipsSoldForSlot(u32 townSlot) const { return turnipsSold.playerStats[townSlot]; } // 0x0076887C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKatrinaVisitsForSlot(u32 townSlot) const { return katrinaVisits.playerStats[townSlot]; } // 0x00768888
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKicksExpenses() const { return kicksExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x00768894
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSnowflakesCaughtForSlot(u32 townSlot) const { return snowflakesCaught.playerStats[townSlot]; } // 0x007688AC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x564ForSlot(u32 townSlot) const { return unk_0x564.playerStats[townSlot]; } // 0x007688B8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKkSliderConcertsAttended() const { return kkSliderConcertsAttended.playerStats[SvGetCurrentTownSlot()]; } // 0x007688C4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetYouVisitedVillagersForSlot(u32 townSlot) const { return youVisitedVillagers.playerStats[townSlot]; } // 0x007688DC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFossilsAnalyzed() const { return fossilsAnalyzed.playerStats[SvGetCurrentTownSlot()]; } // 0x007688E8
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipExpensesForSlot(u32 townSlot) const { return turnipExpenses.playerStats[townSlot]; } // 0x00768900
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTourneyInsectCaughtForSlot(u32 townSlot) const { return tourneyInsectCaught.playerStats[townSlot]; } // 0x0076890C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetVillagersVisitedYouForSlot(u32 townSlot) const { return villagersVisitedYou.playerStats[townSlot]; } // 0x00768918
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetProDesignsCreated() const { return proDesignsCreated.playerStats[SvGetCurrentTownSlot()]; } // 0x00768924
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGraciesExpenses() const { return graciesExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x0076893C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetTurnipProfitsForSlot(u32 townSlot) const { return turnipProfits.playerStats[townSlot]; } // 0x00768954
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGardeningShopExpensesForSlot(u32 townSlot) const { return gardeningShopExpenses.playerStats[townSlot]; } // 0x00768960
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetNooklingsExpensesForSlot(u32 townSlot) const { return nooklingsExpenses.playerStats[townSlot]; } // 0x0076896C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFamousMushroomsEatenForSlot(u32 townSlot) const { return famousMushroomsEaten.playerStats[townSlot]; } // 0x00768978
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetLostItemsGivenBack() const { return lostItemsGivenBack.playerStats[SvGetCurrentTownSlot()]; } // 0x00768984
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetKatrinaVisits() const { return katrinaVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076899C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetSnowflakesCaught() const { return snowflakesCaught.playerStats[SvGetCurrentTownSlot()]; } // 0x007689B4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetUnk0x564() const { return unk_0x564.playerStats[SvGetCurrentTownSlot()]; } // 0x007689CC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetYouVisitedVillagers() const { return youVisitedVillagers.playerStats[SvGetCurrentTownSlot()]; } // 0x007689E4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetVillagersVisitedYou() const { return villagersVisitedYou.playerStats[SvGetCurrentTownSlot()]; } // 0x007689FC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetGardeningShopExpenses() const { return gardeningShopExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x00768A14
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetFamousMushroomsEaten() const { return famousMushroomsEaten.playerStats[SvGetCurrentTownSlot()]; } // 0x00768A2C
+    s32 GetStreetPassVisitorsTotal() const { return streetPassVisitors.totalPlayerStat; } // 0x007680D4
+    s32 GetTreesCutDownTotal() const { return treesCutDown.totalPlayerStat; } // 0x007680DC
+    s32 GetJobsAtTheRoostTotal() const { return jobsAtTheRoost.totalPlayerStat; } // 0x007680E4
+    s32 GetDjkkVisitsTotal() const { return djkkVisits.totalPlayerStat; } // 0x007680EC
+    s32 GetPlayedHideAndSeekTotal() const { return playedHideAndSeek.totalPlayerStat; } // 0x007680F4
+    s32 GetHelpedGulliverTotal() const { return helpedGulliver.totalPlayerStat; } // 0x007680FC
+    s32 GetFlowersPlantedTotal() const { return flowersPlanted.totalPlayerStat; } // 0x00768104
+    s32 GetLettersSentTotal() const { return lettersSent.totalPlayerStat; } // 0x0076810C
+    s32 GetTourVisitsTotal() const { return tourVisits.totalPlayerStat; } // 0x00768114
+    s32 GetWeedsPulledTotal() const { return weedsPulled.totalPlayerStat; } // 0x0076811C
+    s32 GetAmiiboScannedTotal() const { return amiiboScanned.totalPlayerStat; } // 0x00768124
+    s32 GetEarnedBadgesTotal() const { return earnedBadges.totalPlayerStat; } // 0x0076812C
+    s32 GetTotalBingoWinsTotal() const { return totalBingoWins.totalPlayerStat; } // 0x00768134
+    s32 GetHelpedKatieTravelTotal() const { return helpedKatieTravel.totalPlayerStat; } // 0x0076813C
+    s32 GetBellsEarnedTotal() const { return bellsEarned.totalPlayerStat; } // 0x00768144
+    s32 GetTreesPlantedTotal() const { return treesPlanted.totalPlayerStat; } // 0x0076814C
+    s32 GetShampoodleVisitsTotal() const { return shampoodleVisits.totalPlayerStat; } // 0x00768154
+    s32 GetShrunkSketchesAttendedTotal() const { return shrunkSketchesAttended.totalPlayerStat; } // 0x0076815C
+    s32 GetTownsVisitedTotal() const { return townsVisited.totalPlayerStat; } // 0x00768164
+    s32 GetSeaCreaturesCaughtTotal() const { return seaCreaturesCaught.totalPlayerStat; } // 0x0076816C
+    s32 GetEggsGivenToZipperTotal() const { return eggsGivenToZipper.totalPlayerStat; } // 0x00768174
+    s32 GetMeowCouponsEarnedTotal() const { return meowCouponsEarned.totalPlayerStat; } // 0x0076817C
+    s32 GetIslandVisitsTotal() const { return islandVisits.totalPlayerStat; } // 0x00768184
+    s32 GetShootingStarWishesTotal() const { return shootingStarWishes.totalPlayerStat; } // 0x0076818C
+    s32 GetSaharaRedecorationsTotal() const { return saharaRedecorations.totalPlayerStat; } // 0x00768194
+    s32 GetFurnitureCustomizedTotal() const { return furnitureCustomized.totalPlayerStat; } // 0x0076819C
+    s32 GetAbdBalanceTotal() const { return abdBalance.totalPlayerStat; } // 0x007681A4
+    s32 GetMeowCouponsSpentTotal() const { return meowCouponsSpent.totalPlayerStat; } // 0x007681AC
+    s32 GetBalloonsPoppedTotal() const { return balloonsPopped.totalPlayerStat; } // 0x007681B4
+    s32 GetNpcPicturesReceivedTotal() const { return npcPicturesReceived.totalPlayerStat; } // 0x007681BC
+    s32 GetPartyPoppersPoppedAtNewYearsTotal() const { return partyPoppersPoppedAtNewYears.totalPlayerStat; } // 0x007681C4
+    s32 GetFishCaughtTotal() const { return fishCaught.totalPlayerStat; } // 0x007681CC
+    s32 GetHarvestFestivalCoursesDoneTotal() const { return harvestFestivalCoursesDone.totalPlayerStat; } // 0x007681D4
+    s32 GetTreesCutDownForSlot(u32 townSlot) const { return treesCutDown.playerStats[townSlot]; } // 0x007681DC
+    s32 GetBoughtArtAtReddsTotal() const { return boughtArtAtRedds.totalPlayerStat; } // 0x007681E8
+    s32 GetPublicWorkExpensesTotal() const { return publicWorkExpenses.totalPlayerStat; } // 0x007681F0
+    s32 GetResetSurveillanceCenterVisitsTotal() const { return resetSurveillanceCenterVisits.totalPlayerStat; } // 0x007681F8
+    s32 GetScallopsGivenToPascalTotal() const { return scallopsGivenToPascal.totalPlayerStat; } // 0x00768200
+    s32 GetRecycleShopEarningsTotal() const { return recycleShopEarnings.totalPlayerStat; } // 0x00768208
+    s32 GetSnowmenBuiltByYouInTownTotal() const { return snowmenBuiltByYouInTown.totalPlayerStat; } // 0x00768210
+    s32 GetTownVisitorsTotal() const { return townVisitors.totalPlayerStat; } // 0x00768218
+    s32 GetBlueRosesCreatedTotal() const { return blueRosesCreated.totalPlayerStat; } // 0x00768220
+    s32 GetJobsAtTheRoostForSlot(u32 townSlot) const { return jobsAtTheRoost.playerStats[townSlot]; } // 0x00768228
+    s32 GetFestivalFeathersCaughtTotal() const { return festivalFeathersCaught.totalPlayerStat; } // 0x00768234
+    s32 GetBugsCaughtTotal() const { return bugsCaught.totalPlayerStat; } // 0x0076823C
+    s32 GetDjkkVisitsForSlot(u32 townSlot) const { return djkkVisits.playerStats[townSlot]; } // 0x00768244
+    s32 GetDreamTownsVisitedTotal() const { return dreamTownsVisited.totalPlayerStat; } // 0x00768250
+    s32 GetFireworkDesignsGivenToIsabelleTotal() const { return fireworkDesignsGivenToIsabelle.totalPlayerStat; } // 0x00768258
+    s32 GetGoldenRosesCreatedTotal() const { return goldenRosesCreated.totalPlayerStat; } // 0x00768260
+    s32 GetPlayedHideAndSeekForSlot(u32 townSlot) const { return playedHideAndSeek.playerStats[townSlot]; } // 0x00768268
+    s32 GetUnk0x550Total() const { return unk_0x550.totalPlayerStat; } // 0x00768274
+    s32 GetHelpedGulliverForSlot(u32 townSlot) const { return helpedGulliver.playerStats[townSlot]; } // 0x0076827C
+    s32 GetFlowersPlantedForSlot(u32 townSlot) const { return flowersPlanted.playerStats[townSlot]; } // 0x00768288
+    s32 GetLettersSentForSlot(u32 townSlot) const { return lettersSent.playerStats[townSlot]; } // 0x00768294
+    s32 GetKicksExpensesTotal() const { return kicksExpenses.totalPlayerStat; } // 0x007682A0
+    s32 GetKkSliderConcertsAttendedTotal() const { return kkSliderConcertsAttended.totalPlayerStat; } // 0x007682A8
+    s32 GetTourVisitsForSlot(u32 townSlot) const { return tourVisits.playerStats[townSlot]; } // 0x007682B0
+    s32 GetFlowersWateredTotal() const { return flowersWatered.totalPlayerStat; } // 0x007682BC
+    s32 GetWeedsPulledForSlot(u32 townSlot) const { return weedsPulled.playerStats[townSlot]; } // 0x007682C4
+    s32 GetAmiiboScannedForSlot(u32 townSlot) const { return amiiboScanned.playerStats[townSlot]; } // 0x007682D0
+    s32 GetFossilsAnalyzedTotal() const { return fossilsAnalyzed.totalPlayerStat; } // 0x007682DC
+    s32 GetFoundImposterBlancaTotal() const { return foundImposterBlanca.totalPlayerStat; } // 0x007682E4
+    s32 GetEarnedBadgesForSlot(u32 townSlot) const { return earnedBadges.playerStats[townSlot]; } // 0x007682EC
+    s32 GetTotalBingoWinsForSlot(u32 townSlot) const { return totalBingoWins.playerStats[townSlot]; } // 0x007682F8
+    s32 GetGivenToyDayPresentsTotal() const { return givenToyDayPresents.totalPlayerStat; } // 0x00768304
+    s32 GetProDesignsCreatedTotal() const { return proDesignsCreated.totalPlayerStat; } // 0x0076830C
+    s32 GetPerfectFruitGrownTotal() const { return perfectFruitGrown.totalPlayerStat; } // 0x00768314
+    s32 GetReceivedCandyOnHalloweenTotal() const { return receivedCandyOnHalloween.totalPlayerStat; } // 0x0076831C
+    s32 GetHelpedKatieTravelForSlot(u32 townSlot) const { return helpedKatieTravel.playerStats[townSlot]; } // 0x00768324
+    s32 GetBellsEarnedForSlot(u32 townSlot) const { return bellsEarned.playerStats[townSlot]; } // 0x00768330
+    s32 GetTreesPlantedForSlot(u32 townSlot) const { return treesPlanted.playerStats[townSlot]; } // 0x0076833C
+    s32 GetShampoodleVisitsForSlot(u32 townSlot) const { return shampoodleVisits.playerStats[townSlot]; } // 0x00768348
+    s32 GetGraciesExpensesTotal() const { return graciesExpenses.totalPlayerStat; } // 0x00768354
+    s32 GetShrunkSketchesAttendedForSlot(u32 townSlot) const { return shrunkSketchesAttended.playerStats[townSlot]; } // 0x0076835C
+    s32 GetTownsVisitedForSlot(u32 townSlot) const { return townsVisited.playerStats[townSlot]; } // 0x00768368
+    s32 GetTurnipsBoughtTotal() const { return turnipsBought.totalPlayerStat; } // 0x00768374
+    s32 GetSeaCreaturesCaughtForSlot(u32 townSlot) const { return seaCreaturesCaught.playerStats[townSlot]; } // 0x0076837C
+    s32 GetEggsGivenToZipperForSlot(u32 townSlot) const { return eggsGivenToZipper.playerStats[townSlot]; } // 0x00768388
+    s32 GetMeowCouponsEarnedForSlot(u32 townSlot) const { return meowCouponsEarned.playerStats[townSlot]; } // 0x00768394
+    s32 GetIslandVisitsForSlot(u32 townSlot) const { return islandVisits.playerStats[townSlot]; } // 0x007683A0
+    s32 GetShootingStarWishesForSlot(u32 townSlot) const { return shootingStarWishes.playerStats[townSlot]; } // 0x007683AC
+    s32 GetPublicWorksBuiltTotal() const { return publicWorksBuilt.totalPlayerStat; } // 0x007683B8
+    s32 GetUnk0x62CTotal() const { return unk_0x62C.totalPlayerStat; } // 0x007683C0
+    s32 GetLoanPaidTotal() const { return loanPaid.totalPlayerStat; } // 0x007683C8
+    s32 GetSaharaRedecorationsForSlot(u32 townSlot) const { return saharaRedecorations.playerStats[townSlot]; } // 0x007683D0
+    s32 GetFurnitureCustomizedForSlot(u32 townSlot) const { return furnitureCustomized.playerStats[townSlot]; } // 0x007683DC
+    s32 GetAbdBalanceForSlot(u32 townSlot) const { return abdBalance.playerStats[townSlot]; } // 0x007683E8
+    s32 GetAbleSistersExpensesTotal() const { return ableSistersExpenses.totalPlayerStat; } // 0x007683F4
+    s32 GetMeowCouponsSpentForSlot(u32 townSlot) const { return meowCouponsSpent.playerStats[townSlot]; } // 0x007683FC
+    s32 GetBalloonsPoppedForSlot(u32 townSlot) const { return balloonsPopped.playerStats[townSlot]; } // 0x00768408
+    s32 GetNpcPicturesReceivedForSlot(u32 townSlot) const { return npcPicturesReceived.playerStats[townSlot]; } // 0x00768414
+    s32 GetJobsAtTheRoost() const { return jobsAtTheRoost.playerStats[SvGetCurrentTownSlot()]; } // 0x00768420
+    s32 GetBellsSpentTotal() const { return bellsSpent.totalPlayerStat; } // 0x00768438
+    s32 GetPartyPoppersPoppedAtNewYearsForSlot(u32 townSlot) const { return partyPoppersPoppedAtNewYears.playerStats[townSlot]; } // 0x00768440
+    s32 GetDjkkVisits() const { return djkkVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076844C
+    s32 GetTourneyFishCaughtTotal() const { return tourneyFishCaught.totalPlayerStat; } // 0x00768464
+    s32 GetFishCaughtForSlot(u32 townSlot) const { return fishCaught.playerStats[townSlot]; } // 0x0076846C
+    s32 GetHarvestFestivalCoursesDoneForSlot(u32 townSlot) const { return harvestFestivalCoursesDone.playerStats[townSlot]; } // 0x00768478
+    s32 GetPlayedHideAndSeek() const { return playedHideAndSeek.playerStats[SvGetCurrentTownSlot()]; } // 0x00768484
+    s32 GetTownInitiativesCompletedTotal() const { return townInitiativesCompleted.totalPlayerStat; } // 0x0076849C
+    s32 GetLostItemsGivenBackTotal() const { return lostItemsGivenBack.totalPlayerStat; } // 0x007684A4
+    s32 GetFruitsGrownOnTheBeachTotal() const { return fruitsGrownOnTheBeach.totalPlayerStat; } // 0x007684AC
+    s32 GetBoughtArtAtReddsForSlot(u32 townSlot) const { return boughtArtAtRedds.playerStats[townSlot]; } // 0x007684B4
+    s32 GetHelpedGulliver() const { return helpedGulliver.playerStats[SvGetCurrentTownSlot()]; } // 0x007684C0
+    s32 GetPublicWorkExpensesForSlot(u32 townSlot) const { return publicWorkExpenses.playerStats[townSlot]; } // 0x007684D8
+    s32 GetResetSurveillanceCenterVisitsForSlot(u32 townSlot) const { return resetSurveillanceCenterVisits.playerStats[townSlot]; } // 0x007684E4
+    s32 GetScallopsGivenToPascalForSlot(u32 townSlot) const { return scallopsGivenToPascal.playerStats[townSlot]; } // 0x007684F0
+    s32 GetTurnipsSoldTotal() const { return turnipsSold.totalPlayerStat; } // 0x007684FC
+    s32 GetRecycleShopEarningsForSlot(u32 townSlot) const { return recycleShopEarnings.playerStats[townSlot]; } // 0x00768504
+    s32 GetLettersSent() const { return lettersSent.playerStats[SvGetCurrentTownSlot()]; } // 0x00768510
+    s32 GetKatrinaVisitsTotal() const { return katrinaVisits.totalPlayerStat; } // 0x00768528
+    s32 GetSnowflakesCaughtTotal() const { return snowflakesCaught.totalPlayerStat; } // 0x00768530
+    s32 GetSnowmenBuiltByYouInTownForSlot(u32 townSlot) const { return snowmenBuiltByYouInTown.playerStats[townSlot]; } // 0x00768538
+    s32 GetUnk0x564Total() const { return unk_0x564.totalPlayerStat; } // 0x00768544
+    s32 GetTourVisits() const { return tourVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076854C
+    s32 GetYouVisitedVillagersTotal() const { return youVisitedVillagers.totalPlayerStat; } // 0x00768564
+    s32 GetTownVisitorsForSlot(u32 townSlot) const { return townVisitors.playerStats[townSlot]; } // 0x0076856C
+    s32 GetAmiiboScanned() const { return amiiboScanned.playerStats[SvGetCurrentTownSlot()]; } // 0x00768578
+    s32 GetEarnedBadges() const { return earnedBadges.playerStats[SvGetCurrentTownSlot()]; } // 0x00768590
+    s32 GetTotalBingoWins() const { return totalBingoWins.playerStats[SvGetCurrentTownSlot()]; } // 0x007685A8
+    s32 GetTurnipExpensesTotal() const { return turnipExpenses.totalPlayerStat; } // 0x007685C0
+    s32 GetFestivalFeathersCaughtForSlot(u32 townSlot) const { return festivalFeathersCaught.playerStats[townSlot]; } // 0x007685C8
+    s32 GetTourneyInsectCaughtTotal() const { return tourneyInsectCaught.totalPlayerStat; } // 0x007685D4
+    s32 GetBugsCaughtForSlot(u32 townSlot) const { return bugsCaught.playerStats[townSlot]; } // 0x007685DC
+    s32 GetVillagersVisitedYouTotal() const { return villagersVisitedYou.totalPlayerStat; } // 0x007685E8
+    s32 GetDreamTownsVisitedForSlot(u32 townSlot) const { return dreamTownsVisited.playerStats[townSlot]; } // 0x007685F0
+    s32 GetFireworkDesignsGivenToIsabelleForSlot(u32 townSlot) const { return fireworkDesignsGivenToIsabelle.playerStats[townSlot]; } // 0x007685FC
+    s32 GetHelpedKatieTravel() const { return helpedKatieTravel.playerStats[SvGetCurrentTownSlot()]; } // 0x00768608
+    s32 GetUnk0x550ForSlot(u32 townSlot) const { return unk_0x550.playerStats[townSlot]; } // 0x00768620
+    s32 GetShampoodleVisits() const { return shampoodleVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076862C
+    s32 GetKicksExpensesForSlot(u32 townSlot) const { return kicksExpenses.playerStats[townSlot]; } // 0x00768644
+    s32 GetShrunkSketchesAttended() const { return shrunkSketchesAttended.playerStats[SvGetCurrentTownSlot()]; } // 0x00768650
+    s32 GetFruitGrownTotal() const { return fruitGrown.totalPlayerStat; } // 0x00768668
+    s32 GetKkSliderConcertsAttendedForSlot(u32 townSlot) const { return kkSliderConcertsAttended.playerStats[townSlot]; } // 0x00768670
+    s32 GetTownsVisited() const { return townsVisited.playerStats[SvGetCurrentTownSlot()]; } // 0x0076867C
+    s32 GetFlowersWateredForSlot(u32 townSlot) const { return flowersWatered.playerStats[townSlot]; } // 0x00768694
+    s32 GetFossilsAnalyzedForSlot(u32 townSlot) const { return fossilsAnalyzed.playerStats[townSlot]; } // 0x007686A0
+    s32 GetFoundImposterBlancaForSlot(u32 townSlot) const { return foundImposterBlanca.playerStats[townSlot]; } // 0x007686AC
+    s32 GetGivenToyDayPresentsForSlot(u32 townSlot) const { return givenToyDayPresents.playerStats[townSlot]; } // 0x007686B8
+    s32 GetProDesignsCreatedForSlot(u32 townSlot) const { return proDesignsCreated.playerStats[townSlot]; } // 0x007686C4
+    s32 GetReceivedCandyOnHalloweenForSlot(u32 townSlot) const { return receivedCandyOnHalloween.playerStats[townSlot]; } // 0x007686D0
+    s32 GetIslandVisits() const { return islandVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x007686DC
+    s32 GetShootingStarWishes() const { return shootingStarWishes.playerStats[SvGetCurrentTownSlot()]; } // 0x007686F4
+    s32 GetSaharaRedecorations() const { return saharaRedecorations.playerStats[SvGetCurrentTownSlot()]; } // 0x0076870C
+    s32 GetFurnitureCustomized() const { return furnitureCustomized.playerStats[SvGetCurrentTownSlot()]; } // 0x00768724
+    s32 GetTurnipProfitsTotal() const { return turnipProfits.totalPlayerStat; } // 0x0076873C
+    s32 GetGardeningShopExpensesTotal() const { return gardeningShopExpenses.totalPlayerStat; } // 0x00768744
+    s32 GetGraciesExpensesForSlot(u32 townSlot) const { return graciesExpenses.playerStats[townSlot]; } // 0x0076874C
+    s32 GetNooklingsExpensesTotal() const { return nooklingsExpenses.totalPlayerStat; } // 0x00768758
+    s32 GetBalloonsPopped() const { return balloonsPopped.playerStats[SvGetCurrentTownSlot()]; } // 0x00768760
+    s32 GetNpcPicturesReceived() const { return npcPicturesReceived.playerStats[SvGetCurrentTownSlot()]; } // 0x00768778
+    s32 GetTurnipsBoughtForSlot(u32 townSlot) const { return turnipsBought.playerStats[townSlot]; } // 0x00768790
+    s32 GetFamousMushroomsEatenTotal() const { return famousMushroomsEaten.totalPlayerStat; } // 0x0076879C
+    s32 GetBoughtArtAtRedds() const { return boughtArtAtRedds.playerStats[SvGetCurrentTownSlot()]; } // 0x007687A4
+    s32 GetLoanPaidForSlot(u32 townSlot) const { return loanPaid.playerStats[townSlot]; } // 0x007687BC
+    s32 GetResetSurveillanceCenterVisits() const { return resetSurveillanceCenterVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x007687C8
+    s32 GetScallopsGivenToPascal() const { return scallopsGivenToPascal.playerStats[SvGetCurrentTownSlot()]; } // 0x007687E0
+    s32 GetAbleSistersExpensesForSlot(u32 townSlot) const { return ableSistersExpenses.playerStats[townSlot]; } // 0x007687F8
+    s32 GetTownVisitors() const { return townVisitors.playerStats[SvGetCurrentTownSlot()]; } // 0x00768804
+    s32 GetBellsSpentForSlot(u32 townSlot) const { return bellsSpent.playerStats[townSlot]; } // 0x0076881C
+    s32 GetDreamTownsVisited() const { return dreamTownsVisited.playerStats[SvGetCurrentTownSlot()]; } // 0x00768828
+    s32 GetTourneyFishCaughtForSlot(u32 townSlot) const { return tourneyFishCaught.playerStats[townSlot]; } // 0x00768840
+    s32 GetTownInitiativesCompletedForSlot(u32 townSlot) const { return townInitiativesCompleted.playerStats[townSlot]; } // 0x0076884C
+    s32 GetLostItemsGivenBackForSlot(u32 townSlot) const { return lostItemsGivenBack.playerStats[townSlot]; } // 0x00768858
+    s32 GetUnk0x550() const { return unk_0x550.playerStats[SvGetCurrentTownSlot()]; } // 0x00768864
+    s32 GetTurnipsSoldForSlot(u32 townSlot) const { return turnipsSold.playerStats[townSlot]; } // 0x0076887C
+    s32 GetKatrinaVisitsForSlot(u32 townSlot) const { return katrinaVisits.playerStats[townSlot]; } // 0x00768888
+    s32 GetKicksExpenses() const { return kicksExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x00768894
+    s32 GetSnowflakesCaughtForSlot(u32 townSlot) const { return snowflakesCaught.playerStats[townSlot]; } // 0x007688AC
+    s32 GetUnk0x564ForSlot(u32 townSlot) const { return unk_0x564.playerStats[townSlot]; } // 0x007688B8
+    s32 GetKkSliderConcertsAttended() const { return kkSliderConcertsAttended.playerStats[SvGetCurrentTownSlot()]; } // 0x007688C4
+    s32 GetYouVisitedVillagersForSlot(u32 townSlot) const { return youVisitedVillagers.playerStats[townSlot]; } // 0x007688DC
+    s32 GetFossilsAnalyzed() const { return fossilsAnalyzed.playerStats[SvGetCurrentTownSlot()]; } // 0x007688E8
+    s32 GetTurnipExpensesForSlot(u32 townSlot) const { return turnipExpenses.playerStats[townSlot]; } // 0x00768900
+    s32 GetTourneyInsectCaughtForSlot(u32 townSlot) const { return tourneyInsectCaught.playerStats[townSlot]; } // 0x0076890C
+    s32 GetVillagersVisitedYouForSlot(u32 townSlot) const { return villagersVisitedYou.playerStats[townSlot]; } // 0x00768918
+    s32 GetProDesignsCreated() const { return proDesignsCreated.playerStats[SvGetCurrentTownSlot()]; } // 0x00768924
+    s32 GetGraciesExpenses() const { return graciesExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x0076893C
+    s32 GetTurnipProfitsForSlot(u32 townSlot) const { return turnipProfits.playerStats[townSlot]; } // 0x00768954
+    s32 GetGardeningShopExpensesForSlot(u32 townSlot) const { return gardeningShopExpenses.playerStats[townSlot]; } // 0x00768960
+    s32 GetNooklingsExpensesForSlot(u32 townSlot) const { return nooklingsExpenses.playerStats[townSlot]; } // 0x0076896C
+    s32 GetFamousMushroomsEatenForSlot(u32 townSlot) const { return famousMushroomsEaten.playerStats[townSlot]; } // 0x00768978
+    s32 GetLostItemsGivenBack() const { return lostItemsGivenBack.playerStats[SvGetCurrentTownSlot()]; } // 0x00768984
+    s32 GetKatrinaVisits() const { return katrinaVisits.playerStats[SvGetCurrentTownSlot()]; } // 0x0076899C
+    s32 GetSnowflakesCaught() const { return snowflakesCaught.playerStats[SvGetCurrentTownSlot()]; } // 0x007689B4
+    s32 GetUnk0x564() const { return unk_0x564.playerStats[SvGetCurrentTownSlot()]; } // 0x007689CC
+    s32 GetYouVisitedVillagers() const { return youVisitedVillagers.playerStats[SvGetCurrentTownSlot()]; } // 0x007689E4
+    s32 GetVillagersVisitedYou() const { return villagersVisitedYou.playerStats[SvGetCurrentTownSlot()]; } // 0x007689FC
+    s32 GetGardeningShopExpenses() const { return gardeningShopExpenses.playerStats[SvGetCurrentTownSlot()]; } // 0x00768A14
+    s32 GetFamousMushroomsEaten() const { return famousMushroomsEaten.playerStats[SvGetCurrentTownSlot()]; } // 0x00768A2C
 };
 ASSERT_SIZE(SvCensus, 0x1414);
 
@@ -848,17 +848,17 @@ struct SvCensusData {
     // the census and the event dates are cleared (the dates of the party poppers and the bingo, whose events go over
     // the new year, stay)
     void Clear(); // 0x002A6BCC
-    DECOMP_NOINLINE void ClearEventDates(); // 0x002A6BE8
+    void ClearEventDates(); // 0x002A6BE8
     // an event value: the date is the last day of its event; on the first day of a new event (the date is not today or
     // yesterday) the value is cleared, unless isSameSeason (the date is set to today when the event takes place today;
     // true: not cleared) / all event values for today (the snowflakes are cleared with the snowmen of the same winter)
-    DECOMP_NOINLINE bool UpdateEventValue(SvDate* date, const nn::fnd::DateTimeParameters* today, u8 valueIndex,
+    bool UpdateEventValue(SvDate* date, const nn::fnd::DateTimeParameters* today, u8 valueIndex,
                           void (SvCensus::*clear)(), bool isSameSeason); // 0x002A6CB8
     void UpdateEventValues(const nn::fnd::DateTimeParameters* today); // 0x002A6E18
 
     // the checksum of the census and the event dates (names are ours)
-    DECOMP_NOINLINE void UpdateChecksum(); // 0x0071CD88
-    DECOMP_NOINLINE bool IsChecksumValid(); // 0x0071CDAC
+    void UpdateChecksum(); // 0x0071CD88
+    bool IsChecksumValid(); // 0x0071CDAC
 
     /* 0x0000 */ u32 checksum;
     /* 0x0004 */ SvCensus census;

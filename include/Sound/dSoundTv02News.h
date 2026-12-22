@@ -14,9 +14,9 @@ public:
     // 0x001DBC08
     // 0x00247CC8 (deleting dtor)
     virtual ~SoundTv02News();
-    virtual void Start() override; // 0x002478A4 slot 0x08
-    virtual void OnLoaded() override; // 0x00247CB8 slot 0x0C
-    virtual void UpdateProgram(s32 frame) override; // 0x00247918 slot 0x10
+    virtual void Start(); // 0x002478A4 slot 0x08
+    virtual void OnLoaded(); // 0x00247CB8 slot 0x0C
+    virtual void UpdateProgram(s32 frame); // 0x00247918 slot 0x10
 
     s8 m_Part; // 0xE1 the part of the program, changes each round (0..2)
 };

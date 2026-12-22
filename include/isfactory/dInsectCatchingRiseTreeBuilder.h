@@ -12,8 +12,8 @@ public:
     InsectCatchingRiseTreeBuilder(Field* field, sead::Random* random, TourData* tourData) : IslandBuilder(field, random, tourData)
     {
     }
-    ~InsectCatchingRiseTreeBuilder() override;
-    void Setup1C() override;
+    ~InsectCatchingRiseTreeBuilder();
+    void Setup1C();
 };
 ASSERT_SIZE(InsectCatchingRiseTreeBuilder, 0x10);
 } // namespace isfactory

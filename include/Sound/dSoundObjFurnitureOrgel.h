@@ -31,18 +31,18 @@ public:
     // 0x00332C14
     // 0x00332BA8 (deleting dtor)
     virtual ~SoundObjFurnitureOrgel();
-    virtual void Stop() override; // 0x00332AA8 slot 0x0C
-    virtual void Update(const nn::math::VEC3* world, const nn::math::VEC3* relative, f32 frame) override; // 0x003328F4 slot 0x3C
+    virtual void Stop(); // 0x00332AA8 slot 0x0C
+    virtual void Update(const nn::math::VEC3* world, const nn::math::VEC3* relative, f32 frame); // 0x003328F4 slot 0x3C
 
     void Pause(bool isPause); // 0x00332370
     // wait < 0: the frames until it starts, else the frame it starts at
     void Play(u32 song, s32 wait); // 0x00332494
     // the frames a song plays
     static u32 GetSongFrames(u32 song); // 0x003324CC
-    DECOMP_NOINLINE void Start(u32 song, u32 frame); // 0x003324E0
+    void Start(u32 song, u32 frame); // 0x003324E0
     void StopSong(); // 0x00332AF4
     // the volume of the song while it winds down (a copy in the shared area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetFadeVolume(u32 song, u32 frame) // 0x007264E4
+    f32 GetFadeVolume(u32 song, u32 frame) // 0x007264E4
     {
         if (frame < 1770) {
             return 1.0f;

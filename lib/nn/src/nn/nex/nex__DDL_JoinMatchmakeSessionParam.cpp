@@ -6,13 +6,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003C4A48 slot 0x00
-// 0x003C4A10 (deleting dtor)
-nn::nex::_DDL_JoinMatchmakeSessionParam::~_DDL_JoinMatchmakeSessionParam()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003C48B8 (name is ours)
 void nn::nex::_DDL_JoinMatchmakeSessionParam::Add(nn::nex::Message* pMessage, const nn::nex::_DDL_JoinMatchmakeSessionParam& data)
 {

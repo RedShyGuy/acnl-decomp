@@ -24,7 +24,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::CompleteP
     } else {
         m_pCallContext->SignalSuccess(nn::Result());
     }
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -57,10 +57,10 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::GetMatchm
 }
 
 // (inline; name is ours)
-DECOMP_ALWAYS_INLINE bool nn::pia::inet::NexMatchLeaveSessionJob::SetJoinedSessionAsOther()
+inline bool nn::pia::inet::NexMatchLeaveSessionJob::SetJoinedSessionAsOther()
 {
     NexMatchMeshLayerController* pController = static_cast<NexMatchMeshLayerController*>(session::Session::s_pInstance->m_pMeshLayerController);
-    if (pController == nullptr) {
+    if (pController == NULL) {
         return false;
     }
     for (u32 i = 0; i < pController->GetSessionEntryNum(); i++) {
@@ -103,11 +103,11 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::MigrateMa
     u32 principalNum = 0;
     typedef common::ObjList<transport::StationIdTable::Entry> List;
     List& list = transport::Transport::s_pInstance->m_pStationIdTable->m_List;
-    for (List::Node* node = list.Begin(); node != list.End(); node = List::Advance(node)) {
+    for (List::Iterator it = list.Begin(); it != list.End(); ++it) {
         u32 sessionId;
-        if (pStatusTable->GetSessionId(node->m_Value.m_StationId, &sessionId) &&
+        if (pStatusTable->GetSessionId(it->m_StationId, &sessionId) &&
             pSession->m_SessionIds[pSession->m_CurrentIndex] == sessionId) {
-            principalIds[principalNum] = node->m_Value.m_StationId.m_Low;
+            principalIds[principalNum] = it->m_StationId.m_Low;
             principalNum++;
         }
     }
@@ -132,7 +132,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::WaitGetMa
     NexMatchmakeSession* pMatchmakeSession = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex]);
     if (pSession->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     u32 ownerPrincipalId;
@@ -154,7 +154,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::WaitMigra
     NexMatchmakeSession* pOther = static_cast<NexMatchmakeSession*>(pSession->m_pMatchmakeSessions[pSession->m_CurrentIndex == 0 ? 1 : 0]);
     if (pSession->GetStatus() == session::Session::STATUS_DISCONNECTED_5) {
         m_pCallContext->SignalFailure(common::RESULT_NOT_IN_SESSION);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (pOther->IsMigrateOwnerCompleted()) {
@@ -218,18 +218,6 @@ void nn::pia::inet::NexMatchLeaveSessionJob::vf_0x3C()
     m_SessionNum = 0;
     memset(m_SessionIds, 0, sizeof(m_SessionIds));
     memset(m_IsOwnerAsked, 0, sizeof(m_IsOwnerAsked));
-}
-
-// 0x0072F51C
-s32 nn::pia::inet::NexMatchLeaveSessionJob::GetHostMigrationWaitMSec()
-{
-    return HOST_MIGRATION_WAIT_MSEC;
-}
-
-// 0x0072F528
-void nn::pia::inet::NexMatchLeaveSessionJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace inet

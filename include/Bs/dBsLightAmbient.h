@@ -28,9 +28,9 @@ public:
     virtual oml::framework::Result Finalize(); // 0x002567D0 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00256750 slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x0025669C slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x00719244 slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x002567F0 slot 0x44
-    const char* GetName() override; // 0x002567C0 slot 0x48
+    bool IsEnabled(); // 0x00719244 slot 0x40
+    void SetEnabled(bool isEnabled); // 0x002567F0 slot 0x44
+    const char* GetName(); // 0x002567C0 slot 0x48
     // (empty) the light after the color
     virtual void ApplyParam(); // 0x00256698 slot 0x4C
 

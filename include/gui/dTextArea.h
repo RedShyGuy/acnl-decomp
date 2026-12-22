@@ -26,7 +26,7 @@ public:
     static const s32 SCROLL_BUTTON_NUM = 2;
 
     // (inline, the copy is called by the game)
-    DECOMP_EMIT_COPY TextArea() // 0x00500758
+    TextArea() // 0x00500758
         : m_pTextArea(NULL), m_pEditArea(NULL), m_pHeap(NULL)
     {
         m_pScrollButtons[0] = NULL;

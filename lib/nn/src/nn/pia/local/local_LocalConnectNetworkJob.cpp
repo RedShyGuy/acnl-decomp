@@ -15,7 +15,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::WaitForCa
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     m_pCallContext->SignalCancel();
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -30,7 +30,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::ProcessSu
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     m_pCallContext->SignalSuccess(nn::Result());
-    m_pCallContext = nullptr;
+    m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
 
@@ -56,11 +56,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::WaitConne
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     case common::CallContext::STATE_CALL_FAILURE:
         m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     case common::CallContext::STATE_CALL_CANCEL:
         m_pCallContext->SignalFailure(m_pBackgroundCallContext->m_Result);
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     default:
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -71,11 +71,11 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::WaitConne
 void nn::pia::local::LocalConnectNetworkJob::Cleanup()
 {
     m_pBackgroundCallContext->Cancel();
-    if (m_pCallContext != nullptr) {
+    if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         }
-        m_pCallContext = nullptr;
+        m_pCallContext = NULL;
     }
 }
 
@@ -97,7 +97,7 @@ nn::Result nn::pia::local::LocalConnectNetworkJob::Startup(nn::pia::common::Call
 }
 
 // 0x0041D948
-nn::pia::local::LocalConnectNetworkJob::LocalConnectNetworkJob() : m_pCallContext(nullptr)
+nn::pia::local::LocalConnectNetworkJob::LocalConnectNetworkJob() : m_pCallContext(NULL)
 {
     m_pBackgroundCallContext = common::NewObject<common::CallContext>();
 }
@@ -106,15 +106,9 @@ nn::pia::local::LocalConnectNetworkJob::LocalConnectNetworkJob() : m_pCallContex
 // 0x0041D98C (deleting dtor)
 nn::pia::local::LocalConnectNetworkJob::~LocalConnectNetworkJob()
 {
-    if (m_pBackgroundCallContext != nullptr) {
+    if (m_pBackgroundCallContext != NULL) {
         common::DeleteObject(m_pBackgroundCallContext);
     }
-}
-
-// 0x007315C0
-void nn::pia::local::LocalConnectNetworkJob::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace local

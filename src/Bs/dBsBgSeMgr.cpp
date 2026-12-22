@@ -24,14 +24,14 @@ const u16 BG_SOURCE_FALL = 'f';
 const u16 BG_SOURCE_POND = 'p';
 
 // the stages with the environment sounds (outdoors, not the prologue)
-DECOMP_ALWAYS_INLINE bool HasEnvSound()
+inline bool HasEnvSound()
 {
     return stage::IsKind(stage::KIND_OUTDOOR, stage::GetCurrent()) &&
            stage::GetCurrent() != stage::NAME_VILLAGE_PROLOGUE;
 }
 
 // a sound source of the kind at position
-DECOMP_ALWAYS_INLINE void StartSource(BsBgSeMgr::Source* source, ssys::ma::HeapAllocator* allocator,
+inline void StartSource(BsBgSeMgr::Source* source, ssys::ma::HeapAllocator* allocator,
                                       const nn::math::VEC3& position, u32 kind)
 {
     source->position = position;

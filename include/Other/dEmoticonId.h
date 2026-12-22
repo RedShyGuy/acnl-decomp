@@ -5,7 +5,7 @@
 // the ids of the emoticons (reactions), 1..64; the names are the English texts of romfs Script/Str/STR_Emoticon
 // (text id - 1); the ids without a text (hidden reactions and those of special characters, 47..64) are named after
 // the animation of their step table (s_Steps<N> in dEmoticonActionTable.cpp, the character by its model code)
-enum EmoticonId : u8
+enum EmoticonId
 {
     EMOTICON_NONE = 0,
     EMOTICON_HAPPINESS = 1, // "Happiness"

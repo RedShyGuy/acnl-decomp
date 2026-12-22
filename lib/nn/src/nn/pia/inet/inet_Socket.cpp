@@ -85,7 +85,7 @@ nn::Result nn::pia::inet::Socket::SendToMulti(const void* pData, int size, const
         socketAddress.GetInetAddress(&address);
         return convertSendSocketErrorToResult(sentSize);
     }
-    if (pSentSize != nullptr) {
+    if (pSentSize != NULL) {
         *pSentSize = sentSize;
     }
     return nn::Result();
@@ -178,7 +178,7 @@ nn::Result nn::pia::inet::Socket::SendTo(const void* pData, int size, const nn::
     if (sentSize < 0) {
         return convertSendSocketErrorToResult(sentSize);
     }
-    if (pSentSize != nullptr) {
+    if (pSentSize != NULL) {
         *pSentSize = sentSize;
     }
     return nn::Result();
@@ -242,10 +242,10 @@ nn::Result nn::pia::inet::Socket::RecvFrom(unsigned char* pBuffer, int size, nn:
         }
         return common::RESULT_INVALID_STATE;
     }
-    if (pAddress != nullptr) {
+    if (pAddress != NULL) {
         socketAddress.GetInetAddress(pAddress);
     }
-    if (pReceivedSize != nullptr) {
+    if (pReceivedSize != NULL) {
         *pReceivedSize = receivedSize;
     }
     return nn::Result();

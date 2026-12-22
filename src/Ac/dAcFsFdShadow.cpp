@@ -21,8 +21,8 @@
 #include "ssys/ma/ma_Math.h"
 #include "stage/stage_Extern.h"
 #include "weather/weather_Api.h"
-#include <cfloat>
-#include <cmath>
+#include <float.h>
+#include <math.h>
 #include "script/dScriptExtern.h"
 
 // 0x008C994C
@@ -83,7 +83,7 @@ const s32 LEAVE_FRAMES = 24;
 const f32 NIBBLE_BACK_SPEED = -0.56f;
 
 // (inline) an angle from a signed value
-DECOMP_ALWAYS_INLINE math::Angle16 MakeAngle(s32 value)
+inline math::Angle16 MakeAngle(s32 value)
 {
     math::Angle16 angle;
     angle.value = static_cast<u16>(value);
@@ -91,13 +91,13 @@ DECOMP_ALWAYS_INLINE math::Angle16 MakeAngle(s32 value)
 }
 
 // (inline) the angle against the current at position (the attribute is the direction in eighths of a turn)
-DECOMP_ALWAYS_INLINE s16 GetAngleOfCurrent(const nn::math::VEC3& position)
+inline s16 GetAngleOfCurrent(const nn::math::VEC3& position)
 {
     return static_cast<s16>(static_cast<s16>(GetAttribute95E83FAt(position, FIELD_NAME_CURRENT) << 13) - 0x8000);
 }
 
 // (inline) a river part a fish can swim in at position: a water part 1 or 3 no more than 32 above or below y
-DECOMP_ALWAYS_INLINE bool IsRiverWaterAt(const nn::math::VEC3& position, f32 y)
+inline bool IsRiverWaterAt(const nn::math::VEC3& position, f32 y)
 {
     const u8 part = GetAttribute95E93EAt(position, FIELD_NAME_CURRENT);
     if (part != WATER_PART_1 && part != WATER_PART_3) {
@@ -107,25 +107,25 @@ DECOMP_ALWAYS_INLINE bool IsRiverWaterAt(const nn::math::VEC3& position, f32 y)
 }
 
 // (inline) a random value in [min, max]
-DECOMP_ALWAYS_INLINE s32 GetRandomInRange(s32 min, s32 max)
+inline s32 GetRandomInRange(s32 min, s32 max)
 {
     return static_cast<s32>(GetRandomF(static_cast<f32>(max + 1 - min)) + static_cast<f32>(min));
 }
 
 // (inline) any unit mark is set
-DECOMP_ALWAYS_INLINE bool IsAnyUnitMarkSet()
+inline bool IsAnyUnitMarkSet()
 {
     return g_PlayerWork.stage.IsAnyUnitMarkSet();
 }
 
 // (inline) the unit x, z is marked in one of the unit marks
-DECOMP_ALWAYS_INLINE bool IsUnitMarked(s32 x, s32 z)
+inline bool IsUnitMarked(s32 x, s32 z)
 {
     return g_PlayerWork.stage.IsUnitMarked(x, z);
 }
 
 // (inline) the units x, z and the four around it are water (IsAttributeIn89167A)
-DECOMP_ALWAYS_INLINE bool IsWaterCross(s32 x, s32 z)
+inline bool IsWaterCross(s32 x, s32 z)
 {
     return FdInfo::IsAttributeIn89167A(x, z, FIELD_NAME_CURRENT) &&
            FdInfo::IsAttributeIn89167A(x - 1, z, FIELD_NAME_CURRENT) &&
@@ -135,7 +135,7 @@ DECOMP_ALWAYS_INLINE bool IsWaterCross(s32 x, s32 z)
 }
 
 // (inline) the units x, z, z - 1 and z + 1 are water (IsAttributeIn89167A)
-DECOMP_ALWAYS_INLINE bool IsWaterColumn(s32 x, s32 z)
+inline bool IsWaterColumn(s32 x, s32 z)
 {
     return FdInfo::IsAttributeIn89167A(x, z, FIELD_NAME_CURRENT) &&
            FdInfo::IsAttributeIn89167A(x, z - 1, FIELD_NAME_CURRENT) &&
@@ -143,14 +143,14 @@ DECOMP_ALWAYS_INLINE bool IsWaterColumn(s32 x, s32 z)
 }
 
 // (inline) the same with IsAttribute10
-DECOMP_ALWAYS_INLINE bool IsAttribute10Column(s32 x, s32 z)
+inline bool IsAttribute10Column(s32 x, s32 z)
 {
     return FdInfo::IsAttribute10(x, z, FIELD_NAME_CURRENT) && FdInfo::IsAttribute10(x, z - 1, FIELD_NAME_CURRENT) &&
            FdInfo::IsAttribute10(x, z + 1, FIELD_NAME_CURRENT);
 }
 
 // (inline) the attribute of the unit is the open sea (water or the attributes 0x34..0x3B)
-DECOMP_ALWAYS_INLINE bool IsSeaAttribute(s32 x, s32 z)
+inline bool IsSeaAttribute(s32 x, s32 z)
 {
     const FieldAttribute attribute = FdInfo::GetAttribute(x, z, FIELD_NAME_CURRENT);
     return attribute == FIELD_ATTRIBUTE_WATER ||
@@ -159,7 +159,7 @@ DECOMP_ALWAYS_INLINE bool IsSeaAttribute(s32 x, s32 z)
 
 // (inline) a unit of the sea: the open sea three units away in one direction and the units around it in the shape of a
 // diamond of IsAttributeIn891672
-DECOMP_ALWAYS_INLINE bool IsSeaUnit(s32 x, s32 z)
+inline bool IsSeaUnit(s32 x, s32 z)
 {
     if (!IsSeaAttribute(x + 3, z) && !IsSeaAttribute(x - 3, z) && !IsSeaAttribute(x, z + 3) &&
         !IsSeaAttribute(x, z - 3)) {
@@ -177,7 +177,7 @@ DECOMP_ALWAYS_INLINE bool IsSeaUnit(s32 x, s32 z)
 }
 
 // (inline) a part of the sea at position + (x, 0, z)
-DECOMP_ALWAYS_INLINE bool IsSeaAt(const nn::math::VEC3& position, f32 x, f32 z)
+inline bool IsSeaAt(const nn::math::VEC3& position, f32 x, f32 z)
 {
     const nn::math::VEC3 at(position.x + x, position.y + 0.0f, position.z + z);
     return FdInfo::IsPart95E93E2(at, FIELD_NAME_CURRENT);

@@ -81,10 +81,10 @@ void ComTitle::SetNumber(s64 value, s32 decimals)
             if (decimals > 0) {
                 // only the first digits of the PIN
                 char16 pin[4];
-                pin[0] = u'0';
-                pin[1] = u'0';
-                pin[2] = u'0';
-                pin[3] = u'0';
+                pin[0] = L'0';
+                pin[1] = L'0';
+                pin[2] = L'0';
+                pin[3] = L'0';
                 pin[decimals] = 0;
                 const script::WordCPtr word(pin, 5);
                 m_Main.SetText(&word);

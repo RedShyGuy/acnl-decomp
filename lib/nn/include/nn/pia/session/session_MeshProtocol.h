@@ -5,6 +5,7 @@
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/pia_Types.h"
 #include "nn/pia/transport/transport_Protocol.h"
+#include "nn/pia/transport/transport_StationManager.h"
 
 namespace nn {
 namespace pia {
@@ -34,7 +35,7 @@ class MeshProtocol : public ::nn::pia::transport::Protocol
 {
 public:
     // byte 0 of the messages
-    enum MessageType : u8
+    enum MessageType
     {
         MESSAGE_TYPE_JOIN_REQUEST = 1,
         MESSAGE_TYPE_JOIN_RESPONSE = 2,
@@ -65,8 +66,12 @@ public:
     MeshProtocol(); // 0x00430918
     virtual ~MeshProtocol(); // 0x0045FA54 slot 0x00
     // 0x00430A24 slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x00733868 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x0073383C slot 0x0C
+    // 0x00733868 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return transport::PROTOCOL_TYPE_MESH; } // 0x0073383C slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x0045FA14 slot 0x10
     virtual nn::Result Dispatch(); // 0x0042FB30 slot 0x18
     virtual nn::Result UpdateProtocolEvent(const nn::pia::transport::ProtocolEvent& event); // 0x0042E8F8 slot 0x1C | fefates:callseq

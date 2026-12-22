@@ -17,16 +17,16 @@ public:
     SearchList(); // (inline, in CatalogBase::Create<SearchList>)
     virtual ~SearchList(); // 0x001AF8F0 slot 0x00
     // 0x001AF8E0 slot 0x04 (deleting dtor)
-    void Finalize() override; // 0x001B0304 slot 0x0C
-    s32 GetSelectedId() const override // 0x0070BD48 slot 0x20
+    void Finalize(); // 0x001B0304 slot 0x0C
+    s32 GetSelectedId() const // 0x0070BD48 slot 0x20
     {
         if (m_Selected == -1) {
             return -1;
         }
         return m_pPages[m_Selected >> 5]->ids[m_Selected & 31];
     }
-    bool SetupItems() override; // 0x001AF814 slot 0x34
-    script::IWord* GetItemWord(s32 index) override // 0x0070BD7C slot 0x64
+    bool SetupItems(); // 0x001AF814 slot 0x34
+    script::IWord* GetItemWord(s32 index) // 0x0070BD7C slot 0x64
     {
         return &m_pPages[index >> 5]->names[index & 31];
     }

@@ -6,7 +6,7 @@
 
 namespace netgame {
 // a player of the network game (names after libgarden)
-enum PlayerNo : u8
+enum PlayerNo
 {
     PLAYER_NO_HOST = 0,
     PLAYER_NO_0 = 0,
@@ -21,7 +21,7 @@ enum PlayerNo : u8
 };
 
 // the kind of the network game (names after libgarden)
-enum Type : u8
+enum Type
 {
     TYPE_NONE = 0,
     TYPE_FRIEND_MATCH = 1,
@@ -30,17 +30,17 @@ enum Type : u8
 };
 
 bool IsMultiplePlayer(); // 0x002FC990 | libgarden
-DECOMP_NOINLINE bool IsMultiPlayer(); // 0x00300838 | libgarden
+bool IsMultiPlayer(); // 0x00300838 | libgarden
 // a second entry into IsMultiPlayer (only a nop in front of it; name is ours)
 bool IsMultiPlayerEntry(); // 0x00300834
-DECOMP_NOINLINE Type GetNetgameType(); // 0x00305ED8 | libgarden
-DECOMP_NOINLINE bool IsHost(); // 0x0030B824 | libgarden
+Type GetNetgameType(); // 0x00305ED8 | libgarden
+bool IsHost(); // 0x0030B824 | libgarden
 bool IsMyPlayerHost(); // 0x00625544
 // clears the state of the player (name is ours)
 void ClearPlayerStates(PlayerNo player); // 0x00627454
 // the save number of the player of this console in the network game (name is ours)
 u8 GetSaveNo(); // 0x0062644C
-DECOMP_NOINLINE PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
+PlayerNo GetMyPlayerNo(); // 0x00305EF0 (name after libgarden)
 bool InitNet(); // 0x00617BE8 | libgarden
 // builds the NetGameMgr (SystemTask::enter; defined in netgame_Api.cpp)
 void CreateNetGameMgr();
@@ -68,7 +68,7 @@ u8 GetMask(PlayerNo player); // 0x00625750 | libgarden
 u32 GetLatency(PlayerNo player);
 bool ExistsPlayer(PlayerNo player); // 0x006259D8 | libgarden
 void SetNetGameType(Type type); // 0x00625B88 | libgarden
-DECOMP_NOINLINE u8 GetPlayerCount(); // 0x00626168 | libgarden
+u8 GetPlayerCount(); // 0x00626168 | libgarden
 bool IsConnectedBestFriend(); // 0x00626218 | libgarden
 bool StopNet(); // 0x00627368 | libgarden
 // the Mgr8 of NetGameMgr is done / the join is not finished (names are ours; netgame_Api.cpp)

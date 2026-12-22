@@ -49,7 +49,7 @@ public:
         m_Func = infos[0].func;
     }
     // the step after the current one (nothing at the end)
-    DECOMP_NOINLINE void Next()
+    void Next()
     {
         for (u32 i = 0; i < m_Count; i++) {
             if (m_pInfos[i].func == m_Func && i + 1 < m_Count) {
@@ -59,7 +59,7 @@ public:
         }
     }
     // the current step is called; the counter counts the frames in the same step
-    DECOMP_NOINLINE void Exec()
+    void Exec()
     {
         Func func = m_Func;
         if (func != NULL) {

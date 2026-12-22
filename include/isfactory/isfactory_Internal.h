@@ -16,7 +16,7 @@
 namespace isfactory {
 // the kinds for the placeholders of an acre map: a random entry of the acre list of the state (and ocean side) of the
 // tour (nothing without the BsTourFieldResMgr or its list; inline in the SetupBlocks of the island, peninsula and village)
-DECOMP_ALWAYS_INLINE void GetAcreKinds(u16* kinds, u8 state, u8 oceanSide, sead::Random* random)
+inline void GetAcreKinds(u16* kinds, u8 state, u8 oceanSide, sead::Random* random)
 {
     BsTourFieldResMgr* mgr = BsTourFieldResMgr::GetInstance();
     if (mgr == NULL) {
@@ -56,7 +56,7 @@ extern const u16 s_Fossils2[4][2];
 extern const u16 s_Fossils3[11][3];
 
 // buried pitfall seeds on free soil units of all blocks but one (Func6FAD4C), each unit with a chance in percent
-DECOMP_ALWAYS_INLINE void PlacePitfalls(Field* field, sead::Random* random, u32 chance)
+inline void PlacePitfalls(Field* field, sead::Random* random, u32 chance)
 {
     SvFgName pitfall(SvFgName::NAME_PITFALL_SEED);
     pitfall.SetBuried();
@@ -90,7 +90,7 @@ DECOMP_ALWAYS_INLINE void PlacePitfalls(Field* field, sead::Random* random, u32 
 
 // the objects of the tour (the slot Setup20): the bridges (StrcPlacer::PlaceTourBridges) unless the state is 2, and with the items of the tour type the
 // kind 106 at a unit of the block of Func6FAD4C
-DECOMP_ALWAYS_INLINE void SetupTourObjects(TourData* tourData, sead::Random* random, s32 unitX, s32 unitZ)
+inline void SetupTourObjects(TourData* tourData, sead::Random* random, s32 unitX, s32 unitZ)
 {
     if (tourData->m_State != 2) {
         StrcPlacer placer;

@@ -7,12 +7,6 @@
 
 namespace nn {
 namespace nex {
-// (out of line in the original; defined in nex_ProtocolRegistry.cpp)
-template <>
-DECOMP_NOINLINE qMap<u16, Protocol*>::qMap();
-template <>
-DECOMP_NOINLINE qMap<u16, Protocol*>::~qMap();
-
 // The client and server protocols of the station by id (RVClientCore). The member names are ours.
 // RTTI N2nn3nex16ProtocolRegistryE @ 0x008CE5FC
 // vtable 0x008FD214 (vptr 0x008FD21C), offset_to_top 0, 2 entries

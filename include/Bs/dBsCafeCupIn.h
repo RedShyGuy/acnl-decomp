@@ -13,8 +13,8 @@ class BsCafeCupIn : public ::BsGeneralObj
 public:
     BsCafeCupIn(); // 0x001C28A0
     virtual ~BsCafeCupIn(); // slot 0x00 (deleting: slot 0x04)
-    bool EndInitialize() override; // 0x001C268C slot 0x48
-    bool StartFinalize() override; // 0x001C283C slot 0x4C
+    bool EndInitialize(); // 0x001C268C slot 0x48
+    bool StartFinalize(); // 0x001C283C slot 0x4C
 
     // an object as a child of parent (see BsGeneralObj::Create)
     static oml::framework::Process* Create(oml::framework::Process* parent, const Param* param,

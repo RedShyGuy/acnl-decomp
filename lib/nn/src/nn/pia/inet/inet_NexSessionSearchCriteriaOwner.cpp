@@ -10,12 +10,6 @@ nn::pia::inet::NexSessionSearchCriteriaOwner::~NexSessionSearchCriteriaOwner()
     // empty (in the original too)
 }
 
-// 0x00734060
-void nn::pia::inet::NexSessionSearchCriteriaOwner::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace inet
 } // namespace pia
 } // namespace nn

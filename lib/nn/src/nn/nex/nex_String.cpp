@@ -1,14 +1,14 @@
 #include "nn/nex/nex_String.h"
-#include <cstdarg>
-#include <cstdlib>
+#include <stdarg.h>
+#include <stdlib.h>
 
 namespace nn {
 namespace nex {
 // 0x00354EE0 | fefates:bytes [tier B]
 void CopyString(wchar_t** ppCopy, const wchar_t* pString)
 {
-    if (pString == nullptr) {
-        *ppCopy = nullptr;
+    if (pString == NULL) {
+        *ppCopy = NULL;
         return;
     }
     u32 size = wcslen(pString) + 1;
@@ -41,23 +41,13 @@ bool nn::nex::String::IsEqual(const wchar_t* pA, const wchar_t* pB)
     if (pA == pB) {
         return true;
     }
-    if (pA == nullptr) {
+    if (pA == NULL) {
         return IsEqual(L"", pB);
     }
-    if (pB == nullptr) {
+    if (pB == NULL) {
         return IsEqual(pA, L"");
     }
     return wcscmp(pA, pB) == 0;
-}
-
-// 0x003D11F4 | fefates:bytes [tier B]
-void nn::nex::String::Reserve(int size)
-{
-    ReleaseBuffer(m_pString);
-    u32* pBuffer = static_cast<u32*>(MemoryManager::Allocate(sizeof(u32) + size * sizeof(wchar_t)));
-    pBuffer[0] = size;
-    m_pString = reinterpret_cast<wchar_t*>(pBuffer + 1);
-    m_pString[0] = L'\0';
 }
 
 // 0x003D1250 | mk7dlp:bytes-fuzzy [tier A]
@@ -131,8 +121,8 @@ nn::nex::String& nn::nex::String::operator+=(const nn::nex::String& other)
 void nn::nex::String::CreateCopy(char** ppCopy) const
 {
     const wchar_t* pString = m_pString;
-    if (pString == nullptr) {
-        *ppCopy = nullptr;
+    if (pString == NULL) {
+        *ppCopy = NULL;
         return;
     }
     u32 size = wcslen(pString) + 1;
@@ -146,13 +136,13 @@ void nn::nex::String::CreateCopy(char** ppCopy) const
 int nn::nex::String::FindSubstringNoCase(const wchar_t* pString) const
 {
     int index = -1;
-    if (m_pString != nullptr && pString != nullptr && m_pString[0] != L'\0' && pString[0] != L'\0') {
+    if (m_pString != NULL && pString != NULL && m_pString[0] != L'\0' && pString[0] != L'\0') {
         String string(m_pString);
         string.ToUpper();
         String substring(pString);
         substring.ToUpper();
         const wchar_t* pFound = wcsstr(string.m_pString, substring.m_pString);
-        if (pFound != nullptr) {
+        if (pFound != NULL) {
             index = pFound - string.m_pString;
         }
     }
@@ -164,19 +154,10 @@ unsigned long long nn::nex::String::ToUInt64() const
 {
     char* pCopy;
     CreateCopy(&pCopy);
-    char* pEnd = nullptr;
+    char* pEnd = NULL;
     unsigned long long value = strtoull(pCopy, &pEnd, 10);
     ReleaseCopy(pCopy);
     return value;
-}
-
-// 0x0072E360 | mk7dlp:callgraph [tier A]
-u32 nn::nex::String::GetLength() const
-{
-    if (m_pString == nullptr) {
-        return 0;
-    }
-    return wcslen(m_pString);
 }
 
 // 0x0072E374 | fefates:bytes [tier B]
@@ -185,10 +166,10 @@ bool nn::nex::String::operator<(const nn::nex::String& other) const
     if (m_pString == other.m_pString) {
         return false;
     }
-    if (m_pString == nullptr) {
+    if (m_pString == NULL) {
         return String(L"") < other;
     }
-    if (other.m_pString == nullptr) {
+    if (other.m_pString == NULL) {
         return *this < String(L"");
     }
     return wcscmp(m_pString, other.m_pString) < 0;
@@ -197,11 +178,11 @@ bool nn::nex::String::operator<(const nn::nex::String& other) const
 // 0x003DA184 | fefates:bytes [tier B]
 nn::nex::String operator+(const wchar_t* pA, const nn::nex::String& b)
 {
-    if (pA == nullptr || pA[0] == L'\0') {
+    if (pA == NULL || pA[0] == L'\0') {
         return String(b.m_pString);
     }
     u32 lengthB;
-    if (b.m_pString == nullptr || (lengthB = wcslen(b.m_pString)) == 0) {
+    if (b.m_pString == NULL || (lengthB = wcslen(b.m_pString)) == 0) {
         return String(pA);
     }
     u32 lengthA = wcslen(pA);
@@ -216,10 +197,10 @@ nn::nex::String operator+(const wchar_t* pA, const nn::nex::String& b)
 nn::nex::String operator+(const nn::nex::String& a, const wchar_t* pB)
 {
     u32 lengthA;
-    if (a.m_pString == nullptr || (lengthA = wcslen(a.m_pString)) == 0) {
+    if (a.m_pString == NULL || (lengthA = wcslen(a.m_pString)) == 0) {
         return String(pB);
     }
-    if (pB == nullptr || pB[0] == L'\0') {
+    if (pB == NULL || pB[0] == L'\0') {
         return String(a.m_pString);
     }
     u32 lengthB = wcslen(pB);
@@ -234,11 +215,11 @@ nn::nex::String operator+(const nn::nex::String& a, const wchar_t* pB)
 nn::nex::String operator+(const nn::nex::String& a, const nn::nex::String& b)
 {
     u32 lengthA;
-    if (a.m_pString == nullptr || (lengthA = wcslen(a.m_pString)) == 0) {
+    if (a.m_pString == NULL || (lengthA = wcslen(a.m_pString)) == 0) {
         return String(b.m_pString);
     }
     u32 lengthB;
-    if (b.m_pString == nullptr || (lengthB = wcslen(b.m_pString)) == 0) {
+    if (b.m_pString == NULL || (lengthB = wcslen(b.m_pString)) == 0) {
         return String(a.m_pString);
     }
     String result;

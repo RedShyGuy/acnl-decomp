@@ -12,5 +12,5 @@ public:
     // 0x0020BA00
     // 0x0020B9AC (deleting dtor)
     virtual ~SoundObjPond();
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x0020B968 slot 0x08
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x0020B968 slot 0x08
 };

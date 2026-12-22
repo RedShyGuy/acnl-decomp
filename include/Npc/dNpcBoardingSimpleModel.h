@@ -22,7 +22,7 @@ public:
     virtual ~NpcBoardingSimpleModel(); // 0x00331D94 slot 0x1C
     // 0x00331D84 slot 0x20 (deleting dtor)
     // the model sits at m_Offset on the boat or the carrier (none: at mtx)
-    void SetMtx(const nn::math::MTX34* mtx) override; // 0x00331B84 slot 0x24
+    void SetMtx(const nn::math::MTX34* mtx); // 0x00331B84 slot 0x24
 
     // from now on the actor may turn on the boat (before, it has the angle of the boat)
     void StartTurning(); // 0x00331D64

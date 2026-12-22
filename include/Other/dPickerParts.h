@@ -12,9 +12,9 @@ class PickerParts : public ::PickerBase
 public:
     PickerParts(); // 0x001CE950
 
-    void Setup(const SetupArg& arg) override; // 0x001CE6BC slot 0x00
-    u8 Pick() override; // 0x001CE56C slot 0x04
-    void SetCursor(u32 index) override; // 0x001CE8BC slot 0x08
+    void Setup(const SetupArg& arg); // 0x001CE6BC slot 0x00
+    u8 Pick(); // 0x001CE56C slot 0x04
+    void SetCursor(u32 index); // 0x001CE8BC slot 0x08
 
     s32 m_CellX;     // 0x20 the first pixel in the texture
     s32 m_CellY;     // 0x24

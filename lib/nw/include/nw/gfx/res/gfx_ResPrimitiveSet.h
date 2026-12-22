@@ -28,7 +28,7 @@ class ResPrimitiveSet
 {
 public:
     // (inline)
-    explicit ResPrimitiveSet(const void* pData = nullptr) : m_pData(static_cast<const ResPrimitiveSetData*>(pData)) {}
+    explicit ResPrimitiveSet(const void* pData = NULL) : m_pData(static_cast<const ResPrimitiveSetData*>(pData)) {}
     const ResPrimitiveSetData* ptr() const { return m_pData; }
     ResPrimitiveSetData* ptr() { return const_cast<ResPrimitiveSetData*>(m_pData); }
 

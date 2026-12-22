@@ -91,7 +91,7 @@ const char s_CameraModel[11] = "NintendoDS";
 // 0x008B41D5
 const char s_RelatedImageFileFormat[18] = "JPEG Exif Ver 2.2";
 // 0x008B41E7
-const u8 s_CameraMakerNote1000[28] = {};
+const u8 s_CameraMakerNote1000[28] = {0};
 // SOI, APP1 (size to fill in), "Exif" and the TIFF header
 // 0x008B4203
 const u8 s_App1HeaderLittle[20] = { 0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x00, 'E', 'x', 'i', 'f', 0, 0, 'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00 };

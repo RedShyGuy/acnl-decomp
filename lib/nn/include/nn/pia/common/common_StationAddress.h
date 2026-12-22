@@ -4,6 +4,7 @@
 #include "nn/Result.h"
 #include "nn/pia/common/common_InetAddress.h"
 #include "nn/pia/common/common_RootObject.h"
+#include "nn/pia/common/common_Api.h"
 
 namespace nn {
 namespace pia {
@@ -22,13 +23,34 @@ public:
     StationAddress(); // 0x00426EF0 | fefates:bytes [tier B]
     StationAddress(const nn::pia::common::StationAddress& rhs); // 0x00426EC4 | fefates:bytes [tier B]
     // (inline; ARMCC also emitted copies at 0x00426F14 and 0x00427B48)
-    DECOMP_EMIT_COPY ~StationAddress() {} // 0x00426F14 (also out of line in the original, unused)
+    ~StationAddress() {} // 0x00426F14 (also out of line in the original, unused)
     StationAddress& operator=(const nn::pia::common::StationAddress& rhs); // 0x00426F40 | fefates:bytes [tier B]
 
-    virtual void Trace(u64 flag) const; // 0x00731978 slot 0x00 (name after StepSequenceJob::Trace)
+    // 0x00731978 slot 0x00 (name after StepSequenceJob::Trace)
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     nn::Result Deserialize(const unsigned char* pBuffer); // 0x00426DB0 | fefates:bytes [tier B]
-    nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x007319A4 | fefates:bytes [tier B]
+    // 0x007319A4 | fefates:bytes [tier B]
+    nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const
+    {
+        if (!IsValidPointer(pBuffer) || !IsValidPointer(pSize)) {
+            return RESULT_INVALID_ARGUMENT;
+        }
+        if (bufferSize < SERIALIZED_SIZE) {
+            return RESULT_INVALID_ARGUMENT;
+        }
+        u32 size;
+        nn::Result result = m_InetAddress.Serialize(pBuffer, &size, bufferSize - sizeof(u16));
+        if (result.IsFailure()) {
+            return result;
+        }
+        serializeU16(pBuffer + size, m_ExtensionId);
+        *pSize = SERIALIZED_SIZE;
+        return nn::Result();
+    }
     nn::Result SetExtensionId(unsigned short extensionId); // 0x00426E00 | fefates:callgraph [tier C]
     nn::Result SetInetAddress(const nn::pia::common::InetAddress& address); // 0x00426E0C | fefates:bytes [tier B]
     void Clear(); // 0x00426E20 | fefates:bytes [tier B]

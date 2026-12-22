@@ -26,7 +26,7 @@ public:
                 return &blocks[i];
             }
         }
-        return nullptr;
+        return NULL;
     }
 
     BinaryReferenceWithSize blocks[BLOCK_COUNT]; // 0x14

@@ -26,7 +26,7 @@ class BsTelop : public ::Base, public ::state::Mode<BsTelop>
 {
 public:
     // the telops (their texts: s_TelopLabels, the comments of Sys2DUiLabel)
-    enum TelopName : u32
+    enum TelopName
     {
         TELOP_SOMEONE_HERE = 0,
         TELOP_SOMEONE_LEAVING = 1,
@@ -89,10 +89,10 @@ public:
     BsTelop(); // 0x0060CAC8
     virtual ~BsTelop(); // 0x0060CC50 slot 0x00
     // 0x0060CBDC slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x0060C37C slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0060CA24 slot 0x18
-    oml::framework::Result Calc() override; // 0x0060C734 slot 0x24
-    oml::framework::Result Draw() override; // 0x0060C35C slot 0x30
+    oml::framework::Result Initialize(); // 0x0060C37C slot 0x0C
+    oml::framework::Result Finalize(); // 0x0060CA24 slot 0x18
+    oml::framework::Result Calc(); // 0x0060C734 slot 0x24
+    oml::framework::Result Draw(); // 0x0060C35C slot 0x30
 
     // a telop with the name of a tour (GROUP_TOUR) / without a name / with the name of a player (GROUP_FRIEND)
     static void ShowTourTelop(BsTelop::TelopName telop, TourName tour); // 0x0060BBC8 | libgarden [tier A]

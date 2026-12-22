@@ -15,7 +15,7 @@ const u64 SEED_DATA[3] = {0x024F8D827839D088ULL, 0x0F831237889EF409ULL, 0xAB3779
 // 0x00ADDE54 (name is ours)
 RandomNumberGenerator Platform::s_RandomNumberGenerator;
 // 0x0096C913 (name is ours)
-bool Platform::s_IsRandomNumberGeneratorSeeded;
+bool Platform::s_IsRandomNumberGeneratorSeeded = false;
 // 0x0096CAD0 (name is ours)
 u64 Platform::s_TransferableId;
 // 0x0096C938 (name is ours)

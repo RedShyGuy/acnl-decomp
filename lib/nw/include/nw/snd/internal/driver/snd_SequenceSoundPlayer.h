@@ -48,7 +48,7 @@ public:
     static const int BANK_COUNT = SequenceSoundLoader::BANK_COUNT;
 
     // (names are ours)
-    enum ResState : u8
+    enum ResState
     {
         RES_STATE_NONE = 0,
         RES_STATE_LOAD_REQUESTED = 1,
@@ -155,7 +155,7 @@ public:
             }
             if (trackBitFlag & 1) {
                 SequenceTrack* pTrack = GetPlayerTrack(i);
-                if (pTrack != nullptr) {
+                if (pTrack != NULL) {
                     (pTrack->*pFunc)(param);
                 }
             }
@@ -166,12 +166,12 @@ public:
     void CloseTrack(int trackNo)
     {
         SequenceTrack* pTrack = GetPlayerTrack(trackNo);
-        if (pTrack == nullptr) {
+        if (pTrack == NULL) {
             return;
         }
         pTrack->Close();
         m_pTrackAllocator->FreeTrack(m_pTracks[trackNo]);
-        m_pTracks[trackNo] = nullptr;
+        m_pTracks[trackNo] = NULL;
     }
     // (inline; name is ours) ticks per millisecond
     f32 CalcTickPerMsec() const { return m_Timebase * m_Tempo * m_TempoRatio * (1.0f / 60000.0f); }
@@ -213,7 +213,7 @@ ASSERT_SIZE(SequenceSoundPlayer, 0x1B0);
 
 // the f32 copy is called (GCC would inline it and call the member function directly)
 template <>
-DECOMP_NOIPA void SequenceSoundPlayer::SetTrackParam<f32>(unsigned trackBitFlag, void (SequenceTrack::*pFunc)(f32), f32 param);
+void SequenceSoundPlayer::SetTrackParam<f32>(unsigned trackBitFlag, void (SequenceTrack::*pFunc)(f32), f32 param);
 } // namespace driver
 } // namespace internal
 } // namespace snd

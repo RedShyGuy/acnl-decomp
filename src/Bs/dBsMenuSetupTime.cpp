@@ -260,7 +260,7 @@ void BsMenuSetupTime::SetupTexts()
     script::UiMgr::s_pInstance->End();
     m_MinuteLabel.SetText(&text);
     m_MinuteLabel.CommitText();
-    script::WordCPtr colon(u":", 10);
+    script::WordCPtr colon(L":", 10);
     m_TimeSeparator.SetText(&colon);
     m_TimeSeparator.CommitText();
 }

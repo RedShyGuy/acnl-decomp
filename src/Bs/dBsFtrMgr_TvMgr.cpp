@@ -1,8 +1,8 @@
 #include "Bs/dBsFtrMgr_TvMgr.h"
 #include "weather/weather_Api.h"
 
-#include <cmath>
-#include <cstring>
+#include <math.h>
+#include <string.h>
 #include "Bs/dBsFtrMgrExtern.h"
 #include "event/dEventBase.h"
 #include "Other/dHeapInit.h"

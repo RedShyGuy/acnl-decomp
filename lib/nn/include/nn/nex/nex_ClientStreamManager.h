@@ -15,7 +15,7 @@ class ClientStreamManager : public ::nn::nex::StreamManager
 {
 public:
     // (inline in the creation of the back end)
-    ClientStreamManager(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport) : StreamManager(type, pTransport), m_pCredentials(nullptr) {}
+    ClientStreamManager(nn::nex::Stream::Type type, nn::nex::RootTransport* pTransport) : StreamManager(type, pTransport), m_pCredentials(NULL) {}
     virtual ~ClientStreamManager(); // 0x00392B04 slot 0x00
     // 0x00392A88 slot 0x04 | fefates:bytes (deleting dtor)
     virtual void Receive(nn::nex::EndPoint* pEndPoint, nn::nex::Buffer* pData, unsigned char substreamId); // 0x003D912C slot 0x08 | fefates:bytes

@@ -8,18 +8,18 @@
 // 0x00491864 | nintendogs:bytes [tier A]
 nw::gfx::SceneUpdater* nw::gfx::SceneUpdater::Builder::Create(os::IAllocator* pAllocator)
 {
-    if (m_SkeletonUpdater.Get() == nullptr) {
+    if (m_SkeletonUpdater.Get() == NULL) {
         m_SkeletonUpdater = GfxPtr<SkeletonUpdater>(SkeletonUpdater::Builder().Create(pAllocator));
     }
-    if (m_WorldMatrixUpdater.Get() == nullptr) {
+    if (m_WorldMatrixUpdater.Get() == NULL) {
         m_WorldMatrixUpdater = GfxPtr<WorldMatrixUpdater>(WorldMatrixUpdater::Builder().Create(pAllocator));
     }
-    if (m_BillboardUpdater.Get() == nullptr) {
+    if (m_BillboardUpdater.Get() == NULL) {
         m_BillboardUpdater = GfxPtr<BillboardUpdater>(BillboardUpdater::Create(pAllocator));
     }
     void* pMemory = pAllocator->Alloc(sizeof(SceneUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) SceneUpdater(pAllocator, m_SkeletonUpdater, m_WorldMatrixUpdater, m_BillboardUpdater);
 }

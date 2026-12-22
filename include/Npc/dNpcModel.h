@@ -29,26 +29,26 @@ public:
 
     NpcModel(bool hasTops, bool hasTool, bool hasAccessory); // 0x006AD25C
     // PlayAnim of NpcModelBase; a new animation also changes the tool animation
-    bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed, u8 morphType) override; // 0x006ACEFC slot 0x00
+    bool PlayAnim(u16 id, u32 playMode, u32 flags, f32 frame, f32 speed, f32 duration, bool* changed, u8 morphType); // 0x006ACEFC slot 0x00
     // the animation of the tool of m_Item380
-    void vf_0x04() override; // 0x006ACD48 slot 0x04
-    void vf_0x08() override; // 0x006ACD70 slot 0x08
-    void vf_0x0C() override; // 0x006ACFE4 slot 0x0C
-    void vf_0x10() override; // 0x006AD1D8 slot 0x10
-    void vf_0x14() override; // 0x006ACDD0 slot 0x14
+    void vf_0x04(); // 0x006ACD48 slot 0x04
+    void vf_0x08(); // 0x006ACD70 slot 0x08
+    void vf_0x0C(); // 0x006ACFE4 slot 0x0C
+    void vf_0x10(); // 0x006AD1D8 slot 0x10
+    void vf_0x14(); // 0x006ACDD0 slot 0x14
     virtual ~NpcModel(); // 0x006AD30C slot 0x1C
     // 0x006AD2FC slot 0x20 (deleting dtor)
     // StartLoad of NpcModelBase, then the banks of the items of m_ItemFlags
-    bool StartLoad(const stage::NpcInfo* info, u16 modelIndex) override; // 0x006ACE34 slot 0x30
+    bool StartLoad(const stage::NpcInfo* info, u16 modelIndex); // 0x006ACE34 slot 0x30
     // the item banks are given back, then Unload of NpcModelBase
-    bool Unload() override; // 0x006AD048 slot 0x34
-    bool AcquireBanks(BankHandle* model, BankHandle* faceA, BankHandle* faceB) override; // 0x006ABFD0 slot 0x38
-    ssys::ma::Allocator* GetModelAllocator(BankHandle* handle) override; // 0x006ACBE4 slot 0x3C
-    HumanResTextureAnimBank* GetFaceBankA(BankHandle* handle) override; // 0x006ACB8C slot 0x40
-    HumanResTextureAnimBank* GetFaceBankB(BankHandle* handle) override; // 0x006ACCEC slot 0x44
-    void ReleaseBanks(BankHandle* model, BankHandle* faceA, BankHandle* faceB) override; // 0x00213968 slot 0x48
+    bool Unload(); // 0x006AD048 slot 0x34
+    bool AcquireBanks(BankHandle* model, BankHandle* faceA, BankHandle* faceB); // 0x006ABFD0 slot 0x38
+    ssys::ma::Allocator* GetModelAllocator(BankHandle* handle); // 0x006ACBE4 slot 0x3C
+    HumanResTextureAnimBank* GetFaceBankA(BankHandle* handle); // 0x006ACB8C slot 0x40
+    HumanResTextureAnimBank* GetFaceBankB(BankHandle* handle); // 0x006ACCEC slot 0x44
+    void ReleaseBanks(BankHandle* model, BankHandle* faceA, BankHandle* faceB); // 0x00213968 slot 0x48
     // the tops and the tool are exchanged for m_Item37C and m_Item380 (m_ItemsReady: both shown); true: one changed
-    u32 vf_0x4C() override; // 0x006AC450 slot 0x4C
+    u32 vf_0x4C(); // 0x006AC450 slot 0x4C
 
     // the banks of the tops and of the tool (NULL: none)
     NpcTopsBank* GetTopsBank(); // 0x006ABF68

@@ -19,9 +19,9 @@ public:
     // 0x0032DBF8 slot 0x04 (deleting dtor)
     // AcInsectFieldBase::UpdateGround without the water and the special attributes; a blocked insect stays under a
     // player that is above it
-    bool UpdateGround() override; // 0x0032D6A8 slot 0xC8
+    bool UpdateGround(); // 0x0032D6A8 slot 0xC8
     // the height of the surface (water or ground) at the base position
-    f32 GetFieldHeight() override; // 0x006C6A3C slot 0xCC
+    f32 GetFieldHeight(); // 0x006C6A3C slot 0xCC
 
     // sets the target to the player (false: no player, or no side unit is free)
     bool UpdatePursueTarget(); // 0x0032D7D8

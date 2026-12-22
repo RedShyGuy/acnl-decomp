@@ -1,5 +1,5 @@
 #include "nn/ndm/CTR/detail/ndm_Interface.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -16,7 +16,6 @@ const bit32 COMMAND_RESUME_DAEMONS = 0x00070040;
 const bit32 COMMAND_OVERRIDE_DEFAULT_DAEMONS = 0x00140040;
 
 // the kernel fills in the process id after this descriptor (3dbrew "IPC")
-const bit32 DESCRIPTOR_PROCESS_ID = 0x20;
 
 inline nn::Result Send(bit32* command)
 {
@@ -89,7 +88,7 @@ nn::Result nn::ndm::CTR::detail::Interface::EnterExclusiveState(int mode)
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_ENTER_EXCLUSIVE_STATE;
     command[1] = mode;
-    command[2] = DESCRIPTOR_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[2]);
     return Send(command);
 }
 
@@ -104,7 +103,7 @@ nn::Result nn::ndm::CTR::detail::Interface::LeaveExclusiveState()
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_LEAVE_EXCLUSIVE_STATE;
-    command[1] = DESCRIPTOR_PROCESS_ID;
+    nn::os::detail::SetIpcProcessId(&command[1]);
     return Send(command);
 }
 

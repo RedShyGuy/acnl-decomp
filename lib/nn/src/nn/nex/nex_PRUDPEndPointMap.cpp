@@ -7,7 +7,7 @@ nn::nex::PRUDPEndPoint* nn::nex::PRUDPEndPointMap::Locate(const nn::nex::InetAdd
 {
     iterator it = find(EndPointUniqueID(address, port));
     if (it == end()) {
-        return nullptr;
+        return NULL;
     }
     return it->second;
 }
@@ -15,11 +15,3 @@ nn::nex::PRUDPEndPoint* nn::nex::PRUDPEndPointMap::Locate(const nn::nex::InetAdd
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// 0x0082E288 | mk7dlp:bytes [tier A]
-template <>
-DECOMP_NOINLINE map<nn::nex::EndPointUniqueID, nn::nex::PRUDPEndPoint*>::iterator map<nn::nex::EndPointUniqueID, nn::nex::PRUDPEndPoint*>::find(const nn::nex::EndPointUniqueID& key)
-{
-    return m_Tree.find(key);
-}
-} // namespace std

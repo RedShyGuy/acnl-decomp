@@ -19,9 +19,9 @@ public:
     virtual Operation Process(u16 code, Context* ctx); // 0x005D7E68 slot 0x08
     virtual Operation CalcRect(nw::ut::Rect* pRect, u16 code, Context* ctx); // 0x005D7F24 slot 0x0C
 
-    DECOMP_NOINLINE Operation ProcessTag(Context* ctx); // 0x005D7C14
+    Operation ProcessTag(Context* ctx); // 0x005D7C14
     // the cursor is moved to center the ruby over the next ruby base
-    DECOMP_NOINLINE Operation ProcessRubyPosition(Context* ctx, const Tag* tag); // 0x005D7D74
+    Operation ProcessRubyPosition(Context* ctx, const Tag* tag); // 0x005D7D74
 
     RenderMain* m_pMain; // 0x2C
     u32 m_Index;         // 0x30 the next ruby base

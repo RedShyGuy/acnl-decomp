@@ -2,7 +2,7 @@
 #include "pead/peadBufferedSafeStringBase.h"
 #include "pead/peadStreamSrc.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace pead {
 // 0x0053AC44 slot 0x00

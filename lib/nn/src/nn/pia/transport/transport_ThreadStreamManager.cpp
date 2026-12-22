@@ -14,7 +14,7 @@ namespace transport {
 nn::pia::transport::ThreadStreamManager* nn::pia::transport::ThreadStreamManager::s_pInstance;
 
 inline nn::pia::transport::ThreadStreamManager::ThreadStreamManager(NetworkFactory* pFactory, unsigned int sendPacketNum, unsigned int receivePacketNum, unsigned int sendLatencyPacketNum, unsigned int receiveLatencyPacketNum, bool isDropEnabled)
-    : m_pInput(nullptr), m_pOutput(nullptr), m_pReceiveStream(nullptr), m_pSendStream(nullptr)
+    : m_pInput(NULL), m_pOutput(NULL), m_pReceiveStream(NULL), m_pSendStream(NULL)
 {
     m_pInput = pFactory->CreateInputStream();
     m_pReceiveStream = new ReceiveThreadStream;
@@ -28,21 +28,21 @@ inline nn::pia::transport::ThreadStreamManager::ThreadStreamManager(NetworkFacto
 
 inline nn::pia::transport::ThreadStreamManager::~ThreadStreamManager()
 {
-    if (m_pSendStream != nullptr) {
+    if (m_pSendStream != NULL) {
         m_pSendStream->Finalize();
         delete m_pSendStream;
     }
-    if (m_pReceiveStream != nullptr) {
+    if (m_pReceiveStream != NULL) {
         m_pReceiveStream->Finalize();
         delete m_pReceiveStream;
     }
-    if (m_pOutput != nullptr) {
+    if (m_pOutput != NULL) {
         delete m_pOutput;
-        m_pOutput = nullptr;
+        m_pOutput = NULL;
     }
-    if (m_pInput != nullptr) {
+    if (m_pInput != NULL) {
         delete m_pInput;
-        m_pInput = nullptr;
+        m_pInput = NULL;
     }
 }
 
@@ -55,7 +55,7 @@ nn::Result nn::pia::transport::ThreadStreamManager::CreateInstance(nn::pia::tran
     if (!IsInitialized()) {
         return common::RESULT_NOT_INITIALIZED;
     }
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         return common::RESULT_ALREADY_EXISTS;
     }
     s_pInstance = new ThreadStreamManager(pFactory, sendPacketNum, receivePacketNum, sendLatencyPacketNum, receiveLatencyPacketNum,
@@ -66,9 +66,9 @@ nn::Result nn::pia::transport::ThreadStreamManager::CreateInstance(nn::pia::tran
 // 0x004580A4 | fefates:bytes [tier B]
 void nn::pia::transport::ThreadStreamManager::DestroyInstance()
 {
-    if (s_pInstance != nullptr) {
+    if (s_pInstance != NULL) {
         delete s_pInstance;
-        s_pInstance = nullptr;
+        s_pInstance = NULL;
     }
 }
 
@@ -127,12 +127,6 @@ nn::Result nn::pia::transport::ThreadStreamManager::Startup()
     m_pReceiveStream->Startup();
     m_pSendStream->Startup();
     return nn::Result();
-}
-
-// 0x007360A4 slot 0x00
-void nn::pia::transport::ThreadStreamManager::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace transport

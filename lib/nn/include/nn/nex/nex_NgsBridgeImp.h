@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/nex/nex_NgsBridgeInterface.h"
+#include "nn/nex/nex_NgsFacade.h"
 
 namespace nn {
 namespace nex {
@@ -24,7 +25,7 @@ public:
     virtual bool ReplaceURL(nn::nex::ProtocolCallContext* pContext, const nn::nex::StationURL& oldUrl, const nn::nex::StationURL& newUrl); // 0x0035D518 slot 0x18 | fefates:callseq
     virtual void SendReport(unsigned int type, const void* pData, unsigned int size); // 0x0035D55C slot 0x1C | fefates:callseq
     // (only a nop in the original that falls into BackEndServices::IsConnected)
-    virtual nn::nex::qResult IsConnected(); // 0x0072B460 slot 0x20
+    virtual nn::nex::qResult IsConnected() { return m_pFacade->IsConnected(); } // 0x0072B460 slot 0x20
 
     NgsFacade* m_pFacade; // 0x04
 };

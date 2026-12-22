@@ -18,8 +18,12 @@ public:
         m_UpdatePassword = 0;
         m_ExtraData.clear();
     }
-    virtual ~DataStorePrepareUpdateParam(); // 0x003BCF78 slot 0x00
+    // 0x003BCF78 slot 0x00
     // 0x003BCF28 slot 0x04 (deleting dtor)
+    virtual ~DataStorePrepareUpdateParam()
+    {
+        // nothing to do: the members and bases are destroyed / constructed by the compiler
+    }
 };
 ASSERT_SIZE(DataStorePrepareUpdateParam, 0x30);
 } // namespace nex

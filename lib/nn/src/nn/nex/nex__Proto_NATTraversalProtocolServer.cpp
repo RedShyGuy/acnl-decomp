@@ -3,12 +3,11 @@
 #include "nn/nex/nex_DateTime.h"
 #include "nn/nex/nex_Message.h"
 #include "nn/nex/nex_String.h"
+#include "nn/nex/nex_ResultCodes.h"
 
 namespace nn {
 namespace nex {
 namespace {
-// the method is not known
-const int RESULT_UNKNOWN_METHOD = static_cast<int>(0x80010002);
 // the method id of a response
 const u32 METHOD_RESPONSE_FLAG = 0x8000;
 } // namespace
@@ -17,7 +16,7 @@ const u32 METHOD_RESPONSE_FLAG = 0x8000;
 template <>
 void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>* pList)
 {
-    pList->ClearInline();
+    pList->clear();
     u32 count;
     if (!pMessage->ExtractPrimitive(&count)) {
         return;
@@ -26,10 +25,10 @@ void _Type_qlist<_Type_stationurl>::Extract(Message* pMessage, qList<StationURL>
         StationURL url;
         _Type_stationurl::Extract(pMessage, &url);
         if (pMessage->m_IsError) {
-            pList->ClearInline();
+            pList->clear();
             return;
         }
-        pList->PushBackInline(url);
+        pList->push_back(url);
     }
 }
 
@@ -152,7 +151,7 @@ void nn::nex::_Proto_NATTraversalProtocolServer::DispatchProtocolMessage(nn::nex
         break;
     }
     default:
-        SetCallError(qResult(RESULT_UNKNOWN_METHOD));
+        SetCallError(qResult(RESULT_NOT_IMPLEMENTED));
         return;
     }
     *pIsHandled = true;

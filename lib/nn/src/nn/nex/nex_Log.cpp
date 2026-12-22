@@ -1,19 +1,20 @@
 #include "nn/nex/nex_Log.h"
 #include "nn/nex/nex_LogDeviceConsole.h"
-#include <cstring>
+#include <string.h>
+#include <stdio.h>
 
 namespace nn {
 namespace nex {
 // 0x003CCD08 (name is ours)
 void nn::nex::Log::Print(const wchar_t* pFormat, va_list args, u8 level)
 {
-    if (m_pDevice == nullptr) {
+    if (m_pDevice == NULL) {
         return;
     }
-    if (m_pFilter != nullptr && !m_pFilter->IsEnabled()) {
+    if (m_pFilter != NULL && !m_pFilter->IsEnabled()) {
         return;
     }
-    if (m_pFormat == nullptr) {
+    if (m_pFormat == NULL) {
         return;
     }
     wchar_t buffer[256];
@@ -56,9 +57,9 @@ void nn::nex::Log::vf_0x08(const wchar_t* pFormat, ...)
 // 0x003CCE94 | fefates:bytes [tier B]
 nn::nex::Log::Log()
 {
-    m_pDevice = new LogDeviceConsole(__stdout);
+    m_pDevice = new LogDeviceConsole(stdout);
     m_pFormat = new OutputFormat();
-    m_pFilter = nullptr;
+    m_pFilter = NULL;
 }
 
 // 0x003CCFD4 | mk7dlp:bytes

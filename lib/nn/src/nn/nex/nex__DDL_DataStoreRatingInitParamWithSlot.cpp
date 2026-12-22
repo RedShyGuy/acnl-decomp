@@ -3,13 +3,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003CC3E8 slot 0x00
-// 0x003CC3D8 (deleting dtor)
-nn::nex::_DDL_DataStoreRatingInitParamWithSlot::~_DDL_DataStoreRatingInitParamWithSlot()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003CC3F8
 nn::nex::_DDL_DataStoreRatingInitParamWithSlot& nn::nex::_DDL_DataStoreRatingInitParamWithSlot::operator=(const nn::nex::_DDL_DataStoreRatingInitParamWithSlot& other)
 {

@@ -48,7 +48,7 @@ template void imgdb::DynamicArray<int, imgdb::XAllocator<int> >::Recreate(u32);
 // 0x005A8028 | nintendogs:bytes [tier B]
 void imgdb::ImageDbRestore::SyncPictureDatabase(StorageType storage, PictureDatabase& database)
 {
-    u8 directoryFlags[DIRECTORY_FLAGS_SIZE] = {};
+    u8 directoryFlags[DIRECTORY_FLAGS_SIZE] = {0};
     for (int i = 0; i < database.m_RecordNum; i++)
     {
         if (s_IsRestoreCanceled)
@@ -536,7 +536,7 @@ void imgdb::ImageDbRestore::SyncPictureDatabaseRecordAvailableCtrOnlyMp(StorageT
 
 // (the same code as SyncPictureDatabaseRecordAvailableCtrOnlyMp)
 // 0x005A9498 | nintendogs:callgraph [tier C]
-DECOMP_NOIPA void imgdb::ImageDbRestore::SyncPictureDatabaseRecordAvailableCtrOnlyJpeg(StorageType storage, PictureDbRecord& record)
+void imgdb::ImageDbRestore::SyncPictureDatabaseRecordAvailableCtrOnlyJpeg(StorageType storage, PictureDbRecord& record)
 {
     PictureTableRecord* pictureRecord = record.GetPictureTableRecord();
     LegacyTableRecord* legacyRecord = record.GetLegacyTableRecord();

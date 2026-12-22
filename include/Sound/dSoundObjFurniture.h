@@ -51,16 +51,16 @@ public:
     // 0x002D315C
     // 0x002D30B0 (deleting dtor)
     virtual ~SoundObjFurniture();
-    virtual void Stop() override; // 0x002D2DAC slot 0x0C
-    virtual sead::SoundHandle* StartSound(u32 soundId) override; // 0x002D2C50 slot 0x1C
-    virtual sead::SoundHandle* HoldSound(u32 soundId) override; // 0x002D29A0 slot 0x24
+    virtual void Stop(); // 0x002D2DAC slot 0x0C
+    virtual sead::SoundHandle* StartSound(u32 soundId); // 0x002D2C50 slot 0x1C
+    virtual sead::SoundHandle* HoldSound(u32 soundId); // 0x002D29A0 slot 0x24
     virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative, u32 kind, bool isOn); // 0x002D250C slot 0x38
     // frame: of the animation
     virtual void Update(const nn::math::VEC3* world, const nn::math::VEC3* relative, f32 frame); // 0x002D2AAC slot 0x3C
 
     void TurnOff(); // 0x002D25DC
     // true if the loop plays
-    DECOMP_EMIT_COPY bool HoldLoop() // 0x002D2614
+    bool HoldLoop() // 0x002D2614
     {
         u32 soundId = m_pInfo->soundLoop;
         if (soundId == 0) {
@@ -77,7 +77,7 @@ public:
     void PlaySound(u32 soundId, bool isCue); // 0x002D2830
     void SetKind(u32 kind); // 0x002D2F6C
     // the off sound plays on one of the handles (a copy in the shared area)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsOffSoundPlaying() // 0x0072050C
+    bool IsOffSoundPlaying() // 0x0072050C
     {
         if (m_pInfo == NULL || m_pInfo->soundOff == 0) {
             return false;

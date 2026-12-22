@@ -208,7 +208,7 @@ bool nn::ngc::CharacterRangeList::Inverse()
 namespace {
 // the rest of the range at it behind withEnd (up to end) as a new range behind it; it is the
 // new range then (name is ours)
-DECOMP_ALWAYS_INLINE bool SplitBehind(CharacterRangeList* list, CharacterRangeList::Iterator& it, wchar_t withEnd, wchar_t end)
+inline bool SplitBehind(CharacterRangeList* list, CharacterRangeList::Iterator& it, wchar_t withEnd, wchar_t end)
 {
     CharacterRangeList::Iterator rest = list->Insert(CharacterRangeList::Iterator(it.m_Node->m_Next));
     if (rest.IsNull()) {

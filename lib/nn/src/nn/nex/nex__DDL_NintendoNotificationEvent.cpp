@@ -2,13 +2,6 @@
 
 namespace nn {
 namespace nex {
-// 0x003C4BDC slot 0x00
-// 0x003C4BA4 (deleting dtor)
-nn::nex::_DDL_NintendoNotificationEvent::~_DDL_NintendoNotificationEvent()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 // 0x003C4A7C | fefates:bytes [tier B]
 void nn::nex::_DDL_NintendoNotificationEvent::Extract(nn::nex::Message* pMessage, nn::nex::_DDL_NintendoNotificationEvent* pData)
 {

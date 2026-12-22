@@ -2,7 +2,10 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/pia/common/common_SignatureManager.h"
 #include "nn/pia/common/common_StationAddress.h"
+#include "nn/pia/common/common_Api.h"
+#include <string.h>
 
 namespace nn {
 namespace pia {

@@ -58,7 +58,7 @@ void __ARM_common_memclr4_6(void* destination)
 }
 
 // 0x0077A5B4 | fefates:bytes [tier B]
-DECOMP_NOINLINE void __ARM_common_memclr4_7(void* destination)
+void __ARM_common_memclr4_7(void* destination)
 {
     *static_cast<u32*>(destination) = 0;
     static_cast<u16*>(destination)[2] = 0;
@@ -140,7 +140,7 @@ void __ARM_common_memset2_3(void* destination, int value)
 }
 
 // 0x0077A654 (name is ours)
-DECOMP_NOINLINE void __ARM_common_memset4_4(void* destination, int value)
+void __ARM_common_memset4_4(void* destination, int value)
 {
     *static_cast<u32*>(destination) = FillWord(value);
 }

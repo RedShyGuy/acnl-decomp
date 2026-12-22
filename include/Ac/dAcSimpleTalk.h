@@ -33,7 +33,7 @@ public:
     virtual ~AcSimpleTalk(); // slot 0x00 (deleting dtor: slot 0x04)
 
     // the argument of the process
-    u16 GetActorIndex() override; // slot 0x90
+    u16 GetActorIndex(); // slot 0x90
 
     T m_Recept; // 0x78
 };

@@ -44,7 +44,7 @@ public:
         void Clear(PlayerNo no); // 0x00617B60
         void FUN_00617b70(); // 0x00617B70 | libgarden
         void Reset(); // 0x00617BCC
-        DECOMP_NOINLINE void ResetFlag(); // 0x00617BDC
+        void ResetFlag(); // 0x00617BDC
         bool IsDone() const; // 0x0075ED9C
 
         u8 m_Data[4]; // 0x0
@@ -58,7 +58,7 @@ public:
     {
     public:
         // the states of Process (names are ours)
-        enum State : u8
+        enum State
         {
             STATE_NONE,
             STATE_SEND_BLOCKS,
@@ -166,7 +166,7 @@ public:
         void Save(u32 no); // 0x00625E24
         u8* GetFlag(PlayerNo no); // 0x00625E9C
         // sends the flag of the player to the host (inline in the original)
-        DECOMP_ALWAYS_INLINE void SendFlag(PlayerNo no);
+        inline void SendFlag(PlayerNo no);
         void Load(u32 no); // 0x00625EC4
         // the sections of packet 22 (param: the players the host sent it to)
         void Receive(const MachineBitTable* param, const u8* data, u32 size); // 0x00625F34
@@ -202,7 +202,7 @@ public:
     class BestFriendMgr
     {
     public:
-        enum SendState : u8
+        enum SendState
         {
             SEND_STATE_NONE,
             SEND_STATE_IDLE,
@@ -304,12 +304,12 @@ public:
         void ClearReceived(); // 0x0062C5E4
         bool PopMessage(Message* message); // 0x0062C61C
         bool PopToHistory(Message* message); // 0x0062C7D0
-        DECOMP_NOINLINE void AddToHistory(const Message* message); // 0x0062C8B8
+        void AddToHistory(const Message* message); // 0x0062C8B8
         void Enqueue(Message* message); // 0x0062CAF0
         void RequestDisconnect(bool disconnects); // 0x0062CBA4
         bool SendText(const sead::SafeStringBase<wchar_t>& text, const Principal* principal); // 0x0062CCF0
         void ClearAll(); // 0x0062CD58
-        DECOMP_NOINLINE bool SendText(const sead::SafeStringBase<wchar_t>& text, const u32* principalId, const u16* playerId); // 0x0062CD94
+        bool SendText(const sead::SafeStringBase<wchar_t>& text, const u32* principalId, const u16* playerId); // 0x0062CD94
         u32 GetHistory(Message* messages, u32 maxNum, u32 start, s32* totalNum, bool clearsNew); // 0x0062D268
         bool IsConnectPending() const; // 0x00760744
         s32 GetHistoryCount(); // 0x0076079C
@@ -343,7 +343,7 @@ public:
     public:
         static const u32 PROFILE_SIZE = 0x200;
 
-        enum PlayerFlag : u8
+        enum PlayerFlag
         {
             PLAYER_FLAG_SENT = 1 << 0,
             PLAYER_FLAG_RECEIVED = 1 << 1,
@@ -353,7 +353,7 @@ public:
 
         struct Player
         {
-            DECOMP_NOINLINE Player(); // 0x0062BAE0
+            Player(); // 0x0062BAE0
 
             u8 flags;
         };
@@ -386,14 +386,14 @@ public:
         void Clear(PlayerNo no); // 0x006259EC
         void SetWasHandled(u8 no, bool set); // 0x00625A8C | libgarden
         void SetIsEnabled(u8 no, bool set); // 0x00625A9C | libgarden
-        DECOMP_EMIT_COPY DECOMP_NOINLINE void* GetBuffer(u8 no) // 0x0075FA00 | libgarden
+        void* GetBuffer(u8 no) // 0x0075FA00 | libgarden
         {
             if (no < PLAYER_NO_MAX) {
                 return m_pBuffers[no];
             }
             return NULL;
         }
-        DECOMP_EMIT_COPY DECOMP_NOINLINE bool WasHandled(u8 no) const // 0x0075FA14
+        bool WasHandled(u8 no) const // 0x0075FA14
         {
             if (no < PLAYER_NO_MAX) {
                 return m_WasHandled[no];
@@ -401,7 +401,7 @@ public:
             return false;
         }
         // the packet behind the first two bytes of the buffer, if there is one
-        DECOMP_EMIT_COPY DECOMP_NOINLINE const void* GetPacket(u8 from) // 0x0075FA28 | libgarden
+        const void* GetPacket(u8 from) // 0x0075FA28 | libgarden
         {
             if (from < PLAYER_NO_MAX && m_IsEnabled[from] && m_pBuffers[from] != NULL) {
                 return m_pBuffers[from] + 2;
@@ -439,7 +439,7 @@ public:
     };
     ASSERT_SIZE(PacketHead, 2);
 
-    enum Flag : u8
+    enum Flag
     {
         FLAG_PACKET_OVERFLOW = 1 << 0, // the packet buffer is full
         FLAG_STALLED = 1 << 1,         // nothing arrived from a station for a long time
@@ -457,7 +457,7 @@ public:
     void StartEntry(); // 0x006218E8
     void StartLeave(); // 0x00624538
     void StartSave(bool endSession); // 0x00625284
-    DECOMP_NOINLINE SaveBlock* GetSaveBlock(PlayerNo player); // 0x0075EEF8
+    SaveBlock* GetSaveBlock(PlayerNo player); // 0x0075EEF8
     // (name is ours; only ModuleStation calls it; a nop entry into SaveBlock::BuildFromKeptVillager of m_SaveBlock)
     void BuildKeptVillagerBlock(); // 0x001ADC04
     void BuildPayloadA(); // 0x00626794
@@ -474,7 +474,7 @@ public:
     bool SendPacketBatch(PlayerNo target, const void* const* parts, const size_t* partSizes, size_t partCount, u8 type, u32 unknown1,
                          u32 unknown2, u32 unknown3); // 0x00618318 | libgarden
     bool ProcessLeave(); // 0x006184A8
-    DECOMP_NOINLINE bool SendPacket(PlayerNo player, const void* const* parts, const size_t* partSizes, size_t partCount, u8 type, u32 unknown1,
+    bool SendPacket(PlayerNo player, const void* const* parts, const size_t* partSizes, size_t partCount, u8 type, u32 unknown1,
                     u32 unknown2, u32 unknown3); // 0x006184E0
     bool ConnectFriendMatch(); // 0x0061875C
     void ProcessEnd(); // 0x006187E0
@@ -488,18 +488,18 @@ public:
     bool ConnectRandomMatch(); // 0x0061937C | libgarden
 
     u8 GetPlayerCount() const; // 0x0075EFF8 | libgarden
-    DECOMP_NOINLINE PlayerNo GetMyPlayerNo() const; // 0x0075F004 | libgarden
+    PlayerNo GetMyPlayerNo() const; // 0x0075F004 | libgarden
     bool IsAdmitted(PlayerNo player) const; // 0x0075F02C | libgarden
     bool IsMultiPlayer() const; // 0x0075F064 | libgarden
     bool IsInSession(PlayerNo player, bool skipSelf) const; // 0x00760658 | libgarden
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsExisting(PlayerNo player) const { return m_Bits[1].IsSet(player); } // 0x0075EFD0
+    bool IsExisting(PlayerNo player) const { return m_Bits[1].IsSet(player); } // 0x0075EFD0
     bool IsStageControl() const; // 0x0075EE90
-    DECOMP_NOINLINE bool IsStageControl(stage::Name stage) const; // 0x0075EE14
+    bool IsStageControl(stage::Name stage) const; // 0x0075EE14
     bool WritePacketHead(u8** buffer, PlayerNo player, bool isSystem, u32 kind); // 0x0075EF1C
     u32 GetBestFriendHistory(BestFriendMgr::Message* messages, u32 maxNum, u32 start, s32* totalNum, bool clearsNew); // 0x006181D4
     bool SendBestFriendTextToAll(const sead::SafeStringBase<wchar_t>& text); // 0x006182FC
-    DECOMP_NOINLINE void OnPlayerEntered(); // 0x006274A8
-    DECOMP_NOINLINE void LoadEntry(); // 0x00627574
+    void OnPlayerEntered(); // 0x006274A8
+    void LoadEntry(); // 0x00627574
     bool StopNet(); // 0x00619408
     void ResetSaveBlock(); // 0x00618E5C
     bool CollectGuests(MachineBitTable* targets, bool hasData, u32 unknown); // 0x00618E90
@@ -527,7 +527,7 @@ public:
     void ResetSession(); // 0x00619A88
 
     // whether the packet queue is closed
-    DECOMP_EMIT_COPY static s8 IsPacketQueueClosed() { return s_pInstance->m_PacketQueue.m_IsClosed; } // 0x00625568
+    static s8 IsPacketQueueClosed() { return s_pInstance->m_PacketQueue.m_IsClosed; } // 0x00625568
 
     static NetGameMgr* createInstance(sead::Heap* heap); // 0x00618294
 
@@ -627,9 +627,9 @@ u8 GetDefaultSaveNo(u32 unknown); // 0x002FF6CC
 void OnPlayerLeaveFinished(PlayerNo player, const MachineBitTable* others); // 0x006276B0
 void OnSessionEnd(PlayerNo player, const MachineBitTable* others); // 0x00627704
 // whether the player is in the session
-DECOMP_NOINLINE bool IsInSession(PlayerNo player, bool skipSelf); // 0x00624B10
+bool IsInSession(PlayerNo player, bool skipSelf); // 0x00624B10
 
-DECOMP_ALWAYS_INLINE void NetGameMgr::EntryData::SendFlag(PlayerNo no)
+inline void NetGameMgr::EntryData::SendFlag(PlayerNo no)
 {
     BuildFlag(no);
     u8* flag = GetFlag(no);

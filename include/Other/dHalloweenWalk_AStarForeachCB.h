@@ -11,5 +11,5 @@ class HalloweenWalk::AStarForeachCB : public ::RoadSearchForeachNodeCB
 {
 public:
     AStarForeachCB(); // ctor address unknown
-    void Call(RoadSearchNode* node) override; // 0x0022D204 slot 0x00
+    void Call(RoadSearchNode* node); // 0x0022D204 slot 0x00
 };

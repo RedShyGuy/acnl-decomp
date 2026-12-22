@@ -41,24 +41,19 @@ nn::os::CriticalSection s_ApproachLock;
 // (initialized and finalized with s_ApproachLock, not used otherwise)
 // 0x00AE1B50
 nn::os::CriticalSection s_Lock3;
-// 0x00AE1B5C
-nn::os::CriticalSection s_Lock((nn::os::CriticalSection::InitializeTag()));
-
-// one of the sessions is open (inline everywhere)
-inline bool IsAnyInitialized()
-{
-    return IsInitialized() || IsInitializedAdmin();
-}
-
 // (inline in Initialize)
 inline nn::Result GetMyPresence(nnfriendsMyPresence* pPresence)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     return Friends::GetMyPresence(pPresence);
 }
 } // namespace
+
+// protects the sessions and s_InitializeCount
+// 0x00AE1B5C
+nn::os::CriticalSection s_Lock((nn::os::CriticalSection::InitializeTag()));
 
 // word 8 of the presence read by Initialize (external: only written in ACNL; name is ours)
 // 0x00975F10
@@ -67,7 +62,7 @@ u32 s_MyPresenceValue08;
 // 0x00125524 | fefates:bytes [tier B]
 nn::Result Initialize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     nn::Result result;
     if (IsInitializedAdmin()) {
         result = RESULT_ALREADY_INITIALIZED;
@@ -92,14 +87,13 @@ nn::Result Initialize()
             }
         }
     }
-    s_Lock.Exit();
     return result;
 }
 
 // 0x001256A0 | fefates:bytes [tier B]
 nn::Result GetFriendKeyList(nnfriendsFriendKey* pKeys, unsigned int* pCount, unsigned int offset, unsigned int size)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pKeys == 0 || pCount == 0) {
@@ -114,58 +108,45 @@ nn::Result GetFriendKeyList(nnfriendsFriendKey* pKeys, unsigned int* pCount, uns
 // 0x00125740 (name after 3dbrew)
 nn::Result SetNotificationMask(bit32 mask)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     return Friends::SetNotificationMask(mask);
 }
 
-// 0x0012BDAC | fefates:callgraph [tier C]
-bool IsInitializedAdmin()
-{
-    s_Lock.Enter();
-    bool isInitialized = s_SessionAdmin.IsValid();
-    s_Lock.Exit();
-    return isInitialized;
-}
-
 // 0x001374C8 | fefates:bytes [tier B]
 nn::Result Finalize()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     if (IsInitialized()) {
         if (--s_InitializeCount == 0) {
             s_ApproachLock.Finalize();
             s_Lock3.Finalize();
             s_MyPresenceValue08 = 0;
             nn::Result result = nn::svc::CloseHandle(s_Session);
-            if (result.IsFailure()) {
-                s_Lock.Exit();
+            if (IsFailure(result)) {
                 return result;
             }
         }
     }
-    s_Lock.Exit();
     return nn::Result();
 }
 
 // 0x0048A904 | fefates:bytes [tier B]
 bool HasLoggedIn()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return false;
     }
     bool hasLoggedIn;
-    if (Friends::HasLoggedIn(&hasLoggedIn).IsFailure()) {
-        return false;
-    }
-    return hasLoggedIn;
+    nn::Result result = Friends::HasLoggedIn(&hasLoggedIn);
+    return result.IsSuccess() ? hasLoggedIn : false;
 }
 
 // 0x0048A968 | fefates:bytes [tier B]
 nn::Result GetMyPassword(char* pPassword)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pPassword == 0) {
@@ -177,16 +158,15 @@ nn::Result GetMyPassword(char* pPassword)
 // 0x0048A9E0 (name is ours)
 bool IsInitialized()
 {
-    s_Lock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_Lock);
     bool isInitialized = s_InitializeCount != 0;
-    s_Lock.Exit();
     return isInitialized;
 }
 
 // 0x0048AA1C | fefates:bytes [tier B]
 u32 GetMyPrincipalId()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return 0;
     }
     nnfriendsFriendKey key;
@@ -199,7 +179,7 @@ u32 GetMyPrincipalId()
 // 0x0048AA88 | fefates:bytes [tier B]
 u32 ResultToErrorCode(const nn::Result& result)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return 0;
     }
     unsigned int code = 0;
@@ -210,7 +190,7 @@ u32 ResultToErrorCode(const nn::Result& result)
 // 0x0048AAF0 (name is ours)
 bool IsPlayedGameHidden()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return false;
     }
     bool isPublicMode;
@@ -225,23 +205,21 @@ bool IsPlayedGameHidden()
 // 0x0048AB68 (name is ours, after the cfg function)
 bool IsRestrictFriendRegistration()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return true;
     }
-    s_ApproachLock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_ApproachLock);
     if (s_IsFriendRegistrationAllowed) {
-        s_ApproachLock.Exit();
         return false;
     }
     bool isRestricted = nn::cfg::CTR::IsRestrictFriendRegistration();
-    s_ApproachLock.Exit();
     return isRestricted;
 }
 
 // 0x0048ABFC (name after 3dbrew)
 u32 GetEventNotification(nn::friends::CTR::EventNotification* pEvents, unsigned int count, bool* pIsOverflowed)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return 0;
     }
     if (pEvents == 0) {
@@ -259,29 +237,27 @@ u32 GetEventNotification(nn::friends::CTR::EventNotification* pEvents, unsigned 
 // 0x0048AC8C (name after 3dbrew)
 nn::Result GetMyApproachContext(nn::friends::CTR::ApproachContext* pContext)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pContext == 0) {
         return RESULT_INVALID_POINTER;
     }
-    s_ApproachLock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_ApproachLock);
     if (IsRestrictFriendRegistration()) {
-        s_ApproachLock.Exit();
         return RESULT_RESTRICTED;
     }
     nn::Result result = Friends::GetMyApproachContext(pContext);
     if (result.IsFailure()) {
         memset(pContext, 0, sizeof(*pContext));
     }
-    s_ApproachLock.Exit();
     return result;
 }
 
 // 0x0048AD60 (name after 3dbrew)
 nn::Result AddFriendWithApproach(nn::os::Event* pEvent, const nn::friends::CTR::ApproachContext* pContext)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pEvent == 0) {
@@ -290,22 +266,20 @@ nn::Result AddFriendWithApproach(nn::os::Event* pEvent, const nn::friends::CTR::
     if (!pEvent->GetHandle().IsValid()) {
         return RESULT_INVALID_HANDLE;
     }
-    s_ApproachLock.Enter();
+    nn::os::CriticalSection::ScopedLock lock(s_ApproachLock);
     if (IsRestrictFriendRegistration()) {
-        s_ApproachLock.Exit();
         return RESULT_RESTRICTED;
     }
     // an empty screen name
     u32 screenName = 0;
     nn::Result result = Friends::AddFriendWithApproach(pEvent->GetHandle(), pContext, reinterpret_cast<u16*>(&screenName), 1);
-    s_ApproachLock.Exit();
     return result;
 }
 
 // 0x0048AE4C | fefates:callgraph [tier C]
 nn::Result GetLastResponseResult()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     return Friends::GetLastResponseResult();
@@ -314,7 +288,7 @@ nn::Result GetLastResponseResult()
 // 0x0048AEA8 | fefates:callgraph [tier C]
 nn::Result GetServiceLocatorData(nnfriesndsServiceLocatorData* pData)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pData == 0) {
@@ -326,7 +300,7 @@ nn::Result GetServiceLocatorData(nnfriesndsServiceLocatorData* pData)
 // 0x0048AF1C | fefates:callgraph [tier C]
 nn::Result GetGameAuthenticationData(nnfriesndsGameAuthenticationData* pData)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pData == 0) {
@@ -338,7 +312,7 @@ nn::Result GetGameAuthenticationData(nnfriesndsGameAuthenticationData* pData)
 // 0x0048AF90 (name after 3dbrew)
 nn::Result UnscrambleLocalFriendCode(u64* pFriendCodes, const nn::friends::CTR::ScrambledFriendCode* pScrambled, unsigned int count)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (pFriendCodes == 0 || pScrambled == 0) {
@@ -354,7 +328,7 @@ nn::Result UnscrambleLocalFriendCode(u64* pFriendCodes, const nn::friends::CTR::
 nn::Result RequestServiceLocatorWithoutLogin(nn::os::Event* pEvent, unsigned int serverId, const char* pKeyHash, const char* pService, unsigned char a,
                                              unsigned char b)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (!nn::ac::CTR::IsConnected()) {
@@ -372,7 +346,7 @@ nn::Result RequestServiceLocatorWithoutLogin(nn::os::Event* pEvent, unsigned int
 // 0x0048B0F4 | fefates:bytes [tier B]
 nn::Result RequestGameAuthenticationWithoutLogin(nn::os::Event* pEvent, unsigned int serverId, const wchar_t* pName, unsigned char a, unsigned char b)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (!nn::ac::CTR::IsConnected()) {
@@ -390,7 +364,7 @@ nn::Result RequestGameAuthenticationWithoutLogin(nn::os::Event* pEvent, unsigned
 // 0x0048B1B0 | fefates:bytes [tier B]
 nn::Result Login(nn::os::Event* pEvent)
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     if (!nn::ac::CTR::IsConnected()) {
@@ -408,7 +382,7 @@ nn::Result Login(nn::os::Event* pEvent)
 // 0x0048B24C | fefates:callgraph [tier C]
 nn::Result Logout()
 {
-    if (!IsAnyInitialized()) {
+    if (!IsInitialized() && !IsInitializedAdmin()) {
         return RESULT_NOT_INITIALIZED;
     }
     return Friends::Logout();

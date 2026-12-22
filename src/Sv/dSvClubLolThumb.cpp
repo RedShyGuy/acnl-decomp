@@ -1,6 +1,5 @@
 // Club LOL of the town (SvClubLol, Sv/dSvTown.h; names are ours). The Thumb part (built with -mthumb -mfloat-
 // abi=softfp, see CMakeLists.txt).
-asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 
 #include "Ac/dAcNpcNml_TalkRcptExtern.h"
 #include "Item/item_Api.h"
@@ -9,7 +8,7 @@ asm(".eabi_attribute Tag_ABI_VFP_args, 3");
 #include "Sv/dSvPlayer.h"
 #include "event/event_Api.h"
 #include "time/time_Api.h"
-#include <cstddef>
+#include <stddef.h>
 
 // (reached from SvTownShops::SetupNewTown through the veneer 0x0010A2F4)
 // 0x0010A2FC (Thumb) (name is ours)

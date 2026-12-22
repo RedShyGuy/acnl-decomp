@@ -82,20 +82,20 @@ public:
     // (the overriders of IFlowRecept get their own slots in the primary vtable: 0x140..0x14C)
     // the file of the message: the prefix "BO_" becomes the code of the personality of the villager, "3P_Bo" at the end
     // the one of its partner
-    void OnStartMessage(sead::FixedSafeString<32>* file) override; // 0x00762090 slot 0x140 | slot 0x20 of script::IFlowRecept
+    void OnStartMessage(sead::FixedSafeString<32>* file); // 0x00762090 slot 0x140 | slot 0x20 of script::IFlowRecept
     // the catchphrase of the villager
-    bool vf_0x2C(script::WordFix<33>* word) override; // 0x00761F68 slot 0x144 | slot 0x2C of script::IFlowRecept
+    bool vf_0x2C(script::WordFix<33>* word); // 0x00761F68 slot 0x144 | slot 0x2C of script::IFlowRecept
     // the name of the record of the player at the villager (SvNpcHomeHistory::unk_0x50)
-    bool vf_0x30(script::WordFix<33>* word) override; // 0x007628F0 slot 0x148 | slot 0x30 of script::IFlowRecept
+    bool vf_0x30(script::WordFix<33>* word); // 0x007628F0 slot 0x148 | slot 0x30 of script::IFlowRecept
     // the text of the record of the player at the villager (SvNpcHomeHistory::unk_0x2E)
-    bool vf_0x34(script::WordFix<33>* word) override; // 0x00761FE8 slot 0x14C | slot 0x34 of script::IFlowRecept
+    bool vf_0x34(script::WordFix<33>* word); // 0x00761FE8 slot 0x14C | slot 0x34 of script::IFlowRecept
 
     // the save data of the villager (NULL: no NPC)
     SvNpc* GetSvNpc() const; // 0x00633590
     // the record of the current player at the villager (NULL: none)
     SvNpcHomeHistory* GetHomeHistory() const; // 0x006335A4
     // the personality of the villager (0..3: male, 4..7: female; 0 without an entry)
-    DECOMP_NOINLINE DECOMP_NOIPA u32 GetPersonality() const; // 0x00762F7C
+    u32 GetPersonality() const; // 0x00762F7C
 
     s32 BranchAi(u32* index, const libms::FlowNodeBranch& node); // 0x00634950
     s32 BranchRe(u32* index, const libms::FlowNodeBranch& node); // 0x00634A80
@@ -149,7 +149,7 @@ public:
 
     // (inline, copy in the collection area) NNPC_Q02: the reaction of the villager to the given item for the request
     // (0..10; 10: no reward)
-    DECOMP_NOINLINE s32 Func761914(const SvFgName* item, const SvPlayerUnk8D5C* request); // 0x00761914
+    s32 Func761914(const SvFgName* item, const SvPlayerUnk8D5C* request); // 0x00761914
 
     // the hook of Func637958
     static ExeHookFunc<TalkRcpt> s_Hook;
@@ -250,17 +250,17 @@ public:
 
     // (copies of inline functions in the shared area 0x761xxx, called by BranchApproach and Func644AA0; tests for the
     // topics of NNPC_Approach)
-    DECOMP_NOINLINE bool Func761758(); // 0x00761758
-    DECOMP_NOINLINE bool Func761A88(); // 0x00761A88
-    DECOMP_NOINLINE bool Func761C8C(bool flag); // 0x00761C8C
-    DECOMP_NOINLINE bool Func761D7C(); // 0x00761D7C
-    DECOMP_NOINLINE bool Func761E98(); // 0x00761E98
-    DECOMP_NOINLINE bool Func762990(); // 0x00762990
-    DECOMP_NOINLINE bool Func762ACC(bool flag); // 0x00762ACC
+    bool Func761758(); // 0x00761758
+    bool Func761A88(); // 0x00761A88
+    bool Func761C8C(bool flag); // 0x00761C8C
+    bool Func761D7C(); // 0x00761D7C
+    bool Func761E98(); // 0x00761E98
+    bool Func762990(); // 0x00762990
+    bool Func762ACC(bool flag); // 0x00762ACC
 
     // the letter that the event 6 opens: in NNPC_Q03_Give* the letter of the current player that the villager holds, else
     // m_pMail
-    SvMail* vf_0x28(const libms::FlowNodeEvent& node) override; // 0x00644878 slot 0x150 | slot 0x28 of script::IFlowRecept
+    SvMail* vf_0x28(const libms::FlowNodeEvent& node); // 0x00644878 slot 0x150 | slot 0x28 of script::IFlowRecept
     void MessageReQ03(script::TalkLabel* message); // 0x00644628
     void MessageReQ04(script::TalkLabel* message); // 0x00644654
     void MessageReQ08(script::TalkLabel* message); // 0x00644694
@@ -274,9 +274,9 @@ public:
     void Func644AA0(const script::ChoiceItem* item, s32 cursor); // 0x00644AA0
     // the talk of the fishing tourney in Func644AA0 (0: none (no record, already talked or outside 6:00-21:29),
     // 1: the talk file "BO_Ev_Sakanaturi" (vf_0x180 of the villager), 2: the flow "NNPC_Ev_Sakanaturi"; inline, name is ours)
-    DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE u8 GetFishingTourneyTalk(); // 0x00762ED0
+    inline u8 GetFishingTourneyTalk(); // 0x00762ED0
     // the talk of the Bug-Off in Func644AA0 (the record exists and bit 6 of unk_0xBD_0 is clear; inline, name is ours)
-    DECOMP_EMIT_COPY DECOMP_ALWAYS_INLINE bool CanTalkBugOff(); // 0x00762C00
+    inline bool CanTalkBugOff(); // 0x00762C00
     void MessageAiSpot(script::TalkLabel* message); // 0x0064625C
     void MessageFlowQ05Req(script::TalkLabel* message); // 0x006462B0
     // (a Func: OnPageEnd) the handler by the end of the file name of the message (s_AgainConnectTable), else in NNPC_Ai
@@ -336,7 +336,7 @@ public:
     // false: no villager
     bool Func648ECC(FreeTopicWeights* weights, s32* index); // 0x00648ECC
     // (a copy of an inline function) free topic 2: the message about the outfit of the player (index: out)
-    DECOMP_NOINLINE bool Func762C64(s32* index, SvNpc* npc, SvNpcHomeHistory* history); // 0x00762C64
+    bool Func762C64(s32* index, SvNpc* npc, SvNpcHomeHistory* history); // 0x00762C64
     // a topic of an outfit: the row of s_OutfitParts and the messages for it (again: the villager commented this row
     // last time; name is ours)
     struct OutfitTopic
@@ -400,7 +400,7 @@ public:
     void MessageFreeAClothesP(script::TalkLabel* message); // 0x0064C940
     void MessageFlowEvAprilfoolHint(script::TalkLabel* message); // 0x0064C984
     // the item becomes the pocket item, goes to the record of the player (unk_0x62) and with isNpc to the villager
-    DECOMP_NOINLINE void Func64C9AC(const SvFgName* item, u32 b, bool isNpc); // 0x0064C9AC
+    void Func64C9AC(const SvFgName* item, u32 b, bool isNpc); // 0x0064C9AC
     // free topic 1: the shirt of the villager (index: the message)
     void Func64CA10(s32* index); // 0x0064CA10
     void MessageReNewyearPatrick(script::TalkLabel* message); // 0x0064CC08

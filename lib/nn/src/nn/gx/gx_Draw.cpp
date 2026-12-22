@@ -57,7 +57,7 @@ inline u32 GetPrimitiveMode(GLenum mode)
 
 // the vertices one by one as fixed attributes (index size: 0 none, 1 byte, 2 short)
 // 0x007A10E8 (name is ours)
-DECOMP_NOINLINE void PutImmediateVertices(u32 count, u32 indexSize, u32 firstOrIndices, bool isIndexed)
+void PutImmediateVertices(u32 count, u32 indexSize, u32 firstOrIndices, bool isIndexed)
 {
     GlState* pState = s_pGlState;
     PutCommand(15, COMMAND_FIXED_ATTRIBUTE_INDEX);

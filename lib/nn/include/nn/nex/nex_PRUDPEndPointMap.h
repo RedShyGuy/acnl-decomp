@@ -46,7 +46,7 @@ ASSERT_SIZE(EndPointUniqueID, 0x24);
 
 // The end points of a PRUDPStream by address and virtual port. The name is from the reference
 // symbols.
-class PRUDPEndPointMap : public std::map<EndPointUniqueID, PRUDPEndPoint*>
+class PRUDPEndPointMap : public qMap<EndPointUniqueID, PRUDPEndPoint*>
 {
 public:
     // the end point at the address and virtual port, null if there is none
@@ -56,8 +56,3 @@ ASSERT_SIZE(PRUDPEndPointMap, 0x1C);
 } // namespace nex
 } // namespace nn
 
-namespace std {
-// (out of line)
-template <>
-DECOMP_NOINLINE map<nn::nex::EndPointUniqueID, nn::nex::PRUDPEndPoint*>::iterator map<nn::nex::EndPointUniqueID, nn::nex::PRUDPEndPoint*>::find(const nn::nex::EndPointUniqueID& key);
-} // namespace std

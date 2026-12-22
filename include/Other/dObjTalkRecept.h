@@ -41,15 +41,15 @@ public:
     ObjTalkRecept(); // (placeholder for the derived classes that are not decompiled yet)
     virtual ~ObjTalkRecept(); // 0x0023C208 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x0023C1E8 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
-    void Slot94() override; // 0x0023C19C slot 0x94
-    void OnMessage(script::TalkLabel* message) override; // 0x0023BAC4 slot 0x98
+    void Slot94(); // 0x0023C19C slot 0x94
+    void OnMessage(script::TalkLabel* message); // 0x0023BAC4 slot 0x98
     // a random message of the file (attribute random, hour, day, month and m_pTextFilter) when the message has no label
-    void OnMessageStart(script::TalkLabel* message) override; // 0x0023B874 slot 0x9C
-    void OnBegin(u8 value) override; // 0x0023B76C slot 0xA0
-    void OnPageEnd(u8 value) override; // 0x0023B86C slot 0xA4
-    void OnEnd() override; // 0x0023BAC0 slot 0xAC
+    void OnMessageStart(script::TalkLabel* message); // 0x0023B874 slot 0x9C
+    void OnBegin(u8 value); // 0x0023B76C slot 0xA0
+    void OnPageEnd(u8 value); // 0x0023B86C slot 0xA4
+    void OnEnd(); // 0x0023BAC0 slot 0xAC
     // the voice of the speech sounds: m_Voice
-    void GetVoices(sead::CheckedArray<u8, 4>* voices) override; // 0x0071465C slot 0xF8
+    void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x0071465C slot 0xF8
     virtual void vf_0xFC(); // 0x0023B374 slot 0xFC | virtual slot, introduced by ObjTalkRecept
     // the talk begins (before SetupTalk; DonationBoxTalkRecept tells the others)
     virtual void BeginTalk(); // 0x0023B870 slot 0x100 (name is ours)
@@ -58,9 +58,9 @@ public:
     // the talk ends: by default the money window it has shown is hidden
     virtual void EndTalk(); // 0x0023B7D8 slot 0x108 (name is ours)
     // the event 19 shows (parameter 0) or hides the money window
-    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node) override; // 0x0023B378 slot 0x10C | slot 0x10 of script::IFlowRecept
-    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node) override; // 0x005DA270 slot 0x110 | slot 0x0C of script::IFlowRecept
-    void OnFlowEnd() override; // 0x0023B768 slot 0x114 | slot 0x24 of script::IFlowRecept
+    s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x0023B378 slot 0x10C | slot 0x10 of script::IFlowRecept
+    s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x005DA270 slot 0x110 | slot 0x0C of script::IFlowRecept
+    void OnFlowEnd(); // 0x0023B768 slot 0x114 | slot 0x24 of script::IFlowRecept
     // the talk or the flow lets the recept go
     virtual void ReleaseTalk(); // 0x0023B4D8 slot 0x118 (name is ours)
     // the talk has been started (the derived classes set the words of the message)

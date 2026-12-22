@@ -36,7 +36,7 @@ public:
     // into the output emulation if it is enabled
     virtual s32 Send(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress); // 0x0036A848 slot 0x14
     // true if there may be data to receive
-    virtual bool CanReceive(); // 0x0072A994 slot 0x18
+    virtual bool CanReceive() { return true; } // 0x0072A994 slot 0x18
     // the send and the receive of the socket itself
     virtual s32 SendDirect(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress); // 0x00369594 slot 0x1C
     virtual s32 ReceiveDirect(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress); // 0x00369544 slot 0x20

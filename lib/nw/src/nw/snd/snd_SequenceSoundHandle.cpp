@@ -16,13 +16,13 @@ void nw::snd::SequenceSoundHandle::detail_AttachSoundAsTempHandle(internal::Sequ
 }
 
 // 0x004C39A4 | nintendogs:bytes-fuzzy (fefates: WaveSoundHandle; the code casts to SequenceSound)
-nw::snd::SequenceSoundHandle::SequenceSoundHandle(SoundHandle* pHandle) : m_pSound(nullptr)
+nw::snd::SequenceSoundHandle::SequenceSoundHandle(SoundHandle* pHandle) : m_pSound(NULL)
 {
-    if (pHandle == nullptr || pHandle->m_pSound == nullptr) {
+    if (pHandle == NULL || pHandle->m_pSound == NULL) {
         return;
     }
     internal::SequenceSound* pSound = internal::DynamicCast<internal::SequenceSound>(pHandle->m_pSound);
-    if (pSound == nullptr) {
+    if (pSound == NULL) {
         return;
     }
     m_pSound = pSound;

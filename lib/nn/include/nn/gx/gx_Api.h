@@ -177,14 +177,14 @@ void ExecuteRequests(); // 0x0012E7EC (name is ours)
 void FinishSubroutine(Cmdlist* pCmdlist, CmdlistRequest* pRequest); // 0x0012E794 (name is ours)
 // (the body of FinishSubroutine: the jump back gets its size, the request runs the commands of
 // the subroutine; inline in nngxUseSavedCmdlist)
-DECOMP_ALWAYS_INLINE void FinishSubroutineInline(Cmdlist* pCmdlist, CmdlistRequest* pRequest)
+inline void FinishSubroutineInline(Cmdlist* pCmdlist, CmdlistRequest* pRequest)
 {
     u32* pSubroutine = pCmdlist->m_pSubroutine;
     pSubroutine[2] = (pRequest->m_Commands.m_Address + pRequest->m_Commands.m_Size - reinterpret_cast<u32>(pSubroutine) - 24) >> 3;
     nngxlowFlushDataCache(pRequest->m_Commands.m_Address, pRequest->m_Commands.m_Size);
     pRequest->m_Commands.m_Flags |= 1 << 2;
     pRequest->m_Commands.m_Size = pCmdlist->m_SubroutineSize;
-    pCmdlist->m_pSubroutine = nullptr;
+    pCmdlist->m_pSubroutine = NULL;
     pCmdlist->m_SubroutineSize = 0;
 }
 // a request of the running list is done (all interrupt handlers of requests end in it)

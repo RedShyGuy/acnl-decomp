@@ -7,9 +7,9 @@
 namespace sead {
 namespace ptcl {
 // 0x0097F85C
-Vector3<f32>* PtclRandom::s_pVec3Tbl = nullptr;
+Vector3<f32>* PtclRandom::s_pVec3Tbl = NULL;
 // 0x0097F860
-Vector3<f32>* PtclRandom::s_pNormalizedVec3Tbl = nullptr;
+Vector3<f32>* PtclRandom::s_pNormalizedVec3Tbl = NULL;
 
 // 0x0054EF78 | mk7dlp:bytes
 void sead::ptcl::PtclRandom::CreateRandomTbl(Heap* heap)

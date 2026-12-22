@@ -12,16 +12,16 @@ class VillageSpBook : public ::AddressBook
 {
 public:
     VillageSpBook(); // 0x0024F4F4
-    ~VillageSpBook() override; // 0x0024F52C slot 0x00
+    ~VillageSpBook(); // 0x0024F52C slot 0x00
     // 0x0024F528 slot 0x04 (deleting dtor)
     // UpdateFenceLock(false)
-    void Build() override; // 0x0024F3C8 slot 0x08
+    void Build(); // 0x0024F3C8 slot 0x08
     // (clears the entry)
-    void Reset() override; // 0x0024F4E8 slot 0x0C
-    u32 GetNum() override; // 0x0071918C slot 0x10
+    void Reset(); // 0x0024F4E8 slot 0x0C
+    u32 GetNum(); // 0x0071918C slot 0x10
     // the entry (index 0 only)
-    Entry Get(u32 index) override; // 0x0071911C slot 0x14
-    void Clear() override; // 0x0024F3A0 slot 0x1C
+    Entry Get(u32 index); // 0x0071911C slot 0x14
+    void Clear(); // 0x0024F3A0 slot 0x1C
 
     // the entry is cleared and, when isForced or on the first day of the player / in a dream town, set again to the lock
     // of the fence (also called by 0x0024296C and 0x00242CA4)

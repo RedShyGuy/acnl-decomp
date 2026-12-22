@@ -37,10 +37,10 @@ public:
     virtual ~AcStrc(); // ModuleOutdoor.cro +0x04B92C slot 0x00
     // (the overrides of DemoActor; the module copies of the inline slots 0x3C..0x44 of Actor/DemoActor are not listed)
     // bit 0 of the flags at 0x7C or a flag of BsStrcMgr (0x6ACD)
-    bool vf_0x48(DemoActor* actor) override; // ModuleOutdoor.cro +0x07E778 slot 0x48
-    void vf_0x50(u8 message, netgame::PlayerNo player) override; // ModuleOutdoor.cro +0x060658 slot 0x50
+    bool vf_0x48(DemoActor* actor); // ModuleOutdoor.cro +0x07E778 slot 0x48
+    void vf_0x50(u8 message, netgame::PlayerNo player); // ModuleOutdoor.cro +0x060658 slot 0x50
     // the talk position (m_TalkPosition)
-    const nn::math::VEC3_* vf_0x58() override; // ModuleOutdoor.cro +0x07E678 slot 0x58
+    const nn::math::VEC3_* vf_0x58(); // ModuleOutdoor.cro +0x07E678 slot 0x58
     // (introduced by AcStrc; true once the structure has started: BsStrcMgr::UpdateInitialize waits for it)
     virtual bool vf_0x78() { return true; } // 0x00758AB4 slot 0x78 | the module has its own at ModuleOutdoor.cro +0x07E770
     virtual void vf_0x7C(u32 a, u32 b); // ModuleOutdoor.cro +0x05FF78 slot 0x7C

@@ -3,7 +3,7 @@
 #include "decomp.h"
 #include "Sv/dSvFgName.h"
 
-#include <cstring>
+#include <string.h>
 
 // the data of PlayerAction::ANNOUNCEMENT: the player says one or two messages of a file of AcPlayer::AnnouncementFile
 // with an animation each (AcPlayer::StartAnnouncement; a pending announcement of the game lies at the start of

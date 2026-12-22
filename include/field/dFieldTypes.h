@@ -26,7 +26,7 @@ const u32 ISLAND_FG_BLOCK_X_NUM = ISLAND_BLOCK_X_NUM - 2;
 const u32 ISLAND_FG_BLOCK_Z_NUM = ISLAND_BLOCK_Z_NUM - 2;
 
 // a field of the field table (Field::s_pFields); 0 is the field of the current stage
-enum FieldName : u8
+enum FieldName
 {
     FIELD_NAME_CURRENT = 0,
     FIELD_NAME_TOWN = 1, // the field of the town (stage Village; GetFieldName)
@@ -49,18 +49,18 @@ enum FieldName : u8
 // a position in blocks or units (x, z); the original passes it by reference and calls its copy constructor and
 // destructor (so it has them; the destructor calls were removed by armlink)
 struct Vector2i {
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i() : x(0), y(0) {} // 0x0052F788
-    DECOMP_EMIT_COPY Vector2i(s32 x_, s32 y_) : x(x_), y(y_) {} // 0x0052F780
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i(const Vector2i& other) : x(other.x), y(other.y) {} // 0x0052F76C
-    DECOMP_EMIT_COPY ~Vector2i() {} // 0x0052F798
+    Vector2i() : x(0), y(0) {} // 0x0052F788
+    Vector2i(s32 x_, s32 y_) : x(x_), y(y_) {} // 0x0052F780
+    Vector2i(const Vector2i& other) : x(other.x), y(other.y) {} // 0x0052F76C
+    ~Vector2i() {} // 0x0052F798
 
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i& operator=(const Vector2i& other) // 0x0052F79C
+    Vector2i& operator=(const Vector2i& other) // 0x0052F79C
     {
         x = other.x;
         y = other.y;
         return *this;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i& operator+=(const Vector2i& other) // 0x0052F7B0
+    Vector2i& operator+=(const Vector2i& other) // 0x0052F7B0
     {
         x += other.x;
         y += other.y;
@@ -68,19 +68,19 @@ struct Vector2i {
     }
 
     // (copies in the shared area of the inline functions)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool operator==(const Vector2i& other) const // 0x00748DF0
+    bool operator==(const Vector2i& other) const // 0x00748DF0
     {
         return other.x == x && other.y == y;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i operator-(const Vector2i& other) const // 0x00748E1C
+    Vector2i operator-(const Vector2i& other) const // 0x00748E1C
     {
         return Vector2i(x - other.x, y - other.y);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Vector2i operator+(const Vector2i& other) const // 0x00748E74
+    Vector2i operator+(const Vector2i& other) const // 0x00748E74
     {
         return Vector2i(x + other.x, y + other.y);
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool operator!=(const Vector2i& other) const // 0x00748E44
+    bool operator!=(const Vector2i& other) const // 0x00748E44
     {
         return !(other.x == x && other.y == y);
     }

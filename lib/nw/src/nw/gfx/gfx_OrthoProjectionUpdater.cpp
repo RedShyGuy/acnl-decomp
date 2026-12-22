@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 #include <new>
 
 #include "nn/math/math_ARMv6.h"
@@ -55,8 +55,8 @@ nw::gfx::OrthoProjectionUpdater* nw::gfx::OrthoProjectionUpdater::Create(os::IAl
     pResource->center = s_DefaultCenter;
     pResource->height = s_DefaultHeight;
 
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) OrthoProjectionUpdater(pAllocator, true, pResource);
 }
@@ -65,8 +65,8 @@ nw::gfx::OrthoProjectionUpdater* nw::gfx::OrthoProjectionUpdater::Create(os::IAl
 nw::gfx::OrthoProjectionUpdater* nw::gfx::OrthoProjectionUpdater::Create(os::IAllocator* pAllocator, res::ResOrthoProjectionUpdater resource)
 {
     void* pMemory = pAllocator->Alloc(sizeof(OrthoProjectionUpdater), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) OrthoProjectionUpdater(pAllocator, false, resource.ptr());
 }
@@ -90,7 +90,7 @@ void nw::gfx::OrthoProjectionUpdater::Update(nn::math::MTX44* pProjection, nn::m
 // 0x004A1188 (deleting dtor)
 nw::gfx::OrthoProjectionUpdater::~OrthoProjectionUpdater()
 {
-    if (m_IsResourceOwner && m_pResource != nullptr) {
+    if (m_IsResourceOwner && m_pResource != NULL) {
         GetAllocator()->Free(m_pResource);
     }
 }

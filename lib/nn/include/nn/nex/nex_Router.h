@@ -44,11 +44,11 @@ public:
     {
         m_IsEnabled = enable;
         if (enable) {
-            if (m_pStream->m_pTransport != nullptr) {
-                m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, nullptr);
+            if (m_pStream->m_pTransport != NULL) {
+                m_IsRegistered = m_pStream->m_pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
             }
         } else if (m_IsRegistered) {
-            if (m_pStream->m_pTransport != nullptr) {
+            if (m_pStream->m_pTransport != NULL) {
                 m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
             }
         }
@@ -57,12 +57,12 @@ public:
     // (inline in the constructor of SocketTransport) the routing stream belongs to the transport
     void SetTransport(RootTransport* pTransport)
     {
-        if (m_IsRegistered && m_pStream->m_pTransport != nullptr) {
+        if (m_IsRegistered && m_pStream->m_pTransport != NULL) {
             m_IsRegistered = !m_pStream->m_pTransport->m_StreamManager.UnregisterStream(static_cast<Stream::Type>(m_pStream->m_Type), PORT);
         }
         m_pStream->m_pTransport = pTransport;
         if (m_IsEnabled) {
-            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, nullptr);
+            m_IsRegistered = pTransport->m_StreamManager.RegisterStream(m_pStream, PORT, NULL);
         }
     }
 
@@ -75,16 +75,3 @@ ASSERT_SIZE(Router, 0x10);
 } // namespace nex
 } // namespace nn
 
-namespace __rw {
-// (the range erases of the port maps are out of line; nex_Router.cpp)
-template <>
-DECOMP_NOINLINE __rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>,
-                          nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::iterator
-__rb_tree<u16, std::pair<const u16, nn::nex::InetAddress>, __select1st<std::pair<const u16, nn::nex::InetAddress>, u16>, std::less<u16>,
-          nn::nex::MemAllocator<std::pair<const u16, nn::nex::InetAddress> > >::erase(iterator first, iterator last);
-template <>
-DECOMP_NOINLINE __rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>,
-                          std::less<nn::nex::InetAddress>, nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::iterator
-__rb_tree<nn::nex::InetAddress, std::pair<const nn::nex::InetAddress, u16>, __select1st<std::pair<const nn::nex::InetAddress, u16>, nn::nex::InetAddress>, std::less<nn::nex::InetAddress>,
-          nn::nex::MemAllocator<std::pair<const nn::nex::InetAddress, u16> > >::erase(iterator first, iterator last);
-} // namespace __rw

@@ -14,7 +14,7 @@ public:
     // 0x00278EB0
     // 0x00278EA0 (deleting dtor)
     virtual ~SoundTv01Color();
-    virtual void Start() override; // 0x00278E24 slot 0x08
-    virtual void OnLoaded() override; // 0x00278E90 slot 0x0C
+    virtual void Start(); // 0x00278E24 slot 0x08
+    virtual void OnLoaded(); // 0x00278E90 slot 0x0C
 };
 ASSERT_SIZE(SoundTv01Color, 0xE4);

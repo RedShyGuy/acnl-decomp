@@ -1,7 +1,7 @@
 #pragma once
 
 #include "asr/asr_Internal.h"
-#include <cstring>
+#include <string.h>
 
 // From the spelling of a word to its phones. The words are looked up in a compressed lexicon of the language; rules
 // (a beam search) handle the others. Japanese (1) goes over romaji, Korean (9) over its syllables, Chinese (10) over pinyin.
@@ -218,10 +218,10 @@ const u32 MAX_U16 = 0xFFFF;
 
 s32 ReplaceText(char* text, const char* find, const char* left, const char* right, const char* target, s32 mode); // 0x007C32CC
 s32 ApplySoundRules(char* text); // 0x0015B0FC
-DECOMP_NOINLINE s32 U16Length(const u16* text); // 0x007C623C
+s32 U16Length(const u16* text); // 0x007C623C
 // the number of strings of a list of strings and its size in bytes
-DECOMP_NOINLINE s32 U16ListCount(const u16* list); // 0x007B2C94
-DECOMP_NOINLINE s32 U16ListSize(const u16* list); // 0x007B2CD0
+s32 U16ListCount(const u16* list); // 0x007B2C94
+s32 U16ListSize(const u16* list); // 0x007B2CD0
 
 s32 WesternInitialize(BitWriter* writer, const u8* table, u32 tableBits, BitReader* reader, const u16* tree,
                       u32 treeBytes, s32 value, const u8* bits, u32 bytes); // 0x00159678

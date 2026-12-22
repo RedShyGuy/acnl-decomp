@@ -14,15 +14,15 @@
 namespace sead {
 namespace ptcl {
 // 0x0097F704
-PtclSystem* EmitterCalc::s_pSystem = nullptr;
+PtclSystem* EmitterCalc::s_pSystem = NULL;
 // 0x0097F708
-PtclRenderer* EmitterCalc::s_pRenderer = nullptr;
+PtclRenderer* EmitterCalc::s_pRenderer = NULL;
 // 0x0097F70C
-TextureHandle* EmitterCalc::s_CurrentTexture = nullptr;
+TextureHandle* EmitterCalc::s_CurrentTexture = NULL;
 // 0x0097F710
 EmitterCalc::CurrentState EmitterCalc::s_CurrentState = {0, 0, 0};
 // 0x0097F764
-f32* EmitterCalc::s_pFluctuationTbl = nullptr;
+f32* EmitterCalc::s_pFluctuationTbl = NULL;
 // 0x00AF4EB8
 f32 EmitterCalc::s_QuadBlockIndex[8] = {14.0f, 23.0f, 32.0f, 41.0f, 50.0f, 59.0f, 68.0f, 77.0f};
 // 0x00AF4ED8
@@ -158,7 +158,7 @@ inline s32 getEmitNum_(const EmitterInstance* emitter)
 inline void startPtcl_(PtclInstance* ptcl, SimpleEmitterData* res)
 {
     ptcl->mRes = res;
-    ptcl->mStripe = nullptr;
+    ptcl->mStripe = NULL;
 }
 
 // the block of the vertex shader of a particle: per row the color component and the row of the rotation
@@ -329,13 +329,13 @@ void sead::ptcl::EmitterCalc::initPtcl_(EmitterInstance* emitter, PtclInstance* 
 
     PtclInstance* head = emitter->mPtclHead;
     emitter->mPtclHead = ptcl;
-    if (head == nullptr) {
-        ptcl->mNext = nullptr;
+    if (head == NULL) {
+        ptcl->mNext = NULL;
     } else {
         head->mPrev = ptcl;
         ptcl->mNext = head;
     }
-    ptcl->mPrev = nullptr;
+    ptcl->mPrev = NULL;
 }
 
 // 0x005515D4 | mk7dlp:bytes [tier B]
@@ -349,12 +349,12 @@ void sead::ptcl::EmitterCalc::_emitPoint(EmitterInstance* emitter)
     f32 figureVel = res->figureVelocity * emitter->mEmitterSet->mFigureVelocityScale;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         ptcl->mRes = res;
         ptcl->mPos = Vector3<f32>::zero;
-        ptcl->mStripe = nullptr;
+        ptcl->mStripe = NULL;
         const Vector3<f32>& dir = emitter->mRandom.getNormalizedVec3();
         ptcl->mVel.x = dir.x * figureVel;
         ptcl->mVel.y = dir.y * figureVel;
@@ -377,7 +377,7 @@ void sead::ptcl::EmitterCalc::_emitCircle(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -410,7 +410,7 @@ void sead::ptcl::EmitterCalc::_emitSphere(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -450,14 +450,14 @@ void sead::ptcl::EmitterCalc::_emitFillBox(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         ptcl->mRes = res;
         f32 rx = emitter->mRandom.getF32();
         f32 ry = emitter->mRandom.getF32();
         f32 rz = emitter->mRandom.getF32();
-        ptcl->mStripe = nullptr;
+        ptcl->mStripe = NULL;
         ptcl->mPos.x = (rx * 2.0f - 1.0f) * scaleX;
         ptcl->mPos.y = (ry * 2.0f - 1.0f) * scaleY;
         ptcl->mPos.z = (rz * 2.0f - 1.0f) * scaleZ;
@@ -493,7 +493,7 @@ void sead::ptcl::EmitterCalc::_emitCylinder(EmitterInstance* emitter)
     u32 arcStart = res->volumeArcStart;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -526,7 +526,7 @@ void sead::ptcl::EmitterCalc::_emitRectangle(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -572,7 +572,7 @@ void sead::ptcl::EmitterCalc::_emitFillCircle(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -607,7 +607,7 @@ void sead::ptcl::EmitterCalc::_emitFillSphere(EmitterInstance* emitter)
     u32 arcStart = res->volumeArcStart;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -649,7 +649,7 @@ void sead::ptcl::EmitterCalc::_emitFillCylinder(EmitterInstance* emitter)
     u32 arcStart = res->volumeArcStart;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -690,13 +690,13 @@ void sead::ptcl::EmitterCalc::_emitLineSameDivide(EmitterInstance* emitter)
     }
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         f32 z = pos * scaleZ;
         pos += step;
         ptcl->mRes = res;
-        ptcl->mStripe = nullptr;
+        ptcl->mStripe = NULL;
         ptcl->mVel.z = figureVel;
         ptcl->mPos.x = 0.0f;
         ptcl->mPos.y = 0.0f;
@@ -723,10 +723,10 @@ void sead::ptcl::EmitterCalc::_emitCircleSameDivide(EmitterInstance* emitter)
     u32 step = res->volumeArcWidth;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
-        ptcl->mStripe = nullptr;
+        ptcl->mStripe = NULL;
         ptcl->mRes = res;
         f32 s;
         f32 c;
@@ -758,7 +758,7 @@ void sead::ptcl::EmitterCalc::_emitSphereSameDivide(EmitterInstance* emitter)
     const Vector3<f32>* dir = s_SphereDivTbl[res->sphereDivTblIndex];
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -1253,7 +1253,7 @@ inline s32 finishComplex_(u32* cmd, EmitterInstance* emitter, PtclInstance* ptcl
     ptcl->mAlpha = alpha;
     ptcl->mScale.x = scaleX;
     ptcl->mScale.y = scaleY;
-    if (emitter->mRecord->callback != nullptr) {
+    if (emitter->mRecord->callback != NULL) {
         emitter->mRecord->callback(emitter, ptcl);
     }
     ptcl->mPosDiff.x = ptcl->mPos.x - oldPos.x;
@@ -1285,7 +1285,7 @@ void sead::ptcl::EmitterCalc::_emitBox(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -1334,7 +1334,7 @@ void sead::ptcl::EmitterCalc::_emitLine(EmitterInstance* emitter)
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
-        if (ptcl == nullptr) {
+        if (ptcl == NULL) {
             continue;
         }
         startPtcl_(ptcl, res);
@@ -1424,7 +1424,7 @@ s32 sead::ptcl::EmitterCalc::_ptclPreCalc_FollowAll_____Complex(u32* cmd, Emitte
     ptcl->mAlpha = alpha;
     ptcl->mScale.x = scaleX;
     ptcl->mScale.y = scaleY;
-    if (emitter->mRecord->callback != nullptr) {
+    if (emitter->mRecord->callback != NULL) {
         emitter->mRecord->callback(emitter, ptcl);
     }
     ptcl->mPosDiff.x = ptcl->mPos.x - oldPos.x;

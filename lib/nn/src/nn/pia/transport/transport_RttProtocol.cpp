@@ -1,4 +1,5 @@
 #include "nn/pia/transport/transport_RttProtocol.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_Result.h"
 #include "nn/pia/common/common_TimeSpan.h"
 #include "nn/pia/transport/transport_PacketHandler.h"
@@ -75,12 +76,12 @@ nn::Result nn::pia::transport::RttProtocol::send(nn::pia::StationIndex stationIn
         return common::RESULT_INVALID_STATE;
     }
     Data payload;
-    payload.m_Type = __builtin_bswap32(data.m_Type);
+    payload.m_Type = common::ByteOrder::Reverse32(data.m_Type);
     payload.m_Reserved = 0;
-    payload.m_Time = __builtin_bswap64(data.m_Time);
+    payload.m_Time = common::ByteOrder::Reverse64(data.m_Time);
     ProtocolId protocolId = m_ProtocolId;
     ProtocolMessageWriter* pWriter = pPacketHandler->AssignByStationIndex(protocolId, stationIndex, sizeof(Data), false);
-    if (pWriter == nullptr) {
+    if (pWriter == NULL) {
         return nn::Result();
     }
     pWriter->SetPayload(&payload);
@@ -145,8 +146,8 @@ nn::Result nn::pia::transport::RttProtocol::Dispatch()
         StationIndex sourceIndex = pReader->GetSourceStationIndex();
         if (sourceIndex != m_LocalStationIndex) {
             const u8* pPayload = pReader->GetPayload();
-            u32 type = __builtin_bswap32(*reinterpret_cast<const u32*>(pPayload));
-            u64 time = __builtin_bswap64(*reinterpret_cast<const u64*>(pPayload + 8));
+            u32 type = common::ByteOrder::Reverse32(*reinterpret_cast<const u32*>(pPayload));
+            u64 time = common::ByteOrder::Reverse64(*reinterpret_cast<const u64*>(pPayload + 8));
             if (type == DATA_TYPE_REQUEST) {
                 Data response = {DATA_TYPE_RESPONSE, 0, 0};
                 response.m_Time = time;
@@ -172,12 +173,12 @@ void nn::pia::transport::RttProtocol::Finalize()
     if (common::IsValidPointer(m_pCalculators)) {
         m_StationNum = 0;
         delete[] m_pCalculators;
-        m_pCalculators = nullptr;
+        m_pCalculators = NULL;
     }
 }
 
 // 0x0044DA6C | fefates:bytes [tier B]
-nn::pia::transport::RttProtocol::RttProtocol() : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_pCalculators(nullptr), m_StationNum(0)
+nn::pia::transport::RttProtocol::RttProtocol() : m_LocalStationIndex(STATION_INDEX_UNIDENTIFIED), m_pCalculators(NULL), m_StationNum(0)
 {
 }
 
@@ -186,36 +187,6 @@ nn::pia::transport::RttProtocol::RttProtocol() : m_LocalStationIndex(STATION_IND
 nn::pia::transport::RttProtocol::~RttProtocol()
 {
     // empty (in the original too)
-}
-
-// 0x00734B70
-u16 nn::pia::transport::RttProtocol::GetProtocolType() const
-{
-    return PROTOCOL_TYPE_RTT;
-}
-
-// 0x00734B78
-void nn::pia::transport::RttProtocol::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
-// 0x00734B7C | fefates:bytes [tier B]
-s32 nn::pia::transport::RttProtocol::GetRtt(nn::pia::StationIndex stationIndex) const
-{
-    if (static_cast<StationIndex>(m_StationNum) <= stationIndex) {
-        return -1;
-    }
-    return m_pCalculators[stationIndex].GetRtt();
-}
-
-// 0x00734BA4 | fefates:bytes [tier B]
-s32 nn::pia::transport::RttProtocol::GetRtt(nn::pia::StationIndex stationIndex, unsigned int num) const
-{
-    if (static_cast<StationIndex>(m_StationNum) <= stationIndex) {
-        return -1;
-    }
-    return m_pCalculators[stationIndex].GetRtt(num);
 }
 
 } // namespace transport

@@ -2,7 +2,9 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/pia/common/common_Api.h"
 #include "nn/pia/common/common_MonitoringData.h"
+#include "nn/pia/common/common_Result.h"
 
 namespace nn {
 namespace pia {
@@ -17,7 +19,7 @@ public:
     void Initialize(); // 0x004286D4
     // the fields of the last session invalid again
     void Cleanup(); // 0x0042871C | fefates:callseq-callee [tier C]
-    DECOMP_NOINLINE static unsigned int GetSerializedSize(); // 0x00428710
+    static unsigned int GetSerializedSize(); // 0x00428710
     nn::Result Serialize(unsigned char* pBuffer, unsigned int* pSize, unsigned int bufferSize) const; // 0x00732A28
 
     u32 m_DispatchCount;               // 0x010

@@ -1,7 +1,7 @@
 #include "Sv/dSvPlayer.h"
 #include "Player/dPlayerApi.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "Bs/dBsSvMgr.h"
 #include "Item/item_Api.h"
@@ -865,7 +865,7 @@ const s32 DEFAULT_LETTER_LABEL = 3;
 const s32 DEFAULT_FUTURE_LETTER_LABEL = 4;
 
 // (inline) SvPlayerLetterTexts::SetFromLetter
-DECOMP_ALWAYS_INLINE void SetLetterTextsFrom(SvPlayerLetterTexts* texts, const SvMail* mail)
+inline void SetLetterTextsFrom(SvPlayerLetterTexts* texts, const SvMail* mail)
 {
     std::memcpy(texts->letterSignature, mail->signature, sizeof(texts->letterSignature));
     if (mail->receiver.kind == MAIL_PERSON_KIND_FUTURE) {
@@ -927,14 +927,14 @@ namespace {
 const u32 TOWN_PLAYER_NUM = 4;
 
 // (inline; IsSameTownId 0x002FF684) the same town
-DECOMP_ALWAYS_INLINE bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
+inline bool IsSameTownIdInline(const SvTownId* town, const SvTownId* other)
 {
     return town->tid == other->tid && town->region == other->region &&
            std::memcmp(town->dataTownName, other->dataTownName, sizeof(town->dataTownName)) == 0;
 }
 
 // (inline) the same villager of the same towns
-DECOMP_ALWAYS_INLINE bool IsSameNpcRef(const SvNpcRef* npc, const SvNpcRef* other)
+inline bool IsSameNpcRef(const SvNpcRef* npc, const SvNpcRef* other)
 {
     return npc->villagerId == other->villagerId && IsSameTownIdInline(&npc->townData1, &other->townData1) &&
            IsSameTownIdInline(&npc->townData2, &other->townData2);
@@ -1292,7 +1292,7 @@ u32 SvPlayerBadges::GetPane(u32 index, u32 level) const
 // (the villager is mini1 (index 0), mini2 (1) or one of both (2) of unk_0x8D84 of the player; false if Func302050 or
 // Func309DC8 does not hold)
 // 0x0076EE94
-DECOMP_NOINLINE bool SvPlayer::Func76EE94(const SvNpcRef* npc, s32 index)
+bool SvPlayer::Func76EE94(const SvNpcRef* npc, s32 index)
 {
     if (!npc->Func302050()) {
         return false;

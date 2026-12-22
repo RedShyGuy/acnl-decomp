@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "nn/Result.h"
+#include "nn/pia/local/local_LocalSessionInfo.h"
 #include "nn/pia/session/session_JoinSessionSetting.h"
 
 namespace nn {
@@ -24,7 +25,14 @@ public:
     virtual const char* GetPassphrase() const = 0; // slot 0x14
     virtual nn::Result SetPassphrase(const void* pPassphrase, u32 size) = 0; // slot 0x18
     // the session id of the session to join, 0 without one
-    virtual u32 GetSessionId() const; // 0x0073166C slot 0x1C
+    // 0x0073166C slot 0x1C
+    virtual u32 GetSessionId() const
+    {
+        if (m_pSessionInfo == NULL) {
+            return 0;
+        }
+        return static_cast<const LocalSessionInfo*>(m_pSessionInfo)->GetSessionId();
+    }
 
     nn::Result SetApplicationData(const void* pData, u32 size); // 0x0041E968
 

@@ -15,13 +15,13 @@ class SignatureSettingStorage : public ::nn::pia::common::RootObject
 {
 public:
     // (inline in NexNetworkFactory)
-    SignatureSettingStorage() : m_pSetting(nullptr), m_IsSet(false) {}
+    SignatureSettingStorage() : m_pSetting(NULL), m_IsSet(false) {}
     virtual ~SignatureSettingStorage(); // 0x00442B04 slot 0x00
     // 0x00442B00 slot 0x04 (deleting dtor)
     // here only marks it as set
     virtual void SetSetting(const void* pSetting); // 0x00442AF4 slot 0x08
     // null if it is not set
-    virtual const void* GetSetting() const; // 0x00734158 slot 0x0C
+    virtual const void* GetSetting() const { return m_IsSet ? m_pSetting : NULL; } // 0x00734158 slot 0x0C
 
     const void* m_pSetting; // 0x4
     bool m_IsSet;           // 0x8

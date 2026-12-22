@@ -7,7 +7,7 @@ bool nn::nex::RendezVous::Login(nn::nex::CallContext* pContext, const wchar_t* p
                                 const nn::nex::AnyObjectHolder<nn::nex::Data, nn::nex::String>& data, nn::nex::Credentials** ppCredentials, nn::nex::String* pServerName)
 {
     OnLoginStart(*pContext);
-    return LoginImpl(pContext, nullptr, pName, pPassword, pAddress, port, ppCredentials, pServerName, const_cast<AnyObjectHolder<Data, String>*>(&data));
+    return LoginImpl(pContext, NULL, pName, pPassword, pAddress, port, ppCredentials, pServerName, const_cast<AnyObjectHolder<Data, String>*>(&data));
 }
 
 // 0x00355168

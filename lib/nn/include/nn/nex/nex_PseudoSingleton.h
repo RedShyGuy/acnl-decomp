@@ -24,7 +24,7 @@ public:
         if (!s_IsContextUsed) {
             return 0;
         }
-        return s_pCurrentContext->GetRef();
+        return *s_pCurrentContext;
     }
     // the context of the current thread (false if contexts are not used)
     static bool SetContext(unsigned int context); // 0x0037AEA8 | fefates:callseq [tier B]

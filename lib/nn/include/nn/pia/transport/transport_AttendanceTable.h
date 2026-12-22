@@ -18,7 +18,11 @@ class AttendanceTable : public ::nn::pia::common::RootObject
 public:
     // (inline in CreateInstance)
     AttendanceTable() : m_AttendanceBitmap(0), m_IsInitialized(false), m_IsStarted(false) {}
-    virtual void Trace(u64 flag) const; // 0x007352E8 slot 0x00
+    // 0x007352E8 slot 0x00
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
 
     static nn::Result CreateInstance(); // 0x0044FEF0 | fefates:bytes [tier B]
     static void DestroyInstance(); // 0x0044FF6C | fefates:callseq [tier C]

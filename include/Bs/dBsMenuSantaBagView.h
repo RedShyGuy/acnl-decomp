@@ -13,7 +13,7 @@ class BsMenuSantaBagView : public ::MenuBase
 {
 public:
     // the steps of the menu (m_Step, index into s_Steps)
-    enum Step : u8
+    enum Step
     {
         STEP_IN = 0,    // the window and the button come in
         STEP_MAIN = 1,  // the bag is shown
@@ -26,10 +26,10 @@ public:
     BsMenuSantaBagView() : m_Step(STEP_NONE) {}
     // 0x002DE898 (deleting dtor)
     virtual ~BsMenuSantaBagView(); // 0x002DE9A0 slot 0x00
-    oml::framework::Result Initialize() override; // 0x002DE5B4 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x002DE854 slot 0x18
-    oml::framework::Result Calc() override; // 0x002DE794 slot 0x24
-    oml::framework::Result Draw() override; // 0x002DE5A0 slot 0x30
+    oml::framework::Result Initialize(); // 0x002DE5B4 slot 0x0C
+    oml::framework::Result Finalize(); // 0x002DE854 slot 0x18
+    oml::framework::Result Calc(); // 0x002DE794 slot 0x24
+    oml::framework::Result Draw(); // 0x002DE5A0 slot 0x30
 
     // the menu is open
     static bool IsOpen(); // 0x002DE888

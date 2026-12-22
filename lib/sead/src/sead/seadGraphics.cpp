@@ -10,10 +10,10 @@ f32 Graphics::s_DefaultDeviceZScale = -1.0f;
 // 0x00976350
 f32 Graphics::s_DefaultDeviceZOffset = 0.0f;
 // 0x00976344
-Graphics* Graphics::s_pInstance = nullptr;
+Graphics* Graphics::s_pInstance = NULL;
 
 // 0x00120AAC (name is ours)
-DECOMP_NOINLINE sead::Graphics::Graphics() : IDisposer(), mLockFunction(nullptr), mDrawLockContext(nullptr)
+sead::Graphics::Graphics() : IDisposer(), mLockFunction(NULL), mDrawLockContext(NULL)
 {
 }
 
@@ -33,7 +33,7 @@ sead::DrawLockContext* sead::Graphics::getDrawLockContext() const
 // 0x0013312C | nintendogs:callseq [tier A]
 void sead::Graphics::lockDrawContext()
 {
-    if (mLockFunction != nullptr) {
+    if (mLockFunction != NULL) {
         mLockFunction(true);
     } else {
         mDrawLockContext->lock();
@@ -43,7 +43,7 @@ void sead::Graphics::lockDrawContext()
 // 0x0013319C | nintendogs:callseq [tier A]
 void sead::Graphics::unlockDrawContext()
 {
-    if (mLockFunction != nullptr) {
+    if (mLockFunction != NULL) {
         mLockFunction(false);
     } else {
         mDrawLockContext->unlock();

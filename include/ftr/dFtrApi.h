@@ -28,7 +28,7 @@ namespace ftr {
 
 // the answer to lying down / getting up / sitting down / standing up (the byte at the start of State; names are ours
 // after what the player does)
-enum SeatPermission : u8
+enum SeatPermission
 {
     SEAT_PERMISSION_WAIT = 0,    // the player waits
     SEAT_PERMISSION_ALLOWED = 1, // the player lies down / gets up / sits down / stands up
@@ -60,9 +60,9 @@ struct FtrUnits
     // rotation 4: the rotation of the item
     FtrUnits(const SvFgName* item, u32 rotation); // 0x004E9C3C
     // the number of units / the offset (x, z) of a unit from the unit of the item / the center of the item at x, z
-    DECOMP_EMIT_COPY u32 GetNum() const; // 0x0074643C
-    DECOMP_EMIT_COPY const s32* GetOffset(u32 index) const; // 0x0074645C
-    DECOMP_EMIT_COPY void GetCenter(nn::math::VEC3* out, s32 x, s32 z) const; // 0x00746310
+    u32 GetNum() const; // 0x0074643C
+    const s32* GetOffset(u32 index) const; // 0x0074645C
+    void GetCenter(nn::math::VEC3* out, s32 x, s32 z) const; // 0x00746310
 
     u8 shape;    // 0x0
     u8 rotation; // 0x1
@@ -78,7 +78,7 @@ struct FtrActors
     bool Remove(AcFtr* ftr); // 0x004E9BA4
     // the actor at index (NULL: none)
     AcFtr* Get(s32 index); // 0x004E9C14
-    DECOMP_ALWAYS_INLINE AcFtr* At(s32 index)
+    inline AcFtr* At(s32 index)
     {
         u32 num = stage::GetMaxFurniture(stage::GetCurrent());
         if (num <= NUM && static_cast<u32>(index) < num) {
@@ -87,18 +87,18 @@ struct FtrActors
         return NULL;
     }
     // the number of free places
-    DECOMP_EMIT_COPY u32 GetFreeNum(); // 0x00746234
+    u32 GetFreeNum(); // 0x00746234
     // the index of the actor (-1: none; the copy is called from outside this block, the file of the block and Touch::Find
     // embed GetIndexInline)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetIndex(const AcFtr* ftr); // 0x00746284
-    DECOMP_ALWAYS_INLINE s32 GetIndexInline(const AcFtr* ftr);
+    s32 GetIndex(const AcFtr* ftr); // 0x00746284
+    inline s32 GetIndexInline(const AcFtr* ftr);
 
     AcFtr* actors[NUM]; // 0x00
 };
 ASSERT_SIZE(FtrActors, 0xC0);
 
 // the furniture actors of the stage (NULL: none)
-DECOMP_NOINLINE FtrActors* GetFtrActors(); // 0x004EA6D0
+FtrActors* GetFtrActors(); // 0x004EA6D0
 // (unreferenced) the furniture actor of the index in slot (0..3) of indices
 AcFtr* GetFtrActorOf(const s32* indices, u32 slot); // 0x004E9BF4
 
@@ -123,9 +123,9 @@ struct UnitMap
     static const s32 TOP_SIZE = 16;
 
     // the indices of the unit x, z of the stage on layer (false: outside)
-    DECOMP_NOINLINE static bool ToIndices(s32* row, s32* column, s32 x, s32 z, u8 layer); // 0x004E9C94
+    static bool ToIndices(s32* row, s32* column, s32 x, s32 z, u8 layer); // 0x004E9C94
     // the index of the actor at the unit (-1: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 GetIndex(s32 x, s32 z, u8 layer); // 0x007464A0
+    s32 GetIndex(s32 x, s32 z, u8 layer); // 0x007464A0
     // the furniture actor at the unit (NULL: none)
     AcFtr* GetActor(s32 x, s32 z, u8 layer); // 0x004EA0B0
     // the furniture actor at the unit of position (NULL: none)
@@ -135,7 +135,7 @@ struct UnitMap
     bool Take(AcFtr* ftr, s32 x, s32 z, u8 layer); // 0x004E9DC0
     bool Leave(AcFtr* ftr, s32 x, s32 z, u8 layer); // 0x004E9F1C
     // (inline) GetActor (RemoveDesignObjectsOf has it inlined)
-    DECOMP_ALWAYS_INLINE AcFtr* FindActor(s32 x, s32 z, u8 layer);
+    inline AcFtr* FindActor(s32 x, s32 z, u8 layer);
 
     s8 floor[FLOOR_SIZE_Z][FLOOR_SIZE_X]; // 0x0000
     s8 top[TOP_SIZE][TOP_SIZE];           // 0x1400
@@ -149,7 +149,7 @@ public:
     // the side of the furniture the player touches (the side of the seat the player sits down from in
     // AcFtrChair::UpdateSitDown: SIDE_FRONT -> ActionFtrChairSitdown::SIDE_FRONT, SIDE_LEFT -> SIDE_LEFT, SIDE_RIGHT ->
     // SIDE_RIGHT)
-    enum Side : u8
+    enum Side
     {
         SIDE_FRONT = 0,
         SIDE_LEFT = 1,
@@ -160,7 +160,7 @@ public:
     };
     struct Entry
     {
-        DECOMP_EMIT_COPY DECOMP_NOINLINE Entry() {} // 0x004E1CEC
+        Entry() {} // 0x004E1CEC
 
         s32 index;                     // 0x00 (-1: none; the index of the furniture actor in FtrActors)
         u8 side;                       // 0x04 Side
@@ -188,10 +188,10 @@ public:
     bool Set(s32 index, u32 side, const nn::math::VEC3* playerPosition, const nn::math::VEC3* position,
              const nn::math::VEC3* target, const nn::math::VEC3* edge, s16 angle, f32 radius); // 0x004E1BF8
     // the entry of the furniture actor ftr (NULL: none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE Entry* Find(const AcFtr* ftr); // 0x00746100
+    Entry* Find(const AcFtr* ftr); // 0x00746100
     // (inline copies) the furniture actor of the entry is there / the furniture actor of the entry (NULL: none)
-    DECOMP_EMIT_COPY static bool HasActor(const Entry* entry); // 0x007461B8
-    DECOMP_EMIT_COPY static AcFtr* GetActorOf(const Entry* entry); // 0x007461FC
+    static bool HasActor(const Entry* entry); // 0x007461B8
+    static AcFtr* GetActorOf(const Entry* entry); // 0x007461FC
     // the furniture actor of layer 0 is pulled / pushed / rotated to the left / to the right by the player
     bool StartPull(); // 0x004E197C
     bool StartPush(); // 0x004E19BC
@@ -221,7 +221,7 @@ ASSERT_SIZE(Touch, 0x80);
 template <typename T>
 struct DownCounter
 {
-    DECOMP_NOINLINE DownCounter() : value(0) {} // 0x007C8A08 [<unsigned short>]
+    DownCounter() : value(0) {} // 0x007C8A08 [<unsigned short>]
 
     T value; // 0x0
 };
@@ -247,7 +247,7 @@ ASSERT_SIZE(NetWaits, 0x14);
 struct SeatRequest
 {
     // (an empty constructor that armlink shares; the static initializer builds the array with __aeabi_vec_ctor)
-    DECOMP_NOINLINE DECOMP_NOIPA SeatRequest() {} // 0x001AF810
+    SeatRequest() {} // 0x001AF810
 
     bool isActive;                // 0x0
     u8 stage;                     // 0x1 stage::Name
@@ -791,13 +791,13 @@ bool SellFtrAt(s32 x, s32 z, u8 layer); // 0x004E8238
 // tests of AcFtr)
 bool IsNextToWallItem(s32 x, s32 z); // 0x004E82DC
 // the request of the player is cleared (the host; the second argument is not used)
-DECOMP_NOINLINE void ClearSeatRequest(u32 player, bool unused); // 0x004E83C0
+void ClearSeatRequest(u32 player, bool unused); // 0x004E83C0
 // the handlers of netgame::PACKET_SEAT_RELEASE (ClearSeatRequest of the sender) and netgame::PACKET_SEAT_DENIED
 // (SetSeatAnswer(false)); the handler of netgame::PACKET_SEAT_ALLOWED is 0x00187978
 void ReceiveSeatRelease(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x004E83B8
 void ReceiveSeatDenied(u32 sender, const void* data, u32 size, u32 target, u32 stage); // 0x004E92FC
 // the answer of the host to the request of the own player
-DECOMP_NOINLINE void SetSeatAnswer(bool isAllowed); // 0x004E9304
+void SetSeatAnswer(bool isAllowed); // 0x004E9304
 // (a house room or a museum showroom) the start time of the room music of stage: offline and on the host it is set
 // (false: no room music offline), in a game with others netgame::PACKET_ROOM_MUSIC_TIME is sent (to the host from a
 // guest, to all from the host)
@@ -826,7 +826,7 @@ bool RequestFtrMusicState(AcFtr* ftr, u32 state, u64 startTime, u16 id, bool kee
 // (indoors) the host (and offline) sets the music state of the furniture actor at the unit if Func165CA0 lets it (the
 // id of NetWaits; SetFtrMusicStateAt), a guest sends it to the host (with isSend; netgame::PACKET_FTR_MUSIC_STATE
 // isToHost) and locks the actor (AcFtr::m_IsLocked) unless keepUnlocked
-DECOMP_NOINLINE bool RequestFtrMusicStateAt(s32 x, s32 z, u8 layer, u32 state, u64 startTime, u16 id, bool keepUnlocked,
+bool RequestFtrMusicStateAt(s32 x, s32 z, u8 layer, u32 state, u64 startTime, u16 id, bool keepUnlocked,
                             bool isSend); // 0x004E8AC4
 // (unreferenced) the items at the edges of a room of the house of player are moved for kind 3 or 4 (rooms 0, 1, 2, 5:
 // a row towards -z, a column towards +x and one towards -x; room 3: the row and the +x column; room 4: the row and the
@@ -883,7 +883,7 @@ f32 GetTopHeightAt(const nn::math::VEC3* position); // 0x004EA5FC
 f32 GetTopHeightAt(s32 x, s32 z); // 0x004EA670
 
 // (inline) GetRemakeParam (the loaders of RemakeTexLoader have it inlined)
-DECOMP_ALWAYS_INLINE const RemakeParam* FindRemakeParam(const SvFgName* item)
+inline const RemakeParam* FindRemakeParam(const SvFgName* item)
 {
     if (!item->Func7694C0()) {
         return NULL;

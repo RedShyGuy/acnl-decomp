@@ -27,11 +27,11 @@ public:
 class Job : public ::nn::nex::RefCountedObject
 {
 public:
-    enum JobType : u8
+    enum JobType
     {
         JOB_TYPE_DEFAULT = 0
     };
-    enum State : u8
+    enum State
     {
         STATE_INITIAL = 0,
         // in the waiting jobs of the Scheduler until m_WaitTime passed
@@ -53,7 +53,7 @@ public:
     virtual void AddActivity(const wchar_t* pActivity); // 0x003CC588 slot 0x14 (slot name from the reference symbols)
     // the description of the job for the trace (empty here; inline in the original, with a copy out of
     // line)
-    virtual nn::nex::String GetTraceString() const; // 0x0072DF28 slot 0x18
+    virtual nn::nex::String GetTraceString() const { return String(""); } // 0x0072DF28 slot 0x18
     virtual void SetDefaultPostExecutionState(); // 0x003CC710 slot 0x1C (slot name from the reference symbols)
     virtual bool SkipWaitDelayAtTermination(); // 0x003CC708 slot 0x20 (slot name from the reference symbols)
     virtual void CancelJob(); // 0x003CC774 slot 0x24 (slot name from the reference symbols)
@@ -70,7 +70,7 @@ public:
     // the completion callback of a call the job waits for: the job is ready again (the context is the
     // job; the name is ours)
     static void ReadyOnCompletion(nn::nex::CallContext* pContext, const nn::nex::UserContext* pUserContext); // 0x003CC578
-    DECOMP_NOINLINE void SetState(nn::nex::Job::State state); // 0x003CC750 | fefates:bytes [tier B]
+    void SetState(nn::nex::Job::State state); // 0x003CC750 | fefates:bytes [tier B]
     // waits (with the scheduler) until the job is complete
     bool WaitForCompletion(unsigned int timeout); // 0x003CC650 | fefates:callgraph [tier C]
     // WaitForCompletion for the scheduler (armlink placed it far from the others)
@@ -94,6 +94,6 @@ ASSERT_OFFSET(Job, m_DispatchDeadline, 0x30);
 
 // (the original calls erase of the job chains out of line; defined in nex_Scheduler.cpp)
 template <>
-DECOMP_NOINLINE qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it);
+qChain<Job*, DefaultChainPolicy<Job*> >::iterator qChain<Job*, DefaultChainPolicy<Job*> >::erase(iterator it);
 } // namespace nex
 } // namespace nn

@@ -22,12 +22,12 @@ class Protocol : public ::nn::nex::SystemComponent
 {
 public:
     // the kind of a message (the request bit of the protocol key)
-    enum _Command : u8
+    enum _Command
     {
         COMMAND_RESPONSE = 0,
         COMMAND_REQUEST = 1
     };
-    enum _Type : u8
+    enum _Type
     {
         TYPE_CLIENT = 0,
         TYPE_SERVER = 1
@@ -40,10 +40,14 @@ public:
     static const u32 FLAG_UNKNOWN_8 = 1 << 3;
     // the highest protocol id that fits in the key byte
     static const u16 SHORT_PROTOCOL_ID = 0x7F;
+    // the end points of these principals (and those without the function) get trusted messages
+    static const u32 SPECIAL_PRINCIPAL_FIRST = 110;
+    static const u32 SPECIAL_PRINCIPAL_COUNT = 10;
+    static const u32 FUNCTION_UNKNOWN_08000000 = 0x08000000;
 
     // (inline in the original; Protocol.cpp)
     explicit Protocol(u32 flags)
-        : SystemComponent(String(L"<unknown>")), m_ProtocolId(0), m_pConnection(nullptr), m_pBroker(nullptr), m_Flags(flags), m_pEndPoint(nullptr),
+        : SystemComponent(String(L"<unknown>")), m_ProtocolId(0), m_pConnection(NULL), m_pBroker(NULL), m_Flags(flags), m_pEndPoint(NULL),
           m_IsEndPointKept(false), m_PrincipalId(0), m_ConnectionId(0)
     {
     }
@@ -54,7 +58,7 @@ public:
     virtual void vf_0x44(); // 0x003D5DF8 slot 0x44
     virtual void vf_0x48(); // 0x003D5A48 slot 0x48
     // (inline in the original, with a copy out of line)
-    virtual nn::nex::Protocol* Clone(); // 0x0072E9E8 slot 0x4C
+    virtual nn::nex::Protocol* Clone() { return NULL; } // 0x0072E9E8 slot 0x4C
 
     // (armlink placed it far from the others)
     void SetFlag(u32 flag); // 0x003D5E10 (name is ours)

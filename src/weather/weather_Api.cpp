@@ -31,7 +31,7 @@ const s32 PATTERN_WEIGHTS_NUM = 18;
 // the weights add up to this (percent)
 const f32 PATTERN_WEIGHT_TOTAL = 100.0f;
 
-constexpr s16 MAKE_MONTH_DAY(s32 month, s32 day)
+inline s16 MAKE_MONTH_DAY(s32 month, s32 day)
 {
     return static_cast<s16>((month << 8) | day);
 }

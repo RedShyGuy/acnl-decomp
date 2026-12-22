@@ -2,7 +2,7 @@
 
 #include "decomp.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace nex {

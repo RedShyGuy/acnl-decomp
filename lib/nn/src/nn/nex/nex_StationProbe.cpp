@@ -7,14 +7,6 @@
 
 namespace nn {
 namespace nex {
-namespace {
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-} // namespace
 
 // 0x00360F58 | fefates:bytes [tier B]
 void nn::nex::StationProbe::Reset()
@@ -28,20 +20,20 @@ void nn::nex::StationProbe::Update()
 {
     NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
     bool isFinished = true;
-    for (qList<StationURL>::Node* pNode = m_pURLs->m_pNext; pNode != m_pURLs; pNode = pNode->m_pNext) {
-        const StationURL& url = pNode->m_Value;
+    for (qList<StationURL>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
+        const StationURL& url = *it;
         u32 roundTripTime;
         {
-            ScopedCS lock(GetSchedulerLock());
+            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             URLProbe* pProbe = pEngine->m_FinishedProbes.FindProbe(url);
-            roundTripTime = pProbe != nullptr ? pProbe->m_Result : static_cast<u32>(-1);
+            roundTripTime = pProbe != NULL ? pProbe->m_Result : static_cast<u32>(-1);
         }
         if (roundTripTime != static_cast<u32>(-1) && roundTripTime < m_RoundTripTime) {
             m_RoundTripTime = roundTripTime;
             // (the URL as updated by the probe)
-            ScopedCS lock(GetSchedulerLock());
+            ScopedCS lock(Scheduler::GetInstance()->m_Lock);
             URLProbe* pProbe = pEngine->m_FinishedProbes.FindProbe(url);
-            if (pProbe != nullptr && pProbe->m_URL != url) {
+            if (pProbe != NULL && pProbe->m_URL != url) {
                 m_URL.Copy(pProbe->m_URL);
             } else {
                 m_URL.Copy(url);

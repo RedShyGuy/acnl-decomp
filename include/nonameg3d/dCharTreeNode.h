@@ -15,7 +15,7 @@ public:
     CharTreeNode() : m_pValue(NULL) {}
     virtual ~CharTreeNode(); // 0x0070B274 slot 0x00
     // 0x0070B270 (deleting dtor)
-    void erase_() override; // 0x0070B26C slot 0x08
+    void erase_(); // 0x0070B26C slot 0x08
 
     void* m_pValue; // 0x18
 };

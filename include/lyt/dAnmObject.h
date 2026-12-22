@@ -27,10 +27,10 @@ public:
     virtual ~AnmObject(); // 0x0050CF58 slot 0x00
     // 0x0050CF00 slot 0x04 (deleting dtor)
 
-    bool Calc() override; // 0x0050CD04 slot 0x0C
-    void Restart() override; // 0x0050CCD0 slot 0x10
-    void Play() override; // 0x0050CD58 slot 0x14
-    void Stop() override; // 0x0050CCB4 slot 0x18
+    bool Calc(); // 0x0050CD04 slot 0x0C
+    void Restart(); // 0x0050CCD0 slot 0x10
+    void Play(); // 0x0050CD58 slot 0x14
+    void Stop(); // 0x0050CCB4 slot 0x18
 
     // the panes are animated once with the frame
     void ApplyFrame(f32 frame); // 0x0050CA1C

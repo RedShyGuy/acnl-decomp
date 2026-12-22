@@ -21,12 +21,12 @@ class _DDL_DataStorePreparePostParamV1 : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStorePreparePostParamV1() : m_StructureVersion(0), m_MetaBinary(0, 0), m_Permission(DataStoreConstants::PERMISSION_DEFAULT, qVector<u32>()), m_DelPermission(DataStoreConstants::PERMISSION_DEFAULT, qVector<u32>()), m_Tags(0), m_RatingInitParams(0) {}
-    virtual ~_DDL_DataStorePreparePostParamV1(); // 0x003CAB80 slot 0x00
-    // 0x003CAB70 slot 0x04 (deleting dtor)
+    // 0x003CAB70 (deleting dtor)
+    virtual ~_DDL_DataStorePreparePostParamV1() {} // 0x003CAB80 slot 0x00
 
-    static DECOMP_NOINLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePreparePostParamV1& data); // 0x003CA8DC
+    static void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStorePreparePostParamV1& data); // 0x003CA8DC
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePreparePostParamV1* pData)
+    static inline void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStorePreparePostParamV1* pData)
     {
         pData->m_StructureVersion = 0;
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
@@ -78,7 +78,7 @@ public:
         if (pMessage->m_IsError) {
             return;
         }
-        _Type_qvector<DDLClassMetaType<DataStoreRatingInitParamWithSlot>>::Extract(pMessage, &pData->m_RatingInitParams);
+        _Type_qvector<DDLClassMetaType<DataStoreRatingInitParamWithSlot> >::Extract(pMessage, &pData->m_RatingInitParams);
         if (pMessage->m_IsError) {
             return;
         }

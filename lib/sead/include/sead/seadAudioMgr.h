@@ -24,8 +24,8 @@ public:
     class SingletonDisposer_;
 
     AudioMgr()
-        : hostio::Node(), mSystem(nullptr), mResetter(nullptr), mPlayer(nullptr), mResourceLoader(nullptr), mSubsets(),
-          mHeap(nullptr), mIsInitialized(false), mIsSystemOwner(false), mIsResetterOwner(false), mIsPlayerOwner(false)
+        : hostio::Node(), mSystem(NULL), mResetter(NULL), mPlayer(NULL), mResourceLoader(NULL), mSubsets(),
+          mHeap(NULL), mIsInitialized(false), mIsSystemOwner(false), mIsResetterOwner(false), mIsPlayerOwner(false)
     {
         mSubsets.initOffset(offsetof(AudioSubsetBase, mNode));
     }

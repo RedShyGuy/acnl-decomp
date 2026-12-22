@@ -20,7 +20,7 @@ public:
         STATE_FADED = 2,   // stopped at the end of the hour
     };
 
-    DECOMP_NOINLINE StageOpusBase(); // 0x00586744
+    StageOpusBase(); // 0x00586744
 
     virtual bool Start(); // 0x005861E8 slot 0x04
     virtual bool Stop(); // 0x0058626C slot 0x08

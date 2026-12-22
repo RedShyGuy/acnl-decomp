@@ -32,11 +32,11 @@ public:
     BsMenuMyDesignSelect(); // 0x0031B2FC (name after the RTTI)
     // 0x0031B8D4 (deleting dtor)
     virtual ~BsMenuMyDesignSelect(); // 0x0031B8EC slot 0x00
-    oml::framework::Result Initialize() override; // 0x00319E10 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0031AD0C slot 0x18
-    oml::framework::Result Calc() override; // 0x0031AB58 slot 0x24
-    oml::framework::Result Draw() override; // 0x00319DB8 slot 0x30
-    void OnClose() override; // 0x00319158 slot 0x44
+    oml::framework::Result Initialize(); // 0x00319E10 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0031AD0C slot 0x18
+    oml::framework::Result Calc(); // 0x0031AB58 slot 0x24
+    oml::framework::Result Draw(); // 0x00319DB8 slot 0x30
+    void OnClose(); // 0x00319158 slot 0x44
 
 private:
     // the designs that cannot be chosen get the disabled look (over several frames for the designs shown on the field)

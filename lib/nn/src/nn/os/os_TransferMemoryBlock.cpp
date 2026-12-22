@@ -22,7 +22,7 @@ const u32 PERMISSION_WRITE = 2; // 3dbrew "MemoryPermission": R 1, W 2, X 4
 void nn::os::TransferMemoryBlock::Initialize(void* address, size_t size, u32 myPermission, u32 otherPermission)
 {
     nn::Result result = TryInitialize(address, size, myPermission, otherPermission);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         CTR::detail::HandleInternalError(result);
     }
 }
@@ -87,20 +87,13 @@ nn::Result nn::os::TransferMemoryBlock::TryInitialize(void* address, size_t size
     nn::Handle handle;
     nn::Result result = nn::svc::CreateMemoryBlock(&handle, reinterpret_cast<uptr>(address), size, myPermission,
                                                    otherPermission);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     mHandle = handle;
     mAddress = reinterpret_cast<uptr>(address);
     mSize = size;
     return result;
-}
-
-// 0x0034C480
-nn::os::TransferMemoryBlock::~TransferMemoryBlock()
-{
-    Finalize();
-    // ~HandleObject closes the handle
 }
 
 } // namespace os

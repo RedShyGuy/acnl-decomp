@@ -1,4 +1,4 @@
-#include <cstring>
+#include <string.h>
 
 #include "nw/gfx/res/gfx_ResFragmentShader.h"
 #include "nw/gfx/res/gfx_ResGraphicsFile.h"
@@ -70,7 +70,7 @@ void nw::gfx::res::ResMaterial::Cleanup()
     ptr()->flags &= ~ResMaterialData::FLAG_SHADER_SETUP_DONE;
     ResReferenceShaderData* pReference =
         const_cast<ResReferenceShaderData*>(DynamicCastData<ResReferenceShaderData>(ptr()->shader.ToPtr(), ResShader::TYPE_REFERENCE));
-    if (pReference != nullptr) {
+    if (pReference != NULL) {
         pReference->target.m_Offset = 0;
     }
 
@@ -81,7 +81,7 @@ void nw::gfx::res::ResMaterial::Cleanup()
             mapper.Cleanup();
         }
     }
-    if (ptr()->proceduralTextureMapper.ToPtr() != nullptr) {
+    if (ptr()->proceduralTextureMapper.ToPtr() != NULL) {
         ResTextureMapper(ptr()->proceduralTextureMapper.ToPtr()).Cleanup();
     }
 }
@@ -98,9 +98,9 @@ u32 nw::gfx::res::ResMaterial::SetupShader(os::IAllocator* pAllocator, ResShader
     ResShader target;
     const ResReferenceShaderData* pReference = DynamicCastData<ResReferenceShaderData>(shader.ptr(), ResShader::TYPE_REFERENCE);
     bool isFound = true;
-    if (pReference == nullptr) {
+    if (pReference == NULL) {
         target = shader;
-    } else if (pReference->target.ToPtr() != nullptr) {
+    } else if (pReference->target.ToPtr() != NULL) {
         target = ResShader(pReference->target.ToPtr());
     } else {
         ReferenceTarget<ResShader> found = GetReferenceShaderTarget(ResReferenceShader(pReference), graphicsFile);
@@ -135,9 +135,9 @@ u32 nw::gfx::res::ResMaterial::SetupTextures(os::IAllocator* pAllocator, ResMate
     // which texture coordinators are used: by the mapper of their unit, or for the procedural texture
     // or the texture units 1/2 by the configuration
     const u8 config = static_cast<u8>(pData->textureCoordinateConfig);
-    const bool hasProcedural = pData->proceduralTextureMapper.ToPtr() != nullptr;
+    const bool hasProcedural = pData->proceduralTextureMapper.ToPtr() != NULL;
     for (int i = 0; i < 3; ++i) {
-        const bool hasMapper = pData->textureMappers[i].ToPtr() != nullptr;
+        const bool hasMapper = pData->textureMappers[i].ToPtr() != NULL;
         bool isEnabled = false;
         switch (i) {
         case 0:
@@ -153,13 +153,13 @@ u32 nw::gfx::res::ResMaterial::SetupTextures(os::IAllocator* pAllocator, ResMate
             } else {
                 switch (config) {
                 case 2:
-                    if (pData->textureMappers[2].ToPtr() != nullptr || hasProcedural) {
+                    if (pData->textureMappers[2].ToPtr() != NULL || hasProcedural) {
                         isEnabled = true;
                     }
                     break;
                 case 1:
                 case 3:
-                    if (pData->textureMappers[2].ToPtr() != nullptr) {
+                    if (pData->textureMappers[2].ToPtr() != NULL) {
                         isEnabled = true;
                     }
                     break;
@@ -243,7 +243,7 @@ u32 nw::gfx::res::ResMaterial::SetupTextures(os::IAllocator* pAllocator, ResMate
     }
     pData->textureMappersHash = hash;
 
-    if (pData->proceduralTextureMapper.ToPtr() != nullptr) {
+    if (pData->proceduralTextureMapper.ToPtr() != NULL) {
         ResTextureMapper procedural(pData->proceduralTextureMapper.ToPtr());
         result |= procedural.Setup(pAllocator, graphicsFile);
     }
@@ -265,7 +265,7 @@ void nw::gfx::res::ResMaterial::ForceSetupTexture(const char* name, ResTexture t
         }
         const ResReferenceTextureData* pReference =
             DynamicCastData<ResReferenceTextureData>(mapper.ptr()->texture.ToPtr(), ResTexture::TYPE_REFERENCE);
-        if (pReference != nullptr && std::strcmp(pReference->path.To<char>(), name) == 0) {
+        if (pReference != NULL && std::strcmp(pReference->path.To<char>(), name) == 0) {
             mapper.ForceSetupTexture(texture);
         }
         hash ^= RotateLeft(reinterpret_cast<u32>(internal::DereferenceTexture(mapper.ptr()->texture.To<ResTextureData>())), i * 8);
@@ -278,11 +278,11 @@ void nw::gfx::res::ResMaterial::CacheUserUniformIndex(ut::internal::ResArray<Res
 {
     for (int i = 0; i < ptr()->userUniforms.count; ++i) {
         ResUserUniformData* pUniform = static_cast<ResUserUniformData*>(ptr()->userUniforms.GetData(i));
-        if (pUniform == nullptr) {
+        if (pUniform == NULL) {
             continue;
         }
         const char* name = pUniform->name.To<char>();
-        if (name == nullptr) {
+        if (name == NULL) {
             continue;
         }
         for (int j = 0; j < static_cast<int>(symbols.size()); ++j) {

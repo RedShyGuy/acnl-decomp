@@ -37,13 +37,13 @@ public:
     // (armlink placed it and the next two in the code of session)
     virtual nn::Result CreateProtocols(); // 0x0044EEF4 slot 0x30
     virtual nn::pia::transport::PacketHandler* CreatePacketHandler(); // 0x00418184 slot 0x34
-    virtual bool IsSignatureNecessary(); // 0x00730E90 slot 0x38
+    virtual bool IsSignatureNecessary() { return false; } // 0x00730E90 slot 0x38
     virtual nn::pia::session::SignatureSettingStorage* CreateSignatureSettingStorage(); // 0x004182B4 slot 0x3C
-    virtual bool vf_0x40(); // 0x00734E18 slot 0x40
-    virtual bool IsRelayRouteSupported(); // 0x00734E20 slot 0x44
-    virtual bool IsJointSessionSupported(); // 0x00734E10 slot 0x48
+    virtual bool vf_0x40() { return false; } // 0x00734E18 slot 0x40
+    virtual bool IsRelayRouteSupported() { return false; } // 0x00734E20 slot 0x44
+    virtual bool IsJointSessionSupported() { return false; } // 0x00734E10 slot 0x48
     virtual nn::pia::common::MonitoringDataSender* CreateMonitoringDataSender(); // 0x0044EEFC slot 0x4C
-    virtual u32 GetPacketHeaderSize(); // 0x00730E78 slot 0x50
+    virtual u32 GetPacketHeaderSize() { return 10; } // 0x00730E78 slot 0x50
     virtual nn::pia::transport::MissingStationHandler* CreateMissingStationHandler(); // 0x0044EF04 slot 0x54
     virtual nn::pia::session::CreateSessionJob* CreateCreateSessionJob(); // 0x00418254 slot 0x58
     virtual nn::pia::session::AutoMatchmakeJob* CreateAutoMatchmakeJob(); // 0x00418358 slot 0x5C
@@ -53,7 +53,7 @@ public:
     virtual nn::pia::session::DestroySessionJob* CreateDestroySessionJob(); // 0x00418274 slot 0x6C
     virtual nn::pia::session::GenerateMatchmakeSystemPasswordJob* CreateGenerateMatchmakeSystemPasswordJob(); // 0x00418390 slot 0x70
     virtual nn::pia::session::ClearMatchmakeSystemPasswordJob* CreateClearMatchmakeSystemPasswordJob(); // 0x00418388 slot 0x74
-    virtual u32 GetStringBufferLength(); // 0x00730EA0 slot 0x78
+    virtual u32 GetStringBufferLength() { return 0; } // 0x00730EA0 slot 0x78
     virtual u16* CreateStringBuffer(u32 length); // 0x00418380 slot 0x7C
     virtual nn::pia::session::JointSessionJob* CreateJointSessionJob(); // 0x004181A4 slot 0x80
     virtual nn::pia::session::ModifyAttributeJob* CreateModifyAttributeJob(); // 0x004181EC slot 0x84
@@ -62,12 +62,16 @@ public:
     virtual nn::pia::session::ISessionInfoList* CreateSessionInfoList(u32 capacity) = 0; // slot 0x90
     virtual nn::pia::session::CommonMatchmakeSession* CreateMatchmakeSession() = 0; // slot 0x94
     virtual nn::pia::session::MeshLayerController* CreateMeshLayerController(); // 0x004182EC slot 0x98
-    virtual bool vf_0x9C(); // 0x00730E80 slot 0x9C
-    virtual bool vf_0xA0(); // 0x00730E88 slot 0xA0
-    virtual u8 GetHostMigrationMode(); // 0x00730E98 slot 0xA4
+    virtual bool vf_0x9C() { return false; } // 0x00730E80 slot 0x9C
+    virtual bool vf_0xA0() { return false; } // 0x00730E88 slot 0xA0
+    virtual u8 GetHostMigrationMode() { return 1; } // 0x00730E98 slot 0xA4
     virtual u32 GetSessionInfoNumMax() = 0; // slot 0xA8
     // (empty)
-    virtual void vf_0xAC(); // 0x00730EA8 slot 0xAC
+    // 0x00730EA8 slot 0xAC
+    virtual void vf_0xAC()
+    {
+        // empty (in the original too)
+    }
 };
 } // namespace local
 } // namespace pia

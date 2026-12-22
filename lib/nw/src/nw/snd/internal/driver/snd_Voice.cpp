@@ -1,6 +1,6 @@
 #include "nw/snd/internal/driver/snd_Voice.h"
 
-#include <cstring>
+#include <string.h>
 
 #include "nw/snd/internal/Util/Util_Api.h"
 #include "nw/snd/internal/driver/snd_HardwareManager.h"
@@ -44,7 +44,7 @@ void nw::snd::internal::driver::Voice::Initialize(const WaveInfo& waveInfo, u32)
     m_Format = waveInfo.sampleFormat;
     for (int i = 0; i < m_VoiceCount; ++i) {
         nn::snd::CTR::Voice* pVoice = m_pVoices[i];
-        if (pVoice == nullptr) {
+        if (pVoice == NULL) {
             continue;
         }
         pVoice->SetChannelCount(1);
@@ -148,7 +148,7 @@ void nw::snd::internal::driver::Voice::SetPriority(int priority)
         return;
     }
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             m_pVoices[i]->SetPriority(PRIORITY_RELEASE);
         }
     }
@@ -296,14 +296,14 @@ void nw::snd::internal::driver::Voice::StopFinished()
     if (!m_IsActive || !m_IsStarted) {
         return;
     }
-    if (m_pVoices[0] == nullptr || m_pLastWaveBuffer == nullptr) {
+    if (m_pVoices[0] == NULL || m_pLastWaveBuffer == NULL) {
         return;
     }
     if (m_pLastWaveBuffer->m_Status == nn::snd::CTR::WaveBuffer::STATUS_WAIT ||
         m_pLastWaveBuffer->m_Status == nn::snd::CTR::WaveBuffer::STATUS_PLAY) {
         return;
     }
-    if (m_pCallback != nullptr) {
+    if (m_pCallback != NULL) {
         m_pCallback(this, STATUS_FINISH_WAVE, m_pCallbackArg);
     }
     m_IsStarted = false;
@@ -320,7 +320,7 @@ void nw::snd::internal::driver::Voice::SetAdpcmParam(int channelIndex, const nn:
 void nw::snd::internal::driver::Voice::SetFrontBypass(bool isBypass)
 {
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             m_pVoices[i]->SetFrontBypassFlag(isBypass);
         }
     }
@@ -389,7 +389,7 @@ void nw::snd::internal::driver::Voice::CalcOffsetAdpcmParam(nn::snd::CTR::AdpcmC
 void nw::snd::internal::driver::Voice::SetInterpolationType(u8 type)
 {
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] == nullptr) {
+        if (m_pVoices[i] == NULL) {
             continue;
         }
         int interpolationType = 0;
@@ -412,7 +412,7 @@ void nw::snd::internal::driver::Voice::UpdateVoicesPriority()
         return;
     }
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             m_pVoices[i]->SetPriority(m_Priority);
         }
     }
@@ -422,7 +422,7 @@ void nw::snd::internal::driver::Voice::UpdateVoicesPriority()
 void nw::snd::internal::driver::Voice::SetSurroundPreProcessed(bool isPreProcessed)
 {
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             m_pVoices[i]->Set3dSurroundPreprocessed(isPreProcessed);
         }
     }
@@ -432,13 +432,13 @@ void nw::snd::internal::driver::Voice::SetSurroundPreProcessed(bool isPreProcess
 void nw::snd::internal::driver::Voice::SdkVoiceDropCallbackFunc(nn::snd::CTR::Voice*, uptr arg)
 {
     Voice* pVoice = reinterpret_cast<Voice*>(arg);
-    pVoice->m_pVoices[0] = nullptr;
+    pVoice->m_pVoices[0] = NULL;
     pVoice->m_IsPause = false;
     pVoice->m_IsStart = false;
     pVoice->m_VoiceCount = 0;
     VoiceManager::GetInstance().FreeVoice(pVoice);
     pVoice->m_IsActive = false;
-    if (pVoice->m_pCallback != nullptr) {
+    if (pVoice->m_pCallback != NULL) {
         pVoice->m_pCallback(pVoice, STATUS_DROP_DSP, pVoice->m_pCallbackArg);
     }
 }
@@ -452,7 +452,7 @@ void nw::snd::internal::driver::Voice::SdkVoiceDropCallbackFuncMulti(nn::snd::CT
         pVoice->m_IsAllocFailed = true;
         for (int i = 0; i < pVoice->m_VoiceCount; ++i) {
             if (pVoice->m_pVoices[i] == pDroppedVoice) {
-                pVoice->m_pVoices[i] = nullptr;
+                pVoice->m_pVoices[i] = NULL;
                 return;
             }
         }
@@ -460,14 +460,14 @@ void nw::snd::internal::driver::Voice::SdkVoiceDropCallbackFuncMulti(nn::snd::CT
         // the other channels stop as well
         for (int i = 0; i < pVoice->m_VoiceCount; ++i) {
             nn::snd::CTR::Voice* pChannelVoice = pVoice->m_pVoices[i];
-            if (pChannelVoice == nullptr) {
+            if (pChannelVoice == NULL) {
                 continue;
             }
             if (pChannelVoice != pDroppedVoice) {
                 pChannelVoice->SetState(nn::snd::CTR::Voice::STATE_STOP);
                 nn::snd::CTR::FreeVoice(pChannelVoice);
             }
-            pVoice->m_pVoices[i] = nullptr;
+            pVoice->m_pVoices[i] = NULL;
         }
     }
     pVoice->m_IsPause = false;
@@ -475,7 +475,7 @@ void nw::snd::internal::driver::Voice::SdkVoiceDropCallbackFuncMulti(nn::snd::CT
     pVoice->m_VoiceCount = 0;
     VoiceManager::GetInstance().FreeVoice(pVoice);
     pVoice->m_IsActive = false;
-    if (pVoice->m_pCallback != nullptr) {
+    if (pVoice->m_pCallback != NULL) {
         pVoice->m_pCallback(pVoice, STATUS_DROP_DSP, pVoice->m_pCallbackArg);
     }
 }
@@ -492,7 +492,7 @@ void nw::snd::internal::driver::Voice::Calc()
             pitch = PITCH_MAX;
         }
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetPitch(pitch);
             }
         }
@@ -501,7 +501,7 @@ void nw::snd::internal::driver::Voice::Calc()
     if (m_SyncFlag & UPDATE_VOLUME) {
         const f32 volume = HardwareManager::GetInstance().GetOutputVolume() * m_Volume;
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetVolume(volume);
             }
         }
@@ -515,7 +515,7 @@ void nw::snd::internal::driver::Voice::Calc()
         const u16 freq = Util::CalcLpfFreq(m_LpfFreq);
         for (int i = 0; i < m_VoiceCount; ++i) {
             nn::snd::CTR::Voice* pVoice = m_pVoices[i];
-            if (pVoice == nullptr) {
+            if (pVoice == NULL) {
                 continue;
             }
             if (freq >= LPF_FREQ_OFF) {
@@ -530,11 +530,11 @@ void nw::snd::internal::driver::Voice::Calc()
     if (m_SyncFlag & UPDATE_BIQUAD) {
         for (int i = 0; i < m_VoiceCount; ++i) {
             nn::snd::CTR::Voice* pVoice = m_pVoices[i];
-            if (pVoice == nullptr) {
+            if (pVoice == NULL) {
                 continue;
             }
             BiquadFilterCallback* pFilter = HardwareManager::GetInstance().GetBiquadFilterCallback(m_BiquadType);
-            if (pFilter != nullptr && m_BiquadValue > 0.0f) {
+            if (pFilter != NULL && m_BiquadValue > 0.0f) {
                 pVoice->EnableBiquadFilter(true);
                 nn::snd::CTR::BiquadFilterCoefficients coefficients;
                 pFilter->GetCoefficients(m_BiquadType, m_BiquadValue, &coefficients);
@@ -554,9 +554,9 @@ void nw::snd::internal::driver::Voice::Free()
         return;
     }
     for (int i = 0; i < m_VoiceCount; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             nn::snd::CTR::FreeVoice(m_pVoices[i]);
-            m_pVoices[i] = nullptr;
+            m_pVoices[i] = NULL;
         }
     }
     m_VoiceCount = 0;
@@ -569,7 +569,7 @@ void nw::snd::internal::driver::Voice::Stop()
 {
     if (m_IsStarted) {
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetState(nn::snd::CTR::Voice::STATE_STOP);
             }
         }
@@ -590,7 +590,7 @@ bool nw::snd::internal::driver::Voice::Alloc(int channelCount, int priority, Cal
     m_IsAllocFailed = false;
     if (count == 1) {
         nn::snd::CTR::Voice* pVoice = nn::snd::CTR::AllocVoice(sdkPriority, SdkVoiceDropCallbackFunc, reinterpret_cast<uptr>(this));
-        if (pVoice == nullptr) {
+        if (pVoice == NULL) {
             return false;
         }
         m_pVoices[0] = pVoice;
@@ -600,7 +600,7 @@ bool nw::snd::internal::driver::Voice::Alloc(int channelCount, int priority, Cal
             nn::snd::CTR::Voice* pVoice;
             for (;;) {
                 pVoice = nn::snd::CTR::AllocVoice(sdkPriority, SdkVoiceDropCallbackFuncMulti, reinterpret_cast<uptr>(this));
-                if (pVoice != nullptr) {
+                if (pVoice != NULL) {
                     break;
                 }
                 if (VoiceManager::GetInstance().DropLowestPriorityVoice(sdkPriority) == 0) {
@@ -613,7 +613,7 @@ bool nw::snd::internal::driver::Voice::Alloc(int channelCount, int priority, Cal
         }
         if (m_IsAllocFailed) {
             for (int i = 0; i < m_VoiceCount; ++i) {
-                if (m_pVoices[i] != nullptr) {
+                if (m_pVoices[i] != NULL) {
                     nn::snd::CTR::FreeVoice(m_pVoices[i]);
                 }
             }
@@ -626,7 +626,7 @@ bool nw::snd::internal::driver::Voice::Alloc(int channelCount, int priority, Cal
     m_IsPause = false;
     m_IsPausing = false;
     m_IsStarted = false;
-    m_pLastWaveBuffer = nullptr;
+    m_pLastWaveBuffer = NULL;
     m_Volume = 1.0f;
     m_LpfFreq = 1.0f;
     m_BiquadType = 0;
@@ -685,14 +685,14 @@ void nw::snd::internal::driver::Voice::Update()
             pitch = PITCH_MAX;
         }
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetPitch(pitch);
             }
         }
         CalcMix();
         const f32 volume = HardwareManager::GetInstance().GetOutputVolume() * m_Volume;
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetVolume(volume);
             }
         }
@@ -714,21 +714,21 @@ void nw::snd::internal::driver::Voice::Update()
     switch (state) {
     case VOICE_STATE_RUN:
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetState(nn::snd::CTR::Voice::STATE_PLAY);
             }
         }
         break;
     case VOICE_STATE_STOP:
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetState(nn::snd::CTR::Voice::STATE_STOP);
             }
         }
         break;
     case VOICE_STATE_PAUSE:
         for (int i = 0; i < m_VoiceCount; ++i) {
-            if (m_pVoices[i] != nullptr) {
+            if (m_pVoices[i] != NULL) {
                 m_pVoices[i]->SetState(nn::snd::CTR::Voice::STATE_PAUSE);
             }
         }
@@ -745,7 +745,7 @@ void nw::snd::internal::driver::Voice::CalcMix()
     std::memset(&mixParam, 0, sizeof(mixParam));
     for (int i = 0; i < m_VoiceCount; ++i) {
         nn::snd::CTR::Voice* pVoice = m_pVoices[i];
-        if (pVoice != nullptr) {
+        if (pVoice != NULL) {
             CalcMixParam(i, &mixParam);
             pVoice->SetMixParam(mixParam);
         }
@@ -787,10 +787,10 @@ void nw::snd::internal::driver::Voice::SetVolume(f32 volume)
 
 // 0x004CB380 | nintendogs:bytes [tier B]
 nw::snd::internal::driver::Voice::Voice()
-    : m_pCallback(nullptr), m_IsActive(false), m_IsStart(false), m_IsStarted(false), m_IsPause(false), m_SyncFlag(0)
+    : m_pCallback(NULL), m_IsActive(false), m_IsStart(false), m_IsStarted(false), m_IsPause(false), m_SyncFlag(0)
 {
     for (int i = 0; i < CHANNEL_MAX; ++i) {
-        m_pVoices[i] = nullptr;
+        m_pVoices[i] = NULL;
     }
 }
 
@@ -798,7 +798,7 @@ nw::snd::internal::driver::Voice::Voice()
 nw::snd::internal::driver::Voice::~Voice()
 {
     for (int i = 0; i < CHANNEL_MAX; ++i) {
-        if (m_pVoices[i] != nullptr) {
+        if (m_pVoices[i] != NULL) {
             nn::snd::CTR::FreeVoice(m_pVoices[i]);
         }
     }
@@ -807,7 +807,7 @@ nw::snd::internal::driver::Voice::~Voice()
 // 0x00741424 | nintendogs:bytes [tier A]
 bool nw::snd::internal::driver::Voice::IsRun() const
 {
-    if (m_pVoices[0] == nullptr) {
+    if (m_pVoices[0] == NULL) {
         return false;
     }
     return m_pVoices[0]->m_State == nn::snd::CTR::Voice::STATE_PLAY;
@@ -816,7 +816,7 @@ bool nw::snd::internal::driver::Voice::IsRun() const
 // 0x00741410 (name is ours)
 u32 nw::snd::internal::driver::Voice::GetPlayPosition() const
 {
-    if (m_pVoices[0] == nullptr) {
+    if (m_pVoices[0] == NULL) {
         return 0;
     }
     return m_pVoices[0]->GetPlayPosition();
@@ -825,7 +825,7 @@ u32 nw::snd::internal::driver::Voice::GetPlayPosition() const
 // 0x00741444 | nintendogs:bytes [tier A]
 nw::snd::SampleFormat nw::snd::internal::driver::Voice::GetFormat() const
 {
-    if (m_pVoices[0] == nullptr) {
+    if (m_pVoices[0] == NULL) {
         return SAMPLE_FORMAT_PCM_S16;
     }
     return m_Format;

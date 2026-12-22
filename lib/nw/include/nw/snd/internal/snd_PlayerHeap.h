@@ -16,7 +16,7 @@ class PlayerHeap : public ::nw::snd::SoundMemoryAllocatable
 {
 public:
     // (names are ours)
-    enum State : u8
+    enum State
     {
         STATE_CONSTRUCTED = 0,
         STATE_INITIALIZED = 1,

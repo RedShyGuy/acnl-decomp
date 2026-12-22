@@ -15,7 +15,7 @@ public:
     typedef nw::ut::LinkList<Widget, 0x4> List;
 
     // the four-character codes of GetKind (multi-character literals as in the binary)
-    enum Kind : u32
+    enum Kind
     {
         KIND_BUTTON_EX = 'BTEX',
         KIND_BUTTON_EX2 = 'BTE2',

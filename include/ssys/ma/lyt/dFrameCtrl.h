@@ -13,7 +13,7 @@ class FrameCtrl
 {
 public:
     // the bits of m_Loop (names are ours)
-    enum LoopFlag : u8
+    enum LoopFlag
     {
         LOOP_FLAG_ONCE = 1 << 0,     // stops at the end (else it wraps)
         LOOP_FLAG_REVERSE = 1 << 1,  // runs backwards
@@ -30,7 +30,7 @@ public:
 
     void SetFirstFrame() { SetFrame(0.0f); }
     void SetFrameR(f32 r) { SetFrame(m_FrameCount - r); }
-    DECOMP_EMIT_COPY void SetLastFrame() // 0x00569FF0
+    void SetLastFrame() // 0x00569FF0
     {
         SetFrame(m_FrameCount - 1.0f);
         if (m_pAnimTransform != NULL) {
@@ -38,7 +38,7 @@ public:
         }
     }
     // the frame the animation starts at: 0, or the end when it runs backwards (name is ours; the game calls the copy)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE f32 GetStartFrame() const // 0x00750DB8
+    f32 GetStartFrame() const // 0x00750DB8
     {
         if ((m_Loop & LOOP_FLAG_REVERSE) == 0) {
             return 0.0f;
@@ -50,7 +50,7 @@ public:
         return frame;
     }
     // whether the last step reached or passed the frame (across the wrap, too; name is ours, the game calls the copy)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsFramePassed(f32 frame) const // 0x00750CF4
+    bool IsFramePassed(f32 frame) const // 0x00750CF4
     {
         if (m_PrevFrame == m_Frame) {
             return m_Frame == frame;
@@ -73,7 +73,7 @@ public:
     // (names are ours)
     void SetPlayParameters(f32 frameCount, f32 frameIncrease, f32 frame, u8 loop); // 0x0056A2E0
     void SetPlayParametersNoUpdate(f32 frameCount, f32 frameIncrease, f32 frame, u8 loop); // 0x0056A62C
-    DECOMP_EMIT_COPY void SetFrameIncrease(f32 increase) { m_FrameIncrease = increase; } // 0x0056A658
+    void SetFrameIncrease(f32 increase) { m_FrameIncrease = increase; } // 0x0056A658
 
     f32 m_FrameCount;                          // 0x04
     f32 m_Frame;                               // 0x08

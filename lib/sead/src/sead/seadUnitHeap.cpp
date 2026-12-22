@@ -35,18 +35,18 @@ sead::UnitHeap* sead::UnitHeap::tryCreate(u32 size, const SafeStringBase<char>& 
 {
     s32 align = alignment < 0 ? -alignment : alignment;
     if (blockSize == 0) {
-        return nullptr;
+        return NULL;
     }
     if (align < 4) {
         align = 4;
     }
     if (!isPowerOfTwo(absAlignment(align))) {
-        return nullptr;
+        return NULL;
     }
-    if (parent == nullptr) {
+    if (parent == NULL) {
         parent = HeapMgr::s_pInstance->getCurrentHeap();
-        if (parent == nullptr) {
-            return nullptr;
+        if (parent == NULL) {
+            return NULL;
         }
     }
     if (size == 0) {
@@ -55,11 +55,11 @@ sead::UnitHeap* sead::UnitHeap::tryCreate(u32 size, const SafeStringBase<char>& 
         size = (size + 3) & ~3u;
     }
     if (alignUp(blockSize, align) + sizeof(UnitHeap) > size) {
-        return nullptr;
+        return NULL;
     }
     void* memory = parent->tryAlloc(size, 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     UnitHeap* heap = new (memory) UnitHeap(name, parent, memory, size, blockSize, enableLock);
     heap->initialize_(align, false, parent);
@@ -72,24 +72,24 @@ sead::UnitHeap* sead::UnitHeap::tryCreateWithBlockNum(u32 blockSize, u32 blockNu
 {
     s32 align = alignment < 0 ? -alignment : alignment;
     if (blockNum == 0 || blockSize == 0) {
-        return nullptr;
+        return NULL;
     }
     if (align < 4) {
         align = 4;
     }
     if (!isPowerOfTwo(absAlignment(align))) {
-        return nullptr;
+        return NULL;
     }
-    if (parent == nullptr) {
+    if (parent == NULL) {
         parent = HeapMgr::s_pInstance->getCurrentHeap();
-        if (parent == nullptr) {
-            return nullptr;
+        if (parent == NULL) {
+            return NULL;
         }
     }
     u32 size = alignUp(blockSize, align) * blockNum + align + sizeof(UnitHeap);
     void* memory = parent->tryAlloc(size, 4);
-    if (memory == nullptr) {
-        return nullptr;
+    if (memory == NULL) {
+        return NULL;
     }
     UnitHeap* heap = new (memory) UnitHeap(name, parent, memory, size, blockSize, enableLock);
     heap->initialize_(align, true, parent);
@@ -129,7 +129,7 @@ void sead::UnitHeap::destroy()
     Heap* parent = mParent;
     void* start = mStart;
     this->~UnitHeap();
-    if (parent != nullptr && parent->isFreeable()) {
+    if (parent != NULL && parent->isFreeable()) {
         parent->free(start);
     }
 }
@@ -146,13 +146,13 @@ void* sead::UnitHeap::tryAlloc(u32 size, s32 alignment)
     HeapMgr* mgr = HeapMgr::s_pInstance;
     if (alignment < 0 || (mBlockSize & (alignment - 1)) != 0 || size > mBlockSize) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, size, alignment);
-        return nullptr;
+        return NULL;
     }
     ConditionalScopedLock lock(&mCS, isEnableLock());
     void* block = mFreeListHead;
-    if (block == nullptr) {
+    if (block == NULL) {
         HeapMgr::callAllocFailedCallback_(mgr, this, size, alignment, mBlockSize, alignment);
-        return nullptr;
+        return NULL;
     }
     mFreeListHead = *static_cast<void**>(block);
     mFreeSize -= mBlockSize;
@@ -162,7 +162,7 @@ void* sead::UnitHeap::tryAlloc(u32 size, s32 alignment)
 // 0x00561A0C slot 0x1C (name after pead::ExpHeap)
 void sead::UnitHeap::free(void* ptr)
 {
-    if (ptr == nullptr) {
+    if (ptr == NULL) {
         return;
     }
     if (!isInclude(ptr)) {
@@ -180,20 +180,20 @@ void sead::UnitHeap::free(void* ptr)
 // 0x00561A00 slot 0x20
 void* sead::UnitHeap::resizeFront(void*, u32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x005619F8 slot 0x24
 void* sead::UnitHeap::resizeBack(void*, u32)
 {
-    return nullptr;
+    return NULL;
 }
 
 // 0x00561B10 slot 0x2C (name after pead::ExpHeap)
 void sead::UnitHeap::freeAll()
 {
     ConditionalScopedLock lock(&mCS, isEnableLock());
-    dispose_(nullptr, nullptr);
+    dispose_(NULL, NULL);
     buildFreeList_();
 }
 
@@ -224,7 +224,7 @@ u32 sead::UnitHeap::getFreeSize() const
 // 0x0074FC54 slot 0x40 (name after pead::ExpHeap)
 u32 sead::UnitHeap::getMaxAllocatableSize(s32) const
 {
-    return mFreeListHead != nullptr ? mBlockSize : 0;
+    return mFreeListHead != NULL ? mBlockSize : 0;
 }
 
 // 0x0074FFCC slot 0x44 (name after pead::ExpHeap)

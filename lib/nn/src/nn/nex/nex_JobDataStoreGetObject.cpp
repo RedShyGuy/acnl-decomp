@@ -5,37 +5,16 @@
 #include "nn/nex/nex_DataStoreLogicServerClientInterface.h"
 #include "nn/nex/nex_Scheduler.h"
 #include "nn/nex/nex_Time.h"
+#include "nn/nex/nex_ResultCodes.h"
 
-#include <cstdlib>
-#include <cstring>
+#include <stdlib.h>
+#include <string.h>
 
 namespace nn {
 namespace nex {
 namespace {
-// the results (the names are ours)
-const int RESULT_SUCCESS = qResult::SUCCESS;
-const int RESULT_CANCELLED = static_cast<int>(0x80010004);
-const int RESULT_CALL_FAILED = static_cast<int>(0x8001000D);
-const int RESULT_BUFFER_TOO_SMALL = static_cast<int>(0x80050017);
-const int RESULT_INVALID_SIZE = static_cast<int>(0x80690001);
-const int RESULT_NO_META_BINARY = static_cast<int>(0x8069000B);
-// the timeout without a minimum speed
-const u32 NO_TIMEOUT = 0x7FFFFFFF;
 // the wait before the listener gets the meta binary again (ms)
 const int LISTENER_WAIT_TIME = 16;
-
-// the lock of the scheduler
-inline CriticalSection& GetSchedulerLock()
-{
-    Core* pCore = Core::GetInstance();
-    return (pCore != nullptr ? pCore->m_pScheduler : nullptr)->m_Lock;
-}
-
-// (inline) the call context of the caller
-inline CallContext* GetCallerContext(u32 id)
-{
-    return Core::GetInstance()->m_pCallContextRegister->GetCallContext(id);
-}
 
 // (inline) PrepareGetObject of the version of the parameters
 inline bool PrepareGetObject(DataStoreLogicServerClientInterface* pClient, ProtocolCallContext* pContext, const DataStorePrepareGetParamV1& param,
@@ -69,7 +48,7 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
                                                                    Listener* pListener, unsigned int chunkSize, unsigned char* pBuffer, unsigned int bufferSize,
                                                                    bool getsMeta, unsigned int* pSize, const TReqGetInfo* pReqGetInfo)
 {
-    ScopedCS lock(GetSchedulerLock());
+    ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     m_CallContextId = callContextId;
     m_pClient = pClient;
     m_pFileServerClient = new DataStoreFileServerClient();
@@ -85,8 +64,8 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
     m_BufferSize = bufferSize;
     m_GetsMeta = getsMeta;
     m_pSize = pSize;
-    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(GetCallerContext(m_CallContextId))->m_pCredentials);
-    if (pReqGetInfo != nullptr) {
+    m_ProtocolCallContext.SetCredentials(static_cast<ProtocolCallContext*>(Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId))->m_pCredentials);
+    if (pReqGetInfo != NULL) {
         // the request of the caller: no PrepareGetObject
         m_ReqGetInfo = *pReqGetInfo;
         StepSequenceJob::SetStep(StepSequenceJob::Step(&JobDataStoreGetObject::StepFileServerGetObject, ""));
@@ -100,10 +79,10 @@ nn::nex::qResult nn::nex::JobDataStoreGetObject<Traits>::Initialize(unsigned int
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::CompleteJob(const nn::nex::qResult& result)
 {
-    CallContext* pContext = GetCallerContext(m_CallContextId);
-    if (pContext != nullptr) {
+    CallContext* pContext = Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId);
+    if (pContext != NULL) {
         if (result) {
-            if (m_pSize != nullptr) {
+            if (m_pSize != NULL) {
                 *m_pSize = m_ReqGetInfo.m_Size;
             }
             pContext->SignalSuccess(result);
@@ -119,15 +98,15 @@ void nn::nex::JobDataStoreGetObject<Traits>::CompleteJob(const nn::nex::qResult&
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::PrepareRequest(nn::nex::HttpConnection* pConnection)
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     pConnection->m_ThreadPriority = m_ThreadPriority;
     pConnection->SetBufferSize(m_HttpBufferSize);
     for (DataStoreKeyValue* pField = m_ReqGetInfo.m_RequestHeaders.begin(); pField != m_ReqGetInfo.m_RequestHeaders.end(); pField++) {
-        char* pKey = nullptr;
-        char* pValue = nullptr;
+        char* pKey = NULL;
+        char* pValue = NULL;
         pField->m_Key.CreateCopy(&pKey);
         pField->m_Value.CreateCopy(&pValue);
         pConnection->AddHeaderField(pKey, pValue);
@@ -142,21 +121,21 @@ void nn::nex::JobDataStoreGetObject<Traits>::PrepareRequest(nn::nex::HttpConnect
 template <typename Traits>
 bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char* pData, unsigned int size)
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         return false;
     }
-    if (m_pListener != nullptr) {
+    if (m_pListener != NULL) {
         if (m_IsFirst) {
             m_IsFirst = false;
             TDataId dataId = m_Param.m_DataId;
             if (m_GetsMeta) {
                 m_pListener->BeginInternal(dataId, m_ReqGetInfo.m_Size, m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, true);
-                if (GetCallerContext(m_CallContextId) == nullptr) {
+                if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
                     return false;
                 }
             }
             m_pListener->Begin(dataId, m_ReqGetInfo.m_Size);
-            if (GetCallerContext(m_CallContextId) == nullptr) {
+            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
                 return false;
             }
         }
@@ -166,7 +145,7 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
         }
         return isProcessed;
     }
-    if (m_pBuffer == nullptr) {
+    if (m_pBuffer == NULL) {
         return true;
     }
     if (m_ReceivedSize + size > m_BufferSize) {
@@ -182,13 +161,13 @@ bool nn::nex::JobDataStoreGetObject<Traits>::ProcessResponse(const unsigned char
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::ProcessResponseHeader(nn::nex::HttpConnection* pConnection, int statusCode)
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         return;
     }
     String contentLength;
     if (pConnection->GetHeaderField("Content-Length", &contentLength)) {
-        char* pEnd = nullptr;
-        char* pCopy = nullptr;
+        char* pEnd = NULL;
+        char* pCopy = NULL;
         contentLength.CreateCopy(&pCopy);
         u32 size = strtoul(pCopy, &pEnd, 10);
         String::ReleaseCopy(pCopy);
@@ -203,7 +182,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::ProcessResponseHeader(nn::nex::Http
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -212,17 +191,17 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
         CompleteJob(qResult(RESULT_NO_META_BINARY));
         return;
     }
-    if (m_pListener != nullptr) {
+    if (m_pListener != NULL) {
         if (m_IsFirst) {
             m_IsFirst = false;
             TDataId dataId = m_Param.m_DataId;
             m_pListener->BeginInternal(dataId, metaBinary.size(), m_AdditionalMeta.m_OwnerId, m_AdditionalMeta.m_DataType, m_AdditionalMeta.m_Version, false);
-            if (GetCallerContext(m_CallContextId) == nullptr) {
+            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
                 CompleteJob(qResult(RESULT_CANCELLED));
                 return;
             }
             m_pListener->Begin(dataId, metaBinary.size());
-            if (GetCallerContext(m_CallContextId) == nullptr) {
+            if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
                 CompleteJob(qResult(RESULT_CANCELLED));
                 return;
             }
@@ -236,11 +215,11 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
         CompleteJob(qResult(RESULT_SUCCESS));
         return;
     }
-    if (m_pBuffer == nullptr) {
+    if (m_pBuffer == NULL) {
         return;
     }
     if (metaBinary.m_pEnd - metaBinary.m_pBegin > m_BufferSize) {
-        CompleteJob(qResult(RESULT_BUFFER_TOO_SMALL));
+        CompleteJob(qResult(RESULT_TRANSPORT_BUFFER_TOO_SMALL));
         return;
     }
     memcpy(m_pBuffer, metaBinary.m_pBegin, metaBinary.m_pEnd - metaBinary.m_pBegin);
@@ -251,13 +230,13 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepProcessMetaBinary()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepFileServerGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     bool hasScheme = m_ReqGetInfo.m_Url.FindSubstringNoCase(L"http://") == 0 || m_ReqGetInfo.m_Url.FindSubstringNoCase(L"https://") == 0;
     String url = hasScheme ? String(m_ReqGetInfo.m_Url) : (m_UsesHttps ? L"https://" : L"http://") + m_ReqGetInfo.m_Url;
-    u32 timeout = NO_TIMEOUT;
+    u32 timeout = DataStoreFileServerClient::NO_TIMEOUT;
     if (m_MinBytesPerSecond != 0) {
         u32 getTime = m_ReqGetInfo.m_Size / m_MinBytesPerSecond * 1000;
         timeout = static_cast<s32>(getTime) < static_cast<s32>(m_MinTimeout) ? m_MinTimeout : getTime;
@@ -276,13 +255,13 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepFileServerGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingFileServerGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
     if (m_ProtocolCallContext.m_State != CallContext::STATE_SUCCESS) {
         if (m_IsBufferTooSmall) {
-            CompleteJob(qResult(RESULT_BUFFER_TOO_SMALL));
+            CompleteJob(qResult(RESULT_TRANSPORT_BUFFER_TOO_SMALL));
         } else if (m_IsSizeMismatch) {
             CompleteJob(qResult(RESULT_INVALID_SIZE));
         } else {
@@ -300,7 +279,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingFileServerGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepLogicServerPrepareGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -323,7 +302,7 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepLogicServerPrepareGetObject()
 template <typename Traits>
 void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingLogicServerPrepareGetObject()
 {
-    if (GetCallerContext(m_CallContextId) == nullptr) {
+    if (Core::GetInstance()->m_pCallContextRegister->GetCallContext(m_CallContextId) == NULL) {
         CompleteJob(qResult(RESULT_CANCELLED));
         return;
     }
@@ -343,9 +322,9 @@ void nn::nex::JobDataStoreGetObject<Traits>::StepWaitingLogicServerPrepareGetObj
 
 template <typename Traits>
 nn::nex::JobDataStoreGetObject<Traits>::JobDataStoreGetObject()
-    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(nullptr), m_pFileServerClient(nullptr), m_UsesHttps(true),
-      m_HttpBufferSize(0), m_ThreadPriority(0), m_MinBytesPerSecond(0), m_MinTimeout(0), m_pListener(nullptr), m_ChunkSize(0), m_pBuffer(nullptr), m_BufferSize(0),
-      m_GetsMeta(false), m_pSize(nullptr), m_ReceivedSize(0), m_IsBufferTooSmall(false), m_IsSizeMismatch(false), m_IsFirst(true)
+    : StepSequenceJob(static_cast<JobType>(2), DebugString()), m_CallContextId(0), m_pClient(NULL), m_pFileServerClient(NULL), m_UsesHttps(true),
+      m_HttpBufferSize(0), m_ThreadPriority(0), m_MinBytesPerSecond(0), m_MinTimeout(0), m_pListener(NULL), m_ChunkSize(0), m_pBuffer(NULL), m_BufferSize(0),
+      m_GetsMeta(false), m_pSize(NULL), m_ReceivedSize(0), m_IsBufferTooSmall(false), m_IsSizeMismatch(false), m_IsFirst(true)
 {
     // nothing to do
 }
@@ -353,7 +332,7 @@ nn::nex::JobDataStoreGetObject<Traits>::JobDataStoreGetObject()
 template <typename Traits>
 nn::nex::JobDataStoreGetObject<Traits>::~JobDataStoreGetObject()
 {
-    if (m_pFileServerClient != nullptr) {
+    if (m_pFileServerClient != NULL) {
         delete m_pFileServerClient;
     }
 }

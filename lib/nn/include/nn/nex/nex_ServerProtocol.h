@@ -17,18 +17,20 @@ public:
     virtual ~ServerProtocol(); // 0x0037E478 slot 0x00 | fefates:callgraph [tier C]
     // 0x00374558 slot 0x04 (deleting dtor)
     // (inline in the original, with copies out of line)
-    virtual const wchar_t* GetType() const; // 0x0072B350 slot 0x08
-    virtual bool IsAKindOf(const wchar_t* pType) const; // 0x0072B378 slot 0x0C
+    virtual const wchar_t* GetType() const { return L"ServerProtocol"; } // 0x0072B350 slot 0x08
+    // 0x0072B378 slot 0x0C
+    virtual bool IsAKindOf(const wchar_t* pType) const
+    {
+        return wcscmp(L"ServerProtocol", pType) == 0 || wcscmp(L"Protocol", pType) == 0 || wcscmp(L"SystemComponent", pType) == 0;
+    }
     virtual void vf_0x10(); // 0x003744DC slot 0x10
-    virtual _Type GetProtocolType() const; // 0x0072B348 slot 0x40
+    virtual _Type GetProtocolType() const { return TYPE_SERVER; } // 0x0072B348 slot 0x40
     virtual void DispatchProtocolMessage(nn::nex::Message* pRequest, nn::nex::Message* pResponse, bool* pIsHandled, nn::nex::EndPoint* pEndPoint) = 0; // slot 0x50
     virtual void DispatchProtocolMessageWithAttemptCount(unsigned int callId, nn::nex::Message* pRequest, nn::nex::Message* pResponse, bool* pIsHandled, int* pAttemptCount, nn::nex::EndPoint* pEndPoint); // 0x003744E0 slot 0x54
     virtual bool UseAttemptCountMethod(); // 0x003744D4 slot 0x58
 
     // the result of the current call
     void SetCallError(nn::nex::qResult result); // 0x00374230 | mk7dlp:callseq-callee [tier A]
-    // (SetCallError where the original inlined it)
-    void SetCallErrorInline(const nn::nex::qResult& result);
     // dispatches a call with the SecurityContext of the end point
     void DispatchCallRequest(unsigned int callId, nn::nex::Message* pRequest, nn::nex::Message* pResponse, bool* pIsHandled, int* pAttemptCount, nn::nex::EndPoint* pEndPoint); // 0x00374264 | fefates:callseq [tier C]
 };

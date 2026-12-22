@@ -53,7 +53,7 @@ nn::Result nn::cec::CTR::Message::SetExHeader(u32 type, u32 size, const void* da
         return nn::Result(RESULT_NOT_AUTHORIZED);
     }
     nn::Result result = SetExHeaderWithoutCalc(type, size, data);
-    if (result.IsFailure()) {
+    if (IsFailure(result)) {
         return result;
     }
     CalcMessageSize();
@@ -207,7 +207,7 @@ nn::Result nn::cec::CTR::Message::GetExHeader(u32 type, u32* pSize, void** pData
         }
     }
     *pSize = 0;
-    return nn::Result(RESULT_NO_DATA);
+    return nn::Result(detail::RESULT_NO_DATA);
 }
 
 // 0x007293D4 (name is ours)
@@ -222,27 +222,6 @@ nn::Result nn::cec::CTR::Message::GetExHeaderType4(void** pData, u32* pSize) con
     }
     *pSize = 0;
     return nn::Result(RESULT_NO_DATA);
-}
-
-// 0x00729454 | nintendogs:bytes [tier A]
-u32 nn::cec::CTR::Message::GetMessageBody(void* buffer, u32 size) const
-{
-    if (size > m_BodySize) {
-        size = m_BodySize;
-    }
-    if (m_Body != NULL) {
-        memcpy(buffer, m_Body, size);
-    }
-    return m_BodySize;
-}
-
-// 0x00729484 (name is ours)
-nn::cec::CTR::MessageId nn::cec::CTR::Message::GetMessageId2(MessageId* pId) const
-{
-    if (pId != NULL) {
-        *pId = MessageId(m_Header.messageId2);
-    }
-    return MessageId(m_Header.messageId2);
 }
 
 // 0x007294C8 | nintendogs:bytes [tier A]
@@ -271,16 +250,6 @@ u32 nn::cec::CTR::Message::MakeMessageBinary(void* buffer) const
 void nn::cec::CTR::Message::OutputMessageHeader(void* buffer) const
 {
     memcpy(buffer, &m_Header, sizeof(CecMessageHeader));
-}
-
-// 0x00729594 (name is ours)
-const void* nn::cec::CTR::Message::GetMessageBodyPointer(const void** pBody, u32* pSize) const
-{
-    *pSize = m_BodySize;
-    if (pBody != NULL) {
-        *pBody = m_Body;
-    }
-    return m_Body;
 }
 
 } // namespace CTR

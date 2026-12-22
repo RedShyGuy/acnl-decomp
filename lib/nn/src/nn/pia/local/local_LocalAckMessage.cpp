@@ -1,6 +1,6 @@
 #include "nn/pia/local/local_LocalAckMessage.h"
 #include "pead/peadHashCrc16.h"
-#include <cstring>
+#include <string.h>
 
 namespace nn {
 namespace pia {

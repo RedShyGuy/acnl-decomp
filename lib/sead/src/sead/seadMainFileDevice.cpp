@@ -5,7 +5,7 @@
 
 namespace sead {
 // 0x00132F94 (name is ours)
-sead::MainFileDevice::MainFileDevice(Heap* heap) : FileDevice(SafeStringBase<char>("main")), mFileDevice(nullptr)
+sead::MainFileDevice::MainFileDevice(Heap* heap) : FileDevice(SafeStringBase<char>("main")), mFileDevice(NULL)
 {
     mFileDevice = new (heap, 4) CtrFileDevice(SafeStringBase<char>("ctr"));
 }
@@ -14,9 +14,9 @@ sead::MainFileDevice::MainFileDevice(Heap* heap) : FileDevice(SafeStringBase<cha
 // 0x00545080 (deleting dtor)
 sead::MainFileDevice::~MainFileDevice()
 {
-    if (mFileDevice != nullptr) {
+    if (mFileDevice != NULL) {
         delete mFileDevice;
-        mFileDevice = nullptr;
+        mFileDevice = NULL;
     }
 }
 

@@ -33,6 +33,11 @@ nn::pia::common::InetAddress::InetAddress() : m_Address(0), m_Port(0)
 {
 }
 
+// 0x00426C50
+nn::pia::common::InetAddress::~InetAddress()
+{
+}
+
 // 0x00426C54 | fefates:callgraph [tier C]
 InetAddress& nn::pia::common::InetAddress::operator=(const nn::pia::common::InetAddress& rhs)
 {
@@ -97,7 +102,6 @@ nn::Result nn::pia::common::InetAddress::Serialize(unsigned char* pBuffer, unsig
     *pSize = SERIALIZED_SIZE;
     return nn::Result();
 }
-
 } // namespace common
 } // namespace pia
 } // namespace nn

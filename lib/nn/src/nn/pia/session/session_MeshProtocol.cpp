@@ -80,7 +80,7 @@ inline nn::pia::transport::ReliableSlidingWindow* nn::pia::session::MeshProtocol
 inline nn::Result nn::pia::session::MeshProtocol::PushData(transport::ReliableSlidingWindow* pWindow, const void* pData, u32 size)
 {
     nn::Result result = pWindow->PushData(pData, size);
-    if (result.IsSuccess() && common::WatermarkManager::s_pInstance != nullptr) {
+    if (result.IsSuccess() && common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
     }
     return result;
@@ -138,7 +138,7 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
         }
         u32 ackId = transport::ResendingMessageManager::s_pInstance->ExtractAckIdFromMessage(pData, size);
         JoinMeshJob* pJob = m_pJoinMeshJob;
-        if (pJob == nullptr) {
+        if (pJob == NULL) {
             // the response came again: only the ack
             Mesh::s_pInstance->m_pStationProtocol->SendAck(ackId, accessor.m_SourceAddress);
             return;
@@ -147,7 +147,7 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
             return;
         }
         transport::Station* pHostStation = pStationManager->GetStation(Mesh::s_pInstance->m_HostStationIndex);
-        if (pHostStation == nullptr || !(pHostStation->m_StationAddress == accessor.m_SourceAddress)) {
+        if (pHostStation == NULL || !(pHostStation->m_StationAddress == accessor.m_SourceAddress)) {
             return;
         }
         if (!pJob->ParseJoinResponse(pData, accessor.m_Size)) {
@@ -164,7 +164,7 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
             return;
         }
         LeaveMeshJob* pJob = m_pLeaveMeshJob;
-        if (pJob == nullptr || !pJob->m_IsWaitingResponse) {
+        if (pJob == NULL || !pJob->m_IsWaitingResponse) {
             return;
         }
         common::StationAddress address;
@@ -278,7 +278,7 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
         if (pJob->m_IsRunning) {
             return;
         }
-        if (pCurrentMesh->m_pEventListener == nullptr) {
+        if (pCurrentMesh->m_pEventListener == NULL) {
             return;
         }
         Mesh::Event event;
@@ -414,7 +414,7 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
             return;
         }
         RelayRouteManageJob* pJob = pMesh->m_pRelayRouteManageJob;
-        if (pJob == nullptr) {
+        if (pJob == NULL) {
             return;
         }
         if (pMesh->m_HostStationIndex != pData[1]) {
@@ -480,14 +480,14 @@ void nn::pia::session::MeshProtocol::ParseHelper(const nn::pia::transport::Recei
 bool nn::pia::session::MeshProtocol::SendGreeting(nn::pia::StationIndex stationIndex)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
         return false;
     }
     transport::ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationIndex(m_ProtocolId, stationIndex, 2, false);
@@ -594,7 +594,7 @@ void nn::pia::session::MeshProtocol::ParseStationDataList(const nn::pia::transpo
     const u8* pData = accessor.m_pData;
     u32 size = accessor.m_Size;
     transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex);
-    if (pHostStation == nullptr || !(pHostStation->m_StationAddress == accessor.m_SourceAddress)) {
+    if (pHostStation == NULL || !(pHostStation->m_StationAddress == accessor.m_SourceAddress)) {
         // not from the host
         if (Mesh::s_pInstance->m_pProcessHostMigrationJob->m_IsRunning) {
             Mesh::s_pInstance->Disconnect(Mesh::DISCONNECT_REASON_9);
@@ -647,7 +647,7 @@ bool nn::pia::session::MeshProtocol::SendDestroyMesh(nn::pia::StationIndex stati
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
         return false;
     }
     transport::ReliableSlidingWindow* pWindow = GetReliableSlidingWindow(stationIndex, localStationIndex);
@@ -680,7 +680,7 @@ void nn::pia::session::MeshProtocol::ParseJoinRequest(const nn::pia::transport::
         common::StationAddress address(accessor.m_SourceAddress);
         StationIndex sourceStationIndex = accessor.m_SourceStationIndex;
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(address);
-        if (pStation != nullptr && pStation->m_StationIndex == STATION_INDEX_UNIDENTIFIED && pData[1] == STATION_INDEX_UNIDENTIFIED) {
+        if (pStation != NULL && pStation->m_StationIndex == STATION_INDEX_UNIDENTIFIED && pData[1] == STATION_INDEX_UNIDENTIFIED) {
             pJob->SetJoiningStationData(sourceStationIndex, address);
             pJob->m_AckId = ackId;
             Mesh::s_pInstance->m_pStationProtocol->SendAck(ackId, address);
@@ -751,7 +751,7 @@ void nn::pia::session::MeshProtocol::ParseLeaveRequest(const nn::pia::transport:
         return;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return;
     }
     SendLeaveResponse(pStation);
@@ -762,7 +762,7 @@ void nn::pia::session::MeshProtocol::ParseLeaveRequest(const nn::pia::transport:
         }
     }
     transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-    if (pRelayRouteManager != nullptr && stationIndex <= STATION_INDEX_MAX) {
+    if (pRelayRouteManager != NULL && stationIndex <= STATION_INDEX_MAX) {
         pRelayRouteManager->SearchRefugeRelayRoute(stationIndex);
     }
     pStation->m_State = transport::Station::STATION_STATE_DISCONNECTED;
@@ -822,14 +822,14 @@ void nn::pia::session::MeshProtocol::SendLeaveResponse(nn::pia::transport::Stati
 bool nn::pia::session::MeshProtocol::SendMigrationRequest(nn::pia::StationIndex stationIndex, nn::pia::StationIndex newHostStationIndex)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
         return false;
     }
     transport::ReliableSlidingWindow* pWindow = GetReliableSlidingWindow(stationIndex, localStationIndex);
@@ -857,7 +857,7 @@ void nn::pia::session::MeshProtocol::MakeJoinRequestData(unsigned char* pData)
 bool nn::pia::session::MeshProtocol::SendDestroyResponse(nn::pia::StationIndex stationIndex)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
@@ -865,7 +865,7 @@ bool nn::pia::session::MeshProtocol::SendDestroyResponse(nn::pia::StationIndex s
         return false;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return false;
     }
     transport::ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationAddress(m_ProtocolId, pStation->m_StationAddress, 2, false);
@@ -891,7 +891,7 @@ bool nn::pia::session::MeshProtocol::SendDestroyResponse(nn::pia::StationIndex s
 bool nn::pia::session::MeshProtocol::SendMigrationFinish(bool value)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
@@ -947,12 +947,12 @@ u32 nn::pia::session::MeshProtocol::MakeJoinResponseData(nn::pia::StationIndex s
     u8 stationNum = 0;
     // bytes 8 to 10 of the header: the entry limits of the station id table and the station limit
     Session* pSession = Session::s_pInstance;
-    if (pSession != nullptr && pSession->IsUsingStationIdTable()) {
+    if (pSession != NULL && pSession->IsUsingStationIdTable()) {
         Session* pSession2 = Session::s_pInstance;
-        if (pSession2->m_pMatchmakeSessions[pSession2->m_CurrentIndex] != nullptr) {
+        if (pSession2->m_pMatchmakeSessions[pSession2->m_CurrentIndex] != NULL) {
             pBuffer[8] = pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex];
         }
-        if (pSession2->m_pMatchmakeSessions[pSession2->m_CurrentIndex == 0 ? 1 : 0] != nullptr) {
+        if (pSession2->m_pMatchmakeSessions[pSession2->m_CurrentIndex == 0 ? 1 : 0] != NULL) {
             pBuffer[9] = pSession2->m_StationIdEntryNumMax[pSession2->m_CurrentIndex == 0 ? 1 : 0];
         }
     }
@@ -1047,14 +1047,14 @@ u32 nn::pia::session::MeshProtocol::MakeJoinResponseData(nn::pia::StationIndex s
 bool nn::pia::session::MeshProtocol::SendConnectionReport(nn::pia::StationIndex stationIndex, unsigned int value1, unsigned int value2, unsigned int* pNoRouteBitmap)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
         return false;
     }
     StationIndex hostStationIndex = Mesh::s_pInstance->m_HostStationIndex;
@@ -1080,7 +1080,7 @@ bool nn::pia::session::MeshProtocol::SendConnectionReport(nn::pia::StationIndex 
     for (int i = 0; i < Mesh::s_pInstance->m_StationNumMax; i++) {
         u16 rtt = 0;
         transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i));
-        if (pStation != nullptr && pStation != pLocalStation && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
+        if (pStation != NULL && pStation != pLocalStation && pStation->m_State == transport::Station::STATION_STATE_CONNECTED) {
             rtt = transport::NetworkRttManager::s_pInstance->GetAverage(pStation->m_StationAddress);
             if (rtt != 0) {
                 if (!pStation->IsConnectionRouteDirect()) {
@@ -1112,14 +1112,14 @@ bool nn::pia::session::MeshProtocol::SendConnectionReport(nn::pia::StationIndex 
 bool nn::pia::session::MeshProtocol::SendGreetingResponse(nn::pia::StationIndex stationIndex)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == nullptr) {
+    if (transport::StationManager::s_pInstance->GetStation(stationIndex) == NULL) {
         return false;
     }
     transport::ReliableSlidingWindow* pWindow = GetReliableSlidingWindow(stationIndex, localStationIndex);
@@ -1135,7 +1135,7 @@ bool nn::pia::session::MeshProtocol::SendGreetingResponse(nn::pia::StationIndex 
 bool nn::pia::session::MeshProtocol::SendMigrationResponse(nn::pia::StationIndex stationIndex)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
@@ -1143,7 +1143,7 @@ bool nn::pia::session::MeshProtocol::SendMigrationResponse(nn::pia::StationIndex
         return false;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return false;
     }
     transport::ProtocolMessageWriter* pWriter = m_pPacketHandler->AssignByStationAddress(m_ProtocolId, pStation->m_StationAddress, 2, false);
@@ -1199,14 +1199,14 @@ void nn::pia::session::MeshProtocol::SendJoinRejection(const nn::pia::common::St
 bool nn::pia::session::MeshProtocol::SendMultiMigrationRanking(bool* pIsSent)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
     if (localStationIndex > STATION_INDEX_MAX || pLocalStation->m_StationIndex != localStationIndex) {
         return false;
     }
-    u8 message[STATION_DATA_LIST_HEADER_SIZE + transport::StationManager::STATION_NUM_MAX] = {};
+    u8 message[STATION_DATA_LIST_HEADER_SIZE + transport::StationManager::STATION_NUM_MAX] = {0};
     u32 size = Mesh::s_pInstance->m_StationNumMax + STATION_DATA_LIST_HEADER_SIZE;
     u32 value1;
     u32 value2;
@@ -1242,7 +1242,7 @@ bool nn::pia::session::MeshProtocol::SendMultiMigrationRanking(bool* pIsSent)
 bool nn::pia::session::MeshProtocol::SendRelayRouteDirections()
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
@@ -1284,7 +1284,7 @@ void nn::pia::session::MeshProtocol::SendConnectionFailureNotice(nn::pia::Statio
     if (!common::IsValidPointer(pWriter)) {
         return;
     }
-    u8 message[8] = {};
+    u8 message[8] = {0};
     message[0] = MESSAGE_TYPE_CONNECTION_FAILURE_NOTICE;
     message[1] = stationIndex1;
     message[2] = stationIndex2;
@@ -1323,7 +1323,7 @@ void nn::pia::session::MeshProtocol::ParseConnectionFailureNotice(const nn::pia:
         if (!common::IsValidPointer(pWriter)) {
             return;
         }
-        u8 message[8] = {};
+        u8 message[8] = {0};
         message[0] = MESSAGE_TYPE_CONNECTION_FAILURE_NOTICE;
         message[1] = stationIndex1;
         message[2] = stationIndex2;
@@ -1348,7 +1348,7 @@ void nn::pia::session::MeshProtocol::ParseConnectionFailureNotice(const nn::pia:
 bool nn::pia::session::MeshProtocol::SendMultiMigrationRankDecision(nn::pia::StationIndex stationIndex, long long timeout, unsigned int* pAckId)
 {
     transport::Station* pLocalStation = transport::StationManager::s_pInstance->m_pLocalStation;
-    if (pLocalStation == nullptr) {
+    if (pLocalStation == NULL) {
         return false;
     }
     StationIndex localStationIndex = Mesh::s_pInstance->m_LocalStationIndex;
@@ -1356,7 +1356,7 @@ bool nn::pia::session::MeshProtocol::SendMultiMigrationRankDecision(nn::pia::Sta
         return false;
     }
     transport::Station* pStation = transport::StationManager::s_pInstance->GetStation(stationIndex);
-    if (pStation == nullptr) {
+    if (pStation == NULL) {
         return false;
     }
     bool isHigher;
@@ -1365,7 +1365,7 @@ bool nn::pia::session::MeshProtocol::SendMultiMigrationRankDecision(nn::pia::Sta
     if (Mesh::s_pInstance->m_pProcessHostMigrationJob->CompareRank(localStationIndex, stationIndex, &isHigher, &value1, &value2).IsFailure()) {
         return false;
     }
-    u8 message[12] = {};
+    u8 message[12] = {0};
     message[0] = MESSAGE_TYPE_MULTI_MIGRATION_RANK_DECISION;
     message[1] = Mesh::s_pInstance->m_HostStationIndex;
     message[2] = Mesh::s_pInstance->m_StationNum;
@@ -1423,10 +1423,10 @@ void nn::pia::session::MeshProtocol::ParseMultiMigrationRankDecision(const nn::p
 // 0x0042FB10 | fefates:callgraph [tier C]
 nn::Result nn::pia::session::MeshProtocol::Startup()
 {
-    m_pProcessJoinRequestJob = nullptr;
-    m_pJoinMeshJob = nullptr;
+    m_pProcessJoinRequestJob = NULL;
+    m_pJoinMeshJob = NULL;
     m_Unknown0x1C = 0;
-    m_pLeaveMeshJob = nullptr;
+    m_pLeaveMeshJob = NULL;
     m_IsStationDataListPending = false;
     return nn::Result();
 }
@@ -1463,9 +1463,9 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
         if (localStationIndex <= STATION_INDEX_MAX && sourceStationIndex <= STATION_INDEX_MAX) {
             transport::ReliableSlidingWindow* pWindow = GetReliableSlidingWindow(sourceStationIndex, localStationIndex);
             if (pWindow->IsInCommunication() && pWindow->AnalyzeProtocolMessage(*pReader).IsSuccess() &&
-                common::WatermarkManager::s_pInstance != nullptr) {
+                common::WatermarkManager::s_pInstance != NULL) {
                 common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->Update(pWindow->m_SendCount);
-                if (common::WatermarkManager::s_pInstance != nullptr) {
+                if (common::WatermarkManager::s_pInstance != NULL) {
                     common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(pWindow->m_ReceiveCount);
                 }
             }
@@ -1480,7 +1480,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
         }
         u32 size;
         while (m_pReliableSlidingWindows[i].PopData(m_pBuffer, &size, m_BufferSize).IsSuccess()) {
-            if (common::WatermarkManager::s_pInstance != nullptr) {
+            if (common::WatermarkManager::s_pInstance != NULL) {
                 common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->Update(m_pReliableSlidingWindows[i].m_ReceiveCount);
             }
             StationIndex peerStationIndex = m_pReliableSlidingWindows[i].m_PeerStationIndex;
@@ -1514,7 +1514,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
     if (pMesh->m_LocalStationIndex <= STATION_INDEX_MAX && pMesh->m_LocalStationIndex == pMesh->m_HostStationIndex) {
         // the host kicks out the stations RelayRouteManageJob found without a route
         RelayRouteManageJob* pRelayJob = pMesh->m_pRelayRouteManageJob;
-        if (pRelayJob != nullptr && pRelayJob->m_KickoutStationBitmap != 0) {
+        if (pRelayJob != NULL && pRelayJob->m_KickoutStationBitmap != 0) {
             u32 bitmap = pRelayJob->m_KickoutStationBitmap;
             u32 failedBitmap = 0;
             u32 bit = 1;
@@ -1548,7 +1548,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
             // a station behind a relay gets two keep alive intervals more
             s32 timeoutMSec = m_KeepAliveTimeoutMSec;
             transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-            if (pRelayRouteManager != nullptr && pStation->m_StationIndex <= STATION_INDEX_MAX && pLocalStation->m_StationIndex <= STATION_INDEX_MAX) {
+            if (pRelayRouteManager != NULL && pStation->m_StationIndex <= STATION_INDEX_MAX && pLocalStation->m_StationIndex <= STATION_INDEX_MAX) {
                 StationIndex relayStationIndex;
                 if (pRelayRouteManager->GetRelayRoute(pLocalStation->m_StationIndex, pStation->m_StationIndex, &relayStationIndex).IsSuccess() &&
                     pStation->m_StationIndex != relayStationIndex) {
@@ -1580,7 +1580,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
             }
         }
         transport::RelayRouteManager* pRelayRouteManager = transport::Transport::s_pInstance->m_pRelayRouteManager;
-        if (pRelayRouteManager != nullptr && stationIndex <= STATION_INDEX_MAX && !isHostLost) {
+        if (pRelayRouteManager != NULL && stationIndex <= STATION_INDEX_MAX && !isHostLost) {
             pRelayRouteManager->SearchRefugeRelayRoute(stationIndex);
         }
         pStation->m_pDisconnectStationJob->OnDisconnected(pStation);
@@ -1605,7 +1605,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
         // the host: the stations of the mesh that have no station any more
         u32 bitmap = pMesh->m_StationBitmap;
         for (u32 i = 0; i < KICKOUT_STATION_NUM; i++) {
-            if ((bitmap & 1) && transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i)) == nullptr) {
+            if ((bitmap & 1) && transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i)) == NULL) {
                 Mesh::s_pInstance->UnfixDisconnectedId(static_cast<StationIndex>(i));
                 Mesh* pCurrentMesh = Mesh::s_pInstance;
                 ProcessJoinRequestJob* pJoinJob = pCurrentMesh->m_pProcessJoinRequestJob;
@@ -1617,7 +1617,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
                         pCurrentMesh->m_StationNum--;
                     }
                 }
-                if (transport::Transport::s_pInstance->m_pRelayRouteManager != nullptr) {
+                if (transport::Transport::s_pInstance->m_pRelayRouteManager != NULL) {
                     transport::Transport::s_pInstance->m_pRelayRouteManager->SearchRefugeRelayRoute(static_cast<StationIndex>(i));
                 }
             }
@@ -1645,7 +1645,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
         // the host is gone
         u32 bitmap = pMesh->m_StationBitmap;
         for (u16 i = 0; i < KICKOUT_STATION_NUM; i++) {
-            if ((bitmap & (1 << i)) && transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i)) == nullptr) {
+            if ((bitmap & (1 << i)) && transport::StationManager::s_pInstance->GetStation(static_cast<StationIndex>(i)) == NULL) {
                 Mesh::s_pInstance->UnfixDisconnectedId(static_cast<StationIndex>(i));
                 if (Mesh::s_pInstance->m_StationNum != 0) {
                     Mesh::s_pInstance->m_StationNum--;
@@ -1657,7 +1657,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
             ProcessHostMigrationJob* pMigrationJob = Mesh::s_pInstance->m_pProcessHostMigrationJob;
             bool isStarted;
             if (Mesh::s_pInstance->m_HostMigrationMode == 2) {
-                isStarted = pMigrationJob->StartupMulti(false, nullptr, 0, 0);
+                isStarted = pMigrationJob->StartupMulti(false, NULL, 0, 0);
             } else {
                 isStarted = pMigrationJob->Startup(false, STATION_INDEX_UNIDENTIFIED);
             }
@@ -1708,7 +1708,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
         if (pMigrationJob->m_IsRunning || !pMigrationJob->IsFatalErrorOccur()) {
             return nn::Result();
         }
-        if (Mesh::s_pInstance->m_pDestroyMeshJob->Startup(nullptr, true)) {
+        if (Mesh::s_pInstance->m_pDestroyMeshJob->Startup(NULL, true)) {
             Mesh::s_pInstance->m_pDestroyMeshJob->Ready(false);
             Mesh::s_pInstance->m_DisconnectReason = Mesh::DISCONNECT_REASON_9;
         }
@@ -1724,7 +1724,7 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
     }
     if (!Mesh::s_pInstance->m_pProcessHostMigrationJob->m_IsRunning) {
         transport::Station* pHostStation = transport::StationManager::s_pInstance->GetStation(Mesh::s_pInstance->m_HostStationIndex);
-        if (pHostStation != nullptr) {
+        if (pHostStation != NULL) {
             if (Mesh::s_pInstance->CheckStationIndexIsValid(pHostStation->m_StationIndex)) {
                 Mesh::s_pInstance->UnfixDisconnectedId(pHostStation->m_StationIndex);
                 if (Mesh::s_pInstance->m_StationNum != 0) {
@@ -1750,39 +1750,39 @@ nn::Result nn::pia::session::MeshProtocol::Dispatch()
 // 0x00430830 (name is ours)
 void nn::pia::session::MeshProtocol::Finalize()
 {
-    if (m_pBuffer != nullptr) {
+    if (m_pBuffer != NULL) {
         common::DeleteArray(m_pBuffer);
-        m_pBuffer = nullptr;
+        m_pBuffer = NULL;
     }
     m_BufferSize = 0;
-    if (m_pStationDataList != nullptr) {
+    if (m_pStationDataList != NULL) {
         common::DeleteArray(m_pStationDataList);
-        m_pStationDataList = nullptr;
+        m_pStationDataList = NULL;
     }
     m_StationDataListSize = 0;
-    if (m_pReliableSlidingWindows != nullptr) {
+    if (m_pReliableSlidingWindows != NULL) {
         common::DeleteArray(m_pReliableSlidingWindows);
-        m_pReliableSlidingWindows = nullptr;
+        m_pReliableSlidingWindows = NULL;
     }
     m_ReliableSlidingWindowNum = 0;
-    if (m_pNextSendTimes != nullptr) {
+    if (m_pNextSendTimes != NULL) {
         common::DeleteArray(m_pNextSendTimes);
-        m_pNextSendTimes = nullptr;
+        m_pNextSendTimes = NULL;
     }
     m_NextSendTimeNum = 0;
 }
 
 // 0x00430918
 nn::pia::session::MeshProtocol::MeshProtocol()
-    : m_pProcessJoinRequestJob(nullptr), m_pJoinMeshJob(nullptr), m_Unknown0x1C(0), m_pLeaveMeshJob(nullptr), m_KeepAliveTimeoutMSec(10000),
-      m_StationDataListIntervalMSec(10000), m_Unknown0x30(), m_ReliableSlidingWindowNum(0), m_pReliableSlidingWindows(nullptr), m_Unknown0x44(0),
-      m_BufferSize(0), m_pBuffer(nullptr), m_StationDataListSize(0), m_pStationDataList(nullptr), m_IsStationDataListValid(false), m_NextSendTimeNum(0),
-      m_pNextSendTimes(nullptr)
+    : m_pProcessJoinRequestJob(NULL), m_pJoinMeshJob(NULL), m_Unknown0x1C(0), m_pLeaveMeshJob(NULL), m_KeepAliveTimeoutMSec(10000),
+      m_StationDataListIntervalMSec(10000), m_Unknown0x30(), m_ReliableSlidingWindowNum(0), m_pReliableSlidingWindows(NULL), m_Unknown0x44(0),
+      m_BufferSize(0), m_pBuffer(NULL), m_StationDataListSize(0), m_pStationDataList(NULL), m_IsStationDataListValid(false), m_NextSendTimeNum(0),
+      m_pNextSendTimes(NULL)
 {
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_SEND_BUFFER)->SetName("MeshProtocolReliable send buffer num");
     }
-    if (common::WatermarkManager::s_pInstance != nullptr) {
+    if (common::WatermarkManager::s_pInstance != NULL) {
         common::WatermarkManager::s_pInstance->GetWatermark(WATERMARK_RECEIVE_BUFFER)->SetName("MeshProtocolReliable receive buffer num");
     }
 }
@@ -1804,18 +1804,6 @@ nn::Result nn::pia::session::MeshProtocol::Startup(nn::pia::StationIndex localSt
 u32 nn::pia::session::MeshProtocol::GetJoinRequestDataSize() const
 {
     return transport::StationManager::s_pInstance->m_pLocalStation->m_StationAddress.GetSerializedSize() + 4;
-}
-
-// 0x0073383C slot 0x0C
-u16 nn::pia::session::MeshProtocol::GetProtocolType() const
-{
-    return transport::PROTOCOL_TYPE_MESH;
-}
-
-// 0x00733868 slot 0x08
-void nn::pia::session::MeshProtocol::Trace(u64) const
-{
-    // empty (in the original too)
 }
 
 } // namespace session

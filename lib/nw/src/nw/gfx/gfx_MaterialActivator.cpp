@@ -37,8 +37,8 @@ void nw::gfx::MaterialActivator::Activate(RenderContext* pRenderContext, const M
 nw::gfx::MaterialActivator* nw::gfx::MaterialActivator::Create(os::IAllocator* pAllocator)
 {
     void* pMemory = pAllocator->Alloc(sizeof(MaterialActivator), 4);
-    if (pMemory == nullptr) {
-        return nullptr;
+    if (pMemory == NULL) {
+        return NULL;
     }
     return new (pMemory) MaterialActivator(pAllocator);
 }

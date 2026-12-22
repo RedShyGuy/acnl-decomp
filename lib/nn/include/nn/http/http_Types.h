@@ -6,7 +6,7 @@ namespace nn {
 namespace http {
 // the method of a request (type name from the symbols; values after 3dbrew "HTTP:CreateContext",
 // names are ours)
-enum RequestMethod : u8 {
+enum RequestMethod {
     REQUEST_METHOD_NONE = 0,
     REQUEST_METHOD_GET = 1,
     REQUEST_METHOD_POST = 2,
@@ -16,7 +16,7 @@ enum RequestMethod : u8 {
 };
 
 // how the post data is sent (values after 3dbrew "HTTP:SetPostDataType", names are ours)
-enum PostDataType : u8 {
+enum PostDataType {
     POST_DATA_TYPE_ASCII = 0,
     POST_DATA_TYPE_BINARY = 1,
     POST_DATA_TYPE_RAW = 2,

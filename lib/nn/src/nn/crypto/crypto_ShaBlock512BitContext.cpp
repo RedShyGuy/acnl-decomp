@@ -1,4 +1,5 @@
 #include "nn/crypto/crypto_ShaBlock512BitContext.h"
+#include "byteswap.h"
 #include "nn/nstd/nstd_String.h"
 
 namespace nn {
@@ -16,8 +17,8 @@ const u32 LENGTH_OFFSET = ShaBlock512BitContext::BLOCK_SIZE - sizeof(u64);
 void nn::crypto::ShaBlock512BitContext::AddPadding()
 {
     u32 length[2];
-    length[1] = __builtin_bswap32((m_BlockCountLow << 9) + (m_BlockUsed << 3));
-    length[0] = __builtin_bswap32((m_BlockCountHigh << 9) + (m_BlockCountLow >> 23));
+    length[1] = ByteSwap32((m_BlockCountLow << 9) + (m_BlockUsed << 3));
+    length[0] = ByteSwap32((m_BlockCountHigh << 9) + (m_BlockCountLow >> 23));
     Update(s_Padding, m_BlockUsed < LENGTH_OFFSET ? LENGTH_OFFSET - m_BlockUsed : BLOCK_SIZE + LENGTH_OFFSET - m_BlockUsed);
     Update(length, sizeof(length));
 }

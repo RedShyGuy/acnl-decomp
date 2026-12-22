@@ -25,7 +25,7 @@ public:
     UiMgr() : m_pRecept(NULL) {}
 
     // the recept of the next texts (NULL: none)
-    DECOMP_NOINLINE DECOMP_EMIT_COPY void Begin(IUiRecept* recept) // 0x005EB3C8
+    void Begin(IUiRecept* recept) // 0x005EB3C8
     {
         m_pRecept = recept;
         m_System.m_pRecept = recept;
@@ -40,7 +40,7 @@ public:
         }
         m_System.m_Text.Clear();
     }
-    DECOMP_NOINLINE DECOMP_EMIT_COPY void End() // 0x005EB3AC
+    void End() // 0x005EB3AC
     {
         IUiRecept* recept = m_System.m_pRecept;
         if (recept != NULL) {
@@ -50,7 +50,7 @@ public:
         m_pRecept = NULL;
     }
     // the string of the list and index of the string lists with the inserted words into word; true: found
-    DECOMP_NOINLINE DECOMP_EMIT_COPY bool ReadWord(IWord* word, const char* label, u32 index, u32 isColored) // 0x005EB434
+    bool ReadWord(IWord* word, const char* label, u32 index, u32 isColored) // 0x005EB434
     {
         bool result = false;
         if (StrMgr::s_pInstance->GetString(&m_System.m_Text, label, index) &&
@@ -63,7 +63,7 @@ public:
     bool ReadWordByLabel(IWord* word, const char* name, const char* label, u32 isColored); // 0x005EB26C
     // the string of the list and number (label "%03d") with the inserted words into word; true: found
     bool ReadWordNumbered(IWord* word, const char* name, u32 number, u32 isColored); // 0x005EB30C
-    DECOMP_EMIT_COPY UiPhrase* GetPhrase() { return m_System.m_pPhrase; } // 0x005EB488
+    UiPhrase* GetPhrase() { return m_System.m_pPhrase; } // 0x005EB488
 
     static UiMgr* s_pInstance;
     static SingletonDisposer_* s_pSingletonDisposer;

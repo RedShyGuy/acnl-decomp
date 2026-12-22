@@ -1,6 +1,6 @@
 #include "fgobj/dFieldBit.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace fgobj {
 // 0x005A3234

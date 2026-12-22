@@ -40,7 +40,7 @@ public:
     // a queued request of task creation
     struct TaskCreateContext
     {
-        TaskCreateContext() : task(nullptr), createArg(), createdEvent(), listNode() {}
+        TaskCreateContext() : task(NULL), createArg(), createdEvent(), listNode() {}
 
         TaskBase* task;                         // 0x00, the next free context while unused
         TaskBase::CreateArg createArg;          // 0x04
@@ -51,7 +51,7 @@ public:
     // the queue of the requests and the free contexts
     struct TaskCreateContextMgr
     {
-        TaskCreateContextMgr() : list(), freeHead(nullptr), buffer(nullptr), num(0) {}
+        TaskCreateContextMgr() : list(), freeHead(NULL), buffer(NULL), num(0) {}
 
         ListImpl list;                // 0x00
         TaskCreateContext* freeHead;  // 0x0C

@@ -72,31 +72,31 @@ public:
     virtual ~AcFsFdShadow(); // 0x001EDA58 slot 0x00
     // 0x001EDA44 slot 0x04 (deleting dtor)
     // the name of the state
-    const char* vf_0x48() override; // 0x00712574 slot 0x48
+    const char* vf_0x48(); // 0x00712574 slot 0x48
     // the state, the end after the fish was out of view (or far from all players) for a while, the escape from the
     // marked units around it; the fish of another console follows its net state; the speed of the animation, the
     // sounds and the fin wave
-    void PreMove() override; // 0x001ECD08 slot 0x60
+    void PreMove(); // 0x001ECD08 slot 0x60
     // the move (the fish of another console chases its net position), the fade by the distance from the camera
-    void Move() override; // 0x001EC740 slot 0x64
-    void OnModelCreated() override; // 0x002FDF5C slot 0x6C
+    void Move(); // 0x001EC740 slot 0x64
+    void OnModelCreated(); // 0x002FDF5C slot 0x6C
     // the first state: STATE_CREATE
-    void SetupModel() override; // 0x001EC008 slot 0x70
+    void SetupModel(); // 0x001EC008 slot 0x70
     // the bite: hooked (STATE_HIT) when it bites in STATE_PICK and the fish can be landed
-    bool Hook() override; // 0x001EBC8C slot 0x9C
+    bool Hook(); // 0x001EBC8C slot 0x9C
     // hooked long enough: the item is shown and the fish ends
-    bool Land() override; // 0x001EB41C slot 0xA0
-    SvFgName GetCaughtItem() const override; // 0x00712598 slot 0xA4
+    bool Land(); // 0x001EB41C slot 0xA0
+    SvFgName GetCaughtItem() const; // 0x00712598 slot 0xA4
     // STATE_PICK, STATE_HIT, STATE_PASS or STATE_LEAVE
-    bool IsAtFloat() override; // 0x001EB3F4 slot 0xA8
+    bool IsAtFloat(); // 0x001EB3F4 slot 0xA8
     // the own float takes it (STATE_PICK) when it is free, else the fish leaves it
-    void TakeOver() override; // 0x001EC200 slot 0xAC
-    void GiveBack(u8 player) override; // 0x001EC370 slot 0xB0
+    void TakeOver(); // 0x001EC200 slot 0xAC
+    void GiveBack(u8 player); // 0x001EC370 slot 0xB0
     // the timers, the river or sea values, the angle of the current and the fin wave
-    void SetupShadow() override; // 0x001EA180 slot 0xBC
-    void CleanupShadow() override; // 0x001EA3D4 slot 0xC0
+    void SetupShadow(); // 0x001EA180 slot 0xBC
+    void CleanupShadow(); // 0x001EA3D4 slot 0xC0
     // the state and the target of the net state
-    void SyncNetState() override; // 0x001EBBCC slot 0xC4
+    void SyncNetState(); // 0x001EBBCC slot 0xC4
 
     // the fish flees from player when it is closer than 2.5 units (BsFishFieldMgr::Calc)
     void FleeFromPlayer(u8 player); // 0x001EAAFC

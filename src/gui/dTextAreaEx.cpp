@@ -1,6 +1,6 @@
 #include "gui/dTextAreaEx.h"
 
-#include <cstdio>
+#include <stdio.h>
 #include <new>
 
 #include "Bs/dBsMenuMgr.h"

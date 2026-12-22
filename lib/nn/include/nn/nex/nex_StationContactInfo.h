@@ -14,9 +14,6 @@ namespace nex {
 class StationContactInfo : public ::nn::nex::RootObject
 {
 public:
-    // the bit of the parameter "type" of a public URL (name is ours)
-    static const u32 URL_TYPE_PUBLIC = 2;
-
     // the URLs without an RVCID and the ones of the RVCID of the first URL that has one
     StationContactInfo(const nn::nex::qList<nn::nex::StationURL>& urls); // 0x00390314 | fefates:bytes [tier B]
     virtual ~StationContactInfo(); // 0x003903E0 slot 0x00 | fefates:bytes

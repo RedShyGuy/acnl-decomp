@@ -16,11 +16,11 @@ class _DDL_UserMessage : public ::nn::nex::Data
 public:
     // (inline)
     _DDL_UserMessage() : m_StructureVersion(0) {}
-    virtual ~_DDL_UserMessage(); // 0x0038462C slot 0x00
-    // 0x00384604 slot 0x04 (deleting dtor)
+    // 0x00384604 (deleting dtor)
+    virtual ~_DDL_UserMessage() {} // 0x0038462C slot 0x00
     virtual nn::nex::Data* Clone() const; // 0x0072BBA8 slot 0x08
-    virtual nn::nex::String GetDataType() const; // 0x0072BB60 slot 0x0C
-    virtual bool IsA(const nn::nex::String& name) const; // 0x0072BB80 slot 0x10
+    virtual nn::nex::String GetDataType() const { return String(L"UserMessage"); } // 0x0072BB60 slot 0x0C
+    virtual bool IsA(const nn::nex::String& name) const { return String::IsEqual(name.m_pString, L"UserMessage"); } // 0x0072BB80 slot 0x10
     virtual bool IsAKindOf(const nn::nex::String& name) const; // 0x0072BCB0 slot 0x14
     virtual void StreamIn(nn::nex::Message* pMessage) const; // 0x003842C4 slot 0x18
     virtual void StreamOut(nn::nex::Message* pMessage); // 0x0038443C slot 0x1C

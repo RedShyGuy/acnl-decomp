@@ -24,15 +24,15 @@ public:
     };
 
     // (also called by the factories of the module classes)
-    DECOMP_NOINLINE BsLightHemiSphereBase(); // 0x00325BA0
+    BsLightHemiSphereBase(); // 0x00325BA0
     virtual ~BsLightHemiSphereBase(); // 0x00325C70 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x00325C4C slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x00325A84 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x00325B64 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x00325B28 slot 0x24 | slot vf_0x24 of oml::framework::Process
     virtual oml::framework::Result Draw(); // 0x00325A30 slot 0x30 | slot vf_0x30 of oml::framework::Process
-    bool IsEnabled() override; // 0x0072584C slot 0x40
-    void SetEnabled(bool isEnabled) override; // 0x00325B84 slot 0x44
+    bool IsEnabled(); // 0x0072584C slot 0x40
+    void SetEnabled(bool isEnabled); // 0x00325B84 slot 0x44
     // (GetName: the one of BsLightBase)
     // the direction of the light
     virtual void ApplyDirection() = 0; // slot 0x4C

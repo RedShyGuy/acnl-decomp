@@ -65,7 +65,7 @@
 #include "weather/weather_Api.h"
 #include "Sv/dSvNpcRequests.h"
 
-#include <cstring>
+#include <string.h>
 
 namespace {
 // the players of the town
@@ -220,7 +220,7 @@ void MakePlayerName(script::WordFix<9>* word, const char16* name, u32 sex)
 
 namespace {
 // (inline) one of two flags of a byte by a random roll out of 100: the first below 30, else the second below limit
-DECOMP_ALWAYS_INLINE void RollFlagPair(u8* bits, u32 first, u32 second, u32 limit)
+inline void RollFlagPair(u8* bits, u32 first, u32 second, u32 limit)
 {
     u32 roll = GetRandom(100);
     if (roll < 30) {
@@ -268,7 +268,7 @@ void Func2D4CBC(u16* flags, s32 days)
 
 namespace {
 // (inline) the items of a kind in the pockets of a player become the dust version of the item
-DECOMP_ALWAYS_INLINE void TurnPocketItemsToDust(SvPlayerInventory* inventory, item::Kind kind, item::Kind dustKind,
+inline void TurnPocketItemsToDust(SvPlayerInventory* inventory, item::Kind kind, item::Kind dustKind,
                                                 SvFgName::Name name)
 {
     for (u32 slot = 0; slot < 16; slot++) {
@@ -340,7 +340,7 @@ void Func2A77F8()
 
 namespace {
 // (inline) the weed unit of the shared NPC info is cleared
-DECOMP_ALWAYS_INLINE void ClearSharedWeedUnit()
+inline void ClearSharedWeedUnit()
 {
     NpcNetShareInfo* info = NpcNetShareInfo::s_pInstance;
     if (info != NULL) {
@@ -350,7 +350,7 @@ DECOMP_ALWAYS_INLINE void ClearSharedWeedUnit()
 }
 
 // (inline) the flag of the town is cleared unless it is Weeding Day
-DECOMP_ALWAYS_INLINE void ClearTownFlagA6UnlessWeedingDay()
+inline void ClearTownFlagA6UnlessWeedingDay()
 {
     if (!event::IsActive(event::EVENT_ID_WEEDING_DAY)) {
         GetGardenData()->townData.townFlags.unk_0xA_6 = 0;
@@ -358,7 +358,7 @@ DECOMP_ALWAYS_INLINE void ClearTownFlagA6UnlessWeedingDay()
 }
 
 // (inline) the counter in the bits 0..2 of the weeding flags goes down by days (not below 0)
-DECOMP_ALWAYS_INLINE void CountDownWeedingDays(u8* flags, u32 days)
+inline void CountDownWeedingDays(u8* flags, u32 days)
 {
     for (u32 i = 0; i < days; i++) {
         if ((*flags & 7) != 0) {

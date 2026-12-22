@@ -33,12 +33,6 @@ nn::pia::common::String::String(const char* str)
     m_Buffer[BUFFER_SIZE - 1] = '\0';
 }
 
-// 0x007333D4 (name after StepSequenceJob::Trace)
-void nn::pia::common::String::Trace(u64) const
-{
-    // empty (in the original too)
-}
-
 } // namespace common
 } // namespace pia
 } // namespace nn

@@ -3,7 +3,7 @@
 #include "nn/fs/fs_FileInputStream.h"
 #include "nn/fs/fs_FileOutputStream.h"
 
-#include <cstring>
+#include <string.h>
 
 using namespace cfl::detail;
 
@@ -169,7 +169,7 @@ void CFLi_FileDeviceDestroy(CFLiDevice*)
 
 // creates the directories of a path one after the other (name is ours)
 // 0x00175214 (name is ours)
-DECOMP_NOINLINE void CFLi_CreateDirectories(const char* path)
+void CFLi_CreateDirectories(const char* path)
 {
     char buffer[256];
     strlcpy(buffer, path, sizeof(buffer));
@@ -364,13 +364,13 @@ const CFLiDeviceInterface s_FileDeviceInterface = {
 
 extern "C" {
 // 0x00154D78 | nintendogs:callgraph [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE const CFLiDeviceInterface* CFLi_GetDeviceInterfaceFile()
+const CFLiDeviceInterface* CFLi_GetDeviceInterfaceFile()
 {
     return &s_FileDeviceInterface;
 }
 
 // 0x001554C0 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
-DECOMP_NOINLINE CFLiDevice* CFLi_InitializeDevice(void** buffer, u32* bufferSize, const char* path, const CFLiDeviceInterface* iface)
+CFLiDevice* CFLi_InitializeDevice(void** buffer, u32* bufferSize, const char* path, const CFLiDeviceInterface* iface)
 {
     CFLiDevice* device = iface->Create(buffer, bufferSize);
     device->iface = iface;
@@ -379,7 +379,7 @@ DECOMP_NOINLINE CFLiDevice* CFLi_InitializeDevice(void** buffer, u32* bufferSize
 }
 
 // 0x001546A0 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE s32 CFLi_FlushDevice(CFLiFileDevice* device)
+s32 CFLi_FlushDevice(CFLiFileDevice* device)
 {
     nn::Result result = device->file.TryFlush();
     device->device.result = result;
@@ -394,7 +394,7 @@ DECOMP_NOINLINE s32 CFLi_FlushDevice(CFLiFileDevice* device)
 
 // opens the device, creating the file when it is missing and the device writes
 // 0x0013A510 | nintendogs:bytes [tier B]
-DECOMP_NOINLINE void CFLi_SequenceOpen(CFLiDevice* device, CFLiSequenceCallback callback)
+void CFLi_SequenceOpen(CFLiDevice* device, CFLiSequenceCallback callback)
 {
     BeginWorking();
     device->state = 0;
@@ -409,7 +409,7 @@ DECOMP_NOINLINE void CFLi_SequenceOpen(CFLiDevice* device, CFLiSequenceCallback 
 } // extern "C"
 
 // 0x0013A4B8 (name is ours)
-DECOMP_NOINLINE void CFLi_DestroyDevice(CFLiDevice* device)
+void CFLi_DestroyDevice(CFLiDevice* device)
 {
     device->iface->Destroy(device);
 }
@@ -482,7 +482,7 @@ void CFLi_SequenceOpenStep(CFLiDevice* device, s32)
 
 // writes size bytes at offset
 // 0x0013DF70 (name is ours)
-DECOMP_NOINLINE void CFLi_SequenceWrite(CFLiDevice* device, const void* buffer, u32 size, s32 offset, bool flush,
+void CFLi_SequenceWrite(CFLiDevice* device, const void* buffer, u32 size, s32 offset, bool flush,
                         CFLiSequenceCallback callback)
 {
     BeginWorking();
@@ -623,7 +623,7 @@ void CFLi_SequenceCloseStep(CFLiDevice* device, s32)
 
 // copies a file (up to maxSize bytes, all for -1) in blocks of 128 KiB
 // 0x0013A594 (name is ours)
-DECOMP_NOINLINE s32 CFLi_CopyFile(const char* dst, const char* src, s32 maxSize)
+s32 CFLi_CopyFile(const char* dst, const char* src, s32 maxSize)
 {
     nn::fs::FileInputStream input;
     if (input.TryInitialize(src).IsSuccess()) {

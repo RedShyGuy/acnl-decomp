@@ -19,7 +19,7 @@ public:
     virtual ~AcInsectFieldFly(); // 0x002A8A24 slot 0x00
     // 0x002A8A0C slot 0x04 (deleting dtor)
     // AcInsectFieldBase::Move, keeping the result of UpdateGround
-    void Move() override; // 0x002A8860 slot 0x64
+    void Move(); // 0x002A8860 slot 0x64
 
     // no player and no NPC stands at the unit and it can be flown over at height (the derived classes of the modules
     // call these)

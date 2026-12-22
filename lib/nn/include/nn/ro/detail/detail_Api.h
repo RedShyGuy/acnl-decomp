@@ -109,22 +109,22 @@ extern ExceptionIndexList s_ExceptionIndexList;
 // (defined in a .cpp, with its address)
 extern bool s_IsDebugInfoAvailable;
 
-DECOMP_NOIPA uptr GetCodeSize(); // 0x0011F6AC (name is ours)
+uptr GetCodeSize(); // 0x0011F6AC (name is ours)
 bool IsCodeAddress(uptr address); // 0x0012427C | fefates:bytes [tier B]
-DECOMP_NOIPA uptr GetCodeAddress(); // 0x001299C8 (name is ours)
-DECOMP_NOINLINE void SetDebugInfoAvailable(bool isAvailable); // 0x00129B94 (name is ours)
+uptr GetCodeAddress(); // 0x001299C8 (name is ours)
+void SetDebugInfoAvailable(bool isAvailable); // 0x00129B94 (name is ours)
 // the exception index entry of the function at address (for the unwinder)
 const ExceptionIndexEntry* FindExceptionIndex(uptr address); // 0x0012E54C (name is ours)
-DECOMP_NOINLINE nn::Result Initialize(uptr crs, size_t size); // 0x0012E5D0 (name is ours)
+nn::Result Initialize(uptr crs, size_t size); // 0x0012E5D0 (name is ours)
 int CompareExceptionIndex(const void* key, const void* entry); // 0x001309D0 (name is ours)
 Module* GetStaticModule(); // 0x00130A1C (name is ours)
 nn::Result Finalize(); // 0x00136650 (name is ours)
 void SetCurrentList(RegistrationList* list); // 0x0013B388 (name is ours)
 nn::Result UnregisterExceptionIndex(Module* module); // 0x0013E8F8 (name is ours)
 // heap addresses (from 0x08000000 on) as ldr:ro maps them behind the program and back
-DECOMP_NOINLINE uptr ToLoadAddress(uptr address); // 0x0013E97C (name is ours)
+uptr ToLoadAddress(uptr address); // 0x0013E97C (name is ours)
 void NotifyUnload(Module* module); // 0x0013E998 (name is ours)
-DECOMP_NOINLINE nn::Result CallControlObject(Module* module, void* out, u32 command); // 0x001406A0 (name is ours)
+nn::Result CallControlObject(Module* module, void* out, u32 command); // 0x001406A0 (name is ours)
 // the registration list with the hash of the module header; the index of the hash or -1
 int FindHash(RegistrationList** list, const void* hash); // 0x00140704 (name is ours)
 nn::Result RegisterExceptionIndex(Module* module); // 0x0034CD08 (name is ours)
@@ -133,8 +133,8 @@ void GetFixedSizes(SizeInfo* info, const Module* cro); // 0x0034D06C (name is ou
 void NotifyLoad(Module* module); // 0x0034D1E0 (name is ours)
 void SetUpFunctionList(Module* module, void* buffer, size_t bufferSize); // 0x0034D2C4 (name is ours)
 // svc Break for the debugger (the original falls into its svc Break function at 0x00135C84)
-DECOMP_NOINLINE void BreakUnloadRo(const void* data, size_t size); // 0x00135C74 (name is ours)
-DECOMP_NOINLINE void BreakLoadRo(const void* data, size_t size); // 0x00351028 (name is ours)
+void BreakUnloadRo(const void* data, size_t size); // 0x00135C74 (name is ours)
+void BreakLoadRo(const void* data, size_t size); // 0x00351028 (name is ours)
 } // namespace detail
 } // namespace ro
 } // namespace nn

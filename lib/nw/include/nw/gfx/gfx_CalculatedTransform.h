@@ -50,21 +50,18 @@ public:
         m_Scale = scale;
         m_Flags = flags;
     }
-    // (the copy of the matrix uses MTX34CopyAsm, the assignment copies the members)
     // (inline) the transform of a bone
     explicit CalculatedTransform(res::ResBone bone)
     {
         m_Flags = FLAG_DEFAULT;
         SetTransform(bone);
     }
-    CalculatedTransform(const CalculatedTransform& other) = default;
-    CalculatedTransform& operator=(const CalculatedTransform& other) = default;
     // (ARMCC keeps empty loops over the elements of arrays when they are destroyed)
     ~CalculatedTransform() {}
 
     // the identity (inline: a function-local static; ARMCC inlines it in places and calls the copy
     // out of line elsewhere)
-    DECOMP_EMIT_COPY static const CalculatedTransform& Identity() // 0x004A0968 (name is ours)
+    static const CalculatedTransform& Identity() // 0x004A0968 (name is ours)
     {
         // 0x00AF927C (guard 0x009832CC)
         static const CalculatedTransform s_Identity(nn::math::MTX34::Identity(), nn::math::VEC3(1.0f, 1.0f, 1.0f), FLAG_IDENTITY);

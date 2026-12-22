@@ -3,6 +3,7 @@
 #include "decomp.h"
 #include "nn/nex/nex_RootObject.h"
 #include "nn/nex/nex_SystemError.h"
+#include "nn/nex/nex_SourceFile.h"
 
 namespace nn {
 namespace nex {
@@ -21,7 +22,7 @@ public:
     InstantiationContext() : m_IsValid(false)
     {
         for (u32 i = 0; i < INSTANCE_COUNT; i++) {
-            m_Instances[i] = nullptr;
+            m_Instances[i] = NULL;
         }
         m_IsValid = true;
     }
@@ -34,11 +35,22 @@ public:
     void Unregister(u32 kind)
     {
         if (kind >= INSTANCE_COUNT) {
-            SystemError::SignalError(const_cast<wchar_t*>(L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Core/InstantiationContext.cpp"), 85,
+            SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Core/InstantiationContext.cpp")), 85,
                                      SystemError::ERROR_OUT_OF_RANGE, 0);
             return;
         }
-        m_Instances[kind] = nullptr;
+        m_Instances[kind] = NULL;
+    }
+
+    // the instance of a kind (-1 if the kind is invalid)
+    InstanceControl* GetInstance(u32 kind)
+    {
+        if (kind >= INSTANCE_COUNT) {
+            SystemError::SignalError(const_cast<wchar_t*>(NEX_HEADER_FILE("Core/InstantiationContext.h")), 83,
+                                     SystemError::ERROR_OUT_OF_RANGE, 0);
+            return reinterpret_cast<InstanceControl*>(-1);
+        }
+        return m_Instances[kind];
     }
 
     InstanceControl* m_Instances[INSTANCE_COUNT]; // 0x04

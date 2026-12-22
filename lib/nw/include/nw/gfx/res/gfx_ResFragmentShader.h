@@ -48,7 +48,7 @@ class ResFragmentLighting
 {
 public:
     // (inline)
-    explicit ResFragmentLighting(const void* pData = nullptr) : m_pData(static_cast<const ResFragmentLightingData*>(pData)) {}
+    explicit ResFragmentLighting(const void* pData = NULL) : m_pData(static_cast<const ResFragmentLightingData*>(pData)) {}
     const ResFragmentLightingData* ptr() const { return m_pData; }
 
     const ResFragmentLightingData* m_pData; // 0x0
@@ -73,10 +73,10 @@ class ResFragmentShader
 {
 public:
     // (inline)
-    explicit ResFragmentShader(const void* pData = nullptr) : m_pData(static_cast<const ResFragmentShaderData*>(pData)) {}
+    explicit ResFragmentShader(const void* pData = NULL) : m_pData(static_cast<const ResFragmentShaderData*>(pData)) {}
     const ResFragmentShaderData* ptr() const { return m_pData; }
     ResFragmentShaderData* ptr() { return const_cast<ResFragmentShaderData*>(m_pData); }
-    bool IsValid() const { return m_pData != nullptr; }
+    bool IsValid() const { return m_pData != NULL; }
     ResFragmentLightingTable GetLightingTable() const { return ResFragmentLightingTable(m_pData->lightingTable.ToPtr()); }
 
     void Cleanup(); // 0x0013F170 | nintendogs:bytes-fuzzy [tier A]

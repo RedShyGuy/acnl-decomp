@@ -14,11 +14,11 @@ class _DDL_DataStoreRatingInfo : public ::nn::nex::RootObject
 public:
     // (inline)
     _DDL_DataStoreRatingInfo() : m_StructureVersion(0) {}
-    virtual ~_DDL_DataStoreRatingInfo(); // 0x003B5A40 slot 0x00
-    // 0x003B5A3C slot 0x04 (deleting dtor)
+    // 0x003B5A3C (deleting dtor)
+    virtual ~_DDL_DataStoreRatingInfo() {} // 0x003B5A40 slot 0x00
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreRatingInfo& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -32,7 +32,7 @@ public:
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingInfo* pData); // 0x003B57F8
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreRatingInfo* pData); // 0x003B57F8
 
     u8 m_StructureVersion; // 0x04
     s64 m_TotalValue; // 0x08

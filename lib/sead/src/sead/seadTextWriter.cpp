@@ -6,7 +6,7 @@
 #include "sead/seadOrthoProjection.h"
 #include "sead/seadStringUtil.h"
 
-#include <cmath>
+#include <math.h>
 
 namespace {
 // RTTI N42_GLOBAL__N_18_seadTextWriter_cpp_06da2534DummyFontE
@@ -123,9 +123,9 @@ GraphicsContextForTextWriter s_GraphicsContextForTextWriter;
 
 namespace sead {
 // 0x00982D90
-FontBase* TextWriter::s_pDefaultFont = nullptr;
+FontBase* TextWriter::s_pDefaultFont = NULL;
 // 0x00982ED8
-FontBase* TextWriter::s_pDefaultFontAlternative = nullptr;
+FontBase* TextWriter::s_pDefaultFontAlternative = NULL;
 
 // 0x0053FC60 (name is ours)
 void sead::TextWriter::setupGraphics()
@@ -149,10 +149,10 @@ void sead::TextWriter::beginDraw()
 
 // 0x0053FCCC (name is ours)
 sead::TextWriter::TextWriter()
-    : mViewport(nullptr), mProjection(nullptr), mCamera(nullptr),
-      mFont(s_pDefaultFont != nullptr ? s_pDefaultFont : s_pDefaultFontAlternative), mCursor(0.0f, 0.0f),
-      mScale(1.0f, 1.0f), field_0x34(0.0f), mLineSpace(0.0f), mModelMtx(nullptr), mMaxWidth(INFINITY),
-      mBuffer(nullptr), mBufferSize(0), mCallFontBeginEnd(true)
+    : mViewport(NULL), mProjection(NULL), mCamera(NULL),
+      mFont(s_pDefaultFont != NULL ? s_pDefaultFont : s_pDefaultFontAlternative), mCursor(0.0f, 0.0f),
+      mScale(1.0f, 1.0f), field_0x34(0.0f), mLineSpace(0.0f), mModelMtx(NULL), mMaxWidth(INFINITY),
+      mBuffer(NULL), mBufferSize(0), mCallFontBeginEnd(true)
 {
     mColor.r = 1.0f;
     mColor.g = 1.0f;
@@ -173,7 +173,7 @@ void sead::TextWriter::printImpl_(const char* str, s32 length, bool doDraw, Boun
     wchar_t stackBuffer[512];
     wchar_t* buffer = mBuffer;
     s32 bufferSize;
-    if (buffer != nullptr) {
+    if (buffer != NULL) {
         bufferSize = mBufferSize;
     } else {
         buffer = stackBuffer;
@@ -189,7 +189,7 @@ void sead::TextWriter::printImpl_(const char* str, s32 length, bool doDraw, Boun
 // 0x0053F830 (name is ours)
 void sead::TextWriter::printImpl_(const wchar_t* str, s32 length, bool doDraw, BoundBox2<f32>* boundBox)
 {
-    if ((mProjection == nullptr || mCamera == nullptr) && doDraw) {
+    if ((mProjection == NULL || mCamera == NULL) && doDraw) {
         // an orthographic projection of the viewport
         OrthoProjection projection(1.0f, 2000.0f, *mViewport);
         OrthoCamera camera(projection);
@@ -223,7 +223,7 @@ void sead::TextWriter::printImpl_(const wchar_t* str, s32 length, bool doDraw, B
     f32 startX = x;
     f32 lineHeight = mFont->getHeight() * mScale.y;
     f32 right = mMaxWidth + x;
-    if (boundBox != nullptr) {
+    if (boundBox != NULL) {
         boundBox->set(x, y - lineHeight, x, y);
     }
     if (mCallFontBeginEnd && doDraw) {
@@ -262,7 +262,7 @@ void sead::TextWriter::printImpl_(const wchar_t* str, s32 length, bool doDraw, B
             local.m[0][3] = x;
             local.m[1][3] = y - lineHeight;
             local.m[2][3] = 0.0f;
-            if (mModelMtx != nullptr) {
+            if (mModelMtx != NULL) {
                 Matrix34<f32> model;
                 Matrix34CalcCtr<f32>::multiply(model, *mModelMtx, local);
                 mFont->print(projection, camera, model, mColor, str + start, count);
@@ -270,7 +270,7 @@ void sead::TextWriter::printImpl_(const wchar_t* str, s32 length, bool doDraw, B
                 mFont->print(projection, camera, local, mColor, str + start, count);
             }
         }
-        if (boundBox != nullptr && count > 0) {
+        if (boundBox != NULL && count > 0) {
             f32 lineRight = x + width;
             f32 lineBottom = y - lineHeight;
             if (boundBox->mMin.x > lineRight) {

@@ -1,4 +1,6 @@
 #include "nn/pia/transport/transport_ProtocolMessageReader.h"
+#include "byteswap.h"
+#include "nn/pia/common/common_ByteOrder.h"
 #include "nn/pia/common/common_Packet.h"
 
 namespace nn {
@@ -8,14 +10,14 @@ namespace {
 inline u32 LoadU32BE(const u8* p)
 {
     u32 value = *reinterpret_cast<const u32*>(p);
-    return __builtin_bswap32(value);
+    return common::ByteOrder::Reverse32(value);
 }
 } // namespace
 
 // 0x0045A1A8 | fefates:bytes [tier B]
 void nn::pia::transport::ProtocolMessageReader::Clear()
 {
-    m_pHeader = nullptr;
+    m_pHeader = NULL;
     m_SourceAddress.Clear();
     m_Unknown0x1C = 0;
     m_PayloadSize = 0;
@@ -26,25 +28,25 @@ void nn::pia::transport::ProtocolMessageReader::Attach(const nn::pia::common::Pa
 {
     u32 payloadSize = packet.m_Size - common::Packet::HEADER_SIZE;
     if (offset >= payloadSize) {
-        m_pHeader = nullptr;
+        m_pHeader = NULL;
         m_IsTerminated = false;
         return;
     }
     const u8* pHeader = reinterpret_cast<const u8*>(&packet) + offset + common::Packet::HEADER_SIZE;
     if (pHeader[0] == TERMINATOR) {
-        m_pHeader = nullptr;
+        m_pHeader = NULL;
         m_IsTerminated = true;
         return;
     }
     m_IsTerminated = false;
     if (offset + HEADER_SIZE > payloadSize) {
-        m_pHeader = nullptr;
+        m_pHeader = NULL;
         return;
     }
-    u16 size = __builtin_bswap16(*reinterpret_cast<const u16*>(pHeader + 2));
+    u16 size = ByteSwap16(*reinterpret_cast<const u16*>(pHeader + 2));
     m_PayloadSize = size;
     if (offset + HEADER_SIZE + size > payloadSize) {
-        m_pHeader = nullptr;
+        m_pHeader = NULL;
         return;
     }
     m_pHeader = pHeader;
@@ -60,7 +62,7 @@ void nn::pia::transport::ProtocolMessageReader::Attach(const nn::pia::common::Pa
 }
 
 // 0x0045A298 | fefates:bytes [tier B]
-nn::pia::transport::ProtocolMessageReader::ProtocolMessageReader() : m_pHeader(nullptr), m_IsTerminated(false)
+nn::pia::transport::ProtocolMessageReader::ProtocolMessageReader() : m_pHeader(NULL), m_IsTerminated(false)
 {
 }
 

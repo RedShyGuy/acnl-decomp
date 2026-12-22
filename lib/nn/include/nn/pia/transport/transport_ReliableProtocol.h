@@ -4,6 +4,8 @@
 #include "nn/Result.h"
 #include "nn/pia/pia_Types.h"
 #include "nn/pia/transport/transport_Protocol.h"
+#include "nn/pia/transport/transport_ReliableSlidingWindow.h"
+#include "nn/pia/transport/transport_Api.h"
 
 namespace nn {
 namespace pia {
@@ -23,8 +25,12 @@ public:
     ReliableProtocol(); // 0x00452FC4 | fefates:bytes [tier B]
     virtual ~ReliableProtocol(); // 0x0045311C slot 0x00
     // 0x00453084 slot 0x04 | fefates:bytes (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007356D0 slot 0x08
-    virtual u16 GetProtocolType() const; // 0x00735668 slot 0x0C
+    // 0x007356D0 slot 0x08
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
+    virtual u16 GetProtocolType() const { return PROTOCOL_TYPE_RELIABLE; } // 0x00735668 slot 0x0C
     virtual nn::Result Startup(nn::pia::StationIndex localStationIndex); // 0x00452CEC slot 0x10 | fefates:bytes-fuzzy
     virtual void Cleanup(); // 0x00452C18 slot 0x14 | fefates:bytes
     virtual nn::Result Dispatch(); // 0x00452D4C slot 0x18 | fefates:callseq
@@ -41,7 +47,16 @@ public:
     // the next message of any station; withStationId: only from the stations that have an id
     nn::Result ReceiveImpl(nn::pia::StationIndex* pStationIndex, void* pBuffer, unsigned int* pSize, unsigned int bufferSize, bool withStationId); // 0x004527C0 | fefates:bytes [tier B]
     // (name is ours)
-    bool IsInCommunication(nn::pia::StationId stationId) const; // 0x00735670
+    // 0x00735670
+    bool IsInCommunication(nn::pia::StationId stationId) const
+    {
+        StationIndex stationIndex = Conv2StationIndex(stationId);
+        if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED || static_cast<u8>(m_StationNum) <= stationIndex ||
+            m_LocalStationIndex == stationIndex) {
+            return false;
+        }
+        return GetWindow(stationIndex)->IsInCommunication();
+    }
 
     // the window of the station (inline everywhere; name is ours)
     ReliableSlidingWindow* GetWindow(StationIndex stationIndex) const;

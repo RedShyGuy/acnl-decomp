@@ -14,10 +14,10 @@ public:
     // 0x00247224
     // 0x002471D0 (deleting dtor)
     virtual ~SoundObjRiver(); // slot 0x00
-    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x00246EF0 slot 0x08
-    virtual void Stop() override; // 0x0024714C slot 0x0C
-    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative) override; // 0x00246F80 slot 0x10
-    virtual bool UpdateChanged() override; // 0x00246F68 slot 0x14
+    virtual void Start(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00246EF0 slot 0x08
+    virtual void Stop(); // 0x0024714C slot 0x0C
+    virtual void SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative); // 0x00246F80 slot 0x10
+    virtual bool UpdateChanged(); // 0x00246F68 slot 0x14
 
     u32 m_Index;               // 0x44 in SoundRiverMgr
     bool m_IsInRange;          // 0x48

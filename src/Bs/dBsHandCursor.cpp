@@ -50,7 +50,7 @@ inline void BsHandCursor::ShowOpenHand()
     m_Layout.UnbindAnimation(&m_ReleaseAnim);
 }
 
-DECOMP_ALWAYS_INLINE void BsHandCursor::Hide()
+inline void BsHandCursor::Hide()
 {
     m_IsEnabled = false;
     m_IsMovable = false;

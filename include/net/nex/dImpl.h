@@ -54,7 +54,7 @@ namespace nex {
 // a station of the network game (names after libgarden)
 struct ParticipantInfo
 {
-    DECOMP_EMIT_COPY ParticipantInfo() : stationId(0xFFFFFFFD, 0xFFFFFFFF) {} // 0x0051B730 (the invalid station)
+    ParticipantInfo() : stationId(0xFFFFFFFD, 0xFFFFFFFF) {} // 0x0051B730 (the invalid station)
 
     nn::pia::StationId stationId; // 0x00
     u32 rtt;                      // 0x08 (in milliseconds; 0 for the local station)
@@ -68,7 +68,7 @@ struct MatchInfo
     MatchInfo() : localStation(0xFFFFFFFD, 0xFFFFFFFF), hostStation(0xFFFFFFFD, 0xFFFFFFFF) { Clear(); }
 
     // no session: invalid stations and zeros
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Clear() // 0x001386E0 (name is ours)
+    void Clear() // 0x001386E0 (name is ours)
     {
         time = 0;
         for (s32 i = 0; i < 4; i++) {
@@ -150,7 +150,7 @@ public:
     };
     struct ReceivePool
     {
-        DECOMP_ALWAYS_INLINE ReceivePool();
+        inline ReceivePool();
         // the used buffer goes back into the free list
         void Erase(s32 index)
         {
@@ -206,7 +206,7 @@ public:
     struct UploadInfo
     {
         // the name (NULL: none)
-        DECOMP_EMIT_COPY const wchar_t* GetName() const { return m_Name[0] != 0 ? m_Name : NULL; } // 0x00747AE4
+        const wchar_t* GetName() const { return m_Name[0] != 0 ? m_Name : NULL; } // 0x00747AE4
 
         wchar_t m_Name[19];          // 0x00 (none: "unknown@JohnDoe")
         u16 m_DataType;              // 0x26 (0xFFFF: none)
@@ -216,7 +216,7 @@ public:
     };
 
     // the result of UpdateObject
-    enum UpdateResult : u8
+    enum UpdateResult
     {
         UPDATE_RESULT_SUCCESS = 0,
         UPDATE_RESULT_NOT_FOUND = 1, // (the object is posted again)
@@ -224,7 +224,7 @@ public:
     };
 
     // the order of a search (SearchData)
-    enum SearchOrder : u8
+    enum SearchOrder
     {
         SEARCH_ORDER_NONE = 0,
         SEARCH_ORDER_1 = 1, // result order column 64, descending
@@ -274,7 +274,7 @@ public:
     Impl(); // 0x00516B48
     ~Impl(); // 0x0013C598
     // destroys the NexHeap
-    DECOMP_EMIT_COPY void DestroyNexHeap() // 0x0013C568
+    void DestroyNexHeap() // 0x0013C568
     {
         if (s_pNexHeap != NULL) {
             s_pNexHeap->destroy();
@@ -282,7 +282,7 @@ public:
         }
     }
     // the DataStore client and http (a nop in the original falls into nn::http::Finalize)
-    DECOMP_NOINLINE void FinalizeDataStore(); // 0x0046FEC8
+    void FinalizeDataStore(); // 0x0046FEC8
     // the commands STUB_0 to STUB_5 (empty; armlink removed their calls)
     void Stub0(u32 param) {}
     void Stub1(u32 param) {}
@@ -290,115 +290,115 @@ public:
     void Stub3(u32 param) {}
     void Stub4(u32 param) {}
     void Stub5(u32 param) {}
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsLoggedIn() const { return m_pNgsFacade != NULL; } // 0x00747C94
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsLocalHost() const // 0x00747CA4
+    bool IsLoggedIn() const { return m_pNgsFacade != NULL; } // 0x00747C94
+    bool IsLocalHost() const // 0x00747CA4
     {
         nn::pia::local::LocalNetwork* network = nn::pia::local::LocalNetwork::s_pInstance;
         return network != NULL && network->IsHost();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsInLocalNetwork() const // 0x00747CD4
+    bool IsInLocalNetwork() const // 0x00747CD4
     {
         nn::pia::local::LocalNetwork* network = nn::pia::local::LocalNetwork::s_pInstance;
         return network != NULL && (network->IsHost() || network->IsClient());
     }
-    DECOMP_NOINLINE bool Initialize(); // 0x0050E858
+    bool Initialize(); // 0x0050E858
 
     // pia's common module (memory from m_pHeap, the scheduler)
-    DECOMP_NOINLINE bool InitializeCommon(); // 0x0050F4D4
-    DECOMP_NOINLINE void FinalizeCommon(); // 0x0050F37C
+    bool InitializeCommon(); // 0x0050F4D4
+    void FinalizeCommon(); // 0x0050F37C
     // (a nop in the original that falls into FinalizeCommon)
-    DECOMP_NOINLINE void Finalize(); // 0x0050F378
+    void Finalize(); // 0x0050F378
     // the local (UDS) network with a pia session; 0 or (0x80000000 | error type)
-    DECOMP_NOINLINE s32 ConnectLocal(); // 0x0050EE00
-    DECOMP_NOINLINE void FinalizeLocal(); // 0x0050F68C
-    DECOMP_NOINLINE bool InitializeLocalNetwork(); // 0x00511E30
-    DECOMP_NOINLINE bool InitializeTransport(nn::pia::transport::Transport::Setting& setting); // 0x005137E8
-    DECOMP_NOINLINE nn::Result StartupSession(nn::pia::session::Session::StartupSetting& setting); // 0x00512B40
+    s32 ConnectLocal(); // 0x0050EE00
+    void FinalizeLocal(); // 0x0050F68C
+    bool InitializeLocalNetwork(); // 0x00511E30
+    bool InitializeTransport(nn::pia::transport::Transport::Setting& setting); // 0x005137E8
+    nn::Result StartupSession(nn::pia::session::Session::StartupSetting& setting); // 0x00512B40
     // the event callback of the pia session
     static void OnSessionEvent(nn::pia::session::Session::EventType type, nn::pia::StationId stationId); // 0x0051451C
     // nex: memory functions, sockets and the login to the game server
-    DECOMP_NOINLINE bool InitializeNex(bool unused); // 0x0050F7A0
-    DECOMP_NOINLINE void FinalizeNex(); // 0x00510F00
-    DECOMP_NOINLINE void FinalizeIndependent(); // 0x00515738
+    bool InitializeNex(bool unused); // 0x0050F7A0
+    void FinalizeNex(); // 0x00510F00
+    void FinalizeIndependent(); // 0x00515738
 
     // the pia session over nex
-    DECOMP_NOINLINE bool InitializeInet(); // 0x00512D1C
-    DECOMP_NOINLINE void FinalizeInet(); // 0x00512FE0
+    bool InitializeInet(); // 0x00512D1C
+    void FinalizeInet(); // 0x00512FE0
     // (a nop in the original that falls into LeaveSession)
-    DECOMP_NOINLINE void LeaveLocalSession(); // 0x005111EC
-    DECOMP_NOINLINE void LeaveSession(); // 0x005111F0
-    DECOMP_NOINLINE void LeaveNexSession(); // 0x00512FC8
-    DECOMP_NOINLINE bool OpenNexSession(bool notifyFriends, bool setParam = false, u16 param = 0); // 0x005112B4 | libgarden
-    DECOMP_NOINLINE bool CloseNexSession(); // 0x00511928 (libgarden name)
-    DECOMP_NOINLINE bool OpenParticipation(); // 0x00511AF0
-    DECOMP_NOINLINE bool InitializeNexCommon(); // 0x00511B8C
+    void LeaveLocalSession(); // 0x005111EC
+    void LeaveSession(); // 0x005111F0
+    void LeaveNexSession(); // 0x00512FC8
+    bool OpenNexSession(bool notifyFriends, bool setParam = false, u16 param = 0); // 0x005112B4 | libgarden
+    bool CloseNexSession(); // 0x00511928 (libgarden name)
+    bool OpenParticipation(); // 0x00511AF0
+    bool InitializeNexCommon(); // 0x00511B8C
     // pia's scheduler and the received data of the reliable protocol
-    DECOMP_NOINLINE void Update(); // 0x00511F5C
-    DECOMP_NOINLINE bool CloseParticipation(); // 0x0051208C
+    void Update(); // 0x00511F5C
+    bool CloseParticipation(); // 0x0051208C
     // deletes the objects of search target 10 of the DataStore
-    DECOMP_NOINLINE bool DeleteOwnData(); // 0x00512124
-    DECOMP_NOINLINE s32 JoinLocalSession(u32 sessionId); // 0x005123F8
+    bool DeleteOwnData(); // 0x00512124
+    s32 JoinLocalSession(u32 sessionId); // 0x005123F8
     // keeps a notification of the server (one per key)
-    DECOMP_NOINLINE void StoreNotification(const u32& source, u32 key, u32 param, const nn::nex::String& text); // 0x005127DC
-    DECOMP_NOINLINE s32 CreateLocalSession(u8 mode, const void* data, u32 dataSize); // 0x00512930
+    void StoreNotification(const u32& source, u32 key, u32 param, const nn::nex::String& text); // 0x005127DC
+    s32 CreateLocalSession(u8 mode, const void* data, u32 dataSize); // 0x00512930
     // the friend code of a station of the local session (0 if it is not known)
-    DECOMP_NOINLINE void GetFriendCode(nn::pia::StationId stationId, u64* friendCode); // 0x00513410
-    DECOMP_NOINLINE bool SendNotification102(const wchar_t* text); // 0x005134EC
+    void GetFriendCode(nn::pia::StationId stationId, u64* friendCode); // 0x00513410
+    bool SendNotification102(const wchar_t* text); // 0x005134EC
     // a text message (its subject) to a principal over the messaging service
-    DECOMP_NOINLINE bool SendTextMessage(const u32* principalId, const wchar_t* text); // 0x0051353C
-    DECOMP_NOINLINE bool JoinRandomSession(u32 attribute); // 0x00513970 (libgarden name)
+    bool SendTextMessage(const u32* principalId, const wchar_t* text); // 0x0051353C
+    bool JoinRandomSession(u32 attribute); // 0x00513970 (libgarden name)
     // MatchmakeExtension method 25 with the principal, then method 28 with the principal and the text
-    DECOMP_NOINLINE bool CallMatchmakeMethod25(const u32* principalId, const wchar_t* text); // 0x00511448
+    bool CallMatchmakeMethod25(const u32* principalId, const wchar_t* text); // 0x00511448
     // MatchmakeExtension method 26 with the principal
-    DECOMP_NOINLINE bool CallMatchmakeMethod26(const u32* principalId); // 0x00513E0C
+    bool CallMatchmakeMethod26(const u32* principalId); // 0x00513E0C
     // the application data of the beacon of the local network (at most 184 bytes)
     static void SetLocalApplicationData(const void* data, u32 size); // 0x005144F4
     // the player name of the pia session (at most 16 characters, not while in a session)
-    DECOMP_NOINLINE bool SetPlayerName(const char16* name, u32 length); // 0x005150C0
+    bool SetPlayerName(const char16* name, u32 length); // 0x005150C0
     // attribute 2 of the session becomes 1
-    DECOMP_NOINLINE bool ModifySessionAttribute(); // 0x005152C4
+    bool ModifySessionAttribute(); // 0x005152C4
     // a session for friends with the text of its notification
-    DECOMP_NOINLINE bool CreateNexSession(const char16* text, u32 length, u16 param); // 0x00515360
+    bool CreateNexSession(const char16* text, u32 length, u16 param); // 0x00515360
     // the sessions that friends announced (notifications of type 101)
-    DECOMP_NOINLINE void GetSessionNotifications(ScanBufBase** results, u32 resultNum, u32* foundNum, bool withText); // 0x00515494
+    void GetSessionNotifications(ScanBufBase** results, u32 resultNum, u32* foundNum, bool withText); // 0x00515494
     // the independent server (with a login if logsIn)
-    DECOMP_NOINLINE bool InitializeIndependent(bool logsIn); // 0x005155A8
+    bool InitializeIndependent(bool logsIn); // 0x005155A8
     // leaves the session (and tells the friends that it is closed)
-    DECOMP_NOINLINE void LeaveFriendSession(); // 0x005157D0
+    void LeaveFriendSession(); // 0x005157D0
     // the text of the notification of the session (sent again to the friends)
-    DECOMP_NOINLINE bool UpdateSessionText(const char16* text, u32 length); // 0x00515868
+    bool UpdateSessionText(const char16* text, u32 length); // 0x00515868
     // sends data to a station of the session with the reliable protocol
-    DECOMP_NOINLINE bool Send(nn::pia::StationId stationId, const void* data, u32 size); // 0x00515A44
+    bool Send(nn::pia::StationId stationId, const void* data, u32 size); // 0x00515A44
     // the work of the network thread: DataStore uploads, pia and the cached prints
-    DECOMP_NOINLINE void Process(); // 0x00516364
+    void Process(); // 0x00516364
     // rates an object (rating slots 0 and 1; 0: not rated)
-    DECOMP_NOINLINE bool RateObject(u64 dataId, s32 rating0, s32 rating1); // 0x005167E4
+    bool RateObject(u64 dataId, s32 rating0, s32 rating1); // 0x005167E4
     // http and the DataStore client
-    DECOMP_NOINLINE bool InitializeDataStore(); // 0x00512BE8
-    DECOMP_NOINLINE bool AutoMatchmake(const nn::pia::session::CreateSessionSetting& createSetting,
+    bool InitializeDataStore(); // 0x00512BE8
+    bool AutoMatchmake(const nn::pia::session::CreateSessionSetting& createSetting,
                                        const SessionSearchCriteria& criteria); // 0x00513120
     // searches the local sessions of the mode (sub id mode + 8) and fills the results
-    DECOMP_NOINLINE void ScanLocal(u8 mode, ScanBufBase** results, u32 resultNum, u32* foundNum, bool withData); // 0x00511BA0
+    void ScanLocal(u8 mode, ScanBufBase** results, u32 resultNum, u32* foundNum, bool withData); // 0x00511BA0
     // 0 or (0x80000000 | error type)
-    DECOMP_NOINLINE s32 JoinSessionByOwner(const u32& ownerPid); // 0x00514090 | libgarden
-    DECOMP_NOINLINE s32 JoinSessionById(u32 sessionId); // 0x00514BAC | libgarden
-    DECOMP_NOINLINE bool CreateSession(u32 attribute); // 0x005149C4
+    s32 JoinSessionByOwner(const u32& ownerPid); // 0x00514090 | libgarden
+    s32 JoinSessionById(u32 sessionId); // 0x00514BAC | libgarden
+    bool CreateSession(u32 attribute); // 0x005149C4
     // the service token of the independent server
-    DECOMP_NOINLINE bool RequestServiceToken(); // 0x00514AC4
+    bool RequestServiceToken(); // 0x00514AC4
     static void ResetSyncClockRequestInterval(); // 0x0051595C
-    DECOMP_NOINLINE bool SendNotification103(u32 param1, u32 param2, const wchar_t* text); // 0x0051597C
+    bool SendNotification103(u32 param1, u32 param2, const wchar_t* text); // 0x0051597C
 
     // DataStore
-    DECOMP_NOINLINE bool SearchData(SearchDataResultList* results, const u16* dataTypes, TagFunction tagFunction,
+    bool SearchData(SearchDataResultList* results, const u16* dataTypes, TagFunction tagFunction,
                                     SearchOrder order); // 0x0050E8D0
-    DECOMP_NOINLINE bool GetData(u64 dataId, SearchDataResultList* results, u16 dataType,
+    bool GetData(u64 dataId, SearchDataResultList* results, u16 dataType,
                                  TagFunction tagFunction); // 0x0050ED0C
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsConnectedToMatchmakeService() const // 0x00747D1C | libgarden
+    bool IsConnectedToMatchmakeService() const // 0x00747D1C | libgarden
     {
         return m_pMatchmakeExtension != NULL && m_pMatchmakeExtension->IsConnected();
     }
     // the time of the pia session (0 outside of a session)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s64 GetSessionTime() const // 0x00747D4C
+    s64 GetSessionTime() const // 0x00747D4C
     {
         nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;
         if (session == NULL || session->GetStatus() != nn::pia::session::Session::STATUS_1) {
@@ -408,30 +408,30 @@ public:
     }
     // the stations of the session (the rest of out is cleared); their number
     u8 GetInfo(ParticipantInfo* out, size_t count) const; // 0x00747D88 | libgarden (name)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool HasDataStore() const { return m_pDataStore != NULL; } // 0x00747EF4
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsNexSessionHost() const // 0x00747F04 (libgarden name)
+    bool HasDataStore() const { return m_pDataStore != NULL; } // 0x00747EF4
+    bool IsNexSessionHost() const // 0x00747F04 (libgarden name)
     {
         return m_pMatchmakeExtension != NULL && nn::pia::session::Session::s_pInstance != NULL &&
                nn::pia::session::Session::s_pInstance->IsHost();
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE nn::pia::StationId GetLocalStationId() const // 0x00747F40
+    nn::pia::StationId GetLocalStationId() const // 0x00747F40
     {
         nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;
         return session != NULL ? session->m_LocalStationId : s_InvalidStationId;
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE nn::pia::StationId GetHostStationId() const // 0x00747F68
+    nn::pia::StationId GetHostStationId() const // 0x00747F68
     {
         nn::pia::session::Session* session = nn::pia::session::Session::s_pInstance;
         return session != NULL ? session->m_HostStationId : s_InvalidStationId;
     }
     // uploads an object (updates the object of dataId if it is one of ours, otherwise posts a new one)
-    DECOMP_NOINLINE bool UploadData(const void* data, u32 dataSize, u64* dataId, const UploadInfo* info, const void* metaBinary,
+    bool UploadData(const void* data, u32 dataSize, u64* dataId, const UploadInfo* info, const void* metaBinary,
                                     u32 metaBinarySize); // 0x0050EFC8
-    DECOMP_NOINLINE bool UploadMetaBinary(u64* dataId, const UploadInfo* info, const void* metaBinary, u32 metaBinarySize); // 0x0050F278
+    bool UploadMetaBinary(u64* dataId, const UploadInfo* info, const void* metaBinary, u32 metaBinarySize); // 0x0050F278
     // the permission of an object becomes the default one; 0 or (0x80000000 | error type)
-    DECOMP_NOINLINE s32 ResetPermission(u64 dataId, u16 dataType, TagFunction tagFunction); // 0x005164C0
+    s32 ResetPermission(u64 dataId, u16 dataType, TagFunction tagFunction); // 0x005164C0
     // the data of an object (size: its size)
-    DECOMP_NOINLINE bool DownloadData(u64 dataId, void* buffer, u32 bufferSize, u32* size); // 0x00510AD8
+    bool DownloadData(u64 dataId, void* buffer, u32 bufferSize, u32* size); // 0x00510AD8
 
     size_t SearchSessions(const SessionSearchCriteria& criteria, ISessionInfo** buffer, size_t bufferSize); // 0x0051173C | libgarden
 
@@ -445,28 +445,28 @@ public:
 
 private:
     // the global objects of nex and the pool of received data
-    DECOMP_NOINLINE bool InitializeNexGlobals(); // 0x0050F3E4
+    bool InitializeNexGlobals(); // 0x0050F3E4
     // (inline)
     void FinalizeNexGlobals();
-    DECOMP_NOINLINE bool InitializeSocket(); // 0x005109E0
+    bool InitializeSocket(); // 0x005109E0
     // (inline) without a login and an independent server, the sockets and the access point go
     void FinalizeSocketIfUnused();
-    DECOMP_NOINLINE bool Login(u32 gameServerId, const wchar_t* accessKey); // 0x00515F40
-    DECOMP_NOINLINE void Logout(); // 0x005163A4
+    bool Login(u32 gameServerId, const wchar_t* accessKey); // 0x00515F40
+    void Logout(); // 0x005163A4
     // the meta data of an object, if it has the data type (0xFFFF: any) and the tags of tagFunction
-    DECOMP_NOINLINE bool GetMetaChecked(u64 dataId, u16 dataType, TagFunction tagFunction,
+    bool GetMetaChecked(u64 dataId, u16 dataType, TagFunction tagFunction,
                                         nn::nex::DataStoreMetaInfo* metaInfo); // 0x0050E638
-    DECOMP_NOINLINE bool SearchObject(const nn::nex::DataStoreSearchParam& param,
+    bool SearchObject(const nn::nex::DataStoreSearchParam& param,
                                       nn::nex::DataStoreSearchResult* result); // 0x0050F57C
     // resultOption 1: with the tags
-    DECOMP_NOINLINE bool GetMeta(u64 dataId, nn::nex::DataStoreMetaInfo* metaInfo, u8 resultOption,
+    bool GetMeta(u64 dataId, nn::nex::DataStoreMetaInfo* metaInfo, u8 resultOption,
                                  bool reportsError); // 0x00510BF8
     // the next result of the list is set to the object; false when the list is full
-    DECOMP_NOINLINE bool AddResult(const nn::nex::DataStoreMetaInfo& metaInfo, SearchDataResultList* results); // 0x00514144
-    DECOMP_NOINLINE bool GetIntegerSettings(); // 0x00513BC8
+    bool AddResult(const nn::nex::DataStoreMetaInfo& metaInfo, SearchDataResultList* results); // 0x00514144
+    bool GetIntegerSettings(); // 0x00513BC8
     // reports a lost connection to the access point or to the server
-    DECOMP_NOINLINE void CheckConnection(); // 0x0050FE28
-    DECOMP_NOINLINE bool RateObjectSlot(u64 dataId, s8 slot, s32 ratingValue); // 0x005168B8
+    void CheckConnection(); // 0x0050FE28
+    bool RateObjectSlot(u64 dataId, s8 slot, s32 ratingValue); // 0x005168B8
     // (inline) reports the last system error of nex (a call that could not be made) with the level
     void ReportSystemError(u8 level)
     {
@@ -479,25 +479,25 @@ private:
         }
         nn::nex::SystemError::ClearLastError();
     }
-    DECOMP_NOINLINE bool GetObject(u64 dataId, void* buffer, u32 bufferSize); // 0x00510F80
-    DECOMP_NOINLINE UpdateResult UpdateObject(u64 dataId, const void* data, u32 dataSize, const void* metaBinary, u32 metaBinarySize,
+    bool GetObject(u64 dataId, void* buffer, u32 bufferSize); // 0x00510F80
+    UpdateResult UpdateObject(u64 dataId, const void* data, u32 dataSize, const void* metaBinary, u32 metaBinarySize,
                                               const UploadInfo* info, const TagList* oldTags); // 0x0050F8A4
     // the new data id (0: failed)
-    DECOMP_NOINLINE u32 PostObject(const void* data, u32 dataSize, const void* metaBinary, u32 metaBinarySize, const UploadInfo* info); // 0x0050FF7C
-    DECOMP_NOINLINE s32 JoinSession(const nn::pia::session::JoinSessionSetting& setting); // 0x005148EC
-    DECOMP_NOINLINE nn::Result JoinSessionImpl(const nn::pia::session::JoinSessionSetting& setting); // 0x00510DC0
-    DECOMP_NOINLINE bool CreateSessionImpl(const nn::pia::session::CreateSessionSetting& setting); // 0x00515154
-    DECOMP_NOINLINE bool CreateSessionAsync(const nn::pia::session::CreateSessionSetting& setting); // 0x00511A24
+    u32 PostObject(const void* data, u32 dataSize, const void* metaBinary, u32 metaBinarySize, const UploadInfo* info); // 0x0050FF7C
+    s32 JoinSession(const nn::pia::session::JoinSessionSetting& setting); // 0x005148EC
+    nn::Result JoinSessionImpl(const nn::pia::session::JoinSessionSetting& setting); // 0x00510DC0
+    bool CreateSessionImpl(const nn::pia::session::CreateSessionSetting& setting); // 0x00515154
+    bool CreateSessionAsync(const nn::pia::session::CreateSessionSetting& setting); // 0x00511A24
     // the join approval callback of the pia session
     static bool OnJoinApproval(const nn::pia::transport::Station::IdentificationInfo* info); // 0x005159CC
     // reports a failed pia call with the level
-    DECOMP_NOINLINE void ReportPiaResult(u8 level, const nn::Result& result, u32 unused0, u32 unused1); // 0x00512704
+    void ReportPiaResult(u8 level, const nn::Result& result, u32 unused0, u32 unused1); // 0x00512704
     // the notifications of the friends that the server keeps (MatchmakeExtension method 10)
-    DECOMP_NOINLINE void ReceiveNotifications(u32 type); // 0x00514634
+    void ReceiveNotifications(u32 type); // 0x00514634
     // a notification to the friends (MatchmakeExtension method 9)
-    DECOMP_NOINLINE bool SendNotification(u32 type, u32 param1, u32 param2, const nn::nex::String& text); // 0x00514F2C
+    bool SendNotification(u32 type, u32 param1, u32 param2, const nn::nex::String& text); // 0x00514F2C
     // passes a notification event of the server on (also from the event handler)
-    DECOMP_NOINLINE void OnNotificationEvent(const nn::nex::NotificationEvent& event, bool isFromHandler); // 0x00514BF8
+    void OnNotificationEvent(const nn::nex::NotificationEvent& event, bool isFromHandler); // 0x00514BF8
 
 public:
     sead::Heap* m_pHeap;                                // 0x000

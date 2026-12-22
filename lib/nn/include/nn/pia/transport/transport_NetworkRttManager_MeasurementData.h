@@ -49,7 +49,7 @@ public:
     void Update(u32 now) { UpdateTime(now); }
 
     // moves to the slot of the time (ms), the slots in between are cleared; the time >> 8
-    DECOMP_NOINLINE u32 UpdateTime(unsigned int now); // 0x00454B2C | fefates:bytes [tier B]
+    u32 UpdateTime(unsigned int now); // 0x00454B2C | fefates:bytes [tier B]
 
     common::StationAddress m_StationAddress; // 0x000
     u32 m_ReceiveTime;                       // 0x010, when it was added (ms since Initialize)

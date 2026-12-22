@@ -18,8 +18,8 @@ public:
     virtual ~ResourceGetSklMat(); // 0x002D1380 slot 0x00
     // 0x002D1328 (deleting dtor)
     // (the material animation stops at its first frame)
-    bool Create(const char* path) override; // 0x002D0F90 slot 0x08
-    void Destroy() override; // 0x002D1174 slot 0x0C
+    bool Create(const char* path); // 0x002D0F90 slot 0x08
+    void Destroy(); // 0x002D1174 slot 0x0C
 
     // the skeletal and the material animation of the kind (nothing if either is missing)
     void SetAnim(u32 kind); // 0x002D11C4

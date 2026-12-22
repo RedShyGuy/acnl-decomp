@@ -147,7 +147,7 @@ private:
     void Tag20_2(const Tag* tag); // 0x005E6C44
     void Tag20_3(const Tag* tag); // 0x005E6CD4
     void OnTagGroup20(const Tag* tag); // 0x005E634C
-    DECOMP_NOINLINE void SearchWord2AC(u32 kind, u32 index); // 0x005E59E0
+    void SearchWord2AC(u32 kind, u32 index); // 0x005E59E0
     static const TagFunc s_Group4Funcs[21];
     static const TagFunc s_Group5Funcs[38];
     static const TagFunc s_Group17Funcs[11];

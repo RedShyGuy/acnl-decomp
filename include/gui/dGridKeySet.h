@@ -16,17 +16,17 @@ class GridKeySet : public ::gui::KeySet
 {
 public:
     explicit GridKeySet(ssys::ma::lyt::ArcResAccReader* arcReader); // 0x004F54E0
-    ~GridKeySet() override; // 0x004F5650 slot 0x00
+    ~GridKeySet(); // 0x004F5650 slot 0x00
     // 0x004F559C slot 0x04 (deleting dtor)
-    bool Initialize(s32 label) override; // 0x004F4224 slot 0x08
+    bool Initialize(s32 label); // 0x004F4224 slot 0x08
     // (the enter key is only enabled while a line feed is allowed or something is being composed)
-    void Update() override; // 0x004F4F10 slot 0x0C
-    void OnEvent(Widget* sender, s32 event) override; // 0x004F5298 slot 0x10
-    void SetVisible(bool visible) override; // 0x004F4100 slot 0x14
-    bool IsVisible() override; // 0x004F5288 slot 0x18
+    void Update(); // 0x004F4F10 slot 0x0C
+    void OnEvent(Widget* sender, s32 event); // 0x004F5298 slot 0x10
+    void SetVisible(bool visible); // 0x004F4100 slot 0x14
+    bool IsVisible(); // 0x004F5288 slot 0x18
     // (the shift key follows; the keys of the key set are enabled)
-    void SetLabel(s32 label) override; // 0x004F5040 slot 0x1C
-    lyt::ObjectEx* GetLayout() override; // 0x004F5280 slot 0x20
+    void SetLabel(s32 label); // 0x004F5040 slot 0x1C
+    lyt::ObjectEx* GetLayout(); // 0x004F5280 slot 0x20
 
     // the label is one of the shifted key sets (10-15)
     bool IsShiftedLabel(s32 label); // 0x004F40EC

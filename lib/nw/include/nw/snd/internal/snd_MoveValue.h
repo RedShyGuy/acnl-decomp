@@ -57,7 +57,7 @@ public:
 // The driver calls the f32/int copy 0x007E79A8 (HardwareManager, Channel); the other value types have no
 // out-of-line copy (always inlined), so only this one is not inlined.
 template <>
-DECOMP_NOINLINE void MoveValue<f32, int>::SetTarget(f32 target, int frame);
+void MoveValue<f32, int>::SetTarget(f32 target, int frame);
 } // namespace internal
 } // namespace snd
 } // namespace nw

@@ -34,7 +34,7 @@ f32 sead::Geometry::calcSquaredDistancePointToSegment(const Vector3<f32>& point,
             nearest.setLerp(segment.mPos0, segment.mPos1, t);
         }
     }
-    if (pT != nullptr) {
+    if (pT != NULL) {
         *pT = t;
     }
     f32 dx = nearest.x - point.x;

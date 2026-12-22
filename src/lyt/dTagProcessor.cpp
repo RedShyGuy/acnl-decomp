@@ -14,7 +14,7 @@ const u16 CODE_TAG_BEGIN = 0x0E;
 const u16 CODE_TAG_END = 0x0F;
 
 // (inline) the scale of the writer is changed by the percent behind the tag, or restored at its end
-DECOMP_ALWAYS_INLINE void ApplyScaleTag(nw::font::PrintContext<wchar_t>* pContext, bool scaleH, bool scaleV, bool isBegin, f32* saved)
+inline void ApplyScaleTag(nw::font::PrintContext<wchar_t>* pContext, bool scaleH, bool scaleV, bool isBegin, f32* saved)
 {
     nw::font::TextWriterBase<wchar_t>* pWriter = pContext->writer;
     if (isBegin) {

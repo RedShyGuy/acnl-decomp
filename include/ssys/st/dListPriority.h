@@ -13,7 +13,7 @@ class ListPriority : public ::ssys::st::List
 {
 public:
     // links node in front of the first node it goes before (at the end if there is none)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool InsertByPriority(ListNodePriorityBase* node) // 0x001263BC
+    bool InsertByPriority(ListNodePriorityBase* node) // 0x001263BC
     {
         if (m_pFirst != NULL && node->IsBefore(m_pLast)) {
             ListNode* position = node->FindInsertPosition(m_pFirst);

@@ -38,7 +38,7 @@ struct SvPlayerId {
     /* 0x0015 */ u8 pad_0x15;
 
     // (copy for the game; name is ours) a player is set (pid != 0)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool IsValid() const { return pid != 0; } // 0x0071ABF0
+    bool IsValid() const { return pid != 0; } // 0x0071ABF0
 };
 ASSERT_SIZE(SvPlayerId, 0x16);
 
@@ -68,7 +68,7 @@ bool IsSamePlayer(const SvPlayerId* id, const SvPlayerId* other); // 0x00311B44
 bool IsSameTownId(const SvTownId* town, const SvTownId* other); // 0x002FF684
 
 // (names are ours) cleared: no town (tid 0, no name, region 10) / no player, no town and no country
-DECOMP_NOINLINE void ClearTownId(SvTownId* town); // 0x00305A94
+void ClearTownId(SvTownId* town); // 0x00305A94
 void ClearPersonalId(SvPersonalId* id); // 0x003053D4
 // (src/Sv/dSvPersonalId.cpp; name is ours) the id gets the town and the country/region of the console (the high two
 // bytes of nn::cfg::CTR::SimpleAddressId; the letter helper Func6BC774 uses it)

@@ -1,4 +1,5 @@
 #include "nn/nex/nex_Socket.h"
+#include "byteswap.h"
 #include "nn/nex/nex_Buffer.h"
 
 namespace nn {
@@ -6,7 +7,13 @@ namespace nex {
 // 0x003D0B98 slot 0x10
 s32 nn::nex::Socket::ReceiveNonBlocking(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress)
 {
-    return ReceiveNonBlockingInline(pBuffer, pAddress);
+    u32 receivedSize = 0;
+    s32 result = RecvFrom(pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_Size - pBuffer->m_HeaderSize, &receivedSize, pAddress,
+                          SocketDriver::SOCKET_FLAG_DONT_WAIT);
+    if (result == RESULT_SUCCESS) {
+        pBuffer->m_ContentSize = receivedSize;
+    }
+    return result;
 }
 
 // 0x003D0BE8 (symbols.json names it nn::friends::CTR::detail::GetFriendScreenName)
@@ -25,7 +32,7 @@ bool nn::nex::Socket::Bind(nn::nex::InetAddress* pAddress, bool unknown)
 bool nn::nex::Socket::Open(bool isDatagram)
 {
     m_IsDatagram = isDatagram;
-    if (m_pSocket == nullptr) {
+    if (m_pSocket == NULL) {
         return false;
     }
     if (!m_pSocket->Open(isDatagram ? SocketDriver::TRAFFIC_TYPE_DATAGRAM : SocketDriver::TRAFFIC_TYPE_STREAM)) {
@@ -50,15 +57,15 @@ s32 nn::nex::Socket::Receive(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAd
 // 0x003D0D28
 s32 nn::nex::Socket::SendTo(unsigned char* pData, unsigned int size, const nn::nex::InetAddress* pAddress)
 {
-    if (!m_IsAvailable || m_pSocket == nullptr) {
+    if (!m_IsAvailable || m_pSocket == NULL) {
         return RESULT_ERROR;
     }
     u32 sentSize = 0;
     SocketDriver::_SocketResult result;
     if (m_IsDatagram) {
         SocketDriver::InetAddress address;
-        address.m_Address = __builtin_bswap32(pAddress->m_SockAddr.m_Address);
-        address.m_Port = __builtin_bswap16(pAddress->m_SockAddr.m_Port);
+        address.m_Address = ByteSwap32(pAddress->m_SockAddr.m_Address);
+        address.m_Port = ByteSwap16(pAddress->m_SockAddr.m_Port);
         result = m_pSocket->SendTo(pData, size, address, &sentSize);
     } else {
         result = m_pSocket->Send(pData, size, &sentSize);
@@ -79,20 +86,31 @@ s32 nn::nex::Socket::SendTo(unsigned char* pData, unsigned int size, const nn::n
 // 0x003D0DE4 slot 0x14
 s32 nn::nex::Socket::Send(nn::nex::Buffer* pBuffer, nn::nex::InetAddress* pAddress)
 {
-    return SendInline(pBuffer, pAddress);
+    u8 ttl = pBuffer->m_TTL;
+    if (ttl != 0) {
+        m_pSocket->SetTTL(ttl);
+    }
+    s32 result = SendTo(pBuffer->m_pData + pBuffer->m_HeaderSize, pBuffer->m_ContentSize, pAddress);
+    if (ttl != 0) {
+        m_pSocket->SetTTL(DEFAULT_TTL);
+    }
+    return result;
 }
 
 // 0x003D0E58 | fefates:bytes [tier B]
 void nn::nex::Socket::Close()
 {
-    CloseInline();
+    if (m_State != STATE_CLOSED && m_pSocket != NULL) {
+        m_pSocket->Close();
+        m_State = STATE_CLOSED;
+    }
 }
 
 // 0x003D0E8C (symbols.json names it nn::friends::CTR::detail::GetFriendScreenNameEx)
 s32 nn::nex::Socket::RecvFrom(unsigned char* pBuffer, unsigned int size, unsigned int* pReceivedSize, nn::nex::InetAddress* pAddress,
                               nn::nex::SocketDriver::_SocketFlag flags)
 {
-    if (m_pSocket == nullptr) {
+    if (m_pSocket == NULL) {
         return RESULT_ERROR;
     }
     u32 receivedSize = 0;
@@ -102,12 +120,12 @@ s32 nn::nex::Socket::RecvFrom(unsigned char* pBuffer, unsigned int size, unsigne
         address.m_Address = 0;
         address.m_Port = 0;
         result = m_pSocket->RecvFrom(pBuffer, size, &address, &receivedSize, flags);
-        pAddress->m_SockAddr.m_Address = __builtin_bswap32(address.m_Address);
-        pAddress->m_SockAddr.m_Port = __builtin_bswap16(address.m_Port);
+        pAddress->m_SockAddr.m_Address = ByteSwap32(address.m_Address);
+        pAddress->m_SockAddr.m_Port = ByteSwap16(address.m_Port);
     } else {
         result = m_pSocket->Recv(pBuffer, size, &receivedSize);
-        pAddress->m_SockAddr.m_Address = __builtin_bswap32(0);
-        pAddress->m_SockAddr.m_Port = __builtin_bswap16(0);
+        pAddress->m_SockAddr.m_Address = ByteSwap32(0);
+        pAddress->m_SockAddr.m_Port = ByteSwap16(0);
     }
     switch (result) {
     case SocketDriver::SOCKET_RESULT_SUCCESS:
@@ -127,8 +145,8 @@ s32 nn::nex::Socket::RecvFrom(unsigned char* pBuffer, unsigned int size, unsigne
 // 0x003D0F78 (deleting dtor)
 nn::nex::Socket::~Socket()
 {
-    CloseInline();
-    if (SocketDriver::s_pInstance != nullptr) {
+    Close();
+    if (SocketDriver::s_pInstance != NULL) {
         SocketDriver::s_pInstance->Delete(m_pSocket);
     }
 }

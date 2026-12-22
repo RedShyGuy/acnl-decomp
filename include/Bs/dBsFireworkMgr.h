@@ -25,7 +25,7 @@ public:
     static const s32 FIREWORK_NUM = 5;
     static const s32 SLOT_NUM = 600;
     // the shots of a slot (m_ShotKinds)
-    enum Shot : u8
+    enum Shot
     {
         SHOT_NONE = 0,
         SHOT_DESIGN = 1,           // a random design of the list
@@ -61,10 +61,10 @@ public:
     BsFireworkMgr(); // 0x0021A6C4
     virtual ~BsFireworkMgr(); // 0x0021A7E4 slot 0x00
     // 0x0021A770 slot 0x04 (deleting dtor)
-    oml::framework::Result Initialize() override; // 0x00219CB0 slot 0x0C
-    oml::framework::Result Finalize() override; // 0x0021A69C slot 0x18
-    oml::framework::Result Calc() override; // 0x00219FAC slot 0x24
-    oml::framework::Result Draw() override; // 0x00219CAC slot 0x30
+    oml::framework::Result Initialize(); // 0x00219CB0 slot 0x0C
+    oml::framework::Result Finalize(); // 0x0021A69C slot 0x18
+    oml::framework::Result Calc(); // 0x00219FAC slot 0x24
+    oml::framework::Result Draw(); // 0x00219CAC slot 0x30
 
     // a digit of the year (0: the thousands) over the middle
     void FireYearDigit(s32 digitIndex); // 0x00218640

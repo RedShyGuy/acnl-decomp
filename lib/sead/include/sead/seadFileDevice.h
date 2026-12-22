@@ -39,8 +39,8 @@ public:
     struct LoadArg
     {
         // (inline in DirectResourceFactoryBase::tryLoad)
-        DECOMP_EMIT_COPY LoadArg() // 0x0053E8F8 (name is ours)
-            : path(&SafeStringBase<char>::s_NullChar), buffer(nullptr), bufferSize(0), heap(nullptr),
+        LoadArg() // 0x0053E8F8 (name is ours)
+            : path(&SafeStringBase<char>::s_NullChar), buffer(NULL), bufferSize(0), heap(NULL),
               bufferSizeAlignment(0), divSize(0), field_0x1C(true), checkFileSize(true), readSize(0),
               roundupBufferSize(0), needUnload(false)
         {

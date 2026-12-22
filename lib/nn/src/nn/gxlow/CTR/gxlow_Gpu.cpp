@@ -1,6 +1,6 @@
 #include "nn/gxlow/CTR/gxlow_Gpu.h"
 #include "nn/gxlow/CTR/CTR_Api.h"
-#include "nn/os/os_ThreadLocalRegion.h"
+#include "nn/os/os_IpcCommand.h"
 #include "nn/svc/svc_Api.h"
 
 namespace nn {
@@ -22,20 +22,7 @@ const bit32 COMMAND_SAVE_VRAM_SYS_AREA = 0x00190000;
 const bit32 COMMAND_RESTORE_VRAM_SYS_AREA = 0x001A0000;
 const bit32 COMMAND_STORE_DATA_CACHE = 0x001F0082;
 
-// the translation descriptors (3dbrew "IPC")
-const bit32 DESCRIPTOR_COPY_HANDLE = 0;
-
-inline bit32 StaticBufferDescriptor(size_t size, s32 index)
-{
-    return (size << 14) | (index << 10) | 2;
-}
-
-inline void SetByte(bit32* word, u8 value)
-{
-    *reinterpret_cast<u8*>(word) = value;
-}
-
-inline nn::Result Send(nn::Handle session, bit32* command)
+inline nn::Result Send(const nn::Handle& session, bit32* command)
 {
     nn::Result result = nn::svc::SendSyncRequest(session);
     if (result.IsFailure()) {
@@ -49,11 +36,11 @@ inline nn::Result Send(nn::Handle session, bit32* command)
 nn::Result nn::gxlow::CTR::Gpu::WriteHWRegs(unsigned regAddress, const unsigned char* data, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_WRITE_HW_REGS;
     command[1] = regAddress;
     command[2] = size;
-    command[3] = StaticBufferDescriptor(size, 0);
-    command[4] = reinterpret_cast<uptr>(data);
+    nn::os::detail::SetIpcStaticBuffer(&command[3], data, size, index.value);
     return Send(m_Session, command);
 }
 
@@ -61,10 +48,10 @@ nn::Result nn::gxlow::CTR::Gpu::WriteHWRegs(unsigned regAddress, const unsigned 
 nn::Result nn::gxlow::CTR::Gpu::AcquireRight(nn::Handle process, bool flags)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_ACQUIRE_RIGHT;
-    SetByte(&command[1], flags);
-    command[3] = process.GetPrintableBits();
-    command[2] = DESCRIPTOR_COPY_HANDLE;
+    nn::os::detail::SetIpcParameter(&command[1], flags);
+    nn::os::detail::SetIpcCopyHandle(&command[2], process, index);
     return Send(m_Session, command);
 }
 
@@ -81,7 +68,7 @@ nn::Result nn::gxlow::CTR::Gpu::SetLcdForceBlack(bool isBlack)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
     command[0] = COMMAND_SET_LCD_FORCE_BLACK;
-    SetByte(&command[1], isBlack);
+    nn::os::detail::SetIpcParameter(&command[1], isBlack);
     return Send(m_Session, command);
 }
 
@@ -97,13 +84,12 @@ nn::Result nn::gxlow::CTR::Gpu::RestoreVramSysArea()
 nn::Result nn::gxlow::CTR::Gpu::WriteHWRegsWithMask(unsigned regAddress, const unsigned char* data, const unsigned char* mask, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_WRITE_HW_REGS_WITH_MASK;
     command[1] = regAddress;
     command[2] = size;
-    command[3] = StaticBufferDescriptor(size, 0);
-    command[4] = reinterpret_cast<uptr>(data);
-    command[5] = StaticBufferDescriptor(size, 1);
-    command[6] = reinterpret_cast<uptr>(mask);
+    nn::os::detail::SetIpcStaticBuffer(&command[3], data, size, index.value);
+    nn::os::detail::SetIpcStaticBuffer(&command[5], mask, size, 1);
     return Send(m_Session, command);
 }
 
@@ -111,17 +97,16 @@ nn::Result nn::gxlow::CTR::Gpu::WriteHWRegsWithMask(unsigned regAddress, const u
 nn::Result nn::gxlow::CTR::Gpu::ReadHWRegs(unsigned regAddress, unsigned char* data, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_READ_HW_REGS;
     command[1] = regAddress;
     command[2] = size;
-    bit32* staticBuffers = nn::os::detail::GetIpcStaticBuffers();
-    bit32 saved0 = staticBuffers[0];
-    bit32 saved1 = staticBuffers[1];
-    staticBuffers[0] = StaticBufferDescriptor(size, 0);
-    staticBuffers[1] = reinterpret_cast<uptr>(data);
-    nn::Result result = nn::svc::SendSyncRequest(m_Session);
-    staticBuffers[0] = saved0;
-    staticBuffers[1] = saved1;
+    nn::Result result;
+    {
+        nn::os::detail::IpcReceiveBuffers<1> receiveBuffers;
+        receiveBuffers.Set(0, data, size, index);
+        result = nn::svc::SendSyncRequest(m_Session);
+    }
     if (result.IsFailure()) {
         return result;
     }
@@ -132,10 +117,10 @@ nn::Result nn::gxlow::CTR::Gpu::ReadHWRegs(unsigned regAddress, unsigned char* d
 nn::Result nn::gxlow::CTR::Gpu::RegisterInterruptRelayQueue(nn::Handle event, unsigned flags, nn::Handle* pSharedMemory, int* pThreadIndex)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_REGISTER_INTERRUPT_RELAY_QUEUE;
-    command[3] = event.GetPrintableBits();
     command[1] = flags;
-    command[2] = DESCRIPTOR_COPY_HANDLE;
+    nn::os::detail::SetIpcCopyHandle(&command[2], event, index);
     nn::Result result = nn::svc::SendSyncRequest(m_Session);
     if (result.IsFailure()) {
         return result;
@@ -149,11 +134,11 @@ nn::Result nn::gxlow::CTR::Gpu::RegisterInterruptRelayQueue(nn::Handle event, un
 nn::Result nn::gxlow::CTR::Gpu::FlushDataCache(nn::Handle process, unsigned address, unsigned size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_FLUSH_DATA_CACHE;
     command[1] = address;
     command[2] = size;
-    command[3] = DESCRIPTOR_COPY_HANDLE;
-    command[4] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[3], process, index);
     return Send(m_Session, command);
 }
 
@@ -169,11 +154,11 @@ nn::Result nn::gxlow::CTR::Gpu::TriggerCmdReqQueue()
 nn::Result nn::gxlow::CTR::Gpu::StoreDataCache(nn::Handle process, unsigned int address, unsigned int size)
 {
     bit32* command = nn::os::detail::GetIpcCommandBuffer();
+    nn::os::detail::IpcIndex index;
     command[0] = COMMAND_STORE_DATA_CACHE;
     command[1] = address;
     command[2] = size;
-    command[3] = DESCRIPTOR_COPY_HANDLE;
-    command[4] = process.GetPrintableBits();
+    nn::os::detail::SetIpcCopyHandle(&command[3], process, index);
     return Send(m_Session, command);
 }
 
@@ -194,7 +179,7 @@ nn::Result nn::gxlow::CTR::Gpu::ImportDisplayCaptureInfo(nn::gxlow::CTR::Display
     if (result.IsFailure()) {
         return result;
     }
-    *pInfo = *reinterpret_cast<DisplayCaptureInfo*>(&command[2]);
+    *pInfo = nn::os::detail::GetIpcParameter<DisplayCaptureInfo>(&command[2]);
     return nn::Result(command[1]);
 }
 

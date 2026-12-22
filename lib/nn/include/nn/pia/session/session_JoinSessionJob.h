@@ -3,6 +3,8 @@
 #include "decomp.h"
 #include "nn/Result.h"
 #include "nn/pia/common/common_CallContext.h"
+#include "nn/pia/common/common_Scheduler.h"
+#include "nn/pia/common/common_SessionBeginMonitoringContent.h"
 #include "nn/pia/common/common_StepSequenceJob.h"
 #include "nn/pia/common/common_Time.h"
 #include "nn/pia/transport/transport_StationConnectionInfo.h"
@@ -25,7 +27,11 @@ public:
     JoinSessionJob(); // 0x00432030
     virtual ~JoinSessionJob(); // 0x004320CC slot 0x00
     // 0x0043209C slot 0x04 (deleting dtor)
-    virtual void Trace(u64 flag) const; // 0x007338C8 slot 0x14
+    // 0x007338C8 slot 0x14
+    virtual void Trace(u64 flag) const
+    {
+        // empty (in the original too)
+    }
     // the owner of a session changed (Session::UpdateSessionOwner)
     virtual void vf_0x18(u32 sessionId, u32 principalId); // 0x00431CD8 slot 0x18
     // (Session::OnUnknownNotification)
@@ -34,7 +40,7 @@ public:
     // the caller asked to cancel the join
     virtual bool IsCancelRequested(); // 0x00431CF8 slot 0x24
     virtual void Cleanup(); // 0x00431D14 slot 0x28
-    virtual u8 GetPhase() const; // 0x00733874 slot 0x2C
+    virtual u8 GetPhase() const { return m_Phase; } // 0x00733874 slot 0x2C
     // the network takes the setting and sets its first step
     virtual nn::Result vf_0x30(const nn::pia::session::JoinSessionSetting* pSetting) = 0; // slot 0x30
     // the cleanup of the network (Cleanup calls it first)

@@ -34,7 +34,7 @@ Group* nw::lyt::GroupContainer::FindGroupByName(const char* findName)
             return pGroup;
         }
     }
-    return nullptr;
+    return NULL;
 }
 
 } // namespace lyt

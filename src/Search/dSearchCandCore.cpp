@@ -1,7 +1,7 @@
 #include "Search/dSearchCandCore.h"
 #include "stage/stage_Extern.h"
 #include "math/dRandom.h"
-#include <cstring>
+#include <string.h>
 
 SearchCandCore::SearchCandCore()
 {

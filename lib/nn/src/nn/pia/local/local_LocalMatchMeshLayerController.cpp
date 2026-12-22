@@ -67,18 +67,6 @@ nn::pia::local::LocalMatchMeshLayerController::~LocalMatchMeshLayerController()
     // empty (in the original too)
 }
 
-// 0x007316D0
-u32 nn::pia::local::LocalMatchMeshLayerController::vf_0x28()
-{
-    return LocalNetwork::s_pInstance->GetConnectedNodeNum();
-}
-
-// 0x007316E0
-void nn::pia::local::LocalMatchMeshLayerController::vf_0x1C()
-{
-    // empty (in the original too)
-}
-
 } // namespace local
 } // namespace pia
 } // namespace nn

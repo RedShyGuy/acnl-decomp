@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cwchar>
+#include <wchar.h>
 
 #include "decomp.h"
 #include "nn/fs/CTR/MPCore/detail/fs_UserFileSystem.h"
@@ -61,7 +61,7 @@ private:
     // (inline) the path in UTF-16
     static void ToWidePath(wchar_t* out, const char* path)
     {
-        mbstate_t state = {};
+        mbstate_t state = {0};
         mbsinit(&state);
         for (;;) {
             size_t length = mbrlen(path, 0x105, &state);

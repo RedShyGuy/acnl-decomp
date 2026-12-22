@@ -48,7 +48,7 @@ public:
     void AllocBuffers(sead::Heap* heap); // 0x00628EF0
     void Reset(); // 0x00628E24
 
-    DECOMP_NOINLINE void BeginPacket(); // 0x00628A4C | libgarden
+    void BeginPacket(); // 0x00628A4C | libgarden
     void AddPacketData(const void* data, size_t size); // 0x0062881C | libgarden
     void EndPacket(u8 id, PlayerNo target); // 0x00628AF4 | libgarden
 
@@ -72,7 +72,7 @@ public:
     void FinishFrame();
     // sends the packets of the frame
     void ProcessEnd(); // 0x00627BFC
-    DECOMP_EMIT_COPY DECOMP_NOINLINE u32 GetCounter(PlayerNo player) const // 0x0075FFF8
+    u32 GetCounter(PlayerNo player) const // 0x0075FFF8
     {
         if (player < PLAYER_NO_MAX) {
             return m_Counter[player];
@@ -80,7 +80,7 @@ public:
         return 0;
     }
     // the state of the id (NULL before the buffers exist)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void* GetState(u32 id) const // 0x0076000C
+    void* GetState(u32 id) const // 0x0076000C
     {
         if (id < STATE_NUM && m_pReceiveStateBuffer != NULL) {
             return m_pReceiveStateBuffer + s_StateOffsets[id];

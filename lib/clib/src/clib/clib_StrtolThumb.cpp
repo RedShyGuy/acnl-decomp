@@ -22,7 +22,7 @@ int* __aeabi_errno_addr();
 
 // the value of the digit c in base, or -1
 // 0x002F98F8 (name is ours)
-DECOMP_NOINLINE int __digit_value(u32 c, u32 base)
+int __digit_value(u32 c, u32 base)
 {
     if (c < '9' + 1) {
         c -= '0';
@@ -38,7 +38,7 @@ DECOMP_NOINLINE int __digit_value(u32 c, u32 base)
 }
 
 // 0x002F80DC (name is ours)
-DECOMP_NOINLINE u32 __strtoul_core(const char* pString, char** ppEnd, int base)
+u32 __strtoul_core(const char* pString, char** ppEnd, int base)
 {
     bool any = false;
     const char* p = pString;
@@ -83,7 +83,7 @@ DECOMP_NOINLINE u32 __strtoul_core(const char* pString, char** ppEnd, int base)
 }
 
 // 0x00102204 (name is ours)
-DECOMP_NOINLINE u32 __wcstoul_core(const wchar_t* pString, wchar_t** ppEnd, int base)
+u32 __wcstoul_core(const wchar_t* pString, wchar_t** ppEnd, int base)
 {
     bool any = false;
     const wchar_t* p = pString;
@@ -127,7 +127,7 @@ DECOMP_NOINLINE u32 __wcstoul_core(const wchar_t* pString, wchar_t** ppEnd, int 
 }
 
 // 0x00102F4C (name is ours)
-DECOMP_NOINLINE u64 __strtoull_core(const char* pString, char** ppEnd, int base)
+u64 __strtoull_core(const char* pString, char** ppEnd, int base)
 {
     bool any = false;
     bool overflow = false;
@@ -172,7 +172,7 @@ DECOMP_NOINLINE u64 __strtoull_core(const char* pString, char** ppEnd, int base)
 }
 
 // 0x00102118 (name is ours, after the C standard)
-DECOMP_NOINLINE long strtol(const char* pString, char** ppEnd, int base)
+long strtol(const char* pString, char** ppEnd, int base)
 {
     bool isNegative = false;
     const char* p = pString;
@@ -248,7 +248,7 @@ unsigned long strtoul(const char* pString, char** ppEnd, int base)
 }
 
 // 0x00102188 (name is ours)
-DECOMP_NOINLINE u64 __strtoull(const char* pString, char** ppEnd, int base)
+u64 __strtoull(const char* pString, char** ppEnd, int base)
 {
     bool isNegative = false;
     int* pErrno = __aeabi_errno_addr();
@@ -289,7 +289,7 @@ u64 strtoull(const char* pString, char** ppEnd, int base)
 // the classes of a wide character: the ctype classes and derived ones (0x400 alpha, 0x800 alnum, 0x100 graph,
 // 0x200 print, 0x1000 blank)
 // 0x001024FA (name is ours)
-DECOMP_NOINLINE u32 __wctype_classes(u32 c)
+u32 __wctype_classes(u32 c)
 {
     if (c > 0xFF) {
         return 0;
@@ -320,7 +320,7 @@ DECOMP_NOINLINE u32 __wctype_classes(u32 c)
 }
 
 // 0x00101A1A (name is ours, after the C standard)
-DECOMP_NOINLINE int iswspace(u32 c)
+int iswspace(u32 c)
 {
     return __wctype_classes(c) & 1;
 }

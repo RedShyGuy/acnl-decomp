@@ -21,12 +21,12 @@ class _DDL_DataStoreMetaInfo : public ::nn::nex::RootObject
 {
 public:
     _DDL_DataStoreMetaInfo(); // 0x0039F070
-    virtual ~_DDL_DataStoreMetaInfo(); // 0x0039F164 slot 0x00
-    // 0x0039F154 slot 0x04 (deleting dtor)
+    // 0x0039F154 (deleting dtor)
+    virtual ~_DDL_DataStoreMetaInfo() {} // 0x0039F164 slot 0x00
     _DDL_DataStoreMetaInfo& operator=(const _DDL_DataStoreMetaInfo& other); // 0x0039F1F0
 
     // (inline)
-    static DECOMP_ALWAYS_INLINE void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreMetaInfo& data)
+    static inline void Add(nn::nex::Message* pMessage, const nn::nex::_DDL_DataStoreMetaInfo& data)
     {
         bool isWithoutHeader = pMessage->m_IsWithoutStructureHeader;
         u32 start = 0;
@@ -51,12 +51,12 @@ public:
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ReferredTime), sizeof(u64));
         pMessage->AppendRaw(reinterpret_cast<const u8*>(&data.m_ExpireTime), sizeof(u64));
         _Type_qvector<_Type_string>::Add(pMessage, data.m_Tags);
-        _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot>>::Add(pMessage, data.m_Ratings);
+        _Type_qvector<DDLClassMetaType<DataStoreRatingInfoWithSlot> >::Add(pMessage, data.m_Ratings);
         if (!isWithoutHeader) {
             DDLStructure::EndAdd(pMessage, start);
         }
     }
-    static DECOMP_NOINLINE void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreMetaInfo* pData); // 0x0039EDA4
+    static void Extract(nn::nex::Message* pMessage, nn::nex::_DDL_DataStoreMetaInfo* pData); // 0x0039EDA4
 
     u8 m_StructureVersion; // 0x04
     u64 m_DataId; // 0x08

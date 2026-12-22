@@ -22,7 +22,7 @@ class Heap : public ::pead::IDisposer, public ::pead::INamable, public ::pead::h
 {
 public:
     // where the heap is in its memory (1: at the start, the blocks after it; -1: at the end)
-    enum HeapDirection : s8
+    enum HeapDirection
     {
         HEAP_DIRECTION_FORWARD = 1,
         HEAP_DIRECTION_REVERSE = -1,
@@ -37,7 +37,7 @@ public:
     };
 
     // (called by the constructor of ExpHeap, never inline)
-    DECOMP_NOINLINE Heap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, HeapDirection direction,
+    Heap(const SafeStringBase<char>& name, Heap* parent, void* start, u32 size, HeapDirection direction,
                          bool enableLock); // 0x0053B6EC (name after sead)
     virtual ~Heap(); // 0x0053B85C slot 0x00 | nintendogs:bytes
     // 0x0053B838 slot 0x04 | slot vf_0x04 of pead::IDisposer (deleting dtor)

@@ -3,6 +3,7 @@
 #include "nn/nex/nex_SpinTest.h"
 #include "nn/nex/nex_SystemError.h"
 #include "nn/nex/nex_ThreadVariableList.h"
+#include "nn/nex/nex_SourceFile.h"
 #include "nn/os/detail/detail_Api.h"
 #include "nn/os/os_Api.h"
 #include "nn/os/os_Thread.h"
@@ -10,7 +11,6 @@
 namespace nn {
 namespace nex {
 namespace {
-const wchar_t* const FILE_NAME = L"D:/home/jenkins/workspace/Manual-Pack/5129d543/OnlineCore/src/Platform/Core/ObjectThreadRoot.cpp";
 // the stacks are aligned to pages; the first word of the stack gets a marker
 const u32 STACK_ALIGNMENT = 0x1000;
 const u32 STACK_MARKER = 0xCC;
@@ -26,12 +26,12 @@ uptr AlignStack(u8* pStack)
 void DeleteThread(nn::os::Thread* pThread)
 {
     pThread->~Thread();
-    MemoryManager::FreeInline(pThread);
+    MemoryManager::Free(pThread);
 }
 } // namespace
 
 // 0x0096C911 (name is ours)
-bool ObjectThreadRoot::s_UsesAutoStack;
+bool ObjectThreadRoot::s_UsesAutoStack = false;
 // 0x0096C968 (name is ours)
 u32 ObjectThreadRoot::s_DefaultStackSize = 0x7000;
 // 0x0096C96C (name is ours)
@@ -42,12 +42,12 @@ volatile s32 ObjectThreadRoot::s_RunningCount;
 // 0x00382718 | fefates:bytes [tier B]
 bool nn::nex::ObjectThreadRoot::LaunchImpl()
 {
-    if (!s_UsesAutoStack && m_pData->m_pStack == nullptr) {
+    if (!s_UsesAutoStack && m_pData->m_pStack == NULL) {
         m_pData->m_StackSize = m_StackSize;
         m_pData->m_pStack = NewArray<u8>(m_StackSize + STACK_ALIGNMENT - 1);
         *reinterpret_cast<u32*>(AlignStack(m_pData->m_pStack)) = STACK_MARKER;
     }
-    if (m_pData->m_pThread == nullptr) {
+    if (m_pData->m_pThread == NULL) {
         m_pData->m_pThread = new (MemoryManager::Allocate(sizeof(nn::os::Thread))) nn::os::Thread;
     }
     m_pData->m_IsJoined = false;
@@ -75,7 +75,7 @@ bool nn::nex::ObjectThreadRoot::LaunchImpl()
     }
     if (result.IsFailure()) {
         DeleteThread(m_pData->m_pThread);
-        m_pData->m_pThread = nullptr;
+        m_pData->m_pThread = NULL;
         return false;
     }
     u32 threadId;
@@ -100,7 +100,7 @@ void nn::nex::ObjectThreadRoot::SetUsesAutoStack(bool usesAutoStack)
 // 0x003829B0 (name from the reference symbols)
 void nn::nex::ObjectThreadRoot::ObjectThreadProc(nn::nex::ObjectThreadRoot* pThread)
 {
-    GlobalVariables::s_pInstance->m_CurrentThread.Set(pThread);
+    GlobalVariables::s_pInstance->m_CurrentThread = pThread;
     u32 threadId = ThreadVariableRoot::GetCurrentThreadId();
     pThread->m_IsFinished = false;
     pThread->m_ThreadId = threadId;
@@ -113,30 +113,30 @@ void nn::nex::ObjectThreadRoot::ObjectThreadProc(nn::nex::ObjectThreadRoot* pThr
 // 0x00382AA8 | fefates:bytes [tier B]
 bool nn::nex::ObjectThreadRoot::Wait(unsigned int timeout)
 {
-    if (m_pData->m_pThread == nullptr) {
+    if (m_pData->m_pThread == NULL) {
         return true;
     }
     if (timeout != static_cast<unsigned int>(-1)) {
         SpinTest spinTest(100, timeout);
         spinTest.m_Mode = SpinTest::MODE_STOP;
-        while (!m_IsFinished && spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 803, const_cast<wchar_t*>(L"!m_bFinished"))) {
+        while (!m_IsFinished && spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/ObjectThreadRoot.cpp")), 803, const_cast<wchar_t*>(L"!m_bFinished"))) {
         }
         if (!m_IsFinished) {
-            SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 806, SystemError::ERROR_TIMEOUT, 0);
+            SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/ObjectThreadRoot.cpp")), 806, SystemError::ERROR_TIMEOUT, 0);
             return false;
         }
     } else {
         while (!m_IsFinished) {
             SpinTest spinTest(100, 100);
             spinTest.m_Mode = SpinTest::MODE_STOP;
-            while (!m_IsFinished && spinTest.SpinOnce(const_cast<wchar_t*>(FILE_NAME), 847, const_cast<wchar_t*>(L"!m_bFinished"))) {
+            while (!m_IsFinished && spinTest.SpinOnce(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/ObjectThreadRoot.cpp")), 847, const_cast<wchar_t*>(L"!m_bFinished"))) {
             }
         }
     }
     m_pData->m_pThread->Join();
     m_pData->m_IsJoined = true;
     DeleteThread(m_pData->m_pThread);
-    m_pData->m_pThread = nullptr;
+    m_pData->m_pThread = NULL;
     return true;
 }
 
@@ -147,8 +147,8 @@ bool nn::nex::ObjectThreadRoot::Launch(unsigned int stackSize)
         stackSize = s_DefaultStackSize;
     }
     m_StackSize = stackSize;
-    if (m_pData->m_pThread != nullptr) {
-        SystemError::SignalError(const_cast<wchar_t*>(FILE_NAME), 364, SystemError::ERROR_INVALID_STATE, 0);
+    if (m_pData->m_pThread != NULL) {
+        SystemError::SignalError(const_cast<wchar_t*>(NEX_SOURCE_FILE("Platform/Core/ObjectThreadRoot.cpp")), 364, SystemError::ERROR_INVALID_STATE, 0);
         return false;
     }
     m_IsRunning = false;
@@ -168,27 +168,27 @@ nn::nex::ObjectThreadRoot::~ObjectThreadRoot()
         ThreadVariableList::s_pInstance->ClearThread(m_ThreadId);
     }
     ThreadData* pData = m_pData;
-    if (pData != nullptr) {
-        if (pData->m_pThread != nullptr) {
+    if (pData != NULL) {
+        if (pData->m_pThread != NULL) {
             if (!pData->m_IsJoined) {
                 u32 threadId;
                 nn::Result result = nn::svc::GetThreadId(&threadId, pData->m_pThread->GetHandle());
-                if (result.IsFailure()) {
+                if (IsFailure(result)) {
                     nn::os::CTR::detail::HandleInternalError(result);
                 }
                 pData->m_pThread->Join();
                 SystemError::ClearThread(threadId);
             }
             DeleteThread(pData->m_pThread);
-            pData->m_pThread = nullptr;
+            pData->m_pThread = NULL;
         }
-        if (pData->m_pStack != nullptr) {
+        if (pData->m_pStack != NULL) {
             DeleteArray(pData->m_pStack);
-            pData->m_pStack = nullptr;
+            pData->m_pStack = NULL;
         }
-        MemoryManager::FreeInline(pData);
+        MemoryManager::Free(pData);
     }
-    m_pData = nullptr;
+    m_pData = NULL;
 }
 
 } // namespace nex

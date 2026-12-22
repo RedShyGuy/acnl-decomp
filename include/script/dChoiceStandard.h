@@ -57,7 +57,7 @@ ASSERT_SIZE(ChoiceLabelData, 0x14);
 struct ChoiceItem
 {
     // m_Kind: the sound when the choice is decided (ChoiceStandard::s_KindSounds; names after the sounds)
-    enum Kind : u8
+    enum Kind
     {
         KIND_DECIDE = 0,             // SE_SYS_DECIDE
         KIND_CANCEL = 1,             // SE_SYS_CANCEL (the cancel item)
@@ -74,12 +74,12 @@ struct ChoiceItem
     };
 
     // (inline; out of line for the arrays)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE ChoiceItem() // 0x005D59AC
+    ChoiceItem() // 0x005D59AC
         : m_Value(-1), m_Sound(47), m_Kind(KIND_DECIDE), m_Data(0)
     {
     }
     // (inline; out of line for the arrays)
-    DECOMP_EMIT_COPY ~ChoiceItem() {} // 0x005D5A28
+    ~ChoiceItem() {} // 0x005D5A28
 
     // (inline) the empty choice
     void Clear()
@@ -114,7 +114,7 @@ ASSERT_SIZE(ChoiceItem, 0xAC);
 class ChoiceStandard : public ::script::ChoiceBase
 {
 public:
-    enum State : u8
+    enum State
     {
         STATE_IDLE = 0,
         STATE_SETUP = 1,    // the texts are prepared, the derived class shows them
@@ -153,18 +153,18 @@ public:
     virtual bool IsReady() const; // 0x0075C064 slot 0x38
 
     // (inline, copies in the shared areas; the menus call these instead of the virtual functions; names are ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq) // 0x005D5548
+    void CallBegin(Phrase* phrase, IRecept* recept, SeqEngine* seq) // 0x005D5548
     {
         Begin(phrase, recept, seq);
     }
     // (the items stay / no longer stay shown after the choice; names are ours)
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Hold() { SetHold(true); } // 0x005D5538
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Unhold() { SetHold(false); } // 0x005D5554
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsWindowClosed() { return IsWindowClosed(); } // 0x0075AB28
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsIdle() const { return IsIdle(); } // 0x0075AB64
-    DECOMP_EMIT_COPY DECOMP_NOINLINE bool CallIsChosen() const { return IsChosen(); } // 0x0075AB70
-    DECOMP_EMIT_COPY DECOMP_NOINLINE s32 CallGetCursor() const { return GetCursor(); } // 0x0075AB34
-    DECOMP_EMIT_COPY DECOMP_NOINLINE const ChoiceItem* CallGetChosenItem() { return GetChosenItem(); } // 0x0075AB40
+    void Hold() { SetHold(true); } // 0x005D5538
+    void Unhold() { SetHold(false); } // 0x005D5554
+    bool CallIsWindowClosed() { return IsWindowClosed(); } // 0x0075AB28
+    bool CallIsIdle() const { return IsIdle(); } // 0x0075AB64
+    bool CallIsChosen() const { return IsChosen(); } // 0x0075AB70
+    s32 CallGetCursor() const { return GetCursor(); } // 0x0075AB34
+    const ChoiceItem* CallGetChosenItem() { return GetChosenItem(); } // 0x0075AB40
 
     // (the state functions)
     void EnterIdle(); // 0x005E52EC
@@ -183,7 +183,7 @@ public:
     void Decide(); // 0x005E5314
     // the items from labels
     void SetItems(const ChoiceLabelData* data, s32 num, s32 cancel); // 0x005E5358
-    DECOMP_EMIT_COPY void SetNum(s32 num, s32 cancel) // 0x005E5430
+    void SetNum(s32 num, s32 cancel) // 0x005E5430
     {
         m_Num = num;
         m_State = STATE_IDLE;
@@ -194,14 +194,14 @@ public:
             m_CancelMode = CANCEL_NONE;
         }
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Stop() { m_State = STATE_IDLE; } // 0x005E5458
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void SetItem(s32 index, const ChoiceItemData* data) // 0x005E5464
+    void Stop() { m_State = STATE_IDLE; } // 0x005E5458
+    void SetItem(s32 index, const ChoiceItemData* data) // 0x005E5464
     {
         if (index >= 0 && m_ItemNum > index) {
             m_pItems[index].Set(data);
         }
     }
-    DECOMP_EMIT_COPY DECOMP_NOINLINE void Start(s32 num, s32 cancel) // 0x005E5490
+    void Start(s32 num, s32 cancel) // 0x005E5490
     {
         Reset();
         m_State = STATE_READY;
@@ -214,14 +214,14 @@ public:
         }
         m_IsSet = 1;
     }
-    DECOMP_EMIT_COPY void Start() // 0x005E54D4
+    void Start() // 0x005E54D4
     {
         Reset();
         m_State = STATE_READY;
         m_IsSet = 1;
     }
     void Reset(); // 0x005E54F8
-    DECOMP_EMIT_COPY ChoiceItem* GetItem(s32 index) // 0x005E5674
+    ChoiceItem* GetItem(s32 index) // 0x005E5674
     {
         if (index >= 0 && m_Num > index) {
             return &m_pItems[index];
@@ -233,14 +233,14 @@ public:
     bool Unused5E55AC(); // 0x005E55AC
     void Unused5E55B4(); // 0x005E55B4
 
-    DECOMP_EMIT_COPY s32 GetCancelIndex() const { return m_CancelIndex; } // 0x0075C040
-    DECOMP_EMIT_COPY u8 GetKind() const { return m_Kind; } // 0x0075C048
-    DECOMP_EMIT_COPY bool IsSelecting() const { return m_State == STATE_SELECT; } // 0x0075C050
-    DECOMP_EMIT_COPY bool IsHold() const { return m_IsHold; } // 0x0075C158
-    DECOMP_EMIT_COPY bool IsEndRequested() const { return m_IsEndRequested; } // 0x0075C160
-    DECOMP_EMIT_COPY u8 IsFixed() const { return m_IsFixed; } // 0x0075C168
-    DECOMP_EMIT_COPY s32 GetNum() const { return m_Num; } // 0x0075C170
-    DECOMP_EMIT_COPY ChoiceItem* GetItems() const { return m_pItems; } // 0x0075C21C
+    s32 GetCancelIndex() const { return m_CancelIndex; } // 0x0075C040
+    u8 GetKind() const { return m_Kind; } // 0x0075C048
+    bool IsSelecting() const { return m_State == STATE_SELECT; } // 0x0075C050
+    bool IsHold() const { return m_IsHold; } // 0x0075C158
+    bool IsEndRequested() const { return m_IsEndRequested; } // 0x0075C160
+    u8 IsFixed() const { return m_IsFixed; } // 0x0075C168
+    s32 GetNum() const { return m_Num; } // 0x0075C170
+    ChoiceItem* GetItems() const { return m_pItems; } // 0x0075C21C
 
     u8 m_State;              // 0x004
     u8 m_NextState;          // 0x005 (STATE_NUM: none)

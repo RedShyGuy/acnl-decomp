@@ -38,7 +38,7 @@ void nw::snd::internal::driver::SequenceTrack::SetSeqData(const void* pBase, s32
 void nw::snd::internal::driver::SequenceTrack::SetSilence(bool isSilence, int fadeTimes)
 {
     m_SilenceFlag = isSilence;
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         pChannel->m_SilenceVolume.SetTarget(isSilence ? 0 : SILENCE_VOLUME_MAX,
                                             static_cast<u16>((fadeTimes + Channel::UPDATE_INTERVAL_MSEC - 1) / static_cast<u32>(Channel::UPDATE_INTERVAL_MSEC)));
     }
@@ -75,7 +75,7 @@ int nw::snd::internal::driver::SequenceTrack::ParseNextTick(bool doNoteOn)
     m_PitchBend.Update();
 
     if (m_NoteWaitFlag) {
-        if (m_pChannelList != nullptr) {
+        if (m_pChannelList != NULL) {
             return 1;
         }
         m_NoteWaitFlag = false;
@@ -86,7 +86,7 @@ int nw::snd::internal::driver::SequenceTrack::ParseNextTick(bool doNoteOn)
             return 1;
         }
     }
-    if (m_pCurrentAddr == nullptr) {
+    if (m_pCurrentAddr == NULL) {
         return 1;
     }
     for (int count = 0; m_Wait == 0 && !m_NoteWaitFlag;) {
@@ -104,10 +104,10 @@ int nw::snd::internal::driver::SequenceTrack::ParseNextTick(bool doNoteOn)
 // 0x004CBDDC | nintendogs:callseq-callee [tier A]
 void nw::snd::internal::driver::SequenceTrack::FreeAllChannel()
 {
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         Channel::FreeChannel(pChannel);
     }
-    m_pChannelList = nullptr;
+    m_pChannelList = NULL;
 }
 
 // 0x004CBE10 | nintendogs:callseq-callee [tier A]
@@ -116,7 +116,7 @@ s16* nw::snd::internal::driver::SequenceTrack::GetVariablePtr(int index)
     if (index < VARIABLE_COUNT) {
         return &m_TrackVariable[index];
     }
-    return nullptr;
+    return NULL;
 }
 
 // 0x004CBE24 (name is ours)
@@ -128,7 +128,7 @@ void nw::snd::internal::driver::SequenceTrack::SetSurroundPan(f32 surroundPan)
 // 0x004CBE2C | fefates:bytes [tier B]
 void nw::snd::internal::driver::SequenceTrack::PauseAllChannel(bool isPause)
 {
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         pChannel->Pause(isPause);
     }
 }
@@ -156,7 +156,7 @@ void nw::snd::internal::driver::SequenceTrack::SetVelocityRange(u8 velocityRange
 void nw::snd::internal::driver::SequenceTrack::ReleaseAllChannel(int release)
 {
     UpdateChannelParam();
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         if (pChannel->m_ActiveFlag) {
             if (release >= 0) {
                 pChannel->m_CurveAdshr.SetRelease(static_cast<u8>(release));
@@ -167,9 +167,9 @@ void nw::snd::internal::driver::SequenceTrack::ReleaseAllChannel(int release)
 }
 
 // 0x004CBEF8 | fefates:bytes [tier B]
-DECOMP_NOINLINE void nw::snd::internal::driver::SequenceTrack::UpdateChannelParam()
+void nw::snd::internal::driver::SequenceTrack::UpdateChannelParam()
 {
-    if (!m_OpenFlag || m_pChannelList == nullptr) {
+    if (!m_OpenFlag || m_pChannelList == NULL) {
         return;
     }
 
@@ -213,7 +213,7 @@ DECOMP_NOINLINE void nw::snd::internal::driver::SequenceTrack::UpdateChannelPara
         fxSend[i] = pPlayer->GetFxSend(static_cast<AuxBus>(i)) + m_FxSend[i] * SEND_STEP;
     }
 
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         pChannel->m_UserVolume = volumeRatio;
         pChannel->m_UserPitch = pitchBend;
         pChannel->m_UserPitchRatio = pitchRatio;
@@ -238,7 +238,7 @@ void nw::snd::internal::driver::SequenceTrack::ChannelCallbackFunc(Channel* pCha
     if (status == Channel::CALLBACK_STATUS_STOPPED || status == Channel::CALLBACK_STATUS_FINISH) {
         Channel::FreeChannel(pChannel);
     }
-    if (pTrack->m_pSequenceSoundPlayer != nullptr) {
+    if (pTrack->m_pSequenceSoundPlayer != NULL) {
         pTrack->m_pSequenceSoundPlayer->ChannelCallback(pChannel);
     }
 
@@ -247,7 +247,7 @@ void nw::snd::internal::driver::SequenceTrack::ChannelCallbackFunc(Channel* pCha
         pTrack->m_pChannelList = pChannel->m_pNextLink;
         return;
     }
-    for (Channel* pPrev = pTrack->m_pChannelList; pPrev->m_pNextLink != nullptr; pPrev = pPrev->m_pNextLink) {
+    for (Channel* pPrev = pTrack->m_pChannelList; pPrev->m_pNextLink != NULL; pPrev = pPrev->m_pNextLink) {
         if (pPrev->m_pNextLink == pChannel) {
             pPrev->m_pNextLink = pChannel->m_pNextLink;
             return;
@@ -261,7 +261,7 @@ void nw::snd::internal::driver::SequenceTrack::UpdateChannelLength()
     if (!m_OpenFlag) {
         return;
     }
-    for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+    for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
         if (pChannel->m_Length > 0) {
             --pChannel->m_Length;
         }
@@ -295,10 +295,10 @@ void nw::snd::internal::driver::SequenceTrack::Close()
 nw::snd::internal::driver::Channel* nw::snd::internal::driver::SequenceTrack::NoteOn(int key, int velocity, s32 length, bool tieFlag)
 {
     const int channelVelocity = m_VelocityRange * velocity / 127;
-    Channel* pChannel = nullptr;
+    Channel* pChannel = NULL;
 
     // a tie: the channel of the last note goes on with the new key
-    if (tieFlag && (pChannel = m_pChannelList) != nullptr) {
+    if (tieFlag && (pChannel = m_pChannelList) != NULL) {
         pChannel->m_Key = key;
         pChannel->m_Velocity = Bank::CalcChannelVelocityVolume(channelVelocity);
     }
@@ -306,7 +306,7 @@ nw::snd::internal::driver::Channel* nw::snd::internal::driver::SequenceTrack::No
     bool isNewChannel = false;
     if (m_MonophonicFlag) {
         pChannel = m_pChannelList;
-        if (pChannel != nullptr) {
+        if (pChannel != NULL) {
             if (pChannel->m_CurveAdshr.GetStatus() == CurveAdshr::STATUS_RELEASE) {
                 pChannel->Stop();
                 isNewChannel = true;
@@ -318,7 +318,7 @@ nw::snd::internal::driver::Channel* nw::snd::internal::driver::SequenceTrack::No
         } else {
             isNewChannel = true;
         }
-    } else if (pChannel == nullptr) {
+    } else if (pChannel == NULL) {
         isNewChannel = true;
     }
 
@@ -333,12 +333,12 @@ nw::snd::internal::driver::Channel* nw::snd::internal::driver::SequenceTrack::No
         info.priority = m_pSequenceSoundPlayer->m_Priority + m_Priority;
         info.channelCallbackData = reinterpret_cast<u32>(this);
         pChannel = m_pSequenceSoundPlayer->NoteOn(m_BankIndex, info);
-        if (pChannel == nullptr) {
-            return nullptr;
+        if (pChannel == NULL) {
+            return NULL;
         }
         // the other notes of the key group are released
         if (pChannel->m_KeyGroup != 0) {
-            for (Channel* pOther = m_pChannelList; pOther != nullptr; pOther = pOther->m_pNextLink) {
+            for (Channel* pOther = m_pChannelList; pOther != NULL; pOther = pOther->m_pNextLink) {
                 if (pOther->m_KeyGroup == pChannel->m_KeyGroup) {
                     pOther->m_CurveAdshr.SetRelease(KEY_GROUP_RELEASE);
                     pOther->Release();
@@ -410,11 +410,11 @@ void nw::snd::internal::driver::SequenceTrack::SetMute(SeqMute mute)
         m_MuteFlag = true;
         break;
     case SEQ_MUTE_STOP:
-        for (Channel* pChannel = m_pChannelList; pChannel != nullptr; pChannel = pChannel->m_pNextLink) {
+        for (Channel* pChannel = m_pChannelList; pChannel != NULL; pChannel = pChannel->m_pNextLink) {
             Channel::FreeChannel(pChannel);
             pChannel->Stop();
         }
-        m_pChannelList = nullptr;
+        m_pChannelList = NULL;
         m_MuteFlag = true;
         break;
     default:
@@ -438,8 +438,8 @@ void nw::snd::internal::driver::SequenceTrack::InitParam()
     m_WaitByNoteLengthFlag = true;
     m_ExtPan = 0.0f;
     m_ExtSurroundPan = 0.0f;
-    m_pSeqBase = nullptr;
-    m_pCurrentAddr = nullptr;
+    m_pSeqBase = NULL;
+    m_pCurrentAddr = NULL;
     m_TieFlag = false;
     m_MonophonicFlag = false;
     m_CallStackDepth = 0;
@@ -491,7 +491,7 @@ void nw::snd::internal::driver::SequenceTrack::SetVolume(f32 volume)
 }
 
 // 0x004CC96C | fefates:bytes [tier B]
-nw::snd::internal::driver::SequenceTrack::SequenceTrack() : m_OpenFlag(false), m_pSequenceSoundPlayer(nullptr), m_pChannelList(nullptr)
+nw::snd::internal::driver::SequenceTrack::SequenceTrack() : m_OpenFlag(false), m_pSequenceSoundPlayer(NULL), m_pChannelList(NULL)
 {
     InitParam();
 }
