@@ -20,9 +20,12 @@ extern nn::Handle s_Session; // 0x00975BB0
 nn::Result InitializeBase(nn::Handle* session, const char* name, bool isCheckOnly); // 0x00481998
 void FinalizeBase(nn::Handle* session); // 0x00131CE8
 
+// whether InitializeBase was successful (name is ours; defined with ArriveApplication)
+extern bool s_IsInitialized;
+
 // the application gets the cameras back / gives them up (the HOME menu; applet)
 void ArriveApplication(); // 0x0012BD6C | fefates:bytes [tier B]
-void LeaveApplication(); // 0x00131D38 | fefates:bytes [tier B]
+nn::Result LeaveApplication(); // 0x00131D38 | fefates:bytes [tier B]
 
 // The commands of Camera; the ones that return nothing stop the program on an error (nndbgPanic).
 // The ones with a result try twice; errors of the I2C module are tried again. (Names after the

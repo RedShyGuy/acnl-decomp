@@ -54,7 +54,7 @@ void nn::nex::InterfaceInfo::Trace(unsigned long long traceFlags)
 }
 
 // 0x00361F24 | fefates:bytes [tier B]
-nn::nex::InterfaceInfo::InterfaceInfo() : m_Name(L"")
+nn::nex::InterfaceInfo::InterfaceInfo()
 {
     m_Address = 0;
     m_BroadcastAddress = 0;

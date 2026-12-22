@@ -116,12 +116,6 @@ void nn::snd::CTR::ThreadManager::FinalizeSoundThread()
     }
 }
 
-// 0x004622D8 (name is ours)
-void nn::snd::CTR::ThreadManager::SoundThreadFunc(uptr arg)
-{
-    GetInstance()->SoundThreadFuncImpl(arg);
-}
-
 // 0x004622F0 | fefates:bytes [tier B]
 void nn::snd::CTR::ThreadManager::SoundThreadFuncImpl(uptr)
 {

@@ -35,7 +35,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CloseParticipationJob::WaitP2PS
         Session* pSession = Session::s_pInstance;
         if (pSession->GetMeshLayerControllerValue() == pSession->GetStationNum()) {
             Session::s_pInstance->SetJoinable(m_SessionId, false);
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
             m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }

@@ -46,7 +46,8 @@ nn::Result nn::nfc::CTR::NfcIpc::GetNfpRomInfo(nn::nfp::RomInfo* info)
     if (result.IsFailure()) {
         return result;
     }
-    memcpy(info, &command[2], sizeof(*info));
+    const nn::nfp::RomInfo* reply = reinterpret_cast<const nn::nfp::RomInfo*>(&command[2]);
+    *info = *reply;
     return nn::Result(command[1]);
 }
 

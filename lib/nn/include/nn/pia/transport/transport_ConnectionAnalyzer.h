@@ -17,6 +17,7 @@ class ConnectionAnalyzer : public ::nn::pia::common::RootObject
 {
 public:
     ConnectionAnalyzer(); // 0x00457AFC | fefates:bytes [tier B]
+    ~ConnectionAnalyzer();
 
     // (name is ours)
     nn::Result Startup(); // 0x00457AB0

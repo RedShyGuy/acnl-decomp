@@ -185,18 +185,23 @@ void SetPackageParameter(const nn::y2r::CTR::PackageParameter& parameter)
 // 0x0046A338 | nintendogs:bytes [tier B]
 size_t GetOutputFormatBytes(nn::y2r::CTR::OutputFormat format)
 {
+    size_t bytes = 0;
     switch (format) {
     case nn::y2r::CTR::OUTPUT_RGB_32:
-        return 4;
+        bytes = 4;
+        break;
     case nn::y2r::CTR::OUTPUT_RGB_24:
-        return 3;
+        bytes = 3;
+        break;
     case nn::y2r::CTR::OUTPUT_RGB_16_555:
     case nn::y2r::CTR::OUTPUT_RGB_16_565:
-        return 2;
+        bytes = 2;
+        break;
     default:
         nndbgPanic();
-        return 0;
+        break;
     }
+    return bytes;
 }
 
 // 0x0046A370

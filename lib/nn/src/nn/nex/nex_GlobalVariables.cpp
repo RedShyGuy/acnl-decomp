@@ -1,4 +1,5 @@
 #include "nn/nex/nex_GlobalVariables.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/nex/nex_ThreadVariableList.h"
 
 namespace nn {
@@ -12,6 +13,7 @@ ForcedCriticalSection GlobalVariables::s_Lock(1);
 void nn::nex::GlobalVariables::AcquireInstance()
 {
     ScopedCS lock(s_Lock);
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NEX_GLOBAL_VARIABLES);
     if (s_pInstance != NULL) {
         s_pInstance->AcquireRef();
         return;

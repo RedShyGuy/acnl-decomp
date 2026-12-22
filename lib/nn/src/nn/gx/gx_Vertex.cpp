@@ -62,7 +62,11 @@ extern "C" void glDisableVertexAttribArray(GLuint index)
 // 0x007AE45C | nintendogs:bytes [tier B]
 extern "C" void glVertexAttrib1f(GLuint index, GLfloat x)
 {
-    GLfloat values[4] = {x, 0.0f, 0.0f, 1.0f};
+    GLfloat values[4];
+    values[0] = x;
+    values[1] = 0.0f;
+    values[2] = 0.0f;
+    values[3] = 1.0f;
     SetVertexAttributeValue(index, values);
 }
 
@@ -142,9 +146,8 @@ extern "C" void glUniformMatrix4fv(GLint location, GLsizei count, GLboolean tran
 extern "C" void glEnableVertexAttribArray(GLuint index)
 {
     GlState* pState = s_pGlState;
-    VertexAttribute* pAttribute = &pState->m_Attributes[index];
-    if (!pAttribute->m_IsEnabled) {
-        pAttribute->m_IsEnabled = true;
+    if (!pState->m_Attributes[index].m_IsEnabled) {
+        pState->m_Attributes[index].m_IsEnabled = true;
         pState->m_DirtyFlags |= DIRTY_VERTEX_ARRAYS;
     }
 }

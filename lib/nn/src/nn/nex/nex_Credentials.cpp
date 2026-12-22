@@ -15,7 +15,7 @@ nn::nex::EndPoint* nn::nex::Credentials::GetConnection(unsigned short streamType
     if (streamType == 0) {
         return NULL;
     }
-    return streamType == STREAM_TYPE_SECURE ? m_pSecureConnection : m_pConnection;
+    return streamType != STREAM_TYPE_SECURE ? m_pConnection : m_pSecureConnection;
 }
 
 } // namespace nex

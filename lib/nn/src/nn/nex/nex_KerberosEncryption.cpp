@@ -10,9 +10,9 @@ const u32 DEFAULT_MODULUS = 1024;
 } // namespace
 
 // 0x009712D8 (name is ours)
-KeyCache* KerberosEncryption::s_pKeyCache;
+KeyCache* KerberosEncryption::s_pKeyCache = NULL;
 // 0x009712DC (name is ours)
-KeyDerivation* KerberosEncryption::s_pKeyDerivation;
+KeyDerivation* KerberosEncryption::s_pKeyDerivation = &KerberosEncryption::s_DefaultKeyDerivation;
 // 0x00AE05C4 (name is ours)
 MD5KeyDerivation KerberosEncryption::s_DefaultKeyDerivation(DEFAULT_BASE_ITERATIONS, DEFAULT_MODULUS);
 

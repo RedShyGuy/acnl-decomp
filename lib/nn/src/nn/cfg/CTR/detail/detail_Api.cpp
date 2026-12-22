@@ -63,14 +63,16 @@ nn::os::CriticalSection* GetCriticalSectionForInitializeFinalize()
 // 0x00129BA4 | nintendogs:bytes [tier A]
 nn::Result FinalizeBase(nn::Handle* session)
 {
+    nn::Result result;
     if (!session->IsValid()) {
-        return RESULT_NOT_INITIALIZED;
+        result = RESULT_NOT_INITIALIZED;
+    } else {
+        result = nn::svc::CloseHandle(*session);
+        if (IsFailure(result)) {
+            nndbgPanic();
+        }
+        *session = INVALID_HANDLE;
     }
-    nn::Result result = nn::svc::CloseHandle(*session);
-    if (IsFailure(result)) {
-        nndbgPanic();
-    }
-    *session = INVALID_HANDLE;
     return result;
 }
 

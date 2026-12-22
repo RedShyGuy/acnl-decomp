@@ -1,4 +1,5 @@
 #include "nn/pia/common/common_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/pia/common/common_CachedPrint.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Log.h"
@@ -85,6 +86,8 @@ nn::Result BeginSetup()
 // 0x00425FDC (name is ours)
 nn::Result Initialize(void* pMemory, unsigned int size)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_COMMON_1);
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_COMMON_2);
     if (!IsValidPointer(pMemory) || size == 0 || (reinterpret_cast<uptr>(pMemory) & 3) != 0) {
         return RESULT_INVALID_ARGUMENT;
     }

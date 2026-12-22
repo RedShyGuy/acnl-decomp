@@ -7,7 +7,7 @@ namespace session {
 // 0x00442B08
 nn::pia::common::ExecuteResult nn::pia::session::UpdateSessionSettingJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     // the monitoring data counts the changes
     u8 count = common::g_SessionStateMonitoringContent.m_Unknown0x3D4;

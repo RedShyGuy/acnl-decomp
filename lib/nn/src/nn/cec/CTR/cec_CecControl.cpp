@@ -70,13 +70,6 @@ nn::Result nn::cec::CTR::CecControl::StartScanning(bool start)
     return result;
 }
 
-// 0x0034D348 | nintendogs:callseq [tier C]
-nn::Result nn::cec::CTR::CecControl::Initialize(nn::fnd::IAllocator& allocator)
-{
-    SetAllocFunc(allocator);
-    return Initialize();
-}
-
 // 0x0034D358 | fefates:bytes [tier B]
 nn::Result nn::cec::CTR::CecControl::Initialize()
 {

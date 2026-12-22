@@ -83,6 +83,12 @@ nn::pia::transport::ConnectionAnalyzer::ConnectionAnalyzer() : m_Data(), m_IsSta
 {
 }
 
+// (no address: armlink removed the empty body; TransportAnalyzer::Finalize has a nop for its call)
+nn::pia::transport::ConnectionAnalyzer::~ConnectionAnalyzer()
+{
+    // empty (in the original too)
+}
+
 // 0x00735B3C | fefates:callseq [tier C]
 nn::Result nn::pia::transport::ConnectionAnalyzer::GetConnectionAnalysisData(nn::pia::transport::ConnectionAnalysisData* pData) const
 {

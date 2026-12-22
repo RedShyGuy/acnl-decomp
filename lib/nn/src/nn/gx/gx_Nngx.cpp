@@ -1034,10 +1034,10 @@ extern "C" void nngxGetDisplaybufferParameteri(GLenum name, GLint* pParameter)
 extern "C" GLboolean nngxIsStereoVisionAllowed()
 {
     // the 3D LED is off (no parental restriction) and the slider is up
-    if (*reinterpret_cast<volatile u8*>(SHARED_PAGE_3D_LED) == 0 && *reinterpret_cast<volatile float*>(SHARED_PAGE_3D_SLIDER) > 0.0f) {
-        return 1;
+    if (*reinterpret_cast<volatile u8*>(SHARED_PAGE_3D_LED) != 0 || *reinterpret_cast<volatile float*>(SHARED_PAGE_3D_SLIDER) <= 0.0f) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 // 0x007B1D40 | nintendogs:bytes [tier A]

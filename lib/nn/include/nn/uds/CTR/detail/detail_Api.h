@@ -63,7 +63,7 @@ inline Uds GetUds()
 }
 
 // a session closed by the service is fatal
-inline void ThrowIfSessionClosed(nn::Result result)
+inline void ThrowIfSessionClosed(const nn::Result& result)
 {
     if (result == nn::Result(RESULT_SESSION_CLOSED)) {
         nn::err::CTR::ThrowFatalErrAllIfFailure(result);

@@ -53,7 +53,13 @@ inline void KeepFailure(nn::Result result)
 // 0x0046DA44 | nintendogs:bytes [tier A]
 bool CheckTaskIdOk(const char* pTaskId)
 {
-    return pTaskId != 0 && *pTaskId != 0;
+    bool isOk = true;
+    if (pTaskId == NULL) {
+        isOk = false;
+    } else if (*pTaskId == '\0') {
+        isOk = false;
+    }
+    return isOk;
 }
 
 // 0x0046DA5C | nintendogs:bytes [tier A]
@@ -81,8 +87,8 @@ nn::Result InitilizeUserIpc()
 // 0x0046DAAC | nintendogs:bytes [tier A]
 nn::Result GetUserIpcInstance(nn::boss::detail::User*& pUser)
 {
-    pUser = s_IpcManager.m_IsUserInitialized ? &s_IpcManager.m_User : 0;
-    if (pUser == 0) {
+    pUser = s_IpcManager.GetUser();
+    if (pUser == NULL) {
         return ChangeBossRetCodeToResult(CODE_NOT_INITIALIZED);
     }
     return nn::Result();
@@ -282,8 +288,8 @@ nn::Result VerifyTaskPolicyConfig(nn::boss::TaskPolicy* pPolicy)
 // 0x0046E108 | nintendogs:bytes [tier A]
 nn::Result GetPrivilegedIpcInstance(nn::boss::detail::Privileged*& pPrivileged)
 {
-    pPrivileged = s_IpcManager.m_IsPrivilegedInitialized ? &s_IpcManager.m_Privileged : 0;
-    if (pPrivileged == 0) {
+    pPrivileged = s_IpcManager.GetPrivileged();
+    if (pPrivileged == NULL) {
         return ChangeBossRetCodeToResult(CODE_NOT_INITIALIZED);
     }
     return nn::Result();

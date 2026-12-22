@@ -64,7 +64,7 @@ public:
     // the link level of the found network of the index (name is ours)
     nn::Result UpdateLinkLevel(u32 index); // 0x00416B98
 
-    bool m_IsValid;    // 0x4
+    u8 m_IsValid;      // 0x4, a flag (read as a byte, not as a bool)
     u8 m_LinkLevel;    // 0x5, of the network (LocalNetwork::GetLinkLevel)
 };
 ASSERT_SIZE(LocalSessionInfo, 0x8);

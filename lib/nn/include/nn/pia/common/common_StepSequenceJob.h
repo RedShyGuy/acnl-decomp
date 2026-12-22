@@ -32,6 +32,12 @@ public:
             // empty (in the original too)
         }
 
+        void Set(StepFunction function, const char* pName)
+        {
+            m_Function = function;
+            m_pName = pName;
+        }
+
         StepFunction m_Function; // 0x04
         const char* m_pName;     // 0x0C
     };
@@ -57,8 +63,7 @@ public:
     template <typename T>
     void SetStep(ExecuteResult (T::*function)(), const char* pName)
     {
-        m_Step.m_Function = static_cast<StepFunction>(function);
-        m_Step.m_pName = pName;
+        m_Step.Set(static_cast<StepFunction>(function), pName);
     }
 
     Step m_Step;               // 0x20

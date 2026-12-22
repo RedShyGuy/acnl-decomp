@@ -2,6 +2,7 @@
 #include <string.h>
 #include "nn/camera/CTR/detail/camera_Camera.h"
 #include "nn/dbg/dbg_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/os/CTR/CTR_Api.h"
 #include "nn/os/os_Api.h"
 #include "nn/srv/srv_Api.h"
@@ -28,10 +29,11 @@ const s32 RETRY_COUNT = 2;
 // (ARMCC loads it from .rodata at 0x0089E90C)
 // returns the result of a command, which is tried again after an error of the I2C bus (a macro in the original, it seems)
 #define RETURN_WITH_RETRY(call)                    \
-    for (s32 i = 0; i < RETRY_COUNT; i++) {        \
+    s32 i;                                         \
+    for (i = 0; i < RETRY_COUNT; i++) {            \
         nn::Result result = call;                  \
         if (result.IsSuccess()) {                  \
-            return nn::Result();                   \
+            break;                                 \
         }                                          \
         if (result == RESULT_STATUS_CHANGED) {     \
             return result;                         \
@@ -40,11 +42,14 @@ const s32 RETRY_COUNT = 2;
             continue;                              \
         }                                          \
         if (result == RESULT_FATAL_1022) {         \
-            break;                                 \
+            return RESULT_FATAL;                   \
         }                                          \
-        if (result.IsFailure()) {                  \
+        if (IsFailure(result)) {                   \
             nndbgPanic();                          \
         }                                          \
+    }                                              \
+    if (i < RETRY_COUNT) {                         \
+        return nn::Result();                       \
     }                                              \
     return RESULT_FATAL
 
@@ -61,7 +66,7 @@ inline void CloseSession(nn::Handle* session)
 }
 
 // replaces the event in *event (the old one is closed)
-inline void ReplaceEvent(nn::Handle* event, nn::Handle newEvent)
+inline void ReplaceEvent(nn::Handle* event, const nn::Handle& newEvent)
 {
     if (event->IsValid()) {
         nn::svc::CloseHandle(*event);
@@ -69,22 +74,12 @@ inline void ReplaceEvent(nn::Handle* event, nn::Handle newEvent)
     }
     *event = newEvent;
 }
-
-inline bool IsInRange(uptr address, uptr begin, size_t size)
-{
-    return begin <= address && address < begin + size;
-}
 } // namespace
-
-// the cameras that were active when the application left
-// 0x0097E820
-CameraSelect s_SleepCamera;
-// 0x0097E821
-bool s_IsInitialized;
 
 // 0x00481998
 nn::Result InitializeBase(nn::Handle* session, const char* name, bool isCheckOnly)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_CAMERA_INITIALIZE);
     if (s_IsInitialized) {
         return RESULT_ALREADY_INITIALIZED;
     }
@@ -94,28 +89,33 @@ nn::Result InitializeBase(nn::Handle* session, const char* name, bool isCheckOnl
         if (result == RESULT_PORT_SESSIONS_FULL) {
             return RESULT_SESSIONS_FULL;
         }
-        nndbgPanic();
+        PanicIfFailed(result);
     }
     if (isCheckOnly) {
         CloseSession(session);
         return nn::Result();
     }
-    for (s32 i = 0; i < RETRY_COUNT; i++) {
+    s32 i;
+    for (i = 0; i < RETRY_COUNT; i++) {
         result = Camera::DriverInitialize();
         if (result.IsSuccess()) {
-            s_IsInitialized = true;
-            return nn::Result();
+            break;
         }
         if (result == RESULT_STATUS_CHANGED) {
             CloseSession(session);
-            return result;
+            return RESULT_STATUS_CHANGED;
         }
         if (result.GetModule() != MODULE_I2C || result == RESULT_DRIVER_UNAVAILABLE) {
-            break;
+            CloseSession(session);
+            return RESULT_FATAL;
         }
     }
-    CloseSession(session);
-    return RESULT_FATAL;
+    if (i >= RETRY_COUNT) {
+        CloseSession(session);
+        return RESULT_FATAL;
+    }
+    s_IsInitialized = true;
+    return nn::Result();
 }
 
 // 0x00131CE8
@@ -128,39 +128,10 @@ void FinalizeBase(nn::Handle* session)
     }
 }
 
-// 0x0012BD6C | fefates:bytes [tier B]
-void ArriveApplication()
-{
-    if (s_IsInitialized) {
-        if (Camera::Activate(s_SleepCamera) == RESULT_STATUS_CHANGED) {
-            Camera::SetSleepCamera(s_SleepCamera);
-        }
-    }
-}
-
-// 0x00131D38 | fefates:bytes [tier B]
-void LeaveApplication()
-{
-    if (!s_IsInitialized) {
-        return;
-    }
-    CameraSelect activated;
-    if (Camera::GetActivatedCamera(&activated).IsFailure()) {
-        return;
-    }
-    CameraSelect sleeping;
-    if (Camera::GetSleepCamera(&sleeping).IsFailure()) {
-        return;
-    }
-    s_SleepCamera = static_cast<CameraSelect>(activated | sleeping);
-    if (Camera::Activate(SELECT_NONE) == RESULT_STATUS_CHANGED) {
-        Camera::SetSleepCamera(SELECT_NONE);
-    }
-}
-
 // 0x0013743C
 nn::Result Activate(nn::camera::CTR::CameraSelect select)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_CAMERA_ACTIVATE);
     RETURN_WITH_RETRY(Camera::Activate(select));
 }
 
@@ -210,8 +181,11 @@ void GetBufferErrorInterruptEvent(nn::Handle* event, nn::camera::CTR::Port port)
 void SetReceiving(nn::Handle* event, void* buffer, nn::camera::CTR::Port port, size_t imageSize, s16 transferUnit)
 {
     uptr address = reinterpret_cast<uptr>(buffer);
-    if (!IsInRange(address, nn::os::GetDeviceMemoryAddress(), nn::os::GetDeviceMemorySize())) {
-        if (!nn::os::CTR::IsWramEnabled() || !IsInRange(address, nn::os::CTR::GetWramAddress(), nn::os::CTR::GetWramSize())) {
+    // the buffer must be in the device memory or in the WRAM
+    if (address < nn::os::GetDeviceMemoryAddress() ||
+        address >= nn::os::GetDeviceMemoryAddress() + nn::os::GetDeviceMemorySize()) {
+        if (!nn::os::CTR::IsWramEnabled() || address < nn::os::CTR::GetWramAddress() ||
+            address >= nn::os::CTR::GetWramAddress() + nn::os::CTR::GetWramSize()) {
             nndbgPanic();
         }
     }

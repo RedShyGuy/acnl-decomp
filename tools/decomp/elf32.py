@@ -5,7 +5,7 @@ Only what the decomp tools need: sections, symbols and REL relocations.
 import struct
 
 SHT_SYMTAB, SHT_REL, SHT_RELA = 2, 9, 4
-STT_FUNC, STT_OBJECT = 2, 1
+STT_FUNC, STT_OBJECT, STT_SECTION = 2, 1, 3
 
 
 class Section:

@@ -112,7 +112,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::WaitLea
     if (GetCurrentMatchmakeSession()->IsLeaveCompleted()) {
         // (a failure was only logged)
         m_CallContext.Reset();
-        SetStep(&JoinSessionJob::CompleteFailure, "LocalMatchJoinSessionJob::CompleteFailure");
+        SetStep(&LocalMatchJoinSessionJob::CompleteFailure, "LocalMatchJoinSessionJob::CompleteFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
@@ -142,7 +142,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::JoinMat
 nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::LeaveMatchmakeSession()
 {
     if (GetCurrentMatchmakeSession()->LeaveAsync(&m_CallContext, m_SessionId).IsFailure()) {
-        SetStep(&JoinSessionJob::CompleteFailure, "LocalMatchJoinSessionJob::CompleteFailure");
+        SetStep(&LocalMatchJoinSessionJob::CompleteFailure, "LocalMatchJoinSessionJob::CompleteFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     SetStep(&LocalMatchJoinSessionJob::WaitLeaveMatchmake, "LocalMatchJoinSessionJob::WaitLeaveMatchmake");
@@ -160,7 +160,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::vf_0x40
 nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::vf_0x3C()
 {
     m_Result = common::RESULT_CANCELED;
-    SetStep(&JoinSessionJob::MeshCleanup, "LocalMatchJoinSessionJob::MeshCleanup");
+    SetStep(&LocalMatchJoinSessionJob::MeshCleanup, "LocalMatchJoinSessionJob::MeshCleanup");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -168,7 +168,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::vf_0x3C
 nn::pia::common::ExecuteResult nn::pia::local::LocalMatchJoinSessionJob::vf_0x38(nn::Result result)
 {
     m_Result = result;
-    SetStep(&JoinSessionJob::MeshCleanup, "LocalMatchJoinSessionJob::MeshCleanup");
+    SetStep(&LocalMatchJoinSessionJob::MeshCleanup, "LocalMatchJoinSessionJob::MeshCleanup");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 

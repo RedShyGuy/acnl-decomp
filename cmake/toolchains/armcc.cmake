@@ -25,6 +25,8 @@ set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES ARMCC_DIR)
 
 set(CMAKE_C_COMPILER "${ARMCC_DIR}/bin/armcc${_exe}")
 set(CMAKE_CXX_COMPILER "${ARMCC_DIR}/bin/armcc${_exe}")
+# the hand-written assembly of the original (*.s)
+set(CMAKE_ASM_COMPILER "${ARMCC_DIR}/bin/armasm${_exe}")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
 # The options of the original as far as they are known (docs/armcc_roadmap.md has the measurements):
@@ -41,3 +43,4 @@ set(DECOMP_ARMCC_FLAGS
 set(_flags "${DECOMP_ARMCC_FLAGS} -J\"${ARMCC_DIR}/include\"")
 set(CMAKE_C_FLAGS_INIT "${_flags} --c99")
 set(CMAKE_CXX_FLAGS_INIT "${_flags} --cpp --no_exceptions --rtti")
+set(CMAKE_ASM_FLAGS_INIT "--cpu=MPCore --fpu=VFPv2 --apcs=/hardfp/interwork --debug")

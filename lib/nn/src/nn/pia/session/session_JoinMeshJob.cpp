@@ -149,7 +149,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::WaitRequestAck()
 nn::pia::common::ExecuteResult nn::pia::session::JoinMeshJob::CompleteProcess()
 {
     if (m_pCallContext != NULL) {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
         m_pCallContext = NULL;
     }
     m_Phase = PHASE_COMPLETED;

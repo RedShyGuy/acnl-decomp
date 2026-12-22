@@ -124,7 +124,7 @@ void Initialize()
     detail::InitializeSharedMemory();
     detail::InitializeStackMemory();
     detail::InitializeThreadEnvrionment();
-    CTR::MPCore::InitializeDeviceAddress();
+    CTR::MPCore::InitializeDeviceAddressEntry();
 }
 
 // 0x0013E878 | nintendogs:callgraph [tier A]

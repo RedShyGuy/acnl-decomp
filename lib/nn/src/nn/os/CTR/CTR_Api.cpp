@@ -2,6 +2,7 @@
 #include "nn/applet/CTR/CTR_Api.h"
 #include "nn/applet/CTR/detail/detail_Api.h"
 #include "nn/dbg/dbg_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/os/os_ThreadLocalRegion.h"
 #include <stdlib.h>
 // ARM C++ runtime: the default unexpected handler (Thumb code at 0x001007A4, reached through the
@@ -41,6 +42,7 @@ void DefaultTerminateHandler()
 
 bool IsTargetPlatformSnake()
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_OS_RUN_ON_SNAKE);
     nn::ptm::CTR::TargetPlatform platform;
     if (nn::applet::CTR::detail::GetTargetPlatform(&platform).IsFailure()) {
         nndbgPanic();
@@ -79,9 +81,13 @@ bool IsRunningAsExtApplication()
     if (!nn::applet::CTR::IsInitialized()) {
         nndbgPanic();
     }
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_OS_EXT_APPLICATION);
     nn::applet::CTR::ApplicationRunningMode mode;
-    if (nn::applet::CTR::detail::GetApplicationRunningMode(&mode).IsSuccess() &&
-        (mode == RUNNING_MODE_EXT_A || mode == RUNNING_MODE_EXT_B)) {
+    nn::Result result = nn::applet::CTR::detail::GetApplicationRunningMode(&mode);
+    if (result.IsFailure()) {
+        return false;
+    }
+    if (mode == RUNNING_MODE_EXT_A || mode == RUNNING_MODE_EXT_B) {
         return true;
     }
     return false;

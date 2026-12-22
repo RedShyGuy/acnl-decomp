@@ -59,15 +59,17 @@ bool nn::pia::transport::ResendingMessageManager::StopResending(unsigned int ack
     if (ackId == 0) {
         return false;
     }
+    bool isStopped = false;
     for (u32 i = 0; i < m_MessageNumMax; i++) {
         if (m_pAckIds[i] == ackId) {
             m_pAckIds[i] = 0;
             m_pTimeouts[i] = 0;
             m_pSendTimes[i] = 0;
-            return true;
+            isStopped = true;
+            break;
         }
     }
-    return false;
+    return isStopped;
 }
 
 // 0x0045CA08 | fefates:bytes [tier B]
@@ -244,10 +246,11 @@ bool nn::pia::transport::ResendingMessageManager::CheckNowResending(unsigned int
 // 0x00736750 | fefates:bytes [tier B]
 u32 nn::pia::transport::ResendingMessageManager::ExtractAckIdFromMessage(const unsigned char* pData, unsigned int size) const
 {
-    if (size < sizeof(u32)) {
-        return 0;
+    u32 ackId = 0;
+    if (size >= sizeof(u32)) {
+        ackId = common::deserializeU32(pData + size - sizeof(u32));
     }
-    return common::deserializeU32(pData + size - sizeof(u32));
+    return ackId;
 }
 
 } // namespace transport

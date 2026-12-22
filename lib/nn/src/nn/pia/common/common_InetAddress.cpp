@@ -68,7 +68,10 @@ s64 nn::pia::common::InetAddress::GetKey() const
 // 0x007318A4 | fefates:bytes [tier B]
 bool nn::pia::common::InetAddress::IsValid() const
 {
-    return m_Address != 0 && m_Port != 0;
+    if (!IsValidAddress()) {
+        return false;
+    }
+    return m_Port != 0;
 }
 
 // 0x007318C4 | fefates:bytes [tier B]

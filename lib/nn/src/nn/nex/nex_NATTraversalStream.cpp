@@ -11,8 +11,8 @@ void nn::nex::NATTraversalStream::ProcessPayload(const nn::nex::InetAddress* pAd
 {
     StationURL url;
     url.SetInetAddress(pAddress);
-    url.SetParamValue(L"stream", sourceType);
-    url.SetParamValue(L"sid", sourcePort);
+    url.SetParamValue(StationURL::KEY_STREAM_TYPE, sourceType);
+    url.SetParamValue(StationURL::KEY_STREAM_ID, sourcePort);
     if (m_pEngine != NULL) {
         m_pEngine->ProcessProbe(url, pPayload->m_pData + pPayload->m_HeaderSize, pPayload->m_ContentSize);
     }

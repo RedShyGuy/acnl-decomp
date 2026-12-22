@@ -103,7 +103,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CompleteFailu
 // 0x004380D0
 nn::pia::common::ExecuteResult nn::pia::session::CreateSessionJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     Mesh::s_pInstance->m_IsMonitoringDataSent = false;
     Mesh::s_pInstance->SendMonitoringData(false);

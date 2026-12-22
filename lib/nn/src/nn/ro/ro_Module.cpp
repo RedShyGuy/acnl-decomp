@@ -6,13 +6,21 @@
 #include "nn/svc/svc_Api.h"
 #include <string.h>
 
+// the end of the program in memory (the end of its data, aligned to a page): a symbol of the linker, so ARMCC
+// cannot fold it into constants (the name is ours)
+// 0x00AFA000
+extern "C" u8 __program_end__[];
+
 namespace nn {
 namespace ro {
 namespace detail {
 namespace {
-// ldr:ro maps heap memory (from HEAP_ADDRESS on) behind the program (from PROGRAM_END on)
+// ldr:ro maps heap memory (from HEAP_ADDRESS on) behind the program (from the end of the program on)
 const uptr HEAP_ADDRESS = 0x08000000;
-const uptr PROGRAM_END = 0x00AFA000;
+inline uptr GetProgramEnd()
+{
+    return reinterpret_cast<uptr>(__program_end__);
+}
 const size_t PAGE_SIZE = 0x1000;
 
 inline uptr AlignUp(uptr value, uptr alignment)
@@ -30,8 +38,8 @@ void BreakUnloadRo(const void* data, size_t size)
 // 0x0013E97C (name is ours)
 uptr ToLoadAddress(uptr address)
 {
-    if (address >= PROGRAM_END) {
-        address += HEAP_ADDRESS - PROGRAM_END;
+    if (address >= GetProgramEnd()) {
+        address += HEAP_ADDRESS - GetProgramEnd();
     }
     return address;
 }
@@ -253,7 +261,7 @@ Module* Module::Load(const void* cro, size_t croSize, void* buffer, size_t buffe
     uptr address = reinterpret_cast<uptr>(cro);
     uptr mapped = address;
     if (address >= detail::HEAP_ADDRESS) {
-        mapped = address - (detail::HEAP_ADDRESS - detail::PROGRAM_END);
+        mapped = address - (detail::HEAP_ADDRESS - detail::GetProgramEnd());
     }
     // .data, then .bss in buffer
     size_t dataSize = detail::AlignUp(file->m_DataSize, 4);
@@ -344,10 +352,5 @@ bool Module::DoInitialize()
     return true;
 }
 
-// 0x0034CF54 (name is ours)
-void Module::GetRegionInfo(RegionInfo* info) const
-{
-    detail::MakeRegionInfo(info, this);
-}
 } // namespace ro
 } // namespace nn

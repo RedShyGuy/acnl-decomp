@@ -138,10 +138,7 @@ nn::pia::common::Packet::~Packet()
 int nn::pia::common::Packet::GetPacketNumInNetwork() const
 {
     int num = pead::CountOnes(m_DestinationBitmap);
-    if (num <= 1) {
-        num = 1;
-    }
-    return num;
+    return num > 1 ? num : 1;
 }
 
 // 0x0073338C | fefates:bytes [tier B]

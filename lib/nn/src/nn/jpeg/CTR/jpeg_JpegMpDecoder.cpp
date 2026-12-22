@@ -8,6 +8,14 @@ namespace CTR {
 namespace {
 const s8 ERROR_INVALID_PARAMETER = -2;
 const s8 ERROR_NO_MP = -33;
+
+// keeps the first error
+inline void SetError(JpegMpDecoderContext* context, s8 error)
+{
+    if (context->m_Error == 0) {
+        context->m_Error = error;
+    }
+}
 } // namespace
 
 // 0x0046FF70 | nintendogs:bytes [tier B]
@@ -143,10 +151,14 @@ size_t nn::jpeg::CTR::JpegMpDecoder::StartJpegDecoder(void* dst, size_t dstSize,
         return 0;
     }
     JpegMpDecoderContext* context = m_Work;
-    size_t size = 0;
-    if (detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth, maxHeight, format, isThumbnail, false, &m_Settings)) {
+    size_t size;
+    if (!detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth, maxHeight, format, isThumbnail, false, &m_Settings)) {
+        size = 0;
+    } else {
         detail::Mel_JPEGDecodeFast(context);
-        if (context->m_Error == 0) {
+        if (context->m_Error != 0) {
+            size = 0;
+        } else {
             size = GetDstBufferSize(context->m_Stride, context->m_AlignedHeight, format);
         }
     }
@@ -170,11 +182,8 @@ size_t nn::jpeg::CTR::JpegMpDecoder::StartJpegDecoderShrink(void* dst, size_t ds
     JpegMpDecoderContext* context = m_Work;
     size_t size = 0;
     // a scale down by 2, 4, 8 or 16 of a size that divides
-    const u32 mask = (1 << shrink) - 1;
-    if (shrink - 1 >= 4 || (mask & maxWidth) || (mask & maxHeight)) {
-        if (context->m_Error == 0) {
-            context->m_Error = ERROR_INVALID_PARAMETER;
-        }
+    if (shrink - 1 >= 4 || (((1 << shrink) - 1) & maxWidth) || (((1 << shrink) - 1) & maxHeight)) {
+        SetError(context, ERROR_INVALID_PARAMETER);
     } else if (detail::InitializeJpegMpDecoderContext(context, dst, dstSize, src, srcSize, maxWidth >> shrink, maxHeight >> shrink, format, isThumbnail, false,
                                                       &m_Settings)) {
         context->m_Shrink = shrink;

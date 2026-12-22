@@ -711,8 +711,11 @@ def source_variables():
                 if st.startswith('template'):
                     continue                      # an explicit instantiation (a function)
                 # a brace before "=" is a function body, after it an initializer list
-                if '{' in st.split('=')[0] or st.startswith('extern "C"'):
+                # (a C function; "extern "C" u8 s[];" is data: a symbol of the linker)
+                if '{' in st.split('=')[0] or (st.startswith('extern "C"') and '(' in st):
                     continue
+                if st.startswith('extern "C" '):
+                    st = st[len('extern "C" '):]
                 # "extern const u8 s_Blob[];": data that is not in the source (e.g. a firmware
                 # image in .rodata); the declaration names the address
                 if st.startswith('extern '):

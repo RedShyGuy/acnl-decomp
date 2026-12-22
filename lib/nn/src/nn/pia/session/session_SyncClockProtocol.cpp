@@ -44,7 +44,7 @@ nn::Result nn::pia::session::SyncClockProtocol::UpdateProtocolEvent(const nn::pi
         return common::RESULT_INVALID_STATE;
     }
     StationIndex stationIndex = event.m_StationIndex;
-    if (stationIndex > STATION_INDEX_MAX || stationIndex == m_LocalStationIndex) {
+    if (stationIndex >= STATION_NUM_MAX || stationIndex == m_LocalStationIndex) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     Mesh* pMesh = Mesh::s_pInstance;
@@ -83,7 +83,7 @@ void nn::pia::session::SyncClockProtocol::Cleanup()
 // 0x004394B4 slot 0x10
 nn::Result nn::pia::session::SyncClockProtocol::Startup(nn::pia::StationIndex localStationIndex)
 {
-    if (localStationIndex > STATION_INDEX_MAX) {
+    if (localStationIndex >= STATION_NUM_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     if (m_LocalStationIndex != STATION_INDEX_UNIDENTIFIED) {
@@ -166,7 +166,7 @@ nn::Result nn::pia::session::SyncClockProtocol::Dispatch()
 // 0x0043976C | fefates:callgraph
 nn::Result nn::pia::session::SyncClockProtocol::response(nn::pia::StationIndex stationIndex, unsigned long long requestTime)
 {
-    if (stationIndex > STATION_INDEX_MAX) {
+    if (stationIndex >= STATION_NUM_MAX) {
         return common::RESULT_INVALID_ARGUMENT;
     }
     transport::PacketHandler* pPacketHandler = m_pPacketHandler;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "nn/nex/nex_Debug.h"
 #include "nn/nex/nex_StateMachine.h"
 #include "nn/nex/nex_StateMachine_QEvent.h"
 
@@ -18,7 +19,7 @@ public:
     // 0x003D7560 (deleting dtor)
     virtual ~Operation()
     {
-        // nothing to do
+        NEX_DEBUG_ONLY();
     }
     virtual u32 GetType() const { return GetTypeImpl(); } // 0x0072EA80 slot 0x08
     virtual u32 GetTypeImpl() const = 0; // slot 0x0C

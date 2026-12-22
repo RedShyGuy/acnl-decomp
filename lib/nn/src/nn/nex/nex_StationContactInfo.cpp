@@ -9,8 +9,8 @@ nn::nex::StationContactInfo::StationContactInfo(const nn::nex::qList<nn::nex::St
     m_Rvcid = 0;
     for (qList<StationURL>::const_iterator it = urls.begin(); it != urls.end(); ++it) {
         const StationURL& url = *it;
-        if (url.GetParamValue(L"RVCID", 0) != 0) {
-            u32 rvcid = url.GetParamValue(L"RVCID", 0);
+        if (url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) != 0) {
+            u32 rvcid = url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
             if (m_Rvcid != 0 && m_Rvcid != rvcid) {
                 continue;
             }
@@ -33,7 +33,7 @@ void nn::nex::StationContactInfo::SortAndFilterTarget(nn::nex::StationContactInf
     bool isSameNAT = false;
     u32 publicCount = 0;
     for (qList<StationURL>::iterator itTarget = target.m_URLs.begin(); itTarget != target.m_URLs.end() && !isSameNAT; ++itTarget) {
-        if (!(itTarget->GetParamValue(L"type", 0) & StationURL::TYPE_PUBLIC)) {
+        if (!(itTarget->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
             continue;
         }
         for (qList<StationURL>::const_iterator it = m_URLs.begin(); it != m_URLs.end() && !isSameNAT; ++it) {
@@ -49,13 +49,13 @@ void nn::nex::StationContactInfo::SortAndFilterTarget(nn::nex::StationContactInf
     qList<StationURL> urls;
     if (isSameNAT) {
         for (qList<StationURL>::iterator it = target.m_URLs.begin(); it != target.m_URLs.end(); ++it) {
-            if (!(it->GetParamValue(L"type", 0) & StationURL::TYPE_PUBLIC)) {
+            if (!(it->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
                 urls.push_back(*it);
             }
         }
     }
     for (qList<StationURL>::iterator it = target.m_URLs.begin(); it != target.m_URLs.end(); ++it) {
-        if (it->GetParamValue(L"type", 0) & StationURL::TYPE_PUBLIC) {
+        if (it->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC) {
             urls.push_back(*it);
         }
     }

@@ -421,7 +421,7 @@ void nn::snd::CTR::VoiceImpl::Start()
 // 0x00466F84 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::VoiceImpl::SetPitch(float pitch)
 {
-    m_Pitch = (pitch < 0.0f) ? 0.0f : pitch;
+    m_Pitch = (pitch >= 0.0f) ? pitch : 0.0f;
     m_DirtyFlags |= DIRTY_RATE;
 }
 
@@ -456,6 +456,12 @@ nn::snd::CTR::VoiceImpl::VoiceImpl(int id) : m_Id(id)
     m_Lock.Initialize();
     m_SyncCount = 1;
     m_DirtyFlags |= DIRTY_SYNC_COUNT;
+}
+
+// 0x007370F4 (name is ours)
+u32 nn::snd::CTR::VoiceImpl::GetPlayPosition() const
+{
+    return m_PlayPosition;
 }
 
 } // namespace CTR

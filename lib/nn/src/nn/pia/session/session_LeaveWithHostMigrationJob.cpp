@@ -29,7 +29,7 @@ nn::pia::common::ExecuteResult nn::pia::session::LeaveWithHostMigrationJob::Clea
     Mesh::s_pInstance->CleanupStatus();
     if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
         m_pCallContext = NULL;
     }

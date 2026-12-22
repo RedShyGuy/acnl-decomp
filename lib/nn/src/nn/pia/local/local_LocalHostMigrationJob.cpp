@@ -160,7 +160,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitAllCli
     if (LocalNetwork::s_pInstance->m_pNetworkManager->IsWaitingUpdateSessionAckMessage()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
@@ -205,7 +205,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalHostMigrationJob::WaitConnec
     case common::CallContext::STATE_CALL_IN_PROGRESS:
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     case common::CallContext::STATE_CALL_SUCCESS:
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
         m_pCallContext = NULL;
         GetMigrationManager()->m_State = LocalMigrationManager::MIGRATION_STATE_NONE;
         GetMigrationManager()->m_MigrationResult = LocalMigrationManager::MIGRATION_RESULT_CONNECTED;

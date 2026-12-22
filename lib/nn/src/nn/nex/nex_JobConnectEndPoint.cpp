@@ -121,8 +121,8 @@ void nn::nex::JobConnectEndPoint::TryNextURL()
         if (!RootTransport::GetInstance()->GetRouter()->m_pStream->m_RoutingTable.Find(*pAddress, via) &&
             (!m_IsRouting || ByteSwap32(m_pManager->m_Address.m_SockAddr.m_Address) == 0)) {
             StationURL& url = *m_CurrentURL;
-            if ((g_UsesNATTraversalForRelay && url.GetParamValue(L"R", 0) != 0) ||
-                ((url.GetParamValue(L"type", 0) & StationURL::TYPE_BEHIND_NAT) && (url.GetParamValue(L"type", 0) & StationURL::TYPE_PUBLIC))) {
+            if ((g_UsesNATTraversalForRelay && url.GetParamValue(StationURL::KEY_RELAY, 0) != 0) ||
+                ((url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_BEHIND_NAT) && (url.GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC))) {
                 SetStepInline(&JobConnectEndPoint::StartNATTraversal, "");
                 return;
             }
@@ -210,10 +210,10 @@ void nn::nex::JobConnectEndPoint::CancelledJob()
 void nn::nex::JobConnectEndPoint::SucceededJob()
 {
     ReportNATTraversalResult(true);
-    if (m_CurrentURL->GetParamValue(L"CID", 0) != 0) {
+    if (m_CurrentURL->GetParamValue(StationURL::KEY_CONNECTION_ID, 0) != 0) {
         // the end point gets the connection id of the URL
         EndPoint* pEndPoint = m_pEndPoint;
-        u32 connectionId = m_CurrentURL->GetParamValue(L"CID", 0);
+        u32 connectionId = m_CurrentURL->GetParamValue(StationURL::KEY_CONNECTION_ID, 0);
         if (pEndPoint->m_pStream != NULL) {
             if (pEndPoint->m_ConnectionId != 0) {
                 pEndPoint->m_pStream->UnregisterConnectionID(pEndPoint->m_ConnectionId, pEndPoint);
@@ -400,8 +400,8 @@ void nn::nex::JobConnectEndPoint::ReportNATTraversalResult(bool isSucceeded)
     NATTraversalEngine* pEngine = Network::GetInstance()->m_pNATTraversalEngine;
     u32 rvcid = 0;
     for (qList<StationURL>::iterator it = m_URLs.begin(); it != m_URLs.end(); ++it) {
-        if (it->GetParamValue(L"RVCID", 0) != 0) {
-            rvcid = it->GetParamValue(L"RVCID", 0);
+        if (it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) != 0) {
+            rvcid = it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
             break;
         }
     }

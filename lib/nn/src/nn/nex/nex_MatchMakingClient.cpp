@@ -1,4 +1,5 @@
 #include "nn/nex/nex_MatchMakingClient.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/nex/nex_AnyGatheringAdapter.h"
 #include "nn/nex/nex_DynamicGathering.h"
 #include "nn/nex/nex_GameSession.h"
@@ -85,6 +86,7 @@ bool nn::nex::MatchMakingClient::FindBySingleID(nn::nex::ProtocolCallContext* pC
 // 0x003870D0
 nn::nex::MatchMakingClient::MatchMakingClient() : ServiceClient(SERVICE_CLIENT_ID), m_Protocol(0), m_ExtProtocol(0)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NEX_MATCH_MAKING_CLIENT);
     m_Protocol.m_ProtocolId = PROTOCOL_ID;
     m_ExtProtocol.m_ProtocolId = EXT_PROTOCOL_ID;
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);

@@ -40,7 +40,8 @@ void nn::pia::inet::JoinMeshJob::CleanupImpl()
 bool nn::pia::inet::JoinMeshJob::StartupImpl()
 {
     Reset(true);
-    // (both branches of the original, with and without the NAT session, set this step)
+    // (the original tests NexFacade::s_IsNatSessionSkipped here and sets this same step in both branches
+    // with different code; what told the branches apart is not known, and the same two branches merge)
     SetStep(&JoinMeshJob::StartConnectingToHost, "JoinMeshJob::StartConnectingToHost");
     common::g_SessionBeginMonitoringContent.m_Unknown0x58 = NexFacade::s_pInstance->m_Unknown0x10;
     return true;

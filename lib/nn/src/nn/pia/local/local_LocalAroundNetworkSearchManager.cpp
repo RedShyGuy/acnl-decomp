@@ -79,7 +79,7 @@ void nn::pia::local::LocalAroundNetworkSearchManager::EndSendMessage()
 {
     common::CriticalSection::ScopedLock lock(m_CriticalSection);
     m_CommandDestinationBitmap = 0;
-    for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
+    for (int i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         m_Statuses[i].m_DestinationBitmap = 0;
     }
 }
@@ -321,7 +321,7 @@ void nn::pia::local::LocalAroundNetworkSearchManager::Cleanup()
     m_CommandVersion = 0;
     m_CommandDestinationBitmap = 0;
     m_StatusVersion = 0;
-    for (u32 i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
+    for (int i = 0; i < AROUND_NETWORK_STATUS_NUM; i++) {
         ClearStatus(m_Statuses[i]);
     }
     if (common::IsValidPointer(m_pSearchJob)) {

@@ -68,12 +68,12 @@ bool g_UsesEncryption = true;
 bool g_UsesSecureChecksum = true;
 // 0x0096C928 (name is ours)
 bool g_UsesP2PChecksum = true;
+// 0x0096C9A0 (name is ours)
+u32 g_P2PChecksumKeyLength = 0;
 // 0x0096C9A4 (name is ours)
 s32 g_CompressionWindowBits = -1;
 // 0x0096C9A8 (name is ours)
 s32 g_CompressionMemoryLevel = -1;
-// 0x0096C9A0 (name is ours)
-u32 g_P2PChecksumKeyLength = 0;
 // 0x00AE0478 (name is ours)
 u8 g_P2PChecksumKey[32];
 

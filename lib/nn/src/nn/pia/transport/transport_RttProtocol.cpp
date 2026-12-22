@@ -107,7 +107,7 @@ void nn::pia::transport::RttProtocol::Cleanup()
 nn::Result nn::pia::transport::RttProtocol::Startup(nn::pia::StationIndex stationIndex)
 {
     if (common::IsValidPointer(m_pCalculators)) {
-        if (stationIndex > STATION_INDEX_MAX) {
+        if (stationIndex >= STATION_NUM_MAX) {
             return common::RESULT_INVALID_ARGUMENT;
         }
         if (m_LocalStationIndex == STATION_INDEX_UNIDENTIFIED) {

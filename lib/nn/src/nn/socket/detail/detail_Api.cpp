@@ -15,17 +15,17 @@ const u32 TRANSFER_MEMORY_MY_PERMISSION = 0;
 const u32 TRANSFER_MEMORY_OTHER_PERMISSION = 3;
 } // namespace
 
-// 0x00AEE7C4
-nn::os::TransferMemoryBlock s_TransferMemory;
 // 0x0097F074
 bool s_IsControlSessionInitialized;
 // 0x0097F078
 nn::os::ipc::Session s_ControlSession;
-// 0x00AEE7E4
-SessionPoolAuto s_SessionPool;
 // [0]: a privileged session (GetHostId uses it if it is open)
 // 0x0097F07C
 nn::os::ipc::Session s_PrivilegedSessions[2];
+// 0x00AEE7C4
+nn::os::TransferMemoryBlock s_TransferMemory;
+// 0x00AEE7E4
+SessionPoolAuto s_SessionPool;
 
 namespace {
 // a session of the pool for one call; given back by the destructor (name is ours)

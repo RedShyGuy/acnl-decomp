@@ -207,7 +207,8 @@ nn::Result CloseApplicationCore(const unsigned char* pParameter, unsigned int si
     }
     nn::err::CTR::ThrowFatalErrAllIfFailure(result);
     SetInactive();
-    nn::svc::ExitProcess();
+    nn::svc::detail::ExitProcess();
+    return result;
 }
 
 // 0x0012B908 | fefates:bytes [tier B]
@@ -219,10 +220,11 @@ nn::Result PrepareToJumpApplication(nn::applet::CTR::AppJumpType type, unsigned 
         result = APPLET::PrepareToDoApplicationJump(type, titleId, mediaType);
         DisconnectAndUnlock();
         if (!IsBusy(result)) {
-            return result;
+            break;
         }
         WaitToRetry();
     }
+    return result;
 }
 
 // 0x0012B9A4 | nintendogs:bytes [tier A]

@@ -24,7 +24,8 @@ void FinalizeInit()
         s_InitInitializeCount--;
     }
     if (s_InitInitializeCount == 0) {
-        if (FinalizeBase(&s_InitSession).IsSuccess()) {
+        nn::Result result = FinalizeBase(&s_InitSession);
+        if (result.IsSuccess()) {
             s_Session = INVALID_HANDLE;
             s_SysSession = INVALID_HANDLE;
         }

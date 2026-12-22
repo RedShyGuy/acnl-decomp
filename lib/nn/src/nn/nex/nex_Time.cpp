@@ -9,7 +9,7 @@ bool SystemClock::s_IsInitialized = false;
 // 0x0096C91A (name is ours)
 bool SystemClock::s_IsMonotonic = false;
 // 0x0096C939 (name is ours)
-bool SystemClock::s_IsTickClock = true;
+bool SystemClock::s_IsTickClock = false;
 // 0x0096C978 (name is ours)
 TimeSource* SystemClock::s_pTimeSource = NULL;
 // 0x0096CAA8 (name is ours)

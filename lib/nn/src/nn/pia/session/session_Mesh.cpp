@@ -99,7 +99,7 @@ nn::pia::session::Mesh* nn::pia::session::Mesh::s_pInstance;
 // 0x00447BCC | fefates:callgraph
 nn::Result nn::pia::session::Mesh::CreateMesh(nn::pia::common::CallContext* pCallContext)
 {
-    if ((pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) || m_IsJoined ||
+    if ((pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) || m_IsJoined == true ||
         transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
         return common::RESULT_INVALID_STATE;
     }
@@ -117,7 +117,6 @@ nn::Result nn::pia::session::Mesh::CreateMesh(nn::pia::common::CallContext* pCal
 nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRelayRouteNetwork)
 {
     transport::Transport* pTransport = transport::Transport::s_pInstance;
-    transport::NetworkFactory* pFactory = setting.m_pNetworkFactory;
     m_MeshProtocolId = pTransport->m_ProtocolManager.CreateProtocol<MeshProtocol>(transport::PROTOCOL_TYPE_MESH, 0);
     m_pStationProtocol = transport::StationProtocolManager::s_pInstance->GetStationProtocol();
     m_pMeshProtocol = pTransport->m_ProtocolManager.GetProtocol<MeshProtocol>(m_MeshProtocolId, transport::PROTOCOL_TYPE_MESH);
@@ -141,13 +140,13 @@ nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRel
 
     // the jobs
     if (m_pCreateMeshJob == NULL) {
-        m_pCreateMeshJob = pFactory->CreateCreateMeshJob();
+        m_pCreateMeshJob = setting.m_pNetworkFactory->CreateCreateMeshJob();
     }
     if (m_pJoinMeshJob == NULL) {
-        m_pJoinMeshJob = pFactory->CreateJoinMeshJob();
+        m_pJoinMeshJob = setting.m_pNetworkFactory->CreateJoinMeshJob();
     }
     if (m_pLeaveMeshJob == NULL) {
-        m_pLeaveMeshJob = pFactory->CreateLeaveMeshJob();
+        m_pLeaveMeshJob = setting.m_pNetworkFactory->CreateLeaveMeshJob();
     }
     if (m_pProcessJoinRequestJob == NULL) {
         m_pProcessJoinRequestJob = new ProcessJoinRequestJob();
@@ -162,7 +161,7 @@ nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRel
         m_pProcessDestroyMeshJob = new ProcessDestroyMeshJob();
     }
     if (m_pSignatureSettingStorage == NULL) {
-        m_pSignatureSettingStorage = pFactory->CreateSignatureSettingStorage();
+        m_pSignatureSettingStorage = setting.m_pNetworkFactory->CreateSignatureSettingStorage();
     }
     m_RelayMode = setting.m_RelayMode;
     if (m_RelayMode == MODE_1 || m_RelayMode == MODE_2) {
@@ -181,23 +180,23 @@ nn::Result nn::pia::session::Mesh::Initialize(const Setting& setting, bool isRel
         transport::Transport::s_pInstance->m_pRelayRouteManager = NULL;
         m_pRelayRouteManageJob = NULL;
     }
-    m_HostMigrationMode = pFactory->GetHostMigrationMode();
+    m_HostMigrationMode = setting.m_pNetworkFactory->GetHostMigrationMode();
     if (m_HostMigrationMode == MODE_1 || m_HostMigrationMode == MODE_2) {
-        m_pProcessHostMigrationJob = pFactory->CreateProcessHostMigrationJob();
-        m_pLeaveWithHostMigrationJob = pFactory->CreateLeaveWithHostMigrationJob();
+        m_pProcessHostMigrationJob = setting.m_pNetworkFactory->CreateProcessHostMigrationJob();
+        m_pLeaveWithHostMigrationJob = setting.m_pNetworkFactory->CreateLeaveWithHostMigrationJob();
     } else {
         m_pProcessHostMigrationJob = NULL;
         m_pLeaveWithHostMigrationJob = NULL;
     }
     if (m_pKickoutManageJob == NULL) {
-        m_pKickoutManageJob = pFactory->CreateKickoutManageJob();
+        m_pKickoutManageJob = setting.m_pNetworkFactory->CreateKickoutManageJob();
     }
     if (m_pMissingStationHandler == NULL) {
-        m_pMissingStationHandler = pFactory->CreateMissingStationHandler();
+        m_pMissingStationHandler = setting.m_pNetworkFactory->CreateMissingStationHandler();
     }
     pTransport->SetKeepAliveInterval(KEEP_ALIVE_INTERVAL_MSEC);
     if (m_pMonitoringDataSender == NULL) {
-        m_pMonitoringDataSender = pFactory->CreateMonitoringDataSender();
+        m_pMonitoringDataSender = setting.m_pNetworkFactory->CreateMonitoringDataSender();
     }
     pTransport->SetState(nn::Result());
     pTransport->m_IsUsingStationIdTable = false;
@@ -271,7 +270,7 @@ nn::Result nn::pia::session::Mesh::DestroyMesh(nn::pia::common::CallContext* pCa
         Cleanup();
         if (pCallContext != NULL) {
             pCallContext->InitiateCall();
-            pCallContext->SignalSuccess(nn::Result());
+            pCallContext->SignalSuccess(nn::SuccessResult());
         }
     }
     return nn::Result();
@@ -297,7 +296,7 @@ void nn::pia::session::Mesh::SetJoined(bool isJoined)
 nn::Result nn::pia::session::Mesh::joinMeshCore(const nn::pia::transport::StationConnectionInfo& info, nn::pia::common::CallContext* pCallContext)
 {
     nn::Result result = common::RESULT_INVALID_STATE;
-    if (m_IsJoined || transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
+    if (m_IsJoined == true || transport::StationManager::s_pInstance->m_pLocalStation != NULL) {
         return result;
     }
     if (pCallContext != NULL && pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
@@ -386,6 +385,7 @@ void nn::pia::session::Mesh::CleanupStatus()
 // 0x00448878 (name is ours)
 nn::Result nn::pia::session::Mesh::JoinMeshAsync(const nn::pia::transport::StationConnectionInfo& info)
 {
+    nn::Result result;
     if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
@@ -393,7 +393,7 @@ nn::Result nn::pia::session::Mesh::JoinMeshAsync(const nn::pia::transport::Stati
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = joinMeshCore(info, &m_CallContext);
+    result = joinMeshCore(info, &m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_JOIN;
     }
@@ -470,6 +470,7 @@ void nn::pia::session::Mesh::FixConnectedId(nn::pia::StationIndex stationIndex)
 // 0x00448B88 | fefates:callgraph
 nn::Result nn::pia::session::Mesh::LeaveMeshAsync()
 {
+    nn::Result result;
     if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
@@ -477,7 +478,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshAsync()
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = LeaveMesh(&m_CallContext);
+    result = LeaveMesh(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_LEAVE;
     }
@@ -495,6 +496,7 @@ nn::Result nn::pia::session::Mesh::SetupProtocols()
 // 0x00448C00 | fefates:callgraph
 nn::Result nn::pia::session::Mesh::CreateMeshAsync()
 {
+    nn::Result result;
     if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
@@ -502,7 +504,7 @@ nn::Result nn::pia::session::Mesh::CreateMeshAsync()
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = CreateMesh(&m_CallContext);
+    result = CreateMesh(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_CREATE;
     }
@@ -558,6 +560,7 @@ void nn::pia::session::Mesh::NoticeMeshEvent(nn::pia::session::Mesh::EventType t
 // 0x00448DF0 | fefates:callgraph
 nn::Result nn::pia::session::Mesh::DestroyMeshAsync()
 {
+    nn::Result result;
     if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
@@ -565,7 +568,7 @@ nn::Result nn::pia::session::Mesh::DestroyMeshAsync()
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = DestroyMesh(&m_CallContext);
+    result = DestroyMesh(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_DESTROY;
     }
@@ -684,11 +687,11 @@ nn::Result nn::pia::session::Mesh::GetLeaveMeshAsyncResult() const
 // 0x004491A8 (name is ours)
 nn::Result nn::pia::session::Mesh::CancelJoinMeshAsync()
 {
-    if (m_AsyncType != ASYNC_TYPE_JOIN || m_CallContext.GetState() != common::CallContext::STATE_CALL_IN_PROGRESS) {
-        return common::RESULT_INVALID_STATE;
+    if (m_AsyncType == ASYNC_TYPE_JOIN && m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        m_CallContext.Cancel();
+        return nn::Result();
     }
-    m_CallContext.Cancel();
-    return nn::Result();
+    return common::RESULT_INVALID_STATE;
 }
 
 // 0x004491D8 | fefates:bytes [tier B]
@@ -899,7 +902,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigration(nn::pia::common::C
         Cleanup();
         if (pCallContext != NULL) {
             pCallContext->InitiateCall();
-            pCallContext->SignalSuccess(nn::Result());
+            pCallContext->SignalSuccess(nn::SuccessResult());
         }
     }
     return nn::Result();
@@ -924,6 +927,7 @@ void nn::pia::session::Mesh::ClearIdentificationCallback()
 // 0x00449770 (name is ours)
 nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigrationAsync()
 {
+    nn::Result result;
     if (m_CallContext.GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_ARGUMENT;
     }
@@ -931,7 +935,7 @@ nn::Result nn::pia::session::Mesh::LeaveMeshWithHostMigrationAsync()
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = LeaveMeshWithHostMigration(&m_CallContext);
+    result = LeaveMeshWithHostMigration(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_LEAVE_WITH_HOST_MIGRATION;
     }
@@ -1105,7 +1109,7 @@ nn::Result nn::pia::session::Mesh::LeaveMesh(nn::pia::common::CallContext* pCall
     if (!m_IsJoined) {
         if (pCallContext != NULL) {
             pCallContext->InitiateCall();
-            pCallContext->SignalSuccess(nn::Result());
+            pCallContext->SignalSuccess(nn::SuccessResult());
         }
         return nn::Result();
     }

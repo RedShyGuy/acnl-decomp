@@ -34,9 +34,7 @@ nn::nex::BandwidthCounter& nn::nex::BandwidthCounter::operator+=(unsigned int si
 {
     m_Count++;
     m_TotalSize += size;
-    if (m_MinSize >= size) {
-        m_MinSize = size;
-    }
+    m_MinSize = m_MinSize >= size ? size : m_MinSize;
     m_MaxSize = m_MaxSize >= size ? m_MaxSize : size;
     return *this;
 }

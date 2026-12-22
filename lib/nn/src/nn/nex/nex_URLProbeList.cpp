@@ -9,7 +9,7 @@ nn::nex::URLProbe* nn::nex::URLProbeList::FindProbe(const nn::nex::StationURL& u
     for (iterator it = begin(); it != end(); ++it) {
         bool isFound = false;
         if (it->m_URL.GetAddress() == url.GetAddress()) {
-            isFound = it->m_URL.GetParamValue(L"RVCID", 0) == url.GetParamValue(L"RVCID", 0);
+            isFound = it->m_URL.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == url.GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0);
         }
         if (isFound) {
             return &*it;

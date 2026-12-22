@@ -106,7 +106,7 @@ u32* MakeDisableAllCommand(u32* command)
 u32* MakeChannelKickCommand(u32* command, CommandBufferChannel channel)
 {
     *command++ = 1;
-    *command++ = PICA_COMMAND_HEADER(channel != 0 ? 0x23D : 0x23C);
+    *command++ = PICA_COMMAND_HEADER(channel == COMMAND_BUFFER_CHANNEL_0 ? 0x23C : 0x23D);
     return command;
 }
 

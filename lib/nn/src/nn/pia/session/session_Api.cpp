@@ -1,4 +1,5 @@
 #include "nn/pia/session/session_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/pia/common/common_Api.h"
 #include "nn/pia/common/common_HeapManager.h"
 #include "nn/pia/common/common_Result.h"
@@ -33,6 +34,7 @@ nn::Result BeginSetup()
 // 0x0042A100 | fefates:bytes [tier B]
 nn::Result Initialize()
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_PIA_SESSION);
     if (!common::IsInitialized()) {
         return common::RESULT_INVALID_STATE;
     }

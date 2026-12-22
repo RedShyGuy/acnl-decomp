@@ -87,14 +87,18 @@ namespace detail {
 void MountGameCoin()
 {
     nn::Result result = nn::fs::MountSharedExtSaveData(s_GameCoinMountName, GAME_COIN_SAVE_ID);
-    nn::err::CTR::ThrowFatalErrLoggedIfFailure(result);
+    if (result.IsFailure()) {
+        nn::err::CTR::ThrowFatalErrLoggedIfFailure(result);
+    }
 }
 
 // 0x001365F4 (name is ours)
 void UnmountGameCoin()
 {
     nn::Result result = nn::fs::Unmount(s_GameCoinMountName);
-    nn::err::CTR::ThrowFatalErrLoggedIfFailure(result);
+    if (result.IsFailure()) {
+        nn::err::CTR::ThrowFatalErrLoggedIfFailure(result);
+    }
 }
 
 // 0x0011F738 (name is ours)

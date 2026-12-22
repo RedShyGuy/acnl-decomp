@@ -123,6 +123,7 @@ bool IsInternetBrowserAvailable(); // 0x0047FA2C (name is ours)
 nn::Result FinalizeModule98(); // 0x003E2270 (name is ours)
 
 // --- globals of applet_API.cpp (names are ours) ---
+extern bool s_Unknown975AD0;
 extern bool s_IsVramSaved;
 extern bool s_IsInitialized;
 extern bool s_HasGpuRight;

@@ -27,10 +27,10 @@ void nn::nex::ConnectivityManager::SetRelayPublicAddress()
     qList<StationURL> urls;
     Network::GetInstance()->GetStationURLs(urls);
     for (qList<StationURL>::iterator it = urls.begin(); it != urls.end(); ++it) {
-        if (!(it->GetParamValue(L"type", 0) & StationURL::TYPE_PUBLIC)) {
+        if (!(it->GetParamValue(StationURL::KEY_TYPE, 0) & StationURL::TYPE_PUBLIC)) {
             continue;
         }
-        if (it->GetParamValue(L"RVCID", 0) == 0) {
+        if (it->GetParamValue(StationURL::KEY_RV_CONNECTION_ID, 0) == 0) {
             continue;
         }
         Relay* pRelay = RootTransport::GetInstance()->GetRelay();

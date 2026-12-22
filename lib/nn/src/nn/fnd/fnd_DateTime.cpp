@@ -39,7 +39,7 @@ inline bool IsLeapYear(int year)
 // the day number of a DateTime
 inline s32 GetDays(s64 milliSeconds)
 {
-    return static_cast<s32>((milliSeconds + static_cast<s64>(DAYS_FROM_YEAR_1) * MILLISECONDS_PER_DAY) / MILLISECONDS_PER_DAY) - DAYS_FROM_YEAR_1;
+    return static_cast<s32>((milliSeconds + static_cast<s64>(DAYS_FROM_YEAR_1) * MILLISECONDS_PER_DAY) / MILLISECONDS_PER_DAY - DAYS_FROM_YEAR_1);
 }
 
 // the milliseconds since the start of the day of a DateTime

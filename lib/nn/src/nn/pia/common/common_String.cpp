@@ -19,7 +19,7 @@ int nn::pia::common::String::Format(const char* format, ...)
     va_start(args, format);
     int length = vsnprintf(m_Buffer, BUFFER_SIZE, format, args);
     va_end(args);
-    if (length >= BUFFER_SIZE) {
+    if (length >= sizeof(m_Buffer)) {
         m_Buffer[BUFFER_SIZE - 1] = '\0';
         length = BUFFER_SIZE - 1;
     }

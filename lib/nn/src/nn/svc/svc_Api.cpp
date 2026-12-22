@@ -1,4 +1,4 @@
-// Assembly wrappers of the system calls that need more than "svc N".
+// Assembly wrappers of the system calls that the original has as functions (the others are __svc in svc_Api.h).
 // Instructions marked with an address are copied
 // from ACNL USA 1.5 (orig/0004000000086300/code.elf).
 
@@ -177,6 +177,27 @@ __asm nn::Result SetTimer(nn::Handle timer, s64 initial, s64 interval)
     svc 0x1B
     pop {r4}
     add sp, sp, #16
+    bx lr
+}
+
+// 0x0011C7C4 | copied from the binary
+__asm void ExitProcess()
+{
+    svc 0x03
+    bx lr
+}
+
+// 0x0012F3D0 | copied from the binary
+__asm void ExitThread()
+{
+    svc 0x09
+    bx lr
+}
+
+// 0x00135C84 | copied from the binary
+__asm void Break(u32 reason, const void* data, u32 size)
+{
+    svc 0x3C
     bx lr
 }
 

@@ -86,16 +86,6 @@ inline bool IsRetailUnit()
     return *reinterpret_cast<volatile u8*>(CONFIG_MEMORY_ENVINFO) & 1;
 }
 
-// the debug mode block (a debug console only; the function opens a port for itself)
-inline DebugModeInfo GetDebugModeInfo()
-{
-    detail::_IPCPortType port;
-    nn::err::CTR::ThrowFatalErrAllIfFailure(detail::InitializeProperPort(&port));
-    DebugModeInfo info;
-    GetConfigOrThrow(&info, sizeof(info), BLOCK_DEBUG_MODE);
-    detail::FinalizeProperPort(port);
-    return info;
-}
 } // namespace
 
 // the code tables (names are ours)
@@ -127,7 +117,10 @@ nn::CTR::SystemMenuData s_SystemMenuData;
 // 0x0011D544 | nintendogs:bytes [tier A]
 void Initialize()
 {
-    nn::err::CTR::ThrowFatalErrAllIfFailure(detail::Initialize());
+    nn::Result result = detail::Initialize();
+    if (result.IsFailure()) {
+        nn::err::CTR::ThrowFatalErrAllIfFailure(result);
+    }
 }
 
 // 0x00130A5C | tier X
@@ -197,7 +190,19 @@ bool IsDebugMode()
     if (IsRetailUnit()) {
         return false;
     }
-    return GetDebugModeInfo().flags & 1;
+    // the debug mode block (a debug console only; the function opens a port for itself)
+    DebugModeInfo info;
+    detail::_IPCPortType port;
+    nn::Result result = detail::InitializeProperPort(&port);
+    if (result.IsFailure()) {
+        nn::err::CTR::ThrowFatalErrAllIfFailure(result);
+    }
+    GetConfigOrThrow(&info, sizeof(info), BLOCK_DEBUG_MODE);
+    detail::FinalizeProperPort(port);
+    if (info.flags & 1) {
+        return true;
+    }
+    return false;
 }
 
 // 0x0011E244 | fefates:bytes [tier B]
@@ -206,7 +211,16 @@ u8 GetFsLatencyEmulationParam()
     if (IsRetailUnit()) {
         return 0;
     }
-    return GetDebugModeInfo().fsLatencyEmulation;
+    // the debug mode block (a debug console only; the function opens a port for itself)
+    DebugModeInfo info;
+    detail::_IPCPortType port;
+    nn::Result result = detail::InitializeProperPort(&port);
+    if (result.IsFailure()) {
+        nn::err::CTR::ThrowFatalErrAllIfFailure(result);
+    }
+    GetConfigOrThrow(&info, sizeof(info), BLOCK_DEBUG_MODE);
+    detail::FinalizeProperPort(port);
+    return info.fsLatencyEmulation;
 }
 
 // 0x00350AE8 | nintendogs:bytes [tier A]
@@ -243,7 +257,8 @@ bool IsAgreedEula()
     EulaVersion version;
     GetConfigOrThrow(&version, sizeof(version), BLOCK_EULA_VERSION);
     s_SystemMenuDataLock.Enter();
-    if (nn::fs::CTR::GetSelfSystemMenuData(&s_SystemMenuData).IsFailure()) {
+    nn::Result result = nn::fs::CTR::GetSelfSystemMenuData(&s_SystemMenuData);
+    if (result.IsFailure()) {
         s_SystemMenuDataLock.Exit();
         return false;
     }
@@ -275,13 +290,6 @@ bool IsRestrictP2pCec()
 const char* GetLanguageCodeA2(nn::cfg::CTR::CfgLanguageCode language)
 {
     return language < CFG_LANGUAGE_MAX ? s_LanguageCodeA2[language] : 0;
-}
-
-// 0x00350CAC
-// (falls into GetTransferableId(u32))
-u64 GetTransferableId()
-{
-    return GetTransferableId(0);
 }
 
 // 0x00350CB4 | nintendogs:bytes [tier A]

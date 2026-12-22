@@ -61,8 +61,8 @@ public:
     bool operator==(const nn::pia::common::StationAddress& rhs) const; // 0x00731A1C | fefates:bytes [tier B]
     bool operator<(const nn::pia::common::StationAddress& rhs) const; // 0x00731A70 | fefates:bytes [tier B]
 
-    // (inline; ARMCC kept the this computation of the call)
-    u32 GetSerializedSize() const { return SERIALIZED_SIZE; }
+    // (not inline: armlink replaced the calls by its only instruction, mov r0, #8)
+    u32 GetSerializedSize() const;
     const InetAddress& GetInetAddress() const { return m_InetAddress; }
     u16 GetExtensionId() const { return m_ExtensionId; }
 

@@ -61,7 +61,7 @@ void nn::pia::local::UdsSessionInfo::SetNetworkDescription(const nn::pia::local:
 void nn::pia::local::UdsSessionInfo::Clear()
 {
     LocalSessionInfo::Clear();
-    for (u32 i = 0; i < STATION_INFO_NUM; i++) {
+    for (int i = 0; i < STATION_INFO_NUM; i++) {
         m_StationInfos[i].m_Role = LocalStationInfo::ROLE_NONE;
     }
 }

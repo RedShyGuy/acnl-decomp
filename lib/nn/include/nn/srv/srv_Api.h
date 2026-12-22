@@ -23,6 +23,8 @@ nn::Result GetServiceHandle(nn::os::ipc::Session* session, const char* name); //
 nn::Result GetServiceHandle(nn::os::ipc::Session* session, const char* name, s32 nameLength); // 0x0046712C | fefates:bytes [tier B]
 // starts the thread that passes the notifications to the registered handlers
 nn::Result StartNotification(); // 0x0011E34C | fefates:bytes [tier B]
+// StartNotification in a file of its own (srv_ApiEntry.cpp), called by nninitSetup (name is ours)
+nn::Result StartNotificationEntry(); // 0x0011E348
 nn::Result RegisterNotificationHandler(nn::srv::NotificationHandler* handler, u32 notificationId); // 0x0011E410 | fefates:bytes [tier B]
 } // namespace srv
 } // namespace nn

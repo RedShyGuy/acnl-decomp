@@ -68,7 +68,7 @@ bool nn::pia::local::UdsMatchmakeSession::IsBrowseCompleted()
         pInfo->Trace(32);
         resultNum++;
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return true;
 }
@@ -88,7 +88,7 @@ bool nn::pia::local::UdsMatchmakeSession::IsCreateCompleted(u32* pSessionId)
     }
     *pSessionId = m_pNetwork->GetSessionId();
     m_Unknown0x4 = true;
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return true;
 }

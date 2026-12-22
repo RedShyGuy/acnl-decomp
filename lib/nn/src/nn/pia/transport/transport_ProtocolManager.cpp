@@ -167,8 +167,10 @@ nn::Result nn::pia::transport::ProtocolManager::UpdateProtocolEvent(const nn::pi
     common::OffsetList<Protocol>::Iterator end = m_ProtocolList.End();
     for (common::OffsetList<Protocol>::Iterator it = m_ProtocolList.Begin(); it != end; ++it) {
         nn::Result protocolResult = it->UpdateProtocolEvent(event);
-        if (IsFailure(protocolResult) && IsSuccess(result)) {
-            result = protocolResult;
+        if (protocolResult.IsFailure()) {
+            if (result.IsSuccess()) {
+                result = protocolResult;
+            }
         }
     }
     return result;

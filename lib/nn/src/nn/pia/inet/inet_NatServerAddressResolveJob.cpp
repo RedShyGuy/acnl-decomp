@@ -41,7 +41,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatServerAddressResolveJob::StepCo
         if (m_pNatTraverser->IsStartupCancelled()) {
             m_pCallContext->SignalFailure(common::RESULT_CANCELED);
         } else if (m_Result.IsSuccess()) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         } else {
             m_pCallContext->SignalFailure(m_Result);
         }

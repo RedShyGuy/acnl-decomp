@@ -213,10 +213,11 @@ bool nn::pia::inet::NatTraverser::RequestNatTraversal(const nn::pia::transport::
 // 0x003E5438 | fefates:bytes [tier B]
 bool nn::pia::inet::NatTraverser::IsStartupCancelled()
 {
+    bool isCancelled = false;
     if (m_pCallContext != NULL) {
-        return m_pCallContext->IsCancelRequested();
+        isCancelled = m_pCallContext->IsCancelRequested();
     }
-    return false;
+    return isCancelled;
 }
 
 // 0x003E544C | fefates:callgraph [tier C]
@@ -431,7 +432,7 @@ void nn::pia::inet::NatTraverser::completeNatSession()
         m_pProtocol->StartServerKeepAlive();
     }
     m_State = STATE_STARTED;
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     // the monitoring data of the NAT and the station
     const transport::StationConnectionInfo& self = transport::StationConnectionInfoTable::s_pInstance->m_LocalInfo;
@@ -522,12 +523,6 @@ void nn::pia::inet::NatTraverser::ReportNatTraversalResult(const nn::pia::transp
     if (isReport) {
         m_pProtocol->ReportNatTraversalResult(location, result.IsSuccess());
     }
-}
-
-// 0x003E62BC (name is ours)
-void nn::pia::inet::NatTraverser::OnPortDetectedCallback(nn::Result, void* pArg)
-{
-    static_cast<NatTraverser*>(pArg)->OnPortDetected(true);
 }
 
 // 0x003E62C8 (name is ours)

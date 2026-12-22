@@ -17,6 +17,29 @@ const u32 ADDRESS_ROOM = 32;
 const u32 URL_TYPE_LENGTH = 64;
 } // namespace
 
+const wchar_t StationURL::KEY_ADDRESS[] = L"address";
+const wchar_t StationURL::KEY_PORT[] = L"port";
+const wchar_t StationURL::KEY_STREAM_TYPE[] = L"stream";
+const wchar_t StationURL::KEY_STREAM_ID[] = L"sid";
+const wchar_t StationURL::KEY_TYPE[] = L"type";
+const wchar_t StationURL::KEY_PRINCIPAL_ID[] = L"PID";
+const wchar_t StationURL::KEY_CONNECTION_ID[] = L"CID";
+const wchar_t StationURL::KEY_RV_CONNECTION_ID[] = L"RVCID";
+const wchar_t StationURL::KEY_NAT_MAPPING[] = L"natm";
+const wchar_t StationURL::KEY_NAT_FILTERING[] = L"natf";
+const wchar_t StationURL::KEY_UPNP_SUPPORT[] = L"upnp";
+const wchar_t StationURL::KEY_NAT_PMP_SUPPORT[] = L"pmp";
+const wchar_t StationURL::KEY_PROBE_REQUEST_INITIATION[] = L"probeinit";
+const wchar_t StationURL::KEY_PROBE_REQUEST_ID[] = L"PRID";
+const wchar_t StationURL::KEY_RELAY[] = L"R";
+const wchar_t StationURL::KEY_RELAY_ADDRESS[] = L"Ra";
+const wchar_t StationURL::KEY_RELAY_PORT[] = L"Rp";
+const wchar_t StationURL::KEY_RELAY_SERVER_ADDRESS[] = L"Rsa";
+const wchar_t StationURL::KEY_RELAY_SERVER_PORT[] = L"Rsp";
+const wchar_t StationURL::KEY_PLATFORM_TYPE[] = L"Pl";
+const wchar_t StationURL::KEY_FAST_PROBE_RESPONSE[] = L"fastproberesponse";
+const wchar_t StationURL::KEY_NODE_ID[] = L"NodeId";
+
 // 0x00355224 | mk7dlp:bytes [tier A]
 void nn::nex::StationURL::SetURLType(nn::nex::StationURL::URLType type)
 {
@@ -57,11 +80,11 @@ bool nn::nex::StationURL::ParseParams(wchar_t* pParams, bool isExtended)
                 ValidateData();
                 m_ExtendedParams[key] = value;
                 m_IsFormatted = false;
-            } else if (wcscmp(pKey, L"address") == 0) {
+            } else if (wcscmp(pKey, KEY_ADDRESS) == 0) {
                 ValidateData();
                 m_IsFormatted = false;
                 isValid = m_pAddress->SetAddress(pValue);
-            } else if (wcscmp(pKey, L"port") == 0) {
+            } else if (wcscmp(pKey, KEY_PORT) == 0) {
                 u16 port = wcstoul(pValue, NULL, 10);
                 ValidateData();
                 m_pAddress->m_SockAddr.m_Port = ByteSwap16(port);
@@ -91,13 +114,13 @@ bool nn::nex::StationURL::ParseParams(wchar_t* pParams, bool isExtended)
 // 0x003554E4 (name is ours)
 void nn::nex::StationURL::SetStreamID(unsigned int id)
 {
-    SetParamValue(L"sid", id);
+    SetParamValue(KEY_STREAM_ID, id);
 }
 
 // 0x0035550C (name is ours)
 void nn::nex::StationURL::SetNATMapping(unsigned int mapping)
 {
-    SetParamValue(L"natm", mapping);
+    SetParamValue(KEY_NAT_MAPPING, mapping);
 }
 
 // 0x00355534 | fefates:bytes-fuzzy [tier B]
@@ -121,7 +144,7 @@ void nn::nex::StationURL::SetPortNumber(unsigned short port)
 // 0x0035577C (name is ours)
 void nn::nex::StationURL::SetStreamType(unsigned int type)
 {
-    SetParamValue(L"stream", type);
+    SetParamValue(KEY_STREAM_TYPE, type);
 }
 
 // 0x003557A4 | mk7dlp:callseq-callee [tier A]
@@ -136,56 +159,56 @@ bool nn::nex::StationURL::SetInetAddress(const nn::nex::InetAddress* pAddress)
 // 0x003557E4 (name is ours)
 void nn::nex::StationURL::SetPrincipalID(unsigned int id)
 {
-    SetParamValue(L"PID", id);
+    SetParamValue(KEY_PRINCIPAL_ID, id);
 }
 
 // 0x0035580C (name is ours)
 void nn::nex::StationURL::SetUPnPSupport(unsigned int isSupported)
 {
-    SetParamValue(L"upnp", isSupported);
+    SetParamValue(KEY_UPNP_SUPPORT, isSupported);
 }
 
 // 0x00355834 | fefates:callgraph [tier C]
 void nn::nex::StationURL::SetConnectionID(unsigned int id)
 {
-    SetParamValue(L"CID", id);
+    SetParamValue(KEY_CONNECTION_ID, id);
 }
 
 // 0x0035585C (name is ours)
 void nn::nex::StationURL::SetNATFiltering(unsigned int filtering)
 {
-    SetParamValue(L"natf", filtering);
+    SetParamValue(KEY_NAT_FILTERING, filtering);
 }
 
 // 0x00355884 | fefates:bytes [tier B]
 void nn::nex::StationURL::SetPlatformType()
 {
-    SetParamValue(L"Pl", 1);
+    SetParamValue(KEY_PLATFORM_TYPE, 1);
 }
 
 // 0x003558AC (name is ours)
 void nn::nex::StationURL::SetNatPMPSupport(unsigned int isSupported)
 {
-    SetParamValue(L"pmp", isSupported);
+    SetParamValue(KEY_NAT_PMP_SUPPORT, isSupported);
 }
 
 // 0x003558D4 (name is ours)
 void nn::nex::StationURL::SetRVConnectionID(unsigned int id)
 {
-    SetParamValue(L"RVCID", id);
+    SetParamValue(KEY_RV_CONNECTION_ID, id);
 }
 
 // 0x003558FC | fefates:bytes [tier B]
 void nn::nex::StationURL::SetRelayServerAddress(const nn::nex::String& address)
 {
-    m_StringParams.erase(String(L"Rsa"));
-    m_StringParams[String(L"Rsa")] = address;
+    m_StringParams.erase(String(KEY_RELAY_SERVER_ADDRESS));
+    m_StringParams[String(KEY_RELAY_SERVER_ADDRESS)] = address;
 }
 
 // 0x00355978 (name is ours)
 void nn::nex::StationURL::SetProbeRequestInitiation(bool isInitiation)
 {
-    SetParamValue(L"probeinit", isInitiation);
+    SetParamValue(KEY_PROBE_REQUEST_INITIATION, isInitiation);
 }
 
 // 0x003559A0 | fefates:bytes [tier B]
@@ -273,7 +296,7 @@ void nn::nex::StationURL::Format()
     }
     bool hasParams = false;
     if (m_pAddress->GetAddress() != 0) {
-        int end = length + swprintf(buffer + length, URL_LENGTH, L"%ls%ls", L"address", L"=");
+        int end = length + swprintf(buffer + length, URL_LENGTH, L"%ls%ls", KEY_ADDRESS, L"=");
         u32 room = URL_LENGTH - end;
         wchar_t* pAddress = buffer + end;
         if (room >= ADDRESS_ROOM) {
@@ -288,7 +311,7 @@ void nn::nex::StationURL::Format()
         if (hasParams) {
             length += swprintf(buffer + length, URL_LENGTH, L";");
         }
-        length += swprintf(buffer + length, URL_LENGTH, L"%ls%ls%u", L"port", L"=", m_pAddress->GetPortNumber());
+        length += swprintf(buffer + length, URL_LENGTH, L"%ls%ls%u", KEY_PORT, L"=", m_pAddress->GetPortNumber());
         hasParams = true;
     }
     // the string and the numeric parameters in the order of their keys
@@ -353,7 +376,7 @@ void nn::nex::StationURL::SetURL(const wchar_t* pURL)
 // 0x003563EC (name is ours)
 void nn::nex::StationURL::SetType(unsigned int type)
 {
-    SetParamValue(L"type", type);
+    SetParamValue(KEY_TYPE, type);
 }
 
 // 0x00356414 | fefates:bytes [tier B]
@@ -451,7 +474,7 @@ u8 nn::nex::StationURL::GetURLType() const
 // 0x00729C3C | mk7dlp:callseq-callee [tier A]
 u8 nn::nex::StationURL::GetStreamID() const
 {
-    return GetParamValue(L"sid", 0);
+    return GetParamValue(KEY_STREAM_ID, 0);
 }
 
 // 0x00729C58 | mk7dlp:bytes [tier A]
@@ -465,7 +488,7 @@ void nn::nex::StationURL::ValidateData() const
 // 0x00729C6C | fefates:callgraph [tier C]
 u8 nn::nex::StationURL::GetNATMapping() const
 {
-    return GetParamValue(L"natm", 0);
+    return GetParamValue(KEY_NAT_MAPPING, 0);
 }
 
 // 0x00729C88 | mk7dlp:callseq [tier A]
@@ -489,7 +512,7 @@ u32 nn::nex::StationURL::GetParamValue(const wchar_t* pKey, unsigned int default
 // 0x00729E14 | fefates:callgraph [tier C]
 u8 nn::nex::StationURL::GetStreamType() const
 {
-    return GetParamValue(L"stream", 0);
+    return GetParamValue(KEY_STREAM_TYPE, 0);
 }
 
 // 0x00729E30 | mk7dlp:bytes [tier A]
@@ -502,25 +525,25 @@ const nn::nex::InetAddress* nn::nex::StationURL::GetInetAddress() const
 // 0x00729E4C | mk7dlp:callseq-callee [tier A]
 u32 nn::nex::StationURL::GetPrincipalID() const
 {
-    return GetParamValue(L"PID", 0);
+    return GetParamValue(KEY_PRINCIPAL_ID, 0);
 }
 
 // 0x00729E5C | mk7dlp:callseq-callee [tier A]
 u32 nn::nex::StationURL::GetConnectionID() const
 {
-    return GetParamValue(L"CID", 0);
+    return GetParamValue(KEY_CONNECTION_ID, 0);
 }
 
 // 0x00729E6C | fefates:callgraph [tier C]
 u8 nn::nex::StationURL::GetNATFiltering() const
 {
-    return GetParamValue(L"natf", 0);
+    return GetParamValue(KEY_NAT_FILTERING, 0);
 }
 
 // 0x00729E88 (name is ours)
 nn::nex::String nn::nex::StationURL::GetRelayAddress() const
 {
-    qMap<String, String>::iterator it = m_StringParams.find(String(L"Ra"));
+    qMap<String, String>::iterator it = m_StringParams.find(String(KEY_RELAY_ADDRESS));
     if (it != m_StringParams.end()) {
         return String(it->second.m_pString);
     }
@@ -530,13 +553,13 @@ nn::nex::String nn::nex::StationURL::GetRelayAddress() const
 // 0x00729F5C | fefates:callgraph [tier C]
 u32 nn::nex::StationURL::GetRVConnectionID() const
 {
-    return GetParamValue(L"RVCID", 0);
+    return GetParamValue(KEY_RV_CONNECTION_ID, 0);
 }
 
 // 0x00729F6C (name is ours)
 nn::nex::String nn::nex::StationURL::GetRelayServerAddress() const
 {
-    qMap<String, String>::iterator it = m_StringParams.find(String(L"Rsa"));
+    qMap<String, String>::iterator it = m_StringParams.find(String(KEY_RELAY_SERVER_ADDRESS));
     if (it != m_StringParams.end()) {
         return String(it->second.m_pString);
     }
@@ -546,7 +569,7 @@ nn::nex::String nn::nex::StationURL::GetRelayServerAddress() const
 // 0x0072A040 | fefates:bytes [tier B]
 bool nn::nex::StationURL::GetProbeRequestInitiation() const
 {
-    return GetParamValue(L"probeinit", 0) != 0;
+    return GetParamValue(KEY_PROBE_REQUEST_INITIATION, 0) != 0;
 }
 
 // 0x0072A060 | mk7dlp:bytes [tier A]
@@ -561,7 +584,7 @@ const wchar_t* nn::nex::StationURL::GetURL() const
 // 0x0072A07C | fefates:callgraph [tier C]
 u32 nn::nex::StationURL::GetType() const
 {
-    return GetParamValue(L"type", 0);
+    return GetParamValue(KEY_TYPE, 0);
 }
 
 // 0x0072A08C | fefates:bytes [tier B]

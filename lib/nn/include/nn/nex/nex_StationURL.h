@@ -32,6 +32,29 @@ public:
         URL_TYPE_PRUDPS = 2,
         URL_TYPE_UDP = 3
     };
+    // the keys of the parameters (names are ours; constant arrays in the original, not literals)
+    static const wchar_t KEY_ADDRESS[];
+    static const wchar_t KEY_PORT[];
+    static const wchar_t KEY_STREAM_TYPE[];
+    static const wchar_t KEY_STREAM_ID[];
+    static const wchar_t KEY_TYPE[];
+    static const wchar_t KEY_PRINCIPAL_ID[];
+    static const wchar_t KEY_CONNECTION_ID[];
+    static const wchar_t KEY_RV_CONNECTION_ID[];
+    static const wchar_t KEY_NAT_MAPPING[];
+    static const wchar_t KEY_NAT_FILTERING[];
+    static const wchar_t KEY_UPNP_SUPPORT[];
+    static const wchar_t KEY_NAT_PMP_SUPPORT[];
+    static const wchar_t KEY_PROBE_REQUEST_INITIATION[];
+    static const wchar_t KEY_PROBE_REQUEST_ID[];
+    static const wchar_t KEY_RELAY[];
+    static const wchar_t KEY_RELAY_ADDRESS[];
+    static const wchar_t KEY_RELAY_PORT[];
+    static const wchar_t KEY_RELAY_SERVER_ADDRESS[];
+    static const wchar_t KEY_RELAY_SERVER_PORT[];
+    static const wchar_t KEY_PLATFORM_TYPE[];
+    static const wchar_t KEY_FAST_PROBE_RESPONSE[];
+    static const wchar_t KEY_NODE_ID[];
     // the size of the text that Format makes (characters)
     static const u32 URL_LENGTH = 1024;
 

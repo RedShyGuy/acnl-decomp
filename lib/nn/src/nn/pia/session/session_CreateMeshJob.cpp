@@ -86,7 +86,7 @@ nn::pia::common::ExecuteResult nn::pia::session::CreateMeshJob::SetupMeshStatus(
     Mesh::s_pInstance->m_IsMonitoring = true;
     if (m_pCallContext != NULL) {
         if (!m_pCallContext->IsFinished()) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
         m_pCallContext = NULL;
     }

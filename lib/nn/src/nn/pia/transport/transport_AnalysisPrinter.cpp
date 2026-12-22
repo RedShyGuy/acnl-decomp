@@ -5,10 +5,10 @@
 namespace nn {
 namespace pia {
 namespace transport {
-// 0x00AF5F90
-char nn::pia::transport::AnalysisPrinter::s_Buffer[BUFFER_SIZE];
 // 0x0097FA30
 nn::pia::transport::AnalysisPrinter::Callback nn::pia::transport::AnalysisPrinter::s_Callback;
+// 0x00AF5F90
+char nn::pia::transport::AnalysisPrinter::s_Buffer[BUFFER_SIZE];
 
 void nn::pia::transport::AnalysisPrinter::SetCallback(Callback callback)
 {

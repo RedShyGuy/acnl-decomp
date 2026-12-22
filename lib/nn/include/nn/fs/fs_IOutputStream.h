@@ -11,7 +11,7 @@ namespace fs {
 class IOutputStream : public virtual ::nn::fs::IPositionable
 {
 public:
-    virtual ~IOutputStream(); // 0x003460C8 slot 0x00, 0x003460C4 slot 0x04 (deleting)
+    virtual ~IOutputStream() {} // 0x003460C8 slot 0x00, 0x003460C4 slot 0x04 (deleting)
     // the names are ours
     virtual nn::Result TryWrite(s32* writtenSize, const void* buffer, size_t size, bool flush) = 0; // slot 0x28
     virtual s32 Write(const void* buffer, size_t size, bool flush) = 0; // slot 0x2C

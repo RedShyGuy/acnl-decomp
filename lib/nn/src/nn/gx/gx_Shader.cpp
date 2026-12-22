@@ -11,7 +11,7 @@ namespace nn {
 namespace gx {
 namespace detail {
 // 0x0097E490 (name is ours)
-ShaderManager s_ShaderManager;
+ShaderManager s_ShaderManager = {0, 0, NULL, -1};
 // 0x0097E4A0 (name is ours)
 s32 s_RegisterList0[24] = {0, 6, 7, 8, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31, 32, 38, 40, 189};
 // 0x0097E500 (name is ours)

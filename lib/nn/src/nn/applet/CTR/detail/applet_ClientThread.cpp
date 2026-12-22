@@ -45,11 +45,11 @@ const u64 TRY_SLEEP_TIME = 0x4000000000ULL;
 const size_t STACK_SIZE = 0x1000;
 const s64 RETRY_WAIT_MSEC = 10;
 
-// 0x00AE9454
-nn::os::Event s_Events[EVENT_COUNT];
 // set by FinalizeClientThread
 // 0x0097E7EC
 bool s_IsStopRequested;
+// 0x00AE9454
+nn::os::Event s_Events[EVENT_COUNT];
 // 0x0097E7F0
 bool (*s_ReceiveCallback)(unsigned);
 // 0x0097E7F4

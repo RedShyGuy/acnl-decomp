@@ -172,7 +172,8 @@ extern "C" void glEnable(GLenum cap)
 // 0x007A7750 (name after the OpenGL ES API)
 extern "C" void glActiveTexture(GLenum texture)
 {
-    s_pGlState->m_ActiveTextureUnit = texture - TEXTURE0;
+    GlState* pState = s_pGlState;
+    pState->m_ActiveTextureUnit = texture - TEXTURE0;
 }
 
 namespace {

@@ -96,7 +96,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchBrowseMatchmakeJob::WaitBr
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
-            SetStep(&BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
+            SetStep(&session::BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }
@@ -122,7 +122,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchBrowseMatchmakeJob::WaitFi
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
-            SetStep(&BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
+            SetStep(&session::BrowseMatchmakeJob::CompleteProcess, "session::BrowseMatchmakeJob::CompleteProcess");
             return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
         }
     }

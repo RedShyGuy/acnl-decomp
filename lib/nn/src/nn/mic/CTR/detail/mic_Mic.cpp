@@ -88,12 +88,6 @@ nn::Result nn::mic::CTR::detail::Mic::IsSampling(bool* pIsSampling)
     return nn::Result(command[1]);
 }
 
-// 0x00140B5C | tier B
-nn::Result nn::mic::CTR::detail::Mic::SetMicBiasEntry(bool enable)
-{
-    return SetMicBias(enable);
-}
-
 // 0x00140B60 | nintendogs:bytes [tier A]
 nn::Result nn::mic::CTR::detail::Mic::SetMicBias(bool enable)
 {
@@ -141,12 +135,6 @@ nn::Result nn::mic::CTR::detail::Mic::SetIirFilterMic(const void* pCoefficients,
     command[1] = size;
     nn::os::detail::SetIpcReadBuffer(&command[2], pCoefficients, size);
     return Send(command);
-}
-
-// 0x00354A8C | tier B
-nn::Result nn::mic::CTR::detail::Mic::SetPGABEntry(u8 gain)
-{
-    return SetPGAB(gain);
 }
 
 // 0x00354A90 | nintendogs:bytes [tier A]

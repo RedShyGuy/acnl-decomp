@@ -13,7 +13,7 @@ if(NOT CMAKE_TOOLCHAIN_FILE)
     set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/armcc.cmake" CACHE FILEPATH "")
 endif()
 
-project(acnl_decomp LANGUAGES C CXX)
+project(acnl_decomp LANGUAGES C CXX ASM)
 
 # compile_commands.json in the build directory (for IDEs)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

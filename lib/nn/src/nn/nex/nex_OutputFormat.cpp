@@ -27,14 +27,20 @@ void nn::nex::OutputFormat::vf_0x08(wchar_t* pBuffer, u32 size)
     pBuffer[0] = L'\0';
 }
 
-// 0x0035D5E8
-void nn::nex::OutputFormat::vf_0x0C(wchar_t* pBuffer, u32 size)
+// (removed by armlink)
+void nn::nex::OutputFormat::AppendText(wchar_t* pBuffer, u32 size, const wchar_t* pText)
 {
     u32 length = wcslen(pBuffer);
     if (size - length == 0) {
         return;
     }
-    swprintf(pBuffer + length, size - length, L"%ls", L"(");
+    swprintf(pBuffer + length, size - length, L"%ls", pText);
+}
+
+// 0x0035D5E8
+void nn::nex::OutputFormat::vf_0x0C(wchar_t* pBuffer, u32 size)
+{
+    AppendText(pBuffer, size, L"(");
 }
 
 // 0x0035D628

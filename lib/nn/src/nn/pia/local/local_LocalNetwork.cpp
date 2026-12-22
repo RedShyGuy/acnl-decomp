@@ -368,6 +368,7 @@ void nn::pia::local::LocalNetwork::SleepBeforeSend()
 // 0x004158AC | fefates:bytes [tier B]
 nn::Result nn::pia::local::LocalNetwork::ScanNetworkAsync(u32 localCommunicationId, u8 subId)
 {
+    nn::Result result;
     if (IsAsyncRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -375,7 +376,7 @@ nn::Result nn::pia::local::LocalNetwork::ScanNetworkAsync(u32 localCommunication
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = ScanNetwork(&m_CallContext, localCommunicationId, subId);
+    result = ScanNetwork(&m_CallContext, localCommunicationId, subId);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_SCAN_NETWORK;
     }
@@ -474,6 +475,7 @@ nn::Result nn::pia::local::LocalNetwork::AllowParticipating()
 // 0x00415C60
 nn::Result nn::pia::local::LocalNetwork::CreateNetworkAsync(const nn::pia::local::LocalCreateNetworkSetting* pSetting)
 {
+    nn::Result result;
     if (IsAsyncRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -481,7 +483,7 @@ nn::Result nn::pia::local::LocalNetwork::CreateNetworkAsync(const nn::pia::local
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = CreateNetwork(&m_CallContext, pSetting);
+    result = CreateNetwork(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_CREATE_NETWORK;
     }
@@ -491,6 +493,7 @@ nn::Result nn::pia::local::LocalNetwork::CreateNetworkAsync(const nn::pia::local
 // 0x00415CC0
 nn::Result nn::pia::local::LocalNetwork::ConnectNetworkAsync(const nn::pia::local::LocalConnectNetworkSetting* pSetting)
 {
+    nn::Result result;
     if (IsAsyncRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -498,7 +501,7 @@ nn::Result nn::pia::local::LocalNetwork::ConnectNetworkAsync(const nn::pia::loca
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = ConnectNetwork(&m_CallContext, pSetting);
+    result = ConnectNetwork(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_CONNECT_NETWORK;
     }
@@ -508,6 +511,7 @@ nn::Result nn::pia::local::LocalNetwork::ConnectNetworkAsync(const nn::pia::loca
 // 0x00415D20 | fefates:bytes [tier B]
 nn::Result nn::pia::local::LocalNetwork::DestroyNetworkAsync()
 {
+    nn::Result result;
     if (IsAsyncRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -516,7 +520,7 @@ nn::Result nn::pia::local::LocalNetwork::DestroyNetworkAsync()
         m_AsyncType = ASYNC_TYPE_NONE;
     }
     m_IsLeaveRequested = true;
-    nn::Result result = DestroyNetwork(&m_CallContext);
+    result = DestroyNetwork(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_DESTROY_NETWORK;
     }
@@ -593,6 +597,7 @@ nn::Result nn::pia::local::LocalNetwork::CancelScanNetworkAsync()
 // 0x00415F98
 nn::Result nn::pia::local::LocalNetwork::DisconnectNetworkAsync()
 {
+    nn::Result result;
     if (IsAsyncRunning()) {
         return common::RESULT_INVALID_STATE;
     }
@@ -601,7 +606,7 @@ nn::Result nn::pia::local::LocalNetwork::DisconnectNetworkAsync()
         m_AsyncType = ASYNC_TYPE_NONE;
     }
     m_IsLeaveRequested = true;
-    nn::Result result = DisconnectNetwork(&m_CallContext);
+    result = DisconnectNetwork(&m_CallContext);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_DISCONNECT_NETWORK;
     }

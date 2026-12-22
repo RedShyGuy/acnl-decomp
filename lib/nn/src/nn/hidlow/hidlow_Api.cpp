@@ -155,12 +155,6 @@ void ClampStickMinimum(s16* pX, s16* pY, int x, int y, int min, int max)
     *pY = 0;
 }
 
-// 0x00484340 | nintendogs:callgraph [tier A]
-void GatherStartAndSelect(nn::hid::CTR::PadStatus* pStatus)
-{
-    GatherStartAndSelect(pStatus->hold, pStatus->trigger, pStatus->release);
-}
-
 // 0x0048434C | nintendogs:bytes [tier A]
 void GatherStartAndSelect(bit32& hold, bit32& trigger, bit32& release)
 {

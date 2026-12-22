@@ -231,7 +231,7 @@ nn::pia::common::ExecuteResult nn::pia::session::AutoMatchmakeJob::CompleteProce
     content.m_HostPrincipalId = 0xFFFFFFFF;
     Mesh::s_pInstance->m_IsMonitoringDataSent = false;
     Mesh::s_pInstance->SendMonitoringData(false);
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }

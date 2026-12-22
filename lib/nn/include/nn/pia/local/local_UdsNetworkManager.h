@@ -259,11 +259,11 @@ public:
     virtual nn::Result EjectClient(const nn::pia::common::StationAddress& address); // 0x00416FD4 slot 0x74
     virtual nn::Result EjectAllClients(); // 0x004170D8 slot 0x78
     virtual nn::Result CreateSessionId(); // 0x00417118 slot 0x7C
-    // (a nop that falls into the one of LocalNetworkManager)
+    // (only calls the one of LocalNetworkManager; armlink left a nop that falls into it)
     // 0x00731180 slot 0x80
     virtual void vf_0x80()
     {
-        // empty (in the original too)
+        LocalNetworkManager::vf_0x80();
     }
     virtual void SetupParams(); // 0x0041701C slot 0x84
     virtual nn::Result StartupImpl(); // 0x00417040 slot 0x88

@@ -465,12 +465,13 @@ void nn::pia::transport::PacketHandler::ClearPacketAnalysisData()
 // 0x0044ECE8 | fefates:bytes [tier B]
 nn::Result nn::pia::transport::PacketHandler::Commit()
 {
+    nn::Result result;
     if (m_pReservedWriter == NULL) {
         return common::RESULT_INVALID_STATE;
     }
     m_pReservedWriter->Commit();
     m_pReservedWriter = NULL;
-    return nn::Result();
+    return result;
 }
 
 // 0x0044ED18 | fefates:bytes [tier B]

@@ -169,12 +169,6 @@ nn::Result nn::ac::CTR::detail::Ac::CreateDefaultConfig(nnacConfig* pConfig)
     return SendWithReceiveBuffer(command, index, pConfig, sizeof(nnacConfig));
 }
 
-// 0x00345C80 (name is ours)
-nn::Result nn::ac::CTR::detail::Ac::GetConnectingLocationEntry(unsigned char* pLocation)
-{
-    return GetConnectingLocation(pLocation);
-}
-
 // 0x00345C84 | fefates:bytes [tier B]
 nn::Result nn::ac::CTR::detail::Ac::GetConnectingLocation(unsigned char* pLocation)
 {

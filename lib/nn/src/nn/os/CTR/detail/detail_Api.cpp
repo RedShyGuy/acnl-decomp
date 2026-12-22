@@ -20,7 +20,7 @@ const s32 LEVEL_FATAL = -1;
 } // namespace
 
 // 0x00975F70
-bool s_InternalErrorHandlingMode;
+bool s_InternalErrorHandlingMode = true;
 
 // 0x0011D534 | nintendogs:callgraph [tier A]
 void SetInternalErrorHandlingMode(bool mode)

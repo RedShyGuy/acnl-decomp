@@ -17,7 +17,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalForceDisconnectNetworkJob::W
     if (pNetwork->IsHost() || pNetwork->IsClient()) {
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
@@ -34,7 +34,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalForceDisconnectNetworkJob::W
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     // the leave request starts again with the CallContext of the caller
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     nn::Result result = LocalNetwork::s_pInstance->DisconnectNetwork(m_pCallContext);
     if (result.IsFailure()) {
         m_pCallContext->Reset();

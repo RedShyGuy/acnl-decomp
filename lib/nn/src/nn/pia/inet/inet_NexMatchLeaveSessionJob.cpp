@@ -22,7 +22,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchLeaveSessionJob::CompleteP
             m_pCallContext->SignalFailure(m_Result);
         }
     } else {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     }
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);

@@ -16,7 +16,7 @@ namespace local {
 class UdsSessionInfo : public ::nn::pia::local::LocalSessionInfo
 {
 public:
-    static const u32 STATION_INFO_NUM = 12;
+    static const s32 STATION_INFO_NUM = 12;
 
     UdsSessionInfo(); // 0x004168B4
     // (a nop that falls into the destructor of LocalSessionInfo)

@@ -41,6 +41,12 @@ void nn::pia::common::StationAddress::Clear()
     m_ExtensionId = 0;
 }
 
+// (removed by armlink)
+u32 nn::pia::common::StationAddress::GetSerializedSize() const
+{
+    return SERIALIZED_SIZE;
+}
+
 // 0x00426E3C | fefates:bytes [tier B]
 int nn::pia::common::StationAddress::Compare(const nn::pia::common::StationAddress& lhs, const nn::pia::common::StationAddress& rhs)
 {

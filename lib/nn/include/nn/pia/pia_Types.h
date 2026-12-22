@@ -27,6 +27,10 @@ enum StationIndex
     STATION_INDEX_UNIDENTIFIED = 253,
 };
 
+// the number of station indices; some range checks compare with it (`index >= 12`) and not with
+// STATION_INDEX_MAX (name is ours)
+const u32 STATION_NUM_MAX = STATION_INDEX_MAX + 1;
+
 // The id of a station in the whole network: 64 bits, but only word aligned (passed in r1:r2 after
 // this). The special indices 253 / 254 / 255 map to the ids -3 / -2 / -1 (Transport::
 // ConvertToStationId). It has a constructor: locals start as 0 and the static ids have guards.

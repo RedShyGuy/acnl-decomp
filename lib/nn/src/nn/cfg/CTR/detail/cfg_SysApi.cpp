@@ -27,7 +27,8 @@ void FinalizeSys()
     }
     if (s_SysInitializeCount == 0 && s_IsSysInitialized) {
         s_IsSysInitialized = false;
-        if (FinalizeBase(&s_SysSession).IsSuccess()) {
+        nn::Result result = FinalizeBase(&s_SysSession);
+        if (result.IsSuccess()) {
             s_Session = INVALID_HANDLE;
         }
     }

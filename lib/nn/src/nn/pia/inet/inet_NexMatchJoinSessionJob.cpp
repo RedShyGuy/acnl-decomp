@@ -200,7 +200,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitStartN
         if (result == common::RESULT_NOT_IN_SESSION) {
             SetSessionDisconnectState(3);
             m_Result = common::RESULT_NOT_IN_SESSION;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_Result = result;
@@ -220,7 +220,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::JoinMatchm
     }
     if (IsCancelRequested()) {
         m_Result = common::RESULT_CANCELED;
-        SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+        SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
         return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
     }
     m_OwnerPrincipalId = 0;
@@ -347,7 +347,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveMatch
         pSession = session::Session::s_pInstance;
         pSession->m_SessionIds[pSession->m_CurrentIndex] = 0;
     }
-    SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+    SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
     return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
 }
 
@@ -477,7 +477,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::GetStation
 // 0x00402F6C
 nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::vf_0x40()
 {
-    SetStep(&JoinSessionJob::CompleteFailure, "NexMatchJoinSessionJob::CompleteFailure");
+    SetStep(&NexMatchJoinSessionJob::CompleteFailure, "NexMatchJoinSessionJob::CompleteFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -508,7 +508,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::LeaveJoine
     if (result.IsFailure()) {
         if (result == common::RESULT_UNREGISTER_FAILED) {
             m_Result = result;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         // the next one
@@ -621,7 +621,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchJoinSessionJob::WaitGetJoi
     if (pMatchmakeSession->IsGetJoinedSessionsCompleted(JOINED_SESSION_NUM_MAX, m_JoinedSessionIds, &m_JoinedSessionNum)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_Result = m_CallContext.m_Result;
-            SetStep(&JoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
+            SetStep(&NexMatchJoinSessionJob::MeshCleanup, "NexMatchJoinSessionJob::MeshCleanup");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {

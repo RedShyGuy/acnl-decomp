@@ -97,7 +97,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchAutoMatchmakeJob::AutoMatc
     }
     if (IsCancelRequested()) {
         m_Result = common::RESULT_CANCELED;
-        SetStep(&AutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
+        SetStep(&NexMatchAutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
     m_OwnerPrincipalId = 0;
@@ -246,7 +246,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchAutoMatchmakeJob::WaitStar
         if (result == common::RESULT_NOT_IN_SESSION) {
             SetSessionDisconnectState(3);
             m_Result = common::RESULT_NOT_IN_SESSION;
-            SetStep(&AutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
+            SetStep(&NexMatchAutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         m_Result = common::RESULT_INVALID_STATE;
@@ -354,7 +354,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchAutoMatchmakeJob::LeaveMat
         session::Session* pSession2 = session::Session::s_pInstance;
         pSession2->m_SessionIds[pSession2->m_CurrentIndex] = 0;
     }
-    SetStep(&AutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
+    SetStep(&NexMatchAutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
     return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
 }
 
@@ -468,7 +468,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchAutoMatchmakeJob::LeaveJoi
     if (result.IsFailure()) {
         if (result == common::RESULT_UNREGISTER_FAILED) {
             m_Result = result;
-            SetStep(&AutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
+            SetStep(&NexMatchAutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         // the next one
@@ -556,7 +556,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexMatchAutoMatchmakeJob::WaitGetJ
     if (pMatchmakeSession->IsGetJoinedSessionsCompleted(JOINED_SESSION_NUM_MAX, m_JoinedSessionIds, &m_JoinedSessionNum)) {
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_FAILURE) {
             m_Result = m_CallContext.m_Result;
-            SetStep(&AutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
+            SetStep(&NexMatchAutoMatchmakeJob::CompleteFailure, "NexMatchAutoMatchmakeJob::CompleteFailure");
             return common::ExecuteResult(common::ExecuteResult::STATE_NEXT_DISPATCH);
         }
         if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {

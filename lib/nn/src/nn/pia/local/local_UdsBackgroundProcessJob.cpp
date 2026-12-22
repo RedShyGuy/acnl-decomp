@@ -177,7 +177,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::Disconne
         m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }
@@ -282,7 +282,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::WaitCrea
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsHost()) {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
         m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
@@ -304,7 +304,7 @@ nn::pia::common::ExecuteResult nn::pia::local::UdsBackgroundProcessJob::WaitConn
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }
     if (LocalNetwork::s_pInstance->IsClient()) {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
         m_pCallContext = NULL;
         return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
     }

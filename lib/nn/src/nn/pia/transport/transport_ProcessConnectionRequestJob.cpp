@@ -113,7 +113,7 @@ bool nn::pia::transport::ProcessConnectionRequestJob::StartupRelayConnection(nn:
     }
     m_pStation = pStation;
     pStation->Trace(TRACE_FLAG_STATION);
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
         // connect back to the station
         ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;
@@ -167,7 +167,7 @@ bool nn::pia::transport::ProcessConnectionRequestJob::Startup(nn::pia::transport
     }
     m_pStation = pStation;
     pStation->Trace(TRACE_FLAG_STATION);
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     if (m_pStation->m_State == Station::STATION_STATE_REQUESTED && !isInverseConnection) {
         // connect back to the station
         ConnectStationJob* pConnectJob = m_pStation->m_pConnectStationJob;

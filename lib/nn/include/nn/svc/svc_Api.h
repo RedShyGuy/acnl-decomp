@@ -37,7 +37,6 @@ __svc(0x23) bit32 CloseHandle(bit32 handle);
 __svc(0x32) bit32 SendSyncRequest(bit32 session);
 __svc(0x39) bit32 GetResourceLimitLimitValues(uptr values, bit32 resourceLimit, uptr names, s32 nameCount);
 __svc(0x3A) bit32 GetResourceLimitCurrentValues(uptr values, bit32 resourceLimit, uptr names, s32 nameCount);
-__svc(0x3C) void Break(u32 reason, uptr data, u32 size);
 __svc(0x3D) bit32 OutputDebugString(uptr string, s32 length);
 __svc(0x50) bit32 BindInterrupt(u32 interruptId, bit32 event, s32 priority, bool isManualClear);
 __svc(0x51) bit32 UnbindInterrupt(u32 interruptId, bit32 event);
@@ -64,6 +63,8 @@ __svc(0x77) bit32 SetProcessResourceLimits(bit32 process, bit32 resourceLimit);
 __svc(0x79) bit32 SetResourceLimitValues(bit32 resourceLimit, uptr names, uptr values, s32 nameCount);
 __svc(0x7B) bit32 Backdoor(uptr callback);
 __svc(0x7C) bit32 KernelSetState(u32 type, u32 param0, u32 param1, u32 param2);
+// (not noreturn: the applet functions return their result after it)
+__svc(0x03) void ExitProcess(); // svc 0x03
 } // namespace detail
 
 // QueryMemory output (3dbrew "MemoryInfo")
@@ -83,7 +84,8 @@ ASSERT_SIZE(PageInfo, 0x4);
 
 nn::Result ControlMemory(u32* outAddr, u32 addr0, u32 addr1, u32 size, u32 operation, u32 permission); // svc 0x01 | 0x0011DC50 (name from reference symbols)
 nn::Result QueryMemory(MemoryInfo* info, PageInfo* page, u32 addr); // svc 0x02 | 0x0011F440 (name inferred from the svc number)
-DECOMP_NORETURN __svc(0x03) void ExitProcess(); // svc 0x03
+// (an out-of-line function; the applet functions use the svc directly)
+void ExitProcess(); // svc 0x03 | 0x0011C7C4 (name inferred from the svc number)
 inline nn::Result GetProcessAffinityMask(u8* affinityMask, nn::Handle process, s32 processorCount) // svc 0x04
 {
     return detail::GetProcessAffinityMask(reinterpret_cast<uptr>(affinityMask), process.GetPrintableBits(), processorCount);
@@ -98,7 +100,8 @@ inline nn::Result SetProcessIdealProcessor(nn::Handle process, s32 processorId) 
     return detail::SetProcessIdealProcessor(process.GetPrintableBits(), processorId);
 }
 nn::Result CreateThread(nn::Handle* thread, void (*entry)(uptr), uptr arg, uptr stackTop, s32 priority, s32 coreNo); // svc 0x08 | 0x00122BD4 (name from reference symbols)
-DECOMP_NORETURN __svc(0x09) void ExitThread(); // svc 0x09
+// (the only copy of "svc 0x09" in the binary: an out-of-line function)
+DECOMP_NORETURN void ExitThread(); // svc 0x09 | 0x0012F3D0 (name inferred from the svc number)
 inline void SleepThread(s64 nanoSeconds) { svcSleepThread(nanoSeconds); } // svc 0x0A
 nn::Result GetThreadPriority(s32* priority, nn::Handle thread); // svc 0x0B | 0x0013DDB0 (name from reference symbols)
 inline nn::Result SetThreadPriority(nn::Handle thread, s32 priority) // svc 0x0C
@@ -179,10 +182,8 @@ inline nn::Result GetResourceLimitCurrentValues(s64* values, nn::Handle resource
 {
     return detail::GetResourceLimitCurrentValues(reinterpret_cast<uptr>(values), resourceLimit.GetPrintableBits(), reinterpret_cast<uptr>(names), nameCount);
 }
-inline void Break(u32 reason, const void* data, u32 size) // svc 0x3C | data / size only for the CRO notifications
-{
-    detail::Break(reason, reinterpret_cast<uptr>(data), size);
-}
+// (the only copy of "svc 0x3C" in the binary: an out-of-line function)
+void Break(u32 reason, const void* data, u32 size); // svc 0x3C | 0x00135C84 (name inferred from the svc number) | data / size only for the CRO notifications
 inline nn::Result OutputDebugString(const char* string, s32 length) // svc 0x3D
 {
     return detail::OutputDebugString(reinterpret_cast<uptr>(string), length);

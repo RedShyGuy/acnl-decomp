@@ -6,6 +6,26 @@
 namespace nn {
 namespace pia {
 namespace session {
+// 0x0043AC50 (name is ours)
+nn::Result nn::pia::session::OpenParticipationJob::Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId,
+                                                           nn::pia::session::CommonMatchmakeSession* pSession)
+{
+    nn::Result result;
+    if (!pSession->vf_0x88()) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
+        return common::RESULT_NOT_IN_SESSION;
+    }
+    m_pCallContext = pCallContext;
+    pCallContext->InitiateCall();
+    m_pSession = pSession;
+    m_SessionId = sessionId;
+    Reset(true);
+    SetStep(&OpenParticipationJob::OpenParticipation, "OpenParticipationJob::OpenParticipation");
+    return result;
+}
+
 // 0x0043A9A0
 nn::pia::common::ExecuteResult nn::pia::session::OpenParticipationJob::OpenParticipation()
 {
@@ -55,7 +75,7 @@ nn::pia::common::ExecuteResult nn::pia::session::OpenParticipationJob::WaitOpenP
             }
         } else if (m_CallContext.m_State == common::CallContext::STATE_CALL_SUCCESS) {
             Session::s_pInstance->SetJoinable(m_SessionId, true);
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
     }
     m_pCallContext = NULL;
@@ -75,25 +95,6 @@ void nn::pia::session::OpenParticipationJob::Cleanup()
         m_CallContext.SignalCancel();
     }
     m_CallContext.Reset();
-}
-
-// 0x0043AC50 (name is ours)
-nn::Result nn::pia::session::OpenParticipationJob::Startup(nn::pia::common::CallContext* pCallContext, u32 sessionId,
-                                                           nn::pia::session::CommonMatchmakeSession* pSession)
-{
-    if (!pSession->vf_0x88()) {
-        return common::RESULT_INVALID_STATE;
-    }
-    if (Session::s_pInstance->GetStatus() == Session::STATUS_DISCONNECTED_5) {
-        return common::RESULT_NOT_IN_SESSION;
-    }
-    m_pCallContext = pCallContext;
-    pCallContext->InitiateCall();
-    m_pSession = pSession;
-    m_SessionId = sessionId;
-    Reset(true);
-    SetStep(&OpenParticipationJob::OpenParticipation, "OpenParticipationJob::OpenParticipation");
-    return nn::Result();
 }
 
 // 0x0043AD18

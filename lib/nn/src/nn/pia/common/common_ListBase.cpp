@@ -38,8 +38,8 @@ void nn::pia::common::ListBase::InsertAfterNode(nn::pia::common::ListNode* pos, 
 // 0x004296B4 | fefates:bytes [tier B]
 void nn::pia::common::ListBase::InsertBeforeNode(nn::pia::common::ListNode* pos, nn::pia::common::ListNode* node)
 {
-    node->m_pNext = pos;
     node->m_pPrev = pos->m_pPrev;
+    node->m_pNext = pos;
     pos->m_pPrev->m_pNext = node;
     pos->m_pPrev = node;
     m_Count++;

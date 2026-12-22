@@ -24,9 +24,9 @@ public:
     ExpHeapBase() : mAllocationCount(0) { mImpl.signature = 0; }
     virtual ~ExpHeapBase() { Finalize(); } // 0x003523A4 slot 0x00, 0x00352360 slot 0x04 (deleting)
     virtual void FreeV(void* p); // 0x00352340 slot 0x08
-    virtual void* GetHeapStart() const { return mImpl.heapStart; } // 0x00729710 slot 0x0C (name is ours)
+    virtual void* GetHeapStart() const; // 0x00729710 slot 0x0C (name is ours)
     virtual size_t GetHeapSize() const; // 0x00729700 slot 0x10 (name is ours)
-    virtual void PrintState() {} // 0x0072971C slot 0x14 (name is ours)
+    virtual void PrintState(); // 0x0072971C slot 0x14 (name is ours)
     virtual bool HasAddress(const void* p) const; // 0x007296E0 slot 0x18 | fefates:bytes
 
     void Initialize(uptr address, size_t size, bit32 option); // 0x0011FF0C | nintendogs:bytes [tier A]

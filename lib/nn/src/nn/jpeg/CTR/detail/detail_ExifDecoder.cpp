@@ -495,16 +495,20 @@ bool GetApp1SoftwarePointer(App1PointerAndSize* software, const JpegMpDecoderCon
 bool GetApp1MakerNotePointer(App1PointerAndSize* makerNote, const JpegMpDecoderContext* context, u32 index)
 {
     const JpegTagWorkObj* tags = context->m_Tags;
-    if (index >= USER_MAKER_NOTE_COUNT || !context->m_HasExif) {
+    if (index >= USER_MAKER_NOTE_COUNT) {
         return false;
     }
-    const JpegTagWorkObj* tag = &tags[SLOT_USER_MAKER_NOTE + index];
-    if (!tag->m_IsSet) {
+    const u32 slot = SLOT_USER_MAKER_NOTE + index;
+    if (!context->m_HasExif) {
         return false;
     }
-    makerNote->m_Pointer = tag->m_Data;
-    makerNote->m_Size = tag->m_Count;
+    if (!tags[slot].m_IsSet) {
+        return false;
+    }
+    makerNote->m_Pointer = tags[slot].m_Data;
+    makerNote->m_Size = tags[slot].m_Count;
     return makerNote->m_Size != 0;
+
 }
 
 // 0x0047DB2C (name is ours)

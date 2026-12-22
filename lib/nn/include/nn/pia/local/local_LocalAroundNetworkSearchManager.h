@@ -37,7 +37,7 @@ public:
     class LocalAroundNetworkStatusAckMessage;
     class LocalAroundNetworkStatusMessage;
 
-    static const u32 AROUND_NETWORK_STATUS_NUM = 16;
+    static const s32 AROUND_NETWORK_STATUS_NUM = 16;
     static const u32 MESSAGE_NUM_MAX = 12;
     static const u32 MESSAGE_DATA_SIZE_MAX = 800;
 

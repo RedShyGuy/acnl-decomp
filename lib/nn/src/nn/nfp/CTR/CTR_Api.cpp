@@ -2,6 +2,7 @@
 #include "nn/applet/CTR/CTR_Api.h"
 #include "nn/applet/CTR/detail/detail_Api.h"
 #include "nn/dbg/dbg_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/nfc/CTR/nfc_NfcIpc.h"
 #include "nn/nfc/CTR/nfc_NfcIpcMaster.h"
 #include "nn/os/os_TransferMemoryBlock.h"
@@ -53,7 +54,7 @@ nn::os::TransferMemoryBlock s_TransferMemory;
 nn::Result ConvertResult(nn::Result result);
 nn::Result InitializeCommon(const char* serviceName);
 
-bool IsInitialized()
+inline bool IsInitialized()
 {
     return s_Session.IsValid();
 }
@@ -86,6 +87,7 @@ nn::Result Disconnect()
 // 0x003DA730 | fefates:bytes [tier B]
 nn::Result Initialize()
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NFP_INITIALIZE);
     return InitializeCommon("nfc:u");
 }
 

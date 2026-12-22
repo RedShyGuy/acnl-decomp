@@ -70,5 +70,17 @@ size_t nn::fnd::ExpHeapBase::GetHeapSize() const
 {
     return static_cast<u8*>(mImpl.heapEnd) - static_cast<u8*>(mImpl.heapStart);
 }
+
+// 0x00729710 (name is ours)
+void* nn::fnd::ExpHeapBase::GetHeapStart() const
+{
+    return mImpl.heapStart;
+}
+
+// 0x0072971C (name is ours)
+void nn::fnd::ExpHeapBase::PrintState()
+{
+    // empty (in the original too)
+}
 } // namespace fnd
 } // namespace nn

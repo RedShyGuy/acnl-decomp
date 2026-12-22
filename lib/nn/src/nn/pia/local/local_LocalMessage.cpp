@@ -41,7 +41,7 @@ void nn::pia::local::LocalMessage::SetData(const void* pData, int offset, u16 si
 // 0x00414A2C | fefates:bytes [tier B]
 void nn::pia::local::LocalMessage::SetData(const void* pData, u16 size)
 {
-    nnnstdMemCpy(m_pBuffer + m_HeaderSize + m_DataSize, pData, size);
+    nnnstdMemCpy(m_pBuffer + (m_HeaderSize + m_DataSize), pData, size);
     m_DataSize += size;
     UpdateMessageHeader();
 }

@@ -115,11 +115,7 @@ public:
     // all clients (name is ours)
     virtual nn::Result EjectAllClients() = 0; // slot 0x78
     virtual nn::Result CreateSessionId() = 0; // slot 0x7C
-    // 0x00731184 slot 0x80
-    virtual void vf_0x80()
-    {
-        // empty (in the original too)
-    }
+    virtual void vf_0x80(); // 0x00731184 slot 0x80
     virtual void SetupParams() = 0; // slot 0x84
     virtual nn::Result StartupImpl() = 0; // slot 0x88
     virtual void CleanupImpl() = 0; // slot 0x8C

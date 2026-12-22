@@ -953,9 +953,11 @@ nn::Result nn::cec::CTR::MessageBox::CheckEulaParentalControl()
 nn::Result nn::cec::CTR::MessageBox::SetData(u32 programId, const u8* data, u32 size, u32 option)
 {
     nn::Result result = detail::SetData(programId, data, size, option);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::SetData(programId, data, size, option);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::SetData(programId, data, size, option);
+        }
     }
     return result;
 }
@@ -964,9 +966,11 @@ nn::Result nn::cec::CTR::MessageBox::SetData(u32 programId, const u8* data, u32 
 nn::Result nn::cec::CTR::MessageBox::ReadMessage(u32 programId, bool isOutBox, const u8* pMessageId, u32 messageIdSize, u32* pReadSize, void* buffer, u32 size) const
 {
     nn::Result result = detail::ReadMessage(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::ReadMessage(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::ReadMessage(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size);
+        }
     }
     return result;
 }
@@ -975,9 +979,11 @@ nn::Result nn::cec::CTR::MessageBox::ReadMessage(u32 programId, bool isOutBox, c
 nn::Result nn::cec::CTR::MessageBox::WriteMessage(u32 programId, bool isOutBox, u8* pMessageId, u32 messageIdSize, const void* buffer, u32 size)
 {
     nn::Result result = detail::WriteMessage(programId, isOutBox, pMessageId, messageIdSize, buffer, size);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::WriteMessage(programId, isOutBox, pMessageId, messageIdSize, buffer, size);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::WriteMessage(programId, isOutBox, pMessageId, messageIdSize, buffer, size);
+        }
     }
     return result;
 }
@@ -986,9 +992,11 @@ nn::Result nn::cec::CTR::MessageBox::WriteMessage(u32 programId, bool isOutBox, 
 nn::Result nn::cec::CTR::MessageBox::ReadMessageWithHMAC(u32 programId, bool isOutBox, const u8* pMessageId, u32 messageIdSize, u32* pReadSize, void* buffer, u32 size, const u8* pHmacKey) const
 {
     nn::Result result = detail::ReadMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size, pHmacKey);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::ReadMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size, pHmacKey);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::ReadMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, pReadSize, buffer, size, pHmacKey);
+        }
     }
     return result;
 }
@@ -997,9 +1005,11 @@ nn::Result nn::cec::CTR::MessageBox::ReadMessageWithHMAC(u32 programId, bool isO
 nn::Result nn::cec::CTR::MessageBox::WriteMessageWithHMAC(u32 programId, bool isOutBox, u8* pMessageId, u32 messageIdSize, const void* buffer, u32 size, const u8* pHmacKey)
 {
     nn::Result result = detail::WriteMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, buffer, size, pHmacKey);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::WriteMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, buffer, size, pHmacKey);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::WriteMessageWithHMAC(programId, isOutBox, pMessageId, messageIdSize, buffer, size, pHmacKey);
+        }
     }
     return result;
 }
@@ -1008,9 +1018,11 @@ nn::Result nn::cec::CTR::MessageBox::WriteMessageWithHMAC(u32 programId, bool is
 nn::Result nn::cec::CTR::MessageBox::Delete(u32 programId, u32 path, bool isOutBox, const u8* pMessageId, u32 messageIdSize)
 {
     nn::Result result = detail::Delete(programId, path, isOutBox, pMessageId, messageIdSize);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::Delete(programId, path, isOutBox, pMessageId, messageIdSize);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::Delete(programId, path, isOutBox, pMessageId, messageIdSize);
+        }
     }
     return result;
 }
@@ -1164,9 +1176,11 @@ nn::Result nn::cec::CTR::MessageBox::OpenFile(u32 programId, u32 path, u32 flags
 nn::Result nn::cec::CTR::MessageBox::ReadData(u8* buffer, u32 size, u32 option, const u8* parameter, u32 parameterSize) const
 {
     nn::Result result = detail::ReadData(buffer, size, option, parameter, parameterSize);
-    if (result.IsFailure() && result == nn::Result(RESULT_BUSY)) {
-        StopScanningForRetry();
-        result = detail::ReadData(buffer, size, option, parameter, parameterSize);
+    if (result.IsFailure()) {
+        if (result == nn::Result(RESULT_BUSY)) {
+            StopScanningForRetry();
+            result = detail::ReadData(buffer, size, option, parameter, parameterSize);
+        }
     }
     return result;
 }

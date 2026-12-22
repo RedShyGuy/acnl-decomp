@@ -1,5 +1,6 @@
 #include "nn/fs/fs_Api.h"
 #include "nn/dbg/dbg_Api.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 #include "nn/err/CTR/CTR_Api.h"
 #include "nn/fs/CTR/MPCore/detail/detail_Api.h"
 #include "nn/fs/CTR/MPCore/detail/fs_ContentRomFsArchive.h"
@@ -235,6 +236,9 @@ nn::Result SetSaveDataSecureValue(const char* name, u64 value)
 // 0x003469A8 (name is ours)
 bool CheckSaveDataSecureValue(u64 value)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_FS_SECURE_VALUE_1);
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_FS_SECURE_VALUE_2);
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_FS_SECURE_VALUE_3);
     bool exists;
     bool isGameCard;
     u64 secureValue;

@@ -12,16 +12,16 @@ namespace {
 const size_t TITLE_ID_STRING_SIZE = 9;
 } // namespace
 
+// 0x0097E824
+bool s_IsHeapInitialized = false;
+// 0x0097E828
+nn::fnd::IAllocator* s_pAllocator = NULL;
 // the heap of the library (made by the static initializer 0x0078507C; this program never
 // initializes it, so FinalizeAllocFunc only resets it; names are ours)
 // 0x00AE946C
 Heap s_Heap;
 // 0x00AE94D0
 Heap::Allocator s_HeapAllocator;
-// 0x0097E824
-bool s_IsHeapInitialized = false;
-// 0x0097E828
-nn::fnd::IAllocator* s_pAllocator = NULL;
 
 // 0x001409BC | nintendogs:callgraph [tier A]
 void os_free(void* p)

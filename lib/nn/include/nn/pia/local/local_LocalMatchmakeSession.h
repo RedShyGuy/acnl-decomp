@@ -78,10 +78,10 @@ public:
     // 0x0073120C slot 0x90
     virtual u32 vf_0x90() const
     {
-        if (!common::IsValidPointer(m_pNetwork)) {
-            return 255;
+        if (common::IsValidPointer(m_pNetwork)) {
+            return m_pNetwork->m_pNetworkManager->m_HostTransportId;
         }
-        return m_pNetwork->m_pNetworkManager->m_HostTransportId;
+        return 255;
     }
     virtual nn::Result vf_0xA4(); // 0x0041CB2C slot 0xA4
     // the network setting of the session setting (CreateSessionJob)

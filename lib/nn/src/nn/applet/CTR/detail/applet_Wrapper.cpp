@@ -155,67 +155,67 @@ nn::applet::CTR::SysSleepAcceptedCallbackInfo* s_pSleepAcceptedCallbackHead;
 nn::applet::CTR::SysSleepAcceptedCallbackInfo* s_pSleepAcceptedCallbackTail;
 // the callbacks of the program with their arguments (names are ours)
 // 0x00975B2C
-nn::applet::CTR::HomeButtonCallback s_HomeButtonCallback = NULL;
+nn::applet::CTR::HomeButtonCallback s_HomeButtonCallback;
+// 0x00975B30
+nn::applet::CTR::RequestCallback s_RequestCallback;
+// 0x00975B34
+nn::applet::CTR::MessageCallback s_MessageCallback;
+// 0x00975B38
+nn::applet::CTR::NotificationCallback s_DspSleepCallback;
+// 0x00975B3C
+nn::applet::CTR::NotificationCallback s_DspWakeupCallback;
+// 0x00975B40
+nn::applet::CTR::SleepQueryCallback s_SleepQueryCallback;
+// 0x00975B44
+nn::applet::CTR::NotificationCallback s_SleepCanceledCallback;
+// 0x00975B48
+nn::applet::CTR::NotificationCallback s_SleepAcceptedCallback;
+// 0x00975B4C
+nn::applet::CTR::NotificationCallback s_AwakeCallback;
+// 0x00975B50
+nn::applet::CTR::NotificationCallback s_ShutdownCallback;
+// 0x00975B54
+nn::applet::CTR::NotificationCallback s_PowerButtonCallback;
+// 0x00975B58
+nn::applet::CTR::NotificationCallback s_LeaveAppletCallback;
+// 0x00975B5C
+nn::applet::CTR::NotificationCallback s_OrderToCloseCallback;
+// 0x00975B60
+nn::applet::CTR::NotificationCallback s_CloseHook1Callback;
+// 0x00975B64
+nn::applet::CTR::NotificationCallback s_CloseHook2Callback;
+// 0x00975B68
+nn::applet::CTR::ParameterCallback s_ParameterCallback;
 // 0x00975B6C
 uptr s_HomeButtonCallbackArgument;
-// 0x00975B30
-nn::applet::CTR::RequestCallback s_RequestCallback = NULL;
 // 0x00975B70
 uptr s_RequestCallbackArgument;
-// 0x00975B34
-nn::applet::CTR::MessageCallback s_MessageCallback = NULL;
 // 0x00975B74
 uptr s_MessageCallbackArgument;
-// 0x00975B38
-nn::applet::CTR::NotificationCallback s_DspSleepCallback = NULL;
 // 0x00975B78
 uptr s_DspSleepCallbackArgument;
-// 0x00975B3C
-nn::applet::CTR::NotificationCallback s_DspWakeupCallback = NULL;
 // 0x00975B7C
 uptr s_DspWakeupCallbackArgument;
-// 0x00975B40
-nn::applet::CTR::SleepQueryCallback s_SleepQueryCallback = NULL;
 // 0x00975B80
 uptr s_SleepQueryCallbackArgument;
-// 0x00975B44
-nn::applet::CTR::NotificationCallback s_SleepCanceledCallback = NULL;
 // 0x00975B84
 uptr s_SleepCanceledCallbackArgument;
-// 0x00975B48
-nn::applet::CTR::NotificationCallback s_SleepAcceptedCallback = NULL;
 // 0x00975B88
 uptr s_SleepAcceptedCallbackArgument;
-// 0x00975B4C
-nn::applet::CTR::NotificationCallback s_AwakeCallback = NULL;
 // 0x00975B8C
 uptr s_AwakeCallbackArgument;
-// 0x00975B50
-nn::applet::CTR::NotificationCallback s_ShutdownCallback = NULL;
 // 0x00975B90
 uptr s_ShutdownCallbackArgument;
-// 0x00975B54
-nn::applet::CTR::NotificationCallback s_PowerButtonCallback = NULL;
 // 0x00975B94
 uptr s_PowerButtonCallbackArgument;
-// 0x00975B58
-nn::applet::CTR::NotificationCallback s_LeaveAppletCallback = NULL;
 // 0x00975B98
 uptr s_LeaveAppletCallbackArgument;
-// 0x00975B5C
-nn::applet::CTR::NotificationCallback s_OrderToCloseCallback = NULL;
 // 0x00975B9C
 uptr s_OrderToCloseCallbackArgument;
-// 0x00975B60
-nn::applet::CTR::NotificationCallback s_CloseHook1Callback = NULL;
 // 0x00975BA0
 uptr s_CloseHook1CallbackArgument;
-// 0x00975B64
-nn::applet::CTR::NotificationCallback s_CloseHook2Callback = NULL;
 // 0x00975BA4
 uptr s_CloseHook2CallbackArgument;
-// 0x00975B68
-nn::applet::CTR::ParameterCallback s_ParameterCallback = NULL;
 // 0x00975BA8
 uptr s_ParameterCallbackArgument;
 // the layout of the captures in the buffer of the next applet
@@ -984,15 +984,17 @@ nn::Result SendCaptureBufferInfo(const unsigned char* pInfo, unsigned size)
 nn::Result PrepareToJumpToHomeMenu()
 {
     SetTransitionType(TRANSITION_JUMP_TO_HOME_MENU);
+    nn::Result result;
     for (;;) {
         LockAndConnect();
-        nn::Result result = APPLET::PrepareToJumpToHomeMenu();
+        result = APPLET::PrepareToJumpToHomeMenu();
         DisconnectAndUnlock();
         if (!IsBusy(result)) {
-            return result;
+            break;
         }
         WaitToRetry();
     }
+    return result;
 }
 
 // 0x00480B84 | nintendogs:bytes [tier A]

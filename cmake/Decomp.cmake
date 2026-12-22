@@ -14,7 +14,8 @@ endfunction()
 # One object library per unit (a library, the game or a CRO module). Object libraries keep
 # one .o per source file, which is what tools/decomp/match.py compares with the original.
 function(decomp_add_unit target src_dir kind)
-    file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${src_dir}/*.cpp" "${src_dir}/*.c")
+    # *.s: hand-written assembly of the original (armasm)
+    file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${src_dir}/*.cpp" "${src_dir}/*.c" "${src_dir}/*.s")
     if(NOT sources)
         return()
     endif()

@@ -90,7 +90,7 @@ void ClearSleepCallbacks(); // 0x00124868 (name is ours)
 
 // constants of applet_API.cpp, made by its static initializer (names are ours)
 // 0 (no handle)
-extern const nn::HandleValue INVALID_HANDLE;
+extern const nn::Handle INVALID_HANDLE;
 // -1 ns (no timeout)
 extern const nn::fnd::TimeSpan WAIT_INFINITE;
 // 0 ns (do not wait)

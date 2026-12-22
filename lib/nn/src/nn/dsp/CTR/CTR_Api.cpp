@@ -200,10 +200,11 @@ void WakeUp()
 // 0x001409EC | nintendogs:bytes [tier A]
 nn::Result FlushDataCache(unsigned address, unsigned size)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->FlushDataCache(PSEUDO_HANDLE_CURRENT_PROCESS, address, size);
     }
-    return s_pDsp->FlushDataCache(PSEUDO_HANDLE_CURRENT_PROCESS, address, size);
+    return result;
 }
 
 // 0x00351280 | nintendogs:callgraph [tier A]
@@ -241,10 +242,11 @@ nn::Result Initialize()
 // 0x0035135C | fefates:callgraph [tier C]
 nn::Result SetSemaphore(u16 value)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->SetSemaphore(value);
     }
-    return s_pDsp->SetSemaphore(value);
+    return result;
 }
 
 // 0x00351388 | fefates:callgraph [tier C]
@@ -256,10 +258,11 @@ void LockComponent()
 // 0x00351394 (name is ours)
 nn::Result RecvDataIsReady(u16 registerNumber, bool* pIsReady)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->RecvDataIsReady(registerNumber, pIsReady);
     }
-    return s_pDsp->RecvDataIsReady(registerNumber, pIsReady);
+    return result;
 }
 
 // 0x003513C8 (name is ours)
@@ -294,20 +297,23 @@ void UnlockComponent()
 // 0x00351480 | nintendogs:bytes [tier A]
 nn::Result WriteProcessPipe(int channel, const void* buffer, unsigned size)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->WriteProcessPipe(channel, static_cast<const u8*>(buffer), size);
     }
-    return s_pDsp->WriteProcessPipe(channel, static_cast<const u8*>(buffer), size);
+    return result;
 }
 
 // 0x003514C8 | nintendogs:bytes [tier A]
 nn::Result ReadPipeIfPossible(int channel, void* buffer, unsigned short size, unsigned short* pReadSize)
 {
-    if (s_pDsp == 0) {
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->ReadPipeIfPossible(channel, 0, static_cast<u8*>(buffer), size, pReadSize);
+    } else {
         *pReadSize = 0;
-        return RESULT_NOT_INITIALIZED;
     }
-    return s_pDsp->ReadPipeIfPossible(channel, 0, static_cast<u8*>(buffer), size, pReadSize);
+    return result;
 }
 
 // 0x0035151C | nintendogs:callgraph [tier C]
@@ -327,19 +333,21 @@ nn::Result LoadDefaultComponent()
 // 0x00351564 (name is ours)
 nn::Result SetSemaphoreMask(u16 mask)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->SetSemaphoreMask(mask);
     }
-    return s_pDsp->SetSemaphoreMask(mask);
+    return result;
 }
 
 // 0x00351590 (name is ours)
 nn::Result GetSemaphoreEventHandle(nn::Handle* pEvent)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->GetSemaphoreEventHandle(pEvent);
     }
-    return s_pDsp->GetSemaphoreEventHandle(pEvent);
+    return result;
 }
 
 // 0x003515BC | nintendogs:bytes [tier A]
@@ -396,21 +404,23 @@ bool RegisterSleepWakeUpCallback(SleepWakeUpCallback sleep, SleepWakeUpCallback 
 // 0x003516FC | fefates:bytes [tier B]
 nn::Result ConvertProcessAddressFromDspDram(unsigned int address, unsigned int* pAddress)
 {
+    // (the original drops the result of the command and always returns this one)
+    nn::Result result = RESULT_NOT_INITIALIZED;
     *pAddress = 0xFFFFFFFF;
     if (s_pDsp != 0) {
-        // (the original drops the result of the command and always returns this one)
         s_pDsp->ConvertProcessAddressFromDspDram(address, pAddress);
     }
-    return RESULT_NOT_INITIALIZED;
+    return result;
 }
 
 // 0x00351AE0 (name is ours)
 nn::Result RecvData(u16 registerNumber, u16* pData)
 {
-    if (s_pDsp == 0) {
-        return RESULT_NOT_INITIALIZED;
+    nn::Result result = RESULT_NOT_INITIALIZED;
+    if (s_pDsp != 0) {
+        result = s_pDsp->RecvData(registerNumber, pData);
     }
-    return s_pDsp->RecvData(registerNumber, pData);
+    return result;
 }
 
 // 0x00351A50 (name is ours)

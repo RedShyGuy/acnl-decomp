@@ -49,11 +49,25 @@ struct FramebufferInfo
 };
 ASSERT_SIZE(FramebufferInfo, 0x1C);
 
+// the word in front of the two framebuffer infos of a screen; it is changed with ldrex/strex as a
+// whole (the names are ours)
+union FramebufferInfoHeader
+{
+    s32 value;
+    struct
+    {
+        u8 index;       // the info to show
+        bool isUpdated; // set by the process, cleared by the module when it took the info
+        u16 reserved;
+    } fields;
+};
+ASSERT_SIZE(FramebufferInfoHeader, 0x4);
+
 // the two framebuffer infos of a screen; the module shows the one at index when isUpdated
 struct FramebufferInfoQueue
 {
-    volatile s32 header;        // byte 0 index, byte 1 isUpdated
-    FramebufferInfo entries[2]; // 0x04
+    volatile FramebufferInfoHeader header; // 0x00
+    FramebufferInfo entries[2];            // 0x04
 };
 
 void SetAppletMode(); // 0x001200F8 | nintendogs:callgraph [tier C]

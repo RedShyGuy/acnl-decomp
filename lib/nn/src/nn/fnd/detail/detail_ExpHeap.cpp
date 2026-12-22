@@ -1,3 +1,4 @@
+// the exp heap of fnd (file name is ours)
 #include "nn/fnd/detail/detail_Api.h"
 #include <stddef.h>
 #include <string.h>
@@ -25,24 +26,12 @@ const u16 ALLOC_DIRECTION_BACK = 1;
 // a free block needs room for its header and at least this many bytes
 const u32 MIN_FREE_BLOCK_SIZE = 4;
 
-// 0x00982EBC
-bool s_IsRootListInitialized = false;
-
-// the heaps that are not inside another heap
-// 0x00AF7FDC
-NNSFndList s_RootList;
-
 // a range of memory [start, end)
 struct MemoryRegion
 {
     u8* start;
     u8* end;
 };
-
-inline ListLink* GetLink(const NNSFndList* list, const void* object)
-{
-    return reinterpret_cast<ListLink*>(reinterpret_cast<uptr>(object) + list->offset);
-}
 
 inline u8* RoundUp(u8* p, u32 alignment)
 {
@@ -148,17 +137,6 @@ inline NNSiFndExpHeapMBlockHead* RemoveMBlock(MBlockList* list, NNSiFndExpHeapMB
     return prev;
 }
 
-// the list a heap belongs into
-inline NNSFndList* FindListContainHeap(ExpHeapImpl* heap)
-{
-    NNSFndList* list = &s_RootList;
-    ExpHeapImpl* parent = FindContainHeap(&s_RootList, heap);
-    if (parent != 0) {
-        list = &parent->childList;
-    }
-    return list;
-}
-
 // puts a region back into the free list, merged with the free blocks next to it
 inline bool RecycleRegion(NNSiFndExpHeapHead* expHeapHead, const MemoryRegion* region)
 {
@@ -190,13 +168,13 @@ inline bool RecycleRegion(NNSiFndExpHeapHead* expHeapHead, const MemoryRegion* r
 // 0x001245F8 | nintendogs:bytes [tier A]
 nn::fnd::detail::ExpHeapImpl* CreateHeap(nn::fnd::detail::ExpHeapImpl* heap, void* startAddress, unsigned size, unsigned short option)
 {
-    u8* end = RoundDown(static_cast<u8*>(startAddress) + size, 4);
     u8* start = RoundUp(static_cast<u8*>(startAddress), 4);
+    u8* end = RoundDown(static_cast<u8*>(startAddress) + size, 4);
     if (start > end || static_cast<u32>(end - start) < sizeof(NNSiFndExpHeapMBlockHead) + MIN_FREE_BLOCK_SIZE) {
         return 0;
     }
-    NNSi_FndInitHeapHead(heap, HEAP_SIGNATURE_EXP, start, end, option);
     NNSiFndExpHeapHead* expHeapHead = &heap->expHeapHead;
+    NNSi_FndInitHeapHead(heap, HEAP_SIGNATURE_EXP, start, end, option);
     expHeapHead->groupId = 0;
     expHeapHead->feature = 0;
     MemoryRegion region;
@@ -208,21 +186,6 @@ nn::fnd::detail::ExpHeapImpl* CreateHeap(nn::fnd::detail::ExpHeapImpl* heap, voi
     expHeapHead->usedList.head = 0;
     expHeapHead->usedList.tail = 0;
     return heap;
-}
-
-// 0x00129FD0 | nintendogs:bytes [tier A]
-void NNSi_FndInitHeapHead(nn::fnd::detail::ExpHeapImpl* heap, unsigned signature, void* heapStart, void* heapEnd, unsigned short option)
-{
-    heap->signature = signature;
-    heap->heapStart = heapStart;
-    heap->heapEnd = heapEnd;
-    heap->attribute = static_cast<u8>(option);
-    InitList(&heap->childList, offsetof(ExpHeapImpl, link));
-    if (!s_IsRootListInitialized) {
-        InitList(&s_RootList, offsetof(ExpHeapImpl, link));
-        s_IsRootListInitialized = true;
-    }
-    AppendListObject(FindListContainHeap(heap), heap);
 }
 
 // 0x00130CBC | nintendogs:bytes [tier A]
@@ -283,26 +246,6 @@ void* AllocFromHeap(nn::fnd::detail::ExpHeapImpl* heap, unsigned size, int align
     return memory;
 }
 
-// 0x00130E04 | nintendogs:bytes [tier A]
-void AppendListObject(nn::fnd::detail::NNSFndList* list, void* object)
-{
-    if (list->headObject == 0) {
-        ListLink* link = GetLink(list, object);
-        link->nextObject = 0;
-        link->prevObject = 0;
-        list->headObject = object;
-        list->tailObject = object;
-        list->numObjects++;
-    } else {
-        ListLink* link = GetLink(list, object);
-        link->nextObject = 0;
-        link->prevObject = list->tailObject;
-        GetLink(list, list->tailObject)->nextObject = object;
-        list->tailObject = object;
-        list->numObjects++;
-    }
-}
-
 // 0x00130E6C | nintendogs:callgraph [tier A]
 u16 SetGroupIDForHeap(nn::fnd::detail::ExpHeapImpl* heap, unsigned short groupId)
 {
@@ -328,15 +271,6 @@ bool UseMarginOfAlignmentForHeap(nn::fnd::detail::ExpHeapImpl* heap, bool reuse)
     bool old = expHeapHead->useMarginOfAlignment;
     expHeapHead->useMarginOfAlignment = reuse;
     return old;
-}
-
-// 0x00130EAC | nintendogs:bytes [tier A]
-void InitList(nn::fnd::detail::NNSFndList* list, unsigned short offset)
-{
-    list->offset = offset;
-    list->headObject = 0;
-    list->tailObject = 0;
-    list->numObjects = 0;
 }
 
 // 0x00136A44 | fefates:bytes [tier B]
@@ -369,10 +303,12 @@ void* AllocUsedBlockFromFreeBlock(nn::fnd::detail::NNSiFndExpHeapHead* expHeapHe
         InsertMBlock(&expHeapHead->freeList, InitMBlock(&tailRegion, MBLOCK_SIGNATURE_FREE), prev);
     }
 
+    // the memory between the free blocks that the used block gets
+    u32 usedSize = tailRegion.start - headRegion.end;
     if (GetHeap(expHeapHead)->attribute & HEAP_OPTION_ZERO_CLEAR) {
         u32* p = reinterpret_cast<u32*>(headRegion.end);
-        for (u32 count = static_cast<u32>(tailRegion.start - headRegion.end) / sizeof(u32); count > 0; count--) {
-            *p++ = 0;
+        for (u32 i = 0; i < usedSize / sizeof(u32); i++) {
+            p[i] = 0;
         }
     }
 
@@ -385,31 +321,6 @@ void* AllocUsedBlockFromFreeBlock(nn::fnd::detail::NNSiFndExpHeapHead* expHeapHe
     SetGroupId(block, expHeapHead->groupId);
     InsertMBlock(&expHeapHead->usedList, block, expHeapHead->usedList.tail);
     return memory;
-}
-
-// 0x0013B454 | fefates:bytes [tier B]
-nn::fnd::detail::ExpHeapImpl* FindContainHeap(nn::fnd::detail::NNSFndList* list, const void* memory)
-{
-    ExpHeapImpl* heap = 0;
-    while ((heap = static_cast<ExpHeapImpl*>(GetNextListObject(list, heap))) != 0) {
-        if (heap->heapStart <= memory && memory < heap->heapEnd) {
-            ExpHeapImpl* child = FindContainHeap(&heap->childList, memory);
-            if (child == 0) {
-                return heap;
-            }
-            return child;
-        }
-    }
-    return 0;
-}
-
-// 0x0013B4AC | nintendogs:bytes [tier A]
-void* GetNextListObject(const nn::fnd::detail::NNSFndList* list, const void* object)
-{
-    if (object == 0) {
-        return list->headObject;
-    }
-    return GetLink(list, object)->nextObject;
 }
 
 // 0x0013ECA4 | nintendogs:bytes-fuzzy [tier A]
@@ -427,31 +338,6 @@ void FreeToHeap(nn::fnd::detail::ExpHeapImpl* heap, void* memory)
 void DestroyHeap(nn::fnd::detail::ExpHeapImpl* heap)
 {
     NNSi_FndFinalizeHeap(heap);
-}
-
-// 0x0013EDE4 | nintendogs:bytes [tier A]
-void NNSi_FndFinalizeHeap(nn::fnd::detail::ExpHeapImpl* heap)
-{
-    RemoveListObject(FindListContainHeap(heap), heap);
-}
-
-// 0x00140A28 | nintendogs:bytes [tier A]
-void RemoveListObject(nn::fnd::detail::NNSFndList* list, void* object)
-{
-    ListLink* link = GetLink(list, object);
-    if (link->prevObject == 0) {
-        list->headObject = link->nextObject;
-    } else {
-        GetLink(list, link->prevObject)->nextObject = link->nextObject;
-    }
-    if (link->nextObject == 0) {
-        list->tailObject = link->prevObject;
-    } else {
-        GetLink(list, link->nextObject)->prevObject = link->prevObject;
-    }
-    link->prevObject = 0;
-    link->nextObject = 0;
-    list->numObjects--;
 }
 
 } // namespace detail

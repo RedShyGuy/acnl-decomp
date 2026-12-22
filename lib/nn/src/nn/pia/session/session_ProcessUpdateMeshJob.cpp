@@ -363,7 +363,7 @@ nn::pia::common::ExecuteResult nn::pia::session::ProcessUpdateMeshJob::WaitLeave
 // 0x0043BAA8 | fefates:bytes [tier B]
 void nn::pia::session::ProcessUpdateMeshJob::ClearStationIndex(nn::pia::StationIndex stationIndex)
 {
-    if (stationIndex <= STATION_INDEX_MAX) {
+    if (stationIndex < STATION_NUM_MAX) {
         ReleaseCallContext(stationIndex);
     }
 }

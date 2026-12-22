@@ -25,7 +25,7 @@ void __sys_markGasAcmMax()
     if (pCmdlist == NULL) {
         return;
     }
-    bool isSet = pCmdlist->m_IsRequestFlagSet;
+    GLboolean isSet = pCmdlist->m_IsRequestFlagSet;
     pCmdlist->m_IsRequestFlagSet = true;
     nngxSplitDrawCmdlist();
     if (!isSet) {

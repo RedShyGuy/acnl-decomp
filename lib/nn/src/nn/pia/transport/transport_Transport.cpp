@@ -153,8 +153,7 @@ nn::Result nn::pia::transport::Transport::CreateInstance(const Setting& setting)
 // 0x0045FEE0 | fefates:bytes [tier B]
 nn::pia::common::IPacketInput* nn::pia::transport::Transport::GetInputStream()
 {
-    ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    return common::IsValidPointer(pManager) ? pManager->m_pInput : NULL;
+    return common::IsValidPointer(ThreadStreamManager::s_pInstance) ? ThreadStreamManager::s_pInstance->m_pInput : NULL;
 }
 
 // 0x0045FF08 | fefates:bytes [tier B]
@@ -176,23 +175,22 @@ nn::Result nn::pia::transport::Transport::SetKeepAliveInterval(int intervalMSec)
 // 0x0045FFEC (name is ours)
 void nn::pia::transport::Transport::EnableKeepAlive()
 {
-    m_pPacketHandler->m_KeepAliveSender.m_IsEnabled = true;
-    m_pPacketHandler->m_KeepAliveReceiver.m_IsEnabled = true;
+    StationPacketHandler* pPacketHandler = m_pPacketHandler;
+    pPacketHandler->m_KeepAliveSender.m_IsEnabled = true;
+    pPacketHandler->m_KeepAliveReceiver.m_IsEnabled = true;
 }
 
 // 0x00460000 | fefates:bytes [tier B]
 nn::pia::common::IPacketOutput* nn::pia::transport::Transport::GetOutputStream()
 {
-    ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    return common::IsValidPointer(pManager) ? pManager->m_pOutput : NULL;
+    return common::IsValidPointer(ThreadStreamManager::s_pInstance) ? ThreadStreamManager::s_pInstance->m_pOutput : NULL;
 }
 
 // 0x00460060 | fefates:bytes [tier B]
 void nn::pia::transport::Transport::OutputStreamUpdateEvent()
 {
-    ThreadStreamManager* pManager = ThreadStreamManager::s_pInstance;
-    if (common::IsValidPointer(pManager) && pManager->m_pOutput != NULL) {
-        pManager->m_pOutput->OnStationConnectionEvent();
+    if (common::IsValidPointer(ThreadStreamManager::s_pInstance) && ThreadStreamManager::s_pInstance->m_pOutput != NULL) {
+        ThreadStreamManager::s_pInstance->m_pOutput->OnStationConnectionEvent();
     }
 }
 

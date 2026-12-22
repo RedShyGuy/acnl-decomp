@@ -67,13 +67,6 @@ void nn::os::MemoryBlock::Finalize()
     }
 }
 
-// 0x0034C010 (the destructor of the MemoryBlock in os_AlarmThreadPool.cpp, registered by its
-// static initializer)
-nn::os::MemoryBlock::~MemoryBlock()
-{
-    Finalize();
-}
-
 namespace detail {
 // 0x0034C8F4 | tier C
 bool IsMemoryBlockEnabled()

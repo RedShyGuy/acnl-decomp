@@ -36,10 +36,10 @@ const uptr SHARED_PAGE = 0x1FF81000;
 // the 3D slider, 0 when the 3D picture is off (the 3D LED state at 0x84 is set)
 inline f32 GetSliderValue()
 {
-    if (*reinterpret_cast<const u8*>(SHARED_PAGE + 0x84) == 0) {
-        return *reinterpret_cast<const f32*>(SHARED_PAGE + 0x80);
+    if (*reinterpret_cast<const u8*>(SHARED_PAGE + 0x84) != 0) {
+        return 0.0f;
     }
-    return 0.0f;
+    return *reinterpret_cast<const f32*>(SHARED_PAGE + 0x80);
 }
 
 // the axes of a camera (Direction is the name from the binary, the members are ours)

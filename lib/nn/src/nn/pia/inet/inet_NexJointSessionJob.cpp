@@ -70,7 +70,7 @@ inline bool IsSessionDisconnected()
 // the phases of the joint sessions in which the local station is the leader of the new session
 inline bool IsLeaderPhase(u8 phase)
 {
-    return phase == 8 || phase == 6 || phase == 7;
+    return phase == 6 || phase == 7 || phase == 8;
 }
 
 const common::ExecuteResult::State CONTINUE = common::ExecuteResult::STATE_CONTINUE;
@@ -404,7 +404,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NexJointSessionJob::ProcessComplet
         return common::ExecuteResult(NEXT_DISPATCH);
     }
     if (common::IsValidPointer(m_pCallContext)) {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
         m_pCallContext = NULL;
     }
     m_JobPhase = 22;

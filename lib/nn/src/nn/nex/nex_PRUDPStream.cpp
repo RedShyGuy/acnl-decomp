@@ -171,7 +171,7 @@ bool nn::nex::PRUDPStream::ReceiveIncomingPacket(unsigned short port, unsigned c
             Buffer* pPayload = pPacket->m_pPayload;
             StationURL url;
             url.SetInetAddress(&pPacket->m_Address);
-            url.SetParamValue(L"sid", session);
+            url.SetParamValue(StationURL::KEY_STREAM_ID, session);
             pEndPoint = CreateEndPoint(&url, port, false);
             if (m_pEventHandler != NULL) {
                 bool isAccepted;
@@ -608,13 +608,13 @@ nn::nex::PRUDPEndPoint* nn::nex::PRUDPStream::CreateEndPoint(const nn::nex::Stat
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     ValidateURL(pURL);
     if (pURL->m_IsValid) {
-        VirtualPort virtualPort(static_cast<u8>(pURL->GetParamValue(L"sid", 0)));
+        VirtualPort virtualPort(static_cast<u8>(pURL->GetParamValue(StationURL::KEY_STREAM_ID, 0)));
         ValidateURL(pURL);
         pEndPoint = m_EndPoints.Locate(*pURL->m_pAddress, virtualPort);
         if (pEndPoint == NULL) {
             pEndPoint = new PRUDPEndPoint(this, pURL, &m_SequenceId, m_MessageVersion);
             pEndPoint->m_PeerPort = port;
-            u8 session = static_cast<u8>(pURL->GetParamValue(L"sid", 0));
+            u8 session = static_cast<u8>(pURL->GetParamValue(StationURL::KEY_STREAM_ID, 0));
             ValidateURL(&pEndPoint->m_URL);
             m_EndPoints.insert(std::pair<const EndPointUniqueID, PRUDPEndPoint*>(EndPointUniqueID(*pEndPoint->m_URL.m_pAddress, VirtualPort(session)), pEndPoint));
         }
@@ -667,7 +667,7 @@ void nn::nex::PRUDPStream::ReleaseEndPointImpl(nn::nex::PRUDPEndPoint* pEndPoint
     }
     pEndPoint->SetConnectionID(0);
     pEndPoint->SetPrincipalID(0);
-    VirtualPort virtualPort(static_cast<u8>(pEndPoint->m_URL.GetParamValue(L"sid", 0)));
+    VirtualPort virtualPort(static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)));
     ValidateURL(&pEndPoint->m_URL);
     if (m_EndPoints.Locate(*pEndPoint->m_URL.m_pAddress, virtualPort) == NULL) {
         return;
@@ -675,7 +675,7 @@ void nn::nex::PRUDPStream::ReleaseEndPointImpl(nn::nex::PRUDPEndPoint* pEndPoint
     // it moves to the released end points
     ValidateURL(&pEndPoint->m_URL);
     InetAddress* pAddress = pEndPoint->m_URL.m_pAddress;
-    u8 session = static_cast<u8>(pEndPoint->m_URL.GetParamValue(L"sid", 0));
+    u8 session = static_cast<u8>(pEndPoint->m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
     PRUDPEndPointMap::iterator it = m_EndPoints.find(EndPointUniqueID(*pAddress, VirtualPort(session)));
     if (it != m_EndPoints.end()) {
         m_EndPoints.erase(it);

@@ -151,7 +151,7 @@ nn::os::ReaderWriterLock* s_pExitLock;
 } // namespace detail
 
 // 0x00975ADC (name is ours)
-const nn::HandleValue INVALID_HANDLE = {0};
+const nn::Handle INVALID_HANDLE;
 
 namespace detail {
 // 0x00975AE0
@@ -437,7 +437,8 @@ nn::Result DoApplicationJump(const unsigned char* pParameter, unsigned int size,
     nn::err::CTR::ThrowFatalErrIfFailure(result);
     SetInactive();
     CloseAppletHook(true);
-    nn::svc::ExitProcess();
+    nn::svc::detail::ExitProcess();
+    return result;
 }
 } // namespace detail
 
@@ -565,7 +566,7 @@ nn::Result StartSystemApplet(unsigned int appId, const unsigned char* pParameter
         result = CaptureScreenForSystemApplet(appId);
     }
     if (IsSystemApplet() && !IsHomeMenuResident()) {
-        nn::svc::ExitProcess();
+        nn::svc::detail::ExitProcess();
     }
     return result;
 }

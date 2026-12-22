@@ -42,15 +42,15 @@ u32 g_PRUDPSupportedFunctions = 1;
 // the timeout of the retransmissions instead of the RTO and the settings (name is ours)
 // 0x0096CA34 (name is ours)
 u32 (*g_pRetransmissionTimeoutFunction)(u32 rto, u16 retransmissionCount);
-// the time of a synchronous connection or disconnection while the core terminates (name is ours)
-// 0x0096C9C0 (name is ours)
-s32 g_TerminationTimeout = 2000;
-// the connected end points of the main stream are not disconnected by a silent peer (name is ours)
-// 0x0096C933 (name is ours)
-s8 g_KeepsSilentConnections = 0;
 // duplicate unreliable data packets are not dispatched (name is ours)
 // 0x0096C92A (name is ours)
 bool g_IgnoresDuplicates = false;
+// the connected end points of the main stream are not disconnected by a silent peer (name is ours)
+// 0x0096C933 (name is ours)
+s8 g_KeepsSilentConnections = 0;
+// the time of a synchronous connection or disconnection while the core terminates (name is ours)
+// 0x0096C9C0 (name is ours)
+s32 g_TerminationTimeout = 2000;
 // the extra header room of the packets with the setting 0x2C of the transport (defined in another
 // source file, see nex_PacketEncDec.cpp)
 extern const u32 g_Unknown0x899864;
@@ -347,7 +347,7 @@ bool nn::nex::PRUDPEndPoint::GetStatistics(void* pStatistics)
     ScopedCS lock(Scheduler::GetInstance()->m_Lock);
     // (all but the first words)
     memcpy(&pOut->m_ResetTime, &m_Statistics.m_ResetTime, offsetof(PRUDPEndPointStatistics, m_LastPongSequenceId) + 4 - offsetof(PRUDPEndPointStatistics, m_ResetTime));
-    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(L"sid", 0));
+    pOut->m_StreamId = static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0));
     pOut->m_ConnectionId = m_ConnectionId;
     pOut->m_SessionId = m_SessionId;
     pOut->m_PeerSessionId = m_PeerSessionId;
@@ -574,7 +574,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::SendPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(L"sid", 0)), pPacket, &m_EncDec.m_ReliableKey);
+    GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey);
     return qResult(qResult::SUCCESS);
 }
 
@@ -766,7 +766,7 @@ void nn::nex::PRUDPEndPoint::TransmitPacket(nn::nex::PacketOut* pPacket)
     if (m_pStream->GetThisSettings()->m_Unknown0x68) {
         m_LastSendTime = SystemClock::GetTime();
     }
-    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(L"sid", 0)), pPacket, &m_EncDec.m_ReliableKey)) {
+    if (!GetStream()->Send(m_PeerPort, static_cast<u8>(m_URL.GetParamValue(StationURL::KEY_STREAM_ID, 0)), pPacket, &m_EncDec.m_ReliableKey)) {
         m_Statistics.m_SendFailures++;
     }
 }
@@ -1336,7 +1336,7 @@ nn::nex::qResult nn::nex::PRUDPEndPoint::ProcessFullWindow()
         if (g_pUnknown0x96CA28 != NULL) {
             // slot 0x30 of the object (its class is not known)
             typedef bool (*Function)(void* pObject, u16 nodeId);
-            if (!(*reinterpret_cast<Function**>(g_pUnknown0x96CA28))[12](g_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(L"NodeId", 0)))) {
+            if (!(*reinterpret_cast<Function**>(g_pUnknown0x96CA28))[12](g_pUnknown0x96CA28, static_cast<u16>(m_URL.GetParamValue(StationURL::KEY_NODE_ID, 0)))) {
                 return result;
             }
         }

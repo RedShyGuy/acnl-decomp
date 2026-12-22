@@ -175,7 +175,7 @@ nn::pia::common::ExecuteResult nn::pia::session::JoinSessionJob::CompleteProcess
         pSession->m_pStationIdStatusTable->RemoveLostStations();
         pSession->m_pStationIdStatusTable->NotifyStations();
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     s32 msec = (common::Scheduler::s_pInstance->m_DispatchTime - m_StartTime).m_Tick / common::TimeSpan::GetTicksPerMSec().m_Tick;
     if (msec >= 0) {

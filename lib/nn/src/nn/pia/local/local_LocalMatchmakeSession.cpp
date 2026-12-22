@@ -53,7 +53,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::OpenParticipationAsync(nn::pia
     m_pCallContext = pCallContext;
     m_Unknown0x4 = true;
     pCallContext->InitiateCall();
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return nn::Result();
 }
@@ -74,7 +74,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::CloseParticipationAsync(nn::pi
     m_pCallContext = pCallContext;
     m_Unknown0x4 = false;
     pCallContext->InitiateCall();
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return nn::Result();
 }
@@ -199,7 +199,7 @@ nn::Result nn::pia::local::LocalMatchmakeSession::vf_0x78(nn::pia::common::CallC
 {
     // nothing to check
     pCallContext->InitiateCall();
-    pCallContext->SignalSuccess(nn::Result());
+    pCallContext->SignalSuccess(nn::SuccessResult());
     return nn::Result();
 }
 
@@ -233,7 +233,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsJoinCompleted(u32*, void*, u32*)
             m_pCallContext->SignalFailure(result);
         }
     } else {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     }
     m_pCallContext = NULL;
     m_Request = REQUEST_NONE;
@@ -250,7 +250,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsLeaveCompleted()
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(ConvertResult(result));
     } else {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     }
     m_pCallContext = NULL;
     m_Request = REQUEST_NONE;
@@ -316,7 +316,7 @@ bool nn::pia::local::LocalMatchmakeSession::IsUnregisterCompleted()
     if (result.IsFailure()) {
         m_pCallContext->SignalFailure(ConvertResult(result));
     } else {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     }
     m_pCallContext = NULL;
     m_Request = REQUEST_NONE;

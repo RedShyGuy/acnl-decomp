@@ -44,7 +44,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalMatchDestroySessionJob::Wait
             if (m_Result.IsFailure()) {
                 m_pCallContext->SignalFailure(m_Result);
             } else {
-                m_pCallContext->SignalSuccess(nn::Result());
+                m_pCallContext->SignalSuccess(nn::SuccessResult());
             }
             m_pCallContext = NULL;
             return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);

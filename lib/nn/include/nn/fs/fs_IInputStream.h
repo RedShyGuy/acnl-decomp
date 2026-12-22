@@ -11,7 +11,7 @@ namespace fs {
 class IInputStream : public virtual ::nn::fs::IPositionable
 {
 public:
-    virtual ~IInputStream(); // 0x00346018 slot 0x00, 0x00346014 slot 0x04 (deleting)
+    virtual ~IInputStream() {} // 0x00346018 slot 0x00, 0x00346014 slot 0x04 (deleting)
     // the names are ours
     virtual nn::Result TryRead(s32* readSize, void* buffer, size_t size) = 0; // slot 0x28
     virtual s32 Read(void* buffer, size_t size) = 0; // slot 0x2C

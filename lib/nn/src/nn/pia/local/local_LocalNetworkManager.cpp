@@ -711,6 +711,12 @@ u32 nn::pia::local::LocalNetworkManager::GetConnectedTransportIdBitmapFromHost(b
     return bitmap;
 }
 
+// 0x00731184 slot 0x80
+void nn::pia::local::LocalNetworkManager::vf_0x80()
+{
+    // empty (in the original too)
+}
+
 // 0x00731188 | fefates:bytes [tier B]
 bool nn::pia::local::LocalNetworkManager::IsHost() const
 {

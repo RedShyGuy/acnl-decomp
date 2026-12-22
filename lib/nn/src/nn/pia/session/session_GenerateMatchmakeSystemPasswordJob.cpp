@@ -19,7 +19,7 @@ nn::pia::common::ExecuteResult nn::pia::session::GenerateMatchmakeSystemPassword
 // 0x00447A98
 nn::pia::common::ExecuteResult nn::pia::session::GenerateMatchmakeSystemPasswordJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     // the monitoring data counts the passwords
     u8 count = common::g_SessionStateMonitoringContent.m_Unknown0x3CB;

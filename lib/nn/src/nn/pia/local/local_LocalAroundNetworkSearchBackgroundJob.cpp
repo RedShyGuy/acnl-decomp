@@ -9,7 +9,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalAroundNetworkSearchBackgroun
 {
     nn::Result result = ScanNetwork();
     if (result.IsSuccess()) {
-        m_pCallContext->SignalSuccess(nn::Result());
+        m_pCallContext->SignalSuccess(nn::SuccessResult());
     } else {
         m_pCallContext->SignalFailure(result);
     }

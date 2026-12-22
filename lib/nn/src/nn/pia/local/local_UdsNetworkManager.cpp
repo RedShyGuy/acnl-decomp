@@ -336,8 +336,11 @@ void nn::pia::local::UdsNetworkManager::ProcessUpdateEvent()
 nn::Result nn::pia::local::UdsNetworkManager::DestroySystemHandle()
 {
     common::CriticalSection::ScopedLock lock(m_HandleCriticalSection);
-    if (m_Handle.m_IsCreated && m_Handle.DestroyHandle().IsFailure()) {
-        return common::RESULT_INVALID_STATE;
+    if (m_Handle.m_IsCreated) {
+        nn::Result result = m_Handle.DestroyHandle();
+        if (result.IsFailure()) {
+            return common::RESULT_INVALID_STATE;
+        }
     }
     return nn::Result();
 }

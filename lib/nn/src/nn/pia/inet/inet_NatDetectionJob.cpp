@@ -62,7 +62,7 @@ nn::pia::common::ExecuteResult nn::pia::inet::NatDetectionJob::StepComplete()
             SocketInputStream::AddIgnoreAddress(*it);
         }
         if (isSucceeded) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         } else {
             m_pCallContext->SignalFailure(common::RESULT_NAT_CHECK_FAILED);
         }

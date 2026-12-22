@@ -1,4 +1,5 @@
 #include "nn/nex/nex_UtilityClient.h"
+#include "nn/dbg/dbg_ApiUsage.h"
 
 namespace nn {
 namespace nex {
@@ -37,6 +38,7 @@ bool nn::nex::UtilityClient::Unbind()
 // 0x0036F368
 nn::nex::UtilityClient::UtilityClient() : ServiceClient(PROTOCOL_ID), m_Protocol(0)
 {
+    nn::dbg::detail::RecordApiUsage(0, nn::dbg::detail::API_USAGE_NEX_UTILITY_CLIENT);
     m_Protocol.m_ProtocolId = PROTOCOL_ID;
     m_IsProtocolRegistered = false;
 }

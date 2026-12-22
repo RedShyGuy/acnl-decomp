@@ -9,7 +9,7 @@ namespace session {
 // 0x004398E8
 nn::pia::common::ExecuteResult nn::pia::session::BrowseMatchmakeJob::CompleteProcess()
 {
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }

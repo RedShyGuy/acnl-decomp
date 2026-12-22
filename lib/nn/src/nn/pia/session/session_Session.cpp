@@ -420,17 +420,21 @@ u8 nn::pia::session::Session::GetJointSessionPhase() const
 // 0x0044B0E8 (name is ours)
 nn::Result nn::pia::session::Session::JoinSessionAsync(const JoinSessionSetting* pSetting)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pSetting)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true || m_State != 0) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true || m_State != 0) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pJoinSessionJob->Startup(&m_CallContext, pSetting);
+    result = m_pJoinSessionJob->Startup(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_pJoinSessionJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_JOIN;
@@ -471,6 +475,7 @@ void nn::pia::session::Session::OnUnknownNotification2(u32 value1, u32 value2)
 // 0x0044B2AC (name is ours)
 nn::Result nn::pia::session::Session::LeaveSessionAsync()
 {
+    nn::Result result;
     if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
         return common::RESULT_INVALID_STATE;
     }
@@ -483,7 +488,6 @@ nn::Result nn::pia::session::Session::LeaveSessionAsync()
     }
     // the host without host migration destroys the session
     Mesh* pMesh = Mesh::s_pInstance;
-    nn::Result result;
     if (pMesh->m_LocalStationIndex <= STATION_INDEX_MAX && pMesh->m_LocalStationIndex == pMesh->m_HostStationIndex && !pMesh->m_IsHostMigrationEnabled) {
         result = m_pDestroySessionJob->Startup(&m_CallContext);
         if (result.IsFailure()) {
@@ -514,10 +518,14 @@ void nn::pia::session::Session::AddToStationIdList(const StationId& stationId)
 // 0x0044B41C (name is ours)
 nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCriteria* pCriteria)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pCriteria)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     // the criteria ask for as many sessions as the list takes
@@ -532,7 +540,7 @@ nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCrit
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, m_pMatchmakeSessions[m_CurrentIndex], pCriteria);
+    result = m_pBrowseMatchmakeJob->Startup(&m_CallContext, m_pMatchmakeSessions[m_CurrentIndex], pCriteria);
     if (result.IsSuccess()) {
         m_pBrowseMatchmakeJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_BROWSE;
@@ -543,17 +551,21 @@ nn::Result nn::pia::session::Session::BrowseSessionAsync(const SessionSearchCrit
 // 0x0044B538 (name is ours)
 nn::Result nn::pia::session::Session::CreateSessionAsync(const CreateSessionSetting* pSetting)
 {
+    nn::Result result;
     if (!common::IsValidPointer(pSetting)) {
         return common::RESULT_INVALID_ARGUMENT;
     }
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true || m_State != 0) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true || m_State != 0) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pCreateSessionJob->Startup(&m_CallContext, pSetting);
+    result = m_pCreateSessionJob->Startup(&m_CallContext, pSetting);
     if (result.IsSuccess()) {
         m_pCreateSessionJob->Ready(false);
         m_AsyncType = ASYNC_TYPE_CREATE;
@@ -764,6 +776,7 @@ void nn::pia::session::Session::UpdateSessionOwner(u32 sessionId, u32 ownerPrinc
 // 0x0044BCF0 (name is ours)
 nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSetting* pCreateSetting, const SessionSearchCriteria* pCriteria, u32 criteriaNum)
 {
+    nn::Result result;
     if (m_pAutoMatchmakeJob == NULL) {
         return common::RESULT_INVALID_STATE;
     }
@@ -777,7 +790,7 @@ nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSett
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pAutoMatchmakeJob->Startup(&m_CallContext, pCreateSetting, pCriteria, criteriaNum);
+    result = m_pAutoMatchmakeJob->Startup(&m_CallContext, pCreateSetting, pCriteria, criteriaNum);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_AUTO_MATCHMAKE;
         m_pAutoMatchmakeJob->Ready(false);
@@ -788,16 +801,20 @@ nn::Result nn::pia::session::Session::AutoMatchmakeAsync(const CreateSessionSett
 // 0x0044BDC8 (name is ours)
 nn::Result nn::pia::session::Session::OpenParticipationAsync()
 {
+    nn::Result result;
     CommonMatchmakeSession* pSession = m_pMatchmakeSessions[m_CurrentIndex];
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pOpenParticipationJob->Startup(&m_CallContext, sessionId, pSession);
+    result = m_pOpenParticipationJob->Startup(&m_CallContext, sessionId, pSession);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_OPEN_PARTICIPATION;
         m_pOpenParticipationJob->Ready(false);
@@ -808,16 +825,20 @@ nn::Result nn::pia::session::Session::OpenParticipationAsync()
 // 0x0044BE58 (name is ours)
 nn::Result nn::pia::session::Session::CloseParticipationAsync()
 {
+    nn::Result result;
     CommonMatchmakeSession* pSession = m_pMatchmakeSessions[m_CurrentIndex];
     u32 sessionId = m_SessionIds[m_CurrentIndex];
-    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS || m_IsStarted != true) {
+    if (m_CallContext.m_State == common::CallContext::STATE_CALL_IN_PROGRESS) {
+        return common::RESULT_INVALID_STATE;
+    }
+    if (m_IsStarted != true) {
         return common::RESULT_INVALID_STATE;
     }
     if (m_AsyncType != ASYNC_TYPE_NONE) {
         m_CallContext.Reset();
         m_AsyncType = ASYNC_TYPE_NONE;
     }
-    nn::Result result = m_pCloseParticipationJob->Startup(&m_CallContext, sessionId, pSession);
+    result = m_pCloseParticipationJob->Startup(&m_CallContext, sessionId, pSession);
     if (result.IsSuccess()) {
         m_AsyncType = ASYNC_TYPE_CLOSE_PARTICIPATION;
         m_pCloseParticipationJob->Ready(false);
@@ -1548,16 +1569,16 @@ nn::pia::session::Session::Status nn::pia::session::Session::GetStatus() const
     if (m_DisconnectState == 3) {
         return STATUS_DISCONNECTED_5;
     }
-    if (m_State == 2) {
+    switch (m_State) {
+    case 2:
         return STATUS_1;
-    }
-    if (m_State == 3) {
+    case 3:
         return STATUS_2;
-    }
-    if (m_State == 4) {
+    case 4:
         return STATUS_JOINT;
+    default:
+        return STATUS_NONE;
     }
-    return STATUS_NONE;
 }
 
 } // namespace session

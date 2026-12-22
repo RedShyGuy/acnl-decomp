@@ -33,8 +33,9 @@ extern "C" void nninitCallStaticInitializers()
     }
 }
 
+// a weak definition: a program can replace it (ARMCC neither inlines nor tail calls it)
 // 0x0011E2B4 | nintendogs:callgraph [tier A]
-extern "C" void nninitSetupDaemons()
+extern "C" __attribute__((weak)) void nninitSetupDaemons()
 {
     nn::ndm::SetupDaemonsDefault();
 }
@@ -42,7 +43,7 @@ extern "C" void nninitSetupDaemons()
 // 0x0011CD0C | nintendogs:bytes [tier A]
 extern "C" void nninitSetup()
 {
-    nn::srv::StartNotification();
+    nn::srv::StartNotificationEntry();
     nn::os::CTR::detail::SetInternalErrorHandlingMode(false);
     nn::applet::CTR::Initialize(0);
     nninitSetupDaemons();

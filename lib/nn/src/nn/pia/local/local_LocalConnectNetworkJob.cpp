@@ -29,7 +29,7 @@ nn::pia::common::ExecuteResult nn::pia::local::LocalConnectNetworkJob::ProcessSu
         SetStep(&LocalConnectNetworkJob::WaitForCancel, "LocalConnectNetworkJob::WaitForCancel");
         return common::ExecuteResult(common::ExecuteResult::STATE_CONTINUE);
     }
-    m_pCallContext->SignalSuccess(nn::Result());
+    m_pCallContext->SignalSuccess(nn::SuccessResult());
     m_pCallContext = NULL;
     return common::ExecuteResult(common::ExecuteResult::STATE_SUCCESS);
 }

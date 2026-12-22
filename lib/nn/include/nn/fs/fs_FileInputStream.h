@@ -25,7 +25,14 @@ public:
     virtual nn::Result TrySeek(s64 offset, PositionBase base); // 0x00346380 slot 0x08
     virtual void Seek(s64 offset, PositionBase base); // 0x0034634C slot 0x0C
     virtual nn::Result TryGetPosition(s64* position) const { return FileBase::TryGetPosition(position); } // 0x007268A0 slot 0x10
-    virtual s64 GetPosition() const { return FileBase::GetPosition(); } // 0x00726898 slot 0x14
+    // 0x00726898 slot 0x14
+    virtual s64 GetPosition() const
+    {
+        // (TryGetPosition cannot fail, so there is no check as in GetSize)
+        s64 position;
+        FileBase::TryGetPosition(&position);
+        return position;
+    }
     virtual nn::Result TrySetPosition(s64 position); // 0x00346318 slot 0x18
     virtual void SetPosition(s64 position); // 0x003462F4 slot 0x1C
     virtual nn::Result TryGetSize(s64* size) const { return FileBase::TryGetSize(size); } // 0x00726890 slot 0x20

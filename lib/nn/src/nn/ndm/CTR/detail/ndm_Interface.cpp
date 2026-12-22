@@ -39,12 +39,6 @@ nn::Result nn::ndm::CTR::detail::Interface::SuspendDaemons(bit32 mask)
     return Send(command);
 }
 
-// 0x0012475C (name is ours)
-nn::Result nn::ndm::CTR::detail::Interface::OverrideDefaultDaemonsEntry(bit32 mask)
-{
-    return OverrideDefaultDaemons(mask);
-}
-
 // 0x00124760 | nintendogs:bytes [tier A]
 nn::Result nn::ndm::CTR::detail::Interface::OverrideDefaultDaemons(bit32 mask)
 {
@@ -76,12 +70,6 @@ nn::Result nn::ndm::CTR::detail::Interface::QueryExclusiveMode(int* pMode)
     return nn::Result(command[1]);
 }
 
-// 0x00354B30 (name is ours)
-nn::Result nn::ndm::CTR::detail::Interface::EnterExclusiveStateEntry(s32 mode)
-{
-    return EnterExclusiveState(mode);
-}
-
 // 0x00354B34 | nintendogs:bytes [tier A]
 nn::Result nn::ndm::CTR::detail::Interface::EnterExclusiveState(int mode)
 {
@@ -90,12 +78,6 @@ nn::Result nn::ndm::CTR::detail::Interface::EnterExclusiveState(int mode)
     command[1] = mode;
     nn::os::detail::SetIpcProcessId(&command[2]);
     return Send(command);
-}
-
-// 0x00354B74 (name is ours)
-nn::Result nn::ndm::CTR::detail::Interface::LeaveExclusiveStateEntry()
-{
-    return LeaveExclusiveState();
 }
 
 // 0x00354B78 | nintendogs:bytes [tier A]

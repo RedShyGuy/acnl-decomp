@@ -60,7 +60,9 @@ class Object:
         self.functions = []
         by_section = collections.defaultdict(list)
         for s in self.elf.symbols:
-            if s.type == elf32.STT_FUNC and 0 < s.shndx < len(self.elf.sections):
+            # (ARMCC marks the jump table of a switch with a local function symbol __switch$$; it belongs
+            # to the function around it)
+            if s.type == elf32.STT_FUNC and 0 < s.shndx < len(self.elf.sections) and s.name != '__switch$$':
                 by_section[s.shndx].append(s)
         for index, symbols in by_section.items():
             section = self.elf.sections[index]
@@ -173,6 +175,15 @@ class Matcher:
             obj.bases[index] = base
         return obj.bases[index]
 
+    def variable_at(self, obj, index, value):
+        """the original address of the variable of ours that starts at value in section index (None if none)"""
+        for s in obj.elf.symbols:
+            if s.shndx == index and s.type == elf32.STT_OBJECT and s.value == value and s.size:
+                address = self.names.variable(s.name)
+                if address is not None:
+                    return address
+        return None
+
     def symbol_address(self, obj, symbol):
         """the original address of what a relocation refers to (None if it is not known)"""
         if symbol.shndx == SHN_ABS:
@@ -210,6 +221,15 @@ class Matcher:
                     return True, name
                 callee = self.bodies.get(symbol.name)
                 body = list(self.words(callee)) if callee is not None else None
+                if body is None and target is not None and self.mem.in_text(target):
+                    # the callee is in another unit (__cxa_guard_release of clib): the original's body tells
+                    first, second = self.mem.u32(target & ~1), self.mem.u32((target & ~1) + 4)
+                    if first & 0xFFFF == 0x4770 and (target & 1 or first != BX_LR):
+                        return word in NOPS, name       # Thumb "bx lr"
+                    if first == BX_LR:
+                        return word in NOPS, name
+                    if second == BX_LR:
+                        return word == first, name
                 return (body in ([word, BX_LR], [BX_LR]) and (word in NOPS or len(body) == 2) if body else None), name
             if target is None:
                 return None, name
@@ -229,6 +249,31 @@ class Matcher:
             if rtype == R_REL32:
                 actual = (actual + place) & 0xFFFFFFFF
             target = self.symbol_address(obj, symbol)
+            if symbol.type == elf32.STT_SECTION:
+                # the literal of a variable: the original has a gap in the section where ours has none (a
+                # variable used only by functions armlink removed), so the base of the section does not tell
+                variable = self.variable_at(obj, symbol.shndx, symbol.value + addend)
+                if variable is not None:
+                    return variable == actual, name
+                section = obj.elf.sections[symbol.shndx]
+                start = symbol.value + addend
+                data = section.data
+                # a constant of ours without an address (a local table): its bytes
+                if section.name.startswith('.constdata') and data and self.mem.valid(actual):
+                    for s in obj.elf.symbols:
+                        if (s.shndx == symbol.shndx and s.type == elf32.STT_OBJECT and s.value == start and s.size
+                                and s.value + s.size <= len(data)
+                                and not any(start <= o < start + s.size for o, _, _ in obj.elf.relocations(section))):
+                            return self.original(actual, s.size) == data[start:start + s.size], name
+                # a wide string literal (ARMCC puts them in .constdata without a name): compared up to its end
+                # (also L"", which ARMCC and the original put in front of different strings)
+                if (section.name.startswith('.constdata') and data and 0 <= start < len(data) - 1 and not start & 1
+                        and not data[start + 1] and self.mem.valid(actual)
+                        and not any(s.shndx == symbol.shndx and s.type == elf32.STT_OBJECT and s.value <= start < s.value + s.size
+                                    for s in obj.elf.symbols)):
+                    end = next((o + 2 for o in range(start, len(data) - 1, 2) if data[o] == 0 and data[o + 1] == 0), None)
+                    if end is not None and not any(start <= o < end for o, _, _ in obj.elf.relocations(section)):
+                        return self.original(actual, end - start) == data[start:end], name
             if target is not None:
                 if symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
                     actual &= ~1                # (bit 0: Thumb code)

@@ -29,7 +29,7 @@ enum AppletPos {
     POS_SYS = 2,
     POS_SYSLIB = 3,
     POS_RESIDENT = 4,
-    POS_NONE = 0xFF,
+    POS_NONE = -1,
 };
 
 // the kind of program jumped to by PrepareToJumpApplication (values from RestartApplication;

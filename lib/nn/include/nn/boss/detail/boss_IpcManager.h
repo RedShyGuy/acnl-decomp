@@ -21,6 +21,22 @@ public:
     nn::Result FinalizeUserIpc(); // 0x0046CF24 | nintendogs:bytes [tier A]
     nn::Result InitializeUserIpc(); // 0x0046CF6C | nintendogs:bytes [tier A]
 
+    // the IPC objects, NULL before the initialization (inline, names are ours)
+    nn::boss::detail::User* GetUser()
+    {
+        if (!m_IsUserInitialized) {
+            return NULL;
+        }
+        return &m_User;
+    }
+    nn::boss::detail::Privileged* GetPrivileged()
+    {
+        if (!m_IsPrivilegedInitialized) {
+            return NULL;
+        }
+        return &m_Privileged;
+    }
+
     bool m_IsUserInitialized;                    // 0x04
     bool m_IsPrivilegedInitialized;              // 0x05
     bool m_Unknown06;                            // 0x06

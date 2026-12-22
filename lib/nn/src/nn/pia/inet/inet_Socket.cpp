@@ -9,8 +9,6 @@ namespace nn {
 namespace pia {
 namespace inet {
 namespace {
-// the socket type of Open() (a datagram socket of the socket service)
-const int SOCKET_TYPE_DATAGRAM = 2;
 // SetTtl: the option level and name
 const int SOCKET_LEVEL_IP = 0;
 const int SOCKET_OPTION_TTL = 8;
@@ -117,12 +115,6 @@ nn::Result nn::pia::inet::Socket::Bind(unsigned short port)
     address.m_Address = 0;
     address.m_Port = port;
     return Bind(address);
-}
-
-// 0x00412698 | fefates:callgraph [tier C]
-nn::Result nn::pia::inet::Socket::Open()
-{
-    return Open(SOCKET_TYPE_DATAGRAM, 0);
 }
 
 // 0x004126A4 | fefates:bytes [tier B]

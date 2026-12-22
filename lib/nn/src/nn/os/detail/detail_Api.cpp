@@ -12,8 +12,6 @@ namespace {
 // thread stacks (except the main thread's) live in [STACK_SPACE_BEGIN, main thread's stack)
 const uptr STACK_SPACE_BEGIN = 0x0E000000;
 const uptr STACK_SPACE_END = 0x10000000;
-const uptr SHARED_MEMORY_SPACE_BEGIN = 0x10000000;
-const size_t SHARED_MEMORY_SPACE_SIZE = 0x04000000;
 const size_t PAGE_SIZE = 0x1000;
 // Library priorities: 0..32 for applications (kernel 32..64), and two ranges for the system
 // that start at these values (kernel 24..63 and 0..64). What the bases stand for is unknown.
@@ -23,14 +21,6 @@ const u32 SYSTEM_RANGE_B = 0x6C8DA500;
 
 // 0x00AE1F7C
 AddressSpaceManager s_StackSpace;
-// 0x00AF6234
-AddressSpaceManager s_SharedMemorySpace;
-
-// 0x0011DF90 | tier C
-void InitializeSharedMemory()
-{
-    nnosAddressSpaceManagerInitialize(&s_SharedMemorySpace, SHARED_MEMORY_SPACE_BEGIN, SHARED_MEMORY_SPACE_SIZE);
-}
 
 // 0x0011DF28 | fefates:bytes [tier B]
 void InitializeStackMemory()
@@ -98,12 +88,6 @@ s32 ConvertSvcToLibraryPriority(s32 priority)
     return priority + SYSTEM_RANGE_B;
 }
 
-// 0x00143224 | nintendogs:callgraph [tier A]
-void FreeToSharedMemorySpace(nn::os::MemoryBlockBase* block)
-{
-    s_SharedMemorySpace.Free(block);
-}
-
 // 0x0034C914 | nintendogs:bytes [tier A]
 // see SYSTEM_RANGE_A / B; invalid priorities become -1
 s32 ConvertLibraryToSvcPriority(s32 priority)
@@ -118,13 +102,6 @@ s32 ConvertLibraryToSvcPriority(s32 priority)
         return priority - SYSTEM_RANGE_B;
     }
     return -1;
-}
-
-// 0x0034C96C | nintendogs:bytes [tier A]
-uptr AllocateFromSharedMemorySpace(nn::os::MemoryBlockBase* block, size_t size)
-{
-    // one page between two shared memory blocks
-    return s_SharedMemorySpace.Allocate(block, size, PAGE_SIZE);
 }
 } // namespace detail
 } // namespace os

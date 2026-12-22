@@ -70,7 +70,8 @@ int CompareExceptionIndex(const void* key, const void* entry)
 nn::Result UnregisterExceptionIndex(Module* module)
 {
     ExceptionIndexNode* node = NULL;
-    if (CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX).IsFailure() || node == NULL) {
+    nn::Result result = CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX);
+    if (result.IsFailure() || node == NULL) {
         return nn::Result(RESULT_NO_EXCEPTION_INDEX);
     }
     if (s_ExceptionIndexList.m_Tail == node) {
@@ -91,7 +92,8 @@ nn::Result UnregisterExceptionIndex(Module* module)
 nn::Result RegisterExceptionIndex(Module* module)
 {
     ExceptionIndexNode* node = NULL;
-    if (CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX).IsFailure() || node == NULL) {
+    nn::Result result = CallControlObject(module, &node, CONTROL_GET_EXCEPTION_INDEX);
+    if (result.IsFailure() || node == NULL) {
         return nn::Result(RESULT_NO_EXCEPTION_INDEX);
     }
     node->m_CodeBegin = module->m_CodeOffset;

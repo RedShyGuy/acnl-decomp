@@ -42,15 +42,21 @@ public:
 
     u16 GetType() const { return m_Id >> 16; }
     u16 GetPort() const { return m_Id; }
-    void SetType(u16 type) { m_Id = (m_Id & 0xFFFF) | (static_cast<u32>(type) << 16); }
-    void SetPort(u16 port) { m_Id = (m_Id & 0xFFFF0000) | port; }
+    void SetType(u16 type) { m_Fields.type = type; }
+    void SetPort(u16 port) { m_Fields.port = port; }
     bool operator==(const ProtocolId& rhs) const { return m_Id == rhs.m_Id; }
     bool operator!=(const ProtocolId& rhs) const { return m_Id != rhs.m_Id; }
 
     // the id of no protocol (0; the static initializer 0x0079DBEC sets it)
     static const ProtocolId INVALID;
 
-    u32 m_Id; // 0x0
+    union {
+        u32 m_Id; // 0x0
+        struct {
+            u32 port : 16;
+            u32 type : 16;
+        } m_Fields;
+    };
 };
 ASSERT_SIZE(ProtocolId, 0x4);
 } // namespace transport

@@ -97,7 +97,7 @@ nn::pia::common::ExecuteResult nn::pia::session::KickoutManageJob::ClientFinaliz
     }
     if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
         m_pCallContext = NULL;
     }
@@ -183,7 +183,7 @@ void nn::pia::session::KickoutManageJob::Cleanup()
     }
     if (m_pCallContext != NULL) {
         if (m_pCallContext->GetState() == common::CallContext::STATE_CALL_IN_PROGRESS) {
-            m_pCallContext->SignalSuccess(nn::Result());
+            m_pCallContext->SignalSuccess(nn::SuccessResult());
         }
         m_pCallContext = NULL;
     }

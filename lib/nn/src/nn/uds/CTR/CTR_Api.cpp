@@ -385,8 +385,11 @@ nn::Result DisallowToConnect(bool spectatorsToo)
     if (!s_IsInitialized) {
         return nn::Result(RESULT_NOT_INITIALIZED);
     }
-    nn::Result result = GetUds().UpdateNetworkAttribute(
-        spectatorsToo ? ATTRIBUTE_BITS_CLIENTS_AND_SPECTATORS : ATTRIBUTE_BITS_CLIENTS, true);
+    u16 bits = ATTRIBUTE_BITS_CLIENTS;
+    if (spectatorsToo) {
+        bits = ATTRIBUTE_BITS_CLIENTS_AND_SPECTATORS;
+    }
+    nn::Result result = GetUds().UpdateNetworkAttribute(bits, true);
     ThrowIfSessionClosed(result);
     return result;
 }
@@ -441,7 +444,10 @@ nn::Result GetConnectionStatus(ConnectionStatus* status)
 // 0x00468B10 | fefates:bytes [tier B]
 u32 CreateLocalCommunicationId(u32 uniqueId, bool isDemo)
 {
-    u32 flags = (*reinterpret_cast<const u8*>(CONFIG_MEMORY_ENVINFO) & 1) ? 0x10 : 0x90;
+    u32 flags = 0x10;
+    if (!(*reinterpret_cast<const u8*>(CONFIG_MEMORY_ENVINFO) & 1)) {
+        flags = 0x90;
+    }
     if (isDemo) {
         flags |= 1;
     }

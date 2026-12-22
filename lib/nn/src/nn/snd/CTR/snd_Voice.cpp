@@ -8,6 +8,15 @@
 namespace nn {
 namespace snd {
 namespace CTR {
+namespace {
+// the larger value (name is ours)
+template <typename T>
+inline T Max(T a, T b)
+{
+    return a > b ? a : b;
+}
+} // namespace
+
 // 0x00463634 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::Voice::Initialize()
 {
@@ -74,7 +83,7 @@ void nn::snd::CTR::Voice::SetMonoFilterCoefficients(u16 cutoffFrequency)
 void nn::snd::CTR::Voice::SetPitch(float pitch)
 {
     m_Pitch = (pitch >= 0.0f) ? pitch : 0.0f;
-    m_Impl->SetPitch(m_Pitch);
+    m_Impl->SetPitch(pitch);
 }
 
 // 0x00463810 | nintendogs:bytes [confirmed by fefates] [tier A]
@@ -109,7 +118,7 @@ void nn::snd::CTR::Voice::EnableMonoFilter(bool isEnabled)
 // 0x00466A94 | nintendogs:bytes [confirmed by fefates] [tier A]
 void nn::snd::CTR::Voice::SetSampleRate(int sampleRate)
 {
-    m_SampleRate = (sampleRate < 0) ? 0 : sampleRate;
+    m_SampleRate = Max(0, sampleRate);
     m_Impl->SetSampleRate(sampleRate);
 }
 

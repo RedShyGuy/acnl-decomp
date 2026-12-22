@@ -182,7 +182,7 @@ struct Cmdlist
     u32* m_pSubroutine;           // 0x34 (FinishSubroutine)
     void (*m_pCallback)(GLint);   // 0x38
     bool m_IsCallbackEnabledAll;  // 0x3C
-    bool m_IsRequestFlagSet;      // 0x3D (parameter 0x20F; bit 0 of the flags of new requests)
+    GLboolean m_IsRequestFlagSet; // 0x3D (parameter 0x20F; bit 0 of the flags of new requests)
     u8 _unknown0x3E[2];
     Cmdlist* m_pNext;             // 0x40
 };
