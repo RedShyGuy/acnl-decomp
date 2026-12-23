@@ -797,7 +797,7 @@ const u8 LIVE_EVENT_INDEX = 18;
 inline void RequestLive()
 {
     SoundMgr::s_IsLiveRequested = true;
-    audio::bgm::RequestMgr::EventParam param = {20, 0, -1, 0};
+    audio::bgm::RequestMgr::EventParam param(20, 0, -1, 0);
     audio::bgm::GetRequestMgr()->RequestEvent(LIVE_REQUEST_KIND, 0, LIVE_EVENT_INDEX, param, 0);
 }
 } // namespace

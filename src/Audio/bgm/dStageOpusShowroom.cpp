@@ -20,7 +20,7 @@ void audio::bgm::StageOpusShowroom::Leave(stage::Name)
 // 0x00588050
 void audio::bgm::StageOpusShowroom::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, m_ShopBgmId, 0, times);
 }
 
@@ -47,7 +47,7 @@ void audio::bgm::StageOpusShowroom::Update()
     if (!ftr::IsAnyAudioOn()) {
         return;
     }
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(14, 0, 0, times);
     m_IsFading = 0;
 }

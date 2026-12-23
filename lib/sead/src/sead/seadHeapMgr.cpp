@@ -62,28 +62,28 @@ void sead::HeapMgr::initialize(u32 size)
 // 0x00139E30 (name is ours)
 sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
 {
-    u32* cache = NULL;
+    AtomicU32* cache = NULL;
     if (ThreadMgr::s_pInstance != NULL) {
         Thread* thread = ThreadMgr::s_pInstance->getCurrentThread();
         if (thread != NULL) {
             cache = &thread->mFindContainHeapCache;
-            Heap* heap = reinterpret_cast<Heap*>(__atomic_fetch_or(cache, 1, __ATOMIC_RELAXED));
+            Heap* heap = reinterpret_cast<Heap*>(cache->fetchOr(1));
             if (heap != NULL && heap->mChildren.mCount == 0 && heap->isInclude(ptr)) {
-                __atomic_fetch_and(cache, ~1u, __ATOMIC_RELAXED);
+                cache->fetchAnd(~1u);
                 return heap;
             }
-            __atomic_fetch_and(cache, ~1u, __ATOMIC_RELAXED);
+            cache->fetchAnd(~1u);
         }
     }
 
     ScopedLock lock(getHeapTreeLockCS_());
     if (cache != NULL) {
-        Heap* cached = reinterpret_cast<Heap*>(*cache);
+        Heap* cached = reinterpret_cast<Heap*>(cache->load());
         if (cached != NULL) {
             Heap* found = cached->findContainHeap_(ptr);
             if (found != NULL) {
                 if (found != cached) {
-                    *cache = reinterpret_cast<u32>(found);
+                    cache->store(reinterpret_cast<u32>(found));
                 }
                 return found;
             }
@@ -93,7 +93,7 @@ sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
         Heap* found = (*it)->findContainHeap_(ptr);
         if (found != NULL) {
             if (cache != NULL) {
-                *cache = reinterpret_cast<u32>(found);
+                cache->store(reinterpret_cast<u32>(found));
             }
             return found;
         }
@@ -102,7 +102,7 @@ sead::Heap* sead::HeapMgr::findContainHeap(const void* ptr) const
         Heap* found = (*it)->findContainHeap_(ptr);
         if (found != NULL) {
             if (cache != NULL) {
-                *cache = reinterpret_cast<u32>(found);
+                cache->store(reinterpret_cast<u32>(found));
             }
             return found;
         }
@@ -127,13 +127,13 @@ sead::Heap* sead::HeapMgr::getCurrentHeap() const
 
 namespace {
 // clears the findContainHeap cache of a thread if it holds heap; false while the thread uses heap
-bool removeFromCache(u32* cache, Heap* heap)
+bool removeFromCache(AtomicU32* cache, Heap* heap)
 {
-    u32 expected = reinterpret_cast<u32>(heap);
-    if (__atomic_compare_exchange_n(cache, &expected, 0, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {
+    u32 value;
+    if (cache->compareExchange(reinterpret_cast<u32>(heap), 0, &value)) {
         return true;
     }
-    return (expected & ~1u) != reinterpret_cast<u32>(heap);
+    return (value & ~1u) != reinterpret_cast<u32>(heap);
 }
 } // namespace
 

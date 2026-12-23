@@ -85,10 +85,10 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
     const int memberCount = pAnimGroup->GetMemberCount();
     for (int i = 0; i < memberCount; ++i) {
         anim::res::ResAnimGroupMember member = pAnimGroup->GetResAnimGroupMember(i);
-        ut::ResDicPatricia bones = {pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia bones(pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>());
         const int boneIndex = static_cast<const res::ResBoneData*>(bones.GetData(member.GetPath()))->jointId;
         pAnimGroup->m_TargetObjects[i] = reinterpret_cast<void*>(boneIndex);
-        ut::ResDicPatricia originalBones = {pOriginalBones->ptr()->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia originalBones(pOriginalBones->ptr()->boneDic.To<ut::ResDicPatricia::Data>());
         const res::ResBoneData* pOriginalBone = static_cast<const res::ResBoneData*>(originalBones.GetDataByIndex(boneIndex));
         pAnimGroup->m_OriginalValues[i] = const_cast<nn::math::VEC3*>(&pOriginalBone->transform.scale);
 
@@ -97,7 +97,7 @@ u32 nw::gfx::SkeletalModel::CreateSkeletalAnimGroup(os::IAllocator* pAllocator)
             const char* boneName = static_cast<const anim::res::ResBoneMemberData*>(member.ptr())->boneName.To<char>();
             const res::ResSkeletalModelData* pModel =
                 res::DynamicCastData<res::ResSkeletalModelData>(GetResModel().ptr(), res::ResSkeletalModelData::TYPE);
-            ut::ResDicPatricia modelBones = {pModel->skeleton.To<res::ResSkeletonData>()->boneDic.To<ut::ResDicPatricia::Data>()};
+            ut::ResDicPatricia modelBones(pModel->skeleton.To<res::ResSkeletonData>()->boneDic.To<ut::ResDicPatricia::Data>());
             const int targetIndex = static_cast<const res::ResBoneData*>(modelBones.GetData(boneName))->jointId;
             pTarget = &(*m_Skeleton->GetLocalTransforms())[targetIndex];
         }
@@ -138,7 +138,7 @@ void nw::gfx::SkeletalModel::SetupAnimGroup(AnimGroup* pAnimGroup, bool isWorldM
     for (int i = 0; i < memberCount; ++i) {
         anim::res::ResAnimGroupMember member = pAnimGroup->GetResAnimGroupMember(i);
         const res::ResSkeletonData* pResSkeleton = reinterpret_cast<const res::ResSkeletonData*>(m_Skeleton->GetResSceneObject().ptr());
-        ut::ResDicPatricia bones = {pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia bones(pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>());
         const int boneIndex = static_cast<const res::ResBoneData*>(bones.GetData(member.GetPath()))->jointId;
         if (isWorldMatrixAnimation) {
             pAnimGroup->m_TargetValues[i] = &(*m_Skeleton->GetWorldMatrices())[boneIndex];

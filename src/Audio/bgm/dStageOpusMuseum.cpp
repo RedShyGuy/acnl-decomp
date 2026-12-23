@@ -76,7 +76,7 @@ void audio::bgm::StageOpusMuseum::EnterKeep()
 // 0x00587320
 void audio::bgm::StageOpusMuseum::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_MUSEUM, 20, times);
 }
 

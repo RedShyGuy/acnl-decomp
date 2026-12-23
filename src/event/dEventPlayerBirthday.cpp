@@ -6,8 +6,8 @@
 namespace event {
 // 0x0058F8AC (name is ours)
 event::EventPlayerBirthday::EventPlayerBirthday()
-    : EventBase("プレイヤーの誕生日", "プレイヤーの誕生日", Times{Time(6, 0), Time(6, 0), TIME_NONE, TIME_NONE},
-                Info{0xFFFF, 2, EVENT_ID_PLAYER_BIRTHDAY, 2}, Range{Time(6, 0), Time(0, 0), 1}, Schedule())
+    : EventBase("プレイヤーの誕生日", "プレイヤーの誕生日", Times(Time(6, 0), Time(6, 0), TIME_NONE, TIME_NONE),
+                Info(0xFFFF, 2, EVENT_ID_PLAYER_BIRTHDAY, 2), Range(Time(6, 0), Time(0, 0), 1), Schedule())
 {
 }
 

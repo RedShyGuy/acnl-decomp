@@ -40,7 +40,7 @@ struct ResMemberAnimData
     {
         f32 constantValue;
         s32 constantIntValue;
-        ut::Offset curve;
+        ut::RawOffset curve;
     };
 };
 ASSERT_SIZE(ResMemberAnimData, 0x10);
@@ -49,7 +49,7 @@ ASSERT_SIZE(ResMemberAnimData, 0x10);
 union ResAnimComponent
 {
     f32 constantValue;
-    ut::Offset curve;
+    ut::RawOffset curve;
 };
 
 struct ResVec2AnimData

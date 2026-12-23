@@ -15,7 +15,7 @@ Everything needed to get a fully named Ghidra project of ACNL USA 1.5.
 Regenerate the files after a build:
 
 ```
-python tools/decomp/check.py                                         # names of the decompiled code
+python tools/decomp/match.py                                         # names of the decompiled code
 python tools/analysis/manual_names.py orig/0004000000086300/code.elf build/analysis   # hand-named globals
 python tools/decomp/export_ghidra.py                                 # --analysis-dir build/analysis
 ```

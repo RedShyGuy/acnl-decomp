@@ -249,7 +249,7 @@ oml::framework::Result BsStrcCatalog::Draw()
         matrix.m[2][1] = 0.0f;
         matrix.m[2][2] = 1.0f;
         matrix.m[2][3] = position.z;
-        ssys::ma::RotateX(&matrix, {static_cast<u16>(rotation)});
+        ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(rotation)));
         sead::Matrix34CalcCtr<f32>::scaleBases(matrix, scale, scale, scale);
         if (m_IsQuestionMark) {
             m_QuestionMark.UpdateAnims();

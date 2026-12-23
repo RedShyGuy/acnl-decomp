@@ -128,20 +128,20 @@ void ThrowError(int id, ...)
 } // namespace __rw
 
 // 0x0011C024 (name after the C++ standard)
-std::exception::exception()
+std::exception::exception() throw()
 {
     // (only the vptr is set)
 }
 
 // 0x0011C03C (name after the C++ standard)
 // 0x0011C030 (deleting dtor)
-std::exception::~exception()
+std::exception::~exception() throw()
 {
     // empty (in the original too)
 }
 
 // 0x0011BAEC (name after the C++ standard)
-const char* std::exception::what() const
+const char* std::exception::what() const throw()
 {
     return "";
 }

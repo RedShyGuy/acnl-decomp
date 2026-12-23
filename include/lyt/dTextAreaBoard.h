@@ -53,7 +53,9 @@ public:
 
     // (inline)
     TextAreaBoard(u32 unknown, s32 priority, sead::Heap* heap)
-        : TextAreaEx(unknown, priority, heap), m_LineWidth(0.0f), m_pMessage(NULL), m_Lines{56, 56, 56, 56, 56, 56, 56, 11, 3, 3}
+        : TextAreaEx(unknown, priority, heap), m_LineWidth(0.0f), m_pMessage(NULL), m_LineText0(56),
+          m_LineText1(56), m_LineText2(56), m_LineText3(56), m_LineText4(56), m_LineText5(56), m_FooterText(56), m_DateText(11),
+          m_PageLeftText(3), m_PageRightText(3)
     {
     }
     virtual ~TextAreaBoard(); // 0x00506BCC slot 0x00
@@ -85,7 +87,17 @@ public:
     SvBulletinBoardMessage* m_pMessage;               // 0x750
     BoardMessageText m_Text;                          // 0x754
     nw::lyt::TextBox* m_pTextBoxes[TEXT_BOX_NUM];     // 0xC10
-    script::RenderGarden m_Lines[TEXT_BOX_NUM];       // 0xC38
+    // the texts of the text boxes (single members: the original constructs and destroys each one by itself)
+    script::RenderGarden m_LineText0;              // 0xC38 T_Hnbn_00
+    script::RenderGarden m_LineText1;              // 0xCFC T_Hnbn_01
+    script::RenderGarden m_LineText2;              // 0xDC0 T_Hnbn_02
+    script::RenderGarden m_LineText3;              // 0xE84 T_Hnbn_03
+    script::RenderGarden m_LineText4;              // 0xF48 T_Hnbn_04
+    script::RenderGarden m_LineText5;              // 0x100C T_Hnbn_05
+    script::RenderGarden m_FooterText;             // 0x10D0 T_Footer_00
+    script::RenderGarden m_DateText;               // 0x1194 T_date_00
+    script::RenderGarden m_PageLeftText;           // 0x1258 T_page_L_00
+    script::RenderGarden m_PageRightText;          // 0x131C T_page_R_00
 };
 ASSERT_OFFSET(TextAreaBoard, m_Text, 0x754);
 ASSERT_OFFSET(TextAreaBoard, m_pTextBoxes, 0xC10);

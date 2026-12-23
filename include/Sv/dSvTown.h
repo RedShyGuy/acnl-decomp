@@ -736,7 +736,7 @@ struct SvAbleSistersShop {
     SvFgName GetDisplayItem(u32 index) const; // 0x00713EC0
 
     // (names after the addresses) the parts of SvTownShops::UpdateStock / UpdateDay, with the shop part they belong to
-    // (Thumb unless noted; the definitions are in dSvTownShopsDay*.cpp, dSvBbsNoticeThumb.cpp and dSvShopZakkaThumb.cpp)
+    // (Thumb unless noted; the definitions are in dSvTownShopsDay*.cpp, dSvBbsNotice.cpp and dSvShopZakka.cpp)
     void Func109DA4(); // 0x00109DA4
     // the clear functions of the shop parts that SvTownShops::Clear calls
     void Func109FF4(); // 0x00109FF4 (Thumb)

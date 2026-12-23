@@ -117,10 +117,22 @@ void lyt::TextAreaMail::FormatLines(bool isEditing)
         m_pTextBoxes[i]->m_Size = nw::lyt::Size(m_LineWidth, m_pTextBoxes[i]->m_Size.height);
     }
     m_Text.Format(m_pMail, m_pTextBoxes, 1, isEditing);
-    for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_Lines[i].SetText(m_Text.GetLine(i));
-        m_Lines[i].CommitText();
-    }
+    m_HeaderText.SetText(m_Text.GetLine(0));
+    m_HeaderText.CommitText();
+    m_LineText0.SetText(m_Text.GetLine(1));
+    m_LineText0.CommitText();
+    m_LineText1.SetText(m_Text.GetLine(2));
+    m_LineText1.CommitText();
+    m_LineText2.SetText(m_Text.GetLine(3));
+    m_LineText2.CommitText();
+    m_LineText3.SetText(m_Text.GetLine(4));
+    m_LineText3.CommitText();
+    m_LineText4.SetText(m_Text.GetLine(5));
+    m_LineText4.CommitText();
+    m_LineText5.SetText(m_Text.GetLine(6));
+    m_LineText5.CommitText();
+    m_FooterText.SetText(m_Text.GetLine(7));
+    m_FooterText.CommitText();
     for (s32 i = 1; i < TEXT_BOX_NUM - 1; i++) {
         m_pTextBoxes[i]->m_Size = nw::lyt::Size(m_LineWidth + LINE_MARGIN, m_pTextBoxes[i]->m_Size.height);
     }
@@ -235,9 +247,14 @@ void lyt::TextAreaMail::SetupTextBoxes()
         m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
         m_pTextBoxes[i]->m_Flag &= ~nw::lyt::Pane::FLAG_VISIBLE;
     }
-    for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_Lines[i].SetTextBoxes(m_pTextBoxes[i], NULL);
-    }
+    m_HeaderText.SetTextBoxes(m_pTextBoxes[0], NULL);
+    m_LineText0.SetTextBoxes(m_pTextBoxes[1], NULL);
+    m_LineText1.SetTextBoxes(m_pTextBoxes[2], NULL);
+    m_LineText2.SetTextBoxes(m_pTextBoxes[3], NULL);
+    m_LineText3.SetTextBoxes(m_pTextBoxes[4], NULL);
+    m_LineText4.SetTextBoxes(m_pTextBoxes[5], NULL);
+    m_LineText5.SetTextBoxes(m_pTextBoxes[6], NULL);
+    m_FooterText.SetTextBoxes(m_pTextBoxes[7], NULL);
     m_LineWidth = m_pTextBoxes[0]->m_Size.width;
     FormatLines(true);
     m_pTextBoxes[0]->m_Flag = (m_pTextBoxes[0]->m_Flag & ~nw::lyt::Pane::FLAG_VISIBLE) | nw::lyt::Pane::FLAG_VISIBLE;

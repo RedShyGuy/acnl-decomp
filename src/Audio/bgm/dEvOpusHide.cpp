@@ -20,7 +20,7 @@ bool audio::bgm::EvOpusHide::StartRequest(u8 kind, u32 id)
         return false;
     }
     if (!GetRequestMgr()->Has(kind, id)) {
-        RequestMgr::Times times = {-1, -1, 0};
+        RequestMgr::Times times(-1, -1, 0);
         GetRequestMgr()->Request(kind, id, 20, times);
     }
     return true;

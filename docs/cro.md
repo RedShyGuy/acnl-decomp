@@ -56,7 +56,7 @@ Neither is part of this project. To build `.cro` files, point `DECOMP_MAKECRO` a
 --original orig/0004000000086300/cro/<Module>.cro --output build/.../cro/<Module>.cro
 ```
 
-That enables a `<Module>_cro` target per module. `check.py` compares only code.bin functions so far; module functions are not compared yet.
+That enables a `<Module>_cro` target per module. `match.py` compares only code.bin functions so far; module functions are not compared yet.
 
 ### Rules for module code
 

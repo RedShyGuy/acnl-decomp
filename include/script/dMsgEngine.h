@@ -68,12 +68,12 @@ public:
     virtual void OnTagEnd(); // 0x00602308 slot 0x1C
 
     // starts a text at *begin (end: NULL = up to the terminating 0) and calls Begin (libgarden: RenderTrace::SetText)
-    void SetText(char16_t const* const* begin, char16_t const* const* end); // 0x00602480 | libgarden [tier A]
+    void SetText(const char16* const* begin, const char16* const* end); // 0x00602480 | libgarden [tier A]
     // runs until the text reaches *stop or IsContinue stops it (libgarden: RenderTrace::SetText2)
-    void SetText2(char16_t const* const* stop); // 0x0060231C | libgarden [tier A]
+    void SetText2(const char16* const* stop); // 0x0060231C | libgarden [tier A]
 
     // interrupts the text with another one (the current range goes on the stack; nothing if it is full)
-    void PushText(char16_t const* const* begin, char16_t const* const* end); // 0x0060224C (name is ours)
+    void PushText(const char16* const* begin, const char16* const* end); // 0x0060224C (name is ours)
     void PushWord(const class IWord* word); // 0x006022A0 (name is ours)
 
     // (inline) no text, the interrupted texts are dropped (name is ours)

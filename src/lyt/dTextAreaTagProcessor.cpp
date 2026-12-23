@@ -51,7 +51,7 @@ lyt::TextAreaTagProcessor::Operation lyt::TextAreaTagProcessor::Process(u16 code
 lyt::TextAreaTagProcessor::Operation lyt::TextAreaTagProcessor::CalcRect(nw::ut::Rect* pRect, u16 code, nw::font::PrintContext<wchar_t>* pContext)
 {
     if (code != TextArea::CHAR_COLOR) {
-        return TagProcessorBase<wchar_t>::CalcRect(pRect, code, pContext);
+        return nw::font::TagProcessorBase<wchar_t>::CalcRect(pRect, code, pContext);
     }
     pContext->str += 2;
     return OPERATION_DEFAULT;

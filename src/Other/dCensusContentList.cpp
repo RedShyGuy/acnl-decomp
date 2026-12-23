@@ -127,11 +127,11 @@ void CensusContentList::SetupScroll()
             m_ValueNum++;
         }
     }
-    ScrollBarDescription desc = {ScrollBarSize::SMALL, 0.0f, SCROLL_VISIBLE_ROWS, 0, 0, &CensusContentList::OnScroll, NULL};
+    ScrollBarDescription desc = {SCROLL_BAR_SIZE_SMALL, 0.0f, SCROLL_VISIBLE_ROWS, 0, 0, &CensusContentList::OnScroll, NULL};
     desc.scrollSpace = space;
     desc.scrollSteps2 = m_ValueNum;
     desc.unk0 = m_ValueNum;
-    scrollBar->Initialize(static_cast<ScrollBarDescription&&>(desc));
+    scrollBar->Initialize(desc);
     m_ScrollBar.m_IsScrollByPad = true;
     scrollBar->Scroll(g_CensusSetting.scroll);
 }

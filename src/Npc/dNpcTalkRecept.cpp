@@ -124,22 +124,22 @@ extern const u8 s_TagMoods[6] = {0, 1, 2, 3, 4, 5};
 // the handlers of the flows of the games
 // 0x00A852C0
 const NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc> s_Branch96Handlers[2] = {
-    {"NNPC_Sp_Game01", &NpcTalkRecept::Branch96Janken},
-    {"NNPC_Sp_Game03", &NpcTalkRecept::Branch96Atch},
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc>("NNPC_Sp_Game01", &NpcTalkRecept::Branch96Janken),
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc>("NNPC_Sp_Game03", &NpcTalkRecept::Branch96Atch),
 };
 // 0x00A852E0
 const NpcTalkRecept::FlowHandlerTable<NpcTalkRecept::BranchFunc> s_Branch96Table(s_Branch96Handlers);
 // 0x00A852F0
 const NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc> s_Branch97Handlers[2] = {
-    {"NNPC_Sp_Game01", &NpcTalkRecept::Branch97Janken},
-    {"NNPC_Sp_Game03", &NpcTalkRecept::Branch97Atch},
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc>("NNPC_Sp_Game01", &NpcTalkRecept::Branch97Janken),
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::BranchFunc>("NNPC_Sp_Game03", &NpcTalkRecept::Branch97Atch),
 };
 // 0x00A85310
 const NpcTalkRecept::FlowHandlerTable<NpcTalkRecept::BranchFunc> s_Branch97Table(s_Branch97Handlers);
 // 0x00A85320
 const NpcTalkRecept::FlowHandler<NpcTalkRecept::EventFunc> s_GameEventHandlers[2] = {
-    {"NNPC_Sp_Game01", &NpcTalkRecept::EventJanken},
-    {"NNPC_Sp_Game03", &NpcTalkRecept::EventAtch},
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::EventFunc>("NNPC_Sp_Game01", &NpcTalkRecept::EventJanken),
+    NpcTalkRecept::FlowHandler<NpcTalkRecept::EventFunc>("NNPC_Sp_Game03", &NpcTalkRecept::EventAtch),
 };
 // 0x00A85340
 const NpcTalkRecept::FlowHandlerTable<NpcTalkRecept::EventFunc> s_GameEventTable(s_GameEventHandlers);
@@ -237,11 +237,6 @@ NpcTalkRecept::NpcTalkRecept(AcNpc* npc)
     m_Flags.Set(FLAG_USE_BGM_MIX, true);
     m_FlowFlags[0] = 0;
     m_FlowFlags[1] = 0;
-}
-
-// (placeholder for the derived classes that are not decompiled yet)
-NpcTalkRecept::NpcTalkRecept() : NpcTalkRecept(static_cast<AcNpc*>(NULL))
-{
 }
 
 // 0x0023B2D8 slot 0x00 | slot vf_0x00 of script::ITalkRecept

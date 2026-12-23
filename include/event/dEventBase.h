@@ -65,6 +65,13 @@ enum Region
 // a day of the year
 struct MonthDay
 {
+    // a day as a value (name is ours; MonthDay stays an aggregate: the date tables are constant arrays of it)
+    static MonthDay Make(u8 month, s8 day)
+    {
+        MonthDay date = {month, day};
+        return date;
+    }
+
     u8 month; // 0x0
     s8 day;   // 0x1
 };
@@ -78,6 +85,10 @@ public:
     // the times of the event: start2/end2 replace start/end if set
     struct Times
     {
+        Times(Time start_, Time end_, Time start2_, Time end2_) : start(start_), end(end_), start2(start2_), end2(end2_)
+        {
+        }
+
         Time start;  // 0x0
         Time end;    // 0x2
         Time start2; // 0x4
@@ -85,6 +96,8 @@ public:
     };
     struct Info // (size 6)
     {
+        Info(u16 regionMask_, u8 kind_, u8 id_, u8 _4_) : regionMask(regionMask_), kind(kind_), id(id_), _4(_4_) {}
+
         u16 regionMask; // 0x0 the regions with the event (bits of Region; GetRegionMask)
         u8 kind;      // 0x2 (low two bits)
         u8 id;        // 0x3
@@ -93,6 +106,8 @@ public:
     // a second range of times (only with isEnabled)
     struct Range // (size 6)
     {
+        Range(Time start_, Time end_, u8 isEnabled_) : start(start_), end(end_), isEnabled(isEnabled_) {}
+
         Time start;     // 0x0
         Time end;       // 0x2
         u8 isEnabled;   // 0x4

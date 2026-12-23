@@ -158,7 +158,7 @@ struct SvPlayerHouse {
     void Reset(u32 index); // 0x001DEDD4
 
     // (Thumb, in another part) the day change of a player house
-    // (Thumb, src/Sv/dSvDayChangeBThumb.cpp) the day change of a player house: Func10BA08 and the six rooms (Func10B9AC);
+    // (Thumb, src/Sv/dSvDayChangeB.cpp) the day change of a player house: Func10BA08 and the six rooms (Func10B9AC);
     // a finished upgrade unlocks the secret storage (unk_0x7_6 without unk_0x7_7); with the loan repaid (and not
     // bit 7 of unk_0x11_4) a built room 1 with one of the rooms 2..5 or a size above 2 sets unk_0x30_5; then the cockroaches
     // (none in the own house when the town flag unk_0xE_0 is set)

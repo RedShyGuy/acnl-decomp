@@ -104,7 +104,7 @@ void MsgEngine::OnTagEnd()
 }
 
 // 0x00602480 | libgarden [tier A]
-void MsgEngine::SetText(char16_t const* const* begin, char16_t const* const* end)
+void MsgEngine::SetText(const char16* const* begin, const char16* const* end)
 {
     ResetText();
     m_pCur = *begin;
@@ -113,7 +113,7 @@ void MsgEngine::SetText(char16_t const* const* begin, char16_t const* const* end
 }
 
 // 0x0060231C | libgarden [tier A]
-void MsgEngine::SetText2(char16_t const* const* stop)
+void MsgEngine::SetText2(const char16* const* stop)
 {
     if (m_pCur == NULL) {
         return;
@@ -153,7 +153,7 @@ void MsgEngine::SetText2(char16_t const* const* stop)
 }
 
 // 0x0060224C (name is ours)
-void MsgEngine::PushText(char16_t const* const* begin, char16_t const* const* end)
+void MsgEngine::PushText(const char16* const* begin, const char16* const* end)
 {
     if (*begin == NULL || m_StackNum >= 10) {
         return;

@@ -96,10 +96,15 @@ public:
         // a wall (0 x = min, 1 z = min (the front), 2 x = max, 3 z = max)
         struct Wall
         {
-            explicit Wall(bool isShown)
-                : ratio(isShown ? 1.0f : 0.0f), frame(isShown ? 10 : 0), isInView(isShown), isFacing(isShown),
-                  isSideways(isShown)
+            // the start state (shown or hidden); a function, not a constructor: the fader keeps an array of walls in
+            // different states
+            void Initialize(bool isShown)
             {
+                ratio = isShown ? 1.0f : 0.0f;
+                frame = isShown ? 10 : 0;
+                isInView = isShown;
+                isFacing = isShown;
+                isSideways = isShown;
             }
 
             // the state of the wall from the view volume, the eye (toEye: from the wall to the eye), the turn of the
@@ -132,16 +137,27 @@ public:
         // the alpha of the walls (the ratio, 1 for a wall in view that faces the eye)
         struct Alpha
         {
-            explicit Alpha(bool isShown) : value(isShown ? 1.0f : 0.0f), frame(isShown ? 10 : 0) {}
+            // the start state (as Wall::Initialize)
+            void Initialize(bool isShown)
+            {
+                value = isShown ? 1.0f : 0.0f;
+                frame = isShown ? 10 : 0;
+            }
 
             f32 value;  // 0x0
             u8 frame;   // 0x4
         };
 
         WallFader()
-            : m_Walls{Wall(true), Wall(false), Wall(true), Wall(true)},
-              m_Alphas{Alpha(true), Alpha(false), Alpha(true), Alpha(true)}
         {
+            m_Walls[0].Initialize(true);
+            m_Walls[1].Initialize(false);
+            m_Walls[2].Initialize(true);
+            m_Walls[3].Initialize(true);
+            m_Alphas[0].Initialize(true);
+            m_Alphas[1].Initialize(false);
+            m_Alphas[2].Initialize(true);
+            m_Alphas[3].Initialize(true);
         }
 
         // the ratio of the wall in the direction angle (-0x4000 x = min, -0x8000 z = min, 0x4000 x = max, 0 z = max)

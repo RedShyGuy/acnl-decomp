@@ -23,7 +23,7 @@ void audio::bgm::StageOpusUpdatePrologue::EnterKeep()
 // 0x0058929C
 void audio::bgm::StageOpusUpdatePrologue::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(m_Kind, m_BgmId, 20, times);
 }
 

@@ -893,7 +893,7 @@ void CameraGame::CalcFollowSetting(const nn::math::VEC3* p, Setting* out, nn::ma
         GetSetting(&far, m_pZoomSettings[1], rotation);
         a = &near;
         b = &far;
-        ssys::ma::RotateY(&d, {static_cast<u16>(-(rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex)))});
+        ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-(rotation != NULL ? *rotation : GetIndexAngle(m_RotationIndex)))));
     }
     f32 radius = std::fabs(d.z);
     d.z *= 1.5f;
@@ -1288,7 +1288,7 @@ s16 CameraGame::CalcRotationOffset(const nn::math::VEC3* p)
     }
     s16 rotation = GetIndexAngle(m_RotationIndex);
     nn::math::VEC3 d(m_FocusTarget.x - p->x, m_FocusTarget.y - p->y, m_FocusTarget.z - p->z);
-    ssys::ma::RotateY(&d, {static_cast<u16>(-rotation)});
+    ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-rotation)));
     if (d.z >= 0.0f) {
         m_FocusAngle = math::GetAngleY(p, &m_FocusTarget).value;
     } else {
@@ -1314,7 +1314,7 @@ f32 CameraGame::GetDistanceTo(const nn::math::VEC3* position)
     }
     nn::math::VEC3 d(position->x - player->x, position->y - (player->y + 32.0f), position->z - player->z);
     if (stage::IsKind(stage::KIND_INDOOR, stage::GetCurrent())) {
-        ssys::ma::RotateY(&d, {static_cast<u16>(-GetIndexAngle(m_RotationIndex))});
+        ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(-GetIndexAngle(m_RotationIndex))));
     }
     f32 z = d.z * 1.5f;
     return std::sqrt(d.x * d.x + d.y * d.y + z * z);
@@ -2595,7 +2595,7 @@ bool CameraGame::IsBeyondDepthRotated(const nn::math::VEC3* position, f32 size) 
     if (m_IsDepthTestOn) {
         nn::math::VEC3 d = *position - m_DepthLine;
         if (m_DepthRotation != 0) {
-            ssys::ma::RotateY(&d, {static_cast<u16>(m_DepthRotation)});
+            ssys::ma::RotateY(&d, math::Angle16::Make(static_cast<u16>(m_DepthRotation)));
         }
         if (d.z - size > s_DepthMargin) {
             return true;

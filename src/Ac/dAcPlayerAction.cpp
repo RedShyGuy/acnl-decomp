@@ -4443,7 +4443,7 @@ void AcPlayer::EndFtrBedStandup(PlayerAction::Name, PlayerState* state)
     math::Angle16 sideAngle = {0};
     GetBedSidePosition(&position, &sideAngle, &bed, angle, isRightSide);
 
-    const math::Angle16Vec3 rotation = {{0}, {sideAngle}, {0}};
+    const math::Angle16Vec3 rotation = {{0}, sideAngle, {0}};
     m_Rotation = rotation;
     m_BackupRotation = rotation;
     m_Position = position;
@@ -5893,8 +5893,8 @@ void AcPlayer::ShootSlingshot()
         shot.position = start;
         shot.position.x += offsets[kind][i];
         shot.velocity = velocity;
-        ssys::ma::RotateZ(&shot.velocity, {static_cast<u16>(turns[kind][i])});
-        ssys::ma::RotateX(&shot.velocity, {static_cast<u16>(-pitch.value)});
+        ssys::ma::RotateZ(&shot.velocity, math::Angle16::Make(static_cast<u16>(turns[kind][i])));
+        ssys::ma::RotateX(&shot.velocity, math::Angle16::Make(static_cast<u16>(-pitch.value)));
         m_SlingshotShotFlags.On(i);
         shot.cylinder.m_Center = shot.position;
         shot.cylinder.m_Center.y -= static_cast<f32>(SLINGSHOT_SHOT_RADIUS);
@@ -5923,9 +5923,9 @@ void AcPlayer::UpdateInsectZoom(const SvFgName* item)
         nn::math::MTX34 matrix;
         const math::Angle16 none = {0};
         MakeWorldCurveMatrixNoCamera(&matrix, &hand, none);
-        ssys::ma::RotateX(&matrix, {static_cast<u16>(INSECT_ZOOM_ROTATE_X * math::DEG_TO_ANGLE16)});
-        ssys::ma::RotateY(&matrix, {static_cast<u16>(INSECT_ZOOM_ROTATE_Y * math::DEG_TO_ANGLE16)});
-        ssys::ma::RotateZ(&matrix, {static_cast<u16>(INSECT_ZOOM_ROTATE_Z * math::DEG_TO_ANGLE16)});
+        ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(INSECT_ZOOM_ROTATE_X * math::DEG_TO_ANGLE16)));
+        ssys::ma::RotateY(&matrix, math::Angle16::Make(static_cast<u16>(INSECT_ZOOM_ROTATE_Y * math::DEG_TO_ANGLE16)));
+        ssys::ma::RotateZ(&matrix, math::Angle16::Make(static_cast<u16>(INSECT_ZOOM_ROTATE_Z * math::DEG_TO_ANGLE16)));
         if (m_InsectZoomEffect.GetEmitterSet() != NULL) {
             m_InsectZoomEffect.SetMatrixRT(&matrix);
         } else {

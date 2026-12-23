@@ -29,7 +29,7 @@ const u8** __rt_ctype_table()
 // 0x00142770 (name is ours)
 const u8* GetCtypeLocale(const char* pDefault, const char* pName)
 {
-    if (pName != NULL && pName[0] != '\0' && strcmp(s_CtypeLocale.m_Name, pName) != 0) {
+    if (pName != NULL && pName[0] != '\0' && std::strcmp(s_CtypeLocale.m_Name, pName) != 0) {
         return NULL;
     }
     return s_CtypeLocale.m_Data.m_Classes;
@@ -39,7 +39,7 @@ const u8* GetCtypeLocale(const char* pDefault, const char* pName)
 // 0x0011DC08 (name is ours)
 const NumericData* GetNumericLocale(const char* pDefault, const char* pName)
 {
-    if (pName != NULL && pName[0] != '\0' && strcmp(s_NumericLocale.m_Name, pName) != 0) {
+    if (pName != NULL && pName[0] != '\0' && std::strcmp(s_NumericLocale.m_Name, pName) != 0) {
         return NULL;
     }
     return &s_NumericLocale.m_Data;
@@ -49,7 +49,7 @@ const NumericData* GetNumericLocale(const char* pDefault, const char* pName)
 // 0x007C6D88 (name is ours)
 const CollateData* GetCollateLocale(const char* pDefault, const char* pName)
 {
-    if (pName != NULL && pName[0] != '\0' && strcmp(s_CollateLocale.m_Name, pName) != 0) {
+    if (pName != NULL && pName[0] != '\0' && std::strcmp(s_CollateLocale.m_Name, pName) != 0) {
         return NULL;
     }
     return &s_CollateLocale.m_Data;

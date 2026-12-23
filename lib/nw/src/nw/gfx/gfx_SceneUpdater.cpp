@@ -108,17 +108,17 @@ template void SceneUpdateHelper::SubmitView<Model::IsVisibleModelDefaultFunctor>
 // default; 1: SUBMIT_SORT_TRANSLUCENT_MESH, 2: SUBMIT_SORT_TRANSLUCENT_BY_MODEL)
 // 0x008383AC (name is ours)
 template nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 1>
-std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 1>>(nw::gfx::Model** first, nw::gfx::Model** last,
+std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 1> >(nw::gfx::Model** first, nw::gfx::Model** last,
               nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 1> f);
 // 0x00838E98 (name is ours)
 template nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 2>
-std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 2>>(nw::gfx::Model** first, nw::gfx::Model** last,
+std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 2> >(nw::gfx::Model** first, nw::gfx::Model** last,
               nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelDefaultFunctor, 2> f);
 // 0x00837ED4 (name is ours)
 template nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 1>
-std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 1>>(nw::gfx::Model** first, nw::gfx::Model** last,
+std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 1> >(nw::gfx::Model** first, nw::gfx::Model** last,
               nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 1> f);
 // 0x00838968 (name is ours)
 template nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 2>
-std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 2>>(nw::gfx::Model** first, nw::gfx::Model** last,
+std::for_each<nw::gfx::Model**, nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 2> >(nw::gfx::Model** first, nw::gfx::Model** last,
               nw::gfx::SceneUpdateHelper::SubmitViewFunctor<nw::gfx::Model::IsVisibleModelFunctor, 2> f);

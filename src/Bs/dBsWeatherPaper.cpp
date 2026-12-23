@@ -350,9 +350,9 @@ void BsWeatherPaper::DrawPieces(nw::gfx::MeshRenderer* /*renderer*/)
             const math::Angle16 zero = {0};
             nn::math::MTX34 mtx;
             MakeWorldCurveMatrix(&mtx, &piece->m_Position, zero);
-            ssys::ma::RotateX(&mtx, {static_cast<u16>(piece->m_Rotation[0])});
-            ssys::ma::RotateY(&mtx, {static_cast<u16>(piece->m_Rotation[1])});
-            ssys::ma::RotateZ(&mtx, {static_cast<u16>(piece->m_Rotation[2])});
+            ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[0])));
+            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[1])));
+            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(piece->m_Rotation[2])));
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PIECE_SCALE, PIECE_SCALE, PIECE_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);

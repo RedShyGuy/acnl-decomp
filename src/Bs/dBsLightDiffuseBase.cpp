@@ -51,9 +51,9 @@ void BsLightDiffuseBase::UpdateDirection()
     s32 seconds = (now->hour * 60 + now->minute) * 60 + now->second;
     s16 angle = static_cast<s16>(static_cast<s32>(static_cast<f32>(seconds) * (1.0f / 86400.0f) * 65536.0f));
     nn::math::VEC3 direction = m_Direction;
-    ssys::ma::RotateX(&direction, {static_cast<u16>(m_Param.rotationY)});
-    ssys::ma::RotateY(&direction, {static_cast<u16>(angle)});
-    ssys::ma::RotateX(&direction, {static_cast<u16>(rotationX)});
+    ssys::ma::RotateX(&direction, math::Angle16::Make(static_cast<u16>(m_Param.rotationY)));
+    ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(angle)));
+    ssys::ma::RotateX(&direction, math::Angle16::Make(static_cast<u16>(rotationX)));
     ssys::ma::NormalizeIfPossible(&direction);
     m_Light.SetDirection(direction);
 }

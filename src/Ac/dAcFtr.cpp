@@ -486,7 +486,8 @@ bool AcFtr::StartInitialize()
         m_CreateArg.placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_UNKNOWN_INVISIBLE) {
         isPlaced = FdInfo::GetCurrentField()->PlaceItem(m_CreateArg.item, m_CreateArg.x, m_CreateArg.y, m_CreateArg.layer);
     }
-    m_Rotation = math::Angle16Vec3{0, static_cast<u16>(m_CreateArg.rotation << 14), 0};
+    const math::Angle16Vec3 rotation = {{0}, {static_cast<u16>(m_CreateArg.rotation << 14)}, {0}};
+    m_Rotation = rotation;
     m_PreviewAngle.value = 0xF1C7;
     m_PreviewItem = SvFgName(GetFtrPreview()->m_Name);
     m_ParentLink.index = -1;
@@ -551,7 +552,7 @@ bool AcFtr::StartInitialize()
     UpdateUnits(placeType == BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY
                     ? !stage::IsKind(stage::KIND_OUTDOOR_OTHER, stage::GetCurrent())
                     : false,
-                NULL, math::Angle16{0}, false);
+                NULL, math::Angle16::Make(0), false);
     s_IsFirstUnitUpdate = false;
     bool isModelBankAllocated = true;
     if (placeType != BsFtrMgr::CreateFtrArg::PLACE_TYPE_DISPLAY_2 && BsFtrMgr::s_pInstance != NULL) {
@@ -888,10 +889,10 @@ bool AcFtr::CanRotateOnTable(const math::Angle16* angle)
             goto fail;
         }
     }
-    UpdateUnits(false, NULL, math::Angle16{0}, false);
+    UpdateUnits(false, NULL, math::Angle16::Make(0), false);
     return true;
 fail:
-    UpdateUnits(false, NULL, math::Angle16{0}, false);
+    UpdateUnits(false, NULL, math::Angle16::Make(0), false);
     return false;
 }
 
@@ -1041,7 +1042,8 @@ void AcFtr::UpdateRotation()
     }
     s16 angle = m_Rotation.y.value;
     const bool isDone = ssys::ma::ChaseAngle(&angle, m_TargetAngle.value, isFast ? 0xAAA : 0x555);
-    m_Rotation = math::Angle16Vec3{m_Rotation.x, {static_cast<u16>(angle)}, m_Rotation.z};
+    const math::Angle16Vec3 rotation = {m_Rotation.x, {static_cast<u16>(angle)}, m_Rotation.z};
+    m_Rotation = rotation;
     if (!isDone) {
         return;
     }

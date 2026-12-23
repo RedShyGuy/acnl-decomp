@@ -82,10 +82,8 @@ public:
     // the alignment of the loaded files
     static const u32 LOAD_ALIGNMENT = 0x80;
 
-    // (not user-provided: the house objects of hobj value-initialize the manager, i.e. clear it first; its owners call
-    // Finalize themselves)
-    BaseResourceMgr() = default;
-    ~BaseResourceMgr() = default;
+    // (the constructor and the destructor are the implicit ones: the house objects of hobj value-initialize the
+    // manager, i.e. clear it first; its owners call Finalize themselves)
 
     // all is freed first, then the heap of the manager in parent (nothing without parent); some instances have
     // copies out of line (explicit specializations in dResourceLoaderMgr.h)

@@ -19,7 +19,7 @@ const s32 Thread::DEFAULT_PRIORITY = 16;
 sead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority, MessageQueue::BlockType blockType,
                      MessageQueue::Element quitMessage, s32 stackSize, s32 messageQueueSize)
     : IDisposer(), INamable(name), mMessageQueue(), mStackSize(stackSize), mListNode(), mCurrentHeap(NULL),
-      mFindContainHeapCache(0), mBlockType(blockType), mQuitMessage(quitMessage), mId(0), mState(STATE_INITIALIZED),
+      mFindContainHeapCache(), mBlockType(blockType), mQuitMessage(quitMessage), mId(0), mState(STATE_INITIALIZED),
       mThreadInner(NULL), mStack(NULL), mPriority(priority), mCoreNo(nn::os::Thread::CORE_NO_DEFAULT)
 {
     mListNode.mData = this;
@@ -36,7 +36,7 @@ sead::Thread::Thread(const SafeStringBase<char>& name, Heap* heap, s32 priority,
 // 0x0013C734 (name is ours)
 sead::Thread::Thread(Heap* heap, nn::os::Thread* threadInner, u32 id)
     : IDisposer(), INamable(SafeStringBase<char>("sead::MainThread")), mMessageQueue(), mStackSize(0), mListNode(),
-      mCurrentHeap(NULL), mFindContainHeapCache(0), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK),
+      mCurrentHeap(NULL), mFindContainHeapCache(), mBlockType(MessageQueue::BLOCK_TYPE_NO_BLOCK),
       mQuitMessage(0x7FFFFFFF), mId(id), mState(STATE_RUNNING), mThreadInner(threadInner), mStack(NULL)
 {
     s32 priority;

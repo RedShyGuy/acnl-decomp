@@ -70,7 +70,7 @@ public:
     oml::framework::Result UpdateFinalize(); // 0x00612D48 slot 0x54
     bool EndFinalize(); // 0x00612B20 slot 0x58
 
-    // the heap "IslandFieldHeap" in parent (HeapInit::s_pIslandFieldHeap; Thumb code in dHeapInitThumb.cpp)
+    // the heap "IslandFieldHeap" in parent (HeapInit::s_pIslandFieldHeap; Thumb code in dHeapInit.cpp)
     static sead::ExpHeap* CreateIslandFieldHeap(sead::Heap* parent); // 0x0010C40C | libgarden [tier A]
 
     // the camping car info of camping car index (NULL: none; ARMCC embeds it in this file and calls its copy elsewhere)

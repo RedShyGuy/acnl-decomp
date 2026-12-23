@@ -21,10 +21,10 @@ namespace sead {
 //
 // Calls a member function of an object; clone copies the delegate onto a heap.
 template <typename T0, typename T1>
-class Delegate1 : public DelegateBase<T0, void (T0::*)(T1), IDelegate1<T1>>
+class Delegate1 : public DelegateBase<T0, void (T0::*)(T1), IDelegate1<T1> >
 {
 public:
-    typedef DelegateBase<T0, void (T0::*)(T1), IDelegate1<T1>> Base;
+    typedef DelegateBase<T0, void (T0::*)(T1), IDelegate1<T1> > Base;
 
     Delegate1() : Base() {}
     Delegate1(T0* object, typename Base::MethodType method) : Base(object, method) {}

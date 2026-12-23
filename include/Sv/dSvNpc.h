@@ -1052,7 +1052,7 @@ struct SvVillagers {
     BitSet32 Func310334(); // 0x00310334 (Thumb)
     // (Thumb) while the set has villagers, the seven functions of g_NpcDayStateFuncs are called once each in a random order
     void Func3104EC(BitSet32* villagers); // 0x003104EC (Thumb)
-    // (Thumb, src/Other/dHelpers31Thumb.cpp) the villager leaves the town: the players give up its kept letters (when
+    // (Thumb, src/Other/dHelpers31.cpp) the villager leaves the town: the players give up its kept letters (when
     // npcs[index] is a valid villager), SendMoveOutLetters, the town history, ClearNpcStatusUnk2_0, four flags of its records,
     // PushMovedOutVillager, ClearVillager, its house (structure index + 8), unk_0x19764 = 0 unless flag, its Re-Tail items
     void Func3110F4(s32 index, SvNpc* npc, bool flag); // 0x003110F4 (Thumb)
@@ -1168,7 +1168,7 @@ struct SvVillagers {
 ASSERT_SIZE(SvVillagers, 0x19768);
 
 struct SvNpcData {
-    // (the constructor of the save data builds it; src/Sv/dSvNpcMoveThumb.cpp)
+    // (the constructor of the save data builds it; src/Sv/dSvNpcMove.cpp)
     SvNpcData(); // 0x00112598 (Thumb)
 
     // the checksum of the data behind it (names are ours; isLogged: passed, not used)

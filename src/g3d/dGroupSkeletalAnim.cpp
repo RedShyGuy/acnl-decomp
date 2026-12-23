@@ -31,7 +31,7 @@ void g3d::GroupSkeletalAnim::AssignBones(s32 animIdx, const char* boneName)
     const nw::gfx::res::ResSkeletalModelData* resModel = nw::gfx::res::DynamicCastData<nw::gfx::res::ResSkeletalModelData>(
         m_pModel->GetSkeletalModel()->GetResSceneObject().ptr(), nw::gfx::res::ResSkeletalModelData::TYPE);
     const nw::gfx::res::ResSkeletonData* skeleton = static_cast<const nw::gfx::res::ResSkeletonData*>(resModel->skeleton.ToPtr());
-    nw::ut::ResDicPatricia bones = {skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>()};
+    nw::ut::ResDicPatricia bones(skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>());
     AssignBones(animIdx, static_cast<const nw::gfx::res::ResBoneData*>(bones.GetData(boneName)), false);
 }
 

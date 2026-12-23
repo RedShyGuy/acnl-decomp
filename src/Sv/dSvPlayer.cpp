@@ -723,7 +723,7 @@ void SvPlayer::Func6BE9F4(const SvTownId* town, u32 b, u8 c)
 // (the base, the members and their default values are built in order; the parts without a constructor stay as they
 // are)
 // 0x006BEBB0 (name is ours)
-SvPlayer::SvPlayer()
+SvPlayer::SvPlayer() : unk_0x8F2A(2011), bunnyDayYear(2011), unk_0xA3E4(), unk_0xA424()
 {
     // (only the base and the members are constructed)
 }

@@ -129,7 +129,7 @@ public:
     // 128 values of (cos + 1) / 2 over a turn
     static f32* s_pFluctuationTbl;
     // the directions of _emitSphereSameDivide by SimpleEmitterData::sphereDivTblIndex
-    static const Vector3<f32>* s_SphereDivTbl[8];
+    static const BaseVec3<f32>* s_SphereDivTbl[8];
 };
 } // namespace ptcl
 } // namespace sead

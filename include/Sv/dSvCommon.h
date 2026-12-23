@@ -42,8 +42,7 @@ struct SvTime {
     SvTime(s64 time = NONE); // 0x005CEA18 (name is ours)
     // (ARMCC's out-of-line copy of the implicit assignment, called from the Thumb code; its tail call of
     // __ARM_common_memcpy4_8 became a nop that falls into it)
-    // (defaulted, so that it stays trivial: a user-provided body made GCC copy SvTime members one by one everywhere)
-    SvTime& operator=(const SvTime& other) = default; // 0x00307F1C
+    // (implicit) SvTime& operator=(const SvTime& other); // 0x00307F1C
 
     // the days between a time and a date (the last two arguments are always 1)
     s32 Func303850(const nn::fnd::DateTimeParameters* date, s32 a, s32 b) const; // 0x00303850

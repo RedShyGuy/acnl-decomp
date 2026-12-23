@@ -5,6 +5,7 @@
 #include "Sv/dSvGardenPlus.h"
 #include "Sv/dSvSaveMemory.h"
 #include "nn/util/util_Crc32.h"
+#include "Sv/dSvNpc.h"
 
 namespace {
 // the table of the CRC-32C (the reflected polynomial 0x82F63B78; name is ours)
@@ -350,3 +351,21 @@ void SvUpdateSharedDataChecksums()
 {
     GetGardenPlus()->sharedData.UpdateChecksums();
 }
+
+// The checksum of the villager data is Thumb code.
+#pragma thumb
+
+// 0x00119870 (name is ours)
+void SvNpcData::UpdateChecksum()
+{
+    checksum = SvCalcChecksum(&checksum + 1, 0x22BC8);
+}
+
+// 0x0011988C (name is ours)
+bool SvNpcData::IsChecksumValid(bool isLogged)
+{
+    (void)isLogged;
+    return checksum == SvCalcChecksum(&checksum + 1, 0x22BC8);
+}
+
+#pragma arm

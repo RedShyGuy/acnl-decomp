@@ -15,6 +15,14 @@ public:
     // the angle of atan2(y, x) (0x4000 = a quarter turn; nearly zero y: 0 or 0x8000, nearly zero x: 0x4000 or 0xC000)
     static Angle16 Atan2(float y, float x); // 0x005667A8 | libgarden [tier A]
 
+    // an angle of the given value (name is ours; Angle16 stays an aggregate, the stage definitions are constant
+    // arrays of it)
+    static Angle16 Make(u16 value)
+    {
+        Angle16 angle = {value};
+        return angle;
+    }
+
     // atan(i / 1024) as an angle for i = 0..1024 (name is ours)
     static u16 s_AtanTable[1025];
 
@@ -41,6 +49,13 @@ Angle16 GetAngleY(const nn::math::VEC3_* from, const nn::math::VEC3_* to); // 0x
 // a rotation as three angles (name is ours; an aggregate: the stage definitions are arrays of it)
 struct Angle16Vec3
 {
+    // a rotation of the given values (name is ours)
+    static Angle16Vec3 Make(u16 x, u16 y, u16 z)
+    {
+        Angle16Vec3 rotation = {{x}, {y}, {z}};
+        return rotation;
+    }
+
     Angle16 x; // 0x0
     Angle16 y; // 0x2
     Angle16 z; // 0x4

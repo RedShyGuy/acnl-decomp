@@ -58,7 +58,7 @@ void NpcHouse::Build(const nn::math::VEC3* world)
 
     const nw::gfx::res::ResSkeletonData* skeleton =
         static_cast<const nw::gfx::res::ResSkeletonData*>(resModel->skeleton.ToPtr());
-    nw::ut::ResDicPatricia bones = {skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>()};
+    nw::ut::ResDicPatricia bones(skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>());
     const nw::gfx::res::ResBoneData* smoke = static_cast<const nw::gfx::res::ResBoneData*>(bones.GetData("smoke"));
     m_SmokePosition.x = smoke->transform.translate.x;
     m_SmokePosition.y = smoke->transform.translate.y;

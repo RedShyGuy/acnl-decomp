@@ -23,6 +23,8 @@ public:
         // (the code is shared with other nodes)
     };
 
+    // (inline in the factory)
+    BsLightAmbientFix() : m_Unknown60(true) {}
     virtual ~BsLightAmbientFix(); // 0x002C768C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002C7668 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x002C729C slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -42,7 +44,7 @@ public:
     BsLightAmbientParam m_Param;        // 0x2C
     AmbientFixLightHioNode m_HioNode;   // 0x44
     u8 _unk48[0x18];                    // (the host I/O; cleared)
-    bool m_Unknown60 = true;            // 0x60 (the factory clears the object first: no constructor of our own)
+    bool m_Unknown60;                   // 0x60 (the factory clears the object first)
     u8 _pad61[3];
 };
 ASSERT_OFFSET(BsLightAmbientFix, m_Param, 0x2C);

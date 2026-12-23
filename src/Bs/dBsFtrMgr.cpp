@@ -1160,14 +1160,14 @@ s32 BsFtrMgr::FindPlace(CreateFtrArg* out, const SvFgName* item, const nn::math:
     for (u32 i = 0; i < 6; i++) {
         nn::math::VEC3 v(static_cast<f32>(s_FtrShapeUnits6[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits6[i].z) * 1.1f);
-        ssys::ma::RotateY(&v, {static_cast<u16>(back)});
+        ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
         units6[i][0] = static_cast<s32>(v.x);
         units6[i][1] = static_cast<s32>(v.z);
     }
     for (u32 i = 0; i < 3; i++) {
         nn::math::VEC3 v(static_cast<f32>(s_FtrShapeUnits3[i].x) * 1.1f, 0.0f,
                          static_cast<f32>(s_FtrShapeUnits3[i].z) * 1.1f);
-        ssys::ma::RotateY(&v, {static_cast<u16>(back)});
+        ssys::ma::RotateY(&v, math::Angle16::Make(static_cast<u16>(back)));
         units3[i][0] = static_cast<s32>(v.x);
         units3[i][1] = static_cast<s32>(v.z);
     }
@@ -1374,7 +1374,7 @@ s32 BsFtrMgr::CheckPlace(CreateFtrArg* out, s32 x, s32 z, u8 rotation, const SvF
                 } else if (wall == 3) {
                     wallAngle = static_cast<s16>(0xC000);
                 }
-                ssys::ma::RotateY(&front, {static_cast<u16>(wallAngle)});
+                ssys::ma::RotateY(&front, math::Angle16::Make(static_cast<u16>(wallAngle)));
                 const nn::math::VEC3 frontPosition(wallCenter.x + front.x, wallCenter.y + front.y,
                                                    wallCenter.z + front.z);
                 s32 frontX, frontZ;
@@ -1673,7 +1673,7 @@ inline void SetCommonModelMatrix(g3d::SkeletalModel* model, const nn::math::VEC3
     mtx.m[2][1] = 0.0f;
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = position->z;
-    ssys::ma::RotateY(&mtx, {static_cast<u16>(rotation->value)});
+    ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(rotation->value)));
     model->SetMatrix(mtx);
 }
 } // namespace

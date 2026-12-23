@@ -25,7 +25,7 @@ void audio::bgm::StageOpusCeremony::Leave(stage::Name)
 // 0x005879DC
 void audio::bgm::StageOpusCeremony::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_STAGE, STRM_BGM_FLD_CEREMONY, 20, times);
 }
 

@@ -1028,7 +1028,6 @@ f64 __mathlib_dbl_underflow()
 f32 __mathlib_flt_underflow()
 {
     f32 tiny = 0x1p-95f;
-    asm("" : "+t"(tiny));                           // (computed at run time: GCC would fold it to 0)
     return tiny * tiny;
 }
 

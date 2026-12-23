@@ -26,6 +26,8 @@ public:
         // (the code is shared with other nodes)
     };
 
+    // (inline in the factory)
+    BsLightPointBase() : m_Unknown94(true) {}
     virtual ~BsLightPointBase(); // 0x002AE48C slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002AE460 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x002AE0DC slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -52,7 +54,7 @@ public:
 
     PointLightHioNode m_HioNode;            // 0x18
     BsLightPointParam m_HioParam;           // 0x1C (a copy of m_Param for the host I/O)
-    bool m_Unknown94 = true;                // 0x94 (the factory clears the object first: no constructor of our own)
+    bool m_Unknown94;                       // 0x94 (the factory clears the object first)
     u8 _pad95[3];
     nn::math::VEC3 m_Position;              // 0x98 (on the curve of the world)
     BsLightPointParam m_Param;              // 0xA4

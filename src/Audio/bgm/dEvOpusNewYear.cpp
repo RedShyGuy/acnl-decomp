@@ -21,7 +21,7 @@ void audio::bgm::EvOpusNewYear::Begin()
 void audio::bgm::EvOpusNewYear::OnStart()
 {
     m_BgmId = time::GetCurrentDate()->hour < 2 ? STRM_BGM_EVT_NEWYEAR : STRM_BGM_EVT_COUNTDOWN_0200;
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_STAGE_EVENT, m_BgmId, 5, times);
 }
 

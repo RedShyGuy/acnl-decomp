@@ -58,6 +58,20 @@ public:
     GfxPtr() : m_pObject(NULL), m_IsOwner(true) {}
     explicit GfxPtr(T* pObject, bool isOwner = true) : m_pObject(pObject), m_IsOwner(isOwner) {}
     GfxPtr(GfxPtr& other) : m_pObject(other.m_pObject), m_IsOwner(other.m_IsOwner) { other.m_pObject = NULL; }
+    // A temporary hands its object on through Ref, like std::auto_ptr does through auto_ptr_ref (a
+    // temporary cannot bind to the GfxPtr& of the copy constructor; name is ours).
+    struct Ref
+    {
+        T* pObject;
+        bool isOwner;
+    };
+    GfxPtr(Ref ref) : m_pObject(ref.pObject), m_IsOwner(ref.isOwner) {}
+    operator Ref()
+    {
+        Ref ref = {m_pObject, m_IsOwner};
+        m_pObject = NULL;
+        return ref;
+    }
     ~GfxPtr()
     {
         if (m_pObject != NULL && m_IsOwner) {

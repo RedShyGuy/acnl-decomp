@@ -39,7 +39,7 @@ void audio::bgm::StageOpusPavilion::Leave(stage::Name)
 // 0x00587C4C
 void audio::bgm::StageOpusPavilion::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(m_PavilionKind, m_PavilionBgmId, 1, times);
 }
 

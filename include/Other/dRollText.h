@@ -31,8 +31,8 @@ class RollText : public ::state::Mode<RollText>
 {
 public:
     // the height of a new line and the height where it stops
-    static constexpr f32 START_Y = -125.0f;
-    static constexpr f32 END_Y = 125.0f;
+    static const f32 START_Y = -125.0f;
+    static const f32 END_Y = 125.0f;
 
     // (inline in the constructors of the derived classes) the length of the texts
     explicit RollText(u32 textLength) : m_Text0(textLength), m_Text1(textLength) {}

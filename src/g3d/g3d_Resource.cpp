@@ -158,7 +158,7 @@ void SetTextureImage(nw::gfx::res::ResImageTextureData* texture, const void* dat
 bool GetBoneTranslate(nn::math::VEC3* translate, const nw::gfx::res::ResSkeletalModelData* model, s32 boneIdx)
 {
     const nw::gfx::res::ResSkeletonData* skeleton = static_cast<const nw::gfx::res::ResSkeletonData*>(model->skeleton.ToPtr());
-    nw::ut::ResDicPatricia bones = {skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>()};
+    nw::ut::ResDicPatricia bones(skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>());
     const nw::gfx::res::ResBoneData* bone = static_cast<const nw::gfx::res::ResBoneData*>(bones.GetDataByIndex(boneIdx));
     translate->x = bone->transform.translate.x;
     translate->y = bone->transform.translate.y;
@@ -170,7 +170,7 @@ bool GetBoneTranslate(nn::math::VEC3* translate, const nw::gfx::res::ResSkeletal
 s32 GetBoneIndex(const nw::gfx::res::ResSkeletalModelData* model, const char* boneName)
 {
     const nw::gfx::res::ResSkeletonData* skeleton = static_cast<const nw::gfx::res::ResSkeletonData*>(model->skeleton.ToPtr());
-    nw::ut::ResDicPatricia bones = {skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>()};
+    nw::ut::ResDicPatricia bones(skeleton->boneDic.To<nw::ut::ResDicPatricia::Data>());
     return bones.GetIndex(boneName);
 }
 

@@ -75,12 +75,12 @@ struct ResFloatCurveData : public ResAnimCurveData
     {
         f32 constantValue;
         u32 segmentCount;
-        ut::Offset firstCurve; // FLAG_COMPOSITE
+        ut::RawOffset firstCurve; // FLAG_COMPOSITE
     };
     union // 0x14
     {
-        ut::Offset segments[1]; // (variable length)
-        ut::Offset secondCurve; // FLAG_COMPOSITE
+        ut::RawOffset segments[1]; // (variable length)
+        ut::RawOffset secondCurve; // FLAG_COMPOSITE
     };
 };
 ASSERT_OFFSET(ResFloatCurveData, flags, 0xC);

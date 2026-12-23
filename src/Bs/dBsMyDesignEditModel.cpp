@@ -465,8 +465,8 @@ oml::framework::Result BsMyDesignEditModel::Draw()
         sead::Matrix34CalcCtr<f32>::scaleBases(*matrix, 1.0f - delta, 1.0f + delta, 1.0f - delta);
     }
     if (m_Mode != MODE_SIGNBOARD && m_Mode != MODE_EASEL) {
-        ssys::ma::RotateX(matrix, {static_cast<u16>(s_Tilt * 182)});
-        ssys::ma::RotateY(matrix, {static_cast<u16>(m_Angle)});
+        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(s_Tilt * 182)));
+        ssys::ma::RotateY(matrix, math::Angle16::Make(static_cast<u16>(m_Angle)));
         // the caps sit on the stand
         if (m_Mode == MODE_CAP_CONE || m_Mode == MODE_CAP_HORN || m_Mode == MODE_CAP_SPHERE) {
             m_StandModel.SetMatrix(*matrix);

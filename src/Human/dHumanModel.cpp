@@ -182,7 +182,7 @@ inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, nn::m
                                   f32 distance, u16 rotateY)
 {
     nn::math::MTX34 rotate;
-    ssys::ma::SetRotateX(&rotate, {static_cast<u16>(tilt)});
+    ssys::ma::SetRotateX(&rotate, math::Angle16::Make(static_cast<u16>(tilt)));
     const f32 s = nn::math::SinIdx(tilt);
     const f32 c = nn::math::CosIdx(tilt);
     nn::math::VEC3 offset;
@@ -190,7 +190,7 @@ inline void ApplyCurveToTransform(nw::gfx::CalculatedTransform* transform, nn::m
     offset.y = (c - 1.0f) * distance;
     offset.z = distance * s;
     sead::Vector3CalcCtr<f32>::add(*translation, *translation, offset);
-    ssys::ma::RotateY(translation, {static_cast<u16>(-rotateY)});
+    ssys::ma::RotateY(translation, math::Angle16::Make(static_cast<u16>(-rotateY)));
     nn::math::MTX34 local = transform->m_TransformMatrix;
     sead::Matrix34CalcCtr<f32>::multiply(rotate, local, rotate);
     rotate.m[0][3] = translation->x;
@@ -699,8 +699,8 @@ void HumanModel::HeadCtrl::Update()
     nn::math::MTX34 world = transform->m_TransformMatrix;
     nn::math::MTX34 rotate;
     sead::Matrix34CalcCtr<f32>::makeIdentity(rotate);
-    ssys::ma::SetRotateX(&rotate, {static_cast<u16>(m_Yaw)});
-    ssys::ma::RotateY(&rotate, {static_cast<u16>(m_Pitch)});
+    ssys::ma::SetRotateX(&rotate, math::Angle16::Make(static_cast<u16>(m_Yaw)));
+    ssys::ma::RotateY(&rotate, math::Angle16::Make(static_cast<u16>(m_Pitch)));
     sead::Matrix34CalcCtr<f32>::multiply(world, rotate, world);
     transform->m_TransformMatrix = world;
     transform->m_TransformMatrix.m[0][3] = x;
@@ -760,7 +760,7 @@ void HumanModel::SetTransform(const nn::math::VEC3* position, const math::Angle1
     mtx.m[2][1] = 0.0f;
     mtx.m[2][2] = 1.0f;
     mtx.m[2][3] = curved.z;
-    ssys::ma::RotateX(&mtx, {static_cast<u16>(m_Tilt)});
+    ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(m_Tilt)));
     ssys::ma::RotateY(&mtx, rotation->y);
     SetMtx(&mtx);
 }

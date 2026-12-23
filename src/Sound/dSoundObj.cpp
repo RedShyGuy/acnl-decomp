@@ -4,13 +4,13 @@
 #include "nw/snd/internal/snd_SequenceSound.h"
 #include "nw/snd/snd_SequenceSoundHandle.h"
 
-template <auto T0>
+template <int T0>
 SoundObj<T0>::~SoundObj()
 {
     SoundObj<T0>::Stop();
 }
 
-template <auto T0>
+template <int T0>
 void SoundObj<T0>::Stop()
 {
     for (s32 i = 0; i < T0; i++) {
@@ -19,7 +19,7 @@ void SoundObj<T0>::Stop()
     SoundObjBase::Stop();
 }
 
-template <auto T0>
+template <int T0>
 void SoundObj<T0>::SetPosition(const nn::math::VEC3* world, const nn::math::VEC3* relative)
 {
     SoundObjBase::SetPosition(world, relative);
@@ -43,7 +43,7 @@ void SoundObj<T0>::SetPosition(const nn::math::VEC3* world, const nn::math::VEC3
     m_Counter++;
 }
 
-template <auto T0>
+template <int T0>
 bool SoundObj<T0>::UpdateChanged()
 {
     if (m_Counter <= 0) {
@@ -54,13 +54,13 @@ bool SoundObj<T0>::UpdateChanged()
     return true;
 }
 
-template <auto T0>
+template <int T0>
 void SoundObj<T0>::SetSoundVolume(f32 volume, s32 index)
 {
     m_HandleSet.SetVolume(volume, index);
 }
 
-template <auto T0>
+template <int T0>
 inline s32 SoundObj<T0>::PrepareStart(u32 soundId, bool isStopEqual, const SoundParam** outParam)
 {
     const SoundParam* param = NULL;
@@ -95,7 +95,7 @@ inline s32 SoundObj<T0>::PrepareStart(u32 soundId, bool isStopEqual, const Sound
     return index;
 }
 
-template <auto T0>
+template <int T0>
 inline void SoundObj<T0>::ApplyToHandle(s32 index, const SoundParam* param)
 {
     if (m_HandleSet.m_Handles[index].m_pSound == NULL) {
@@ -111,7 +111,7 @@ inline void SoundObj<T0>::ApplyToHandle(s32 index, const SoundParam* param)
     }
 }
 
-template <auto T0>
+template <int T0>
 sead::SoundHandle* SoundObj<T0>::StartSound(u32 soundId)
 {
     if (!m_IsActive || SoundMgr::s_pInstance->m_State == 3) {
@@ -129,7 +129,7 @@ sead::SoundHandle* SoundObj<T0>::StartSound(u32 soundId)
     return handle;
 }
 
-template <auto T0>
+template <int T0>
 sead::SoundHandle* SoundObj<T0>::StartSound(u32 soundId, s16 value)
 {
     sead::SoundHandle* handle = StartSound(soundId);
@@ -142,7 +142,7 @@ sead::SoundHandle* SoundObj<T0>::StartSound(u32 soundId, s16 value)
     return handle;
 }
 
-template <auto T0>
+template <int T0>
 sead::SoundHandle* SoundObj<T0>::HoldSound(u32 soundId)
 {
     if (!m_IsActive) {
@@ -170,7 +170,7 @@ sead::SoundHandle* SoundObj<T0>::HoldSound(u32 soundId)
     return handle;
 }
 
-template <auto T0>
+template <int T0>
 sead::SoundHandle* SoundObj<T0>::HoldSound(u32 soundId, s16 value)
 {
     sead::SoundHandle* handle = HoldSound(soundId);
@@ -183,7 +183,7 @@ sead::SoundHandle* SoundObj<T0>::HoldSound(u32 soundId, s16 value)
     return handle;
 }
 
-template <auto T0>
+template <int T0>
 sead::SoundHandle* SoundObj<T0>::PrepareSound(u32 soundId)
 {
     if (!m_IsActive) {
@@ -201,7 +201,7 @@ sead::SoundHandle* SoundObj<T0>::PrepareSound(u32 soundId)
     return handle;
 }
 
-template <auto T0>
+template <int T0>
 void SoundObj<T0>::StopSounds(s32 fadeFrames)
 {
     if (!m_IsActive) {

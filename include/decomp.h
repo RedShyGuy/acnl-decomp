@@ -5,6 +5,7 @@
 // The project builds with the compiler of the original, ARMCC 4.1 [Build 1049], as C++03. What only this compiler
 // knows is kept in a few headers: this one, nn/os/os_ThreadLocalRegion.h and nn/os/os_Atomic.h.
 
+#include <stddef.h>
 #include "types.h"
 
 #ifdef __cplusplus
@@ -21,7 +22,7 @@
 #define ASSERT_OFFSET(type, member, offset) DECOMP_STATIC_ASSERT(true)
 #else
 #define ASSERT_SIZE(type, size) DECOMP_STATIC_ASSERT(sizeof(type) == (size))
-#define ASSERT_OFFSET(type, member, offset) DECOMP_STATIC_ASSERT(__builtin_offsetof(type, member) == (offset))
+#define ASSERT_OFFSET(type, member, offset) DECOMP_STATIC_ASSERT(offsetof(type, member) == (offset))
 #endif
 
 #define DECOMP_PACKED __attribute__((packed))

@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include "decomp.h"
 #include "clib/clib_Printf.h"
+#include "clib/clib_Types.h"
 #include "clib/clib_Stdio.h"
 #include "clib/clib_Thumb.h"
 
@@ -42,16 +43,6 @@ inline void PutChar(PrintfState* pState, int c)
     pState->m_Count++;
 }
 
-// _ll_udiv10 returns the quotient in r0/r1 and the remainder in r2 (__value_in_regs): value /= 10, the remainder
-inline u32 DivideBy10(u64* pValue)
-{
-    register u32 low asm("r0") = static_cast<u32>(*pValue);
-    register u32 high asm("r1") = static_cast<u32>(*pValue >> 32);
-    register u32 remainder asm("r2");
-    asm("bl _ll_udiv10" : "+r"(low), "+r"(high), "=r"(remainder) : : "r3", "ip", "lr", "cc");
-    *pValue = static_cast<u64>(high) << 32 | low;
-    return remainder;
-}
 } // namespace
 
 // the flags of the characters ' ' to '0'

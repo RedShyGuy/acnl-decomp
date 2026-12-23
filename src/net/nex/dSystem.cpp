@@ -533,7 +533,8 @@ void net::nex::System::StateLocalSession()
         CmdSuccess();
         break;
     case Command::GET_FRIEND_CODE:
-        m_Impl.GetFriendCode(param.friendCode.stationId, param.friendCode.friendCode);
+        m_Impl.GetFriendCode(nn::pia::StationId(param.friendCode.stationIdLow, param.friendCode.stationIdHigh),
+                             param.friendCode.friendCode);
         CmdSuccess();
         break;
     default:

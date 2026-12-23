@@ -49,7 +49,7 @@ public:
     // the member animation at index (the order of the dictionary)
     ResMemberAnim GetMemberAnim(int index) const
     {
-        ut::ResDicPatricia dic = {m_pData->memberAnimDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia dic(m_pData->memberAnimDic.To<ut::ResDicPatricia::Data>());
         return ResMemberAnim(dic.GetDataByIndex(index));
     }
 

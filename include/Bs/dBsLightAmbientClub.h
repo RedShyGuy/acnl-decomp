@@ -39,6 +39,8 @@ public:
 
     static const s32 PRESET_NUM = 5;
 
+    // (inline in the factory)
+    BsLightAmbientClub() : m_Unknown108(true) {}
     virtual ~BsLightAmbientClub(); // 0x002D7174 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x002D7150 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x002D6D54 slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -65,7 +67,7 @@ public:
     BsLightAmbientParam m_Current;                  // 0xD4
     AmbientClubLightHioNode m_HioNode;              // 0xEC
     u8 _unkF0[0x18];                                // (the host I/O; cleared)
-    bool m_Unknown108 = true;                       // 0x108 (the factory clears the object first: no constructor of our own)
+    bool m_Unknown108;                              // 0x108 (the factory clears the object first)
     f32 m_FadeRate;                                 // 0x10C
     f32 m_FadeSpeed;                                // 0x110
 };

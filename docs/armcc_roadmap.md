@@ -3,6 +3,17 @@
 Branch `armcc`. Goal: every function, and in the end the whole `code.bin`, is byte-identical with the original when it
 is built with ARMCC 4.1 [Build 1049]. GCC and the similarity score of `check.py` are dropped on this branch.
 
+## Status (2026-12-23)
+
+- Phase 0 and phase 1 are done: the whole tree (libraries, game, all 38 CRO modules, 1834 files) compiles with
+  ARMCC, `match.py` compares every function byte for byte, and `decompdev_report.py` builds the decomp.dev report
+  from its results.
+- First full comparison: 14318 of 43028 functions of code.bin match (542 KB of 7.58 MB), 2933 more have at least
+  90 % of their code right; nn 11.7 %, nw 9.2 %, sead 9.2 %, game 5.8 % of the bytes.
+- Files with ARM and Thumb code are single files again (`#pragma thumb` / `#pragma arm`), like the original
+  dSvShopZakka.cpp; only files that are Thumb code from start to end are `*Thumb.cpp`.
+- Next: phase 2 and phase 3.
+
 ## What the pilot showed (2026-12-21)
 
 The sources were copied to a temporary directory, converted to C++03 by a small script (no manual work) and

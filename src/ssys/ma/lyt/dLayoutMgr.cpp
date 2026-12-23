@@ -1,4 +1,5 @@
 #include "ssys/ma/lyt/dLayoutMgr.h"
+#include <stdlib.h>
 #include <wchar.h>
 #include <string.h>
 #include "nn/gr/CTR/CTR_Api.h"

@@ -41,7 +41,7 @@ TalkSeq::TalkSeq(TalkSystem* pOwner, RenderBase* pMain, RenderBase* pRuby, TalkW
     m_Timer.speed = 1.0f;
     m_Timer.waitNormal = 0.0f;
     m_Timer.waitFast = 0.0f;
-    m_Timer.override = -1.0f;
+    m_Timer.waitOverride = -1.0f;
     // the speed of the text by region
     u32 region = GetRegion();
     if (region >= 10) {
@@ -51,13 +51,13 @@ TalkSeq::TalkSeq(TalkSystem* pOwner, RenderBase* pMain, RenderBase* pRuby, TalkW
     f32 waitNormal = s_WaitsNormal[region];
     m_Timer.waitFast = waitFast;
     m_Timer.waitNormal = waitNormal;
-    m_Timer.override = -1.0f;
+    m_Timer.waitOverride = -1.0f;
     m_RubyText.m_Timer.waitFast = waitFast;
     m_RubyText.m_Timer.waitNormal = waitNormal;
-    m_RubyText.m_Timer.override = -1.0f;
+    m_RubyText.m_Timer.waitOverride = -1.0f;
     m_Ruby.m_Timer.waitFast = waitFast;
     m_Ruby.m_Timer.waitNormal = waitNormal;
-    m_Ruby.m_Timer.override = -1.0f;
+    m_Ruby.m_Timer.waitOverride = -1.0f;
 }
 
 // 0x005FCA44 slot 0x00
@@ -155,7 +155,7 @@ void TalkSeq::Begin()
     m_LineMax = lineMax;
     m_Timer.count = 0;
     m_Timer.time = 0.0f;
-    m_Timer.override = -1.0f;
+    m_Timer.waitOverride = -1.0f;
     m_PauseCount = 0;
     m_Delay = 0;
     m_IsFastRequested = 0;
@@ -365,7 +365,7 @@ void TalkSeq::Song::Process(const Tag* tag, bool isFast)
         lineNum++;
     }
     if (song->restNum > 1 || isStopped) {
-        seq->m_Timer.override = 1.0f;
+        seq->m_Timer.waitOverride = 1.0f;
         isDone = 1;
         if (song->restNum > 0) {
             song->restNum--;
@@ -375,7 +375,7 @@ void TalkSeq::Song::Process(const Tag* tag, bool isFast)
     }
     if (song->restNum != 1) {
         seq->HoldAtTag(tag);
-        seq->m_Timer.override = 1.0f;
+        seq->m_Timer.waitOverride = 1.0f;
         isDone = 1;
         return;
     }
@@ -384,10 +384,10 @@ void TalkSeq::Song::Process(const Tag* tag, bool isFast)
     engine.Run(seq->m_pCur);
     s32 noteNum = song->isPlaying ? song->noteNum : 0;
     if (engine.m_Count > 0 && noteNum > 0 && !isFast) {
-        seq->m_Timer.override = static_cast<f32>(engine.m_Count) / static_cast<f32>(noteNum);
+        seq->m_Timer.waitOverride = static_cast<f32>(engine.m_Count) / static_cast<f32>(noteNum);
         isDone = 0;
     } else {
-        seq->m_Timer.override = 1.0f;
+        seq->m_Timer.waitOverride = 1.0f;
         isDone = 1;
     }
     if (song->restNum > 0) {
@@ -2385,7 +2385,7 @@ void TalkSeq::Tag18_25(const Tag* tag)
     if (region >= 10) {
         region = 0;
     }
-    m_Timer.override = s_Waits18_25[region];
+    m_Timer.waitOverride = s_Waits18_25[region];
 }
 
 // 0x005FB55C
@@ -2531,6 +2531,6 @@ void TalkSeq::TagGeneric_4(const Tag* tag)
 // 0x005FC2F4
 void TalkSeq::TagGeneric_5(const Tag* tag)
 {
-    m_Timer.override = -1.0f;
+    m_Timer.waitOverride = -1.0f;
 }
 } // namespace script

@@ -19,7 +19,7 @@ void audio::bgm::StageOpusPostOffice::Leave(stage::Name)
 // 0x00588C00
 void audio::bgm::StageOpusPostOffice::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, s_TownState.flag5 ? STRM_BGM_IND_POST_DAY : STRM_BGM_IND_POST_NIGHT, 20, times);
 }
 

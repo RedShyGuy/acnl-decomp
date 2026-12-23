@@ -6,7 +6,7 @@ nw::font::TagProcessorBase<wchar_t>::Operation script::Chip::MeasureProcessor::C
                                                                                         nw::font::PrintContext<wchar_t>* ctx)
 {
     if (code != Tag::TAG_BEGIN) {
-        return TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
+        return nw::font::TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
     }
     const char16* text = reinterpret_cast<const char16*>(ctx->str) - 1;
     Tag tag = Tag::GetTag(&text);

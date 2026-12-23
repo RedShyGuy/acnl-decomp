@@ -397,7 +397,7 @@ bool IsAnniversary(const nn::fnd::DateTimeParameters& date)
     if (GetRegisteredPlayer() == NULL) {
         return false;
     }
-    SvDate registration = {0, 0, 0};
+    SvDate registration(0, 0, 0);
     if (!GetRegistrationDate(&registration, true)) {
         return false;
     }
@@ -407,7 +407,7 @@ bool IsAnniversary(const nn::fnd::DateTimeParameters& date)
     if (date.year - registration.year == 0) {
         return false;
     }
-    SvDate anniversary = {0, 0, 0};
+    SvDate anniversary(0, 0, 0);
     if (!GetRegistrationDate(&anniversary, !IsLeapYear(date.year))) {
         return false;
     }
@@ -435,7 +435,7 @@ bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
         return false;
     }
     nn::fnd::DateTimeParameters dateTime = Func30A478(registration);
-    SvDate result = {0, 0, 0};
+    SvDate result(0, 0, 0);
     Func30F6DC(&result, &dateTime);
     if (clampLeapDay && result.day == 29 && result.month == 2) {
         SetSvDate(&result, result.year, result.month, 28);
@@ -447,7 +447,7 @@ bool GetRegistrationDate(SvDate* date, bool clampLeapDay)
 // 0x0058F2B4 (name is ours)
 void Func58F2B4(const nn::fnd::DateTimeParameters*, const nn::fnd::DateTimeParameters*)
 {
-    SvDate registration = {0, 0, 0};
+    SvDate registration(0, 0, 0);
     if (!GetRegistrationDate(&registration, true)) {
         return;
     }

@@ -47,7 +47,7 @@ class Phrase;
 // the villager is copied
 void CopyNpc(SvNpc* dst, const SvNpc* src); // 0x001138F4 (Thumb)
 struct SvNpcDataUnk1764E;
-// (Thumb, src/Other/dHelpers31Thumb.cpp) the villager (when Func313844) is kept in one of the two places of list
+// (Thumb, src/Other/dHelpers31.cpp) the villager (when Func313844) is kept in one of the two places of list
 // (SvNpcData::unk_0x1976C[0..1]): without Func71ABD4 always the first; else a free place (both free: one at random);
 // both taken: the one with fewer home records, then a smaller sum of the flag fields 0, a smaller largest band
 // (unk_0xB9_1), the longer time since a home record (unk_0xD6), an earlier date2, else at random. The copy gets the years
@@ -56,7 +56,7 @@ struct SvNpcDataUnk1764E;
 void Func310C48(SvNpc* list, const SvNpc* npc); // 0x00310C48 (Thumb)
 // (Thumb; names are ours) the places of the kept villagers SvNpcData::unk_0x1976C as two rows of two (row 0: the two
 // places of Func310C48): the place / the place is cleared (ClearVillager; nothing out of range); in
-// src/Sv/dSvNpcGiftsThumb.cpp / src/Sv/dSvNpcMoveThumb.cpp
+// src/Sv/dSvNpcGiftsThumb.cpp / src/Sv/dSvNpcMove.cpp
 SvNpc* GetKeptVillager(SvNpc* list, s32 row, s32 index); // 0x0011B424 (Thumb)
 void ClearKeptVillager(SvNpc* list, u32 row, u32 index); // 0x00114178 (Thumb)
 // (Thumb, name is ours) a villager is kept in the place (row, index; nothing out of range) when Func3111FC or

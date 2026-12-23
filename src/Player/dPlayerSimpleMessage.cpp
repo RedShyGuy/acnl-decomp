@@ -31,8 +31,11 @@ const u8 ERROR_OPEN_SOUND = 2;
 
 // 0x002FC1DC (name is ours)
 PlayerSimpleMessage::PlayerSimpleMessage()
-    : m_PageNumbers{-1, -1, -1, -1, -1}, m_PageIndex(0), m_Fanfare(FANFARE_NONE)
+    : m_PageIndex(0), m_Fanfare(FANFARE_NONE)
 {
+    for (s32 i = 0; i < PAGE_NUM; i++) {
+        m_PageNumbers[i] = -1;
+    }
     Reset();
 }
 

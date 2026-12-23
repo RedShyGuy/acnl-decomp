@@ -19,7 +19,7 @@ nw::gfx::SkeletalModel* nw::gfx::SkeletalModel::Builder::Create(SceneNode* pPare
         const int boneCount = pResSkeleton->boneCount;
         void* pBuffer = boneCount != 0 ? pAllocator->Alloc(boneCount * sizeof(CalculatedTransform), 32) : NULL;
         Skeleton::TransformArray localTransforms(pBuffer, boneCount, pAllocator);
-        ut::ResDicPatricia bones = {pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia bones(pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>());
         for (int i = 0; i < pResSkeleton->boneCount; ++i) {
             localTransforms.PushBackFast(CalculatedTransform(res::ResBone(bones.GetDataByIndex(i))));
         }

@@ -19,12 +19,12 @@ void audio::bgm::StageOpusPrologue3::Leave(stage::Name)
 void audio::bgm::StageOpusPrologue3::OnStart()
 {
     if (m_IsDelayed) {
-        RequestMgr::Times times = {10, -1, 0};
+        RequestMgr::Times times(10, -1, 0);
         GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_OFFICE, 20, times);
         m_IsDelayed = 0;
         return;
     }
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_IND_OFFICE, 20, times);
 }
 

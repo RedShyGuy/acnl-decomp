@@ -27,27 +27,6 @@ const u32 EXTENDED_INTEGER_EXPONENT = 0x403E;
 const u32 DOUBLE_SIGN = 0x80000000;
 const u32 DOUBLE_EXPONENT_MAX = 0x7FF;
 
-// the double of an extended number: __btod_mult and __btod_div return it with the high word in r0
-inline DoubleWords MultiplyToDouble(const Extended* pA, const Extended* pB, int rounding)
-{
-    register u32 r0 asm("r0") = reinterpret_cast<u32>(pA);
-    register u32 r1 asm("r1") = reinterpret_cast<u32>(pB);
-    register u32 r2 asm("r2") = rounding;
-    asm volatile("bl __btod_mult" : "+r"(r0), "+r"(r1), "+r"(r2) : : "r3", "ip", "lr", "cc", "memory");
-    DoubleWords result = {r1, r0};
-    return result;
-}
-
-inline DoubleWords DivideToDouble(const Extended* pA, const Extended* pB, int rounding)
-{
-    register u32 r0 asm("r0") = reinterpret_cast<u32>(pA);
-    register u32 r1 asm("r1") = reinterpret_cast<u32>(pB);
-    register u32 r2 asm("r2") = rounding;
-    asm volatile("bl __btod_div" : "+r"(r0), "+r"(r1), "+r"(r2) : : "r3", "ip", "lr", "cc", "memory");
-    DoubleWords result = {r1, r0};
-    return result;
-}
-
 inline int GetChar(ScanState* pState, void* pSource)
 {
     return pState->m_GetChar(pSource);
@@ -160,8 +139,7 @@ void __scanf_make_double(DoubleWords* pResult, const u8* pExponent, const u8* pM
     }
     value.m_MantissaHigh = static_cast<u32>(mantissa >> 32);
     value.m_MantissaLow = static_cast<u32>(mantissa);
-    DoubleWords result = exponent > 0 ? MultiplyToDouble(&value, &power, rounding)
-                                      : DivideToDouble(&value, &power, rounding);
+    BtodDouble result = exponent > 0 ? __btod_mult(&value, &power, rounding) : __btod_div(&value, &power, rounding);
     if (isNegative) {
         result.m_High ^= DOUBLE_SIGN;
     }
@@ -173,7 +151,8 @@ void __scanf_make_double(DoubleWords* pResult, const u8* pExponent, const u8* pM
             return;
         }
     }
-    *pResult = result;
+    pResult->m_Low = result.m_Low;
+    pResult->m_High = result.m_High;
 }
 
 // %e %f %g: optional sign, "inf"/"nan", "0x" for a hexadecimal number, digits with the decimal point of the locale,

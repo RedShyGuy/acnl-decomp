@@ -67,7 +67,7 @@ void nw::gfx::MeshRenderer::SetMatrixPalette(SkeletalModel* pModel, res::ResPrim
     const Skeleton::MatrixArray* pSkinningMatrices = pSkeleton->GetSkinningMatrices();
     for (int i = 0; i < count; ++i) {
         const int boneIndex = primitiveSet.ptr()->boneIndices.To<s32>()[i];
-        ut::ResDicPatricia bones = {pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia bones(pResSkeleton->boneDic.To<ut::ResDicPatricia::Data>());
         const res::ResBoneData* pBone = static_cast<const res::ResBoneData*>(bones.GetDataByIndex(boneIndex));
         const bool hasSkinningMatrix = (pBone->flags & res::ResBoneData::FLAG_HAS_SKINNING_MATRIX) != 0;
         const Skeleton::MatrixArray* pMatrices = (hasSkinningMatrix && !isRigid) ? pSkinningMatrices : pWorldMatrices;

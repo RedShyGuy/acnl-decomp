@@ -25,8 +25,8 @@ public:
         MAPPING_SHADOW_CUBE = 5,
     };
 
-    // the copy (out of line; the matrix with MTX34CopyAsm)
-    ResTextureCoordinatorData(const ResTextureCoordinatorData& other); // 0x004A8FCC | mk7dlp:bytes [tier B]
+    // the copy is the implicit copy constructor (out of line at 0x004A8FCC, mk7dlp:bytes; the matrix with
+    // MTX34CopyAsm)
 
     MappingMethod GetMappingMethod() const { return static_cast<MappingMethod>(mappingMethod); }
 

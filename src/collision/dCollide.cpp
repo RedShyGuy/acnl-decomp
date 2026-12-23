@@ -442,8 +442,8 @@ void TransformBox(nw::math::AABB* out, const nw::math::AABB* box, const nn::math
     const nn::math::VEC3& min = box->m_Min;
     const nn::math::VEC3& max = box->m_Max;
     const nn::math::VEC3 corners[8] = {
-        {min.x, max.y, min.z}, {min.x, max.y, max.z}, {max.x, max.y, min.z}, {max.x, max.y, max.z},
-        {min.x, min.y, min.z}, {min.x, min.y, max.z}, {max.x, min.y, min.z}, {max.x, min.y, max.z},
+        nn::math::VEC3(min.x, max.y, min.z), nn::math::VEC3(min.x, max.y, max.z), nn::math::VEC3(max.x, max.y, min.z), nn::math::VEC3(max.x, max.y, max.z),
+        nn::math::VEC3(min.x, min.y, min.z), nn::math::VEC3(min.x, min.y, max.z), nn::math::VEC3(max.x, min.y, min.z), nn::math::VEC3(max.x, min.y, max.z),
     };
     nn::math::VEC3 point = corners[0];
     sead::Vector3CalcCtr<f32>::mul(point, *mtx, point);

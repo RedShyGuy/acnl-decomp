@@ -120,11 +120,11 @@ void BsMenuBulletinBoard::SetupScroll()
     }
     const f32 x1 = m_PaperLayout.FindPane(g_BoardPaperPaneNames[1])->m_Translate.x;
     const f32 x0 = m_PaperLayout.FindPane(g_BoardPaperPaneNames[0])->m_Translate.x;
-    ScrollBarDescription description = {ScrollBarSize::LARGE, 0.0f, 2, 0, 0, NULL, &BsMenuBulletinBoard::OnScroll};
+    ScrollBarDescription description = {SCROLL_BAR_SIZE_LARGE, 0.0f, 2, 0, 0, NULL, &BsMenuBulletinBoard::OnScroll};
     description.scrollSpace = x1 - x0;
     description.scrollSteps2 = m_MessageNum;
     description.unk0 = m_MessageNum;
-    m_ScrollBar.Initialize(static_cast<ScrollBarDescription&&>(description), true);
+    m_ScrollBar.Initialize(description, true);
     m_ScrollBar.SetParent(m_BottomLayout.FindPane("N_scrlPos"));
     m_ScrollBar.Scroll(m_ScrollBar.m_MaxScroll);
     if (m_MessageNum <= 1) {

@@ -5,18 +5,11 @@
 // names from the RTTI, the virtual functions after the C++ standard, the rest is ours. Not for use together with
 // GCC's C++ headers.
 
+#include <exception>
 #include <stdarg.h>
 #include "types.h"
 
 namespace std {
-class exception
-{
-public:
-    exception();
-    virtual ~exception();
-    virtual const char* what() const;
-};
-
 class __rw_exception : public exception
 {
 public:

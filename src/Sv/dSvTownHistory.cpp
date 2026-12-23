@@ -47,6 +47,25 @@ inline void RemoveEntry(SvTownHistory* history, TMatch match)
     last.kind = SvTownHistory::KIND_NONE;
     last.index = -1;
 }
+
+// the entries of a kind (for RemoveEntry)
+struct MatchKind
+{
+    explicit MatchKind(s8 kind_) : kind(kind_) {}
+    bool operator()(const SvTownHistory::Entry& entry) const { return entry.kind == kind; }
+
+    s8 kind;
+};
+
+// the entries of a kind with an index (for RemoveEntry)
+struct MatchKindAndIndex
+{
+    MatchKindAndIndex(s8 kind_, s32 index_) : kind(kind_), index(index_) {}
+    bool operator()(const SvTownHistory::Entry& entry) const { return entry.kind == kind && entry.index == index; }
+
+    s8 kind;
+    s32 index;
+};
 } // namespace
 
 // 0x0070CDF8 (name is ours)
@@ -94,9 +113,7 @@ void SvTownHistory::RemovePlayer(u32 saveNo)
     if (saveNo >= 4) {
         return;
     }
-    RemoveEntry(this, [saveNo](const Entry& entry) {
-        return entry.kind == KIND_PLAYER_MOVED_IN && entry.index == static_cast<s32>(saveNo);
-    });
+    RemoveEntry(this, MatchKindAndIndex(KIND_PLAYER_MOVED_IN, static_cast<s32>(saveNo)));
 }
 
 // 0x001B67AC (name is ours)
@@ -159,9 +176,7 @@ void SvTownHistory::RemoveVillager(u32 index)
     if (index >= 10) {
         return;
     }
-    RemoveEntry(this, [index](const Entry& entry) {
-        return entry.kind == KIND_VILLAGER_MOVED_IN && entry.index == static_cast<s32>(index);
-    });
+    RemoveEntry(this, MatchKindAndIndex(KIND_VILLAGER_MOVED_IN, static_cast<s32>(index)));
 }
 
 // 0x001B6A64 (name is ours)
@@ -171,7 +186,7 @@ void SvTownHistory::RemoveStructure(u32 structure)
     if (structure >= STRUCTURE_EMPTY_SPACE || kind == KIND_NUM) {
         return;
     }
-    RemoveEntry(this, [kind](const Entry& entry) { return entry.kind == kind; });
+    RemoveEntry(this, MatchKind(kind));
 }
 
 // 0x001B6BB8 (name is ours)

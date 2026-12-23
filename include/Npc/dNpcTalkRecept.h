@@ -63,8 +63,8 @@ public:
     // the other NPCs of a talk
     static const u32 PARTNER_NUM_MAX = 6;
 
-    explicit NpcTalkRecept(AcNpc* npc); // 0x0023AF98
-    NpcTalkRecept(); // (placeholder for the derived classes that are not decompiled yet)
+    // (the default argument is a placeholder for the derived classes that are not decompiled yet)
+    explicit NpcTalkRecept(AcNpc* npc = NULL); // 0x0023AF98
     virtual ~NpcTalkRecept(); // 0x0023B2D8 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     // 0x0023B2C4 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
     virtual void GetTag5_2(script::IWord* word); // 0x002373DC slot 0x24

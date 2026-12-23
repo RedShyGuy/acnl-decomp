@@ -96,8 +96,11 @@ struct Command
     };
     struct FriendCodeParam
     {
-        nn::pia::StationId stationId; // 0x00
-        u64* friendCode;              // 0x08
+        // the station id in its two words (a member of the union Param cannot have the constructors of
+        // nn::pia::StationId)
+        u32 stationIdLow;  // 0x00
+        u32 stationIdHigh; // 0x04
+        u64* friendCode;   // 0x08
     };
     struct TextParam
     {

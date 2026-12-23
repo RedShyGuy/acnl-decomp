@@ -68,7 +68,7 @@ nw::anim::res::ResAnim nw::anim::res::ResAnim::Clone(os::IAllocator* pAllocator,
         if (pSourceMember->flags & ResMemberAnimData::FLAG_CONSTANT) {
             pMember->index.constantValue = pSourceMember->index.constantValue;
         } else {
-            pMember->index.curve = pSourceMember->index.curve;
+            pMember->index.curve.Set(pSourceMember->index.curve.ToPtr());
         }
         pMember->textureCount = textureCount;
         pMember->textures.Set(pTextureOffsets);

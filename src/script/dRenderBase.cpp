@@ -16,8 +16,10 @@ void RenderBase::Clear()
 
 // 0x005D6C38 (name is ours)
 RenderBase::RenderBase(u32 length, u32 tagNum)
-    : m_TextColors{nw::ut::Color8(0, 0, 0, 0xFF), nw::ut::Color8(0, 0, 0, 0xFF)}, m_FontSize(-1.0f, -1.0f)
+    : m_FontSize(-1.0f, -1.0f)
 {
+    m_TextColors[0] = nw::ut::Color8(0, 0, 0, 0xFF);
+    m_TextColors[1] = nw::ut::Color8(0, 0, 0, 0xFF);
     m_pText = new (std::nothrow) char16[length];
     m_Len = length;
     m_Count = tagNum + 1;

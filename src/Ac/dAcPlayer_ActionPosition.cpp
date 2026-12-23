@@ -149,8 +149,14 @@ void AcPlayer::ActionPosition::Set(const nn::math::VEC3& position)
 PlayerAnnouncement::PlayerAnnouncement(u8 file, u8 message1, u16 anim1, u8 isLoop1, const SvFgName* item, u8 message2,
                                        u16 anim2, u8 isLoop2, u8 extraFrames, u8 isTurnToCamera, u8 cameraState,
                                        u8 waitFrames)
-    : PlayerAnnouncement()
+    : file(0), isSecondStarted(0), waitFrames(0), extraFrames(0)
 {
+    // (first as the default constructor)
+    memcpy(&this->item, &SvFgName::s_Empty, sizeof(this->item));
+    this->isTurnToCamera = 0;
+    this->cameraState = 0;
+    isAnimDone = 0;
+
     this->file = file;
     lines[0].message = message1;
     lines[0].anim = anim1;

@@ -63,6 +63,10 @@ class Object:
             # (ARMCC marks the jump table of a switch with a local function symbol __switch$$; it belongs
             # to the function around it)
             if s.type == elf32.STT_FUNC and 0 < s.shndx < len(self.elf.sections) and s.name != '__switch$$':
+                # (a label of hand-written assembly that code in another AREA branches to becomes a local symbol
+                # without a size; it is a place inside the function around it)
+                if s.bind == 0 and s.size == 0:
+                    continue
                 by_section[s.shndx].append(s)
         for index, symbols in by_section.items():
             section = self.elf.sections[index]
@@ -163,7 +167,8 @@ class Matcher:
         return struct.unpack_from(f'<{len(function.data) // 4}I', function.data)
 
     def section_base(self, obj, index):
-        """the original address of a data section, from the variables in it whose address is known"""
+        """the original address of a section, from the variables in it whose address is known (or, for code, from
+        its functions)"""
         if index not in obj.bases:
             base = None
             for s in obj.elf.symbols:
@@ -172,6 +177,13 @@ class Matcher:
                     if address is not None:
                         base = address - s.value
                         break
+            if base is None:
+                for s in obj.elf.symbols:
+                    if s.shndx == index and s.type == elf32.STT_FUNC and s.size:
+                        address = self.names.function(s.name, obj.name)[0]
+                        if address is not None:
+                            base = address - (s.value & ~1)
+                            break
             obj.bases[index] = base
         return obj.bases[index]
 
@@ -189,7 +201,13 @@ class Matcher:
         if symbol.shndx == SHN_ABS:
             return symbol.value
         if symbol.type == elf32.STT_FUNC:
-            return self.names.function(symbol.name, obj.name)[0]
+            address = self.names.function(symbol.name, obj.name)[0]
+            if address is None and symbol.bind == 0 and symbol.size == 0 and 0 < symbol.shndx < len(obj.elf.sections):
+                # a label of hand-written assembly in another AREA: from the functions of its section
+                base = self.section_base(obj, symbol.shndx)
+                if base is not None:
+                    return base + symbol.value
+            return address
         if symbol.name:
             address = self.names.variable(symbol.name)
             if address is None and symbol.type != elf32.STT_OBJECT:

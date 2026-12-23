@@ -119,7 +119,7 @@ inline void MakeCurvedMatrix(nn::math::MTX34* matrix, const nn::math::VEC3& posi
     nn::math::VEC3 curved;
     const s16 angle = GetWorldCurvePositionFromCamera(&curved, position).value;
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(matrix, {static_cast<u16>(angle)});
+    ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(angle)));
 }
 
 // the net state shared with netgame (only the first MAX_ENTRY)
@@ -889,16 +889,16 @@ void BsFishFieldMgr::MoveWaterItem(u32 index)
         if (water.moveFrames == 0) {
             const s16 angle = static_cast<s16>(math::Angle16::Atan2(dx, dz).value + (GetRandom(0x4000) - 0x2000));
             nn::math::VEC3 direction(0.0f, 0.0f, 1.0f);
-            ssys::ma::RotateY(&direction, {static_cast<u16>(angle)});
+            ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(angle)));
             nn::math::VEC3 flow(0.0f, 0.0f, 1.0f);
             const s16 flowAngle = static_cast<s16>(GetAttribute95E83FAt(water.pos, FIELD_NAME_CURRENT) << 13);
-            ssys::ma::RotateY(&flow, {static_cast<u16>(flowAngle)});
+            ssys::ma::RotateY(&flow, math::Angle16::Make(static_cast<u16>(flowAngle)));
             if (!(flow.x * direction.x + flow.z * direction.z > 0.0f)) {
-                ssys::ma::RotateY(&flow, {static_cast<u16>(-0x4000)});
+                ssys::ma::RotateY(&flow, math::Angle16::Make(static_cast<u16>(-0x4000)));
                 if (flow.x * direction.x + flow.z * direction.z < 0.0f) {
-                    ssys::ma::RotateY(&direction, {static_cast<u16>(flowAngle - angle + 0x4000)});
+                    ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(flowAngle - angle + 0x4000)));
                 } else {
-                    ssys::ma::RotateY(&direction, {static_cast<u16>(flowAngle - angle - 0x4000)});
+                    ssys::ma::RotateY(&direction, math::Angle16::Make(static_cast<u16>(flowAngle - angle - 0x4000)));
                 }
             }
             const FishParam& param = g_FishParams[water.fishId];

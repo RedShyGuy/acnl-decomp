@@ -278,12 +278,12 @@ void BsMenuBook::SetupScrollBar()
         m_ContentNodes[i].m_BasePosition = m_Icons[i].m_pAllPane->m_Translate;
         m_ScrollBar.AddContent(&m_ContentNodes[i]);
     }
-    ScrollBarDescription desc = {ScrollBarSize::LARGE, 0.0f, VISIBLE_COLUMNS, 0, 0, OnScrollCallback, NULL};
+    ScrollBarDescription desc = {SCROLL_BAR_SIZE_LARGE, 0.0f, VISIBLE_COLUMNS, 0, 0, OnScrollCallback, NULL};
     // one step is the distance of two columns
     desc.scrollSpace = m_Icons[ROW_NUM].m_pAllPane->m_Translate.x - m_Icons[0].m_pAllPane->m_Translate.x;
     desc.scrollSteps2 = m_ColumnNums[BookIconBase::KIND_INSECT];
     desc.unk0 = m_ColumnNums[BookIconBase::KIND_INSECT];
-    m_ScrollBar.Initialize(static_cast<ScrollBarDescription&&>(desc), false);
+    m_ScrollBar.Initialize(desc, false);
     m_ScrollBar.SetParent(m_BaseLayout.FindPane("N_scrl_pos_00"));
     m_ScrollBar.m_IsPadEnabled = false;
 }

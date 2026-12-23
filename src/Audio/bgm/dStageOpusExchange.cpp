@@ -24,7 +24,7 @@ void audio::bgm::StageOpusExchange::Leave(stage::Name)
 // 0x00587ADC
 void audio::bgm::StageOpusExchange::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(m_Kind, m_BgmId, 20, times);
 }
 

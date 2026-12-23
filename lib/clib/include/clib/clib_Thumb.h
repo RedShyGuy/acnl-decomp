@@ -1,7 +1,7 @@
 #pragma once
 
-// Included by the Thumb sources of the C library (*Thumb.cpp, built with -mthumb -mfloat-abi=softfp): their
-// functions use no VFP registers for arguments, so the objects can be linked with the hard float ones.
+// Included by the Thumb sources of the C library (Thumb-1 has no VFP: their functions take floating point
+// arguments in the integer registers).
 
 #include "types.h"
 #include <wchar.h>

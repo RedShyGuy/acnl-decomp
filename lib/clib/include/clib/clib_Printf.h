@@ -42,9 +42,18 @@ struct PrintfState
     int m_Count;                 // 0x20 (characters written)
     char m_Buffer[24];           // 0x24 (the digits, from the last one on)
 };
+
+// value / 10 and value % 10, returned in r0/r1 and r2
+struct Quotient10
+{
+    u64 m_Quotient;
+    u32 m_Remainder;
+};
 } // namespace clib
 
 extern "C" {
+__value_in_regs clib::Quotient10 _ll_udiv10(u64 value);
+
 // the result of a formatter: 0 not a conversion (the character is written), 1 one word of the arguments used,
 // 2 two words (aligned to 8)
 int __printf_engine(clib::PrintfState* pState, const u8* pArguments);
@@ -55,3 +64,13 @@ void __printf_pre_padding(clib::PrintfState* pState);
 void __printf_post_padding(clib::PrintfState* pState);
 int __printf_int_common(clib::PrintfState* pState, int digits, const char* pPrefix, int prefixLength);
 }
+
+namespace clib {
+// value /= 10, the remainder
+inline u32 DivideBy10(u64* pValue)
+{
+    Quotient10 result = _ll_udiv10(*pValue);
+    *pValue = result.m_Quotient;
+    return result.m_Remainder;
+}
+} // namespace clib

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Generate/validate a decomp.dev progress report (objdiff report v2) from ACNL's check results.
+"""Generate/validate a decomp.dev progress report (objdiff report v2) from ACNL's match results.
 
 decomp.dev reads a report.json that a GitHub Actions run on the default branch uploads as an
-artifact named "<version>_report". objdiff cannot compare our objects (GCC vs. the ARMCC original),
-so the report is built from check.py's results instead: a function counts as matched when
-check.py rates it "equivalent" (or byte "match"); its fuzzy percent is the structural score.
+artifact named "<version>_report". The report is built from the results of match.py, which compares
+our ARMCC objects byte for byte with the original code.elf: a function counts as matched when its
+bytes and its relocation targets are the same (status "match"); otherwise its fuzzy percent is the
+share of equal instructions.
 
 Data: the .rodata/.data/.bss bytes of code.bin that our sources define (variables with an address
 comment, compared byte by byte; vtables and RTTI of our classes; extracted blobs) count per unit
@@ -12,14 +13,14 @@ comment, compared byte by byte; vtables and RTTI of our classes; extracted blobs
 category where the defined data around a gap belongs to one category.
 
 Modules: every CRO of config/<version>/modules is a unit "modules/<Module>" (module_name/module_id,
-category "modules") with its functions and data segments. check.py does not compare module code
+category "modules") with its functions and data segments. match.py does not compare module code
 yet, so it counts as 0%.
 
-The game dump is not on GitHub, so CI cannot build or check. Generate the report locally after a
-full build and a check.py run, and commit the snapshot:
+The game dump and the compiler are not on GitHub, so CI cannot build or compare. Generate the report
+locally after a full build and a match.py run, and commit the snapshot:
 
-  python tools/decomp/check.py                                   (writes build/gcc/check/results.json)
-  python tools/decomp/decompdev_report.py --build-dir build/gcc   (writes report/ snapshot)
+  python tools/decomp/match.py                    (writes build/armcc/match/results.json)
+  python tools/decomp/decompdev_report.py         (writes the report/ snapshot)
 
 CI only validates the snapshot (--check-snapshot) and uploads it.
 """
@@ -31,11 +32,14 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+# report_data.py and the modules it uses are next to this script (also when Python runs isolated, -I)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 VERSION_DEFAULT = "0004000000086300"
 REPORT_DIR = ROOT / "report"
 REPORT_GZ_PATH = REPORT_DIR / "report.json.gz"
@@ -223,10 +227,10 @@ def section_items(data: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def code_functions(build_dir: Path, version: str) -> dict[str, list[dict[str, Any]]]:
-    """the functions of code.bin per unit, graded by check.py"""
+    """the functions of code.bin per unit, compared by match.py"""
     config_dir = ROOT / "config" / version
     symbols = load_json(config_dir / "symbols.json")
-    results = load_json(build_dir / "check" / "results.json").get("functions", {})
+    results = load_json(build_dir / "match" / "results.json").get("functions", {})
 
     starts = sorted({int(x) & ~1 for x in symbols.get("function_starts", [])})
     if not starts:
@@ -245,12 +249,12 @@ def code_functions(build_dir: Path, version: str) -> dict[str, list[dict[str, An
         result = results.get(f"0x{address:08X}")
         name = (result or {}).get("name") or names.get(address) or f"FUN_{address:08X}"
         status = (result or {}).get("status")
-        grade = (result or {}).get("grade")
-        score = (result or {}).get("score")
-        if status == "match" or grade == "equivalent":
+        ratio = (result or {}).get("ratio")
+        if status == "match":
             percent, complete = 100.0, True
-        elif isinstance(score, (int, float)):
-            percent, complete = max(0.0, min(100.0, float(score) * 100.0)), False
+        elif isinstance(ratio, (int, float)):
+            # (never 100 for a function that does not match)
+            percent, complete = max(0.0, min(99.99, float(ratio) * 100.0)), False
         else:
             percent, complete = 0.0, False
         unit = unit_of(result, name)
@@ -299,7 +303,7 @@ def code_data(build_dir: Path, version: str) -> tuple[dict[str, list[dict[str, A
 
 def module_units(version: str) -> list[dict[str, Any]]:
     """one unit per CRO module (config/<version>/modules/<Module>.json): its functions and data
-    segments. check.py does not compare module code yet, so nothing of it counts as matched."""
+    segments. match.py does not compare module code yet, so nothing of it counts as matched."""
     out = []
     paths = sorted((ROOT / "config" / version / "modules").glob("*.json"))
     for module_id, path in enumerate(paths, start=1):
@@ -415,13 +419,13 @@ def generate(build_dir: Path, version: str) -> None:
         "game_version": version,
         "source_fingerprint": source_fingerprint(version),
         "report_sha256": hashlib.sha256(data).hexdigest(),
-        "note": "Fuzzy scores are ACNL's compiler-independent structural similarity scores (check.py), mapped to "
-                "objdiff's fuzzy_match_percent. Only grade=equivalent or byte status=match counts as matched.",
+        "note": "Built from match.py: a function is matched when its ARMCC code is byte for byte the original's "
+                "(relocation targets included); the fuzzy score is the share of equal instructions.",
     }
     METADATA_PATH.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     m = report["measures"]
     print(f"Wrote {REPORT_GZ_PATH.relative_to(ROOT)} ({len(data)} bytes JSON) and {METADATA_PATH.relative_to(ROOT)}")
-    print(f"Units: {m['total_units']}; functions: {m['total_functions']}; matched/equivalent: {m['matched_functions']}")
+    print(f"Units: {m['total_units']}; functions: {m['total_functions']}; matched: {m['matched_functions']}")
     print(f"Fuzzy: {m['fuzzy_match_percent']:.3f}%; matched code: {m['matched_code_percent']:.3f}%; "
           f"matched data: {m['matched_data_percent']:.3f}% of {int(m['total_data'])} bytes")
     for c in report["categories"]:
@@ -438,7 +442,7 @@ def validate(version: str, output: Path | None) -> None:
     if metadata.get("source_fingerprint") != source_fingerprint(version):
         raise SystemExit(
             "The report is stale: sources/config changed since it was generated.\n"
-            "Run check.py locally, regenerate the report and commit the report/ directory."
+            "Run match.py locally, regenerate the report and commit the report/ directory."
         )
     data = gzip.decompress(REPORT_GZ_PATH.read_bytes())
     if hashlib.sha256(data).hexdigest() != metadata.get("report_sha256"):
@@ -455,7 +459,7 @@ def validate(version: str, output: Path | None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--build-dir", default=str(ROOT / "build" / "gcc"), help="CMake build directory (default: build/gcc)")
+    parser.add_argument("--build-dir", default=str(ROOT / "build" / "armcc"), help="CMake build directory (default: build/armcc)")
     parser.add_argument("--version", default=VERSION_DEFAULT, help="game config/version directory")
     parser.add_argument("--check-snapshot", action="store_true", help="validate the committed report without building")
     parser.add_argument("--output", help="with --check-snapshot: write the uncompressed report.json here (for the upload)")

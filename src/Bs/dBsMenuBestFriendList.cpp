@@ -487,11 +487,11 @@ void BsMenuBestFriendList::SetupScrollBar()
     if (list != NULL) {
         num = list->GetFriendNum();
     }
-    ScrollBarDescription desc = {ScrollBarSize::SMALL, 0.0f, SCROLL_VISIBLE_ROWS, 0, SCROLL_MAX_ITEMS,
+    ScrollBarDescription desc = {SCROLL_BAR_SIZE_SMALL, 0.0f, SCROLL_VISIBLE_ROWS, 0, SCROLL_MAX_ITEMS,
                                  OnScrollCallback, NULL};
     desc.scrollSpace = space;
     desc.scrollSteps2 = num;
-    m_ScrollBar.Initialize(static_cast<ScrollBarDescription&&>(desc));
+    m_ScrollBar.Initialize(desc);
     m_ScrollBar.SetParent(m_Layout.FindPane("N_scrl_pos_00"));
     m_ScrollBar.m_IsScrollByPad = true;
     // the rows start one step higher

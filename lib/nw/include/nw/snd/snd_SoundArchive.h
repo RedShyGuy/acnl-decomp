@@ -287,11 +287,11 @@ public:
     u32 GetPlayerCount() const; // 0x00740DB0 (name after GetGroupCount)
     u32 GetWaveArchiveCount() const; // 0x00740E78 | nintendogs:callseq-callee [tier A]
 
-    static const int FILENAME_MAX = 256;
+    static const int FILE_NAME_MAX = 256;
 
     internal::SoundArchiveFileReader* m_pFileReader; // 0x004
     InfoHook* m_pInfoHook;                           // 0x008
-    char m_ExtFileRoot[FILENAME_MAX];                // 0x00C
+    char m_ExtFileRoot[FILE_NAME_MAX];                // 0x00C
     u32 m_FileBlockOffset;                           // 0x10C
     nn::os::CriticalSection m_FileOpenLock;          // 0x110
 };

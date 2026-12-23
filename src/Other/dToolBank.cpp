@@ -737,8 +737,8 @@ void ToolBank::UpdateFrames()
 void ToolBank::GetRodTipPosition(nn::math::VEC3* out, const nn::math::MTX34* matrix)
 {
     nn::math::MTX34 tip(*matrix);
-    ssys::ma::RotateZ(&tip, {static_cast<u16>(-15359)});
-    ssys::ma::RotateX(&tip, {static_cast<u16>(-10239)});
+    ssys::ma::RotateZ(&tip, math::Angle16::Make(static_cast<u16>(-15359)));
+    ssys::ma::RotateX(&tip, math::Angle16::Make(static_cast<u16>(-10239)));
     const nn::math::MTX34 offset(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -7.0f, 0.0f, 0.0f, 1.0f, 3.5f);
     sead::Matrix34CalcCtr<f32>::multiply(tip, tip, offset);
     const nn::math::VEC3 position(tip.m[0][3], tip.m[1][3], tip.m[2][3]);
@@ -1837,7 +1837,7 @@ void ToolBank::EnterFloatCast(const Actor* actor, const nn::math::MTX34* matrix)
 {
     nn::math::VEC3 offset(m_FloatPosition.x - actor->m_Position.x, m_FloatPosition.y - actor->m_Position.y,
                           m_FloatPosition.z - actor->m_Position.z);
-    ssys::ma::RotateY(&offset, {static_cast<u16>(-actor->m_Rotation.y.value)});
+    ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(-actor->m_Rotation.y.value)));
     m_FloatCastOffset = offset;
     GetRodTipPosition(&m_FloatCastStart, matrix);
     m_FloatPosition = m_FloatCastStart;

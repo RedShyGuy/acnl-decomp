@@ -20,7 +20,8 @@ class IWord;
 class RenderGarden
 {
 public:
-    RenderGarden(u32 length); // 0x005E3BF8 | libgarden [tier A]
+    // (the default argument: arrays of RenderGarden are built with ARMCC's wrapper 0x006EF8A4)
+    RenderGarden(u32 length = 2); // 0x005E3BF8 | libgarden [tier A]
     ~RenderGarden(); // 0x005E3C64 | libgarden [tier A]
 
     void SetTextBoxes(nw::lyt::TextBox* pTextBox, nw::lyt::TextBox* pTextBox2); // 0x005E3768 | libgarden [tier A]

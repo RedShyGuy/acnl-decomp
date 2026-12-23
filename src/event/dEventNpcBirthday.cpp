@@ -7,8 +7,8 @@
 namespace event {
 // 0x0058F474 (name is ours)
 event::EventNpcBirthday::EventNpcBirthday()
-    : EventBase("NPCの誕生日", "日付は変えません", Times{Time(6, 0), Time(0, 0), TIME_NONE, TIME_NONE},
-                Info{0xFFFF, 2, EVENT_ID_NPC_BIRTHDAY, 2}, Range{Time(6, 0), Time(0, 0), 1}, Schedule())
+    : EventBase("NPCの誕生日", "日付は変えません", Times(Time(6, 0), Time(0, 0), TIME_NONE, TIME_NONE),
+                Info(0xFFFF, 2, EVENT_ID_NPC_BIRTHDAY, 2), Range(Time(6, 0), Time(0, 0), 1), Schedule())
 {
 }
 

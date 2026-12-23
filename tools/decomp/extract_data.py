@@ -2,7 +2,7 @@
 """Data blobs of the original that are not written as source (config/<version>/extracted_data.json).
 
     python tools/decomp/extract_data.py --check                       # every extern has an entry
-    python tools/decomp/extract_data.py --output-dir build/gcc/extracted
+    python tools/decomp/extract_data.py --output-dir build/armcc/extracted
 
 The source declares such data as an extern variable with an address comment on the line above,
 

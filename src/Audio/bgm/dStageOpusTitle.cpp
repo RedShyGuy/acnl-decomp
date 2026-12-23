@@ -29,7 +29,7 @@ void audio::bgm::StageOpusTitle::Leave(stage::Name)
 // 0x00586CE0
 void audio::bgm::StageOpusTitle::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_COMMAND, STRM_BGM_TITLE, 20, times);
 }
 

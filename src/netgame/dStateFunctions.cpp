@@ -33,7 +33,7 @@ inline void CopyState(void* state, const void* value)
 inline void InitPlayerActionState(void* state)
 {
     if (state != NULL) {
-        std::memset(state, 0, sizeof(PlayerState::action));
+        std::memset(state, 0, sizeof(PlayerState::ActionData));
     }
 }
 
@@ -1842,7 +1842,7 @@ void UpdatePlayerState3(void* state, const void* value)
 void UpdatePlayerActionState0(void* state, const void* value)
 {
     if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::action));
+        std::memcpy(state, value, sizeof(PlayerState::ActionData));
     }
 }
 
@@ -1850,7 +1850,7 @@ void UpdatePlayerActionState0(void* state, const void* value)
 void UpdatePlayerActionState1(void* state, const void* value)
 {
     if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::action));
+        std::memcpy(state, value, sizeof(PlayerState::ActionData));
     }
 }
 
@@ -1858,7 +1858,7 @@ void UpdatePlayerActionState1(void* state, const void* value)
 void UpdatePlayerActionState2(void* state, const void* value)
 {
     if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::action));
+        std::memcpy(state, value, sizeof(PlayerState::ActionData));
     }
 }
 
@@ -1866,7 +1866,7 @@ void UpdatePlayerActionState2(void* state, const void* value)
 void UpdatePlayerActionState3(void* state, const void* value)
 {
     if (value != NULL) {
-        std::memcpy(state, value, sizeof(PlayerState::action));
+        std::memcpy(state, value, sizeof(PlayerState::ActionData));
     }
 }
 

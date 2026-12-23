@@ -1172,7 +1172,7 @@ void NpcAction::UpdateState24()
     if (model->IsAnimFramePassed(HumanModel::ANIM_SLOT_BODY, EAT_PARTICLE_FRAME)) {
         nn::math::MTX34 mtx;
         if (model->GetBoneMatrix(&mtx, model->m_BoneIndices[HumanModel::BONE_FEEL], false)) {
-            ssys::ma::RotateY(&mtx, {static_cast<u16>(0x8000)});
+            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(0x8000)));
             SeadParticle::StartMatrix(PARTICLE_CGU_PLY_MENU_EAT, &mtx, 0);
         }
     }

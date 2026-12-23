@@ -1270,7 +1270,7 @@ ASSERT_SIZE(SvPlayerUnk8FD0, 0x320);
 
 struct SvPlayerUnk9604 {
     // (ARMCC's out-of-line implicit constructor: the letters are built)
-    SvPlayerUnk9604() = default; // 0x00332ED8
+    // (implicit) SvPlayerUnk9604(); // 0x00332ED8
 
     /* 0x0000 */ SvMail unk_0x0[5];
 };
@@ -1493,8 +1493,8 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x8F0E */ SvFgName unk_0x8F0E;
     /* 0x8F12 */ SvTownId unk_0x8F12; // (cleared by the constructor)
     /* 0x8F28 */ u16 unk_0x8F28; // a counter up to 0xFFFF (Func6BDF08)
-    /* 0x8F2A */ u16 unk_0x8F2A = 2011; // Set to 0x7DB in player ctor
-    /* 0x8F2C */ u16 bunnyDayYear = 2011; // the year of the last Bunny Day things of the player (UpdateFieldDay); 2011 in the player ctor
+    /* 0x8F2A */ u16 unk_0x8F2A; // Set to 0x7DB in player ctor
+    /* 0x8F2C */ u16 bunnyDayYear; // the year of the last Bunny Day things of the player (UpdateFieldDay); 2011 in the player ctor
     /* 0x8F2E */ SvDate unk_0x8F2E; // research name: UnknownDate / Does get set when Katrina tells lucky item
     /* 0x8F32 */ u8 unk_0x8F32[2];
     /* 0x8F34 */ u32 unk_0x8F34; // set to 0 by Clear
@@ -1512,8 +1512,8 @@ struct SvPlayer : SvPlayerUnk0 {
     /* 0x9604 */ SvPlayerUnk9604 unk_0x9604;
     /* 0xA284 */ u8 unk_0xA284[4];
     /* 0xA288 */ SvEncyclopediaSizes encyclopediaSizes;
-    /* 0xA3E4 */ u8 unk_0xA3E4[0x40] = {0}; // a bit for each index below 512 (Func6BE028)
-    /* 0xA424 */ u8 unk_0xA424[0x40] = {0}; // a bit for each index below 512 (Func6BE05C)
+    /* 0xA3E4 */ u8 unk_0xA3E4[0x40]; // a bit for each index below 512 (Func6BE028)
+    /* 0xA424 */ u8 unk_0xA424[0x40]; // a bit for each index below 512 (Func6BE05C)
     /* 0xA464 */ s32 unk_0xA464; // a random value 0..4, another one than before (Func6BE210)
     /* 0xA468 */ SvCampgroundOrder campgroundOrders[3];
     /* 0xA47A */ SvPlayerTownFruit townFruit; // the fruit of the own town (ScStage copies it to the players; a guest plants with it)

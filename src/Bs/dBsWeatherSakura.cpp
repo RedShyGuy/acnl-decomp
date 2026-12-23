@@ -383,9 +383,9 @@ void BsWeatherSakura::DrawPetals(nw::gfx::MeshRenderer* /*renderer*/)
             const math::Angle16 zero = {0};
             nn::math::MTX34 mtx;
             MakeWorldCurveMatrix(&mtx, &petal->m_Position, zero);
-            ssys::ma::RotateX(&mtx, {static_cast<u16>(petal->m_Rotation[0])});
-            ssys::ma::RotateY(&mtx, {static_cast<u16>(petal->m_Rotation[1])});
-            ssys::ma::RotateZ(&mtx, {static_cast<u16>(petal->m_Rotation[2])});
+            ssys::ma::RotateX(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[0])));
+            ssys::ma::RotateY(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[1])));
+            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(petal->m_Rotation[2])));
             sead::Matrix34CalcCtr<f32>::scaleBases(mtx, PETAL_SCALE, PETAL_SCALE, PETAL_SCALE);
             *command++ = m_World.m_Start | 0x80000000;
             *command++ = PICA_COMMAND_HEADER(REG_VSH_FLOATUNIFORM_INDEX);

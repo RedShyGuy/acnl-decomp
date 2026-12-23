@@ -26,7 +26,7 @@ void audio::bgm::StageOpusSelect::Leave(stage::Name)
 // 0x005875B8
 void audio::bgm::StageOpusSelect::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, STRM_BGM_PLAYERSELECT, 20, times);
 }
 

@@ -89,7 +89,7 @@ void SeadParticle::MakeGroundMatrix(nn::math::MTX34* matrix, const nn::math::VEC
     }
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, ground.x, 0.0f, 1.0f, 0.0f, ground.y, 0.0f, 0.0f, 1.0f, ground.z);
     if (tilt != 0) {
-        ssys::ma::RotateX(matrix, {static_cast<u16>(tilt)});
+        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(tilt)));
     }
     if (std::fabs(normal.x) > NORMAL_EPSILON || std::fabs(normal.z) > NORMAL_EPSILON) {
         nn::math::VEC3 up(0.0f, 1.0f, 0.0f);

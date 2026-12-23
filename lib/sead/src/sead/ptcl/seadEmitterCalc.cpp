@@ -32,25 +32,25 @@ f32 EmitterCalc::s_BillboardBlockIndex[4] = {0.0f, 5.0f, 5.0f, 0.0f};
 
 // the directions of _emitSphereSameDivide: the vertices of polyhedra with 2 to 32 corners
 // 0x008BBF24
-extern const Vector3<f32> s_SphereDiv2[2] = {
+extern const BaseVec3<f32> s_SphereDiv2[2] = {
     {0.0f, 0x1.0000000000000p+0f, 0.0f},
     {0.0f, -0x1.0000000000000p+0f, 0.0f},
 };
 // 0x008BBF3C
-extern const Vector3<f32> s_SphereDiv3[3] = {
+extern const BaseVec3<f32> s_SphereDiv3[3] = {
     {0.0f, 0x1.0000000000000p+0f, 0.0f},
     {-0x1.6a09ee0000000p-1f, -0x1.6a09ee0000000p-1f, 0.0f},
     {0x1.6a09ee0000000p-1f, -0x1.6a09ee0000000p-1f, 0.0f},
 };
 // 0x008BBF60
-extern const Vector3<f32> s_SphereDiv4[4] = {
+extern const BaseVec3<f32> s_SphereDiv4[4] = {
     {0.0f, -0x1.0000000000000p+0f, 0.0f},
     {0x1.e2b7ba0000000p-2f, 0x1.55553e0000000p-2f, 0x1.a20be60000000p-1f},
     {0x1.e2b7ba0000000p-2f, 0x1.55553e0000000p-2f, -0x1.a20be60000000p-1f},
     {-0x1.e2b7dc0000000p-1f, 0x1.55553e0000000p-2f, 0.0f},
 };
 // 0x008BBF90
-extern const Vector3<f32> s_SphereDiv6[6] = {
+extern const BaseVec3<f32> s_SphereDiv6[6] = {
     {0.0f, 0.0f, 0x1.0000000000000p+0f},
     {0.0f, 0x1.0000000000000p+0f, 0.0f},
     {0.0f, 0.0f, -0x1.0000000000000p+0f},
@@ -59,7 +59,7 @@ extern const Vector3<f32> s_SphereDiv6[6] = {
     {-0x1.0000000000000p+0f, 0.0f, 0.0f},
 };
 // 0x008BBFD8
-extern const Vector3<f32> s_SphereDiv8[8] = {
+extern const BaseVec3<f32> s_SphereDiv8[8] = {
     {0x1.279a6c0000000p-1f, 0x1.279a6c0000000p-1f, -0x1.279a6c0000000p-1f},
     {-0x1.279a6c0000000p-1f, 0x1.279a6c0000000p-1f, -0x1.279a6c0000000p-1f},
     {-0x1.279a6c0000000p-1f, 0x1.279a6c0000000p-1f, 0x1.279a6c0000000p-1f},
@@ -70,7 +70,7 @@ extern const Vector3<f32> s_SphereDiv8[8] = {
     {0x1.279a6c0000000p-1f, -0x1.279a6c0000000p-1f, 0x1.279a6c0000000p-1f},
 };
 // 0x008BC038
-extern const Vector3<f32> s_SphereDiv12[12] = {
+extern const BaseVec3<f32> s_SphereDiv12[12] = {
     {0x1.b388880000000p-1f, 0.0f, -0x1.0d2c9e0000000p-1f},
     {0x1.b388880000000p-1f, 0.0f, 0x1.0d2c9e0000000p-1f},
     {0x1.0d2c9e0000000p-1f, -0x1.b388880000000p-1f, 0.0f},
@@ -85,7 +85,7 @@ extern const Vector3<f32> s_SphereDiv12[12] = {
     {-0x1.b388880000000p-1f, 0.0f, -0x1.0d2c9e0000000p-1f},
 };
 // 0x008BC0C8
-extern const Vector3<f32> s_SphereDiv20[20] = {
+extern const BaseVec3<f32> s_SphereDiv20[20] = {
     {0x1.de4bca0000000p-1f, -0x1.6d62c00000000p-2f, 0.0f},
     {0x1.de4bca0000000p-1f, 0x1.6d62c00000000p-2f, 0.0f},
     {0x1.6d62c00000000p-2f, 0.0f, -0x1.de4bca0000000p-1f},
@@ -108,7 +108,7 @@ extern const Vector3<f32> s_SphereDiv20[20] = {
     {0.0f, -0x1.de4bca0000000p-1f, -0x1.6d62c00000000p-2f},
 };
 // 0x008BC1B8
-extern const Vector3<f32> s_SphereDiv32[32] = {
+extern const BaseVec3<f32> s_SphereDiv32[32] = {
     {0x1.8208180000000p-3f, 0x1.d475600000000p-1f, -0x1.6d62c00000000p-2f},
     {-0x1.9a9b4a0000000p-2f, 0x1.d475600000000p-1f, 0x1.742bb60000000p-5f},
     {0x1.8c460e0000000p-3f, 0x1.e0e3480000000p-1f, 0x1.225aee0000000p-2f},
@@ -144,7 +144,7 @@ extern const Vector3<f32> s_SphereDiv32[32] = {
 };
 
 // 0x0097F83C
-const Vector3<f32>* EmitterCalc::s_SphereDivTbl[8] = {s_SphereDiv2,  s_SphereDiv3,  s_SphereDiv4,  s_SphereDiv6,
+const BaseVec3<f32>* EmitterCalc::s_SphereDivTbl[8] = {s_SphereDiv2,  s_SphereDiv3,  s_SphereDiv4,  s_SphereDiv6,
                                                       s_SphereDiv8,  s_SphereDiv12, s_SphereDiv20, s_SphereDiv32};
 
 namespace {
@@ -755,7 +755,7 @@ void sead::ptcl::EmitterCalc::_emitSphereSameDivide(EmitterInstance* emitter)
     f32 scaleX = res->volumeScale.x * set->mEmitterVolumeScale.x;
     f32 scaleY = res->volumeScale.y * set->mEmitterVolumeScale.y;
     f32 scaleZ = res->volumeScale.z * set->mEmitterVolumeScale.z;
-    const Vector3<f32>* dir = s_SphereDivTbl[res->sphereDivTblIndex];
+    const BaseVec3<f32>* dir = s_SphereDivTbl[res->sphereDivTblIndex];
     for (s32 i = 0; i < num; i++) {
         PtclInstance* ptcl = s_pSystem->allocPtcl();
         if (ptcl == NULL) {

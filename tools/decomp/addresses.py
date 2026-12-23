@@ -475,6 +475,32 @@ def source_addresses():
                         empty.add(key)
                     elif st.endswith('{'):
                         body_of = key
+    # hand-written assembly (*.s, armasm): "; 0x0012F3F0 | ..." and then the signature as a comment
+    # ("; u64 _ll_udiv(u64 dividend, u64 divisor)") before the EXPORT of the function
+    for d in ('src', 'lib', 'modules'):
+        for path in glob.glob(os.path.join(ROOT, d, '**', '*.s'), recursive=True):
+            pending = None
+            for line in open(path, encoding='utf-8', errors='replace').read().splitlines():
+                st = line.strip()
+                m = re.match(r';\s*0x([0-9A-Fa-f]{6,8})(?![0-9A-Fa-f])', st)
+                if m:
+                    pending = int(m.group(1), 16) & ~1
+                    continue
+                if pending is None or not st.startswith(';'):
+                    if st and not st.startswith(';'):
+                        pending = None
+                    continue
+                parsed = split_signature(st[1:].strip())
+                if not parsed:
+                    continue
+                name, params, const = parsed
+                key = sig_key(name, params, const)
+                if key in out and out[key] != pending:
+                    dup.add(key)
+                out[key] = pending
+                ADDR_SCOPES[pending] = scoped_names(name + '(' + ','.join(params) + ')')
+                SOURCE_BY_TYPES[typed_key(name, params, const)] = pending
+                pending = None
     for k in list(DUP_CANDIDATES):
         if len({a for _, a in DUP_CANDIDATES[k]}) < 2:
             del DUP_CANDIDATES[k]
@@ -515,6 +541,11 @@ def header_addresses():
             pending_copies = []
             pending_address, pending_del, pending_thunks = None, None, []
             for line in open(path, encoding='utf-8', errors='replace'):
+                # a member function that the compiler declares itself (C++03 has no "= default"), written as a
+                # comment: "// (implicit) ~X(); // 0x00255AA4"
+                mi = re.match(r'(\s*)//\s*\(implicit\)\s*([^/]*;)\s*(//.*)$', line)
+                if mi:
+                    line = mi.group(1) + mi.group(2) + ' ' + mi.group(3) + '\n'
                 code, _, comment = line.partition('//')
                 st = code.strip()
                 if not line.strip():

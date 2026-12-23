@@ -141,7 +141,7 @@ bool BsFireworkMgr::StartEffect(SeadParticleHandle* handle, u32 particleId, cons
     nn::math::VEC3 curved;
     const s16 tilt = GetWorldCurvePosition(&curved, world).value;
     nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-    ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
+    ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
     return SeadParticle::StartMatrix(handle, particleId, &matrix, SeadParticle::GROUP_FIREWORKS);
 }
 
@@ -673,7 +673,7 @@ oml::framework::Result BsFireworkMgr::Calc()
             nn::math::VEC3 curved;
             const s16 tilt = GetWorldCurvePosition(&curved, position).value;
             nn::math::MTX34 matrix(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
-            ssys::ma::RotateX(&matrix, {static_cast<u16>(tilt)});
+            ssys::ma::RotateX(&matrix, math::Angle16::Make(static_cast<u16>(tilt)));
             m_Effects[i].SetMatrixRT(&matrix);
         }
         if (m_Timers[i] > 0) {

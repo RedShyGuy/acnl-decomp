@@ -133,3 +133,19 @@ template NpcBankTables<Bank<89600u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, fa
 template NpcBankTables<Bank<100096u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> > >::NpcBankTables();
 // 0x007CB69C
 template NpcBankTables<Bank<100096u, 1u, false, BankVramConfig<0u, 0u, 0u, 0u, false> > >::~NpcBankTables();
+
+// the Thumb part of the file
+#pragma thumb
+
+// (Thumb: the constructors that BsNpcMgr calls for its tables)
+// 0x00116F44
+NpcNmlBankTables::NpcNmlBankTables()
+{
+}
+
+// 0x00118A74
+NpcSpBankTables::NpcSpBankTables()
+{
+}
+
+#pragma arm

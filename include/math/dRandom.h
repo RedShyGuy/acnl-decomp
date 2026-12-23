@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include <string.h>
 
 namespace math {
 // The random numbers of the game (no RTTI; names are ours): a word of state, each step (state * 0x19660D + 0x3C6EF35F)

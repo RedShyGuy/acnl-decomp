@@ -5,14 +5,10 @@
 //
 // Class name, the nested Name / ID types and the methods are from the binary.
 
+#include <string.h>
 #include "decomp.h"
+#include "Item/item_Api.h"
 
-namespace item {
-enum Kind;
-enum ModelID;
-enum ParamKind;
-enum ClothesPart;
-} // namespace item
 namespace script {
 template <u32 N>
 class WordFix;

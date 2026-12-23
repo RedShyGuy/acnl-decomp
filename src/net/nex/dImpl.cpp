@@ -357,8 +357,8 @@ bool net::nex::Impl::AddResult(const nn::nex::DataStoreMetaInfo& metaInfo, Searc
 void Dispatch()
 {
     nn::pia::common::Scheduler::s_pInstance->Dispatch(5);
-    if (nn::nex::Scheduler::GetInstanceInline() != NULL) {
-        nn::nex::Scheduler::GetInstanceInline()->DispatchIfSingleThreaded(3, 0);
+    if (nn::nex::Scheduler::GetInstance() != NULL) {
+        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
     }
     nn::os::Thread::SleepImpl(nn::fnd::TimeSpan::FromMilliSeconds(8));
 }
@@ -787,8 +787,8 @@ bool net::nex::Impl::Login(u32 gameServerId, const wchar_t* accessKey)
                 ReportSystemError(3);
             } else {
                 while (true) {
-                    if (nn::nex::Scheduler::GetInstanceInline() != NULL) {
-                        nn::nex::Scheduler::GetInstanceInline()->DispatchIfSingleThreaded(3, 0);
+                    if (nn::nex::Scheduler::GetInstance() != NULL) {
+                        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
                     }
                     if (context.m_State != nn::nex::CallContext::STATE_CALL_IN_PROGRESS) {
                         break;
@@ -1283,9 +1283,8 @@ void net::nex::Impl::ReceiveNotifications(u32 type)
     if (m_pMatchmakeExtension->Method10(&context, &events, type)) {
         context.Wait(0xFFFFFFFF);
         if (context.GetOutcome()) {
-            for (nn::nex::qList<nn::nex::NotificationEvent>::Node* node = events.m_pHead->m_pNext; node != events.m_pHead;
-                 node = node->m_pNext) {
-                OnNotificationEvent(node->m_Value, false);
+            for (nn::nex::qList<nn::nex::NotificationEvent>::iterator it = events.begin(); it != events.end(); ++it) {
+                OnNotificationEvent(*it, false);
             }
         }
     }
@@ -2576,8 +2575,8 @@ namespace nex {
 // 0x0050FE28 (name is ours)
 void net::nex::Impl::CheckConnection()
 {
-    if (nn::nex::Scheduler::GetInstanceInline() != NULL) {
-        nn::nex::Scheduler::GetInstanceInline()->DispatchIfSingleThreaded(3, 0);
+    if (nn::nex::Scheduler::GetInstance() != NULL) {
+        nn::nex::Scheduler::GetInstance()->DispatchIfSingleThreaded(3, 0);
     }
     if (m_IsAcConnected && !AcConnection::IsConnected()) {
         u32 errorCode;

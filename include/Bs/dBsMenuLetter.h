@@ -33,8 +33,8 @@ public:
     // (inline in the factory 0x007ED830)
     BsMenuLetter()
         : m_PaperTexture(NULL),
-          m_Texts{script::RenderGarden(33), script::RenderGarden(53), script::RenderGarden(53), script::RenderGarden(53),
-                  script::RenderGarden(53), script::RenderGarden(53), script::RenderGarden(53), script::RenderGarden(33)},
+          m_HeaderText(33), m_LineText0(53), m_LineText1(53), m_LineText2(53), m_LineText3(53), m_LineText4(53),
+          m_LineText5(53), m_FooterText(33),
           m_PaperKind(item::KIND_PAPER), m_IsMelodyStarted(false), m_IsPlayerBusy(false), m_IsMelodyRequested(false)
     {
     }
@@ -92,7 +92,15 @@ public:
     nw::gfx::res::ResImageTexture m_PaperTexture;   // 0x0A0C
     ButtonActionControl m_PlayerControl;            // 0x0A10
     ButtonActionNode m_PlayerButton;                // 0x0AF4 B_btn_00 of mld_ply
-    script::RenderGarden m_Texts[TEXT_BOX_NUM];     // 0x0BD4
+    // the texts of the text boxes (single members: the original constructs and destroys each one by itself)
+    script::RenderGarden m_HeaderText;                // 0x0BD4 T_Hedder_00
+    script::RenderGarden m_LineText0;                 // 0x0C98 T_Hnbn_00
+    script::RenderGarden m_LineText1;                 // 0x0D5C T_Hnbn_01
+    script::RenderGarden m_LineText2;                 // 0x0E20 T_Hnbn_02
+    script::RenderGarden m_LineText3;                 // 0x0EE4 T_Hnbn_03
+    script::RenderGarden m_LineText4;                 // 0x0FA8 T_Hnbn_04
+    script::RenderGarden m_LineText5;                 // 0x106C T_Hnbn_05
+    script::RenderGarden m_FooterText;                // 0x1130 T_Footer_00
     ComButton1Lyt m_Buttons;                        // 0x11F4
     item::ResLoader m_PaperLoader;                  // 0x1BBC
     u8 m_PaperKind;                                 // 0x1CD0 item::KIND_PAPER or item::KIND_MELODY_PAPER
@@ -109,7 +117,8 @@ ASSERT_OFFSET(BsMenuLetter, m_Text, 0x63C);
 ASSERT_OFFSET(BsMenuLetter, m_PaperTexture, 0xA0C);
 ASSERT_OFFSET(BsMenuLetter, m_PlayerControl, 0xA10);
 ASSERT_OFFSET(BsMenuLetter, m_PlayerButton, 0xAF4);
-ASSERT_OFFSET(BsMenuLetter, m_Texts, 0xBD4);
+ASSERT_OFFSET(BsMenuLetter, m_HeaderText, 0xBD4);
+ASSERT_OFFSET(BsMenuLetter, m_FooterText, 0x1130);
 ASSERT_OFFSET(BsMenuLetter, m_Buttons, 0x11F4);
 ASSERT_OFFSET(BsMenuLetter, m_PaperLoader, 0x1BBC);
 ASSERT_OFFSET(BsMenuLetter, m_PaperKind, 0x1CD0);

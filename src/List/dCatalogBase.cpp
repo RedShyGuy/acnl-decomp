@@ -72,7 +72,7 @@ bool CatalogBase::Setup(ssys::ma::lyt::ArcResAccReader* arcReader, sead::Heap* h
         desc.scrollSteps1 = m_RowNum - 1;
         desc.scrollSteps2 = m_ItemNum;
         desc.unk0 = m_ItemNum;
-        m_ScrollBar.Initialize(static_cast<ScrollBarDescription&&>(desc));
+        m_ScrollBar.Initialize(desc);
         m_ScrollBar.Scroll(0);
         if (m_ItemNum < m_RowNum - 1) {
             SetFlagVisible(m_ScrollBar.m_pAll, false);
@@ -345,7 +345,7 @@ void CatalogBase::OnEnterWait()
 // 0x001C5B6C
 CatalogBase::CatalogBase()
     : m_LayoutName(NULL), m_TextBoxName("T_itm"), m_pFrame(NULL), m_pRenders(NULL), m_pContents(NULL), m_ScrollBar(this),
-      m_ScrollBarSize(ScrollBarSize::SMALL), m_RowNum(-1), m_ItemNum(0), m_TextLength(0), m_RowSpace(0.0f), m_IsAnimating(false),
+      m_ScrollBarSize(SCROLL_BAR_SIZE_SMALL), m_RowNum(-1), m_ItemNum(0), m_TextLength(0), m_RowSpace(0.0f), m_IsAnimating(false),
       m_IsScrollBarStopped(true), m_IsListFading(false), m_IsListFadeSound(true), m_ListFadeNext(&CatalogBase::State_ListFadeIn),
       m_SetupStep(0)
 {

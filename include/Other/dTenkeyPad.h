@@ -38,7 +38,7 @@ public:
     // (inline in the owners)
     TenkeyPad()
         : m_pBackPane(NULL), m_Mode(0), m_IsSecret(false), m_IsDigitMode(false), m_IsFirstInput(false), m_IsDisabled(false),
-          m_Max(0), m_Value(0), m_DigitNum(0), m_DigitMax(0), m_Texts{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}
+          m_Max(0), m_Value(0), m_DigitNum(0), m_DigitMax(0)
     {
     }
     // 0x006F6ACC (deleting dtor)

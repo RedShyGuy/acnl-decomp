@@ -17,9 +17,16 @@ template <typename T>
 class NpcAmbCamModelBase : public T
 {
 public:
-    // (inline in the factories of the actors of the module; args: the arguments of the constructor of T)
-    template <typename... TArgs>
-    explicit NpcAmbCamModelBase(Actor* owner, TArgs... args) : T(args...), m_pOwner(owner), m_AmbScale(1.0f)
+    // (inline in the factories of the actors of the module; the further arguments are those of the constructor of T:
+    // none for PlayerModel and NpcTopsChangeModel, three for NpcModel)
+    explicit NpcAmbCamModelBase(Actor* owner) : T(), m_pOwner(owner), m_AmbScale(1.0f)
+    {
+        m_AmbRotation.x.value = 0;
+        m_AmbRotation.y.value = 0;
+        m_AmbRotation.z.value = 0;
+    }
+    NpcAmbCamModelBase(Actor* owner, bool hasTops, bool hasTool, bool hasAccessory)
+        : T(hasTops, hasTool, hasAccessory), m_pOwner(owner), m_AmbScale(1.0f)
     {
         m_AmbRotation.x.value = 0;
         m_AmbRotation.y.value = 0;

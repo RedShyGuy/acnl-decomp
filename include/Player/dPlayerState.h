@@ -46,7 +46,10 @@ struct PlayerState
     BitFlag7 flags2; // 0x0B (bits 16..22 of libgarden's flags)
     s8 chairDist;    // 0x0C
     u8 pad;          // 0x0D
-    u32 action[6];   // 0x0E (libgarden: PlayerAction; raw)
+    // the raw data of the action (the type, for its size)
+    typedef u32 ActionData[6];
+
+    ActionData action; // 0x0E (libgarden: PlayerAction; raw)
 
     // the action data as the struct of the action (PlayerAction*)
     template <typename T>
@@ -82,7 +85,7 @@ struct PlayerNetState
 };
 #pragma pack(pop)
 ASSERT_SIZE(PlayerNetState, 0xD);
-ASSERT_SIZE(PlayerState::action, 0x18);
+ASSERT_SIZE(PlayerState::ActionData, 0x18);
 
 // the action data of PlayerState::action for PlayerAction::SUPER_MUSHROOM (names are ours)
 struct PlayerActionSuperMushroom

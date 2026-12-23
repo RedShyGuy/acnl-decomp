@@ -4,9 +4,10 @@
 
 namespace nw {
 namespace ut {
-// A pointer in a binary resource, stored as the distance from the field itself (0: none). Copying
-// one to another place recomputes the distance (names are ours).
-class Offset
+// A pointer in a binary resource, stored as the distance from the field itself (0: none). RawOffset is the
+// plain stored value (it can be a member of a union); Offset recomputes the distance when it is copied to
+// another place. (Names are ours.)
+class RawOffset
 {
 public:
     // (inline)
@@ -26,13 +27,19 @@ public:
     {
         m_Offset = ptr != NULL ? reinterpret_cast<const u8*>(ptr) - reinterpret_cast<const u8*>(this) : 0;
     }
+
+    s32 m_Offset; // 0x0
+};
+ASSERT_SIZE(RawOffset, 0x4);
+
+class Offset : public RawOffset
+{
+public:
     Offset& operator=(const Offset& other)
     {
         Set(other.ToPtr());
         return *this;
     }
-
-    s32 m_Offset; // 0x0
 };
 ASSERT_SIZE(Offset, 0x4);
 } // namespace ut

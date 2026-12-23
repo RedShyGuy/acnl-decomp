@@ -149,7 +149,7 @@ inline void MakeEffectMatrix(nn::math::MTX34* matrix, const nn::math::VEC3* posi
     }
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, curved.x, 0.0f, 1.0f, 0.0f, curved.y, 0.0f, 0.0f, 1.0f, curved.z);
     if (tilt != 0) {
-        ssys::ma::RotateX(matrix, {static_cast<u16>(tilt)});
+        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(tilt)));
     }
     ssys::ma::RotateYXZ(matrix, angle.x.value, angle.y.value, angle.z.value);
 }

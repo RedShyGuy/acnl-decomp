@@ -5,7 +5,7 @@
 // 0x005891FC
 void audio::bgm::StageOpusTakumiImport::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, WSD_BGM_TAKUMI_IMPORT, 20, times);
 }
 

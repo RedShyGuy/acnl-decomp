@@ -9,7 +9,7 @@
 class dLoadSplit : public ::ssys::ma::LoadSplit
 {
 public:
-    dLoadSplit() = default; // 0x0012F950 (name after the RTTI)
+    // (implicit) dLoadSplit(); // 0x0012F950 (name after the RTTI)
     virtual ~dLoadSplit(); // 0x0013CA04 slot 0x00 (name after the RTTI)
     // 0x001BA034 slot 0x04 (deleting dtor)
 };

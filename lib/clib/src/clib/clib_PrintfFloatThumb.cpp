@@ -46,46 +46,6 @@ inline void PutChar(PrintfState* pState, int c)
     pState->m_Count++;
 }
 
-inline Extended Multiply(const Extended* pA, const Extended* pB, int rounding)
-{
-    register u32 r0 asm("r0") = reinterpret_cast<u32>(pA);
-    register u32 r1 asm("r1") = reinterpret_cast<u32>(pB);
-    register u32 r2 asm("r2") = rounding;
-    asm volatile("bl __btod_emul" : "+r"(r0), "+r"(r1), "+r"(r2) : : "r3", "ip", "lr", "cc", "memory");
-    Extended result = {r0, r1, r2};
-    return result;
-}
-
-inline Extended Divide(const Extended* pA, const Extended* pB, int rounding)
-{
-    register u32 r0 asm("r0") = reinterpret_cast<u32>(pA);
-    register u32 r1 asm("r1") = reinterpret_cast<u32>(pB);
-    register u32 r2 asm("r2") = rounding;
-    asm volatile("bl __btod_ediv" : "+r"(r0), "+r"(r1), "+r"(r2) : : "r3", "ip", "lr", "cc", "memory");
-    Extended result = {r0, r1, r2};
-    return result;
-}
-
-inline Extended ToExtended(u32 high, u32 low)
-{
-    register u32 r0 asm("r0") = high;
-    register u32 r1 asm("r1") = low;
-    register u32 r2 asm("r2");
-    asm("bl __btod_d2e" : "+r"(r0), "+r"(r1), "=r"(r2) : : "r3", "ip", "lr", "cc");
-    Extended result = {r0, r1, r2};
-    return result;
-}
-
-// _ll_udiv10 returns the quotient in r0/r1 and the remainder in r2: value /= 10, the remainder
-inline u32 DivideBy10(u64* pValue)
-{
-    register u32 low asm("r0") = static_cast<u32>(*pValue);
-    register u32 high asm("r1") = static_cast<u32>(*pValue >> 32);
-    register u32 remainder asm("r2");
-    asm("bl _ll_udiv10" : "+r"(low), "+r"(high), "=r"(remainder) : : "r3", "ip", "lr", "cc");
-    *pValue = static_cast<u64>(high) << 32 | low;
-    return remainder;
-}
 } // namespace
 
 // 10^(2^i) for i = 0..4
@@ -131,7 +91,7 @@ void _btod_etento(Extended* pResult, int exponent, int rounding)
     }
     for (int i = 0; smallBits != 0; i++, smallBits >>= 1) {
         if ((smallBits & 1) != 0) {
-            small = Multiply(&small, &s_PowersOfTenSmall[i], rounding);
+            small = __btod_emul(&small, &s_PowersOfTenSmall[i], rounding);
         }
     }
     for (int i = 0; largeBits != 0; i++, largeBits >>= 1) {
@@ -140,10 +100,10 @@ void _btod_etento(Extended* pResult, int exponent, int rounding)
             if (s_PowersOfTenLarge[i].m_Rounding == -rounding) {
                 power.m_MantissaLow += rounding;
             }
-            large = Multiply(&large, &power, rounding);
+            large = __btod_emul(&large, &power, rounding);
         }
     }
-    *pResult = isNegative ? Divide(&large, &small, rounding) : Multiply(&large, &small, rounding);
+    *pResult = isNegative ? __btod_ediv(&large, &small, rounding) : __btod_emul(&large, &small, rounding);
 }
 
 // the decimal digits of *pValue (a double as two words): count significant digits (mode 0) or the digits up to count
@@ -193,14 +153,14 @@ void __printf_float_digits(FloatDigits* pResult, char* pDigits, const u32* pValu
         int scale = mode != 0 ? -count : exponent - count + 1;
         Extended power;
         _btod_etento(&power, scale >= 0 ? scale : -scale, scale > 0 ? -rounding : rounding);
-        Extended value = ToExtended(high, low);
+        Extended value = __btod_d2e(high, low);
         value.m_SignExponent += DOUBLE_TO_EXTENDED_BIAS;
         if (scale > 0) {
             power.m_SignExponent -= DOUBLE_TO_EXTENDED_BIAS;
-            value = Divide(&value, &power, rounding);
+            value = __btod_ediv(&value, &power, rounding);
         } else {
             power.m_SignExponent += DOUBLE_TO_EXTENDED_BIAS;
-            value = Multiply(&value, &power, rounding);
+            value = __btod_emul(&value, &power, rounding);
         }
         u64 integer;
         if ((value.m_SignExponent << 16) != 0) {

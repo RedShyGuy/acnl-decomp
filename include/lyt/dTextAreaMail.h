@@ -91,7 +91,8 @@ public:
     TextAreaMail(u32 unknown, s32 priority, sead::Heap* heap)
         : TextAreaEx(unknown, priority, heap), m_PaperKind(41), m_pPaperAnim(NULL), m_KeptTop(0), m_Mode(MODE_BODY),
           m_HeaderCursorPart(HEADER_BEFORE_NAME), m_NameLength(0), m_LastLength(0), m_ColorIndex(0), m_LineWidth(0.0f),
-          m_HighlightColor(255, 255, 255, 255), m_pMail(NULL), m_Lines{53, 56, 56, 56, 56, 56, 56, 56}
+          m_HighlightColor(255, 255, 255, 255), m_pMail(NULL), m_HeaderText(53), m_LineText0(56),
+          m_LineText1(56), m_LineText2(56), m_LineText3(56), m_LineText4(56), m_LineText5(56), m_FooterText(56)
     {
     }
     virtual ~TextAreaMail(); // 0x00504FEC slot 0x00
@@ -155,7 +156,15 @@ public:
     SvMail* m_pMail;                                   // 0xA74
     LetterText m_Text;                                 // 0xA78
     nw::lyt::TextBox* m_pTextBoxes[TEXT_BOX_NUM];      // 0xE48
-    script::RenderGarden m_Lines[TEXT_BOX_NUM];        // 0xE68
+    // the texts of the text boxes (single members: the original constructs and destroys each one by itself)
+    script::RenderGarden m_HeaderText;              // 0xE68 T_Hedder_00
+    script::RenderGarden m_LineText0;               // 0xF2C T_Hnbn_00
+    script::RenderGarden m_LineText1;               // 0xFF0 T_Hnbn_01
+    script::RenderGarden m_LineText2;               // 0x10B4 T_Hnbn_02
+    script::RenderGarden m_LineText3;               // 0x1178 T_Hnbn_03
+    script::RenderGarden m_LineText4;               // 0x123C T_Hnbn_04
+    script::RenderGarden m_LineText5;               // 0x1300 T_Hnbn_05
+    script::RenderGarden m_FooterText;              // 0x13C4 T_Footer_00
 };
 ASSERT_OFFSET(TextAreaMail, m_PaperLoader, 0x74C);
 ASSERT_OFFSET(TextAreaMail, m_TextCheck, 0xA50);

@@ -53,7 +53,7 @@ public:
     u32 GetBlendOpType(int index) const { return m_pData->blendOps.To<u32>()[index]; }
     ut::ResDicPatricia GetMemberDic() const
     {
-        ut::ResDicPatricia dic = {m_pData->memberDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia dic(m_pData->memberDic.To<ut::ResDicPatricia::Data>());
         return dic;
     }
     // the member at index (the order of the dictionary)

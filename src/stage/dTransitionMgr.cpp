@@ -123,7 +123,7 @@ void TransitionMgr::SetReturnPoint(const nn::math::VEC3_& position, u32 action, 
     m_Return.stage = s_Current;
     m_Return.action = action;
     m_Return.position = position;
-    m_Return.rotation = math::Angle16Vec3{0, rotationY, 0};
+    m_Return.rotation = math::Angle16Vec3::Make(0, rotationY, 0);
     m_Return.isFromPlayer = false;
 }
 
@@ -171,7 +171,7 @@ bool TransitionMgr::GetExitPoint(ExitPoint* pPoint, u32 index) const
     if (IsKind(KIND_VILLAGE, s_Current) && IsKind(KIND_AUTO_CAMP, static_cast<Name>(entrance.targets[0]))) {
         // the way to the campground stands on a place of its own
         position = *GetAutoCampPosition();
-        rotation = math::Angle16Vec3{0, *GetAutoCampRotationY(), 0};
+        rotation = math::Angle16Vec3::Make(0, *GetAutoCampRotationY(), 0);
     } else {
         position = entrance.position;
         rotation = entrance.rotation;
@@ -271,7 +271,7 @@ bool TransitionMgr::TransitionFromStructure(u8 typeA, u8 faderA, u8 typeB, u8 fa
         GetStructurePosition(&position, structure);
         if (isCampingCar) {
             position.x += FdInfo::UNIT_WORLD_SIZE_HALF_XF;
-            rotation = math::Angle16Vec3{0, 0x2000, 0};
+            rotation = math::Angle16Vec3::Make(0, 0x2000, 0);
             position.z += FdInfo::UNIT_WORLD_SIZE_HALF_ZF;
         }
         if (structure == STRUCTURE_NOOKLING_STORES) {
@@ -665,7 +665,7 @@ bool TransitionMgr::TransitionByEntrance(Name stage, u32 index, u8 typeA, u8 fad
     math::Angle16Vec3 rotation = {0, 0, 0};
     if (IsKind(KIND_AUTO_CAMP, s_Current) && entrance.targets[0] == NAME_VILLAGE) {
         // out of the campground: in front of the way to it in the village
-        rotation = math::Angle16Vec3{0, *GetAutoCampRotationY(), 0};
+        rotation = math::Angle16Vec3::Make(0, *GetAutoCampRotationY(), 0);
         position = *GetAutoCampPosition();
         nn::math::VEC3_ offset;
         offset.x = 0.0f;

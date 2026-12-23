@@ -57,7 +57,7 @@ AddressBook::Iterator GetAddressBookEnd(AddressBook* book)
 }
 
 // 0x00314928 (name is ours)
-AddressBook::Iterator::Iterator(AddressBook* book) : Iterator(book, 0)
+AddressBook::Iterator::Iterator(AddressBook* book) : index(0), book(book), entry()
 {
 }
 

@@ -3,7 +3,7 @@
 Run from the project root after a build; most hits are declared functions not decompiled yet or module functions."""
 import subprocess, glob, collections, sys
 NM = 'C:/devkitPro/devkitARM/bin/arm-none-eabi-nm.exe'
-objs = glob.glob('build/gcc/CMakeFiles/**/*.obj', recursive=True)
+objs = glob.glob('build/armcc/CMakeFiles/**/*.o', recursive=True)
 defined = set()
 undef = collections.defaultdict(set)
 for i in range(0, len(objs), 200):
@@ -12,7 +12,7 @@ for i in range(0, len(objs), 200):
     for line in out.splitlines():
         # path:addr T name  or  path:         U name
         try:
-            path, rest = line.rsplit('.obj:', 1)
+            path, rest = line.rsplit('.o:', 1)
         except ValueError:
             continue
         parts = rest.split(None, 2) if not rest.startswith(' ') else ['', ] + rest.split(None, 1)

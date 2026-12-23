@@ -69,7 +69,7 @@ def main():
              % ', '.join(os.path.basename(s) for s in args.sources)]
     lines += ['namespace %s {' % s for s in scopes]
     lines.append('extern const unsigned char %s[];' % name)
-    lines.append('alignas(16) const unsigned char %s[%d] = {' % (name, len(data)))
+    lines.append('__align(16) const unsigned char %s[%d] = {' % (name, len(data)))
     for i in range(0, len(data), 16):
         lines.append('    ' + ', '.join('0x%02X' % b for b in data[i:i + 16]) + ',')
     lines.append('};')

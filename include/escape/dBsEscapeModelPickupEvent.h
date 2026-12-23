@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "oml/framework/dProcess.h"
 
 namespace escape {
 // RTTI N6escape24BsEscapeModelPickupEventE @ 0x008D368C

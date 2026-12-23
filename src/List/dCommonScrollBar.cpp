@@ -744,7 +744,7 @@ void CommonScrollBar::SetThumbSelected(bool isSelected)
 }
 
 // 0x00299A14 | libgarden [tier A]
-void CommonScrollBar::Initialize(ScrollBarDescription&& desc)
+void CommonScrollBar::Initialize(const ScrollBarDescription& desc)
 {
     m_ArcReader.LoadArc("Layout/common/scrl_bar.arc");
     m_Layout.SetArcResAccReader(&m_ArcReader);
@@ -867,7 +867,7 @@ void CommonScrollBar::OnDragMove(const nn::math::VEC2& pos)
 
 // 0x0029A0EC | libgarden [tier A]
 CommonScrollBar::CommonScrollBar(void* container)
-    : m_Size(ScrollBarSize::LARGE), m_IsFrozen(false), m_IsThumbSelected(false), m_IsDragging(false), m_IsTrackTouched(false),
+    : m_Size(SCROLL_BAR_SIZE_LARGE), m_IsFrozen(false), m_IsThumbSelected(false), m_IsDragging(false), m_IsTrackTouched(false),
       m_IsPadEnabled(true), m_IsScrollByPad(false), m_IsBoard(false), m_IsSelectSoundPlayed(false), m_IsPadModeEntered(false),
       m_Unknown0x701(true), m_IsHorizontal(false), m_IsAudioSelectSound(false), m_BarTop(0.0f), m_BarBottom(0.0f), m_ScrollPerUnit(0.0f),
       m_ThumbMove(0.0f), m_ThumbTop(0.0f), m_GrabOffset(0.0f), m_Scroll(0), m_MaxScroll(0), m_ScrollRemainder(0.0f), m_Selected(-1),

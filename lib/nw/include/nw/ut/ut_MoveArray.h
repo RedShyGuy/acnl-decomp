@@ -35,13 +35,15 @@ public:
           m_Capacity((capacity & ~KIND_MASK) | (static_cast<u32>(kind) << KIND_SHIFT))
     {
     }
-    // takes the buffer of the other array (which is left empty, with its allocator and kind)
-    MoveArray(MoveArray& other)
+    // takes the buffer of the other array (which is left empty, with its allocator and kind; const: a temporary array
+    // can be moved, too)
+    MoveArray(const MoveArray& other)
         : m_pAllocator(other.m_pAllocator), m_pBegin(other.m_pBegin), m_pEnd(other.m_pEnd), m_Capacity(other.m_Capacity)
     {
-        other.m_pBegin = NULL;
-        other.m_pEnd = NULL;
-        other.m_Capacity &= KIND_MASK;
+        MoveArray& source = const_cast<MoveArray&>(other);
+        source.m_pBegin = NULL;
+        source.m_pEnd = NULL;
+        source.m_Capacity &= KIND_MASK;
     }
     ~MoveArray()
     {

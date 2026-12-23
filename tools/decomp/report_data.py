@@ -1,7 +1,7 @@
 """The data of code.bin for the decomp.dev report: which bytes of .rodata/.data/.bss our sources define.
 
 Counted as defined (an item of the unit, i.e. the object, that defines it):
-- global variables with an address comment in the sources (check.source_variables), sized by our
+- global variables with an address comment in the sources (addresses.source_variables), sized by our
   object's symbol; initialized ones are compared with the original bytes (words our object
   relocates, i.e. pointers, count as equal), .bss ones match when the original is .bss as well,
 - the vtables (all copies ARMCC made), typeinfo objects and typeinfo names of the classes of
@@ -27,7 +27,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "analysis"))
-import check  # noqa: E402
+import addresses  # noqa: E402
 import elf32  # noqa: E402
 
 # the data sections of code.elf: name -> (start, end, has bytes)
@@ -115,7 +115,7 @@ def collect(build_dir: Path, version: str) -> tuple[Original, list[dict[str, Any
     root = HERE.parent.parent
     original = Original(root / "orig" / version / "code.elf")
     symbols = json.loads((root / "config" / version / "symbols.json").read_text(encoding="utf-8"))
-    variables = check.source_variables()
+    variables = addresses.source_variables()
     by_bare: dict[str, list[str]] = defaultdict(list)
     guard_by_bare: dict[str, list[str]] = defaultdict(list)
     for key in variables:
@@ -123,7 +123,7 @@ def collect(build_dir: Path, version: str) -> tuple[Original, list[dict[str, Any
             guard_by_bare[re.split(r"::", key[len("guard variable for "):])[-1]].append(key)
         else:
             by_bare[re.split(r"::", key)[-1]].append(key)
-    classes = {check.norm(c["name"]): c for c in symbols.get("classes", [])}
+    classes = {addresses.norm(c["name"]): c for c in symbols.get("classes", [])}
 
     objects = sorted(glob.glob(str(build_dir / "CMakeFiles" / "**" / "*.obj"), recursive=True)
                      + glob.glob(str(build_dir / "CMakeFiles" / "**" / "*.o"), recursive=True))
@@ -139,7 +139,7 @@ def collect(build_dir: Path, version: str) -> tuple[Original, list[dict[str, Any
         for s in e.symbols:
             if s.type == elf32.STT_OBJECT and s.size > 0 and 0 < s.shndx < len(e.sections):
                 found.append((unit, e, s))
-    demangled = check.demangle(sorted({s.name for _, _, s in found}))
+    demangled = addresses.demangle(sorted({s.name for _, _, s in found}))
 
     items: dict[int, dict[str, Any]] = {}
 
@@ -153,12 +153,12 @@ def collect(build_dir: Path, version: str) -> tuple[Original, list[dict[str, Any
     used_keys: set[str] = set()
     for unit, e, s in found:
         dn = demangled.get(s.name, s.name)
-        key = check.norm(dn)
+        key = addresses.norm(dn)
         sec = e.sections[s.shndx]
         # vtables and typeinfo of the classes of symbols.json
         m = re.match(r"(vtable|typeinfo name|typeinfo) for (.+)$", dn)
         if m:
-            cls = classes.get(check.norm(m.group(2)))
+            cls = classes.get(addresses.norm(m.group(2)))
             if cls is None:
                 continue
             if m.group(1) == "vtable":

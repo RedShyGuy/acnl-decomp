@@ -67,6 +67,14 @@ file(GLOB_RECURSE nofpreg_sources "${CMAKE_SOURCE_DIR}/lib/nn/src/*.cpp" "${CMAK
 list(FILTER nofpreg_sources EXCLUDE REGEX "/nn/(math|nex|pia)/")
 set_source_files_properties(${nofpreg_sources} PROPERTIES COMPILE_OPTIONS "--no_allow_fpreg_for_nonfpdata")
 
+# The C library defines the functions that ARMCC's standard headers declare in namespace std. Like ARM's own
+# library sources it turns off the using-declarations that bring them into the global namespace.
+if(TARGET lib_clib)
+    target_compile_definitions(lib_clib PRIVATE
+        __CTYPE_NO_EXPORTS __LOCALE_NO_EXPORTS __MATH_NO_EXPORTS __SIGNAL_NO_EXPORTS __STDIO_NO_EXPORTS
+        __STDLIB_NO_EXPORTS __STRING_NO_EXPORTS __TIME_NO_EXPORTS __WCHAR_NO_EXPORTS __WCTYPE_NO_EXPORTS)
+endif()
+
 get_property(units GLOBAL PROPERTY DECOMP_UNITS)
 
 # --------------------------------------------------------------- tools

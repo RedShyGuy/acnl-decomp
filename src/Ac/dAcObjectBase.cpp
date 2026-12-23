@@ -731,7 +731,7 @@ void AcObjectBase::GetModelMatrix(nn::math::MTX34* matrix)
     *matrix = nn::math::MTX34(1.0f, 0.0f, 0.0f, m_CurvedPosition.x, 0.0f, 1.0f, 0.0f, m_CurvedPosition.y, 0.0f, 0.0f,
                               1.0f, m_CurvedPosition.z);
     if (m_CurveAngle != 0) {
-        ssys::ma::RotateX(matrix, {static_cast<u16>(m_CurveAngle)});
+        ssys::ma::RotateX(matrix, math::Angle16::Make(static_cast<u16>(m_CurveAngle)));
     }
     if (m_Rotation.y.value != 0) {
         ssys::ma::RotateY(matrix, m_Rotation.y);

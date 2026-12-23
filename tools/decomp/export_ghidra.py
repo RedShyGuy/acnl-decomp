@@ -11,7 +11,7 @@
                                              File > Parse C Source
 
 Function names come from config/<version>/symbols.json; the functions we decompiled take the name
-of our source (check results in --build-dir, default build/gcc, so run check.py first).
+of our source (match results in --build-dir, default build/armcc, so run match.py first).
 --analysis-dir: directory with ghidra_symbols.txt (tools/analysis/analyze.py, for the typeinfo /
 vtable labels) and manual_ghidra_symbols.txt (tools/analysis/manual_names.py, hand named globals),
 default build/analysis. The globals of our sources ("// 0x..." comments) are added as well.
@@ -175,7 +175,7 @@ def code_symbols(version, analysis_dir, build_dir):
         # Thumb functions carry bit 0 in pointers; Ghidra places them at the even address
         funcs[f['addr'] & ~1] = func_name(f['name'])
     decompiled = 0
-    res_path = os.path.join(build_dir, 'check', 'results.json')
+    res_path = os.path.join(build_dir, 'match', 'results.json')
     if os.path.exists(res_path):
         for k, r in json.load(open(res_path, encoding='utf-8'))['functions'].items():
             # stubs keep the symbols.json name; vf_0x.. placeholders are no better than it
@@ -184,7 +184,7 @@ def code_symbols(version, analysis_dir, build_dir):
             funcs[int(k, 16) & ~1] = func_name(r['name'])
             decompiled += 1
     else:
-        print(f'note: {res_path} not found - run check.py first for the names of the decompiled code')
+        print(f'note: {res_path} not found - run match.py first for the names of the decompiled code')
     lines = [f'{n} 0x{a:08X} f' for a, n in sorted(funcs.items())]
 
     data, seen = [], set(funcs)
@@ -222,7 +222,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--version', default='0004000000086300')
     ap.add_argument('--analysis-dir', default=os.path.join(ROOT, 'build', 'analysis'))
-    ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'gcc'))
+    ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'armcc'))
     a = ap.parse_args()
     sym_dir = os.path.join(GHIDRA, 'symbols')
     os.makedirs(sym_dir, exist_ok=True)

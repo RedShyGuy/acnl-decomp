@@ -119,11 +119,6 @@ std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_st
     m_pData = __rw::s_EmptyString.m_Data;
 }
 
-// 0x00103A02 (name after the C++ standard)
-std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string() : basic_string(allocator<char>())
-{
-}
-
 // 0x0031B644 (name after the C++ standard)
 std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const char* pString, size_t length, const allocator<char>& alloc)
 {

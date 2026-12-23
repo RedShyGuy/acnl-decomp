@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Decompilation progress: done functions / bytes per unit.
 
-    python tools/decomp/progress.py [--build-dir build/gcc] [--version 0004000000086300]
+    python tools/decomp/progress.py [--build-dir build/armcc] [--version 0004000000086300]
                                     [--json out.json] [--functions-csv out.csv]
 
-Reads <build dir>/check/results.json (written by check.py). A function is done when check.py
-grades it equivalent (or its bytes match, for functions written in assembly); close ones are
-shown separately. The total is every function
+Reads <build dir>/match/results.json (written by match.py). A function is done when its bytes match the
+original (status match); functions whose code is at least 90 % the same are shown as close. The total is every
+function
 start known in config/<version>/symbols.json (the static code.bin; CRO modules are counted
 from their module json files).
 
@@ -17,6 +17,10 @@ import argparse, bisect, collections, csv, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+
+# a function that does not match yet is close when this share of its code is the same
+CLOSE_RATIO = 0.9
+CLOSE_STATUSES = ('differs', 'size', 'reloc', 'unverified', 'prefix')
 
 LIBRARIES = ('nn', 'nw', 'sead', 'pead', 'imgdb', 'mw', 'libms', 'cfl', 'asr', 'clib', 'std', '__rw', '__cxxabiv1')
 
@@ -67,7 +71,7 @@ def unit_of(name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'gcc'))
+    ap.add_argument('--build-dir', default=os.path.join(ROOT, 'build', 'armcc'))
     ap.add_argument('--version', default='0004000000086300')
     ap.add_argument('--json')
     ap.add_argument('--functions-csv')
@@ -81,7 +85,7 @@ def main():
         names.setdefault(f['addr'] & ~1, f['name'])
         tiers.setdefault(f['addr'] & ~1, f.get('tier') or '')
 
-    res_path = os.path.join(a.build_dir, 'check', 'results.json')
+    res_path = os.path.join(a.build_dir, 'match', 'results.json')
     results = {}
     source_names = {}   # names from the sources (for starts that symbols.json leaves unnamed)
     source_units = {}   # the library whose sources define the function (lib_<unit>.dir of the object)
@@ -92,14 +96,14 @@ def main():
                 mo = re.search(r'lib_(\w+)\.dir', r.get('object') or '')
                 if mo and mo.group(1) in LIBRARIES:
                     source_units.setdefault(int(k, 16), mo.group(1))
-                if r['status'] == 'match' or r.get('grade') == 'equivalent':
+                if r['status'] == 'match':
                     results[int(k, 16)] = 'done'
-                elif r.get('grade') == 'close':
+                elif r['status'] in CLOSE_STATUSES and r.get('ratio', 0.0) >= CLOSE_RATIO:
                     results[int(k, 16)] = 'close'
                 else:
-                    results[int(k, 16)] = r.get('grade') or r['status']
+                    results[int(k, 16)] = r['status']
     else:
-        print(f'note: {res_path} not found - run the check target first; showing totals only')
+        print(f'note: {res_path} not found - run match.py first; showing totals only')
 
     end = starts[-1] + 4
     total = collections.Counter()
@@ -136,7 +140,7 @@ def main():
         print(f'{u:10s} {done[u]:12,d} {close[u]:10,d} {total[u]:12,d}  {pct(u):6.2f}%')
     done_funcs = sum(1 for r in rows if r[4] == 'done')
     close_funcs = sum(1 for r in rows if r[4] == 'close')
-    print(f'\nfunctions: {done_funcs} of {len(rows)} done (equivalent), {close_funcs} close')
+    print(f'\nfunctions: {done_funcs} of {len(rows)} done (byte match), {close_funcs} close')
 
     # CRO modules: functions listed in the module json files
     mod_total = 0

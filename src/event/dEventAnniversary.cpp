@@ -5,8 +5,8 @@
 namespace event {
 // 0x0058F33C (name is ours)
 event::EventAnniversary::EventAnniversary()
-    : EventBase("周年イベント", "", Times{Time(6, 0), Time(0, 0), TIME_NONE, TIME_NONE},
-                Info{0xFFFF, 3, EVENT_ID_TOWN_ANNIVERSARY, 2}, Range{Time(6, 0), Time(0, 0), 1}, Schedule())
+    : EventBase("周年イベント", "", Times(Time(6, 0), Time(0, 0), TIME_NONE, TIME_NONE),
+                Info(0xFFFF, 3, EVENT_ID_TOWN_ANNIVERSARY, 2), Range(Time(6, 0), Time(0, 0), 1), Schedule())
 {
 }
 

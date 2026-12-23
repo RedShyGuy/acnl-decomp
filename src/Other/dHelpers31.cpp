@@ -194,6 +194,20 @@ s8 Func314A90(u8 structure)
 #include "Sv/dSvNpcDay.h"
 #include "Sv/dSvNpcMove.h"
 #include "Bs/dBsNpcMgrExtern.h"
+#include "Sv/dSvFgBlock.h"
+#include "Sv/dSvFgName.h"
+#include "Sv/dSvProcExtern.h"
+#include "Npc/dNpcNetPacketMgr.h"
+#include "Sv/dSvNpcSickness.h"
+#include "Bs/dBsMenuMgrExtern.h"
+#include "Sv/dSvInitiative.h"
+#include "Sv/dSvNpcRequests.h"
+#include "field/dStrcMap.h"
+#include "Other/dTicketList.h"
+#include "netgame/dSaveBlock.h"
+#include "script/dStrCommonLabel.h"
+#include "script/dStrMgr.h"
+#include "script/dWordPtrSv.h"
 
 // ---- (dSvNpcMove) helpers of the move-in chain ----
 
@@ -207,3 +221,34 @@ void (SvNpc::*g_NpcDayStateFuncs[NPC_DAY_STATE_FUNC_NUM])(BitSet32* villagers) =
 
 // ---- the turnip prices of the week (SvTownShops::turnipPrices, SvTurnipPrices in Sv/dSvTown.h) ----
 
+// the Thumb part of the file
+#pragma thumb
+
+// ---- (dSvNpcDay) helpers of the daily update of the villagers ----
+
+// 0x00314B00 (name is ours; no caller in code.bin)
+// the filter is true for one of the items of the town map (the 4 x 5 acre blocks of 16 x 16 items)
+bool AnyTownFgItem(bool (*filter)(SvFgName* item))
+{
+    SvTownMap* map = &GetGardenData()->townData.townMap;
+    for (s32 z = 0; z < 4; z++) {
+        for (s32 x = 0; x < 5; x++) {
+            SvFgBlock* block = map->Func2FAECC(x, z);
+            if (block == NULL) {
+                continue;
+            }
+            SvFgName* item = block->GetFg(0, 0);
+            for (s32 i = 0; i < 16; i++) {
+                for (s32 j = 0; j < 16; j++) {
+                    if (filter(item)) {
+                        return true;
+                    }
+                    item++;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+#pragma arm

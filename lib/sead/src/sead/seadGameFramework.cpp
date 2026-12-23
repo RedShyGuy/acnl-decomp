@@ -101,7 +101,7 @@ void sead::GameFramework::createSystemTasks(TaskBase* rootTask, const CreateSyst
 // 0x00542F78 slot 0x38 | nintendogs:callseq
 void sead::GameFramework::createControllerMgr(TaskBase* rootTask)
 {
-    SystemTaskCreateArg arg(TaskClassID(&TaskFactory<ControllerMgr>));
+    SystemTaskCreateArg arg((TaskClassID(&TaskFactory<ControllerMgr>)));
     arg.parent = rootTask;
     mTaskMgr->createSingletonTaskSync<ControllerMgr>(arg);
 }

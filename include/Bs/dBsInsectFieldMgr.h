@@ -106,7 +106,7 @@ public:
     struct ListInsectEntry
     {
         ListInsectEntry() : actor(NULL), next(NULL), serial(0), index(-1) {} // 0x002AAB4C
-        ~ListInsectEntry() = default; // 0x002AAB78
+        // (implicit) ~ListInsectEntry(); // 0x002AAB78
 
         AcInsectFieldBase* actor;       // 0x00
         ListInsectEntry* next;          // 0x04
@@ -126,7 +126,7 @@ public:
             : id(id), isLoaded(true), refCount(0), next(NULL), prev(NULL)
         {
         }
-        ~InsectResource() = default; // 0x002AB1BC
+        // (implicit) ~InsectResource(); // 0x002AB1BC
 
         u8 id;                       // 0x000 item::InsectID
         ResourceBank bank;           // 0x004 "InsectResource" / "InsectResourceParmanent"

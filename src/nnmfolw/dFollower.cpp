@@ -151,13 +151,13 @@ bool IsStraightWayFree(const nn::math::VEC3* from, const nn::math::VEC3* to)
         }
         nn::math::VEC3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, {static_cast<u16>(0x4000)});
+        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return false;
         }
-        ssys::ma::RotateY(&side, {static_cast<u16>(0x8000)});
+        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x8000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
@@ -204,13 +204,13 @@ bool FindStraightWayEnd(nn::math::VEC3* out, const nn::math::VEC3* from, const n
         }
         nn::math::VEC3 side = step;
         sead::Vector3CalcCtr<f32>::multScalar(side, side, WAY_SIDE_RATE);
-        ssys::ma::RotateY(&side, {static_cast<u16>(0x4000)});
+        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x4000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {
             return isFound;
         }
-        ssys::ma::RotateY(&side, {static_cast<u16>(0x8000)});
+        ssys::ma::RotateY(&side, math::Angle16::Make(static_cast<u16>(0x8000)));
         point = position + side;
         FdInfo::ToUnit(sideX, sideZ, point);
         if ((x != sideX || z != sideZ) && IsWayUnitBlocked(field, mgr, sideX, sideZ)) {

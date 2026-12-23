@@ -41,7 +41,7 @@ struct ResDicInfo
     // (inline)
     ut::ResDicPatricia GetDic() const
     {
-        ut::ResDicPatricia dic = {this->dic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia dic(this->dic.To<ut::ResDicPatricia::Data>());
         return dic;
     }
     // the object at index (the order of the dictionary)

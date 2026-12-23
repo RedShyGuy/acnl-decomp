@@ -104,8 +104,8 @@ void PlayerHeadBank::MiiExpressionAnim::Update()
         const nw::anim::res::ResAnimData* anim = Func770970(&g_HumanAnimTable, m_AnimId)->anim1.ptr();
         const nw::anim::res::ResTextureAnimData* member = NULL;
         if (anim != NULL) {
-            const nw::ut::ResDicPatricia dictionary = {
-                static_cast<const nw::ut::ResDicPatricia::Data*>(anim->memberAnimDic.ToPtr())};
+            const nw::ut::ResDicPatricia dictionary(
+                static_cast<const nw::ut::ResDicPatricia::Data*>(anim->memberAnimDic.ToPtr()));
             member = static_cast<const nw::anim::res::ResTextureAnimData*>(dictionary.GetDataByIndex(0));
         }
         if (member != NULL) {
@@ -337,7 +337,7 @@ void PlayerHeadBank::SetBoneMatrix(g3d::SkeletalModel* parent, u32 bone)
             nn::math::MTX34 worldMtx;
             worldMtx = *boneMtx;
             nn::math::MTX34 mtx(worldMtx);
-            ssys::ma::RotateZ(&mtx, {static_cast<u16>(MII_BONE_ROTATE)});
+            ssys::ma::RotateZ(&mtx, math::Angle16::Make(static_cast<u16>(MII_BONE_ROTATE)));
             mii.m_Model.SetMatrix(mtx);
         }
         return;

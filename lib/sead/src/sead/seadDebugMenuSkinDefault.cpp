@@ -5,17 +5,17 @@
 namespace {
 // the colors of the backgrounds (names are ours)
 // 0x00AF505C
-const sead::Color4f s_BackgroundColor0 = {0.1328125f, 0.54296875f, 0.1328125f, 1.0f};
+const sead::Color4f s_BackgroundColor0(0.1328125f, 0.54296875f, 0.1328125f, 1.0f);
 // 0x00AF506C
-const sead::Color4f s_BackgroundColor1 = {0.0f, 0.5f, 0.0f, 1.0f};
+const sead::Color4f s_BackgroundColor1(0.0f, 0.5f, 0.0f, 1.0f);
 // 0x00AF507C
-const sead::Color4f s_ItemBackgroundColor0 = {0.0f, 0.39f, 0.0f, 1.0f};
+const sead::Color4f s_ItemBackgroundColor0(0.0f, 0.39f, 0.0f, 1.0f);
 // 0x00AF508C
-const sead::Color4f s_ItemBackgroundColor1 = {0.0f, 0.3f, 0.0f, 1.0f};
+const sead::Color4f s_ItemBackgroundColor1(0.0f, 0.3f, 0.0f, 1.0f);
 // 0x00AF509C
-const sead::Color4f s_SelectedBackgroundColor1 = {0.0328125f, 0.44296875f, 0.0328125f, 1.0f};
+const sead::Color4f s_SelectedBackgroundColor1(0.0328125f, 0.44296875f, 0.0328125f, 1.0f);
 // 0x00AF50AC
-const sead::Color4f s_ScrollBarBackgroundColor = {1.0f, 1.0f, 1.0f, 0.4f};
+const sead::Color4f s_ScrollBarBackgroundColor(1.0f, 1.0f, 1.0f, 0.4f);
 // 0x0097F864
 const sead::SafeStringBase<char> s_CursorString(">");
 // 0x00AF4EF4

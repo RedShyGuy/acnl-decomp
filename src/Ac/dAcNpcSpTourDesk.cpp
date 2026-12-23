@@ -1,4 +1,4 @@
-// Leilani (AcNpcSpTourDesk): the ARM part; the steps of the initialization are in dAcNpcSpTourDeskThumb.cpp, the talk
+// Leilani (AcNpcSpTourDesk): the steps of the initialization are Thumb code (at the end of the file), the talk is
 // in dAcNpcSpTourDesk_TalkRecept.cpp. The functions of netgame::g_TourStatus are in this file too.
 #include "Ac/dAcNpcSpTourDesk.h"
 #include "field/dFdInfo.h"
@@ -6,6 +6,9 @@
 #include "netgame/dPacketId.h"
 #include "netgame/netgame_Api.h"
 #include "Other/dDemoActor.h"
+#include "Bs/dBsTourMgr.h"
+#include "Other/dTourList.h"
+#include "stage/stage_Api.h"
 
 // 0x0094EDFC
 AcNpcSpTourDesk* AcNpcSpTourDesk::s_pInstance;
@@ -244,3 +247,67 @@ void TourDeskReset()
     g_TourStatus.talker = PLAYER_NO_INVALID;
 }
 } // namespace netgame
+
+// The Thumb part of AcNpcSpTourDesk (Leilani): the steps of the initialization and the finalization.
+#pragma thumb
+
+// 0x0010B195
+bool AcNpcSpTourDesk::StartInitialize()
+{
+    BsTourMgr::SetState(BsTourMgr::STATE_UNKNOWN_1);
+    return AcNpcSp::StartInitialize();
+}
+
+// 0x0010B149
+oml::framework::Result AcNpcSpTourDesk::UpdateInitialize()
+{
+    if (!m_Model.Prepare(&m_Info, 0)) {
+        return oml::framework::RESULT_RETRY;
+    }
+    const oml::framework::Result result = AcNpc::UpdateInitialize();
+    if (result != oml::framework::RESULT_SUCCESS) {
+        return result;
+    }
+    if (netgame::GetNetgameType() == netgame::TYPE_RANDOM_MATCH) {
+        // (the result is not used)
+        netgame::g_TourStatus.IsTalkRequested(netgame::GetMyPlayerNo());
+    }
+    return oml::framework::RESULT_SUCCESS;
+}
+
+// 0x0010B0D9
+bool AcNpcSpTourDesk::EndInitialize()
+{
+    if (!AcNpcSp::EndInitialize()) {
+        return false;
+    }
+    m_BodyUnknown = 4;
+    const stage::Name previous = stage::GetPrevious();
+    if (!netgame::IsMultiPlayer() && previous != stage::NAME_LOBBY_ISLAND) {
+        netgame::g_TourStatus.ClearChoice();
+    }
+    m_Flags.Set(30, true);
+    m_Flags.Set(9, false);
+    const Angle angle(0);
+    SetReturnAngle(&angle);
+    TourList::createInstance(NULL);
+    s_pInstance = this;
+    return true;
+}
+
+// 0x0010B1AD
+oml::framework::Result AcNpcSpTourDesk::UpdateFinalize()
+{
+    const oml::framework::Result result = AcNpc::UpdateFinalize();
+    if (result != oml::framework::RESULT_SUCCESS) {
+        return result;
+    }
+    if (!m_Model.vf_0x2C()) {
+        return oml::framework::RESULT_RETRY;
+    }
+    TourList::deleteInstance();
+    s_pInstance = NULL;
+    return oml::framework::RESULT_SUCCESS;
+}
+
+#pragma arm

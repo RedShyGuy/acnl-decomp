@@ -277,7 +277,7 @@ struct PlayerStart
 ASSERT_SIZE(PlayerStart, 0x18);
 
 // the argument of a special NPC of a stage: the actor gets its address
-struct alignas(4) NpcInfo
+struct DECOMP_ALIGN(4) NpcInfo
 {
     // (inline in the original: the stage file builds the NPC infos in its static initializer)
     // (nothing; BsNpcMgr keeps uninitialized entries in its queue)

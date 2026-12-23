@@ -22,11 +22,11 @@ class Pane;
 class ContentNode;
 
 // the sizes of the scroll bar (the frame of scrl_bar_kind.bclan; libgarden)
-enum class ScrollBarSize : u8
+enum ScrollBarSize
 {
-    LARGE,
-    MEDIUM,
-    SMALL,
+    SCROLL_BAR_SIZE_LARGE,
+    SCROLL_BAR_SIZE_MEDIUM,
+    SCROLL_BAR_SIZE_SMALL,
 };
 
 // what CommonScrollBar::Initialize takes (layout and member names after libgarden except the callbacks')
@@ -76,7 +76,7 @@ public:
     // the panes of the list follow the scroll
     virtual void UpdateContents(); // 0x00298198 slot 0x18
 
-    void Initialize(ScrollBarDescription&& desc); // 0x00299A14 | libgarden [tier A]
+    void Initialize(const ScrollBarDescription& desc); // 0x00299A14 | libgarden [tier A]
     void Finalize(); // 0x00133ACC | libgarden [tier A]
     void SetParent(nw::lyt::Pane* parent); // 0x0029811C | libgarden [tier A]
     void Process(); // 0x00299D38 | libgarden [tier A]

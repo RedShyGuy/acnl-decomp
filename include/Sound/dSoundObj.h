@@ -11,7 +11,7 @@
 //   SoundObj<4>  typeinfo 0x008CD59C  vtable 0x008F9EF0
 // A sound source with N sounds at the same time; the sounds follow the volume and the pans of the object (the class name
 // is from the RTTI, everything else is ours).
-template <auto T0>
+template <int T0>
 class SoundObj : public ::SoundObjBase
 {
 public:

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "clib/clib_Types.h"
 #include "types.h"
 
 // The "C" locale of the C library of the program (the ARM C library ARMCC linked in). nninitLocale

@@ -132,7 +132,7 @@ RenderBase::Operation RenderMain::CalcRect(nw::ut::Rect* pRect, u16 code, Contex
         return OPERATION_END_DRAW;
     }
     BeginLineScale(code, ctx);
-    Operation operation = TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
+    Operation operation = nw::font::TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
     EndLineScale(ctx);
     return operation;
 }

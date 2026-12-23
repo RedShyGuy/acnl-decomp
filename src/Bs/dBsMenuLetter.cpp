@@ -471,12 +471,22 @@ void BsMenuLetter::SetupTexts()
     for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
         m_pTextBoxes[i] = m_Layout.FindTextBox(s_TextBoxNames[i]);
     }
-    for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_Texts[i].SetTextBoxes(m_pTextBoxes[i], NULL);
-    }
-    for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_Texts[i].m_Main.m_IsEndAtLineFeed = true;
-    }
+    m_HeaderText.SetTextBoxes(m_pTextBoxes[0], NULL);
+    m_LineText0.SetTextBoxes(m_pTextBoxes[1], NULL);
+    m_LineText1.SetTextBoxes(m_pTextBoxes[2], NULL);
+    m_LineText2.SetTextBoxes(m_pTextBoxes[3], NULL);
+    m_LineText3.SetTextBoxes(m_pTextBoxes[4], NULL);
+    m_LineText4.SetTextBoxes(m_pTextBoxes[5], NULL);
+    m_LineText5.SetTextBoxes(m_pTextBoxes[6], NULL);
+    m_FooterText.SetTextBoxes(m_pTextBoxes[7], NULL);
+    m_HeaderText.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText0.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText1.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText2.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText3.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText4.m_Main.m_IsEndAtLineFeed = true;
+    m_LineText5.m_Main.m_IsEndAtLineFeed = true;
+    m_FooterText.m_Main.m_IsEndAtLineFeed = true;
     SetupPaper(BsMenuMgr::s_pInstance->m_pMail);
     BsMenuTab::s_Flags &= ~BsMenuTab::MENU_IN_DONE;
 }
@@ -513,10 +523,22 @@ void BsMenuLetter::SetupPaper(SvMail* mail)
 
     // the lines of the letter
     m_Text.Format(mail, m_pTextBoxes, 0, false);
-    for (s32 i = 0; i < TEXT_BOX_NUM; i++) {
-        m_Texts[i].SetText(m_Text.GetLine(i));
-        m_Texts[i].CommitText();
-    }
+    m_HeaderText.SetText(m_Text.GetLine(0));
+    m_HeaderText.CommitText();
+    m_LineText0.SetText(m_Text.GetLine(1));
+    m_LineText0.CommitText();
+    m_LineText1.SetText(m_Text.GetLine(2));
+    m_LineText1.CommitText();
+    m_LineText2.SetText(m_Text.GetLine(3));
+    m_LineText2.CommitText();
+    m_LineText3.SetText(m_Text.GetLine(4));
+    m_LineText3.CommitText();
+    m_LineText4.SetText(m_Text.GetLine(5));
+    m_LineText4.CommitText();
+    m_LineText5.SetText(m_Text.GetLine(6));
+    m_LineText5.CommitText();
+    m_FooterText.SetText(m_Text.GetLine(7));
+    m_FooterText.CommitText();
 
     // the color of the lines after the paper
     const f32 frame = static_cast<f32>(lyt::Func76BF8C(&paper));

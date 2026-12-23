@@ -94,7 +94,7 @@ void audio::bgm::StageOpusPrologue4::EnterKeep()
 // 0x005889E4
 void audio::bgm::StageOpusPrologue4::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_STAGE, m_BgmId, 20, times);
 }
 

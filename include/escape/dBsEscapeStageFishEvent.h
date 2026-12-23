@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "oml/framework/dProcess.h"
 
 namespace escape {
 // RTTI N6escape22BsEscapeStageFishEventE @ 0x008D3680

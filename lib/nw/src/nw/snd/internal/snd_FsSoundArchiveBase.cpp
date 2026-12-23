@@ -66,11 +66,11 @@ bool nw::snd::internal::FsSoundArchiveBase::Open(const char* pPath)
         }
     }
     if (index >= 0) {
-        if (index >= FILENAME_MAX) {
+        if (index >= FILE_NAME_MAX) {
             return false;
         }
-        char extFileRoot[FILENAME_MAX];
-        const int copyCount = index < FILENAME_MAX - 1 ? index : FILENAME_MAX - 1;
+        char extFileRoot[FILE_NAME_MAX];
+        const int copyCount = index < FILE_NAME_MAX - 1 ? index : FILE_NAME_MAX - 1;
         char* pDest = extFileRoot;
         const char* pSrc = pPath;
         for (int i = 0; i < copyCount;) {

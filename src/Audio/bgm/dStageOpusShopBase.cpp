@@ -42,10 +42,10 @@ void audio::bgm::StageOpusShopBase::EnterKeep()
 void audio::bgm::StageOpusShopBase::OnStart()
 {
     if (m_ShopState == SHOP_CLOSED) {
-        RequestMgr::Times times = {0, -1, 0};
+        RequestMgr::Times times(0, -1, 0);
         GetRequestMgr()->Request(KIND_SHOP_CLOSE, STRM_BGM_IND_KODANUKI_CLOSE, 1, times);
     } else if (m_ShopState == SHOP_OPEN) {
-        RequestMgr::Times times = {0, -1, 0};
+        RequestMgr::Times times(0, -1, 0);
         GetRequestMgr()->Request(KIND_SHOP, m_ShopBgmId, 1, times);
     }
 }

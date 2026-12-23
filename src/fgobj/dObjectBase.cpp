@@ -402,11 +402,11 @@ void fgobj::ObjectBase::UpdateMatrix(bool isCurvedFromCamera, f32 yOffset)
                            m_DrawPosition.z);
     ssys::ma::RotateX(&matrix, m_CurveAngle);
     if (m_Flags & FLAG_FACE_CAMERA) {
-        ssys::ma::RotateY(&matrix, {static_cast<u16>(BsCamera::s_pInstance->m_pCamera->m_Rotation[1])});
+        ssys::ma::RotateY(&matrix, math::Angle16::Make(static_cast<u16>(BsCamera::s_pInstance->m_pCamera->m_Rotation[1])));
     } else {
-        ssys::ma::RotateY(&matrix, {static_cast<u16>(m_RotateY)});
+        ssys::ma::RotateY(&matrix, math::Angle16::Make(static_cast<u16>(m_RotateY)));
     }
-    ssys::ma::RotateZ(&matrix, {static_cast<u16>(m_RotateZ)});
+    ssys::ma::RotateZ(&matrix, math::Angle16::Make(static_cast<u16>(m_RotateZ)));
     m_Model.SetMatrix(matrix);
     m_Model.Update();
     if (m_Flags & FLAG_HAS_SHADOW) {

@@ -26,7 +26,7 @@ void NpcBoardingSimpleModel::SetMtx(const nn::math::MTX34* mtx)
         Func150160(m_pBoat, &positionMtx);
         sead::Vector3CalcCtr<f32>::mul(position, positionMtx, m_Offset);
         if (m_IsTurning) {
-            ssys::ma::RotateY(&boatMtx, {static_cast<u16>(m_pActor->m_Rotation.y.value - m_BoatAngle)});
+            ssys::ma::RotateY(&boatMtx, math::Angle16::Make(static_cast<u16>(m_pActor->m_Rotation.y.value - m_BoatAngle)));
         } else {
             m_pActor->m_Rotation.y.value = angle;
             m_pActor->m_PrevRotation.y.value = angle;

@@ -24,8 +24,8 @@ inline nw::ut::FloatColor ToFloatColor(const BsLightColor& color)
 inline void BsLightFixBase::SetupDirection()
 {
     m_Direction = nn::math::VEC3(0.0f, -1.0f, 0.0f);
-    ssys::ma::RotateX(&m_Direction, {static_cast<u16>(m_Param.rotationX)});
-    ssys::ma::RotateY(&m_Direction, {static_cast<u16>(m_Param.rotationY)});
+    ssys::ma::RotateX(&m_Direction, math::Angle16::Make(static_cast<u16>(m_Param.rotationX)));
+    ssys::ma::RotateY(&m_Direction, math::Angle16::Make(static_cast<u16>(m_Param.rotationY)));
     ssys::ma::NormalizeIfPossible(&m_Direction);
     m_Light.SetDirection(m_Direction);
 }

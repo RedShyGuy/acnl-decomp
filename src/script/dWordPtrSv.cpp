@@ -3,17 +3,17 @@
 namespace script {
 // (9 and 17: ARMCC falls into a copy of the constructor (char16*, u32) that follows directly; GCC embeds it)
 // 0x00308854 (name is ours)
-WordPtrSv::WordPtrSv(char16 (&buffer)[9]) : WordPtrSv(buffer, 9)
+WordPtrSv::WordPtrSv(char16 (&buffer)[9]) : WordPtr(buffer, 9)
 {
 }
 
 // 0x0030827C (name is ours)
-WordPtrSv::WordPtrSv(char16 (&buffer)[11]) : WordPtrSv(buffer, 11)
+WordPtrSv::WordPtrSv(char16 (&buffer)[11]) : WordPtr(buffer, 11)
 {
 }
 
 // 0x005B8168 (name is ours)
-WordPtrSv::WordPtrSv(char16 (&buffer)[17]) : WordPtrSv(buffer, 17)
+WordPtrSv::WordPtrSv(char16 (&buffer)[17]) : WordPtr(buffer, 17)
 {
 }
 

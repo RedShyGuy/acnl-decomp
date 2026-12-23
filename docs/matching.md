@@ -10,6 +10,9 @@ rule is a hint where to look, it never justifies writing code that is wrong or u
     --debug --no_debug_macros --no_multibyte_chars
     C++: --cpp --no_exceptions --rtti     C: --c99     *Thumb.cpp: --thumb
 
+A file with ARM and Thumb functions (like the original dSvShopZakka.cpp) switches with `#pragma thumb` and
+`#pragma arm`; only files that are Thumb code from the start to the end are `*Thumb.cpp`.
+
 `--no_allow_fpreg_for_nonfpdata`: the SDK modules of nn never move integers through VFP registers, pia
 and nex do. CMakeLists.txt sets it for `lib/nn/src` except `nn/math`, `nn/nex` and `nn/pia`. Other
 libraries: decide per module (a function that copies words with `vldr`/`vstr` was built without it).

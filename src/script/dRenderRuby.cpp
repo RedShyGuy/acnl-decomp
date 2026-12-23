@@ -68,7 +68,7 @@ RenderBase::Operation RenderRuby::CalcRect(nw::ut::Rect* pRect, u16 code, Contex
         SkipTag(ctx, tag);
         return OPERATION_DEFAULT;
     }
-    return TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
+    return nw::font::TagProcessorBase<wchar_t>::CalcRect(pRect, code, ctx);
 }
 
 // 0x005D7FC4 slot 0x00

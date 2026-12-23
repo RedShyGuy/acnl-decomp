@@ -538,7 +538,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_VIP)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_VIP)));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -548,7 +548,7 @@ s32 AcNpcSpHonma::TalkRecept::EventVip(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_VIP)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_VIP)));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -600,7 +600,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -610,7 +610,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -659,7 +659,7 @@ s32 AcNpcSpHonma::TalkRecept::EventTheme(u16 param0, u16 /* param1 */)
 inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
 {
     script::FlowSeq* seq = GetFlowSeq(this);
-    sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+    sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
     if (seq == NULL) {
         return RESULT_WAIT;
     }
@@ -748,7 +748,7 @@ inline s32 AcNpcSpHonma::TalkRecept::CommentItem(u16 item, u8 kind, u8 value)
 inline s32 AcNpcSpHonma::TalkRecept::CommentPoints(u16 item, u8 kind)
 {
     script::FlowSeq* seq = GetFlowSeq(this);
-    sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+    sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
     if (seq == NULL) {
         return RESULT_NONE;
     }
@@ -814,7 +814,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
         return CommentPoints(hha->hhaItem4, hha->houseUnk8);
     case EVENT_COMMENTARY_BONUS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -945,7 +945,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_NECESSITIES: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1041,7 +1041,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_ADVICE: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1083,7 +1083,7 @@ s32 AcNpcSpHonma::TalkRecept::EventCommentary(u16 param0, u16 /* param1 */)
     }
     case EVENT_COMMENTARY_THEME_BONUS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_COMMENTARY)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_COMMENTARY)));
         if (seq == NULL) {
             return RESULT_NONE;
         }
@@ -1172,7 +1172,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             const s32 theme = ITalkRecept::m_pOwner->m_pChoice->CallGetChosenItem()->m_Data;
             m_Theme = theme;
             m_ThemeMessage = theme + THEME_MESSAGE_OFFSET;
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
             if (GetFlowSeq(this) != NULL) {
                 GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
             }
@@ -1182,7 +1182,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
             break;
         }
         case 1: {
-            sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+            sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
             if (GetFlowSeq(this) != NULL) {
                 result = GetFlowSeq(this)->StartMessage(file, m_ThemeMessage);
                 if (result == RESULT_DONE) {
@@ -1221,7 +1221,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
         if (player->lyleFlag.hasAskedWhatsNew) {
             story += STORY_NUM;
         }
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_3P)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_3P)));
         const s32 result = GetFlowSeq(this)->StartMessage(file, s_StoryMessages[story]);
         if (result == RESULT_DONE) {
             player->lyleFlag.hasAskedWhatsNew = 1;
@@ -1274,7 +1274,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
     }
     case EVENT_EXHIBITION_GOLD_MESSAGE: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
         if (seq == NULL) {
             return RESULT_WAIT;
         }
@@ -1331,7 +1331,7 @@ s32 AcNpcSpHonma::TalkRecept::EventExhibition(u16 param0, u16 /* param1 */)
     }
     case EVENT_EXHIBITION_POINTS: {
         script::FlowSeq* seq = GetFlowSeq(this);
-        sead::FixedSafeString<32> file{sead::SafeStringBase<char>(FILE_EXHIBITION)};
+        sead::FixedSafeString<32> file((sead::SafeStringBase<char>(FILE_EXHIBITION)));
         if (seq == NULL) {
             return RESULT_WAIT;
         }

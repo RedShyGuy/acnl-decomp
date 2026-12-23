@@ -15,11 +15,11 @@ void audio::bgm::StageOpusPrologue1::Setup(stage::Name)
 void audio::bgm::StageOpusPrologue1::Ready()
 {
     if (GetGardenPlus()->data.townData.townMap.oceanSide == 1) {
-        RequestMgr::Times times = {40, -1, 0};
+        RequestMgr::Times times(40, -1, 0);
         GetRequestMgr()->Request(KIND_BGM_PREPARED, STRM_BGM_PROLOGUE_01, 0, times);
         return;
     }
-    RequestMgr::Times times = {20, -1, 0};
+    RequestMgr::Times times(20, -1, 0);
     GetRequestMgr()->Request(KIND_BGM_PREPARED, STRM_BGM_PROLOGUE_01, 0, times);
 }
 

@@ -534,7 +534,7 @@ bool EmoticonAction::Part::PlaceUpright(nn::math::MTX34* out, const nn::math::MT
     const f32 z = head->m[2][3];
     if (stage::HasWorldCurve(stage::GetCurrent())) {
         // tilted with the curve of the world at the head
-        ssys::ma::SetRotateX(out, {static_cast<u16>(math::Atan2Rad(z, y) * math::RAD_TO_ANGLE16)});
+        ssys::ma::SetRotateX(out, math::Angle16::Make(static_cast<u16>(math::Atan2Rad(z, y) * math::RAD_TO_ANGLE16)));
         out->m[0][3] = x;
         out->m[1][3] = y;
         out->m[2][3] = z;

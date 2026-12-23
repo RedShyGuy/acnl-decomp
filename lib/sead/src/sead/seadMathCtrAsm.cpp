@@ -1562,10 +1562,10 @@ void sead::MathCtr<float>::sinCosIdx(float*, float*, u32)
     vstr s0, [r0]
     vstr s2, [r1]
     bx lr
-L_14fb10_8c9af4
-    DCD _ZN4sead17s_MathSinCosTableE
 L_14fb10_33800000
     DCD 0x33800000
+L_14fb10_8c9af4
+    DCD __cpp(s_MathSinCosTable)
 }
 
 // 0x0014FB50 | nintendogs:bytes [confirmed by mk7dlp] [tier A]
@@ -1585,10 +1585,10 @@ float sead::MathCtr<float>::tanIdx(u32)
     vmla.f32 s2, s3, s6
     vdiv.f32 s0, s0, s2
     bx lr
-L_14fb50_8c9af4
-    DCD _ZN4sead17s_MathSinCosTableE
 L_14fb50_33800000
     DCD 0x33800000
+L_14fb50_8c9af4
+    DCD __cpp(s_MathSinCosTable)
 }
 
 } // namespace sead

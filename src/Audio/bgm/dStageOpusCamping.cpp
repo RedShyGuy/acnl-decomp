@@ -35,7 +35,7 @@ void audio::bgm::StageOpusCamping::Leave(stage::Name)
 // 0x0058767C
 void audio::bgm::StageOpusCamping::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(m_Kind, m_BgmId, 20, times);
 }
 

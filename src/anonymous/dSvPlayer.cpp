@@ -26,7 +26,7 @@ namespace {
 class TakumiImportPhrase : public sead::Delegate1<TakumiImportPhrase, script::Phrase*>
 {
 public:
-    explicit TakumiImportPhrase(SvFgName::ID item) : Delegate1(this, &TakumiImportPhrase::SetItemName), m_Item(item) {}
+    explicit TakumiImportPhrase(SvFgName::ID item) : sead::Delegate1<TakumiImportPhrase, script::Phrase*>(this, &TakumiImportPhrase::SetItemName), m_Item(item) {}
 
     void SetItemName(script::Phrase* phrase); // 0x004DD264
 

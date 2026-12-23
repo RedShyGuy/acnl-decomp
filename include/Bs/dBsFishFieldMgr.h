@@ -85,7 +85,7 @@ public:
     struct ListFishEntry
     {
         ListFishEntry() : actor(NULL), next(NULL) {} // 0x00255A84
-        ~ListFishEntry() = default; // 0x00255AA4
+        // (implicit) ~ListFishEntry(); // 0x00255AA4
 
         AcFsFdShadow* actor;            // 0x00
         ListFishEntry* next;            // 0x04
@@ -106,7 +106,7 @@ public:
         };
 
         WaterItem(); // 0x00255CC4
-        ~WaterItem() = default; // 0x00317F9C
+        // (implicit) ~WaterItem(); // 0x00317F9C
 
         ssys::ma::HeapAllocator alloc;       // 0x00 "mWaterItem.mAlloc"
         g3d::SkeletalModel model;            // 0x08 cg_sdw_sea

@@ -46,7 +46,7 @@ oml::framework::Result BsLightSpot::Calc()
     m_Position.x = 0.0f;
     m_Position.y = FdInfo::UNIT_WORLD_SIZE_XF;
     m_Position.z = FdInfo::UNIT_WORLD_SIZE_XF;
-    ssys::ma::RotateY(&m_Position, {static_cast<u16>(angle)});
+    ssys::ma::RotateY(&m_Position, math::Angle16::Make(static_cast<u16>(angle)));
     const nn::math::VEC3* player = PlayerGetMapPosition(4, true);
     if (player != NULL) {
         m_Position.x += player->x;

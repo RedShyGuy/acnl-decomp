@@ -144,13 +144,6 @@ std::string std::collate_byname<char>::do_transform(const char* pLow, const char
 
 // ---- codecvt_byname<wchar_t, char, __mbstate_t>
 
-namespace {
-inline mbstate_t* CState(std::__mbstate_t& state)
-{
-    return reinterpret_cast<mbstate_t*>(&state);
-}
-} // namespace
-
 // 0x0011BDE0 (name after the C++ standard)
 // 0x0011BDD8 (deleting dtor)
 std::codecvt_byname<wchar_t, char, std::__mbstate_t>::~codecvt_byname()
@@ -171,7 +164,7 @@ std::codecvt_base::result std::codecvt_byname<wchar_t, char, std::__mbstate_t>::
     // (room for the longest character)
     char* pLimit = pToEnd - __mb_cur_max() + 1;
     while (pFromNext < pFromEnd && pToNext < pLimit) {
-        int length = wcrtomb(pToNext, *pFromNext, CState(state));
+        int length = wcrtomb(pToNext, *pFromNext, &state);
         if (length == -1) {
             return error;
         }
@@ -188,7 +181,7 @@ std::codecvt_base::result std::codecvt_byname<wchar_t, char, std::__mbstate_t>::
 {
     pFromNext = pFrom;
     for (pToNext = pTo; pFromNext < pFromEnd && pToNext < pToEnd; pToNext++) {
-        int length = mbrtowc(pToNext, pFromNext, pFromEnd - pFromNext, CState(state));
+        int length = mbrtowc(pToNext, pFromNext, pFromEnd - pFromNext, &state);
         if (length == -2) {
             return partial;
         }

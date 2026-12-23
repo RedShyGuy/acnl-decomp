@@ -17,7 +17,7 @@ class UnitHeap;
 // ours; the variable names after the heap names). CreateAllHeaps makes the heaps of the whole game at the start: the
 // root heap "NoDevice" in a memory block of its own, "DLLHeap" and "NetHeap" in it and all other heaps in the current
 // heap of sead; DestroyAllHeaps frees them again. The heaps of the stages (Bg, Strc, VrBox, IslandField, ...) are made
-// and freed by the scenes of the stages. The Create/Destroy functions are Thumb code (dHeapInitThumb.cpp); each Create
+// and freed by the scenes of the stages. The Create/Destroy functions are Thumb code (dHeapInit.cpp); each Create
 // function returns its heap, each Destroy function destroys the heap and clears the variable.
 namespace HeapInit {
 // the memory block of the root heap (name is ours)

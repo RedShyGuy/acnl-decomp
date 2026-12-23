@@ -138,7 +138,7 @@ void CommonScrollBarWidth::OnTouchTrack(const nn::math::VEC2& pos)
 }
 
 // 0x0031D844
-void CommonScrollBarWidth::Initialize(ScrollBarDescription&& desc, bool isBoard)
+void CommonScrollBarWidth::Initialize(const ScrollBarDescription& desc, bool isBoard)
 {
     m_ArcReader.LoadArc("Layout/common/scrl_bar.arc");
     font::Mgr* fonts = font::Mgr::s_pInstance;

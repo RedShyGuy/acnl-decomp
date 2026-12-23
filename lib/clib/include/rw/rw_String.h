@@ -70,8 +70,8 @@ public:
     // the largest capacity (the header and the terminator must fit into size_t)
     static const size_t MAX_SIZE = ~static_cast<size_t>(14);
 
-    basic_string();
-    explicit basic_string(const allocator<char>& alloc);
+    // (for the arrays of strings ARMCC makes a default constructor from the default argument, 0x00103A02)
+    explicit basic_string(const allocator<char>& alloc = allocator<char>());
     basic_string(const char* pString, const allocator<char>& alloc = allocator<char>());
     basic_string(const char* pString, size_t length, const allocator<char>& alloc = allocator<char>());
     basic_string(const basic_string& other);

@@ -53,17 +53,17 @@ wchar_t towlower(wchar_t c)
 // 0x00100CF8 | manual:abi [tier B]
 int mbsinit(const mbstate_t* state)
 {
-    if (state == NULL || state->m_State == 0) {
+    if (state == NULL || state->__state == 0) {
         return 1;
     }
     return 0;
 }
 
-int mbrtowc(wchar_t* character, const char* string, size_t size, mbstate_t* state);
+size_t mbrtowc(wchar_t* character, const char* string, size_t size, mbstate_t* state);
 
 // (for a state of NULL the original has the call of an empty function, removed by armlink)
 // 0x00100D0A | manual:abi [tier B]
-int mbrlen(const char* string, size_t size, mbstate_t* state)
+size_t mbrlen(const char* string, size_t size, mbstate_t* state)
 {
     return mbrtowc(NULL, string, size, state);
 }
@@ -76,7 +76,7 @@ int __mbrtowc_byte(wchar_t* character, u8 byte, mbstate_t* state)
     if (classes[0x101] == 1) {
         // a multibyte locale: its conversion function
         const u8* offset = classes + 0x103;
-        return reinterpret_cast<MultibyteConverter>(offset + *reinterpret_cast<const s32*>(offset))(character, byte,
+        return reinterpret_cast<MultibyteConverter>(reinterpret_cast<uptr>(offset) + *reinterpret_cast<const s32*>(offset))(character, byte,
                                                                                                     state);
     }
     if (classes[byte] == 0) {
@@ -94,7 +94,7 @@ int __wcrtomb_char(char* buffer, wchar_t character, mbstate_t* state)
     if (classes[0x101] == 1) {
         // a multibyte locale: its conversion function
         const u8* offset = classes + 0x107;
-        return reinterpret_cast<WideConverter>(offset + *reinterpret_cast<const s32*>(offset))(buffer, character,
+        return reinterpret_cast<WideConverter>(reinterpret_cast<uptr>(offset) + *reinterpret_cast<const s32*>(offset))(buffer, character,
                                                                                                 state);
     }
     if (character > 0xFF || classes[character] == 0) {
@@ -115,7 +115,7 @@ int __isdigit(int c)
 
 // (for a state of NULL the original has the call of an empty function, removed by armlink)
 // 0x002F7994 | manual:abi [tier B]
-int mbrtowc(wchar_t* character, const char* string, size_t size, mbstate_t* state)
+size_t mbrtowc(wchar_t* character, const char* string, size_t size, mbstate_t* state)
 {
     int count = 0;
     if (string == NULL) {

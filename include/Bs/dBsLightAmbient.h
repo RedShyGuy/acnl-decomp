@@ -22,6 +22,8 @@ public:
         // (the code is shared with other nodes)
     };
 
+    // (inline in the factory)
+    BsLightAmbient() : m_IsHioColorUsed(false), m_Unknown41(true) {}
     virtual ~BsLightAmbient(); // 0x00256830 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x0025680C slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
     virtual oml::framework::Result Initialize(); // 0x002566F0 slot 0x0C | slot vf_0x0C of oml::framework::Process
@@ -39,8 +41,8 @@ public:
     g3d::AmbientLight m_Light;          // 0x18
     AmbientLightHioNode m_HioNode;      // 0x2C
     sead::Color4f m_HioColor;           // 0x30 (the host I/O)
-    bool m_IsHioColorUsed = false;      // 0x40
-    bool m_Unknown41 = true;            // 0x41 (the factory clears the object first: no constructor of our own)
+    bool m_IsHioColorUsed;              // 0x40
+    bool m_Unknown41;                   // 0x41 (the factory clears the object first)
     sead::Color4f m_Color;              // 0x44
 };
 ASSERT_OFFSET(BsLightAmbient, m_HioNode, 0x2C);

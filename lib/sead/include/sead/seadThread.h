@@ -2,6 +2,7 @@
 
 #include "decomp.h"
 #include "sead/hostio/seadReflexible.h"
+#include "sead/seadAtomic.h"
 #include "sead/seadIDisposer.h"
 #include "sead/seadINamable.h"
 #include "sead/seadMessageQueue.h"
@@ -96,7 +97,7 @@ public:
     TListNode<Thread*> mListNode;   // 0x58, in the list of ThreadMgr
     Heap* mCurrentHeap;             // 0x68
     // the last heap found by HeapMgr::findContainHeap for the thread; bit 0 is set while it is used
-    u32 mFindContainHeapCache;      // 0x6C
+    AtomicU32 mFindContainHeapCache; // 0x6C
     u8 mBlockType;                  // 0x70
     MessageQueue::Element mQuitMessage; // 0x74
     u32 mId;                        // 0x78, of the thread of the system

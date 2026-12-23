@@ -21,7 +21,7 @@ public:
 
     // like CommonScrollBar::Initialize with the horizontal layout (isBoard: the one of the bulletin board); the
     // font GARDEN_MSG_16 is registered for the texts of the layout
-    void Initialize(ScrollBarDescription&& desc, bool isBoard); // 0x0031D844
+    void Initialize(const ScrollBarDescription& desc, bool isBoard); // 0x0031D844
     // the arrow buttons; a chosen one is reset at once
     void UpdateButtons(); // 0x0031D5F8
 

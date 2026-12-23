@@ -102,10 +102,10 @@ void BsMenuFriendChatLog::SetupScrollBar()
     const s32 num = netgame::NetGameMgr::s_pInstance->m_BestFriendMgr.GetHistoryCount();
     m_PrevHistoryNum = num;
     m_HistoryNum = num;
-    ScrollBarDescription desc = {ScrollBarSize::LARGE, 0.0f, ROW_NUM, 0, HISTORY_MAX, OnScrollCallback, NULL};
+    ScrollBarDescription desc = {SCROLL_BAR_SIZE_LARGE, 0.0f, ROW_NUM, 0, HISTORY_MAX, OnScrollCallback, NULL};
     desc.scrollSpace = space;
     desc.scrollSteps2 = m_HistoryNum;
-    m_ScrollBar.Initialize(static_cast<ScrollBarDescription&&>(desc));
+    m_ScrollBar.Initialize(desc);
     m_ScrollBar.SetParent(m_BaseLayout.FindPane("N_scrl_pos_00"));
     m_ScrollBar.m_IsScrollByPad = true;
 }

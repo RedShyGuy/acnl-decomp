@@ -74,8 +74,8 @@ inline const ResFloatSegmentData* FindSegment(const ResFloatCurveData* pCurve, f
     if (pCurve->flags & ResFloatCurveData::FLAG_SINGLE_SEGMENT) {
         return pCurve->segments[0].To<ResFloatSegmentData>();
     }
-    const ut::Offset* pEnd = pCurve->segments + pCurve->segmentCount;
-    for (const ut::Offset* pOffset = pCurve->segments; pOffset < pEnd; ++pOffset) {
+    const ut::RawOffset* pEnd = pCurve->segments + pCurve->segmentCount;
+    for (const ut::RawOffset* pOffset = pCurve->segments; pOffset < pEnd; ++pOffset) {
         const ResFloatSegmentData* pSegment = pOffset->To<ResFloatSegmentData>();
         if (pSegment->endFrame > frame) {
             return pSegment;

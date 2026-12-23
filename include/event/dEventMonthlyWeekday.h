@@ -12,6 +12,8 @@ class EventMonthlyWeekday : public ::event::EventBase
 public:
     struct Param
     {
+        Param(u16 monthMask_, u8 dayOfWeek_, s8 week_) : monthMask(monthMask_), dayOfWeek(dayOfWeek_), week(week_) {}
+
         u16 monthMask; // 0x0 bit (month - 1)
         u8 dayOfWeek;  // 0x2
         s8 week;       // 0x3

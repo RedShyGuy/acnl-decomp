@@ -1,6 +1,7 @@
 #pragma once
 
 #include "decomp.h"
+#include "oml/framework/dProcess.h"
 
 namespace escape {
 // RTTI N6escape29BsEscapeModelPickupFlyingItemE @ 0x008D36A4

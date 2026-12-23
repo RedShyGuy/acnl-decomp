@@ -77,11 +77,22 @@ void nw::gfx::ShaderProgram::ActivateDescription(res::ResShaderProgramDescriptio
 
 // 0x0049777C | nintendogs:bytes [tier A]
 nw::gfx::ShaderProgram::ShaderProgram(os::IAllocator* pAllocator)
-    : GfxObject(pAllocator), m_ActiveDescription(NULL), m_Unknown0xC(0), m_GeometryMode(GEOMETRY_MODE_NONE),
-      m_VertexBoolUniformCommand{BOOL_UNIFORM_HIGH, PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_BOOLUNIFORM, 0xF, 4), 0, 0, 0, 0},
-      m_GeometryBoolUniformCommand{BOOL_UNIFORM_HIGH, PICA_COMMAND_HEADER_SEQUENCE(REG_GSH_BOOLUNIFORM, 0xF, 4), 0, 0, 0, 0},
-      m_ProgramModeCommand{0, PICA_COMMAND_HEADER_MASK(REG_VSH_COM_MODE, 0x1)}
+    : GfxObject(pAllocator), m_ActiveDescription(NULL), m_Unknown0xC(0), m_GeometryMode(GEOMETRY_MODE_NONE)
 {
+    m_VertexBoolUniformCommand[0] = BOOL_UNIFORM_HIGH;
+    m_VertexBoolUniformCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_VSH_BOOLUNIFORM, 0xF, 4);
+    m_VertexBoolUniformCommand[2] = 0;
+    m_VertexBoolUniformCommand[3] = 0;
+    m_VertexBoolUniformCommand[4] = 0;
+    m_VertexBoolUniformCommand[5] = 0;
+    m_GeometryBoolUniformCommand[0] = BOOL_UNIFORM_HIGH;
+    m_GeometryBoolUniformCommand[1] = PICA_COMMAND_HEADER_SEQUENCE(REG_GSH_BOOLUNIFORM, 0xF, 4);
+    m_GeometryBoolUniformCommand[2] = 0;
+    m_GeometryBoolUniformCommand[3] = 0;
+    m_GeometryBoolUniformCommand[4] = 0;
+    m_GeometryBoolUniformCommand[5] = 0;
+    m_ProgramModeCommand[0] = 0;
+    m_ProgramModeCommand[1] = PICA_COMMAND_HEADER_MASK(REG_VSH_COM_MODE, 0x1);
 }
 
 // 0x00497804 slot 0x00

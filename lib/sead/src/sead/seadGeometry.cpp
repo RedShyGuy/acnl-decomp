@@ -11,7 +11,7 @@ inline f32 dot(const Vector3<f32>& a, const Vector3<f32>& b)
 } // namespace
 
 // 0x00560F34 | nintendogs:bytes [tier A]
-f32 sead::Geometry::calcSquaredDistancePointToSegment(const Vector3<f32>& point, const Segment<Vector3<f32>>& segment,
+f32 sead::Geometry::calcSquaredDistancePointToSegment(const Vector3<f32>& point, const Segment<Vector3<f32> >& segment,
                                                       f32* pT)
 {
     Vector3<f32> dir;

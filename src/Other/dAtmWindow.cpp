@@ -195,12 +195,12 @@ void AtmWindow::UpdateNumbers()
         result.Func312CD4(0, NUMBER_ARG_1, NUMBER_ARG_2, arg3);
         break;
     }
-    m_Numbers[0].SetText(&first);
-    m_Numbers[0].CommitText();
-    m_Numbers[1].SetText(&input);
-    m_Numbers[1].CommitText();
-    m_Numbers[2].SetText(&result);
-    m_Numbers[2].CommitText();
+    m_NumberText0.SetText(&first);
+    m_NumberText0.CommitText();
+    m_NumberText1.SetText(&input);
+    m_NumberText1.CommitText();
+    m_NumberText2.SetText(&result);
+    m_NumberText2.CommitText();
 }
 
 // 0x006CE15C In
@@ -306,27 +306,49 @@ void AtmWindow::SetupTexts()
     static const char* const s_TextNames[LINE_NUM][2] = {
         {"T_msg_00", "S_msg_00"}, {"T_msg_01", "S_msg_01"}, {"T_msg_02", "S_msg_02"},
     };
-    for (s32 i = 0; i < LINE_NUM; i++) {
-        nw::lyt::TextBox* text = m_Layout.FindTextBox(s_TextNames[i][0]);
+    {
+        nw::lyt::TextBox* text = m_Layout.FindTextBox(s_TextNames[0][0]);
         SetFlagVisible(text, true);
-        nw::lyt::TextBox* shadow = m_Layout.FindTextBox(s_TextNames[i][1]);
+        nw::lyt::TextBox* shadow = m_Layout.FindTextBox(s_TextNames[0][1]);
         SetFlagVisible(shadow, true);
-        m_Messages[i].SetTextBoxes(text, shadow);
+        m_MessageText0.SetTextBoxes(text, shadow);
     }
-    m_Numbers[0].SetTextBoxes(m_Layout.FindTextBox("T_9keta_00"), NULL);
-    m_Numbers[1].SetTextBoxes(m_Layout.FindTextBox("T_9keta_01"), NULL);
-    m_Numbers[2].SetTextBoxes(m_Layout.FindTextBox("T_9keta_02"), NULL);
-    m_Units[0].SetTextBoxes(m_Layout.FindTextBox("T_bel_00"), NULL);
-    m_Units[1].SetTextBoxes(m_Layout.FindTextBox("T_bel_01"), NULL);
-    m_Units[2].SetTextBoxes(m_Layout.FindTextBox("T_bel_02"), NULL);
+    {
+        nw::lyt::TextBox* text = m_Layout.FindTextBox(s_TextNames[1][0]);
+        SetFlagVisible(text, true);
+        nw::lyt::TextBox* shadow = m_Layout.FindTextBox(s_TextNames[1][1]);
+        SetFlagVisible(shadow, true);
+        m_MessageText1.SetTextBoxes(text, shadow);
+    }
+    {
+        nw::lyt::TextBox* text = m_Layout.FindTextBox(s_TextNames[2][0]);
+        SetFlagVisible(text, true);
+        nw::lyt::TextBox* shadow = m_Layout.FindTextBox(s_TextNames[2][1]);
+        SetFlagVisible(shadow, true);
+        m_MessageText2.SetTextBoxes(text, shadow);
+    }
+    m_NumberText0.SetTextBoxes(m_Layout.FindTextBox("T_9keta_00"), NULL);
+    m_NumberText1.SetTextBoxes(m_Layout.FindTextBox("T_9keta_01"), NULL);
+    m_NumberText2.SetTextBoxes(m_Layout.FindTextBox("T_9keta_02"), NULL);
+    m_UnitText0.SetTextBoxes(m_Layout.FindTextBox("T_bel_00"), NULL);
+    m_UnitText1.SetTextBoxes(m_Layout.FindTextBox("T_bel_01"), NULL);
+    m_UnitText2.SetTextBoxes(m_Layout.FindTextBox("T_bel_02"), NULL);
     script::WordFix<64> word;
-    for (s32 i = 0; i < LINE_NUM; i++) {
-        script::UiMgr::s_pInstance->Begin(NULL);
-        script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[i][index], 0);
-        script::UiMgr::s_pInstance->End();
-        m_Messages[i].SetText(&word);
-        m_Messages[i].CommitText();
-    }
+    script::UiMgr::s_pInstance->Begin(NULL);
+    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[0][index], 0);
+    script::UiMgr::s_pInstance->End();
+    m_MessageText0.SetText(&word);
+    m_MessageText0.CommitText();
+    script::UiMgr::s_pInstance->Begin(NULL);
+    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[1][index], 0);
+    script::UiMgr::s_pInstance->End();
+    m_MessageText1.SetText(&word);
+    m_MessageText1.CommitText();
+    script::UiMgr::s_pInstance->Begin(NULL);
+    script::UiMgr::s_pInstance->ReadWord(&word, "SYS_2D_UI", s_LineLabels[2][index], 0);
+    script::UiMgr::s_pInstance->End();
+    m_MessageText2.SetText(&word);
+    m_MessageText2.CommitText();
     // the values of the kind
     SvPlayer* player = SvGetCurrentPlayer();
     m_Wallet = GetBellsInPockets(&player->inventory);
@@ -403,12 +425,12 @@ void AtmWindow::SetupTexts()
     FitTextBox(m_Layout.FindTextBox("T_bel_00"), &word);
     FitTextBox(m_Layout.FindTextBox("T_bel_01"), &word);
     FitTextBox(m_Layout.FindTextBox("T_bel_02"), &unitBells);
-    m_Units[0].SetText(&word);
-    m_Units[0].CommitText();
-    m_Units[1].SetText(&word);
-    m_Units[1].CommitText();
-    m_Units[2].SetText(&unitBells);
-    m_Units[2].CommitText();
+    m_UnitText0.SetText(&word);
+    m_UnitText0.CommitText();
+    m_UnitText1.SetText(&word);
+    m_UnitText1.CommitText();
+    m_UnitText2.SetText(&unitBells);
+    m_UnitText2.CommitText();
     m_Layout.Animate();
 }
 

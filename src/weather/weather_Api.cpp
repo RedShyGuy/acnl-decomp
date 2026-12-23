@@ -1,4 +1,4 @@
-// The weather of the game (the ARM part; the save data part is in weather_TownThumb.cpp; all names are ours).
+// The weather of the game (the save data part is Thumb code in weather_TownThumb.cpp; all names are ours).
 #include "weather/weather_Api.h"
 
 #include "Bs/dBsWeatherPaper.h"

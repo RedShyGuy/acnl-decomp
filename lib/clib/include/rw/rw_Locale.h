@@ -4,6 +4,7 @@
 // the RTTI of the binary, the virtual functions are named after the C++ standard; all members and the other names
 // are ours. This header must not be used together with the headers of GCC's C++ library.
 
+#include <wchar.h>
 #include "types.h"
 #include "rw/rw_String.h"
 
@@ -390,13 +391,7 @@ protected:
     string m_Name;  // 0x14
 };
 
-// ---- codecvt
-
-struct __mbstate_t
-{
-    u32 m_State;
-    u32 _unknown4;
-};
+// ---- codecvt (__mbstate_t is the mbstate_t of ARMCC's <wchar.h>)
 
 struct codecvt_base
 {

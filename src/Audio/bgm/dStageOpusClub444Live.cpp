@@ -11,7 +11,7 @@ void audio::bgm::StageOpusClub444Live::Leave(stage::Name)
 // 0x00588D48
 void audio::bgm::StageOpusClub444Live::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_SHOP, m_ShopBgmId, 1, times);
 }
 

@@ -105,7 +105,7 @@ public:
     s32 GetBoneCount() const { return m_pData->boneCount; }
     ResBone GetBone(int index) const
     {
-        ut::ResDicPatricia dic = {m_pData->boneDic.To<ut::ResDicPatricia::Data>()};
+        ut::ResDicPatricia dic(m_pData->boneDic.To<ut::ResDicPatricia::Data>());
         return ResBone(dic.GetDataByIndex(index));
     }
     // the local transform of the bone at index (the game reads it; name is ours)

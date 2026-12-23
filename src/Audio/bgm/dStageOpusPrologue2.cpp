@@ -65,7 +65,7 @@ void audio::bgm::StageOpusPrologue2::EnterKeep()
 // 0x00588548
 void audio::bgm::StageOpusPrologue2::OnStart()
 {
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(KIND_STAGE, m_BgmId, 20, times);
 }
 

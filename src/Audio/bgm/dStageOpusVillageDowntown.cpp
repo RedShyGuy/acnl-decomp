@@ -256,7 +256,7 @@ void audio::bgm::StageOpusVillageDowntown::OnStart()
     if (m_pEvent != NULL && m_pEvent->StartRequest(m_Kind, m_BgmId)) {
         return;
     }
-    RequestMgr::Times times = {0, -1, 0};
+    RequestMgr::Times times(0, -1, 0);
     GetRequestMgr()->Request(m_Kind, m_BgmId, 20, times);
 }
 

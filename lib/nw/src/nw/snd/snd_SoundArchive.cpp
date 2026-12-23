@@ -160,18 +160,18 @@ nw::io::FileStream* nw::snd::SoundArchive::OpenExtStreamImpl(void* pBuffer, int 
     // a relative path: from the external file root
     const u32 pathLength = std::strlen(pExtFilePath);
     const u32 rootLength = std::strlen(m_ExtFileRoot);
-    if (rootLength + pathLength >= FILENAME_MAX) {
+    if (rootLength + pathLength >= FILE_NAME_MAX) {
         return NULL;
     }
-    char fullPath[FILENAME_MAX];
-    CopyString(fullPath, FILENAME_MAX, m_ExtFileRoot, rootLength + 1);
+    char fullPath[FILE_NAME_MAX];
+    CopyString(fullPath, FILE_NAME_MAX, m_ExtFileRoot, rootLength + 1);
     u32 count = pathLength + 1;
     const u32 length = std::strlen(fullPath);
-    if (length + count >= FILENAME_MAX) {
-        count = FILENAME_MAX - 1 - length;
+    if (length + count >= FILE_NAME_MAX) {
+        count = FILE_NAME_MAX - 1 - length;
     }
     std::strncat(fullPath, pExtFilePath, count);
-    fullPath[FILENAME_MAX - 1] = '\0';
+    fullPath[FILE_NAME_MAX - 1] = '\0';
     return OpenExtStream(pBuffer, bufferSize, fullPath, pCacheBuffer, cacheSize, priority);
 }
 
@@ -187,7 +187,7 @@ void nw::snd::SoundArchive::Initialize(internal::SoundArchiveFileReader* pFileRe
 void nw::snd::SoundArchive::SetExternalFileRoot(const char* pExtFileRoot)
 {
     u32 length = std::strlen(pExtFileRoot);
-    CopyString(m_ExtFileRoot, FILENAME_MAX, pExtFileRoot, length);
+    CopyString(m_ExtFileRoot, FILE_NAME_MAX, pExtFileRoot, length);
     if (pExtFileRoot[length - 1] != PATH_SEPARATOR) {
         m_ExtFileRoot[length] = PATH_SEPARATOR;
         ++length;

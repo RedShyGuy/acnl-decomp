@@ -4,22 +4,25 @@
 
 [![Project Completion](https://decomp.dev/RedShyGuy/acnl-decomp/0004000000086300.svg?mode=overview)](https://decomp.dev/RedShyGuy/acnl-decomp)
 
-Decompilation of **Animal Crossing: New Leaf - Welcome amiibo** (3DS, USA, version 1.5). The goal is C++ source that does what the original `code.bin` and CRO modules do, function by function. It is built with GCC (devkitARM); Nintendo's compiler (ARMCC 4.1) is **NOT** used, so functions are compared with the original by structure instead of byte for byte (see "Checking").
+Decompilation of **Animal Crossing: New Leaf - Welcome amiibo** (3DS, USA, version 1.5). The goal is C++ source that
+compiles to the original `code.bin` and CRO modules byte for byte. It is built with the compiler of the original,
+**ARMCC 4.1 [Build 1049]** (ARM C/C++ Compiler), and every function is compared with the original instruction by
+instruction (see "Matching").
 
 ## Roadmap
 
-The first step was to fully decompile any standard libraries used in ACNL.
-This includes nn, nw, pead, sead, mw, libms, imgdb, clib and cfl.
-All are "done"!
+The first step was to decompile the standard libraries used in ACNL: nn, nw, sead, pead, mw, libms, imgdb, asr, clib
+and cfl. Every known function of them is written; new functions found to belong to a library go there too.
 
-"done" means that every known function of that library is decompiled.
-If new functions are found that do belong to said library, they will also be decompiled.
-
-Next step is to decompile each game library one by one.
+Then the game itself: the main program (`src/`) and the CRO modules (`modules/`). The whole tree compiles with ARMCC;
+the work now is to make each function match the original byte for byte, while keeping the source clean (no tricks
+that only exist to get a match). [docs/armcc_roadmap.md](docs/armcc_roadmap.md) has the plan and
+[docs/matching.md](docs/matching.md) what the code generation of ARMCC tells about the source.
 
 ## Setup
 
-You need your own dump of the game. Nothing from the game is in this repository.
+You need your own dump of the game and your own copy of the compiler. Nothing from the game and nothing of the compiler
+is in this repository.
 
 1. Dump the game with GodMode9 and extract the decrypted ExeFS / RomFS (for example with GodMode9 itself or ctrtool).
 2. Turn `.code` into an ELF:
@@ -28,39 +31,48 @@ You need your own dump of the game. Nothing from the game is in this repository.
    - save the result as `orig/0004000000086300/code.elf`.
 3. Copy `romfs:/cro/*.cro` (plus `static.crs` / `static.crr`) to `orig/0004000000086300/cro/`.
 4. Install:
+   - ARMCC 4.1 [Build 1049] (`bin/armcc`, `bin/armasm` and its `include/` directory); its directory is passed as
+     `ARMCC_DIR` (CMake option or environment variable);
    - Python 3.10+;
-   - CMake 3.20+ and Ninja (both ship with CLion);
-   - [devkitARM](https://devkitpro.org), with devkitPro's PICA200 shader assembler `picasso` (part of the 3DS tools; the shaders of the libraries are picasso sources).
+   - CMake 3.20+ and Ninja;
+   - ARM binutils (`arm-none-eabi-objdump` and `arm-none-eabi-c++filt`, for example from
+     [devkitARM](https://devkitpro.org)) for the side by side diffs and demangled names;
+   - devkitPro's PICA200 shader assembler `picasso` (the shaders of the libraries are picasso sources).
 
 ## Building
 
 ```sh
-cmake -B build/gcc -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/devkitarm.cmake
-cmake --build build/gcc
-cmake --build build/gcc --target check      # compare every implemented function with the original
-cmake --build build/gcc --target progress   # done functions / bytes per library / game
+cmake -B build/armcc -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/armcc.cmake -DARMCC_DIR=<ARMCC installation>
+cmake --build build/armcc
+cmake --build build/armcc --target match      # compare every compiled function with the original
+cmake --build build/armcc --target progress   # matched functions / bytes per library / game
 ```
 
-`-DDECOMP_LINK=ON` adds the `code_elf` target, which links `code.elf` at the original addresses. It is expected to fail until enough code is decompiled. Every unit (each library, the game, each CRO module) is an object library, so `check` can compare functions one by one.
+Every unit (each library, the game, each CRO module) is an object library, so functions are compared one by one. The
+compiler options are those of the original as far as they are known, see
+[cmake/toolchains/armcc.cmake](cmake/toolchains/armcc.cmake). Thumb code is written like in the original: a file
+switches with `#pragma thumb` / `#pragma arm`, and files that are Thumb code only (`*Thumb.cpp`) are built with
+`--thumb`.
 
-Quick feedback without building: `python tools/decomp/syntax_check.py [path filter]`.
+## Matching
 
-## Checking
-
-GCC does not produce the instructions of the original compiler, so `check` ([tools/decomp/check.py](tools/decomp/check.py), [tools/decomp/fuzzy.py](tools/decomp/fuzzy.py)) compares what a compiler cannot choose:
-- called functions and their order (`memset` and `__rt_memclr` and other runtime helpers count as the same);
-- member accesses: offset from the object, width, signedness, load or store;
-- constants, strings and referenced addresses;
-- decisions and switch tables.
+[tools/decomp/match.py](tools/decomp/match.py) compares our objects with `orig/<version>/code.elf`:
 
 ```sh
-python tools/decomp/check.py
-python tools/decomp/check.py --function "oml::framework::Process::operator new(unsigned int)"
+python tools/decomp/match.py                                          # everything, writes build/armcc/match/results.json
+python tools/decomp/match.py --unit lib_nn                            # only some objects
+python tools/decomp/match.py --function "nn::os::CriticalSection::Enter()"   # side by side diff
+python tools/decomp/match.py --list differs --unit sead               # the functions with a status
 ```
 
-Scores of 0.97 and up are `equivalent`, 0.85 and up are `close`, the rest is `far`. With `--function` it lists what is missing or extra, for example `missing load w +0x8 / extra load h +0x8` for a member read with the wrong type. A high score is strong evidence, not proof: register use and instruction order are not compared. Functions written in assembly (the system call wrappers) are also compared byte for byte (status `match`).
+A function `match`es when every byte is the same and every relocation (call, address in a literal pool) goes to the
+same target as in the original. Other states: `reloc` (same code, a call or an address goes somewhere else), `differs`
+(same size, other code), `size`, `prefix` (the original continues: a function start is probably missing in
+symbols.json), `stub` (our body is still empty) and `unverified` (same bytes, but a target address is not known yet).
+A run over everything reports the functions that matched before and no longer do.
 
-The GCC options in [cmake/toolchains/devkitarm.cmake](cmake/toolchains/devkitarm.cmake) keep GCC's code close to the original's (no calloc / memset folding, blocks in source order, ...); after changing them configure again with `cmake --fresh`.
+[tools/decomp/permute.py](tools/decomp/permute.py) tries readable rewrites of functions that do not match yet (order of
+operands and statements, if/else the other way round, ...) and keeps a rewrite only when it makes the function match.
 
 ## Layout
 
@@ -68,33 +80,33 @@ The GCC options in [cmake/toolchains/devkitarm.cmake](cmake/toolchains/devkitarm
 include/            game headers (include/<prefix>/d<Class>.h, like the original dFoo.cpp names)
   Sv/               save data: SvGardenPlus, SvPlayer, SvNpc, SvTownData, ...  (docs/save_format.md)
 src/                game sources (src/<prefix>/d<Class>.cpp, src/anonymous/<original file>.cpp)
-lib/<library>/      nn (CTR-SDK), nw (NintendoWare), sead, pead, cfl, imgdb, libms, mw
+lib/<library>/      nn (CTR-SDK), nw (NintendoWare), sead, pead, cfl, imgdb, libms, mw, asr, clib (ARM C library)
   include/ src/
 modules/<Module>/   CRO modules (docs/cro.md); modules/_shared = classes used by several modules
 config/0004000000086300/
   symbols.json      every class (RTTI, vtables) and named function with source + tier
   modules/*.json    the same per CRO module
-  extracted_data.json  data blocks without source (firmware, tables): copied from your code.elf
-                    when code.elf is linked, never stored in the repository
+  extracted_data.json  data blocks without source (firmware): copied from your code.elf, never stored in the repository
   inputs/           raw inputs of the analysis (libgarden symbols, reference matches, hand names, ...)
 orig/0004000000086300/       your dump: code.elf, cro/*.cro  (ignored by git)
 ghidra/             symbols, data types and scripts for Ghidra (ghidra/README.md)
 tools/analysis/     binary analysis: RTTI, vtables, xrefs, CRO parsing, hand named symbols, disassembly
-tools/decomp/       check, score diff, progress, syntax check, linker script, data extraction, Ghidra export
-tools/build/        build steps (pica_build.py: picasso shader sources into C++ arrays)
-cmake/              toolchain (devkitarm) and build helpers
-docs/               naming.md, cro.md, save_format.md
+tools/decomp/       match, permute, progress, decomp.dev report, data extraction, Ghidra export
+tools/build/        build steps (pica_build.py: picasso shader sources into C++ arrays, message label enums)
+cmake/              toolchain (armcc) and build helpers
+docs/               naming.md, matching.md, armcc_roadmap.md, cro.md, save_format.md
+report/             the decomp.dev report (generated with tools/decomp/decompdev_report.py after a full match run)
 ```
 
 ## Workflow
 
 1. Pick a function. `python tools/decomp/progress.py --functions-csv build/functions.csv` lists them all with size and status.
-2. Read the original: in Ghidra (names and types: [ghidra/README.md](ghidra/README.md)) or with `python tools/analysis/disasm.py <start> <end>` (named calls and literals); `python tools/analysis/find_refs.py <address>` finds callers and users. Write the C++ in the existing empty body.
-3. Fix the return type: the stub declarations use `void` because mangled names don't contain it.
-4. Build and run `check`. A function is done when it is `equivalent`; `check --function "<name>"` shows what still differs.
-5. `python tools/decomp/score_diff.py` runs `check` and lists the scores that changed since its last run.
-
-The class headers and stubs were generated once from symbols.json. They are normal source files now: new classes and functions are written by hand.
+2. Read the original: in Ghidra (names and types: [ghidra/README.md](ghidra/README.md)) or with `python tools/analysis/disasm.py <start> <end>` (named calls and literals); `python tools/analysis/find_refs.py <address>` finds callers and users.
+3. Write the C++ so that it does what the original does, then build and run `match.py --function "<name>"`. The diff
+   shows where our code still differs; [docs/matching.md](docs/matching.md) collects what such differences usually mean
+   (a function in the wrong file, an inline function that is not inline, the order of statements, ...).
+4. A function is done when it matches. If a correct and clean source does not match, it stays as it is and the
+   reason goes into a comment; the source is never bent just to match.
 
 ## Naming
 

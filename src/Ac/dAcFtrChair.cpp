@@ -111,7 +111,7 @@ void AcFtrChair::UpdateSitDown()
     case SHAPE_2X1: {
         position = entry->target;
         nn::math::VEC3 offset(0.0f, 0.0f, entry->radius + FdInfo::UNIT_WORLD_SIZE_HALF_ZF);
-        ssys::ma::RotateY(&offset, math::Angle16{static_cast<u16>(entry->angle)});
+        ssys::ma::RotateY(&offset, math::Angle16::Make(static_cast<u16>(entry->angle)));
         position.x += offset.x;
         position.y += offset.y;
         position.z += offset.z;
@@ -184,7 +184,7 @@ void AcFtrChair::UpdateSitDown()
                 break;
             }
         }
-        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16{static_cast<u16>(entry->angle)}, side, isStrc);
+        PlayerStartFtrChairSitdownPrepare(&seat, math::Angle16::Make(static_cast<u16>(entry->angle)), side, isStrc);
         m_SitDownWait = 0;
     }
     if (isWaiting) {

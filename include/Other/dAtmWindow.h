@@ -35,7 +35,8 @@ public:
 
     // (inline in the owner)
     AtmWindow()
-        : m_Messages{21, 21, 21}, m_Numbers{12, 12, 12}, m_Units{16, 16, 16}, m_Kind(0), m_IsSetup(false), m_Wallet(0),
+        : m_MessageText0(21), m_MessageText1(21), m_MessageText2(21), m_NumberText0(12), m_NumberText1(12),
+          m_NumberText2(12), m_UnitText0(16), m_UnitText1(16), m_UnitText2(16), m_Kind(0), m_IsSetup(false), m_Wallet(0),
           m_Input(0), m_Max(0), m_Value(0)
     {
     }
@@ -88,9 +89,16 @@ public:
     ssys::ma::lyt::Animation m_InAnim;              // 0x3B8 atm_win_in
     ssys::ma::lyt::Animation m_OutAnim;             // 0x3E0 atm_win_out
     ssys::ma::lyt::Animation m_ColorAnim;           // 0x408 atm_win_Clr_* (B00_txt_color)
-    script::RenderGarden m_Messages[LINE_NUM];      // 0x430 T_msg_nn / S_msg_nn
-    script::RenderGarden m_Numbers[LINE_NUM];       // 0x67C T_9keta_nn
-    script::RenderGarden m_Units[LINE_NUM];         // 0x8C8 T_bel_nn
+    // the texts (single members: the original constructs and destroys each one by itself)
+    script::RenderGarden m_MessageText0;            // 0x430 T_msg_00 / S_msg_00
+    script::RenderGarden m_MessageText1;            // 0x4F4 T_msg_01 / S_msg_01
+    script::RenderGarden m_MessageText2;            // 0x5B8 T_msg_02 / S_msg_02
+    script::RenderGarden m_NumberText0;             // 0x67C T_9keta_00
+    script::RenderGarden m_NumberText1;             // 0x740 T_9keta_01
+    script::RenderGarden m_NumberText2;             // 0x804 T_9keta_02
+    script::RenderGarden m_UnitText0;               // 0x8C8 T_bel_00
+    script::RenderGarden m_UnitText1;               // 0x98C T_bel_01
+    script::RenderGarden m_UnitText2;               // 0xA50 T_bel_02
     u8 m_Kind;                                      // 0xB14 Kind
     bool m_IsSetup;                                 // 0xB15
     u8 _paddingB16[2];                              // 0xB16
@@ -101,9 +109,9 @@ public:
 };
 ASSERT_OFFSET(AtmWindow, m_Reader, 0x24);
 ASSERT_OFFSET(AtmWindow, m_ColorAnim, 0x408);
-ASSERT_OFFSET(AtmWindow, m_Messages, 0x430);
-ASSERT_OFFSET(AtmWindow, m_Numbers, 0x67C);
-ASSERT_OFFSET(AtmWindow, m_Units, 0x8C8);
+ASSERT_OFFSET(AtmWindow, m_MessageText0, 0x430);
+ASSERT_OFFSET(AtmWindow, m_NumberText0, 0x67C);
+ASSERT_OFFSET(AtmWindow, m_UnitText0, 0x8C8);
 ASSERT_OFFSET(AtmWindow, m_Kind, 0xB14);
 ASSERT_OFFSET(AtmWindow, m_Value, 0xB24);
 ASSERT_SIZE(AtmWindow, 0xB28);

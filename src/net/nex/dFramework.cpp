@@ -461,7 +461,8 @@ bool net::nex::Framework::GetFriendCode(const nn::pia::StationId* stationId, u64
 {
     if (IsLocal() && m_State > LOGGED_IN) {
         Command::Param param;
-        param.friendCode.stationId = *stationId;
+        param.friendCode.stationIdLow = stationId->m_Low;
+        param.friendCode.stationIdHigh = stationId->m_High;
         param.friendCode.friendCode = friendCode;
         return ProcessCommand(Command::GET_FRIEND_CODE, &param);
     }
