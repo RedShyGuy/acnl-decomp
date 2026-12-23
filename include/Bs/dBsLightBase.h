@@ -11,8 +11,8 @@ class BsLightBase : public ::Base
 {
 public:
     BsLightBase() : m_SceneIndex(0) {} // 0x001C2D20
-    virtual ~BsLightBase(); // 0x001C2D50 slot 0x00 | slot vf_0x00 of oml::framework::Process
     // 0x001C2D40 slot 0x04 | slot vf_0x04 of oml::framework::Process (deleting dtor)
+    virtual ~BsLightBase() {} // 0x001C2D50 slot 0x00 | slot vf_0x00 of oml::framework::Process
     virtual oml::framework::Result Initialize(); // 0x005220B8 slot 0x0C | slot vf_0x0C of oml::framework::Process
     virtual oml::framework::Result Finalize(); // 0x005220D8 slot 0x18 | slot vf_0x18 of oml::framework::Process
     virtual oml::framework::Result Calc(); // 0x005220C4 slot 0x24 | slot vf_0x24 of oml::framework::Process

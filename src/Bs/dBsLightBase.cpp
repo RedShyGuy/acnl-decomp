@@ -3,13 +3,6 @@
 // 0x00950574
 const char* BsLightBase::s_Name = "謎の光";
 
-// 0x001C2D50
-// 0x001C2D40 (deleting dtor)
-BsLightBase::~BsLightBase()
-{
-    // empty (in the original too)
-}
-
 // 0x005220B8 slot 0x0C
 oml::framework::Result BsLightBase::Initialize()
 {

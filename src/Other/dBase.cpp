@@ -3,13 +3,6 @@
 // The Can... functions call a function that only returns true, the Handle... functions fall into the ones of Process
 // (in the original the calls are replaced by their only instruction or a nop).
 
-// 0x00316FA8 slot 0x00 (name after libgarden)
-// 0x0052A478 (deleting dtor)
-Base::~Base()
-{
-    // (only the base is destroyed)
-}
-
 // 0x0052A438 slot 0x08 (name after libgarden)
 bool Base::CanInitialize() const
 {

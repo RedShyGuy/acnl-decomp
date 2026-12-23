@@ -21,8 +21,8 @@ class Base : public ::oml::framework::Process
 {
 public:
     Base() {} // 0x0052A460 (name after the RTTI)
-    virtual ~Base(); // 0x00316FA8 slot 0x00 | libgarden
     // 0x0052A478 slot 0x04 (deleting dtor)
+    virtual ~Base() {} // 0x00316FA8 slot 0x00 | libgarden
     virtual bool CanInitialize() const; // 0x0052A438 slot 0x08 | libgarden
     virtual void HandleInitializationResult(oml::framework::Result result); // 0x00521610 slot 0x10 | libgarden
     virtual bool CanFinalize() const; // 0x0052A44C slot 0x14 | libgarden

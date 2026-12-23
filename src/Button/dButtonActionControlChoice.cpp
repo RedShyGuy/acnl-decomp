@@ -167,9 +167,3 @@ ButtonActionControlChoice::ButtonActionControlChoice() : m_PlayTouchSound(false)
 {
 }
 
-// 0x0033F720 slot 0x00 | slot vf_0x00 of ssys::st::List
-// 0x0033F6E8 (deleting dtor)
-ButtonActionControlChoice::~ButtonActionControlChoice()
-{
-    // empty (in the original too)
-}

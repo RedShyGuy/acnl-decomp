@@ -91,6 +91,21 @@ class Names:
         self.by_source, self.empty_bodies, self.deleting = addresses.source_addresses()
         self.variables = addresses.source_variables()
         self.cache = {}
+        self.classes = {addresses.norm(c['name']): c for c in self.db.get('classes', [])}
+
+    def class_data(self, name, mem, vptr_offset=8):
+        """the original addresses of a vtable (every copy ARMCC made; vptr_offset is the place of the primary vptr in
+        our vtable: with virtual bases their offsets come before offset_to_top), of a typeinfo object or of a typeinfo
+        name of a class of symbols.json (empty if the name is none of these)"""
+        m = re.match(r'(vtable|typeinfo name|typeinfo) for (.+)$', name)
+        cls = self.classes.get(addresses.norm(m.group(2))) if m else None
+        if cls is None:
+            return set()
+        if m.group(1) == 'vtable':
+            return {int(str(vt['vptr']), 0) - vptr_offset for vt in cls.get('vtables', [])
+                    if int(str(vt.get('offset_to_top', 0)), 0) == 0}
+        typeinfo = int(str(cls['typeinfo']), 0)
+        return {typeinfo} if m.group(1) == 'typeinfo' else {mem.u32(typeinfo + 4)}
 
     def demangle(self, symbol):
         return self.demangled.get(symbol, symbol)
@@ -162,9 +177,98 @@ class Matcher:
             for f in o.functions:
                 self.bodies.setdefault(f.symbol, f)
         self.names = Names(version, symbols)
+        self.vptrs = None
 
     def words(self, function):
         return struct.unpack_from(f'<{len(function.data) // 4}I', function.data)
+
+    def item_starts(self, obj, index):
+        """the places in section index that our object refers to (literals of its functions and data): a constant
+        without a name ends where the next one starts"""
+        key = ('items', index)
+        if key not in obj.bases:
+            starts = set()
+            for section in obj.elf.sections:
+                if not section.data:
+                    continue
+                for o, t, x in obj.elf.relocations(section):
+                    s = obj.elf.symbols[x]
+                    if s.shndx == index and t in (R_ABS32, R_REL32) and o + 4 <= len(section.data):
+                        starts.add(s.value + struct.unpack_from('<i', section.data, o)[0])
+            obj.bases[key] = sorted(starts)
+        return obj.bases[key]
+
+    def data_matches(self, obj, index, start, actual, depth=0):
+        """(True / False / None) whether the constant of ours at start of section index is the original's at actual:
+        its bytes, and for each word that our object relocates, the target"""
+        section = obj.elf.sections[index]
+        starts = self.item_starts(obj, index)
+        following = bisect.bisect_right(starts, start)
+        end = starts[following] if following < len(starts) else len(section.data)
+        if not self.mem.valid(actual) or not self.mem.valid(actual + end - start - 1):
+            return None
+        theirs = self.original(actual, end - start)
+        relocs = {o: (t, x) for o, t, x in obj.elf.relocations(section) if start <= o < end}
+        unknown = False
+        o = start
+        while o < end:
+            if o in relocs:
+                t, x = relocs[o]
+                if t not in (R_ABS32,) or o + 4 > end or depth > 2:
+                    return None
+                symbol = obj.elf.symbols[x]
+                addend = struct.unpack_from('<i', section.data, o)[0]
+                word = struct.unpack_from('<I', theirs, o - start)[0]
+                target = self.symbol_address(obj, symbol)
+                if symbol.type == elf32.STT_SECTION and target is None and obj.elf.sections[symbol.shndx].name.startswith('.const'):
+                    ok = self.data_matches(obj, symbol.shndx, symbol.value + addend, word, depth + 1)
+                elif target is None:
+                    ok = None
+                elif symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
+                    ok = (target + addend) & ~1 == word & ~1
+                else:
+                    ok = (target + addend) & 0xFFFFFFFF == word
+                if ok is False:
+                    return False
+                unknown |= ok is None
+                o += 4
+                continue
+            if section.data[o] != theirs[o - start]:
+                return False
+            o += 1
+        return None if unknown else True
+
+    def pmf_matches(self, obj, index, start, actual):
+        """whether ours at start of section index is a member function pointer {function, 0} and the original's at
+        actual is the same"""
+        section = obj.elf.sections[index]
+        if start < 0 or start + 8 > len(section.data) or not self.mem.valid(actual) or not self.mem.valid(actual + 7):
+            return False
+        relocs = {o: (t, x) for o, t, x in obj.elf.relocations(section) if start <= o < start + 8}
+        if set(relocs) != {start} or relocs[start][0] != R_ABS32:
+            return False
+        symbol = obj.elf.symbols[relocs[start][1]]
+        target = self.symbol_address(obj, symbol)
+        if symbol.type != elf32.STT_FUNC or target is None:
+            return False
+        addend, adjustment = struct.unpack_from('<iI', section.data, start)
+        word, theirs = struct.unpack_from('<II', self.original(actual, 8))
+        return adjustment == 0 and theirs == 0 and (target + addend) & ~1 == word & ~1
+
+    def vptr_offset(self, symbol):
+        """the place of the primary vptr in our vtable symbol: behind its first typeinfo word (8 without virtual bases)"""
+        if self.vptrs is None:
+            self.vptrs = {}
+            for o in self.objects:
+                for s in o.elf.symbols:
+                    if not (s.name.startswith('_ZTV') and s.shndx and s.size) or s.name in self.vptrs:
+                        continue
+                    section = o.elf.sections[s.shndx]
+                    typeinfo = [off - s.value for off, _, x in o.elf.relocations(section)
+                                if s.value <= off < s.value + s.size and o.elf.symbols[x].name.startswith('_ZTI')]
+                    if typeinfo:
+                        self.vptrs[s.name] = min(typeinfo) + 4
+        return self.vptrs.get(symbol, 8)
 
     def section_base(self, obj, index):
         """the original address of a section, from the variables in it whose address is known (or, for code, from
@@ -292,6 +396,23 @@ class Matcher:
                     end = next((o + 2 for o in range(start, len(data) - 1, 2) if data[o] == 0 and data[o + 1] == 0), None)
                     if end is not None and not any(start <= o < end for o, _, _ in obj.elf.relocations(section)):
                         return self.original(actual, end - start) == data[start:end], name
+            if (symbol.type == elf32.STT_SECTION and 0 < symbol.shndx < len(obj.elf.sections)
+                    and obj.elf.sections[symbol.shndx].name.startswith('.constdata')
+                    and obj.elf.sections[symbol.shndx].data
+                    and any(True for _ in obj.elf.relocations(obj.elf.sections[symbol.shndx]))):
+                # a constant of ours without a name that holds addresses (a table of member function pointers):
+                # the same bytes and targets as at the original's literal (it ends where our object refers to the next
+                # place of the section, which can take in more than the constant: then the place decides, below)
+                if self.data_matches(obj, symbol.shndx, symbol.value + addend, actual):
+                    return True, name
+                # a member function pointer {function, adjustment 0}: ARMCC orders such constants by their first use,
+                # so the one at the literal is compared on its own
+                if self.pmf_matches(obj, symbol.shndx, symbol.value + addend, actual):
+                    return True, name
+            if target is None and symbol.name:
+                candidates = self.names.class_data(name, self.mem, self.vptr_offset(symbol.name))
+                if candidates:
+                    return any((c + addend) & 0xFFFFFFFF == actual for c in candidates), name
             if target is not None:
                 if symbol.type == elf32.STT_FUNC or self.mem.in_text(target):
                     actual &= ~1                # (bit 0: Thumb code)

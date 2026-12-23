@@ -66,6 +66,7 @@ def _split_signature(sig):
     sig = re.sub(r'^extern\s+"C"\s+', '', sig)        # a C function defined with its linkage
     sig = re.sub(r'(?<=>)\s+(?=>)', '', sig)          # "X<Y<Z> >" (demangler) == "X<Y<Z>>"
     sig = re.sub(r'\s*\bnoexcept$', '', sig)            # a definition with noexcept (not in the mangled name)
+    sig = re.sub(r'\s*\bthrow\s*\([^()]*\)', '', sig)   # an exception specification (not in the mangled name)
     sig = re.sub(r'\s*\b(?:override|final)\b', '', sig)  # an inline override in a header ("f() const override { }")
     const =sig.endswith(' const') or sig.endswith(')const')
     if const:
@@ -586,7 +587,7 @@ def header_addresses():
                         stmt = ''
                 # the signature line of an inline function over several lines:
                 # "virtual int f(int x) const // 0x..." (the body follows; also "f() override // 0x...")
-                sig_line = re.search(r'\)\s*(?:const\s*)?(?:(?:override|final)\s*)*$', st) and \
+                sig_line = re.search(r'\)\s*(?:const\s*)?(?:throw\s*\([^()]*\)\s*)?(?:(?:override|final)\s*)*$', st) and \
                     (pending_address is not None or re.match(r'\s*0x[0-9A-Fa-f]{8}', comment))
                 if st.endswith(';') or st.endswith(':') or one_line or sig_line:
                     decl, stmt = (one_line or stmt.strip().rstrip(';')), ''

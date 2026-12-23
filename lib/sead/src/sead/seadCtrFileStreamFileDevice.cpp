@@ -35,13 +35,6 @@ sead::CtrFileStreamFileDevice::CtrFileStreamFileDevice(const SafeStringBase<char
 {
 }
 
-// 0x0054CB40 slot 0x00
-// 0x0054CB30 (deleting dtor)
-sead::CtrFileStreamFileDevice::~CtrFileStreamFileDevice()
-{
-    // (only the bases are destroyed)
-}
-
 // 0x0074DF48 slot 0x24 | nintendogs:bytes-fuzzy
 bool sead::CtrFileStreamFileDevice::doIsAvailable_() const
 {

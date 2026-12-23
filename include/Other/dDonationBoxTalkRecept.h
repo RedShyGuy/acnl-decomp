@@ -28,8 +28,10 @@ public:
     static const u32 NET_STATE_DONATION_BOX = netgame::STATE_DONATION_BOX;
 
     explicit DonationBoxTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
-    virtual ~DonationBoxTalkRecept(); // 0x00328694 slot 0x00 | slot vf_0x00 of script::ITalkRecept
+    // 0x00773C78 (thunk)
+    // 0x00773C64 (deleting thunk)
     // 0x00328684 slot 0x04 | slot vf_0x04 of script::ITalkRecept (deleting dtor)
+    virtual ~DonationBoxTalkRecept() {} // 0x00328694 slot 0x00 | slot vf_0x00 of script::ITalkRecept
     void GetVoices(sead::CheckedArray<u8, 4>* voices); // 0x007258A4 slot 0xF8
     void BeginTalk(); // 0x00328660 slot 0x100
     void SetupTalk(); // 0x003285F0 slot 0x104

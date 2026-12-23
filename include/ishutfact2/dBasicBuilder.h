@@ -24,7 +24,8 @@ public:
         : FieldBuilder(field), m_pRandom(random), m_pTourData(tourData)
     {
     }
-    ~BasicBuilder();
+    // 0x001BA61C (deleting dtor)
+    ~BasicBuilder() {} // 0x00201150 slot 0x00
 
     void SetupBlocks();
     void SetupHeights();

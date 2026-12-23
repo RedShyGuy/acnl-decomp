@@ -9,15 +9,6 @@
 #include "script/dStrSpNpcNameLabel.h"
 #include "stage/stage_Extern.h"
 
-// 0x00328694 slot 0x00 | slot vf_0x00 of script::ITalkRecept
-// 0x00328684 (deleting dtor)
-// 0x00773C78 (thunk)
-// 0x00773C64 (deleting thunk)
-DonationBoxTalkRecept::~DonationBoxTalkRecept()
-{
-    // empty (in the original too)
-}
-
 // 0x007258A4 slot 0xF8
 void DonationBoxTalkRecept::GetVoices(sead::CheckedArray<u8, 4>* voices)
 {

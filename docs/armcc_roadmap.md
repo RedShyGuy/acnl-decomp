@@ -82,9 +82,10 @@ plus `--thumb` for the `*Thumb.cpp` files. This is the decomp.me preset with the
 - Done when: every file compiles and all size / offset asserts hold.
 
 ### Phase 2: remove what was only there for GCC
-- `DECOMP_NOINLINE` (3119), `DECOMP_ALWAYS_INLINE` (1283), `DECOMP_EMIT_COPY` (1037) and `DECOMP_NOIPA` (200): with
-  ARMCC the inlining follows from the source and from which file a function is in. Remove them, measure, and put
-  back only what the original demonstrably needs.
+- Done: the inlining macros of the GCC build (`DECOMP_NOINLINE`, `DECOMP_ALWAYS_INLINE`, `DECOMP_EMIT_COPY`,
+  `DECOMP_NOIPA`) are gone. No attribute that forces or prevents inlining comes back: with ARMCC the inlining follows
+  from the source alone (inline definitions in headers, which file a function is in, the order of the definitions;
+  see `docs/matching.md`).
 - Tables that were moved to files of their own so that GCC would not fold them go back.
 - Settle the flags per library with the full tree.
 - Done when: a first complete baseline of matching functions and bytes exists.

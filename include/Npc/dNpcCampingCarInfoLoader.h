@@ -248,8 +248,8 @@ public:
     };
 
     NpcCampingCarInfoLoader() : m_InfoState(STATE_NONE) {} // 0x00335A80
-    virtual ~NpcCampingCarInfoLoader(); // 0x00335AB0 slot 0x00
     // 0x00335AA0 slot 0x04 (deleting dtor)
+    virtual ~NpcCampingCarInfoLoader() {} // 0x00335AB0 slot 0x00
 
     // stops the loading (true: nothing to wait for)
     bool Cancel(); // 0x003358DC

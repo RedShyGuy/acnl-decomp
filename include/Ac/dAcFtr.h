@@ -675,7 +675,7 @@ public:
     void SetLightOn(bool isOn, bool keepPrevious); // 0x00577EF8
 
     // a cleared block of the work pool of BsFtrMgr (without BsFtrMgr: the memory of Process)
-    static void* operator new(size_t size); // 0x005782F8
+    static void* operator new(size_t size) throw(); // 0x005782F8
     // (inline in the deleting destructor of AcFtr; the derived classes and the thunks call the copy)
     static void operator delete(void* p); // 0x005782C0
 

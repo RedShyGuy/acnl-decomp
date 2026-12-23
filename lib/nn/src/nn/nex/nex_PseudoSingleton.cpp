@@ -23,12 +23,5 @@ nn::nex::PseudoSingleton::PseudoSingleton(u32 kind) : InstanceControl(kind, GetC
     // nothing to do: the members and bases are destroyed / constructed by the compiler
 }
 
-// 0x00378640
-// 0x0037AF94 (deleting dtor)
-nn::nex::PseudoSingleton::~PseudoSingleton()
-{
-    // nothing to do: the members and bases are destroyed / constructed by the compiler
-}
-
 } // namespace nex
 } // namespace nn

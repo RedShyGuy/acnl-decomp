@@ -33,8 +33,10 @@ public:
         return &s_TypeInfo;
     }
     // (the original falls into the destructor of ControllerWrapperBase with a nop)
-    virtual ~ControllerWrapper(); // 0x0054B2C0 slot 0x08
+    // 0x00776450 (thunk 308)
+    // 0x0077643C (deleting thunk 308)
     // 0x00548E4C slot 0x0C (deleting dtor)
+    virtual ~ControllerWrapper() {} // 0x0054B2C0 slot 0x08
     virtual void calc(u32 prevHold, bool prevPointerOn); // 0x00548CA0 slot 0x10
 
     // the order of padBitMax pad bits (at most 32; the bits of the stick crosses only with

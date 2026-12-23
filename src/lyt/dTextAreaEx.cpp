@@ -190,9 +190,3 @@ lyt::TextAreaEx::TextAreaEx(u32 unknown, s32 priority, sead::Heap* heap)
 {
 }
 
-// 0x0050C44C slot 0x00 (falls into ~TextArea)
-// 0x005019EC (deleting dtor)
-lyt::TextAreaEx::~TextAreaEx()
-{
-    // (only the base is destroyed)
-}

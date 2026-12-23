@@ -60,13 +60,6 @@ bool NpcCampingCarInfoLoader::LoadForNpc(u16 npcId, sead::Heap* heap, u32 unused
     return Load(model, heap, unused);
 }
 
-// 0x00335AB0 slot 0x00
-// 0x00335AA0 (deleting dtor)
-NpcCampingCarInfoLoader::~NpcCampingCarInfoLoader()
-{
-    // empty (in the original too)
-}
-
 // (in the collection area 0x725xxx; called from the Thumb code through the veneer 0x0030A1A0)
 // 0x00725244 (name is ours)
 char* GetCampingCarInfoModelName(NpcCampingCarInfo* info)

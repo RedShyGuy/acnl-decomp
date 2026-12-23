@@ -12,8 +12,8 @@ class SpotFragmentLight : public ::g3d::FragmentLight
 public:
     // (inline)
     SpotFragmentLight() {}
-    virtual ~SpotFragmentLight(); // 0x004F0174 slot 0x00
     // 0x004F0150 (deleting dtor)
+    virtual ~SpotFragmentLight() {} // 0x004F0174 slot 0x00
     // a spot light pointing down and to the side, at the origin, attenuated from 0 to 1000; always true
     bool Initialize(nw::os::IAllocator* allocator); // 0x004F00B0 slot 0x14
 };

@@ -99,7 +99,7 @@ public:
 
     // (module) from the mannequin heap of BsFtrMgr (cleared), without BsFtrMgr from the process memory; the deleting
     // destructor frees there
-    static void* operator new(size_t size); // 0x00150768 (ModuleFtr.cro +0x00CE54)
+    static void* operator new(size_t size) throw(); // 0x00150768 (ModuleFtr.cro +0x00CE54)
 
     void vf_0x50(u8 message, netgame::PlayerNo player);              // ModuleFtr.cro +0x00CC20 slot 0x50
     // builds the parts and registers the mannequin in s_Mannequins

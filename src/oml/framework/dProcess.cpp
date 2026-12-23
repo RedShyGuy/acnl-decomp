@@ -126,7 +126,7 @@ void oml::framework::Process::Destroy(Process* process)
 }
 
 // 0x0052A488 | libgarden [tier A]
-void* oml::framework::Process::operator new(size_t size)
+void* oml::framework::Process::operator new(size_t size) throw()
 {
     void* p = ::operator new[](size, std::nothrow);
     if (p != NULL) {

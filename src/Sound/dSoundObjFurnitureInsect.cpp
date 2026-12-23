@@ -11,13 +11,6 @@ SoundObjFurnitureInsect::SoundObjFurnitureInsect() : m_IsSinging(false)
 {
 }
 
-// 0x002D3158
-// 0x00335B88 (deleting dtor)
-SoundObjFurnitureInsect::~SoundObjFurnitureInsect()
-{
-    // (only the base is destroyed)
-}
-
 // 0x00335AB4
 void SoundObjFurnitureInsect::Update(const nn::math::VEC3* world, const nn::math::VEC3* relative, f32 frame)
 {

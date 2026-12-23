@@ -12,8 +12,8 @@ class PointFragmentLight : public ::g3d::FragmentLight
 public:
     // (inline)
     PointFragmentLight() {}
-    virtual ~PointFragmentLight(); // 0x004F0978 slot 0x00
     // 0x004F0954 (deleting dtor)
+    virtual ~PointFragmentLight() {} // 0x004F0978 slot 0x00
     // a point light at the origin; always true
     bool Initialize(nw::os::IAllocator* allocator); // 0x004F0904 slot 0x14
 };

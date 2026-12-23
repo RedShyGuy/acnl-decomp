@@ -22,11 +22,4 @@ bool g3d::DirectionalFragmentLight::Initialize(nw::os::IAllocator* allocator)
     return true;
 }
 
-// 0x004F0F28 slot 0x00
-// 0x004F0F04 (deleting dtor)
-g3d::DirectionalFragmentLight::~DirectionalFragmentLight()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace g3d

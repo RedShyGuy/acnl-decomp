@@ -26,8 +26,8 @@ public:
     };
 
     explicit CtrFileStreamFileDevice(const SafeStringBase<char>& driveName); // 0x00125C5C (name is ours)
-    virtual ~CtrFileStreamFileDevice(); // 0x0054CB40 slot 0x00
     // 0x0054CB30 slot 0x04 (deleting dtor)
+    virtual ~CtrFileStreamFileDevice() {} // 0x0054CB40 slot 0x00
     // whether the class is the one of typeInfo or derives from it (the second copy is from the vtable of the game's
     // PatchFileDevice)
     // 0x0071CB04 (copy)

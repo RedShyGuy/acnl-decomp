@@ -15,8 +15,8 @@ class PseudoSingleton : public ::nn::nex::InstanceControl
 public:
     explicit PseudoSingleton(u32 kind); // 0x0037AF48
     // (only a nop in the original that falls into ~InstanceControl)
-    virtual ~PseudoSingleton(); // 0x00378640 slot 0x00
     // 0x0037AF94 slot 0x04 (deleting dtor)
+    virtual ~PseudoSingleton() {} // 0x00378640 slot 0x00
 
     // (inline)
     static u32 GetCurrentContext()

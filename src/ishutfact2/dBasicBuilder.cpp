@@ -4,13 +4,6 @@
 #include "Sv/dSvBgName.h"
 
 namespace ishutfact2 {
-// 0x00201150 slot 0x00
-// 0x001BA61C (deleting dtor)
-ishutfact2::BasicBuilder::~BasicBuilder()
-{
-    // empty (in the original too)
-}
-
 // 0x001BA3F0 slot 0x08 (name is ours)
 void ishutfact2::BasicBuilder::SetupBlocks()
 {

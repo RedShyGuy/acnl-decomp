@@ -78,14 +78,6 @@ sead::ControllerWrapper::ControllerWrapper() : ControllerWrapperBase()
     std::memcpy(mPadConfig, s_DefaultPadConfig, sizeof(mPadConfig));
 }
 
-// 0x0054B2C0 slot 0x08
-// 0x00548E4C (deleting dtor)
-// 0x00776450 (thunk 308)
-// 0x0077643C (deleting thunk 308)
-sead::ControllerWrapper::~ControllerWrapper()
-{
-    // empty (in the original too)
-}
 } // namespace sead
 
 // the type information of the classes below ControllerWrapperBase

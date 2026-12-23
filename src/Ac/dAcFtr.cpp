@@ -206,7 +206,7 @@ nn::math::VEC3* g_FtrShapeCornerTable[AcFtr::SHAPE_NUM] = {
 // 0x00784318 (static initializer)
 
 // 0x005782F8
-void* AcFtr::operator new(size_t size)
+void* AcFtr::operator new(size_t size) throw()
 {
     if (BsFtrMgr::s_pInstance != NULL) {
         const u32 blockSize = BsFtrMgr::GetWorkPool()->m_BlockSize;

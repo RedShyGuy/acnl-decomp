@@ -12,13 +12,6 @@ AcSimpleTalkBase::AcSimpleTalkBase(ObjTalkRecept* recept) : m_pRecept(recept), m
 {
 }
 
-// 0x002A8B6C slot 0x00
-// 0x002A8B5C (deleting dtor)
-AcSimpleTalkBase::~AcSimpleTalkBase()
-{
-    // empty (in the original too)
-}
-
 // 0x002A8A90 slot 0x24
 oml::framework::Result AcSimpleTalkBase::Calc()
 {

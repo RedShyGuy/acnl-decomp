@@ -26,15 +26,6 @@ NpcSpTalkRecept::NpcSpTalkRecept() : NpcTalkRecept(NULL), m_Name(-1), m_Voice(0)
 {
 }
 
-// 0x0029E750 slot 0x00
-// 0x0029E740 (deleting dtor)
-// 0x00773964 (thunk)
-// 0x00773950 (deleting thunk)
-NpcSpTalkRecept::~NpcSpTalkRecept()
-{
-    // (only the members are destroyed)
-}
-
 // 0x0071C8E0 slot 0x118
 u8 NpcSpTalkRecept::GetVoice()
 {

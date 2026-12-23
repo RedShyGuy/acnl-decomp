@@ -15,7 +15,7 @@
 template <>
 oml::framework::Process* oml::framework::Process::Create<BsRoot>();
 template <>
-oml::framework::Process* oml::framework::Process::Create<ScStage>(); // 0x007F31BC
+oml::framework::Process* oml::framework::Process::Create<ScStage>();
 template <>
 oml::framework::Process* oml::framework::Process::Create<ScStageMiniGame0>(); // 0x007F03F0
 template <>

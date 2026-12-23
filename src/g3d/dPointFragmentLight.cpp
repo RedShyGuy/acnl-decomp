@@ -14,11 +14,4 @@ bool g3d::PointFragmentLight::Initialize(nw::os::IAllocator* allocator)
     return true;
 }
 
-// 0x004F0978 slot 0x00
-// 0x004F0954 (deleting dtor)
-g3d::PointFragmentLight::~PointFragmentLight()
-{
-    // (only the base is destroyed)
-}
-
 } // namespace g3d

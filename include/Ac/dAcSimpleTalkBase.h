@@ -27,8 +27,8 @@ public:
     };
 
     explicit AcSimpleTalkBase(ObjTalkRecept* recept); // 0x002A8B2C
-    virtual ~AcSimpleTalkBase(); // 0x002A8B6C slot 0x00
     // 0x002A8B5C slot 0x04 (deleting dtor)
+    virtual ~AcSimpleTalkBase() {} // 0x002A8B6C slot 0x00
     // the talk of the frame (ObjTalkRecept::Update)
     oml::framework::Result Calc(); // 0x002A8A90 slot 0x24
     // FLAG_TALKABLE

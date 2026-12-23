@@ -56,14 +56,11 @@ public:
     void StopSelf(); // 0x00520B5C | libgarden [tier A]
     // the factory of a process class (name after libgarden; the instances are in the code of the classes)
     template <typename T>
-    static Process* Create()
-    {
-        return new T();
-    }
+    static Process* Create();
     // destroys a process (deleting destructor)
     static void Destroy(Process* process); // 0x005251F0 | libgarden [tier A]
-    // memory of the nothrow operator new[], cleared
-    static void* operator new(size_t size); // 0x0052A488 | libgarden [tier A]
+    // memory of the nothrow operator new[], cleared (NULL when there is none: new tests the result)
+    static void* operator new(size_t size) throw(); // 0x0052A488 | libgarden [tier A]
     static void operator delete(void* p); // 0x00313B24 | libgarden [tier A]
 
     // (names are ours) the class index, the argument and the type of the ProcessManager
@@ -90,5 +87,14 @@ public:
     u8 m_Type;                          // 0x12 given to CreateProcess (libgarden: m_Param2)
 };
 ASSERT_SIZE(Process, 0x14);
+
+// (defined outside the class: ARMCC emits an explicit instantiation of a member template only then, and the
+// instances are explicit instantiations in the sources of the classes)
+template <typename T>
+Process* Process::Create()
+{
+    return new T();
+}
+
 } // namespace framework
 } // namespace oml

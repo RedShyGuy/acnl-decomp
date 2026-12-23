@@ -13,8 +13,8 @@ class TextAreaEx : public ::lyt::TextArea
 {
 public:
     TextAreaEx(u32 unknown, s32 priority, sead::Heap* heap); // 0x00501968
-    virtual ~TextAreaEx(); // 0x0050C44C slot 0x00 (falls into ~TextArea)
     // 0x005019EC slot 0x04 (deleting dtor)
+    virtual ~TextAreaEx() {} // 0x0050C44C slot 0x00 (falls into ~TextArea)
     bool GetIndexAtPosition(s32* index, const nn::math::VEC2* pos); // 0x0050160C slot 0x14
     s32 GetDecorNum() { return 3; } // 0x0074789C slot 0x20
     s32 GetLineNum() { return 3; } // 0x00747884 slot 0x24

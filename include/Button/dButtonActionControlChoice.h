@@ -10,8 +10,8 @@ class ButtonActionControlChoice : public ::ButtonActionControl
 {
 public:
     ButtonActionControlChoice(); // 0x0033F6C4 (name after the RTTI)
-    virtual ~ButtonActionControlChoice(); // 0x0033F720 slot 0x00 | slot vf_0x00 of ssys::st::List
     // 0x0033F6E8 slot 0x04 | slot vf_0x04 of ssys::st::List (deleting dtor)
+    virtual ~ButtonActionControlChoice() {} // 0x0033F720 slot 0x00 | slot vf_0x00 of ssys::st::List
     virtual void Process(); // 0x0033F3A4 slot 0x10 (name after libgarden)
     virtual void ProcessOk(); // 0x0033F61C slot 0x14 (name after libgarden)
     virtual void CheckInputForNodeOk(); // 0x0033F100 slot 0x1C (name after libgarden)

@@ -23,8 +23,10 @@ public:
 
     NpcSpTalkRecept(AcNpc* npc, s32 name); // 0x0029E710
     NpcSpTalkRecept(); // (placeholder for the derived classes that are not decompiled yet)
-    virtual ~NpcSpTalkRecept(); // 0x0029E750 slot 0x00
+    // 0x00773964 (thunk)
+    // 0x00773950 (deleting thunk)
     // 0x0029E740 slot 0x04 (deleting dtor)
+    virtual ~NpcSpTalkRecept() {} // 0x0029E750 slot 0x00
     u8 GetVoice(); // 0x0071C8E0 slot 0x118
     s32 OnEvent(libms::Flow* flow, const libms::FlowNodeEvent& node); // 0x0029DF1C slot 0x11C
     s32 OnBranch(u32* index, const libms::FlowNodeBranch& node); // 0x0029DFEC slot 0x120

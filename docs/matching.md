@@ -31,6 +31,13 @@ libraries: decide per module (a function that copies words with `vldr`/`vstr` wa
   original calls out of line from a file can be declared in the class and defined in that file behind its
   callers, next to its explicit instantiation (`nn::Result::ConstRange<...>::Includes` in nfp/CTR/CTR_Api.cpp).
   Never force it with `noinline` or similar attributes.
+- ARMCC emits an explicit instantiation (`template X* X::Create<T>();`) of a member template only when the
+  template is defined outside its class; a body in the class makes it inline, and the instantiation produces
+  nothing. Member templates whose instances the original has as copies are defined behind the class in the
+  header (`oml::framework::Process::Create<T>`).
+- An inline virtual destructor (or any inline virtual function) is emitted with the vtable in every file that
+  needs the vtable, which is a file that constructs the class. Its copy only exists once such a constructor or
+  factory is written.
 - ARMCC inlines a function that is not tiny only at a few call sites per file (about 7); with more, every
   call goes to an out-of-line copy. Its cost estimate counts the source form: a helper class around an
   intrinsic makes an inline function too expensive (nn::os `AtomicAdd` with `__ldrex`/`__strex` directly

@@ -12,8 +12,10 @@ class BrochureTalkRecept : public ::ObjTalkRecept
 {
 public:
     explicit BrochureTalkRecept(DemoActor* actor) : ObjTalkRecept(actor) {}
-    virtual ~BrochureTalkRecept(); // 0x002D6C1C slot 0x00
+    // 0x00773A9C (thunk)
+    // 0x00773A88 (deleting thunk)
     // 0x002D6C0C slot 0x04 (deleting dtor)
+    virtual ~BrochureTalkRecept() {} // 0x002D6C1C slot 0x00
     void SetupTalk(); // 0x002D6BEC slot 0x104
 };
 ASSERT_SIZE(BrochureTalkRecept, 0x104);
